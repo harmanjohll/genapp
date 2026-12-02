@@ -2,8 +2,10 @@
 /* Sports Desk. One page, hash routes, data in this browser (localStorage).
    Views are plain functions that return HTML; clicks go through data-act. */
 
-const KEY = 'sportsdesk.v1';
+const KEY = 'sportsdesk.v1';      // shared programme data (a central server holds this in the real app)
+const MEKEY = 'sportsdesk.me';     // this person's own choices: who they are, their theme
 let db;
+let me = { role: 'admin', theme: 'olive' };
 
 /* ================= store ================= */
 function load() {
@@ -11,6 +13,22 @@ function load() {
   db = buildSeed(); save();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Could not save on this device'); } }
+function loadMe() {
+  try { Object.assign(me, JSON.parse(localStorage.getItem(MEKEY) || '{}')); } catch (e) { /* defaults */ }
+  if (db.settings.role) { me.role = me.role || db.settings.role; delete db.settings.role; }
+  if (!THEMES.some(t => t.id === me.theme)) me.theme = me.theme === 'dark' ? 'night' : 'olive';
+  if (me.role !== 'admin' && !person(me.role)) me.role = 'admin';
+  if (!db.activity) db.activity = [];
+}
+function saveMe() { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* per device only */ } }
+const whoAmI = () => isAdmin() ? ((db.people.find(p => p.role === 'staff') || {}).name || 'Programme lead') : (person(me.role) || {}).name || 'Coach';
+function logChange(summary) {
+  const now = new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16);
+  db.activity.unshift({ id: uid('v'), at: `${today()}T${now}`, by: whoAmI(), summary });
+  if (db.activity.length > 400) db.activity.length = 400;
+}
+const fmtAt = at => { const [d, t] = at.split('T'); let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return `${d === today() ? 'Today' : D.short(d)}, ${h}:${String(m).padStart(2, '0')} ${ap}`; };
+const initials = n => n.replace(/^(Mr|Ms|Mdm|Mrs|Dr) /, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -36,7 +54,7 @@ const student = id => db.students.find(s => s.id === id);
 const sportChip = (sid, label) => `<span class="sport" style="--c:${sportColor(sid)}"><i></i>${esc(label ?? sportName(sid))}</span>`;
 const teamChip = tid => { const t = team(tid); return t ? sportChip(t.sport, teamShort(tid) + ' Div') : esc(tid); };
 
-const role = () => db.settings.role;
+const role = () => me.role;
 const isAdmin = () => role() === 'admin';
 const myTeams = () => isAdmin() ? db.teams.map(t => t.id) : db.teams.filter(t => t.coach === role()).map(t => t.id);
 const mySports = () => [...new Set(myTeams().map(t => team(t).sport))];
@@ -55,6 +73,7 @@ const IC = {
   bud: '<path d="M3 7h18v12H3z"/><path d="M3 7l2-3h14l2 3M16 13h2"/>',
   set: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   print: '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',
@@ -87,6 +106,7 @@ function sessionRoster(x) {
   return db.students.filter(st => x.teams.includes(st.team) && st.joined <= x.date && (!st.withdrawnOn || x.date < st.withdrawnOn) && (!x.roleOnly || st.role))
     .sort(by('name'));
 }
+const sLabel = x => `${x.type === 'special' ? x.title : teamShort(x.teams[0]) + ' Div'}, ${D.short(x.date)}`;
 function markRoster(x) { const t = myTeams(); return sessionRoster(x).filter(s => t.includes(s.team)); }
 function takesAttendance(x) { return x.status === 'scheduled' && !x.noAttendance; }
 function unmarked(teams) {
@@ -165,7 +185,7 @@ function deadlineItems() {
 const NAV = [
   ['dashboard', 'Dashboard', 'dash'], ['roster', 'Roster', 'roster'], ['calendar', 'Training calendar', 'cal'], ['attendance', 'Attendance', 'att'],
   ['competitions', 'Competitions', 'comp'], ['results', 'Results and achievements', 'res'], ['contacts', 'Contacts', 'con'],
-  ['deadlines', 'Key dates', 'dl'], ['budget', 'Budget and vendors', 'bud', true], null, ['settings', 'Settings', 'set'],
+  ['deadlines', 'Key dates', 'dl'], ['budget', 'Budget and vendors', 'bud', true], null, ['guide', 'How to use', 'play'], ['settings', 'Settings', 'set'],
 ];
 function route() { const h = location.hash.replace(/^#\/?/, '').split('/'); return { page: h[0] || 'dashboard', id: h[1] ? decodeURIComponent(h[1]) : '' }; }
 function renderSide() {
@@ -185,7 +205,7 @@ function renderSide() {
         return `<a href="#/${n[0]}" class="${page === n[0] ? 'on' : ''}"><svg viewBox="0 0 24 24">${IC[n[2]]}</svg>${n[1]}${badge}</a>`;
       }).join('')}
     </nav>
-    <div class="side-foot">Prototype with made up data. Saved in this browser only.</div>`;
+    <div class="side-foot">Prototype with made up data. Shared between open tabs on this device; a central server takes over later.</div>`;
 }
 function renderTop() {
   const coaches = [...new Set(db.teams.map(t => t.coach))].map(person).filter(Boolean);
@@ -211,7 +231,7 @@ function render() {
   if (focus) { const el = document.getElementById(focus); if (el && el.closest('#page')) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (e) { /* not a text field */ } } }
   $('#side').classList.remove('open');
 }
-function rerender() { save(); render(); }
+function rerender(note) { if (note) logChange(note); save(); render(); }
 
 /* ================= drawer, toast, tooltip ================= */
 let drawerOnClose = null;
@@ -245,6 +265,16 @@ const sel = (name, opts, value, extra = '') => `<select class="select" name="${n
 const teamOpts = (teams = db.teams.map(t => t.id)) => teams.map(t => [t, teamName(t)]);
 const schoolOpts = () => db.schools.map(s => [s.id, s.name]);
 const sportOpts = (ids = db.sports.map(s => s.id)) => ids.map(s => [s, sportName(s)]);
+const sportShort = id => { const sp = sportOf(id); return sp ? (sp.short || sp.name.slice(0, 3).toUpperCase()) : id; };
+const THEMES = [
+  { id: 'olive', name: 'Olive Grove', desc: 'Cream and olive, with a serif for headings', colors: ['#eee8da', '#faf7ef', '#4f5f25', '#b7c38c'], ink: '#24251c', head: 'Fraunces', body: 'DM Sans' },
+  { id: 'clay', name: 'Clay Court', desc: 'Warm sand and terracotta, friendly and bold', colors: ['#f1e9e0', '#fffaf4', '#a4441f', '#e6b298'], ink: '#2b1e17', head: 'Bricolage Grotesque', body: 'Figtree' },
+  { id: 'pool', name: 'Pool Deck', desc: 'Crisp white and deep teal, clean and calm', colors: ['#ecf2f5', '#ffffff', '#0d5975', '#98c8db'], ink: '#0e2230', head: 'Manrope', body: 'Manrope' },
+  { id: 'night', name: 'Night Track', desc: 'Charcoal and lime, easy on the eyes at night', colors: ['#121417', '#1b1e22', '#c3e16a', '#55682a'], ink: '#eceee9', head: 'Space Grotesk', body: 'IBM Plex Sans' },
+];
+function activityList(list) {
+  return `<div class="list">${list.map(a => `<div class="li"><span class="avatar" aria-hidden="true">${esc(initials(a.by))}</span><div class="grow"><div class="t1" style="font-weight:500">${esc(a.summary)}</div><div class="t2">${esc(a.by)}, ${fmtAt(a.at)}</div></div></div>`).join('') || '<div class="empty">No changes yet.</div>'}</div>`;
+}
 
 /* ================= DASHBOARD ================= */
 VIEWS.dashboard = () => {
@@ -326,7 +356,9 @@ VIEWS.dashboard = () => {
     ${tiles}
     <div class="grid g2 mt">${attention}${upc}</div>
     ${week}
-    ${head}`;
+    ${head}
+    <div class="card mt"><div class="card-head"><h2>${coach ? 'Your recent changes' : 'Recent changes by everyone'}</h2>${coach ? '' : '<a href="#" data-act="activity">See all</a>'}</div>
+      ${activityList(db.activity.filter(a => !coach || a.by === coach.name).slice(0, 6))}</div>`;
 };
 function evChip(it) {
   if (it.kind === 'comp') {
@@ -342,7 +374,7 @@ function evChip(it) {
 /* ================= ROSTER ================= */
 const ui = {
   roster: { q: '', sport: '', div: '', school: '', level: '', status: 'current', sort: 'name', dir: 1, sel: [] },
-  cal: { team: '', view: 'month', month: '' },
+  cal: { team: '', view: 'week', month: '', week: '' },
   att: { tab: 'mark', team: '', sess: '', period: 'year', low: false, draft: null },
   comp: { sport: '', series: '', when: 'upcoming' },
   res: { tab: 'log', sport: '', type: '', q: '' },
@@ -515,14 +547,16 @@ VIEWS.calendar = () => {
   const c = ui.cal, teams = myTeams();
   if (c.team && !teams.includes(c.team)) c.team = '';
   if (!c.month) c.month = today().slice(0, 7);
+  if (!c.week) c.week = D.monday(today());
   const show = c.team ? [c.team] : teams;
   const first = c.month + '-01', fd = D.parse(first);
   const last = D.iso(new Date(Date.UTC(fd.getUTCFullYear(), fd.getUTCMonth() + 1, 0)));
   const gridStart = D.monday(first), gridEnd = D.add(D.monday(last), 6);
   const title = `${D.MONTH[fd.getUTCMonth()]} ${fd.getUTCFullYear()}`;
   const legend = `<div class="legend"><span><i style="background:var(--s1)"></i>Training (colour by sport)</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Special day</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>Competition</span><span><i style="background:repeating-linear-gradient(135deg,var(--surface),var(--surface) 2px,var(--line-2) 2px,var(--line-2) 4px)"></i>Public holiday</span><span style="text-decoration:line-through">Cancelled</span></div>`;
-  let body;
-  if (c.view === 'month') {
+  let body, title2 = title, range = [first, last];
+  if (c.view === 'week') { body = weekView(show); range = [c.week, D.add(c.week, 6)]; title2 = D.span(range[0], range[1]); }
+  else if (c.view === 'month') {
     const cells = D.range(gridStart, gridEnd).map(d => {
       const h = holidayOn(d), p = periodOn(d), items = itemsOn(d, show);
       const shown = items.slice(0, 3);
@@ -537,22 +571,60 @@ VIEWS.calendar = () => {
     const days = D.range(first, last).map(d => ({ d, items: itemsOn(d, show), h: holidayOn(d) })).filter(x => x.items.length || x.h);
     body = `<div class="card agenda">${days.map(({ d, items, h }) => `<div class="a-day"><div class="a-date"><b>${D.DAY[D.dow(d)]} ${D.short(d)}</b>${h ? `<span class="muted small">${esc(h.name)}</span>` : ''}</div><div>${items.map(it => evChip(it).replace('</span><', '</span> <')).join('') || '<span class="muted small">No training</span>'}</div></div>`).join('') || '<div class="empty">Nothing this month.</div>'}</div>`;
   }
-  const cnt = db.sessions.filter(x => x.date >= first && x.date <= last && x.teams.some(t => show.includes(t)));
+  const cnt = db.sessions.filter(x => x.date >= range[0] && x.date <= range[1] && x.teams.some(t => show.includes(t)));
   return `
     <div class="page-head"><div><h1>Training calendar</h1><p>Each team has its own calendar: pick one to see only its sessions, holidays, cancellations and special days.</p></div>
       <div class="actions"><button class="btn primary" data-act="session-new">${svg('plus')}Add session</button><button class="btn" data-act="special-new">Add special day</button><button class="btn" data-act="ics" title="Download a calendar file students can add to their phones">${svg('down')}Calendar file</button></div></div>
     <div class="filters">
       <select class="select" data-change="cal-team" aria-label="Team"><option value="">${isAdmin() ? 'All teams' : 'All my teams'}</option>${teams.map(t => `<option value="${t}" ${c.team === t ? 'selected' : ''}>${esc(teamName(t))}</option>`).join('')}</select>
-      <div class="seg" role="group" aria-label="View"><button class="${c.view === 'month' ? 'on' : ''}" data-act="cal-view" data-v="month">Month</button><button class="${c.view === 'agenda' ? 'on' : ''}" data-act="cal-view" data-v="agenda">List</button></div>
-      <button class="btn sm" data-act="cal-move" data-n="-1" aria-label="Previous month">${svg('left')}</button>
-      <b style="min-width:120px;text-align:center">${title}</b>
-      <button class="btn sm" data-act="cal-move" data-n="1" aria-label="Next month">${svg('right')}</button>
+      <div class="seg" role="group" aria-label="View"><button class="${c.view === 'week' ? 'on' : ''}" data-act="cal-view" data-v="week">Week</button><button class="${c.view === 'month' ? 'on' : ''}" data-act="cal-view" data-v="month">Month</button><button class="${c.view === 'agenda' ? 'on' : ''}" data-act="cal-view" data-v="agenda">List</button></div>
+      <button class="btn sm" data-act="cal-move" data-n="-1" aria-label="Previous">${svg('left')}</button>
+      <b style="min-width:150px;text-align:center">${title2}</b>
+      <button class="btn sm" data-act="cal-move" data-n="1" aria-label="Next">${svg('right')}</button>
       <button class="btn sm ghost" data-act="cal-today">Today</button>
       <span class="muted small">${cnt.filter(x => x.status === 'scheduled').length} sessions, ${cnt.filter(x => x.status === 'cancelled').length} cancelled</span>
     </div>
     <div class="mb">${legend}</div>
     ${body}`;
 };
+const WK = { H0: 14, H1: 19, PX: 46 };
+const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+const fmtHour = h => `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}`;
+function weekView(show) {
+  const days = D.range(ui.cal.week, D.add(ui.cal.week, 6));
+  const byDay = days.map(d => itemsOn(d, show).filter(i => i.kind !== 'comp').map(i => i.x).sort((a, b) => a.start.localeCompare(b.start)));
+  const all = byDay.flat();
+  // fit the hours to the week: an afternoon programme gets tall, readable hours
+  WK.H0 = Math.min(14, ...all.map(x => Math.floor(toMin(x.start) / 60)));
+  WK.H1 = Math.max(WK.H0 + 4, 19, ...all.map(x => Math.ceil(toMin(x.end) / 60)));
+  WK.PX = Math.max(46, Math.min(96, Math.round(600 / (WK.H1 - WK.H0))));
+  const { H0, H1, PX } = WK, hours = Array.from({ length: H1 - H0 }, (_, i) => H0 + i);
+  const top = t => (Math.max(toMin(t), H0 * 60) - H0 * 60) / 60 * PX;
+  const hgt = (a, b) => Math.max(26, (Math.min(toMin(b), H1 * 60) - Math.max(toMin(a), H0 * 60)) / 60 * PX - 3);
+  const tipOf = x => `${x.type === 'special' ? x.title : teamName(x.teams[0])}, ${x.start} to ${x.end}, ${x.venue}${x.status === 'cancelled' ? '. Cancelled: ' + x.note : ''}`;
+  const colOf = x => x.teams.length > 1 ? 'var(--ink-3)' : sportColor(team(x.teams[0]).sport);
+  const cols = days.map((d, di) => {
+    const evs = byDay[di];
+    // clusters of overlapping sessions
+    const clusters = []; let cur = null;
+    evs.forEach(x => { if (cur && x.start < cur.end) { cur.items.push(x); if (x.end > cur.end) cur.end = x.end; } else { cur = { start: x.start, end: x.end, items: [x] }; clusters.push(cur); } });
+    const html = clusters.map(cl => {
+      if (cl.items.length > 2) {
+        return `<div class="wk-group" style="top:${top(cl.start) + 1}px;height:${hgt(cl.start, cl.end)}px">${cl.items.map(x => `<span class="wk-line ${x.status === 'cancelled' ? 'cx' : ''}" style="--c:${colOf(x)}" data-act="session" data-id="${x.id}" data-tip="${esc(tipOf(x))}"><i></i><b>${x.start}</b> ${esc(x.type === 'special' ? x.title : teamShort(x.teams[0]))}</span>`).join('')}</div>`;
+      }
+      const n = cl.items.length;
+      return cl.items.map((x, li) => `<span class="wk-ev ev ${x.status === 'cancelled' ? 'cx' : ''} ${x.type === 'special' ? 'sp' : ''}" style="top:${top(x.start) + 1}px;height:${hgt(x.start, x.end)}px;left:calc(${li / n * 100}% + 2px);width:calc(${100 / n}% - 4px);--c:${colOf(x)}" data-act="session" data-id="${x.id}" data-tip="${esc(tipOf(x))}"><span class="t">${x.start} to ${x.end}${x.status === 'cancelled' ? ', cancelled' : ''}</span>${esc(x.type === 'special' ? x.title : teamShort(x.teams[0]) + ' Div')}<span class="t">${esc(x.venue.split(',')[0])}</span></span>`).join('');
+    }).join('');
+    return `<div class="wk-col ${d === today() ? 'today' : ''} ${holidayOn(d) ? 'hol' : ''}" data-act="slot" data-d="${d}" title="Click an empty time to add a session">
+      ${hours.map(() => `<div class="wk-hr" style="height:${PX}px"></div>`).join('')}${html}</div>`;
+  }).join('');
+  return `<div class="card wk"><div class="wk-inner">
+    <div class="wk-row wk-head"><div></div>${days.map(d => `<div class="wk-dh ${d === today() ? 'today' : ''}" data-act="day" data-d="${d}"><span>${D.DAY[D.dow(d)]}</span><b>${D.parse(d).getUTCDate()}</b></div>`).join('')}</div>
+    <div class="wk-row wk-allday"><div class="wk-t" style="transform:none;padding-top:6px;height:auto">All day</div>${days.map(d => { const h = holidayOn(d), p = periodOn(d); const comps = itemsOn(d, show).filter(i => i.kind === 'comp'); return `<div class="wk-ad">${h ? `<div class="hol-name">${esc(h.name)}</div>` : p ? `<div class="muted small">${esc(p.name)}</div>` : ''}${comps.map(evChip).join('')}</div>`; }).join('')}</div>
+    <div class="wk-row wk-body" style="height:${(H1 - H0) * PX}px"><div class="wk-times">${hours.map(h => `<div class="wk-t" style="height:${PX}px">${fmtHour(h)}</div>`).join('')}</div>${cols}</div>
+  </div></div>
+  <p class="muted small" style="margin-top:8px">Showing ${fmtHour(H0)} to ${fmtHour(H1)}. Click an empty time to add a session, or a day's date to see everything on it.</p>`;
+}
 function sessionDrawer(id) {
   const x = db.sessions.find(z => z.id === id); if (!x) return;
   const roster = sessionRoster(x), a = db.att[x.id];
@@ -583,10 +655,10 @@ function dayDrawer(d) {
     foot: `<button class="btn" data-act="special-new" data-d="${d}">Add special day</button><button class="btn primary" data-act="session-new" data-d="${d}">Add session</button>`,
   });
 }
-function sessionForm(x, special, date) {
+function sessionForm(x, special, date, at) {
   const isNew = !x;
   const teams = myTeams();
-  x = x || { type: special ? 'special' : 'training', kind: special ? 'Bonding' : '', title: '', teams: ui.cal.team ? [ui.cal.team] : [teams[0]], date: date || today(), start: '15:30', end: '18:00', venue: (team(ui.cal.team || teams[0]) || {}).venue || '', noAttendance: false, note: '' };
+  x = x || { type: special ? 'special' : 'training', kind: special ? 'Bonding' : '', title: '', teams: ui.cal.team ? [ui.cal.team] : [teams[0]], date: date || today(), start: at || '15:30', end: at ? `${String(Math.min(23, Number(at.slice(0, 2)) + 2)).padStart(2, '0')}${at.slice(2)}` : '18:00', venue: (team(ui.cal.team || teams[0]) || {}).venue || '', noAttendance: false, note: '' };
   const isSp = x.type === 'special';
   openDrawer({
     title: isNew ? (isSp ? 'Add special day' : 'Add training session') : 'Edit session',
@@ -749,7 +821,7 @@ VIEWS.competition = (id) => {
       <div class="actions no-print"><button class="btn sm" data-act="print-excusal">${svg('print')}Print</button></div></div>
     ${missDays.length && bySchool.length ? bySchool.map(({ sc, studs }) => `<div class="li" style="align-items:flex-start"><div class="grow"><div class="t1">${esc(sc.name)}</div><div class="t2">Principal ${esc((person(sc.principal) || {}).name || '')}, mentor ${esc((person(sc.mentor) || {}).name || '')}</div>
         <div class="small" style="margin-top:4px">${studs.map(st => `${esc(st.name)} (Sec ${st.level})`).join(', ')}</div></div>
-        <button class="btn sm no-print" data-act="letter" data-c="${c.id}" data-s="${sc.id}">${svg('copy')}Copy letter</button></div>`).join('') : '<div class="empty">Pick the squad first; the list fills in by school.</div>'}
+        <button class="btn sm no-print" data-act="letter" data-c="${c.id}" data-s="${sc.id}">${svg('mail')}Letter</button></div>`).join('') : '<div class="empty">Pick the squad first; the list fills in by school.</div>'}
   </div>`;
   return `
     <div class="no-print" style="margin-bottom:10px"><a href="#/competitions">${svg('left').replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px"')} Competitions</a></div>
@@ -1029,10 +1101,26 @@ function spendForm() {
   });
 }
 
+/* ================= HOW TO USE ================= */
+VIEWS.guide = () => {
+  const clips = window.CLIPS || [];
+  return `<div class="page-head"><div><h1>How to use Sports Desk</h1><p>Short clips, one task each, with the steps written out underneath. They use the demo data, so you can follow along in another tab.</p></div></div>
+    <div class="grid g2">${clips.map((c, i) => `<div class="card guide-card">
+      <video controls preload="metadata" playsinline poster="guide/${c.id}.jpg" src="guide/${c.id}.mp4" aria-label="${esc(c.title)}"></video>
+      <div class="muted small" style="margin-top:12px">Clip ${i + 1}<span class="dur"></span>${c.role ? `, ${esc(c.role)}` : ''}</div>
+      <h2>${esc(c.title)}</h2><p class="muted small" style="margin:2px 0 8px">${esc(c.summary)}</p>
+      <ol>${c.steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol></div>`).join('') || '<div class="empty">The clips are not loaded.</div>'}</div>`;
+};
+document.addEventListener('loadedmetadata', e => { const v = e.target; if (v.tagName !== 'VIDEO' || !isFinite(v.duration)) return; const s = Math.round(v.duration), el = v.parentElement.querySelector('.dur'); if (el) el.textContent = `, ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, true);
+
 /* ================= SETTINGS ================= */
 VIEWS.settings = () => {
   const s = db.settings;
-  return `<div class="page-head"><div><h1>Settings</h1><p>Programme details, the demo controls, and the data on this device.</p></div></div>
+  return `<div class="page-head"><div><h1>Settings</h1><p>Your theme, programme details, the demo controls, and how data is shared.</p></div></div>
+    <div class="card mb"><div class="card-head"><h2>Theme</h2><span class="muted small">Your choice only; others keep theirs</span></div>
+      <div class="grid g4">${THEMES.map(t => `<button class="theme-card ${me.theme === t.id ? 'on' : ''}" data-act="theme" data-v="${t.id}" aria-pressed="${me.theme === t.id}">
+        <span class="theme-prev" style="background:${t.colors[0]}"><span class="theme-mini" style="background:${t.colors[1]};color:${t.ink}"><b style="font-family:'${t.head}'">Aa</b><i style="background:${t.colors[2]}"></i><i style="background:${t.colors[3]};width:60%"></i></span><span class="theme-dot" style="background:${t.colors[2]}"></span></span>
+        <span class="theme-name">${t.name}${me.theme === t.id ? ' ' + svg('check') : ''}</span><span class="muted small">${t.desc}. ${t.head}${t.body !== t.head ? ' and ' + t.body : ''}.</span></button>`).join('')}</div></div>
     <div class="grid g2">
       <div class="card"><h2 class="mb">Programme</h2><div class="form">
         ${field('Programme name', `<input class="input" value="${esc(s.programme)}" data-change="set" data-k="programme">`, 'full')}
@@ -1042,7 +1130,6 @@ VIEWS.settings = () => {
       <div class="card"><h2 class="mb">Demo controls</h2><div class="form">
         ${field("Today's date", `<input class="input" type="date" value="${s.today}" data-change="set" data-k="today">`, 'full', 'The demo data covers 2027. 22 Mar 2027 is the week Water Polo B Div starts NSG.')}
         <div class="actions full"><button class="btn sm" data-act="set-today" data-v="2027-03-22">22 Mar 2027</button><button class="btn sm" data-act="set-today" data-v="2027-02-10">10 Feb 2027 (intake)</button><button class="btn sm" data-act="set-today" data-v="2027-04-12">12 Apr 2027 (NSG season)</button><button class="btn sm" data-act="set-today" data-v="real">Real date</button></div>
-        ${field('Appearance', `<div class="seg">${[['auto', 'Device'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button class="${s.theme === v ? 'on' : ''}" data-act="theme" data-v="${v}">${l}</button>`).join('')}</div>`, 'full')}
       </div></div>
       <div class="card"><h2 class="mb">Sports and teams</h2>
         <div class="list">${db.teams.map(t => `<div class="li"><div class="grow"><div class="t1">${sportChip(t.sport, teamName(t.id))}</div><div class="t2">${t.days.map(d => D.DAY[d]).join(', ')}, ${t.start} to ${t.end}, ${esc(t.venue)}. Coach ${esc((person(t.coach) || {}).name || 'none')}</div></div></div>`).join('')}</div>
@@ -1050,9 +1137,10 @@ VIEWS.settings = () => {
       <div class="card"><h2 class="mb">Schools</h2>
         <div class="list">${db.schools.map(sc => `<div class="li"><div class="grow"><div class="t1">${esc(sc.name)}</div><div class="t2">Mentor ${esc((person(sc.mentor) || {}).name || '')}, Principal ${esc((person(sc.principal) || {}).name || '')}</div></div><span class="muted small">${db.students.filter(s => s.school === sc.id && current(s)).length}</span></div>`).join('')}</div>
         <div class="actions mt"><button class="btn" data-act="school-new">${svg('plus')}Add school</button></div></div>
-      <div class="card"><h2 class="mb">Data on this device</h2>
-        <p class="muted small mb">Everything is saved in this browser only. Export a copy to keep it or move it to another computer; the same file is the starting point for loading real data into Spaceship.</p>
-        <div class="actions"><button class="btn" data-act="export">${svg('down')}Export all data</button><label class="btn">Import a file<input type="file" accept="application/json" data-change="import" hidden></label><button class="btn danger" data-act="reset">Reset demo data</button></div></div>
+      <div class="card"><h2 class="mb">Sharing and data</h2>
+        <p class="small mb">Everyone works on one shared copy. In this prototype that copy lives in this browser, so you can try two people at once: open Sports Desk in a second tab, set <b>Viewing as</b> to a coach there, and make a change. The other tab updates and shows who did it.</p>
+        <p class="muted small mb">In the real app a central server holds the copy, signs people in, checks who may change what, and keeps the change log. The brief for whoever builds it is in BACKEND.md, next to this app.</p>
+        <div class="actions"><button class="btn" data-act="activity">See recent changes</button><button class="btn" data-act="export">${svg('down')}Export all data</button><label class="btn">Import a file<input type="file" accept="application/json" data-change="import" hidden></label><button class="btn danger" data-act="reset">Reset demo data</button></div></div>
     </div>`;
 };
 function teamForm() {
@@ -1084,7 +1172,7 @@ function schoolForm() {
     foot: `<button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="school-save">Add school</button>`,
   });
 }
-function applyTheme() { const t = db.settings.theme; if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t); }
+function applyTheme() { if (me.theme === 'olive') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', me.theme); const m = $('meta[name=theme-color]'); if (m) m.content = (THEMES.find(t => t.id === me.theme) || THEMES[0]).colors[2]; }
 
 /* ================= actions ================= */
 const ACT = {
@@ -1109,9 +1197,9 @@ const ACT = {
     Object.assign(s, v);
     if (s.status === 'withdrawn' && was !== 'withdrawn') s.withdrawnOn = today();
     if (s.status !== 'withdrawn') s.withdrawnOn = '';
-    rerender(); studentDrawer(s.id); toast('Saved');
+    rerender(`Saved student record: ${s.name}`); studentDrawer(s.id); toast('Saved');
   },
-  'student-delete': el => { const s = student(el.dataset.id); if (!confirm(`Delete ${s.name}'s record? To keep history, set the status to Withdrawn instead.`)) return; db.students = db.students.filter(x => x !== s); Object.values(db.att).forEach(m => delete m[s.id]); db.comps.forEach(c => c.squad = c.squad.filter(i => i !== s.id)); closeDrawer(); rerender(); toast('Record deleted'); },
+  'student-delete': el => { const s = student(el.dataset.id); if (!confirm(`Delete ${s.name}'s record? To keep history, set the status to Withdrawn instead.`)) return; db.students = db.students.filter(x => x !== s); Object.values(db.att).forEach(m => delete m[s.id]); db.comps.forEach(c => c.squad = c.squad.filter(i => i !== s.id)); closeDrawer(); rerender(`Deleted record: ${s.name}`); toast('Record deleted'); },
   sel: (el, e) => { e.stopPropagation(); const f = ui.roster, i = f.sel.indexOf(el.dataset.id); if (el.checked && i < 0) f.sel.push(el.dataset.id); if (!el.checked && i >= 0) f.sel.splice(i, 1); render(); },
   'sel-all': el => { const ids = $$('[data-act="sel"]').map(x => x.dataset.id); ui.roster.sel = el.checked ? ids : []; render(); },
   'bulk-clear': () => { ui.roster.sel = []; render(); },
@@ -1119,7 +1207,7 @@ const ACT = {
     const v = el.dataset.v; const note = v === 'active' ? '' : prompt(`Reason for ${v === 'probation' ? 'probation' : 'withdrawal'} (shown on each record)`, '');
     if (note === null) return;
     ui.roster.sel.forEach(id => { const s = student(id); if (!s) return; if (v === 'withdrawn' && s.status !== 'withdrawn') s.withdrawnOn = today(); if (v !== 'withdrawn') s.withdrawnOn = ''; s.status = v; s.statusNote = note; });
-    toast(`${plural(ui.roster.sel.length, 'student')} set to ${v}`); ui.roster.sel = []; rerender();
+    toast(`${plural(ui.roster.sel.length, 'student')} set to ${v}`); const n = ui.roster.sel.length; ui.roster.sel = []; rerender(`Changed status to ${v}: ${plural(n, 'student')}`);
   },
   'roster-csv': () => {
     const sy = yearStats();
@@ -1131,7 +1219,7 @@ const ACT = {
   'intake-save': () => {
     const v = formData(); const rows = parseIntake(v.list).filter(r => !r.err);
     rows.forEach(r => db.students.push({ id: uid('s'), name: r.name, gender: r.gender, school: r.school, level: r.level, team: v.team, status: 'active', statusNote: '', role: '', joined: v.joined || today(), withdrawnOn: '' }));
-    closeDrawer(); rerender(); toast(`${plural(rows.length, 'student')} added to ${teamName(v.team)}`);
+    closeDrawer(); rerender(`Added February intake: ${plural(rows.length, 'student')} to ${teamName(v.team)}`); toast(`${plural(rows.length, 'student')} added to ${teamName(v.team)}`);
   },
   rollover: () => rolloverDrawer(),
   'rollover-go': () => {
@@ -1142,13 +1230,27 @@ const ACT = {
       if (move && s.level === 2 && tm.div === 'C') { const b = db.teams.find(t => t.sport === tm.sport && t.div === 'B'); if (b) s.team = b.id; }
       s.level++;
     });
-    db.settings.year++; closeDrawer(); rerender(); toast(`${p.promote} moved up, ${p.graduate} graduated. Welcome to ${db.settings.year}.`);
+    db.settings.year++; closeDrawer(); rerender(`Started ${db.settings.year}: ${p.promote} moved up, ${p.graduate} graduated`); toast(`${p.promote} moved up, ${p.graduate} graduated. Welcome to ${db.settings.year}.`);
   },
 
   // calendar
-  'cal-view': el => { ui.cal.view = el.dataset.v; render(); },
-  'cal-move': el => { const [y, m] = ui.cal.month.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + Number(el.dataset.n), 1)); ui.cal.month = D.iso(d).slice(0, 7); render(); },
-  'cal-today': () => { ui.cal.month = today().slice(0, 7); render(); },
+  'cal-view': el => {
+    const c = ui.cal, v = el.dataset.v;
+    if (v === 'week' && c.view !== 'week') c.week = today().slice(0, 7) === c.month ? D.monday(today()) : D.monday(c.month + '-01');
+    if (v !== 'week' && c.view === 'week') c.month = D.add(c.week, 3).slice(0, 7);
+    c.view = v; render();
+  },
+  'cal-move': el => {
+    const c = ui.cal, n = Number(el.dataset.n);
+    if (c.view === 'week') { c.week = D.add(c.week, 7 * n); c.month = D.add(c.week, 3).slice(0, 7); render(); return; }
+    const [y, m] = c.month.split('-').map(Number); c.month = D.iso(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7); render();
+  },
+  'cal-today': () => { ui.cal.month = today().slice(0, 7); ui.cal.week = D.monday(today()); render(); },
+  slot: (el, e) => {
+    const y = e.clientY - el.getBoundingClientRect().top, half = Math.floor(y / WK.PX * 2);
+    const h = WK.H0 + Math.floor(half / 2), m = half % 2 ? '30' : '00';
+    sessionForm(null, false, el.dataset.d, `${String(h).padStart(2, '0')}:${m}`);
+  },
   day: el => dayDrawer(el.dataset.d),
   session: (el, e) => { e.stopPropagation(); sessionDrawer(el.dataset.id); },
   'session-new': el => sessionForm(null, false, el.dataset.d),
@@ -1168,11 +1270,11 @@ const ACT = {
       toast(`${plural(dates.length, 'session')} added`);
     }
     db.sessions.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    closeDrawer(); rerender();
+    closeDrawer(); rerender(`${x ? 'Edited' : 'Added'} ${type === 'special' ? 'special day: ' + base.title : 'training: ' + teamShort(teams[0]) + ' Div'}, ${D.short(v.date)}`);
   },
-  'session-cancel': el => { const x = db.sessions.find(z => z.id === el.dataset.id); const r = $('#drawer [name=reason]').value.trim(); if (!r) { toast('Add a reason so students and parents know why'); $('#drawer [name=reason]').focus(); return; } x.status = 'cancelled'; x.note = r; rerender(); sessionDrawer(x.id); toast('Session cancelled'); },
-  'session-restore': el => { const x = db.sessions.find(z => z.id === el.dataset.id); x.status = 'scheduled'; x.note = ''; rerender(); sessionDrawer(x.id); toast('Session restored'); },
-  'session-delete': el => { if (!confirm('Delete this special day?')) return; db.sessions = db.sessions.filter(x => x.id !== el.dataset.id); delete db.att[el.dataset.id]; closeDrawer(); rerender(); },
+  'session-cancel': el => { const x = db.sessions.find(z => z.id === el.dataset.id); const r = $('#drawer [name=reason]').value.trim(); if (!r) { toast('Add a reason so students and parents know why'); $('#drawer [name=reason]').focus(); return; } x.status = 'cancelled'; x.note = r; rerender(`Cancelled ${sLabel(x)}: ${r}`); sessionDrawer(x.id); toast('Session cancelled'); },
+  'session-restore': el => { const x = db.sessions.find(z => z.id === el.dataset.id); x.status = 'scheduled'; x.note = ''; rerender(`Restored ${sLabel(x)}`); sessionDrawer(x.id); toast('Session restored'); },
+  'session-delete': el => { if (!confirm('Delete this special day?')) return; db.sessions = db.sessions.filter(x => x.id !== el.dataset.id); delete db.att[el.dataset.id]; closeDrawer(); rerender('Deleted a special day'); },
   ics: () => { const t = ui.cal.team ? [ui.cal.team] : myTeams(); download(`${ui.cal.team || 'all-teams'}-${db.settings.year}.ics`, icsFor(t), 'text/calendar'); toast('Calendar file downloaded'); },
   mark: el => { closeDrawer(); location.hash = '#/attendance/' + el.dataset.id; },
 
@@ -1181,10 +1283,10 @@ const ACT = {
   'att-pick': el => { ui.att.sess = el.dataset.id; ui.att.draft = null; render(); },
   'att-set': el => { ui.att.draft[el.dataset.id] = el.dataset.v; render(); },
   'att-all': () => { const x = db.sessions.find(z => z.id === ui.att.sess); markRoster(x).forEach(s => { ui.att.draft[s.id] = 'P'; }); render(); },
-  'att-save': () => { const x = db.sessions.find(z => z.id === ui.att.sess); const m = { ...(db.att[x.id] || {}) }; markRoster(x).forEach(s => { if (ui.att.draft[s.id]) m[s.id] = ui.att.draft[s.id]; else delete m[s.id]; }); db.att[x.id] = m; ui.att.draft = null; rerender(); toast('Attendance saved'); },
+  'att-save': () => { const x = db.sessions.find(z => z.id === ui.att.sess); const m = { ...(db.att[x.id] || {}) }; markRoster(x).forEach(s => { if (ui.att.draft[s.id]) m[s.id] = ui.att.draft[s.id]; else delete m[s.id]; }); db.att[x.id] = m; ui.att.draft = null; rerender(`Marked attendance: ${sLabel(x)}`); toast('Attendance saved'); },
   'att-older': () => { ui.att.older = !ui.att.older; render(); },
   'att-period': el => { ui.att.period = el.dataset.v; render(); },
-  'to-probation': el => { const s = student(el.dataset.id); s.status = 'probation'; s.statusNote = `Attendance ${el.dataset.rate}% (below ${db.settings.threshold}%), flagged ${D.fmt(today())}`; rerender(); toast(`${s.name} is on probation. Let the school mentor know.`); },
+  'to-probation': el => { const s = student(el.dataset.id); s.status = 'probation'; s.statusNote = `Attendance ${el.dataset.rate}% (below ${db.settings.threshold}%), flagged ${D.fmt(today())}`; rerender(`Put on probation: ${s.name} (attendance ${el.dataset.rate}%)`); toast(`${s.name} is on probation. Let the school mentor know.`); },
 
   // competitions
   'comp-when': el => { ui.comp.when = el.dataset.v; render(); },
@@ -1199,38 +1301,39 @@ const ACT = {
     closeDrawer(); save(); location.hash = '#/competition/' + c.id; render(); toast('Saved');
   },
   'comp-delete': el => { if (!confirm('Delete this competition and its results?')) return; db.comps = db.comps.filter(c => c.id !== el.dataset.id); save(); location.hash = '#/competitions'; },
-  'fx-add': el => { const c = db.comps.find(z => z.id === el.dataset.id); const last = c.fixtures.map(f => f.date).sort().pop(); c.fixtures.push({ id: uid('f'), date: last && last < c.end ? D.add(last, 1) : c.start, stage: '', opponent: '', us: '', them: '' }); rerender(); },
-  'fx-del': el => { const c = db.comps.find(z => z.id === el.dataset.c); c.fixtures = c.fixtures.filter(f => f.id !== el.dataset.f); rerender(); },
+  'fx-add': el => { const c = db.comps.find(z => z.id === el.dataset.id); const last = c.fixtures.map(f => f.date).sort().pop(); c.fixtures.push({ id: uid('f'), date: last && last < c.end ? D.add(last, 1) : c.start, stage: '', opponent: '', us: '', them: '' }); rerender(`Added a fixture: ${c.name}`); },
+  'fx-del': el => { const c = db.comps.find(z => z.id === el.dataset.c); c.fixtures = c.fixtures.filter(f => f.id !== el.dataset.f); rerender(`Removed a fixture: ${c.name}`); },
   'entry-add': el => {
     const c = db.comps.find(z => z.id === el.dataset.id);
     const opts = c.squad.map(student).filter(Boolean);
     if (!opts.length) { toast('Pick the squad first'); return; }
     openDrawer({ title: 'Add result', sub: esc(c.name), body: `<form class="form" onsubmit="return false">${field('Student', sel('student', opts.map(s => [s.id, s.name]), opts[0].id), 'full')}${field('Event', inp('event', '', 'text', 'placeholder="K1 200m, 100m"'))}${field('Time or mark', inp('mark', '', 'text', 'placeholder="0:48.21"'))}${field('Placing', inp('placing', '', 'number', 'min="1"'))}</form>`, foot: `<button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="entry-save" data-id="${c.id}">Add</button>` });
   },
-  'entry-save': el => { const c = db.comps.find(z => z.id === el.dataset.id); const v = formData(); if (!v.event) { toast('Add the event'); return; } c.entries.push({ id: uid('e'), ...v }); closeDrawer(); rerender(); toast('Result added'); },
-  'entry-del': el => { const c = db.comps.find(z => z.id === el.dataset.c); c.entries = c.entries.filter(e => e.id !== el.dataset.e); rerender(); },
+  'entry-save': el => { const c = db.comps.find(z => z.id === el.dataset.id); const v = formData(); if (!v.event) { toast('Add the event'); return; } c.entries.push({ id: uid('e'), ...v }); closeDrawer(); rerender(`Added result: ${c.name}, ${v.event}`); toast('Result added'); },
+  'entry-del': el => { const c = db.comps.find(z => z.id === el.dataset.c); c.entries = c.entries.filter(e => e.id !== el.dataset.e); rerender(`Removed a result: ${c.name}`); },
   'print-excusal': () => { document.body.classList.add('print-excusal'); window.print(); setTimeout(() => document.body.classList.remove('print-excusal'), 500); },
-  letter: el => { const c = db.comps.find(z => z.id === el.dataset.c), sc = school(el.dataset.s); const t = letterText(c, sc); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast(`Letter for ${sc.short} copied. Paste it into an email or letterhead.`), () => openDrawer({ title: 'Letter text', body: `<textarea class="input" style="min-height:420px">${esc(t)}</textarea>` })); },
+  letter: el => { const c = db.comps.find(z => z.id === el.dataset.c), sc = school(el.dataset.s); openDrawer({ title: `Letter to ${esc(sc.short)}`, sub: 'Check it, edit if needed, then copy it into an email or onto letterhead.', body: `<textarea class="input" id="letter-text" data-autofocus="no" style="min-height:460px;font-family:inherit;font-size:.9rem;line-height:1.5">${esc(letterText(c, sc))}</textarea>`, foot: `<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="copy-letter">${svg('copy')}Copy text</button>` }); },
+  'copy-letter': () => { const t = $('#letter-text').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Letter copied'), () => { $('#letter-text').select(); toast('Press Ctrl+C to copy'); }); },
 
   // results
   'res-tab': el => { ui.res.tab = el.dataset.v; render(); },
   'award-new': () => awardForm(),
-  'award-save': () => { const v = formData(); const s = db.students.find(x => x.name.toLowerCase() === v.student.toLowerCase()); if (!s) { toast('Pick a student from the list'); return; } if (!v.title) { toast('Add a title'); return; } db.awards.push({ id: uid('a'), student: s.id, type: v.type, title: v.title, event: v.event, date: v.date, level: v.level }); closeDrawer(); rerender(); toast('Added'); },
-  'award-del': el => { if (!confirm('Remove this record?')) return; db.awards = db.awards.filter(a => a.id !== el.dataset.id); rerender(); },
+  'award-save': () => { const v = formData(); const s = db.students.find(x => x.name.toLowerCase() === v.student.toLowerCase()); if (!s) { toast('Pick a student from the list'); return; } if (!v.title) { toast('Add a title'); return; } db.awards.push({ id: uid('a'), student: s.id, type: v.type, title: v.title, event: v.event, date: v.date, level: v.level }); closeDrawer(); rerender(`Added ${v.type.toLowerCase()}: ${v.title}, ${s.name}`); toast('Added'); },
+  'award-del': el => { if (!confirm('Remove this record?')) return; db.awards = db.awards.filter(a => a.id !== el.dataset.id); rerender('Removed an award'); },
 
 
   // contacts
   'con-role': el => { ui.con.role = el.dataset.v; render(); },
   'person-new': () => personForm(null),
   'person-edit': el => personForm(person(el.dataset.id)),
-  'person-save': el => { const v = formData(); if (!v.name) { toast('Add a name'); return; } let p = person(el.dataset.id); if (!p) { p = { id: uid('p') }; db.people.push(p); } Object.assign(p, v); closeDrawer(); rerender(); toast('Saved'); },
-  'person-delete': el => { if (db.teams.some(t => t.coach === el.dataset.id) || db.schools.some(s => s.mentor === el.dataset.id || s.principal === el.dataset.id)) { toast('This person is linked to a team or school. Change that first.'); return; } if (!confirm('Delete this contact?')) return; db.people = db.people.filter(p => p.id !== el.dataset.id); closeDrawer(); rerender(); },
+  'person-save': el => { const v = formData(); if (!v.name) { toast('Add a name'); return; } let p = person(el.dataset.id); if (!p) { p = { id: uid('p') }; db.people.push(p); } Object.assign(p, v); closeDrawer(); rerender(`Saved contact: ${p.name}`); toast('Saved'); },
+  'person-delete': el => { if (db.teams.some(t => t.coach === el.dataset.id) || db.schools.some(s => s.mentor === el.dataset.id || s.principal === el.dataset.id)) { toast('This person is linked to a team or school. Change that first.'); return; } if (!confirm('Delete this contact?')) return; db.people = db.people.filter(p => p.id !== el.dataset.id); closeDrawer(); rerender('Deleted a contact'); },
 
   // deadlines
   'dl-new': () => dlForm(null),
   'dl-edit': el => dlForm(db.deadlines.find(d => d.id === el.dataset.id)),
-  'dl-save': el => { const v = formData(); if (!v.title) { toast('Add what is due'); return; } let d = db.deadlines.find(x => x.id === el.dataset.id); if (!d) { d = { id: uid('k'), done: false }; db.deadlines.push(d); } Object.assign(d, v); closeDrawer(); rerender(); toast('Saved'); },
-  'dl-delete': el => { db.deadlines = db.deadlines.filter(d => d.id !== el.dataset.id); closeDrawer(); rerender(); },
+  'dl-save': el => { const v = formData(); if (!v.title) { toast('Add what is due'); return; } let d = db.deadlines.find(x => x.id === el.dataset.id); if (!d) { d = { id: uid('k'), done: false }; db.deadlines.push(d); } Object.assign(d, v); closeDrawer(); rerender(`Saved key date: ${d.title}`); toast('Saved'); },
+  'dl-delete': el => { db.deadlines = db.deadlines.filter(d => d.id !== el.dataset.id); closeDrawer(); rerender('Deleted a key date'); },
 
   // budget
   'bud-sport': el => { ui.bud.sport = el.dataset.v; render(); setTimeout(() => { const t = $$('.card h2').find(h => h.textContent === 'Spending'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); },
@@ -1243,18 +1346,19 @@ const ACT = {
     if (v.type === 'SVP' && q.steps.length === 8 && !q.steps.some(s => s.done)) q.steps = ['AOR approved', 'Quotes obtained', 'PO issued', 'Delivered', 'Paid'].map(name => ({ name, due: '', done: false }));
     q.steps.forEach((s, i) => { if (`due${i}` in v) s.due = v[`due${i}`]; if (`done${i}` in v) s.done = v[`done${i}`]; });
     Object.assign(q, { title: v.title, sport: v.sport, type: v.type, vendor: v.vendor, value: Number(v.value) || 0 });
-    closeDrawer(); rerender(); toast('Saved');
+    closeDrawer(); rerender(`Updated procurement: ${q.title}`); toast('Saved');
   },
-  'proc-delete': el => { if (!confirm('Delete this procurement record?')) return; db.procurements = db.procurements.filter(q => q.id !== el.dataset.id); db.spend.forEach(m => { if (m.proc === el.dataset.id) m.proc = ''; }); closeDrawer(); rerender(); },
+  'proc-delete': el => { if (!confirm('Delete this procurement record?')) return; db.procurements = db.procurements.filter(q => q.id !== el.dataset.id); db.spend.forEach(m => { if (m.proc === el.dataset.id) m.proc = ''; }); closeDrawer(); rerender('Deleted a procurement record'); },
   'spend-new': () => spendForm(),
-  'spend-save': () => { const v = formData(); const amount = Number(v.amount); if (!v.item || !amount) { toast('Add the item and amount'); return; } db.spend.push({ id: uid('m'), ...v, amount }); closeDrawer(); rerender(); toast('Spending added'); },
-  'spend-del': el => { if (!confirm('Remove this line?')) return; db.spend = db.spend.filter(m => m.id !== el.dataset.id); rerender(); },
+  'spend-save': () => { const v = formData(); const amount = Number(v.amount); if (!v.item || !amount) { toast('Add the item and amount'); return; } db.spend.push({ id: uid('m'), ...v, amount }); closeDrawer(); rerender(`Added spending: ${v.item} (${money(amount)})`); toast('Spending added'); },
+  'spend-del': el => { if (!confirm('Remove this line?')) return; db.spend = db.spend.filter(m => m.id !== el.dataset.id); rerender('Removed a spending line'); },
 
   // settings
-  'set-today': el => { db.settings.today = el.dataset.v === 'real' ? D.iso(new Date(Date.now() + 8 * 3600e3)) : el.dataset.v; ui.cal.month = ''; ui.att.sess = ''; rerender(); toast('Today is now ' + D.fmt(db.settings.today, true)); },
-  theme: el => { db.settings.theme = el.dataset.v; applyTheme(); rerender(); },
-  export: () => download(`sports-desk-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'),
-  reset: () => { if (!confirm('Replace everything on this device with the original demo data?')) return; db = buildSeed(); Object.assign(ui.roster, { sel: [] }); ui.cal.month = ''; ui.att.sess = ''; applyTheme(); rerender(); toast('Demo data restored'); },
+  'set-today': el => { db.settings.today = el.dataset.v === 'real' ? D.iso(new Date(Date.now() + 8 * 3600e3)) : el.dataset.v; ui.cal.month = ''; ui.cal.week = ''; ui.att.sess = ''; rerender(); toast('Today is now ' + D.fmt(db.settings.today, true)); },
+  theme: el => { me.theme = el.dataset.v; saveMe(); applyTheme(); render(); toast(`Theme: ${THEMES.find(t => t.id === me.theme).name}`); },
+  activity: () => openDrawer({ title: 'Recent changes', sub: 'Everyone\'s changes, newest first', body: activityList(db.activity.slice(0, 150)) }),
+  export: () => { download(`sports-desk-${today()}.json`, JSON.stringify(db, null, 1), 'application/json'); toast('All data exported to one file'); },
+  reset: () => { if (!confirm('Replace everything on this device with the original demo data?')) return; db = buildSeed(); Object.assign(ui.roster, { sel: [] }); ui.cal.month = ''; ui.cal.week = ''; ui.att.sess = ''; applyTheme(); rerender(); toast('Demo data restored'); },
   'team-new': () => teamForm(),
   'team-save': () => {
     const v = formData();
@@ -1274,7 +1378,7 @@ const ACT = {
     let n = 0;
     D.range(today(), endT4).forEach(d => { if (!days.includes(D.dow(d)) || holidayOn(d)) return; const p = periodOn(d); if (p && p.kind === 'break') return; db.sessions.push({ id: uid('x'), type: 'training', status: 'scheduled', note: '', kind: '', title: '', teams: [id], date: d, start: v.start, end: v.end, venue: v.venue }); n++; });
     db.sessions.sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
-    closeDrawer(); rerender(); toast(`${teamName(id)} added with ${n} sessions`);
+    closeDrawer(); rerender(`Added team: ${teamName(id)}`); toast(`${teamName(id)} added with ${n} sessions`);
   },
   'school-new': () => schoolForm(),
   'school-save': () => {
@@ -1282,29 +1386,29 @@ const ACT = {
     const sc = { id: uid('sc'), name: v.name, short: v.short || v.name.split(' ')[0] };
     if (v.mentor) { const p = { id: uid('p'), role: 'mentor', name: v.mentor, title: 'School Mentor', org: v.name, school: sc.id, email: '', phone: '' }; db.people.push(p); sc.mentor = p.id; }
     if (v.principal) { const p = { id: uid('p'), role: 'principal', name: v.principal, title: 'Principal', org: v.name, school: sc.id, email: '', phone: '' }; db.people.push(p); sc.principal = p.id; }
-    db.schools.push(sc); closeDrawer(); rerender(); toast('School added');
+    db.schools.push(sc); closeDrawer(); rerender(`Added school: ${sc.name}`); toast('School added');
   },
 };
 const CHANGE = {
-  role: el => { db.settings.role = el.value; ui.att.sess = ''; ui.roster.sel = []; rerender(); toast(isAdmin() ? 'Viewing as programme lead' : `Viewing as ${person(el.value).name}`); },
+  role: el => { me.role = el.value; saveMe(); ui.att.sess = ''; ui.roster.sel = []; render(); toast(isAdmin() ? 'Viewing as programme lead' : `Viewing as ${person(el.value).name}`); },
   'roster-f': el => { ui.roster[el.dataset.k] = el.value; ui.roster.sel = []; render(); },
   'cal-team': el => { ui.cal.team = el.value; render(); },
   'att-team': el => { ui.att.team = el.value; ui.att.sess = ''; ui.att.draft = null; render(); },
   'att-low': el => { ui.att.low = el.checked; render(); },
-  threshold: el => { const v = Math.max(50, Math.min(100, Number(el.value) || 75)); db.settings.threshold = v; rerender(); },
+  threshold: el => { const v = Math.max(50, Math.min(100, Number(el.value) || 75)); db.settings.threshold = v; rerender(`Set the attendance threshold to ${v}%`); },
   'comp-f': el => { ui.comp[el.dataset.k] = el.value; render(); },
   'res-f': el => { ui.res[el.dataset.k] = el.value; render(); },
   'dl-f': el => { ui.dl[el.dataset.k] = el.value; render(); },
   'dl-showdone': el => { ui.dl.done = el.checked; render(); },
-  'dl-done': el => { const d = db.deadlines.find(x => x.id === el.dataset.id); d.done = el.checked; rerender(); toast(d.done ? 'Marked done' : 'Marked not done'); },
+  'dl-done': el => { const d = db.deadlines.find(x => x.id === el.dataset.id); d.done = el.checked; rerender(`${d.done ? 'Ticked done' : 'Reopened'}: ${d.title}`); toast(d.done ? 'Marked done' : 'Marked not done'); },
   'bud-f': el => { ui.bud.sport = el.value; render(); },
-  placing: el => { const c = db.comps.find(z => z.id === el.dataset.id); c.placing = el.value.trim(); rerender(); toast('Placing saved'); },
-  squad: el => { const c = db.comps.find(z => z.id === el.dataset.c); const id = el.dataset.id; c.squad = el.checked ? [...new Set([...c.squad, id])] : c.squad.filter(x => x !== id); rerender(); },
-  fx: el => { const c = db.comps.find(z => z.id === el.dataset.c); const f = c.fixtures.find(x => x.id === el.dataset.f); f[el.dataset.k] = el.value.trim(); rerender(); },
-  set: el => { const k = el.dataset.k; db.settings[k] = k === 'year' ? Number(el.value) : el.value; if (k === 'today') { ui.cal.month = ''; ui.att.sess = ''; } rerender(); },
+  placing: el => { const c = db.comps.find(z => z.id === el.dataset.id); c.placing = el.value.trim(); rerender(`Entered placing: ${c.name}, ${c.placing || 'cleared'}`); toast('Placing saved'); },
+  squad: el => { const c = db.comps.find(z => z.id === el.dataset.c); const id = el.dataset.id; c.squad = el.checked ? [...new Set([...c.squad, id])] : c.squad.filter(x => x !== id); rerender(`${el.checked ? 'Added to' : 'Removed from'} squad: ${(student(id) || {}).name}, ${c.name}`); },
+  fx: el => { const c = db.comps.find(z => z.id === el.dataset.c); const f = c.fixtures.find(x => x.id === el.dataset.f); f[el.dataset.k] = el.value.trim(); rerender(`Updated fixture: ${c.name}, ${f.opponent || f.stage}`); },
+  set: el => { const k = el.dataset.k; db.settings[k] = k === 'year' ? Number(el.value) : el.value; if (k === 'today') { ui.cal.month = ''; ui.cal.week = ''; ui.att.sess = ''; } rerender(k === 'today' ? '' : `Changed programme ${k}`); },
   import: el => {
     const file = el.files[0]; if (!file) return;
-    file.text().then(t => { const x = JSON.parse(t); if (!x.meta || !x.students || !x.sessions) throw new Error('bad'); if (!confirm('Replace the data on this device with this file?')) return; db = x; applyTheme(); rerender(); toast('Data imported'); }).catch(() => toast('That file is not a Sports Desk export'));
+    file.text().then(t => { const x = JSON.parse(t); if (!x.meta || !x.students || !x.sessions) throw new Error('bad'); if (!confirm('Replace the data on this device with this file?')) return; db = x; if (!db.activity) db.activity = []; delete db.settings.role; rerender('Imported a data file'); toast('Data imported'); }).catch(() => toast('That file is not a Sports Desk export'));
   },
 };
 const INPUT = {
@@ -1340,4 +1444,13 @@ function closeDrawerSilently() { $('#drawer').classList.remove('open'); $('#scri
 // keyboard reach for clickable rows and cells
 new MutationObserver(() => $$('tr[data-act], .cell[data-act], .li[data-act], span.ev[data-act]').forEach(el => { if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0'); })).observe($('#page'), { childList: true, subtree: true });
 
-load(); applyTheme(); render();
+load(); loadMe(); applyTheme(); render();
+// another tab (another person, in this prototype) saved: take their copy and redraw
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return;
+  try { db = JSON.parse(e.newValue); } catch (err) { return; }
+  if (!db.activity) db.activity = [];
+  render();
+  const last = db.activity[0];
+  if (last) toast(`${last.by}: ${last.summary}`);
+});

@@ -5,23 +5,27 @@ One console for a multi school sports programme: who is in it, when they train, 
 Address once merged: `https://harmanjohll.github.io/genapp/sports/`
 
 ## Try it
+- **How to use** (sidebar): eight short clips, one task each, with the steps written out under each. Start here.
 - **Viewing as** (top bar): switch between the programme lead (admin) and any coach. A coach sees only their teams, can mark attendance, enter results and pick squads, and does not see the budget.
+- **Two people at once:** open the app in a second tab and set Viewing as to a coach there. A change in one tab appears in the other within a second, with a note of who made it.
 - **Today** (top bar, set in Settings): the demo runs on 22 Mar 2027, the week Water Polo B Div starts NSG at Our Tampines Hub. Presets jump to the February intake and the April NSG season.
-- **Settings, Reset demo data** puts everything back. Data lives in this browser only.
+- **Settings, Theme**: Olive Grove (cream and olive, the default), Clay Court (sand and terracotta), Pool Deck (white and deep teal) or Night Track (charcoal and lime). Each person's choice is their own.
+- **Settings, Reset demo data** puts everything back. In this prototype the shared data lives in this browser.
 
 ## What it does
 | Page | What it covers |
 | --- | --- |
 | Dashboard | Headcount by sport, school and level; this week's training; upcoming competitions; a "Needs attention" list (unmarked sessions, students under the attendance threshold, deadlines, squads not picked, probation) |
 | Roster | Every student with school, level, sport and division, status (active, probation, withdrawn) and attendance. Filters, sort, bulk status change, CSV export. **February intake** pastes in a list from try outs; **New year** moves everyone up a level and graduates Sec 4 and 5 |
-| Training calendar | One calendar per team (Water Polo B and C are separate), month or list view. Public holidays, school holidays and exam weeks, cancellations with a reason, special days (leadership, bonding, camps, briefings). Weekly runs of sessions. A calendar file students can add to their phones |
+| Training calendar | One calendar per team (Water Polo B and C are separate). Week view by the hour (the default; click an empty time to add a session), month view and a list. Public holidays, school holidays and exam weeks, cancellations with a reason, special days (leadership, bonding, camps, briefings). Weekly runs of sessions. A calendar file students can add to their phones |
 | Attendance | Coaches mark P, L, E or A per session. Summary by term, year or last four weeks; anyone under the threshold (75% by default) is flagged; the lead can move a flagged student to probation in one click |
 | Competitions | NSG and other events with dates, venue, division, squad, fixtures and scores (team sports) or events and marks (individual sports). An excusal list by school for match days that fall on school days, and a letter to each principal to copy |
 | Results and achievements | Placings flow in from competition results; awards, colours and national selections are added by hand. A one page management summary to print |
 | Contacts | Coaches, school mentors, principals, SportSG and NSA contacts. Type a student's name to get their coach, mentor and principal |
 | Key dates | PES, try outs, applications, ballots, excusal letters, clearances, grouped as overdue, next two weeks, then by month. Procurement steps appear here too |
 | Budget and vendors | Allocation, spent, committed and available by sport; ITQ and SVP milestones from AOR to payment, with late steps flagged; spending lines |
-| Settings | Programme name and year, threshold, add a sport, team or school, export and import all data |
+| How to use | Eight clips with captions, and the same steps in writing |
+| Settings | Theme, programme name and year, threshold, add a sport, team or school, recent changes by everyone, export and import all data |
 
 ## Files
 | File | What it is |
@@ -30,8 +34,26 @@ Address once merged: `https://harmanjohll.github.io/genapp/sports/`
 | `app.css` | All styles, light and dark |
 | `app.js` | Views, routes and actions |
 | `seed.js` | Date helpers and the made up 2027 dataset |
+| `fonts/` | The seven typefaces the themes use, self hosted (open licence) |
+| `guide/` | The clips (`.mp4`, with `.jpg` posters), their steps (`clips.js`) and the script that records them (`record.js`) |
+| `BACKEND.md` | The brief for whoever builds the shared, secure server |
 
 No build step and no libraries. Open `index.html` from disk or any web server.
+
+## Sharing, now and later
+Everyone works on one shared copy of the data, and every save writes a line to a change log (who, what, when) shown on the dashboard and in Settings. Each person's own choices (who they are, their theme) are kept apart from the shared data.
+
+In this prototype the shared copy is in the browser, so sharing works between tabs on one device. The real version needs a central server: sign in, permissions checked on every request, live updates, no silent overwrites, and an audit trail. **`BACKEND.md` is the brief to hand over**: roles and permissions, the data, the operations, privacy, calendar feeds, moving in, acceptance tests, and the decisions to make first.
+
+## Recording the clips again
+After changing a screen, re-record the clips so they match. From the repository root, with Node, Playwright and ffmpeg installed:
+
+```
+node sports/guide/record.js            # all eight
+node sports/guide/record.js calendar   # one, by id
+```
+
+Captions come from `guide/clips.js`, which also fills the How to use page; actions are in `guide/record.js`.
 
 ## The data, for the Spaceship port
 Settings, Export all data gives one JSON file with these tables. Each maps to a list or table in Spaceship.
