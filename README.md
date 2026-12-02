@@ -15,7 +15,7 @@ The E21CC Log and Paths are two separate apps. Each has its own folder, address,
 ## Other apps
 | App | Open | What it is |
 | --- | --- | --- |
-| Sports Desk | [`sports/`](sports/) | A multi school sports programme: roster, training calendars, competitions, attendance, results, contacts, key dates and budget. Prototype with made up data; see [`sports/README.md`](sports/README.md) |
+| Sports Desk | [`sports/`](sports/) | A multi school sports programme: roster, training calendars, competitions, attendance, results, contacts, key dates and budget, with how to use clips and four themes. Prototype with made up data; see [`sports/README.md`](sports/README.md), and [`sports/BACKEND.md`](sports/BACKEND.md) for the server brief |
 | Haze Ops | [`ops/`](ops/) | Live NEA readings matched to MOE's school haze measures for each band |
 | House System | [`houses/decide.html`](houses/decide.html), [`houses/`](houses/) | BTY house system design: the decision dashboard, the evidence, and the working papers |
 | ECDM | [`ecdm/`](ecdm/) | Singapore Energy: a civic dashboard on Singapore's energy exposure, with a map and weekly signals |

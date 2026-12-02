@@ -45,13 +45,13 @@ function buildSeed() {
   ];
   // Sport order fixes each sport's colour slot; never reorder, only append.
   const sports = [
-    { id: 'wp', name: 'Water Polo', format: 'team' },
-    { id: 'hk', name: 'Hockey', format: 'team' },
-    { id: 'cn', name: 'Canoeing', format: 'individual' },
-    { id: 'at', name: 'Athletics', format: 'individual' },
-    { id: 'bd', name: 'Badminton', format: 'team' },
-    { id: 'fb', name: 'Floorball', format: 'team' },
-    { id: 'nb', name: 'Netball', format: 'team' },
+    { id: 'wp', name: 'Water Polo', short: 'WP', format: 'team' },
+    { id: 'hk', name: 'Hockey', short: 'HKY', format: 'team' },
+    { id: 'cn', name: 'Canoeing', short: 'CAN', format: 'individual' },
+    { id: 'at', name: 'Athletics', short: 'ATH', format: 'individual' },
+    { id: 'bd', name: 'Badminton', short: 'BAD', format: 'team' },
+    { id: 'fb', name: 'Floorball', short: 'FLB', format: 'team' },
+    { id: 'nb', name: 'Netball', short: 'NET', format: 'team' },
   ];
 
   /* ---------- contacts ---------- */
@@ -369,9 +369,23 @@ function buildSeed() {
   P('2027-03-12', 'at', 'Track Supplies SG', 'Starting blocks and hurdles', 2400, qAt);
   P('2027-03-15', 'wp', 'Our Tampines Hub', 'Pre NSG camp: pool hire and meals', 2950);
 
+  /* ---------- who changed what (a central server writes these for real) ---------- */
+  const lead = tic.name, ex = people.find(p => p.title.startsWith('Programme Executive')).name;
+  const activity = [
+    ['2027-03-19T18:42', coach.wp.name, 'Marked attendance: Pre NSG camp, Water Polo B, 19 Mar'],
+    ['2027-03-19T17:05', coach.at.name, 'Marked attendance: Athletics C Div, 18 Mar'],
+    ['2027-03-19T09:30', lead, 'Ticked done: NSG Water Polo fixture ballot'],
+    ['2027-03-18T16:20', ex, 'Added spending: Pre NSG camp: pool hire and meals ($2,950)'],
+    ['2027-03-17T11:12', lead, 'Picked the squad: NSG Water Polo B Division (13 students)'],
+    ['2027-03-12T15:48', coach.hk.name, 'Added award: Most Improved Player, Term 1'],
+    ['2027-03-05T10:02', lead, 'Changed status to withdrawn: 3 students'],
+    ['2027-02-16T08:55', lead, 'Added February intake: 31 students'],
+  ].map(([at, by, summary], i) => ({ id: 'v' + i, at, by, summary }));
+
   return {
     meta: { version: 1, seeded: true },
-    settings: { programme: 'Combined Schools Sports Programme', year: 2027, today, threshold: 75, role: 'admin', theme: 'auto' },
+    settings: { programme: 'Combined Schools Sports Programme', year: 2027, today, threshold: 75 },
+    activity,
     schools, sports, teams, people, holidays, periods, terms, students, sessions, att, comps, awards, deadlines, budget, procurements, spend,
   };
 }
