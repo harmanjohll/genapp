@@ -48,15 +48,16 @@ window.CLIPS = [
     ],
   },
   {
-    id: 'competitions', title: 'Competitions, squads and excusal letters', role: 'programme lead or coach',
-    summary: 'Pick a squad, enter scores, and send each school its excusal letter.',
+    id: 'competitions', title: 'Competitions: flow board, squads and letters', role: 'programme lead or coach',
+    summary: 'Move each event through its preparation, pick a squad, enter scores and send excusal letters.',
     steps: [
-      'Competitions lists NSG and other events, with a countdown to each.',
-      'Open one to see its dates, venue, division and squad.',
+      'Competitions opens on the flow board: planning, paperwork, squad and letters, ready, competing, results.',
+      'Drag a card to the next column as work gets done, or open it and tick items off.',
+      'Calendar shows the same events by date. List shows them as cards.',
+      'Open a competition to see its dates, venue, division and squad.',
       'Tick students in or out of the squad. Anyone on probation is marked.',
       'Enter the score after each match; the result fills in.',
-      'The excusal list groups the squad by school, for match days on school days.',
-      'Letter opens a ready letter for each principal, to check, edit and copy.',
+      'The excusal list groups the squad by school. Letter opens a ready letter for each principal.',
     ],
   },
   {
@@ -73,10 +74,11 @@ window.CLIPS = [
     id: 'admin', title: 'Key dates, contacts and budget', role: 'programme lead',
     summary: 'Keep on top of deadlines, find the right person, and track spending.',
     steps: [
-      'Key dates groups deadlines: overdue, the next two weeks, then by month. Tick when done.',
+      'Key dates opens as a board: to do, in progress and done. Late items show in red.',
+      'Drag a card as work moves along. Calendar shows the same dates by month.',
       'Contacts: type a student\'s name to get their coach, school mentor and principal.',
       'Budget shows spending by sport against the year\'s allocation.',
-      'Each ITQ or purchase shows its milestones. Open one to tick steps and set dates.',
+      'Procurement has a board too: drag an ITQ along, or open it to tick steps and set dates.',
     ],
   },
   {

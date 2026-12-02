@@ -5,11 +5,18 @@
 const KEY = 'sportsdesk.v1';      // shared programme data (a central server holds this in the real app)
 const MEKEY = 'sportsdesk.me';     // this person's own choices: who they are, their theme
 let db;
-let me = { role: 'admin', theme: 'olive' };
+let me = { role: 'admin', theme: 'olive', views: { comp: 'flow', dl: 'flow', proc: 'flow' } };
 
 /* ================= store ================= */
 function load() {
-  try { const raw = localStorage.getItem(KEY); if (raw) { const x = JSON.parse(raw); if (x && x.meta && x.meta.version === 1) { db = x; return; } } } catch (e) { /* fall through to seed */ }
+  try {
+    let raw = localStorage.getItem(KEY);
+    if (raw) {
+      // version 1 named one real school; version 2 uses only made up schools. Rename in place, keep everything else.
+      if (raw.includes('"version":1')) raw = raw.replace(/Beatty Secondary School/g, 'Ashgrove Secondary School').replace(/"bty"/g, '"ags"').replace(/Beatty/g, 'Ashgrove').replace('"version":1', '"version":2');
+      const x = JSON.parse(raw); if (x && x.meta && x.meta.version === 2) { db = x; save(); return; }
+    }
+  } catch (e) { /* fall through to seed */ }
   db = buildSeed(); save();
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast('Could not save on this device'); } }
@@ -19,6 +26,9 @@ function loadMe() {
   if (!THEMES.some(t => t.id === me.theme)) me.theme = me.theme === 'dark' ? 'night' : 'olive';
   if (me.role !== 'admin' && !person(me.role)) me.role = 'admin';
   if (!db.activity) db.activity = [];
+  me.views = Object.assign({ comp: 'flow', dl: 'flow', proc: 'flow' }, me.views || {});
+  db.comps.forEach(c => { if (!c.prep) c.prep = { entry: true, pes: true, clearance: true, letters: true }; });
+  db.deadlines.forEach(d => { if (!d.status) d.status = d.done ? 'done' : 'todo'; });
 }
 function saveMe() { try { localStorage.setItem(MEKEY, JSON.stringify(me)); } catch (e) { /* per device only */ } }
 const whoAmI = () => isAdmin() ? ((db.people.find(p => p.role === 'staff') || {}).name || 'Programme lead') : (person(me.role) || {}).name || 'Coach';
@@ -764,6 +774,96 @@ function attSummary() {
     </div>`;
 }
 
+/* ================= FLOW BOARDS AND CALENDARS (shared by competitions, key dates, procurement) ================= */
+function viewSwitch(key, opts) {
+  return `<div class="seg" role="group" aria-label="View">${opts.map(([v, l]) => `<button class="${me.views[key] === v ? 'on' : ''}" data-act="view" data-k="${key}" data-v="${v}" aria-pressed="${me.views[key] === v}">${l}</button>`).join('')}</div>`;
+}
+// cols: [{ id, title, hint, drop }]; cards: [{ id, col, html, drag }]
+function board(key, cols, cards, cap = {}) {
+  return `<div class="board" data-board="${key}">${cols.map(c => {
+    let list = cards.filter(x => x.col === c.id); const more = cap[c.id] && list.length > cap[c.id] ? list.length - cap[c.id] : 0; if (more) list = list.slice(0, cap[c.id]);
+    return `<div class="bcol" data-board="${key}" data-col="${c.id}" ${c.drop ? 'data-drop="1"' : ''}>
+      <div class="bcol-h"><h3>${esc(c.title)}</h3><span class="count-pill">${cards.filter(x => x.col === c.id).length}</span></div>
+      ${c.hint ? `<div class="bcol-hint">${esc(c.hint)}</div>` : ''}
+      ${list.map(x => `<div class="bcard" ${x.drag ? 'draggable="true"' : ''} data-board="${key}" data-card="${x.id}" ${x.act ? `data-act="${x.act}" data-id="${x.id}"` : ''} tabindex="0">${x.html}</div>`).join('')}
+      ${more ? `<div class="muted small">and ${more} earlier</div>` : ''}
+      ${!list.length ? '<div class="bcol-empty">Nothing here</div>' : ''}
+    </div>`;
+  }).join('')}</div>
+  ${cols.some(c => c.drop) ? '<p class="muted small" style="margin-top:8px">Drag a card to another column to move it, or open it to tick items off.</p>' : ''}`;
+}
+// a month grid for any dated items: items [{ date, html }]
+function monthGrid(key, items) {
+  ui.mcal = ui.mcal || {};
+  const m = ui.mcal[key] || (ui.mcal[key] = today().slice(0, 7));
+  const fd = D.parse(m + '-01'), last = D.iso(new Date(Date.UTC(fd.getUTCFullYear(), fd.getUTCMonth() + 1, 0)));
+  const cells = D.range(D.monday(m + '-01'), D.add(D.monday(last), 6)).map(d => {
+    const its = items.filter(i => i.date === d), h = holidayOn(d);
+    return `<div class="cell ${d.slice(0, 7) !== m ? 'out' : ''} ${h ? 'hol' : ''} ${d === today() ? 'today' : ''}"><span class="dn">${D.parse(d).getUTCDate()}</span>${h ? `<span class="band">${esc(h.name)}</span>` : ''}
+      ${its.slice(0, 4).map(i => i.html).join('')}${its.length > 4 ? `<div class="more">${its.length - 4} more</div>` : ''}
+      <div class="dots">${its.map(i => `<i style="--c:${i.color || 'var(--accent)'}"></i>`).join('')}</div></div>`;
+  }).join('');
+  return `<div class="filters"><button class="btn sm" data-act="mcal-move" data-k="${key}" data-n="-1" aria-label="Previous month">${svg('left')}</button>
+      <b style="min-width:130px;text-align:center">${D.MONTH[fd.getUTCMonth()]} ${fd.getUTCFullYear()}</b>
+      <button class="btn sm" data-act="mcal-move" data-k="${key}" data-n="1" aria-label="Next month">${svg('right')}</button>
+      <button class="btn sm ghost" data-act="mcal-today" data-k="${key}">Today</button></div>
+    <div class="cal mcal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="dh">${d}</div>`).join('')}${cells}</div>`;
+}
+const prog = (done, total) => `<span class="prog" aria-label="${done} of ${total} done">${Array.from({ length: total }, (_, i) => `<i class="${i < done ? 'done' : ''}"></i>`).join('')}</span>`;
+
+/* competitions: stages come from the preparation checklist and the dates */
+const COMP_COLS = [
+  { id: 'plan', title: 'Planning', hint: 'Entry not yet submitted', drop: true },
+  { id: 'paper', title: 'Paperwork', hint: 'PES and clearance', drop: true },
+  { id: 'squad', title: 'Squad and letters', hint: 'Pick the squad, send excusal letters', drop: true },
+  { id: 'ready', title: 'Ready', hint: 'All done before the first match', drop: true },
+  { id: 'live', title: 'Competing', hint: 'Moves here on its dates' },
+  { id: 'done', title: 'Results', hint: 'Enter the placing' },
+];
+const PREP = [['entry', 'Entry submitted', 'plan'], ['pes', 'PES submitted', 'paper'], ['clearance', 'Clearance done', 'paper'], ['squad', 'Squad picked', 'squad'], ['letters', 'Excusal letters sent', 'squad']];
+const prepDone = (c, k) => k === 'squad' ? c.squad.length > 0 : !!(c.prep || {})[k];
+function compStage(c) { const s = compStatus(c); if (s === 'done') return 'done'; if (s === 'live') return 'live'; for (const [k, , st] of PREP) if (!prepDone(c, k)) return st; return 'ready'; }
+function moveComp(c, col) {
+  const order = COMP_COLS.map(x => x.id), to = order.indexOf(col);
+  if (to < 0 || !COMP_COLS[to].drop) { toast('Competitions move to Competing and Results on their own dates'); return false; }
+  if (compStatus(c) !== 'upcoming') { toast('This one has started; its column follows its dates'); return false; }
+  PREP.forEach(([k, , st]) => { if (k === 'squad') return; c.prep[k] = order.indexOf(st) < to; });
+  if (to > order.indexOf('squad') && !c.squad.length) toast('Pick the squad on the competition page to finish this stage');
+  return true;
+}
+function compDrawer(id) {
+  const c = db.comps.find(z => z.id === id); if (!c) return;
+  const canEdit = isAdmin() || c.teams.some(t => myTeams().includes(t));
+  openDrawer({
+    title: esc(c.name), sub: `${D.span(c.start, c.end)}, ${esc(c.venue)}`,
+    body: `<div class="actions mb"><span class="tag">${esc(c.series)}</span>${c.teams.map(teamChip).join('')}<span class="pill info">${esc(COMP_COLS.find(x => x.id === compStage(c)).title)}</span></div>
+      <div class="section-t">Preparation</div>
+      <div class="list">${PREP.map(([k, label]) => `<label class="li check" style="color:var(--ink)"><input type="checkbox" ${prepDone(c, k) ? 'checked' : ''} ${!canEdit || k === 'squad' ? 'disabled' : ''} data-change="prep" data-c="${c.id}" data-k="${k}"> <span class="grow">${label}</span>${k === 'squad' ? `<span class="muted small">${plural(c.squad.length, 'student')}, set on the competition page</span>` : ''}</label>`).join('')}</div>`,
+    foot: `<button class="btn" data-act="close">Close</button><a class="btn primary" href="#/competition/${c.id}" data-act="close-nav">Open competition</a>`,
+  });
+}
+
+/* key dates: To do, In progress, Done */
+const DL_COLS = [{ id: 'todo', title: 'To do', drop: true }, { id: 'doing', title: 'In progress', drop: true }, { id: 'done', title: 'Done', drop: true }];
+
+/* procurement: the column is the step being worked on */
+const PROC_COLS = [
+  { id: 'aor', title: 'Approval (AOR)', drop: true }, { id: 'quote', title: 'Quotation', drop: true }, { id: 'award', title: 'Evaluation and award', drop: true },
+  { id: 'order', title: 'Purchase order', drop: true }, { id: 'deliv', title: 'Delivery', drop: true }, { id: 'pay', title: 'Payment', drop: true }, { id: 'complete', title: 'Complete', drop: true },
+];
+const STEP_COL = { 'AOR approved': 'aor', 'ITQ published': 'quote', 'ITQ closed': 'quote', 'Quotes obtained': 'quote', 'Evaluation done': 'award', 'Award approved': 'award', 'PO issued': 'order', 'Delivered': 'deliv', 'Paid': 'pay' };
+const procCol = q => { const st = procState(q); return st.next ? (STEP_COL[st.next.name] || 'aor') : 'complete'; };
+function moveProc(q, col) {
+  const order = PROC_COLS.map(x => x.id), to = order.indexOf(col);
+  q.steps.forEach(s => { s.done = order.indexOf(STEP_COL[s.name] || 'aor') < to; });
+  return true;
+}
+const DROP = {
+  comp: (id, col) => { const c = db.comps.find(z => z.id === id); if (!c || compStage(c) === col) return; if (moveComp(c, col)) rerender(`Moved ${c.name} to ${COMP_COLS.find(x => x.id === col).title}`); },
+  dl: (id, col) => { const d = db.deadlines.find(z => z.id === id); if (!d || d.status === col) return; d.status = col; d.done = col === 'done'; rerender(`Moved key date to ${DL_COLS.find(x => x.id === col).title}: ${d.title}`); },
+  proc: (id, col) => { const q = db.procurements.find(z => z.id === id); if (!q || procCol(q) === col) return; moveProc(q, col); rerender(`Moved ${q.title} to ${PROC_COLS.find(x => x.id === col).title}`); },
+};
+
 /* ================= COMPETITIONS ================= */
 VIEWS.competitions = () => {
   const f = ui.comp, teams = myTeams();
@@ -773,15 +873,37 @@ VIEWS.competitions = () => {
   if (f.when === 'upcoming') list = list.filter(c => compStatus(c) !== 'done').sort(by('start'));
   else if (f.when === 'done') list = list.filter(c => compStatus(c) === 'done').sort((a, b) => b.start.localeCompare(a.start));
   else list.sort(by('start'));
+  const v = me.views.comp;
+  let body = '';
+  if (v === 'flow') {
+    const all = db.comps.filter(c => c.teams.some(t => teams.includes(t)) && (!f.sport || team(c.team).sport === f.sport) && (!f.series || c.series === f.series));
+    const cards = all.map(c => {
+      const st = compStage(c), n = PREP.filter(([k]) => prepDone(c, k)).length, canEdit = isAdmin() || c.teams.some(t => teams.includes(t));
+      const next = PREP.find(([k]) => !prepDone(c, k));
+      return { id: c.id, col: st, drag: canEdit && compStatus(c) === 'upcoming', act: 'comp-card', sort: st === 'done' ? -D.parse(c.end) : D.parse(c.start),
+        html: `<div class="bcard-top"><span class="tag">${esc(c.series)}</span>${st === 'done' ? (c.placing ? `<span class="pill info">${esc(c.placing)}</span>` : '<span class="pill warn">Placing to enter</span>') : st === 'live' ? '<span class="pill good">On now</span>' : `<span class="countdown">${relDays(c.start)}</span>`}</div>
+          <div class="t1">${esc(c.name)}</div><div class="t2">${D.span(c.start, c.end)}</div>
+          <div class="bcard-foot">${c.teams.map(teamChip).join('')}</div>
+          ${st !== 'done' && st !== 'live' ? `<div class="bcard-foot">${prog(n, PREP.length)}<span class="muted small">${next ? 'Next: ' + next[1] : 'Ready'}</span></div>` : ''}` };
+    }).sort((a, b) => a.sort - b.sort);
+    body = board('comp', COMP_COLS, cards, { done: 6 });
+  } else if (v === 'calendar') {
+    const items = [];
+    db.comps.filter(c => c.teams.some(t => teams.includes(t)) && (!f.sport || team(c.team).sport === f.sport) && (!f.series || c.series === f.series)).forEach(c => compDays(c).forEach(d => {
+      const fx = c.fixtures.find(x => x.date === d);
+      items.push({ date: d, color: sportColor(team(c.team).sport), html: `<a class="ev comp" style="--c:${sportColor(team(c.team).sport)}" href="#/competition/${c.id}"><span class="t">${fx ? esc(fx.stage) : esc(c.series)}</span>${esc(c.name)}</a>` });
+    }));
+    body = monthGrid('comp', items);
+  }
   return `
     <div class="page-head"><div><h1>Competitions</h1><p>NSG and other events: dates, venue, division, squad, fixtures and results.</p></div>
-      <div class="actions">${isAdmin() ? `<button class="btn primary" data-act="comp-new">${svg('plus')}Add competition</button>` : ''}</div></div>
+      <div class="actions">${viewSwitch('comp', [['flow', 'Flow'], ['calendar', 'Calendar'], ['list', 'List']])}${isAdmin() ? `<button class="btn primary" data-act="comp-new">${svg('plus')}Add competition</button>` : ''}</div></div>
     <div class="filters">
-      <div class="seg" role="group">${[['upcoming', 'Upcoming'], ['done', 'Completed'], ['all', 'All']].map(([v, l]) => `<button class="${f.when === v ? 'on' : ''}" data-act="comp-when" data-v="${v}">${l}</button>`).join('')}</div>
+      ${v === 'list' ? `<div class="seg" role="group">${[['upcoming', 'Upcoming'], ['done', 'Completed'], ['all', 'All']].map(([v, l]) => `<button class="${f.when === v ? 'on' : ''}" data-act="comp-when" data-v="${v}">${l}</button>`).join('')}</div>` : ''}
       <select class="select" data-change="comp-f" data-k="sport" aria-label="Sport"><option value="">All sports</option>${sportOpts(mySports()).map(([v, l]) => `<option value="${v}" ${f.sport === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <select class="select" data-change="comp-f" data-k="series" aria-label="Series"><option value="">All series</option>${['NSG', 'NSA', 'Invitational', 'Friendly'].map(v => `<option ${f.series === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
     </div>
-    <div class="grid g3">${list.map(c => {
+    ${v !== 'list' ? body : `<div class="grid g3">${list.map(c => {
       const s = compStatus(c), fx = c.fixtures, w = fx.filter(x => fixtureResult(x) === 'W').length, l = fx.filter(x => fixtureResult(x) === 'L').length, d = fx.filter(x => fixtureResult(x) === 'D').length;
       return `<a class="card comp-card" href="#/competition/${c.id}" style="color:inherit;text-decoration:none">
         <div class="row"><span class="tag">${esc(c.series)}</span>${s === 'done' ? (c.placing ? `<span class="pill info">${esc(c.placing)}</span>` : '<span class="pill neutral">Completed</span>') : s === 'live' ? '<span class="pill good">On now</span>' : `<span class="countdown">${relDays(c.start)}</span>`}</div>
@@ -790,7 +912,7 @@ VIEWS.competitions = () => {
         <div class="muted small">${D.span(c.start, c.end)}<br>${esc(c.venue)}</div>
         <div class="row small"><span>${plural(c.squad.length, 'student')} in squad</span>${fx.some(fixtureResult) ? `<span class="muted">W${w} D${d} L${l}</span>` : ''}</div>
       </a>`;
-    }).join('') || '<div class="empty">No competitions match.</div>'}</div>`;
+    }).join('') || '<div class="empty">No competitions match.</div>'}</div>`}`;
 };
 VIEWS.competition = (id) => {
   const c = db.comps.find(z => z.id === id);
@@ -1011,13 +1133,27 @@ VIEWS.deadlines = () => {
       <span class="small nowrap ${late ? '' : 'muted'}" style="min-width:92px;text-align:right;${late ? 'color:var(--crit-ink);font-weight:600' : ''}">${d.done ? 'Done' : late ? `${-n} days late` : relDays(d.date)}</span>
       ${d.src === 'deadline' && isAdmin() ? `<button class="btn sm ghost" data-act="dl-edit" data-id="${d.id}">Edit</button>` : ''}</div>`;
   };
-  return `<div class="page-head"><div><h1>Key dates and deadlines</h1><p>PES dates, try outs, applications and ballots, school excusal letters and clearance deadlines. ${isAdmin() ? 'Procurement steps from the budget page appear here too.' : ''}</p></div>${isAdmin() ? `<button class="btn primary" data-act="dl-new">${svg('plus')}Add key date</button>` : ''}</div>
+  const v = me.views.dl;
+  let body = '';
+  if (v === 'flow') {
+    let ds = deadlineItems().filter(d => d.src === 'deadline' && (!f.type || d.type === f.type) && (!f.sport || d.sport === f.sport));
+    const cards = ds.map(d => { const n = D.diff(t, d.date), late = d.status !== 'done' && n < 0; return { id: d.id, col: d.status, drag: isAdmin(), act: isAdmin() ? 'dl-edit' : '', sort: d.status === 'done' ? -D.parse(d.date) : D.parse(d.date),
+      html: `<div class="bcard-top"><span class="tag">${esc(d.type)}</span><span class="small nowrap" style="${late ? 'color:var(--crit-ink);font-weight:700' : 'color:var(--ink-3)'}">${d.status === 'done' ? D.short(d.date) : late ? `${-n} days late` : relDays(d.date)}</span></div>
+        <div class="t1">${esc(d.title)}</div>${d.note ? `<div class="t2">${esc(d.note)}</div>` : ''}
+        <div class="bcard-foot">${d.sport ? sportChip(d.sport) : '<span class="muted small">All sports</span>'}<span class="muted small">${D.fmt(d.date)}</span></div>` }; }).sort((a, b) => a.sort - b.sort);
+    body = board('dl', DL_COLS, cards, { done: 8 });
+  } else if (v === 'calendar') {
+    const items = deadlineItems().filter(d => (!f.type || d.type === f.type) && (!f.sport || d.sport === f.sport)).map(d => ({ date: d.date, color: d.done ? 'var(--line-2)' : d.date < t ? 'var(--crit)' : 'var(--accent)',
+      html: `<span class="ev ${d.done ? 'cx' : ''} ${!d.done && d.date < t ? 'late' : ''}" style="--c:${d.sport ? sportColor(d.sport) : 'var(--ink-3)'}" ${d.src === 'deadline' && isAdmin() ? `data-act="dl-edit" data-id="${d.id}"` : d.src === 'proc' ? 'data-act="go" data-href="#/budget"' : ''} data-tip="${esc(d.title)}"><span class="t">${esc(d.type)}</span>${esc(d.title)}</span>` }));
+    body = monthGrid('dl', items);
+  }
+  return `<div class="page-head"><div><h1>Key dates and deadlines</h1><p>PES dates, try outs, applications and ballots, school excusal letters and clearance deadlines. ${isAdmin() ? 'Procurement steps from the budget page appear here too.' : ''}</p></div><div class="actions">${viewSwitch('dl', [['flow', 'Flow'], ['calendar', 'Calendar'], ['list', 'List']])}${isAdmin() ? `<button class="btn primary" data-act="dl-new">${svg('plus')}Add key date</button>` : ''}</div></div>
     <div class="filters">
       <select class="select" data-change="dl-f" data-k="type"><option value="">All types</option>${[...DL_TYPES, ...(isAdmin() ? ['Procurement'] : [])].map(v => `<option ${f.type === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <select class="select" data-change="dl-f" data-k="sport"><option value="">All sports</option>${sportOpts(mySports()).map(([v, l]) => `<option value="${v}" ${f.sport === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
-      <label class="check"><input type="checkbox" data-change="dl-showdone" ${f.done ? 'checked' : ''}> Show done</label>
+      ${v === 'list' ? `<label class="check"><input type="checkbox" data-change="dl-showdone" ${f.done ? 'checked' : ''}> Show done</label>` : ''}
     </div>
-    ${groups.map(([g, list]) => `<div class="card mb"><div class="card-head"><h2 style="${g === 'Overdue' ? 'color:var(--crit-ink)' : ''}">${g}</h2><span class="muted small">${list.length}</span></div><div class="list">${list.map(row).join('')}</div></div>`).join('') || '<div class="card"><div class="empty">Nothing here. Tick "Show done" to see finished items.</div></div>'}`;
+    ${v !== 'list' ? body : groups.map(([g, list]) => `<div class="card mb"><div class="card-head"><h2 style="${g === 'Overdue' ? 'color:var(--crit-ink)' : ''}">${g}</h2><span class="muted small">${list.length}</span></div><div class="list">${list.map(row).join('')}</div></div>`).join('') || '<div class="card"><div class="empty">Nothing here. Tick "Show done" to see finished items.</div></div>'}`;
 };
 function dlForm(d) {
   const isNew = !d;
@@ -1028,6 +1164,7 @@ function dlForm(d) {
       ${field('What', inp('title', d.title, 'text', 'placeholder="PES submission: Hockey C Division"'), 'full')}
       ${field('Type', sel('type', DL_TYPES, d.type))}${field('Date', inp('date', d.date, 'date'))}
       ${field('Sport', sel('sport', [['', 'All sports'], ...sportOpts()], d.sport))}
+      ${field('Status', sel('status', [['todo', 'To do'], ['doing', 'In progress'], ['done', 'Done']], d.status || 'todo'))}
       ${field('Note', inp('note', d.note), 'full')}
     </form>`,
     foot: `${!isNew ? `<button class="btn danger" data-act="dl-delete" data-id="${d.id}" style="margin-right:auto">Delete</button>` : ''}<button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="dl-save" data-id="${d.id || ''}">Save</button>`,
@@ -1056,12 +1193,18 @@ VIEWS.budget = () => {
         <td><div class="stack" style="width:${r.alloc / max * 100}%" data-tip="${esc(sportName(r.sport))}: ${money(r.spent)} spent, ${money(r.committed)} committed of ${money(r.alloc)}"><span style="width:${r.spent / Math.max(r.alloc, 1) * 100}%;background:var(--bar)"></span><span style="width:${r.committed / Math.max(r.alloc, 1) * 100}%;background:var(--bar-2)"></span></div></td>
         <td class="num">${money(r.alloc)}</td><td class="num">${money(r.spent)}</td><td class="num">${money(r.committed)}</td><td class="num" style="${r.avail < 0 ? 'color:var(--crit-ink);font-weight:700' : ''}">${money(r.avail)}</td></tr>`).join('')}
       </tbody></table></div></div>
-    <div class="card mt"><div class="card-head"><h2>Procurement: ITQ and AOR milestones</h2><span class="muted small">AOR: approval of requirement. ITQ: invitation to quote. SVP: small value purchase.</span></div>
-      <div class="table-wrap" style="border:0"><table><thead><tr><th>Item</th><th>Sport</th><th>Type</th><th>Vendor</th><th class="num">Value</th><th>Progress</th><th>Next step</th></tr></thead><tbody>
+    <div class="card mt"><div class="card-head"><div><h2>Procurement: ITQ and AOR milestones</h2><span class="muted small">AOR: approval of requirement. ITQ: invitation to quote. SVP: small value purchase.</span></div>${viewSwitch('proc', [['flow', 'Flow'], ['calendar', 'Calendar'], ['table', 'Table']])}</div>
+      ${me.views.proc === 'flow' ? board('proc', PROC_COLS, db.procurements.map(q => { const st = procState(q), n = q.steps.filter(x => x.done).length; return { id: q.id, col: procCol(q), drag: true, act: 'proc',
+        html: `<div class="bcard-top"><span class="tag">${q.type}</span><b class="small">${money(q.value)}</b></div><div class="t1">${esc(q.title)}</div><div class="t2">${esc(q.vendor)}</div>
+          <div class="bcard-foot">${q.sport === 'shared' ? '<span class="muted small">Shared</span>' : sportChip(q.sport)}</div>
+          <div class="bcard-foot">${prog(n, q.steps.length)}${st.next && st.next.due ? `<span class="small" style="${st.late ? 'color:var(--crit-ink);font-weight:700' : 'color:var(--ink-3)'}">due ${D.short(st.next.due)}</span>` : ''}</div>` }; }))
+      : me.views.proc === 'calendar' ? monthGrid('proc', db.procurements.flatMap(q => q.steps.filter(x => x.due).map(x => ({ date: x.due, color: x.done ? 'var(--line-2)' : x.due < today() ? 'var(--crit)' : 'var(--accent)',
+        html: `<span class="ev ${x.done ? 'cx' : ''}" style="--c:${q.sport === 'shared' ? 'var(--ink-3)' : sportColor(q.sport)}" data-act="proc" data-id="${q.id}" data-tip="${esc(x.name + ': ' + q.title)}"><span class="t">${esc(x.name)}</span>${esc(q.title)}</span>` }))))
+      : `<div class="table-wrap" style="border:0"><table><thead><tr><th>Item</th><th>Sport</th><th>Type</th><th>Vendor</th><th class="num">Value</th><th>Progress</th><th>Next step</th></tr></thead><tbody>
       ${db.procurements.map(q => { const st = procState(q); return `<tr class="click" data-act="proc" data-id="${q.id}"><td><span class="name">${esc(q.title)}</span></td><td>${q.sport === 'shared' ? 'Shared' : sportChip(q.sport)}</td><td><span class="tag">${q.type}</span></td><td>${esc(q.vendor)}</td><td class="num">${money(q.value)}</td>
         <td><div class="steps" data-tip="${q.steps.map(s => `${s.done ? 'Done' : 'To do'}: ${s.name}`).join('; ')}">${q.steps.map((s, i) => `<i class="${s.done ? 'done' : i === st.idx ? (st.late ? 'late' : 'next') : ''}"></i>`).join('')}</div></td>
         <td class="small">${st.next ? `${esc(st.next.name)}${st.next.due ? `, ${st.late ? `<b style="color:var(--crit-ink)">due ${D.short(st.next.due)}</b>` : 'due ' + D.short(st.next.due)}` : ''}` : '<span class="pill good">Complete</span>'}</td></tr>`; }).join('')}
-      </tbody></table></div></div>
+      </tbody></table></div>`}</div>
     <div class="card mt"><div class="card-head"><h2>Spending</h2>
       <select class="select" data-change="bud-f" style="min-height:30px;font-size:.8rem"><option value="">All sports</option>${Object.keys(db.budget.alloc).map(k => `<option value="${k}" ${f.sport === k ? 'selected' : ''}>${esc(sportName(k))}</option>`).join('')}</select></div>
       <div class="table-wrap" style="border:0"><table><thead><tr><th>Date</th><th>Sport</th><th>Vendor</th><th>Item</th><th class="num">Amount</th><th></th></tr></thead><tbody>
@@ -1289,6 +1432,10 @@ const ACT = {
   'to-probation': el => { const s = student(el.dataset.id); s.status = 'probation'; s.statusNote = `Attendance ${el.dataset.rate}% (below ${db.settings.threshold}%), flagged ${D.fmt(today())}`; rerender(`Put on probation: ${s.name} (attendance ${el.dataset.rate}%)`); toast(`${s.name} is on probation. Let the school mentor know.`); },
 
   // competitions
+  view: el => { me.views[el.dataset.k] = el.dataset.v; saveMe(); render(); },
+  'mcal-move': el => { const k = el.dataset.k, [y, m] = ui.mcal[k].split('-').map(Number); ui.mcal[k] = D.iso(new Date(Date.UTC(y, m - 1 + Number(el.dataset.n), 1))).slice(0, 7); render(); },
+  'mcal-today': el => { ui.mcal[el.dataset.k] = today().slice(0, 7); render(); },
+  'comp-card': el => compDrawer(el.dataset.id),
   'comp-when': el => { ui.comp.when = el.dataset.v; render(); },
   'comp-new': () => compForm(null),
   'comp-edit': el => compForm(db.comps.find(c => c.id === el.dataset.id)),
@@ -1332,7 +1479,7 @@ const ACT = {
   // deadlines
   'dl-new': () => dlForm(null),
   'dl-edit': el => dlForm(db.deadlines.find(d => d.id === el.dataset.id)),
-  'dl-save': el => { const v = formData(); if (!v.title) { toast('Add what is due'); return; } let d = db.deadlines.find(x => x.id === el.dataset.id); if (!d) { d = { id: uid('k'), done: false }; db.deadlines.push(d); } Object.assign(d, v); closeDrawer(); rerender(`Saved key date: ${d.title}`); toast('Saved'); },
+  'dl-save': el => { const v = formData(); if (!v.title) { toast('Add what is due'); return; } let d = db.deadlines.find(x => x.id === el.dataset.id); if (!d) { d = { id: uid('k'), done: false }; db.deadlines.push(d); } Object.assign(d, v); d.done = d.status === 'done'; closeDrawer(); rerender(`Saved key date: ${d.title}`); toast('Saved'); },
   'dl-delete': el => { db.deadlines = db.deadlines.filter(d => d.id !== el.dataset.id); closeDrawer(); rerender('Deleted a key date'); },
 
   // budget
@@ -1400,15 +1547,16 @@ const CHANGE = {
   'res-f': el => { ui.res[el.dataset.k] = el.value; render(); },
   'dl-f': el => { ui.dl[el.dataset.k] = el.value; render(); },
   'dl-showdone': el => { ui.dl.done = el.checked; render(); },
-  'dl-done': el => { const d = db.deadlines.find(x => x.id === el.dataset.id); d.done = el.checked; rerender(`${d.done ? 'Ticked done' : 'Reopened'}: ${d.title}`); toast(d.done ? 'Marked done' : 'Marked not done'); },
+  'dl-done': el => { const d = db.deadlines.find(x => x.id === el.dataset.id); d.done = el.checked; d.status = el.checked ? 'done' : (d.status === 'done' ? 'todo' : d.status); rerender(`${d.done ? 'Ticked done' : 'Reopened'}: ${d.title}`); toast(d.done ? 'Marked done' : 'Marked not done'); },
   'bud-f': el => { ui.bud.sport = el.value; render(); },
+  prep: el => { const c = db.comps.find(z => z.id === el.dataset.c); c.prep[el.dataset.k] = el.checked; rerender(`${el.checked ? 'Ticked' : 'Unticked'} ${PREP.find(x => x[0] === el.dataset.k)[1].toLowerCase()}: ${c.name}`); compDrawer(c.id); },
   placing: el => { const c = db.comps.find(z => z.id === el.dataset.id); c.placing = el.value.trim(); rerender(`Entered placing: ${c.name}, ${c.placing || 'cleared'}`); toast('Placing saved'); },
   squad: el => { const c = db.comps.find(z => z.id === el.dataset.c); const id = el.dataset.id; c.squad = el.checked ? [...new Set([...c.squad, id])] : c.squad.filter(x => x !== id); rerender(`${el.checked ? 'Added to' : 'Removed from'} squad: ${(student(id) || {}).name}, ${c.name}`); },
   fx: el => { const c = db.comps.find(z => z.id === el.dataset.c); const f = c.fixtures.find(x => x.id === el.dataset.f); f[el.dataset.k] = el.value.trim(); rerender(`Updated fixture: ${c.name}, ${f.opponent || f.stage}`); },
   set: el => { const k = el.dataset.k; db.settings[k] = k === 'year' ? Number(el.value) : el.value; if (k === 'today') { ui.cal.month = ''; ui.cal.week = ''; ui.att.sess = ''; } rerender(k === 'today' ? '' : `Changed programme ${k}`); },
   import: el => {
     const file = el.files[0]; if (!file) return;
-    file.text().then(t => { const x = JSON.parse(t); if (!x.meta || !x.students || !x.sessions) throw new Error('bad'); if (!confirm('Replace the data on this device with this file?')) return; db = x; if (!db.activity) db.activity = []; delete db.settings.role; rerender('Imported a data file'); toast('Data imported'); }).catch(() => toast('That file is not a Sports Desk export'));
+    file.text().then(t => { const x = JSON.parse(t); if (!x.meta || !x.students || !x.sessions) throw new Error('bad'); if (x.meta.version === 1) { const t2 = JSON.stringify(x).replace(/Beatty Secondary School/g, 'Ashgrove Secondary School').replace(/"bty"/g, '"ags"').replace(/Beatty/g, 'Ashgrove'); Object.assign(x, JSON.parse(t2)); x.meta.version = 2; } if (!confirm('Replace the data on this device with this file?')) return; db = x; if (!db.activity) db.activity = []; delete db.settings.role; rerender('Imported a data file'); toast('Data imported'); }).catch(() => toast('That file is not a Sports Desk export'));
   },
 };
 const INPUT = {
@@ -1432,9 +1580,15 @@ document.addEventListener('change', e => { const el = e.target.closest('[data-ch
 document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && INPUT[el.dataset.input]) INPUT[el.dataset.input](el, e); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && $('#drawer').classList.contains('open')) closeDrawer();
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-act], .cell[data-act], .li[data-act], .ev[data-act]')) { e.preventDefault(); e.target.click(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('tr[data-act], .cell[data-act], .li[data-act], .ev[data-act], .bcard[data-act]')) { e.preventDefault(); e.target.click(); }
 });
 $('#scrim').addEventListener('click', closeDrawer);
+// boards: drag a card onto a column
+let dragCard = null;
+document.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.bcard[draggable=true]'); if (!c) return; dragCard = { board: c.dataset.board, id: c.dataset.card }; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.card); });
+document.addEventListener('dragend', () => { $$('.bcard.dragging').forEach(x => x.classList.remove('dragging')); $$('.bcol.over').forEach(x => x.classList.remove('over')); });
+document.addEventListener('dragover', e => { const col = e.target.closest && e.target.closest('.bcol'); if (!col || !dragCard || col.dataset.board !== dragCard.board) return; if (!col.dataset.drop) { e.dataTransfer.dropEffect = 'none'; return; } e.preventDefault(); $$('.bcol.over').forEach(x => x !== col && x.classList.remove('over')); col.classList.add('over'); });
+document.addEventListener('drop', e => { const col = e.target.closest && e.target.closest('.bcol[data-drop]'); if (!col || !dragCard) return; e.preventDefault(); const d = dragCard; dragCard = null; DROP[d.board](d.id, col.dataset.col); });
 // tooltip
 const tip = $('#tip');
 document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (!el) { tip.style.display = 'none'; return; } tip.textContent = el.dataset.tip; tip.style.display = 'block'; });

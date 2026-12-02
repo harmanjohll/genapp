@@ -1,5 +1,5 @@
 /* Sports Desk: date helpers and the demo dataset.
-   Everything here is made up apart from Beatty's name and public venue names.
+   Everything here is made up apart from public venue and association names.
    In Spaceship, replace buildSeed() with the real tables; the shapes are documented in README.md. */
 
 const D = {
@@ -36,7 +36,7 @@ function buildSeed() {
 
   /* ---------- reference data ---------- */
   const schools = [
-    { id: 'bty', name: 'Beatty Secondary School', short: 'Beatty' },
+    { id: 'ags', name: 'Ashgrove Secondary School', short: 'Ashgrove' },
     { id: 'kvs', name: 'Kallang Vale Secondary School', short: 'Kallang Vale' },
     { id: 'srs', name: 'Serangoon Ridge Secondary School', short: 'Serangoon Ridge' },
     { id: 'tcs', name: 'Tampines Crest Secondary School', short: 'Tampines Crest' },
@@ -67,8 +67,8 @@ function buildSeed() {
     nb: person({ role: 'coach', name: 'Priya Ramasamy', title: 'Coach, Netball', org: 'Centre Court Netball (vendor)', sport: 'nb' }),
   };
   person({ role: 'coach', name: 'Aaron Chua', title: 'Assistant Coach, Water Polo C Div', org: 'AquaPro Coaching (vendor)', sport: 'wp' });
-  const tic = person({ role: 'staff', name: 'Mr Lionel Ng', title: 'Programme Lead (Teacher in charge)', org: 'Beatty Secondary School' });
-  person({ role: 'staff', name: 'Ms Farah Aziz', title: 'Programme Executive (admin, budget)', org: 'Beatty Secondary School' });
+  const tic = person({ role: 'staff', name: 'Mr Lionel Ng', title: 'Programme Lead (Teacher in charge)', org: 'Ashgrove Secondary School' });
+  person({ role: 'staff', name: 'Ms Farah Aziz', title: 'Programme Executive (admin, budget)', org: 'Ashgrove Secondary School' });
   const mentorNames = ['Mr Kenneth Yeo', 'Ms Joanne Ho', 'Mr Suresh Kumar', 'Mdm Rosnah Ali', 'Ms Vivian Teo', 'Mr Bryan Low'];
   const principalNames = ['Dr Adeline Wee', 'Mr Gabriel Sim', 'Mrs Lakshmi Iyer', 'Mr Hafiz Rahman', 'Ms Cheryl Goh', 'Mr Edwin Lau'];
   schools.forEach((sc, i) => {
@@ -92,9 +92,9 @@ function buildSeed() {
     T({ id: 'cn-c', sport: 'cn', div: 'C', gender: 'Mixed', days: [3, 6], start: '15:00', end: '17:00', venue: 'Kallang Water Sports Centre' }),
     T({ id: 'at-b', sport: 'at', div: 'B', gender: 'Mixed', days: [1, 3, 5], start: '16:00', end: '18:30', venue: 'Bishan Stadium', holidayTraining: true }),
     T({ id: 'at-c', sport: 'at', div: 'C', gender: 'Mixed', days: [2, 4], start: '16:00', end: '18:00', venue: 'Bishan Stadium' }),
-    T({ id: 'bd-b', sport: 'bd', div: 'B', gender: 'Girls', days: [2, 4], start: '15:30', end: '17:30', venue: 'Beatty Secondary School, sports hall' }),
+    T({ id: 'bd-b', sport: 'bd', div: 'B', gender: 'Girls', days: [2, 4], start: '15:30', end: '17:30', venue: 'Ashgrove Secondary School, sports hall' }),
     T({ id: 'fb-c', sport: 'fb', div: 'C', gender: 'Boys', days: [1, 4], start: '15:30', end: '17:30', venue: 'Bishan Sports Hall' }),
-    T({ id: 'nb-b', sport: 'nb', div: 'B', gender: 'Girls', days: [3, 5], start: '15:30', end: '17:30', venue: 'Beatty Secondary School, sports hall' }),
+    T({ id: 'nb-b', sport: 'nb', div: 'B', gender: 'Girls', days: [3, 5], start: '15:30', end: '17:30', venue: 'Ashgrove Secondary School, sports hall' }),
   ];
 
   /* ---------- calendar of the year (dummy; replace with MOE's 2027 calendar) ---------- */
@@ -167,6 +167,9 @@ function buildSeed() {
     c.entries = [];
     c.squad = [];
   });
+  // preparation checklist; drives the competitions board (squad picked is worked out from the squad itself)
+  const prepNow = { 'c-wpb-nsg': [1, 1, 1, 0], 'c-hkb-nsg': [1, 1, 0, 0], 'c-atb-nsg': [1, 0, 0, 0], 'c-wpc-nsg': [1, 1, 0, 0], 'c-hkc-nsg': [1, 0, 0, 0], 'c-atc-nsg': [1, 0, 0, 0], 'c-fbc-nsg': [1, 0, 0, 0], 'c-cn-nsg': [0, 0, 0, 0], 'c-cn-scf': [0, 0, 0, 0] };
+  comps.forEach(c => { const v = prepNow[c.id] || [1, 1, 1, 1]; c.prep = { entry: !!v[0], pes: !!v[1], clearance: !!v[2], letters: !!v[3] }; });
   const matchDays = {};
   comps.forEach(c => c.teams.forEach(t => { (matchDays[t] = matchDays[t] || new Set()); if (c.fixtures.length) c.fixtures.forEach(f => matchDays[t].add(f.date)); else D.range(c.start, c.end).forEach(d => D.dow(d) !== 0 && matchDays[t].add(d)); }));
 
@@ -198,7 +201,7 @@ function buildSeed() {
     }
   };
   const sizes = { 'wp-b': 15, 'wp-c': 14, 'hk-b': 18, 'hk-c': 16, 'cn-b': 10, 'cn-c': 9, 'at-b': 16, 'at-c': 14, 'bd-b': 10, 'fb-c': 14, 'nb-b': 12 };
-  const schoolWeights = ['bty', 'bty', 'bty', 'kvs', 'kvs', 'srs', 'srs', 'tcs', 'tcs', 'tcs', 'bgs', 'mbs'];
+  const schoolWeights = ['ags', 'ags', 'ags', 'kvs', 'kvs', 'srs', 'srs', 'tcs', 'tcs', 'tcs', 'bgs', 'mbs'];
   const students = [];
   const propensity = {};
   teams.forEach(tm => {
@@ -240,14 +243,14 @@ function buildSeed() {
     });
   });
   const allTeams = teams.map(t => t.id);
-  S({ type: 'special', kind: 'Leadership', title: 'Leadership training: captains and vice captains', teams: allTeams, date: '2027-01-23', start: '08:30', end: '13:00', venue: 'Beatty Secondary School, LT1', roleOnly: true });
+  S({ type: 'special', kind: 'Leadership', title: 'Leadership training: captains and vice captains', teams: allTeams, date: '2027-01-23', start: '08:30', end: '13:00', venue: 'Ashgrove Secondary School, LT1', roleOnly: true });
   S({ type: 'special', kind: 'Bonding', title: 'Water Polo bonding day (B and C)', teams: ['wp-b', 'wp-c'], date: '2027-02-20', start: '09:00', end: '15:00', venue: 'East Coast Park, Area E' });
-  S({ type: 'special', kind: 'Briefing', title: 'New intake parent briefing', teams: allTeams, date: '2027-02-27', start: '09:30', end: '11:30', venue: 'Beatty Secondary School, hall', noAttendance: true });
+  S({ type: 'special', kind: 'Briefing', title: 'New intake parent briefing', teams: allTeams, date: '2027-02-27', start: '09:30', end: '11:30', venue: 'Ashgrove Secondary School, hall', noAttendance: true });
   camp.forEach(d => S({ type: 'special', kind: 'Camp', title: 'Pre NSG camp, Water Polo B', teams: ['wp-b'], date: d, start: '08:30', end: '16:30', venue: 'Our Tampines Hub, competition pool' }));
   S({ type: 'special', kind: 'Bonding', title: 'Hockey bonding day (B and C)', teams: ['hk-b', 'hk-c'], date: '2027-05-22', start: '09:00', end: '14:00', venue: 'Sengkang Riverside Park' });
   D.range('2027-06-07', '2027-06-09').forEach(d => S({ type: 'special', kind: 'Leadership', title: 'Leadership camp (all teams)', teams: allTeams, date: d, start: '08:00', end: '17:00', venue: 'Outward bound style camp, Pulau Ubin' }));
   S({ type: 'special', kind: 'Bonding', title: 'Programme sports carnival', teams: allTeams, date: '2027-07-31', start: '08:30', end: '13:00', venue: 'Bishan Stadium' });
-  S({ type: 'special', kind: 'Ceremony', title: 'Colours and awards ceremony', teams: allTeams, date: '2027-10-23', start: '09:00', end: '11:30', venue: 'Beatty Secondary School, hall', noAttendance: true });
+  S({ type: 'special', kind: 'Ceremony', title: 'Colours and awards ceremony', teams: allTeams, date: '2027-10-23', start: '09:00', end: '11:30', venue: 'Ashgrove Secondary School, hall', noAttendance: true });
   const cancel = (team, date, note) => { const x = sessions.find(z => z.teams[0] === team && z.date === date && z.type === 'training'); if (x) { x.status = 'cancelled'; x.note = note; } };
   cancel('wp-c', '2027-02-02', 'Pool closed for maintenance');
   cancel('hk-b', '2027-02-17', 'Lightning risk; no wet weather venue');
@@ -316,7 +319,7 @@ function buildSeed() {
 
   /* ---------- key dates and deadlines ---------- */
   const deadlines = [];
-  const K = (date, type, title, sport, done, note = '') => deadlines.push({ id: id('k'), date, type, title, sport, done, note, owner: tic.id });
+  const K = (date, type, title, sport, done, note = '', status) => deadlines.push({ id: id('k'), date, type, title, sport, done, status: status || (done ? 'done' : 'todo'), note, owner: tic.id });
   K('2026-12-18', 'Application', 'NSG 2027 team registration closes (all sports)', '', true);
   K('2027-01-08', 'Clearance', 'Medical clearance forms: returning athletes', '', true);
   K('2027-02-03', 'Try out', 'Sec 1 try outs (all sports), 3 to 6 Feb', '', true);
@@ -324,10 +327,10 @@ function buildSeed() {
   K('2027-02-26', 'Ballot', 'NSG Water Polo fixture ballot', 'wp', true);
   K('2027-03-05', 'PES', 'PES submission: Water Polo B Division', 'wp', true);
   K('2027-03-12', 'PES', 'PES submission: Hockey B Division', 'hk', true);
-  K('2027-03-19', 'PES', 'PES submission: Track and Field B Division', 'at', false, 'Two forms outstanding (Tampines Crest)');
-  K('2027-03-23', 'Excusal letter', 'Excusal letters to schools: Water Polo B NSG match days', 'wp', false);
+  K('2027-03-19', 'PES', 'PES submission: Track and Field B Division', 'at', false, 'Two forms outstanding (Tampines Crest)', 'doing');
+  K('2027-03-23', 'Excusal letter', 'Excusal letters to schools: Water Polo B NSG match days', 'wp', false, 'Three of five letters sent', 'doing');
   K('2027-03-24', 'Excusal letter', 'Excusal letters to schools: Track and Field B NSG', 'at', false);
-  K('2027-03-26', 'Clearance', 'Player eligibility clearance: Hockey B Division', 'hk', false);
+  K('2027-03-26', 'Clearance', 'Player eligibility clearance: Hockey B Division', 'hk', false, '', 'doing');
   K('2027-03-31', 'Excusal letter', 'Excusal letters to schools: Hockey B NSG', 'hk', false);
   K('2027-04-02', 'PES', 'PES submission: Water Polo C Division', 'wp', false);
   K('2027-04-02', 'Ballot', 'NSG Floorball C fixture ballot', 'fb', false);
@@ -383,7 +386,7 @@ function buildSeed() {
   ].map(([at, by, summary], i) => ({ id: 'v' + i, at, by, summary }));
 
   return {
-    meta: { version: 1, seeded: true },
+    meta: { version: 2, seeded: true },
     settings: { programme: 'Combined Schools Sports Programme', year: 2027, today, threshold: 75 },
     activity,
     schools, sports, teams, people, holidays, periods, terms, students, sessions, att, comps, awards, deadlines, budget, procurements, spend,

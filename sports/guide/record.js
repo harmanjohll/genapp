@@ -59,11 +59,17 @@ function helpers(p, clip) {
   }
   async function click(s, opts = {}) { const { l, x, y } = await at(s, opts); await p.evaluate(([x, y]) => window.__g.tap(x, y), [x, y]); await l.click(opts.pos ? { position: opts.pos } : {}); await wait(opts.after ?? 650); }
   async function type(s, text, opts = {}) { await click(s, { ...opts, after: 200 }); await loc(s, opts.nth).fill(''); await loc(s, opts.nth).pressSequentially(text, { delay: opts.delay ?? 38 }); await wait(400); }
+  async function drag(src, dst) {
+    const a = await at(src); await p.evaluate(([x, y]) => window.__g.tap(x, y), [a.x, a.y]); await wait(200);
+    const b = (typeof dst === 'string' ? p.locator(dst).first() : dst); const bb = await b.boundingBox();
+    await p.evaluate(([x, y]) => window.__g.move(x, y), [bb.x + bb.width / 2, bb.y + 60]); await wait(750);
+    await loc(src).dragTo(b, { targetPosition: { x: bb.width / 2, y: 60 } }); await wait(900);
+  }
   async function pick(s, value, opts = {}) { await at(s, opts); await loc(s, opts.nth).selectOption(value); await wait(opts.after ?? 900); }
   async function say(i, extra = 0) { await p.evaluate(([n, t]) => window.__g.say(n, t), [i + 1, clip.steps[i]]); await wait(Math.max(1700, clip.steps[i].length * 34) + extra); }
   async function scrollTo(s, block = 'start') { await p.evaluate(([s, block]) => { const el = typeof s === 'number' ? null : document.querySelector(s); if (el) el.scrollIntoView({ behavior: 'smooth', block }); else window.scrollTo({ top: s, behavior: 'smooth' }); }, [s, block]); await wait(1100); }
   async function go(hash) { await p.evaluate(h => { location.hash = h; }, hash); await wait(700); }
-  return { wait, at, click, type, pick, say, scrollTo, go };
+  return { wait, at, click, type, pick, say, scrollTo, go, drag };
 }
 
 /* ---------- the clips: actions only; words live in clips.js ---------- */
@@ -79,12 +85,12 @@ const SCRIPTS = {
   },
   async roster(p, h) {
     await h.go('#/roster');
-    await h.say(0); await h.pick('[data-change=roster-f][data-k=sport]', 'wp'); await h.pick('[data-change=roster-f][data-k=school]', 'bty', { after: 1400 });
+    await h.say(0); await h.pick('[data-change=roster-f][data-k=sport]', 'wp'); await h.pick('[data-change=roster-f][data-k=school]', 'ags', { after: 1400 });
     await h.pick('[data-change=roster-f][data-k=school]', ''); await h.pick('[data-change=roster-f][data-k=sport]', '', { after: 500 });
     await h.say(1); await h.click('tr.click', { nth: 2 }); await h.wait(1200); await p.evaluate(() => document.querySelector('.drawer-b').scrollTo({ top: 400, behavior: 'smooth' })); await h.wait(1600);
     await h.say(2); await h.click('[data-act=student-edit]'); await h.pick('#drawer [name=status]', 'probation'); await h.type('#drawer [name=statusNote]', 'Attendance below 75% in Term 1'); await h.click('[data-act=student-save]', { after: 1500 }); await h.click('#drawer .x');
     await h.say(3); await h.click('[data-act=intake]'); await h.pick('#drawer [name=team]', 'wp-c');
-    await h.type('#intake-list', 'Tan Jia Le, Beatty, 1, M\nNur Aqilah binte Yusof, Kallang Vale, 1, F\nRohan Menon, Tampines Crest, 1, M', { delay: 22 });
+    await h.type('#intake-list', 'Tan Jia Le, Ashgrove, 1, M\nNur Aqilah binte Yusof, Kallang Vale, 1, F\nRohan Menon, Tampines Crest, 1, M', { delay: 22 });
     await h.say(4); await h.at('#intake-preview tr', { nth: 2 }); await h.click('#intake-go', { after: 1200 }); await h.type('#roster-q', 'Rohan'); await h.wait(1800);
   },
   async calendar(p, h) {
@@ -109,12 +115,13 @@ const SCRIPTS = {
   },
   async competitions(p, h) {
     await h.go('#/competitions');
-    await h.say(0); await h.at('.comp-card', { nth: 1 }); await h.at('.comp-card', { nth: 3 });
-    await h.say(1); await h.click('.comp-card', { nth: 0, after: 1200 }); await h.wait(800);
-    await h.say(2); await h.click('[data-change=squad]:not(:checked)', { after: 1200 }); await h.click(p.locator('[data-change=squad]').nth(0), { after: 700 }); await h.click(p.locator('[data-change=squad]').nth(0), { after: 600 });
-    await h.say(3); await h.type('[data-k=us]', '9', { nth: 0 }); await h.type('[data-k=them]', '6', { nth: 0 }); await p.keyboard.press('Tab'); await h.wait(1400);
-    await h.say(4); await h.scrollTo('.excusal'); await h.wait(1200);
-    await h.say(5); await h.click('[data-act=letter]', { nth: 0, after: 1200 }); await p.evaluate(() => document.querySelector('#letter-text').scrollTo({ top: 300, behavior: 'smooth' })); await h.wait(1800); await h.click('[data-act=copy-letter]', { after: 1500 });
+    await h.say(0); await h.at('.bcol[data-col=plan] .bcard'); await h.at('.bcol[data-col=paper] .bcard'); await h.at('.bcol[data-col=squad] .bcard');
+    await h.say(1); await h.drag('.bcard[data-card="c-wpc-nsg"]', '.bcol[data-col=squad]'); await h.click('.bcard[data-card="c-hkb-nsg"]', { after: 900 }); await h.click('#drawer [data-k=clearance]', { after: 1300 }); await h.click('#drawer .x');
+    await h.say(2); await h.click('[data-act=view][data-k=comp][data-v=calendar]', { after: 1800 }); await h.click('[data-act=mcal-move][data-k=comp][data-n="1"]', { after: 1600 }); await h.click('[data-act=view][data-k=comp][data-v=list]', { after: 1500 });
+    await h.say(3); await h.click('.comp-card', { nth: 0, after: 1200 });
+    await h.say(4); await h.click('[data-change=squad]:not(:checked)', { after: 1200 }); await h.click(p.locator('[data-change=squad]').nth(0), { after: 700 }); await h.click(p.locator('[data-change=squad]').nth(0), { after: 600 });
+    await h.say(5); await h.type('[data-k=us]', '9', { nth: 0 }); await h.type('[data-k=them]', '6', { nth: 0 }); await p.keyboard.press('Tab'); await h.wait(1400);
+    await h.say(6); await h.scrollTo('.excusal'); await h.wait(900); await h.click('[data-act=letter]', { nth: 0, after: 1200 }); await p.evaluate(() => document.querySelector('#letter-text').scrollTo({ top: 300, behavior: 'smooth' })); await h.wait(1600); await h.click('[data-act=copy-letter]', { after: 1500 });
   },
   async results(p, h) {
     await h.go('#/results');
@@ -127,16 +134,17 @@ const SCRIPTS = {
   },
   async admin(p, h) {
     await h.go('#/deadlines');
-    await h.say(0); await h.at('.card .li', { nth: 0 }); await h.click('[data-change=dl-done]', { nth: 0, after: 1600 });
+    await h.say(0); await h.at('.bcol[data-col=doing] .bcard'); await h.at('.bcol[data-col=todo] .bcard');
+    await h.say(1); await h.drag(p.locator('.bcol[data-col=doing] .bcard').first(), '.bcol[data-col=done]'); await h.click('[data-act=view][data-k=dl][data-v=calendar]', { after: 1800 }); await h.click('[data-act=view][data-k=dl][data-v=flow]', { after: 500 });
     const name = await p.evaluate(() => db.students.find(s => s.team === 'wp-b' && s.status === 'active' && s.school === 'tcs').name);
-    await h.say(1); await h.click('.nav a[href="#/contacts"]'); await h.type('#con-who', name, { delay: 30 }); await h.wait(1800);
-    await h.say(2); await h.click('.nav a[href="#/budget"]', { after: 900 }); await h.at('.stack', { nth: 1 }); await h.at('.stack', { nth: 2 });
-    await h.say(3); await h.click('tr[data-act=proc]', { nth: 2, after: 900 }); await h.click('#drawer [name=done3]', { after: 600 }); await h.click('[data-act=proc-save]', { after: 1500 });
+    await h.say(2); await h.click('.nav a[href="#/contacts"]'); await h.type('#con-who', name, { delay: 30 }); await h.wait(1600);
+    await h.say(3); await h.click('.nav a[href="#/budget"]', { after: 900 }); await h.at('.stack', { nth: 1 }); await h.at('.stack', { nth: 2 });
+    await h.say(4); await h.scrollTo('.board[data-board=proc]', 'center'); await h.drag('.bcard[data-board=proc][data-card]', '.bcol[data-board=proc][data-col=quote]'); await h.click(p.locator('.bcard[data-board=proc]').nth(2), { after: 900 }); await h.click('#drawer [name=done3]', { after: 600 }); await h.click('[data-act=proc-save]', { after: 1500 });
   },
   async settings(p, h) {
     await h.click('.nav a[href="#/settings"]', { after: 900 });
     await h.say(0); for (const t of ['clay', 'pool', 'night', 'olive']) await h.click(`[data-act=theme][data-v=${t}]`, { after: 1300 });
-    await h.say(1); await h.click('[data-act=team-new]'); await h.type('#drawer [name=sportName]', 'Table Tennis'); await h.type('#drawer [name=venue]', 'Beatty Secondary School, sports hall', { delay: 20 }); await h.click('[data-act=team-save]', { after: 1400 });
+    await h.say(1); await h.click('[data-act=team-new]'); await h.type('#drawer [name=sportName]', 'Table Tennis'); await h.type('#drawer [name=venue]', 'Ashgrove Secondary School, sports hall', { delay: 20 }); await h.click('[data-act=team-save]', { after: 1400 });
     await h.say(2); await h.click('[data-act=activity]', { after: 2600 }); await h.click('#drawer .x');
     await h.say(3); await h.click('[data-act=export]', { after: 1800 });
   },

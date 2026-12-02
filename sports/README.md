@@ -9,6 +9,7 @@ Address once merged: `https://harmanjohll.github.io/genapp/sports/`
 - **Viewing as** (top bar): switch between the programme lead (admin) and any coach. A coach sees only their teams, can mark attendance, enter results and pick squads, and does not see the budget.
 - **Two people at once:** open the app in a second tab and set Viewing as to a coach there. A change in one tab appears in the other within a second, with a note of who made it.
 - **Today** (top bar, set in Settings): the demo runs on 22 Mar 2027, the week Water Polo B Div starts NSG at Our Tampines Hub. Presets jump to the February intake and the April NSG season.
+- **Flow, Calendar, List**: Competitions, Key dates and Procurement each switch between a board by stage, a month calendar and a list. Each person's choice is remembered.
 - **Settings, Theme**: Olive Grove (cream and olive, the default), Clay Court (sand and terracotta), Pool Deck (white and deep teal) or Night Track (charcoal and lime). Each person's choice is their own.
 - **Settings, Reset demo data** puts everything back. In this prototype the shared data lives in this browser.
 
@@ -19,11 +20,11 @@ Address once merged: `https://harmanjohll.github.io/genapp/sports/`
 | Roster | Every student with school, level, sport and division, status (active, probation, withdrawn) and attendance. Filters, sort, bulk status change, CSV export. **February intake** pastes in a list from try outs; **New year** moves everyone up a level and graduates Sec 4 and 5 |
 | Training calendar | One calendar per team (Water Polo B and C are separate). Week view by the hour (the default; click an empty time to add a session), month view and a list. Public holidays, school holidays and exam weeks, cancellations with a reason, special days (leadership, bonding, camps, briefings). Weekly runs of sessions. A calendar file students can add to their phones |
 | Attendance | Coaches mark P, L, E or A per session. Summary by term, year or last four weeks; anyone under the threshold (75% by default) is flagged; the lead can move a flagged student to probation in one click |
-| Competitions | NSG and other events with dates, venue, division, squad, fixtures and scores (team sports) or events and marks (individual sports). An excusal list by school for match days that fall on school days, and a letter to each principal to copy |
+| Competitions | Three views: **Flow** (a board by stage: planning, paperwork, squad and letters, ready, competing, results; drag cards or tick a checklist), **Calendar** and **List**. NSG and other events with dates, venue, division, squad, fixtures and scores (team sports) or events and marks (individual sports). An excusal list by school for match days that fall on school days, and a letter to each principal to copy |
 | Results and achievements | Placings flow in from competition results; awards, colours and national selections are added by hand. A one page management summary to print |
 | Contacts | Coaches, school mentors, principals, SportSG and NSA contacts. Type a student's name to get their coach, mentor and principal |
-| Key dates | PES, try outs, applications, ballots, excusal letters, clearances, grouped as overdue, next two weeks, then by month. Procurement steps appear here too |
-| Budget and vendors | Allocation, spent, committed and available by sport; ITQ and SVP milestones from AOR to payment, with late steps flagged; spending lines |
+| Key dates | PES, try outs, applications, ballots, excusal letters, clearances. **Flow** (to do, in progress, done), **Calendar**, or a **List** grouped as overdue, next two weeks, then by month. Procurement steps appear in the calendar and list too |
+| Budget and vendors | Allocation, spent, committed and available by sport; ITQ and SVP milestones from AOR to payment as a **Flow** board, a **Calendar** of due dates or a **Table**, with late steps flagged; spending lines |
 | How to use | Eight clips with captions, and the same steps in writing |
 | Settings | Theme, programme name and year, threshold, add a sport, team or school, recent changes by everyone, export and import all data |
 
@@ -76,4 +77,4 @@ Settings, Export all data gives one JSON file with these tables. Each maps to a 
 Rules worth keeping in the port: attendance rate is (present + late) over (present + late + absent), so excused does not count against; a student is expected at a session only between `joined` and `withdrawnOn`; team placings become an achievement for every squad member.
 
 ## What is made up
-Every person, phone number and email (all `@example.org`), every school except Beatty, every opponent, every result, every amount. Public holidays and term dates for 2027 are placeholders: replace them with MOE's calendar. Venue and association names are real, used only as labels.
+Every person, phone number and email (all `@example.org`), every school (all six are made up), every opponent, every result, every amount. Public holidays and term dates for 2027 are placeholders: replace them with MOE's calendar. Venue and association names are real, used only as labels.
