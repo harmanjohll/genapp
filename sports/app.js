@@ -827,7 +827,7 @@ VIEWS.results = () => {
       ${done.map(c => { const r = c.fixtures.map(fixtureResult).filter(Boolean); const tops = c.entries.filter(e => Number(e.placing) <= 3).length; return `<tr class="click" data-act="go" data-href="#/competition/${c.id}"><td><span class="name">${esc(c.name)}</span></td><td>${c.teams.map(teamChip).join(' ')}</td><td class="nowrap">${D.span(c.start, c.end)}</td><td><span class="tag">${c.series}</span></td><td>${r.length ? `W${r.filter(x => x === 'W').length} D${r.filter(x => x === 'D').length} L${r.filter(x => x === 'L').length}` : c.entries.length ? `${plural(tops, 'podium finish', 'podium finishes')}` : ''}</td><td>${c.placing ? `<span class="pill info">${esc(c.placing)}</span>` : '<span class="muted small">Not entered</span>'}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No completed competitions yet.</td></tr>'}
     </tbody></table></div>`;
   } else body = reportsView();
-  return `<div class="page-head"><div><h1>Results and achievements</h1><p>Match results, placings, awards and colours for each student, for EPMS and for reporting to management.</p></div>
+  return `<div class="page-head"><div><h1>Results and achievements</h1><p>Match results, placings, awards and colours for each student, and for reporting to management.</p></div>
     <div class="actions">${tabs}${f.tab === 'log' ? `<button class="btn primary" data-act="award-new">${svg('plus')}Add award or colours</button>` : ''}</div></div>${body}`;
 };
 function reportsView() {
@@ -836,8 +836,7 @@ function reportsView() {
   const ach = achievements().filter(x => cur.some(s => s.id === x.student) && x.date >= yearStart());
   const lv = ['International', 'National', 'Zonal', 'School'].map(l => [l, ach.filter(x => x.level === l).length]);
   const teamAtt = myTeams().map(tid => { const ss = cur.filter(s => s.team === tid && sy[s.id] && sy[s.id].n); const P = sum(ss, s => sy[s.id].P + sy[s.id].L), N = sum(ss, s => sy[s.id].n); return [tid, N ? Math.round(P / N * 100) : null, ss.filter(s => sy[s.id].rate < db.settings.threshold).length]; });
-  return `<div class="grid g2 no-print">
-      <div class="card"><h2>EPMS export</h2><p class="muted small" style="margin:6px 0 12px">One row per achievement this year, with student, school, sport, division and level. Opens in Excel; filter by your sport for your own EPMS write up.</p><button class="btn primary" data-act="epms">${svg('down')}Download CSV</button></div>
+  return `<div class="grid no-print">
       <div class="card"><h2>Management summary</h2><p class="muted small" style="margin:6px 0 12px">One page: headcount, results, achievements and attendance as of ${D.fmt(today())}. Print it or save as PDF.</p><button class="btn primary" data-act="print">${svg('print')}Print summary</button></div>
     </div>
     <div class="card mt">
@@ -1218,11 +1217,7 @@ const ACT = {
   'award-new': () => awardForm(),
   'award-save': () => { const v = formData(); const s = db.students.find(x => x.name.toLowerCase() === v.student.toLowerCase()); if (!s) { toast('Pick a student from the list'); return; } if (!v.title) { toast('Add a title'); return; } db.awards.push({ id: uid('a'), student: s.id, type: v.type, title: v.title, event: v.event, date: v.date, level: v.level }); closeDrawer(); rerender(); toast('Added'); },
   'award-del': el => { if (!confirm('Remove this record?')) return; db.awards = db.awards.filter(a => a.id !== el.dataset.id); rerender(); },
-  epms: () => {
-    const ids = new Set(myStudents().map(s => s.id));
-    const rows = [['Date', 'Student', 'School', 'Level', 'Sport', 'Division', 'Type', 'Achievement', 'Event', 'Level of achievement'], ...achievements().filter(x => ids.has(x.student) && x.date >= yearStart()).map(x => { const s = student(x.student), t = team(s.team); return [x.date, s.name, school(s.school).name, `Sec ${s.level}`, sportName(t.sport), `${t.div} Div`, x.type, x.title, x.event, x.level]; })];
-    download(`achievements-${db.settings.year}.csv`, csv(rows), 'text/csv'); toast(`${rows.length - 1} rows exported`);
-  },
+
 
   // contacts
   'con-role': el => { ui.con.role = el.dataset.v; render(); },

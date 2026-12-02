@@ -17,7 +17,7 @@ Address once merged: `https://harmanjohll.github.io/genapp/sports/`
 | Training calendar | One calendar per team (Water Polo B and C are separate), month or list view. Public holidays, school holidays and exam weeks, cancellations with a reason, special days (leadership, bonding, camps, briefings). Weekly runs of sessions. A calendar file students can add to their phones |
 | Attendance | Coaches mark P, L, E or A per session. Summary by term, year or last four weeks; anyone under the threshold (75% by default) is flagged; the lead can move a flagged student to probation in one click |
 | Competitions | NSG and other events with dates, venue, division, squad, fixtures and scores (team sports) or events and marks (individual sports). An excusal list by school for match days that fall on school days, and a letter to each principal to copy |
-| Results and achievements | Placings flow in from competition results; awards, colours and national selections are added by hand. EPMS export (CSV) and a one page management summary to print |
+| Results and achievements | Placings flow in from competition results; awards, colours and national selections are added by hand. A one page management summary to print |
 | Contacts | Coaches, school mentors, principals, SportSG and NSA contacts. Type a student's name to get their coach, mentor and principal |
 | Key dates | PES, try outs, applications, ballots, excusal letters, clearances, grouped as overdue, next two weeks, then by month. Procurement steps appear here too |
 | Budget and vendors | Allocation, spent, committed and available by sport; ITQ and SVP milestones from AOR to payment, with late steps flagged; spending lines |
