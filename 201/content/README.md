@@ -1,0 +1,21 @@
+# How to edit the course text
+
+Every page of the course is a Markdown file in this folder. Edit one on GitHub, even from your phone: open the file, tap the pencil, change the text, commit. Once the change is on `main`, the app shows it within a few minutes.
+
+## The parts of a page
+
+- The first line, starting `# `, is the page title.
+- `Status: PROVISIONAL` under the title shows a Draft tag. Delete the line once you approve the page.
+- `## ` starts a section. A line starting `- ` is a bullet. A line starting `> ` is a quote.
+- A link to another page: `[words to show](other.md)`. To a screen in the app: `[The five moves](#/moves)`.
+
+## Where things live
+
+- `schedule.md`: dates, times, places, and the one thing to do before each session. The note at its top says how.
+- `moves.md`: the five moves. To name one, type the name after `Name:`.
+- `course/index.md`: the list of course pages, in order. To add a page, write the file and add a line here. The order sets each page's Next button.
+- `course/`: the course pages. `words.md`: plain meanings.
+
+## The writing rules
+
+No hyphens or dashes, British spelling, none of the banned words. Claude runs the checks on every change it makes, and will catch anything in yours on the next pass.

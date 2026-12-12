@@ -43,3 +43,11 @@ The 101 assets named in the brief (slow cook demo, curveball, CLEAR, the hawker 
 ## 8. Group links and preview dates (12 Dec 2026, Claude)
 
 `?group=days` saves the group on the phone, so a facilitator can send one link per group. `?on=2027-03-02` shows the app as it will look that day and stores nothing. Security: neither carries anything about a person.
+
+## 9. Course pages show a Draft tag until approved (12 Dec 2026, Claude)
+
+Any page with `Status: PROVISIONAL` under its title shows a Draft tag. Harman approves a page by deleting that line. Course text reuses the 101's own lines where they fit, credited "From the 101", and never its PILOT or HEART frameworks.
+
+## 10. The order of iterations 4 to 7 (12 Dec 2026, Claude)
+
+v0.4 examples (the verified industry cases), v0.5 journal, v0.6 session slides, v0.7 live sessions, then audit 07. Plans move to v0.8: they are saved on the phone like the journal, so they carry little risk, and the live session is the piece most worth auditing early.

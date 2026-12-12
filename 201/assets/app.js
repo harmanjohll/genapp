@@ -1,9 +1,10 @@
 // The app: a small router and one function per screen.
-// Screens: today (home), schedule, group, menu. Routes are hashes: #/today, #/schedule ...
+// Screens: today (home), schedule, group, menu, course, moves, and read (any page under content/).
+// Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
-import { esc } from './md.js';
-import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel } from './schedule.js';
+import { esc, inline, render as renderMd, sections, safePath } from './md.js';
+import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -24,15 +25,16 @@ let firstRender = true;
 
 const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu' };
 
-const routes = { today, schedule, group, menu };
+const routes = { today, schedule, group, menu, course, moves, read };
 
 async function render() {
-  const name = (location.hash.match(/^#\/(\w+)/) || [])[1] || 'today';
+  const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
+  const name = routeName || 'today';
   const view = routes[name] || notFound;
 
   main.setAttribute('aria-busy', 'true');
   try {
-    main.innerHTML = await view();
+    main.innerHTML = await view(rest);
   } catch (err) {
     console.warn(err);
     main.innerHTML = failed();
@@ -40,7 +42,8 @@ async function render() {
   main.removeAttribute('aria-busy');
   wire(name);
 
-  document.title = `${TITLES[name] || 'Not found'}: AI and Leadership 201`;
+  const heading = main.querySelector('h1')?.textContent.trim();
+  document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
   const onMenu = name === 'menu';
   menuLink.textContent = onMenu ? 'Close' : 'Menu';
   menuLink.href = onMenu ? '#/today' : '#/menu';
@@ -112,7 +115,7 @@ async function today() {
       <h2 id="then">Then</h2>
       <p>${then}</p>
     </section>
-    <p><a class="button quiet" href="#/schedule">See every session</a></p>
+    <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
     ${howToday()}`;
 }
 
@@ -202,13 +205,13 @@ async function menu() {
       <ul class="menu">
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
+        <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
     </nav>
     <details class="how">
       <summary>Coming to this app</summary>
       <ul class="soon">
-        <li><span class="menu-name">Course</span> What the course is, the five moves, and both formats</li>
         <li><span class="menu-name">Session slides</span> Slides that follow your facilitator, live polls, and a card to keep</li>
         <li><span class="menu-name">Notes and examples</span> Worked examples, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
@@ -219,6 +222,64 @@ async function menu() {
         <li><span class="menu-name">Sign up</span> Forms for sessions, kept on government systems</li>
       </ul>
     </details>`;
+}
+
+// ---------- content screens ----------
+
+const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
+
+async function course() {
+  const page = renderMd(await text('content/course/index.md'), 'course');
+  return `
+    ${draftTag(page.fields)}
+    <h1>${inline(page.title || 'The course')}</h1>
+    <div class="prose">${page.html}</div>
+    <p><a class="button" href="#/today">Back to today</a></p>`;
+}
+
+async function moves() {
+  const [src, data] = await Promise.all([text('content/moves.md'), loadSchedule()]);
+  const intro = renderMd(sections(src).intro, '');
+  const cards = Object.values(data.moves).sort((a, b) => a.n - b.n).map((m) => `
+    <li class="move-card">
+      <p class="move-label"><span class="move">${esc(moveLabel(m))}</span>${m.byDay ? ` <span class="by-day">Goal by day ${esc(m.byDay)}</span>` : ''}</p>
+      <h2>${esc(m.question)}</h2>
+      ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
+    </li>`).join('');
+  return `
+    ${draftTag(intro.fields)}
+    <h1>${inline(intro.title || 'The five moves')}</h1>
+    <div class="prose">${intro.html}</div>
+    <ol class="moves">${cards}</ol>
+    ${await hubNav('#/moves')}`;
+}
+
+async function read(rest) {
+  const path = safePath(rest || '');
+  if (!path) return notFound();
+  const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
+  const page = renderMd(await text(`content/${path}.md`), dir);
+  return `
+    ${draftTag(page.fields)}
+    <h1>${inline(page.title || 'Untitled')}</h1>
+    <div class="prose">${page.html}</div>
+    ${await hubNav(`#/read/${path}`)}`;
+}
+
+// The next page in the course list, and the way back: every page ends on a next step.
+async function hubNav(here) {
+  const hub = await text('content/course/index.md').catch(() => '');
+  const items = [...hub.matchAll(/^\s*[-*]\s+\[([^\]]+)\]\(([^)\s]+)\)/gm)].map(([, label, url]) => {
+    const html = inline(`[x](${url})`, 'course');
+    return { label, href: (html.match(/href="([^"]+)"/) || [])[1] || '' };
+  });
+  const i = items.findIndex((it) => it.href === here);
+  const next = i >= 0 ? items[i + 1] : null;
+  return `
+    <p class="actions">
+      ${next ? `<a class="button" href="${next.href}">Next: ${esc(next.label)}</a>` : ''}
+      <a class="button ${next ? 'quiet' : ''}" href="#/course">Back to the course</a>
+    </p>`;
 }
 
 function notFound() {
