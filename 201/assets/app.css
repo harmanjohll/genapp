@@ -508,3 +508,9 @@ html[data-view="screen"] .live-bar { padding: 0; border: 0; background: none; co
 .show-a { margin: 0; font-size: var(--step-1); white-space: pre-line; overflow-wrap: anywhere; }
 html[data-view="show"] main { font-size: clamp(100%, 0.9vw + 0.65rem, 150%); }
 html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem); }
+
+/* ---------- v0.15: keep your work safe ---------- */
+[hidden] { display: none !important; }
+.show-gate { margin: 1.25rem 0 1.5rem; padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--focus); border-radius: var(--radius); background: var(--card); }
+.show-gate p { margin: 0 0 0.75rem; }
+.show-gate p:last-child { margin-bottom: 0; }

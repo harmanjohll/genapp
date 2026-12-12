@@ -246,6 +246,33 @@ function icsLineProblems(body) {
   if (bad.length) fail('calendar files read back whole', bad); else pass('calendar files read back whole');
 }
 
+// ---------- the Home Screen app ----------
+
+{
+  const bad = [];
+  let m = null;
+  try { m = JSON.parse(readFileSync(join(APP, 'manifest.webmanifest'), 'utf8')); } catch (e) { bad.push(`manifest.webmanifest does not parse: ${e.message}`); }
+  if (m) {
+    if (m.display !== 'standalone') bad.push('the manifest does not open the app on its own');
+    if (m.start_url !== './#/today' || m.scope !== './') bad.push('start_url and scope must stay relative to the folder');
+    if (!m.name || !m.short_name || m.short_name.length > 12) bad.push('a name, and a short name of 12 characters or fewer, are needed');
+    const pngSize = (f) => { const b = readFileSync(f); return b.toString('ascii', 1, 4) === 'PNG' ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : 'not a PNG'; };
+    for (const icon of m.icons || []) {
+      const f = join(APP, icon.src);
+      if (!existsSync(f)) { bad.push(`${icon.src} is missing`); continue; }
+      if (pngSize(f) !== icon.sizes) bad.push(`${icon.src} is ${pngSize(f)}, the manifest says ${icon.sizes}`);
+    }
+    for (const want of ['192x192', '512x512']) if (!(m.icons || []).some((i) => i.sizes === want)) bad.push(`no ${want} icon`);
+    if (!(m.icons || []).some((i) => i.purpose === 'maskable')) bad.push('no maskable icon for Android');
+  }
+  const head = readFileSync(join(APP, 'index.html'), 'utf8');
+  if (!/<link rel="manifest" href="manifest\.webmanifest">/.test(head)) bad.push('index.html does not link the manifest');
+  const touch = head.match(/<link rel="apple-touch-icon" href="([^"]+)">/);
+  if (!touch || !existsSync(join(APP, touch[1]))) bad.push('index.html has no iPhone icon, or it is missing');
+  else if (readFileSync(join(APP, touch[1])).readUInt32BE(16) !== 180) bad.push('the iPhone icon should be 180 pixels');
+  if (bad.length) fail('home screen manifest and icons', bad); else pass('home screen manifest and icons');
+}
+
 // ---------- version ----------
 
 const versionsMd = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');
@@ -256,7 +283,7 @@ if (!topVersion) fail('version  VERSIONS.md', ['no "## vN.N" heading found']);
 
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.md': 'text/markdown; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 // Serve the repo root, as GitHub Pages does, so /201/ behaves like /genapp/201/.
 const server = createServer((req, res) => {
@@ -740,6 +767,12 @@ async function flows() {
     if ((await s6.textContent('.show h1')).trim() !== 'A CCA points tally that adds up house points from the forms teachers send.') sc.push(`the title is "${(await s6.textContent('.show h1')).trim()}"`);
     if (!/It runs every Friday/.test(await s6.textContent('.show'))) sc.push('the rest of the first answer is missing');
     if ((await s6.locator('.show-q').count()) !== 2) sc.push('the other two answers are not shown');
+    if (!/student or staff data/.test(await s6.textContent('[data-show-gate]'))) sc.push('the show screen gives no reminder before the link');
+    if (await s6.isVisible('.show-link')) sc.push('the link and QR code show before the reminder');
+    await s6.click('[data-show-link]');
+    if (!(await s6.isVisible('.show-link svg'))) sc.push('the QR code does not show after the reminder');
+    if (await s6.locator('[data-show-gate]').count()) sc.push('the reminder stays on screen once the link shows');
+    if ((await s6.evaluate(() => document.activeElement?.getAttribute('href'))) !== link) sc.push('focus does not move to the link');
     const svg = await s6.evaluate(() => document.querySelector('.show-link svg')?.outerHTML || '');
     if (decodeQr(svg) !== link) sc.push('the QR code does not scan to the link');
     if ((await s6.getAttribute('.show-link a', 'href')) !== link) sc.push('the link is not shown');
@@ -798,6 +831,113 @@ async function flows() {
   await c8.close();
   if (sce.length) sc.push(...sce.map((e) => `page error: ${e}`));
   if (sc.length) fail('flow     showcase', sc); else pass('flow     showcase');
+
+  // Keep your work safe: the browser is asked once to keep our data, Today nudges until there is a backup,
+  // the keep screen makes one and restores it on a new phone, and changed writing with an old backup brings the nudge back.
+  const kp = [];
+  const kerr = [];
+  const asked = async (pg) => Number(await pg.evaluate(() => localStorage.getItem('201:test-persist') || 0));
+  const c9 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await c9.addInitScript(() => {
+    if (!navigator.storage) return;
+    navigator.storage.persisted = async () => false;
+    navigator.storage.persist = async () => {
+      localStorage.setItem('201:test-persist', String(Number(localStorage.getItem('201:test-persist') || 0) + 1));
+      return true;
+    };
+  });
+  const k = await c9.newPage();
+  k.on('pageerror', (e) => kerr.push(e.message));
+  const kat = async (q, hash) => {
+    const url = `${base}/201/${q}${hash}`;
+    // The same address twice would only change the hash, and not redraw, so reload instead.
+    if (k.url() === url) await k.reload({ waitUntil: 'networkidle' }); else await k.goto(url, { waitUntil: 'networkidle' });
+    await k.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const nudge = () => k.locator('main a[href="#/keep"]', { hasText: /backup/ }).count();
+  const note = async (words) => {
+    await kat('', '#/journal/note');
+    await k.locator('textarea').first().fill(words);
+    await k.click('button[type=submit]');
+    await k.waitForSelector('.entry');
+  };
+  let keepBackup = '';
+  try {
+    await kat('?group=days&on=2027-02-16', '#/today');
+    if (await nudge()) kp.push('Today asks for a backup before anything is written');
+    await note('Tried the quick wins on the school website.');
+    if ((await asked(k)) !== 1) kp.push(`the browser was asked ${await asked(k)} times to keep our data after the first save, want once`);
+    await note('The summary missed the dates; check them next time.');
+    if ((await asked(k)) !== 1) kp.push('the browser was asked again on a later save');
+    await kat('', '#/today');
+    if (!(await nudge())) kp.push('Today does not ask for a first backup once there is writing');
+    await k.click('main a[href="#/keep"]');
+    await k.waitForSelector('h1:has-text("Shall we keep your work safe?")');
+    const before = await k.textContent('main');
+    if (!/2 journal entries/.test(before)) kp.push('the keep screen does not say what the phone holds');
+    if (!/not made a backup/.test(before)) kp.push('the keep screen does not say there is no backup yet');
+    const [dl] = await Promise.all([k.waitForEvent('download'), k.click('[data-keep-backup]')]);
+    keepBackup = readFileSync(await dl.path(), 'utf8');
+    if (dl.suggestedFilename() !== '201 journal backup.json' || JSON.parse(keepBackup).entries?.length !== 2) kp.push('the backup file is not whole');
+    await k.waitForFunction(() => /Backup downloaded/.test(document.querySelector('#keep-status')?.textContent || ''));
+    if (!/Your last backup was on/.test(await k.textContent('main'))) kp.push('the keep screen does not show the new backup');
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today still asks for a backup straight after one');
+    // A week on, with nothing changed: no nudge. Then new writing: a nudge naming the last backup.
+    await k.evaluate(() => {
+      const b = JSON.parse(localStorage.getItem('201:backup'));
+      b.at = new Date(Date.now() - 8 * 86400000).toISOString();
+      localStorage.setItem('201:backup', JSON.stringify(b));
+    });
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today asks for a backup when nothing has changed');
+    await note('A third note, after the backup.');
+    await kat('', '#/today');
+    if (!(await nudge()) || !/changed since your last backup, on/.test(await k.textContent('main'))) kp.push('Today does not ask for a fresh backup when the writing changed and the backup is a week old');
+    await k.evaluate(() => {
+      const b = JSON.parse(localStorage.getItem('201:backup'));
+      b.at = new Date().toISOString();
+      localStorage.setItem('201:backup', JSON.stringify(b));
+    });
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today asks again within a week of the last backup');
+    await kat('?group=days&on=2027-07-20', '#/today');
+    const after = await k.textContent('main');
+    if (/for as long as you need it/.test(after)) kp.push('Today still says the work stays for as long as you need it');
+    if (!(await k.locator('main a[href="#/keep"]').count())) kp.push('Today after the course does not point to keeping your work safe');
+    await kat('', '#/journal');
+    if (/saved state again/.test(await k.textContent('main'))) kp.push('the journal still says "saved state again"');
+    if (!(await k.locator('main a[href="#/keep"]').count())) kp.push('the journal does not point to keeping your work safe');
+    await kat('', '#/showcase/90');
+    if (!/add to their load/.test(await k.textContent('#showcase-form'))) kp.push('the day 90 card does not ask about the tester\'s load');
+    if (!/student or staff data/.test(await k.textContent('#showcase-form'))) kp.push('the day 90 card does not warn about what the link opens');
+  } catch (e) {
+    kp.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await c9.close();
+
+  // A new phone: nothing written, so no backup to make; the restore brings everything back.
+  const c10 = await newContext({ viewport: { width: 390, height: 844 } });
+  const k2 = await c10.newPage();
+  k2.on('pageerror', (e) => kerr.push(e.message));
+  try {
+    await k2.goto(`${base}/201/?group=days#/keep`, { waitUntil: 'networkidle' });
+    if (!/Nothing written yet/.test(await k2.textContent('main'))) kp.push('a new phone does not say it holds nothing yet');
+    if (!(await k2.isDisabled('[data-keep-backup]'))) kp.push('a backup can be made with nothing to back up');
+    if (keepBackup) {
+      await k2.setInputFiles('[data-keep-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(keepBackup) });
+      await k2.waitForFunction(() => /Restored/.test(document.querySelector('#keep-status')?.textContent || ''));
+      if (!/Restored 2 entries/.test(await k2.textContent('#keep-status'))) kp.push(`the restore says "${await k2.textContent('#keep-status')}"`);
+      if (!/2 journal entries/.test(await k2.textContent('main'))) kp.push('the restored entries are not counted');
+    }
+    await k2.setInputFiles('[data-keep-restore]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"kind":"journal"}') });
+    await k2.waitForFunction(() => /not a journal backup/.test(document.querySelector('#keep-status')?.textContent || ''));
+  } catch (e) {
+    kp.push(`stopped on the new phone: ${e.message.split('\n')[0]}`);
+  }
+  await c10.close();
+  if (kerr.length) kp.push(...kerr.map((e) => `page error: ${e}`));
+  if (kp.length) fail('flow     keep your work safe', kp); else pass('flow     keep your work safe');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

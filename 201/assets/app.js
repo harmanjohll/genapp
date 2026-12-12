@@ -13,6 +13,7 @@ import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
 import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
+import { keep, wireKeep, backupLine } from './keep.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -31,7 +32,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -45,7 +46,7 @@ const ctx = {
 };
 
 const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -70,6 +71,7 @@ async function render() {
   if (name === 'practice') wirePractice(main);
   if (name === 'calendar') await wireCalendar(main, ctx);
   if (name === 'showcase' || name === 'show') await wireShowcase(main);
+  if (name === 'keep') wireKeep(main, ctx);
   if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -107,12 +109,13 @@ async function today() {
       <section class="card next" aria-labelledby="now">
         <h2 id="now">What to do now</h2>
         <p>Keep building at school. Test what you built with one colleague, and ask whether it helped them.</p>
+        ${backupLine()}
         <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
         <p><a href="#/practice">Try a practice task you have not done yet</a></p>
       </section>
       <section class="card" aria-labelledby="then">
         <h2 id="then">What comes next</h2>
-        <p>Whatever you keep in this app stays on this phone, for as long as you need it.</p>
+        <p>Whatever you keep in this app stays on this phone, and nowhere else, so a backup now and then keeps it safe. <a href="#/keep">Keep your work safe</a></p>
       </section>
       <p><a class="button quiet" href="#/schedule">See every session</a></p>
       ${howToday()}`;
@@ -137,6 +140,7 @@ async function today() {
   const calNow = cal.added && !cal.current
     ? `<p>${esc(changeLine(cal))} <a href="#/calendar">Update your calendar</a></p>` : '';
   const calNext = cal.added ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
+  const backup = backupLine();
   const doNow = s.state === 'today'
     ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
     : c.before || 'Nothing to prepare; come as you are.';
@@ -158,10 +162,12 @@ async function today() {
       ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
       ${cardLink}
       ${calNow}
+      ${s.state === 'today' ? '' : backup}
     </section>
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
       <p>${then}</p>
+      ${s.state === 'today' ? backup : ''}
       ${practiceLinks}
       ${calNext}
       <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>

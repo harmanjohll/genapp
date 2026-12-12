@@ -13,8 +13,26 @@ try {
   persistent = false;
 }
 
+// The first time a leader saves their own writing, ask the browser to keep this site's data rather than
+// clear it when space runs low or the site goes unvisited (audit 14, F16). Safari and Chrome decide
+// without asking anyone; Firefox may ask the leader once. Asked once per browser, whatever the answer.
+const WRITTEN = new Set(['journal', 'plans', 'showcase']);
+function keepOnce() {
+  try {
+    const s = navigator.storage;
+    if (!s || typeof s.persist !== 'function' || localStorage.getItem(NS + 'kept')) return;
+    localStorage.setItem(NS + 'kept', JSON.stringify(new Date().toISOString()));
+    s.persisted().then((yes) => (yes ? true : s.persist())).catch(() => {});
+  } catch { /* storage blocked: nothing to keep */ }
+}
+
 export const store = {
   persistent,
+
+  // Whether the browser has agreed to keep this site's data.
+  async kept() {
+    try { return !!(navigator.storage && navigator.storage.persisted && await navigator.storage.persisted()); } catch { return false; }
+  },
 
   get(key, fallback = null) {
     try {
@@ -28,7 +46,11 @@ export const store = {
   set(key, value) {
     const raw = JSON.stringify(value);
     if (persistent) {
-      try { localStorage.setItem(NS + key, raw); return; } catch { /* full or blocked: fall through */ }
+      try {
+        localStorage.setItem(NS + key, raw);
+        if (WRITTEN.has(key)) keepOnce();
+        return;
+      } catch { /* full or blocked: fall through */ }
     }
     memory.set(key, raw);
   },
