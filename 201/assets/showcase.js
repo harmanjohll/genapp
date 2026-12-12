@@ -209,7 +209,11 @@ export async function show(rest) {
       <h1>${esc(title)}</h1>
       ${more ? `<p class="show-a">${esc(more)}</p>` : ''}
       ${card.link ? `
-        <div class="show-link">
+        <div class="show-gate" data-show-gate>
+          <p>Everyone in the room can open your link. Please check that it opens nothing with student or staff data in it.</p>
+          <p><button class="button quiet" type="button" data-show-link>Show the link${qr ? ' and QR code' : ''}</button></p>
+        </div>
+        <div class="show-link" id="show-link" hidden>
           ${qr}
           <div>
             <p class="field">${qr ? 'Scan to open it on your phone, or go to' : 'Open it at'}</p>
@@ -285,6 +289,15 @@ export async function wireShowcase(main) {
     const card = savedShowcase()[day];
     return stage && card ? { stage, card } : null;
   };
+
+  // The link and its QR code show only once the leader has read the reminder, and focus moves to the link.
+  main.querySelector('[data-show-link]')?.addEventListener('click', () => {
+    const box = main.querySelector('#show-link');
+    if (!box) return;
+    box.hidden = false;
+    main.querySelector('[data-show-gate]')?.remove();
+    box.querySelector('a')?.focus();
+  });
 
   main.querySelector('[data-show-copy]')?.addEventListener('click', async (e) => {
     const got = cardFor(e.currentTarget.dataset.showCopy);

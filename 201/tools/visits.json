@@ -927,6 +927,55 @@
           }
         }
       }
+    },
+    "201/?group=days#/keep",
+    {
+      "url": "201/?on=2027-02-24#/keep",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "k1",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        ],
+        "backup": {
+          "at": "2027-02-01T02:00:00.000Z",
+          "sig": "1.old"
+        }
+      }
+    },
+    {
+      "url": "201/?on=2027-02-24",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "k1",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        ]
+      }
     }
   ]
 }

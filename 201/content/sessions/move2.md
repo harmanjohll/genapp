@@ -95,9 +95,16 @@ Notes: Collect two or three shortfalls aloud. They lead straight into Move 3, wh
 
 A free account covers drafting, rewriting, summarising pasted text, building small tools and skills, and Projects. A paid account adds connectors to live data, and agents that work on real files, so we keep those for the demonstrations.
 
+On a free account, what we type may help train the provider's models unless we switch that off. Each tool has its own switch:
+
+- ChatGPT: Settings, then Data controls, then Improve the model for everyone.
+- Claude: Settings, then Privacy, then Help improve Claude.
+- Gemini: Activity, where Google is splitting history and training into two switches.
+- Copilot: your profile, then Privacy, then model training.
+
 Whatever the account, the line from Move 1 holds: open work on general tools, and official or sensitive work on Pair and AIBots.
 
-Notes: From the 101's note on free and paid. The question tends to come up in the first five minutes, so bring this slide forward if it does.
+Notes: From the 101's note on free and paid. The question tends to come up in the first five minutes, so bring this slide forward if it does. The switches were checked on 12 Dec 2026, by web search: [OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq), [Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings), [Google](https://support.google.com/gemini/answer/13594961) and [9to5Google on the new split](https://9to5google.com/2026/11/24/gemini-history-ai-training/), and [Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls). Even with training off, each provider keeps our chats for a while, which is one more reason to keep to public or made up material.
 
 ---
 

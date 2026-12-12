@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.15 (12 Dec 2026): keep your work safe
+
+- Keep your work safe (`#/keep`): what this phone holds, when you last made a backup, and a backup and a restore in one place. Help for iPhone and Android, including how to put the app on the Home Screen, where Safari does not clear it, and how to move your work there.
+- Today reminds you to make a backup when your writing has changed and your last backup is a week old, or there is none yet. It no longer says your work stays on the phone for as long as you need it.
+- The first time you save your own writing, the app asks the browser to keep this site's data.
+- The app can sit on the Home Screen as an app of its own, with an icon (`manifest.webmanifest`).
+- On the show screen, your showcase link and its QR code appear only after a reminder that everyone in the room can open it, so it must open nothing with student or staff data. The card and the checklist say the same.
+- The day 90 card asks whether the build saved the tester time, or added to their load. PROVISIONAL, for Harman's review.
+- The move 2 slide on free accounts, and the practice tasks, now say where to switch off training in ChatGPT, Claude, Gemini and Copilot. Verified by web search on 12 Dec 2026.
+
 ## v0.14 (12 Dec 2026): the move 2 slides
 
 - The second deck, What could this do for me?, drafted from the 101's pack: walking in and walking out polls, the research on use and guidance, three quick wins to try on public material, a live demonstration of a tool being built, teaching the AI our own voice, a table talk on surprises and shortfalls, the note on free and paid accounts, and a take home card. PROVISIONAL, for Harman's review.

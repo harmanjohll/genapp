@@ -145,3 +145,23 @@ Harman pointed us to his pedagogies repository for its classroom layout and slid
 ## 27. After audit 14: the order of v0.15 to v0.21 (12 Dec 2026, Claude, for Harman to confirm)
 
 v0.15 keeps leaders' work safe on Safari, and says what is safe behind a showcase link and on a free account. v0.16 is the task timer, v0.17 the table map and Next deck in the same room, v0.18 the PowerPoint copy, v0.19 a thinner Today and menu with a review list for Harman, v0.20 the move 3 deck once Harman has reviewed move 2, and v0.21 is kept free for his review. The Cloudflare move takes the next free slot once Harman can set it up. v0.15 comes before the CoCher pieces because it is the only finding where a leader loses work; Harman confirms the order. See `audits/audit_14.md`.
+
+## 28. Harman's calls after audit 14 (12 Dec 2026, Harman)
+
+- Safety first: v0.15 keeps leaders' work safe, then the timer (v0.16), the table map (v0.17) and the PowerPoint copy (v0.18). This confirms decision 27.
+- The free account slide names, for each common tool, where to switch off training, each line verified with a source and a date.
+- The day 90 card asks whether the build saved the tester time, or added to their load.
+- Harman switches on GitHub Actions himself, from the steps Claude sent.
+
+## 29. Keeping work safe on the phone (12 Dec 2026, Claude)
+
+v0.15 answers audit 14's F16 to F18. Leaders' writing still lives only in their browser, and nothing new leaves the phone.
+
+- The first time a leader saves their own writing, the app asks the browser, once, to keep this site's data (the browser's own storage request). Safari and Chrome decide without asking anyone; Firefox may ask the leader. The app remembers only that it asked.
+- The app remembers when the last backup was made, with a short fingerprint of the writing at that time, so Today can tell whether anything changed since. The fingerprint is a number made from the text, and it holds none of it.
+- A web app manifest and three icons let the app sit on the Home Screen as an app of its own. On an iPhone, a Home Screen app is spared Safari's clearing, but keeps its own copy apart from Safari's, so the help tells leaders to move their work with a backup and a restore, and to type the room code at a live session rather than scan it. The manifest loads from this site, so the security policy is unchanged.
+- The backup and its restore moved from the journal into `assets/keep.js`, so the journal and the new screen share one format and one set of checks on every field.
+- The show screen hides the showcase link and its QR code behind a reminder that everyone in the room can open it, so that a sheet or form holding student or staff data is not handed to the room by accident.
+- The free account lines rest on each provider's own help pages, read through web search, since those sites do not open from where we build. Gemini's settings are changing as we write (November 2026), so its line names the change.
+
+Security: nothing new leaves the phone; one more request to the browser, and a clearer warning before a link is shown to a room.

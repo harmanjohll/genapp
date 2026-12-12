@@ -12,6 +12,7 @@ What this app depends on, and how each piece moves to Cloudflare or to Spaceship
 | Live sessions | The public MQTT relay `broker.hivemq.com`, reached by `assets/sync.js` over a secure WebSocket | A Durable Object per room, reached over a WebSocket; swap `assets/sync.js`, and the relay host in the security policy | Short polling to a small server; swap `assets/sync.js`, and the relay host in the security policy |
 | Security policy | A `<meta>` tag in `index.html`: scripts and styles from this site, connections to this site and the relay | Send it as a header instead, and add `frame-ancestors 'none'`, which a meta tag cannot carry | The same header, from the host's settings |
 | Calendar | `assets/ics.js` makes a calendar file on the phone from `content/schedule.md`; the app remembers the dates added and names any change | A subscription feed from a Function, so calendars update by themselves; keep the file for those who prefer it | The same feed from any small server |
+| Home Screen app | `manifest.webmanifest` and the icons in `assets/`, with paths relative to the folder | No change, if the app keeps its own folder | No change, if the app keeps its own folder |
 | Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package), run on GitHub by `.github/workflows/201.yml` | No change | Run the same command in the new host's pipeline |
 
 No Cloudflare dependency exists yet. The public relay is a third party with no guarantees: see decision 14.
@@ -24,6 +25,7 @@ No Cloudflare dependency exists yet. The public relay is a third party with no g
 | Login (cohort code, display name) | A server | Pages Functions or Workers | Any small web server |
 | Facilitator login | A server or an access gate | To be decided with Harman (security) | The host's own sign in |
 | Showcase gallery, cards shared by choice, with pictures | A database and a place for pictures | D1 for the cards and R2 for pictures, behind the same data module; allow those pictures in the security policy | Any SQL database and file store |
+| A copy of each leader's work kept on the server, by their choice, so a cleared or lost phone loses nothing | A database and login | D1 behind the same data module, with the backup file's format | Any SQL database |
 | A private live room, with a facilitator key | A server | A Durable Object per room that accepts slide changes only from the facilitator | The same, on any WebSocket server |
 
 Rule: storage sits behind one module and live sync behind one module. A move changes those modules, not the screens that use them.

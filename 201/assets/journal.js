@@ -5,8 +5,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, todayISO, formatDate, text } from './schedule.js';
-import { savedPlans, cleanPlans } from './plans.js';
-import { savedShowcase, cleanShowcase } from './showcase.js';
+import { holdings, downloadBackup, restoreFrom } from './keep.js';
 
 const KEY = 'journal';
 const entries = () => store.get(KEY, []);
@@ -81,16 +80,16 @@ async function listView(ctx, notice = '') {
       : '<p>No entries yet. After your next session, try a learning log; it is three short questions, and takes about two minutes.</p>'}
     <details class="how">
       <summary>Keep or move your journal</summary>
-      <p>Download a copy to read or print, or make a backup to move your journal, your plans and your showcase cards to a new phone.</p>
+      <p>Download a copy to read or print, or make a backup to keep your journal, your plans and your showcase cards safe, or to move them to a new phone. <a href="#/keep">More on keeping your work safe</a></p>
       <p class="actions">
         <button class="button quiet" type="button" data-export="text"${list.length ? '' : ' disabled'}>Download as text</button>
-        <button class="button quiet" type="button" data-export="backup"${list.length || Object.keys(savedPlans()).length || Object.keys(savedShowcase()).length ? '' : ' disabled'}>Make a backup</button>
+        <button class="button quiet" type="button" data-export="backup"${Object.values(holdings()).some(Boolean) ? '' : ' disabled'}>Make a backup</button>
         <label class="button quiet file-button">Restore a backup<input class="visually-hidden" type="file" accept=".json,application/json" data-restore></label>
       </p>
     </details>
     <details class="how">
       <summary>How this screen works</summary>
-      <p>Your entries are saved in this browser, which is saved state again, and no server sees them. If you clear the browser or lose the phone, they are gone, so do make a backup now and then.</p>
+      <p>Your entries are saved in this browser, and no server sees them. If you clear the browser or lose the phone, they are gone. Safari on an iPhone may also clear them when the app has not been opened for about a week, unless it is on your Home Screen. So please make a backup now and then; <a href="#/keep">keeping your work safe</a> shows how.</p>
       <p>Sharing with your cohort or your facilitator will come once the course has a server. For now, Copy to share puts an entry on your clipboard, and you decide where to paste it.</p>
     </details>`;
 }
@@ -206,8 +205,8 @@ export async function wireJournal(main, ctx) {
         download('201 journal.txt', list.map((e) => asText(e, kinds)).join('\n\n\n'), 'text/plain;charset=utf-8');
         status('Downloaded your journal as a text file.');
       } else {
-        download('201 journal backup.json', JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list, plans: savedPlans(), showcase: savedShowcase() }, null, 2), 'application/json');
-        status('Backup downloaded. Keep the file somewhere safe; it holds everything you wrote.');
+        downloadBackup();
+        status('Backup downloaded. Keep the file somewhere private; it holds everything you wrote.');
       }
     });
   }
@@ -216,43 +215,7 @@ export async function wireJournal(main, ctx) {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text());
-      if (!data || data.kind !== 'journal' || !Array.isArray(data.entries)) throw new Error('not a journal backup');
-      const list = entries();
-      const have = new Set(list.map((x) => x.id));
-      const valid = data.entries
-        .filter((e) => e && typeof e.id === 'string' && /^[a-z0-9]{1,40}$/.test(e.id) && Array.isArray(e.answers)
-          && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && !have.has(e.id))
-        .map((e) => ({
-          id: e.id,
-          kind: ['note', 'card'].includes(e.kind) ? e.kind : 'log',
-          title: String(e.title || '').slice(0, 200),
-          date: e.date,
-          session: String(e.session || '').slice(0, 120),
-          answers: e.answers.map((a) => ({ prompt: String((a && a.prompt) || '').slice(0, 300), text: String((a && a.text) || '').slice(0, 20000) })),
-          created: String(e.created || ''),
-          updated: String(e.updated || ''),
-        }));
-      save(list.concat(valid));
-      // Plans come back for any stage this phone has not planned yet.
-      const mine = savedPlans();
-      const theirs = cleanPlans(data.plans);
-      const added = Object.keys(theirs).filter((d) => !mine[d]);
-      for (const d of added) mine[d] = theirs[d];
-      if (added.length) store.set('plans', mine);
-      // Showcase cards come back the same way: only for a showcase this phone has no card for.
-      const cards = savedShowcase();
-      const theirCards = cleanShowcase(data.showcase);
-      const addedCards = Object.keys(theirCards).filter((d) => !cards[d]);
-      for (const d of addedCards) cards[d] = theirCards[d];
-      if (addedCards.length) store.set('showcase', cards);
-      const parts = [
-        `${valid.length} ${valid.length === 1 ? 'entry' : 'entries'}`,
-        added.length ? `${added.length} ${added.length === 1 ? 'plan' : 'plans'}` : '',
-        addedCards.length ? `${addedCards.length} showcase ${addedCards.length === 1 ? 'card' : 'cards'}` : '',
-      ].filter(Boolean);
-      const said = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
-      ctx.rerender(`Restored ${said}. Anything already on this phone was kept as it was.`);
+      ctx.rerender(restoreFrom(await file.text()));
     } catch {
       status('That file is not a journal backup from this app.');
     }
