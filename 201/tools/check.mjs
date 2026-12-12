@@ -90,12 +90,36 @@ function walk(dir, ext, list = []) {
   return list;
 }
 
-for (const file of walk(APP, '.md')) {
+for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')]) {
   const rel = relative(APP, file);
   if (EXEMPT_MD.has(rel)) continue;
-  const problems = writingProblems(markdownText(readFileSync(file, 'utf8')));
+  const raw = readFileSync(file, 'utf8');
+  const problems = writingProblems(file.endsWith('.csv') ? raw : markdownText(raw));
   if (problems.length) fail(`writing  ${rel}`, problems);
   else pass(`writing  ${rel}`);
+}
+
+// ---------- practice tasks: every one names its safe data, and sends the real work to Pair or AIBots ----------
+
+{
+  const bad = [];
+  const src = readFileSync(join(APP, 'content/practice.md'), 'utf8');
+  const tasks = src.split(/^## /m).slice(1);
+  if (tasks.length < 5) bad.push(`${tasks.length} tasks, want one for each of the five moves`);
+  for (const t of tasks) {
+    const title = t.split('\n')[0].trim();
+    const field = (k) => (t.match(new RegExp(`^${k}:\\s+(.+)$`, 'm')) || [])[1] || '';
+    if (!/^[1-5]$/.test(field('Move'))) bad.push(`"${title}" has no move from 1 to 5`);
+    if (!field('Safe data')) bad.push(`"${title}" does not name its safe data`);
+    if (!/Pair or AIBots|AIBots/.test(field('Real work'))) bad.push(`"${title}" does not say the real work goes to Pair or AIBots`);
+    if (/https?:/.test(field('Pairs with')) && !field('Checked')) bad.push(`"${title}" cites an outside source with no Checked date`);
+    const file = field('File');
+    if (file && !existsSync(join(APP, 'content', file))) bad.push(`"${title}" names a file that is not there: ${file}`);
+  }
+  const moves = new Set(tasks.map((t) => (t.match(/^Move:\s+(\d)/m) || [])[1]));
+  if (moves.size !== tasks.length) bad.push('two tasks share a move');
+  if (bad.length) fail('practice every task names its data, and where the real work goes', bad);
+  else pass('practice every task names its data, and where the real work goes');
 }
 
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
@@ -143,7 +167,7 @@ if (!topVersion) fail('version  VERSIONS.md', ['no "## vN.N" heading found']);
 // ---------- pages in a browser ----------
 
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
-  '.md': 'text/markdown; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
+  '.md': 'text/markdown; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 
 // Serve the repo root, as GitHub Pages does, so /201/ behaves like /genapp/201/.
@@ -468,6 +492,40 @@ async function flows() {
   if (rerr.length) pl.push(...rerr.map((e) => `page error: ${e}`));
   await c3.close();
   if (pl.length) fail('flow     plans', pl); else pass('flow     plans');
+
+  // Practice: open a task from the list, copy a prompt and the made up file, download it, tick the task, keep the tick.
+  const pr = [];
+  const c4 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const s4 = await c4.newPage();
+  const serr = [];
+  s4.on('pageerror', (e) => serr.push(e.message));
+  try {
+    await s4.goto(`${base}/201/?group=days&on=2027-02-23#/today`, { waitUntil: 'networkidle' });
+    if (!(await s4.locator('a[href="#/practice/move1"]').count())) pr.push('Today on a move 1 day does not point to its practice task');
+    await s4.goto(`${base}/201/#/practice`, { waitUntil: 'networkidle' });
+    if ((await s4.locator('.task').count()) !== 5) pr.push('the list does not show five tasks');
+    await s4.click('a[href="#/practice/move3"]');
+    await s4.waitForSelector('.task-steps blockquote');
+    await s4.click('.copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    if (!/three or more replies/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the prompt did not copy');
+    await s4.click('[data-copy-file]');
+    await s4.waitForFunction(() => /whole file/.test(document.querySelector('#copy-note').textContent));
+    const lines = (await s4.evaluate(() => navigator.clipboard.readText())).trim().split('\n').length;
+    if (lines !== 101) pr.push(`the copied survey has ${lines} lines, want 101`);
+    const [dl] = await Promise.all([s4.waitForEvent('download'), s4.click('a[download]')]);
+    if (readFileSync(await dl.path(), 'utf8').trim().split('\n').length !== 101) pr.push('the downloaded survey is not whole');
+    await s4.click('.next .choice');
+    if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
+    await s4.goto(`${base}/201/#/practice`, { waitUntil: 'networkidle' });
+    if (!/Tried/.test(await s4.textContent('.task >> nth=2'))) pr.push('the tick does not show on the list');
+    if (/Tried/.test(await s4.textContent('.task >> nth=0'))) pr.push('an untried task shows as tried');
+  } catch (e) {
+    pr.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (serr.length) pr.push(...serr.map((e) => `page error: ${e}`));
+  await c4.close();
+  if (pr.length) fail('flow     practice', pr); else pass('flow     practice');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

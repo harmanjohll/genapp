@@ -487,3 +487,9 @@ html[data-view="screen"] .live-bar { padding: 0; border: 0; background: none; co
 .screen-join.big .qr { width: 20rem; height: 20rem; max-width: 100%; }
 .screen-join p { margin: 0; font-weight: 600; }
 .screen-exit { margin: 2rem 0 0; }
+
+/* ---------- v0.11: practice tasks ---------- */
+
+.task-steps blockquote { margin-bottom: 0.5rem; }
+.copy-row { margin: 0 0 1.4rem; }
+.data-line { border-left: 6px solid var(--focus); }

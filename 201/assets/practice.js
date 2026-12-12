@@ -1,0 +1,162 @@
+// Practice tasks: one small, safe task for each move, written in content/practice.md.
+// Screens: #/practice (every task), #/practice/move<n> (one task).
+//
+// A task's fields sit at the top of its section (Move, Time, From, File, Safe data, Real work, Pairs with,
+// Checked, Done when, Answer); the rest is its steps. A quoted line ("> ") is text to paste, and gets a Copy button.
+// Whether a leader has tried a task is kept on this phone only.
+
+import { store } from './store.js';
+import { esc, inline, render as renderMd, sections } from './md.js';
+import { loadSchedule, moveLabel, text } from './schedule.js';
+
+const KEYS = new Set(['move', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
+const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
+
+export async function loadPractice() {
+  const { intro, list } = sections(await text('content/practice.md'));
+  const page = renderMd(intro);
+  const tasks = list.map((s) => {
+    const f = {};
+    const lines = s.body.split('\n');
+    let i = 0;
+    for (; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const m = lines[i].match(FIELD);
+      if (!m || !KEYS.has(m[1].trim().toLowerCase())) break;
+      f[m[1].trim().toLowerCase()] = m[2].trim();
+    }
+    const file = /^practice\/[a-z0-9_]+\.(csv|txt)$/.test(f.file || '') ? f.file : '';
+    return { ...f, title: s.title, move: Number(f.move) || 0, file, html: renderMd(lines.slice(i).join('\n')).html };
+  }).filter((t) => t.move);
+  return { page, tasks };
+}
+
+const tried = () => {
+  const t = store.get('practice', {});
+  return t && typeof t === 'object' ? t : {};
+};
+
+const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
+const line = (label, value) => (value ? `<p><span class="field">${label}</span> ${inline(value)}</p>` : '');
+
+export async function practice(rest) {
+  const [{ page, tasks }, data] = await Promise.all([loadPractice(), loadSchedule()]);
+  const n = Number((rest || '').match(/^move(\d)$/)?.[1]) || 0;
+  if (rest && !tasks.some((t) => t.move === n)) {
+    return `
+      <h1>That practice task is not here</h1>
+      <p>It may not be written yet. Every task we have is on the list.</p>
+      <p><a class="button" href="#/practice">All practice tasks</a></p>`;
+  }
+  return n ? taskPage(page, tasks, data, n) : listPage(page, tasks, data);
+}
+
+function listPage(page, tasks, data) {
+  const done = tried();
+  const items = tasks.map((t) => {
+    const mv = data.moves[t.move];
+    return `
+      <li class="example task">
+        <p class="example-tags">${mv ? `<span class="move">${esc(moveLabel(mv))}</span>` : ''} ${esc(t.time || '')}${done[t.move] ? ' <span class="pill now">Tried</span>' : ''}</p>
+        <h2><a href="#/practice/move${t.move}">${inline(t.title)}</a></h2>
+        ${line('Safe data:', t['safe data'])}
+      </li>`;
+  }).join('');
+  return `
+    ${draftTag(page.fields)}
+    <h1>${inline(page.title || 'Practice tasks')}</h1>
+    <div class="prose">${page.html}</div>
+    <ol class="examples">${items}</ol>
+    <p class="actions"><a class="button" href="#/today">Back to today</a> <a class="button quiet" href="#/read/course/data">Where our data goes</a></p>`;
+}
+
+function taskPage(page, tasks, data, n) {
+  const t = tasks.find((x) => x.move === n);
+  const mv = data.moves[n];
+  const i = tasks.indexOf(t);
+  const next = tasks[i + 1];
+  const name = t.file ? t.file.split('/').pop() : '';
+  return `
+    ${draftTag(page.fields)}
+    <p class="eyebrow">Practice for ${esc(mv ? moveLabel(mv) : `move ${n}`)}${t.time ? `, ${esc(t.time.charAt(0).toLowerCase() + t.time.slice(1))}` : ''}</p>
+    <h1>${inline(t.title)}</h1>
+    ${mv ? `<p class="lede">${esc(mv.question)}</p>` : ''}
+    <section class="card data-line" aria-labelledby="data-h">
+      <h2 id="data-h">Which data is safe here?</h2>
+      ${line('Safe to use:', t['safe data'])}
+      ${line('The real version:', t['real work'])}
+    </section>
+    ${t.file ? `
+      <section class="card" aria-labelledby="file-h">
+        <h2 id="file-h">The made up file</h2>
+        <p class="actions"><a class="button quiet" href="content/${esc(t.file)}" download="${esc(name)}">Download ${esc(name)}</a> <button class="button quiet" type="button" data-copy-file="${esc(t.file)}">Copy it to paste</button></p>
+      </section>` : ''}
+    <section aria-labelledby="steps-h">
+      <h2 id="steps-h">What we do</h2>
+      <div class="prose task-steps">${t.html}</div>
+    </section>
+    ${t.answer ? `
+      <details class="how">
+        <summary>Open this after you have checked</summary>
+        <p>${inline(t.answer)}</p>
+      </details>` : ''}
+    <section class="card next" aria-labelledby="done-h">
+      <h2 id="done-h">When is it done?</h2>
+      <p>${inline(t['done when'] || 'When you have tried it once, and noticed what you would check next time.')}</p>
+      <label class="choice"><input type="checkbox" data-tried="${n}"${tried()[n] ? ' checked' : ''}> <span class="choice-name">I have tried this</span></label>
+      <p id="practice-status" class="status" role="status"></p>
+      <p><a href="#/journal/log">Take two minutes for a learning log about it</a></p>
+    </section>
+    ${line('Pairs with:', t['pairs with'])}
+    ${t.checked ? `<p class="checked">Checked ${esc(t.checked)}</p>` : ''}
+    ${line('From:', t.from)}
+    <p class="visually-hidden" id="copy-note" role="status"></p>
+    <p class="actions">${next ? `<a class="button" href="#/practice/move${next.move}">Next: ${inline(next.title)}</a> ` : ''}<a class="button${next ? ' quiet' : ''}" href="#/practice">All practice tasks</a></p>`;
+}
+
+// ---------- behaviour ----------
+
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+
+export function wirePractice(main) {
+  const note = main.querySelector('#copy-note');
+  const say = (msg) => { if (note) note.textContent = msg; };
+
+  // Every quoted block in the steps is text to paste.
+  for (const q of main.querySelectorAll('.task-steps blockquote')) {
+    const row = document.createElement('p');
+    row.className = 'copy-row';
+    row.innerHTML = '<button class="button quiet" type="button">Copy<span class="visually-hidden"> the text above</span></button>';
+    q.after(row);
+    const b = row.querySelector('button');
+    b.addEventListener('click', async () => {
+      if (await copy(q.textContent.trim())) {
+        b.firstChild.textContent = 'Copied';
+        say('Copied. Paste it into the AI tool.');
+      } else {
+        window.getSelection()?.selectAllChildren(q);
+        say('This browser would not let us copy. The text is selected; please copy it by hand.');
+      }
+    });
+  }
+
+  main.querySelector('[data-copy-file]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    const body = await text(`content/${b.dataset.copyFile}`).catch(() => '');
+    if (body && (await copy(body))) {
+      b.textContent = 'Copied';
+      say('Copied the whole file. Paste it into the AI tool, then the prompt below.');
+    } else say('This browser would not let us copy. Please download the file instead.');
+  });
+
+  const box = main.querySelector('[data-tried]');
+  box?.addEventListener('change', () => {
+    const t = tried();
+    if (box.checked) t[box.dataset.tried] = new Date().toISOString().slice(0, 10);
+    else delete t[box.dataset.tried];
+    store.set('practice', t);
+    main.querySelector('#practice-status').textContent = box.checked ? 'Well done. Saved on this phone.' : 'Unticked. Saved on this phone.';
+  });
+}

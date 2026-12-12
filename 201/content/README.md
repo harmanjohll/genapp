@@ -17,6 +17,7 @@ Every page of the course is a Markdown file in this folder. Edit one on GitHub, 
 - `course/`: the course pages. `words.md`: plain meanings.
 - `sessions/`: slides, one file per move, listed in `sessions/index.md`. A line of `---` starts a new slide; `## ` is its title. `Poll:` then bullets makes a poll. `Card:` then bullets makes the take home card. A line starting `Talk:` or `Task:` becomes a prompt. Everything after `Notes:` is for the facilitator and never shows to participants, but anyone can read it on GitHub.
 - Live sessions use the same slides. A facilitator opens a room at `#/host` in the app, picks a deck, and puts the room code on the screen; leaders join from Today or the menu. Poll answers travel anonymously through a public relay, so a poll never asks for anything personal (decision 14).
+- `practice.md`: the practice tasks, one per move. Each is a `## ` heading, then these lines: Move, Time, From, File (optional, a made up file in `practice/`), Safe data, Real work (where the real version goes: Pair or AIBots), Pairs with and Checked (optional), Done when, Answer (optional, shown folded). Then the steps; a line starting `> ` is text to paste, and gets a Copy button.
 - `examples.md`: real cases. Each is a `## ` heading, then these lines: Kind, Sector, Organisation, Move (a number), Agent does, Human checks, Went wrong, Like school work, Pairs with (optional), Sources, Checked. Never add a case you have not checked at its source.
 
 ## The writing rules
