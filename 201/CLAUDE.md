@@ -1,0 +1,54 @@
+# Notes for Claude: 201
+
+The course for school leaders on leading with AI, and the app that hosts it. `HANDOFF.md` is the brief. This file keeps the working rules. `docs/decisions.md` records every decision since the brief, and wins where the two differ.
+
+## Scope
+
+- Work only in `201/`. This app never touches the other apps in genapp or needs their checks.
+- Shared files (the root `README.md` and `CLAUDE.md`) name this app, never its version.
+- Versions live in `VERSIONS.md` and in the page footer. Number every iteration (v0.1, v0.2 and on) and lead every progress update to Harman with the number.
+
+## Stack, for now
+
+- Hosted on GitHub Pages with the rest of genapp, at `https://harmanjohll.github.io/genapp/201/`. Nothing reaches the live site until a pull request merges to `main`.
+- No build step. Plain HTML, CSS and JavaScript modules. Course text lives in Markdown under `content/` and is turned into pages in the browser, so Harman can edit text on GitHub from his phone and see it live.
+- No server yet. Saved state lives in the browser. Anything that needs a server (the cohort board, sharing with Harman, login) waits for the move to Cloudflare. `PORTABILITY.md` lists what moves and how.
+- Keep storage behind one module and live sync behind one module, so the move swaps a file, not the app.
+
+## Content
+
+- Do not create content from thin air. Use Harman's material. Anything Claude writes is marked PROVISIONAL until he approves it.
+- Every external example is verified by web search, with a source link and the date checked.
+- Lead with leader jobs, never with tool lists. Every example must be recognisable from a Singapore school leader's week.
+- One backbone of five moves. Its name is under review (see `docs/decisions.md`). The name and its words live in one file only.
+- Do not carry over earlier frameworks (PILOT, VOICE through HEART, the four moves, FAR) unless Harman asks. Never brand anything with his school.
+
+## Safety (fixed)
+
+- No student data, no staff personal data, nothing on appraisal. Ever.
+- Journals private by default. Sharing is opt in, per entry.
+- Store the minimum. No secrets in the repo.
+- Every activity names which data is safe to use, and that sensitive work goes to Pair or AIBots.
+- Log every decision with security impact in `docs/decisions.md`.
+
+## Writing (hard rules, for every page and every file here)
+
+- British spelling.
+- No hyphens, no en dashes, no em dashes in any text a person reads. Rephrase, or use commas, colons, semicolons.
+- Banned words: delve, tapestry, journey, unlock, embark, fork, flap, honestly, actually, dive, launch (say ship, or put it live), genuinely. <!-- rules: quoted -->
+- No forced doublets. No "I hope this helps". No heavy bold or italics. <!-- rules: quoted -->
+- Verb forward, concrete, short. Belief before rule. We and our.
+- Action titles on slides and sections. Neutral MOE register.
+
+## Experience
+
+- Phone first. WCAG 2.1 AA. Base type 18px; tap targets at least 48px.
+- Plain language. Any jargon gets a one line plain meaning beside it.
+- Show more only when needed. Never end a screen on a blank state; always show the next step.
+
+## Loop
+
+- One iteration, one pull request: plan, build, check, open the PR, merge, then the next.
+- Before every push: `node 201/tools/check.mjs` (first time: `npm install` in `201/tools`). Every line must say PASS.
+- After every seventh iteration, stop and audit, written to `audits/audit_NN.md`. The archetypes are in `HANDOFF.md`, section 13.
+- Stop and ask Harman when a choice cannot be undone, touches data or security, or changes what the course means.

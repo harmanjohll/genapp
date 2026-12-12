@@ -8,3 +8,4 @@
 - Before every push that touches Paths, run `node pathways/tools/verify.mjs`. Every sweep must say PASS.
 - The E21CC Log is in `e21cclog/`; read `e21cclog/README.md` and `e21cclog/BACKLOG.md` first. `e21cclog/next/` only forwards, and older versions are read only in `e21cclog/legacy/`. Its tests: `e21cclog/tests/run.sh`.
 - `README.md` at the root lists every app and its address. Folders are live addresses: do not move or rename one without leaving a page that forwards.
+- The leaders' course on AI (working title AI and Leadership 201) lives in `201/`. Read `201/CLAUDE.md` and `201/HANDOFF.md` first. It is separate from every other app. Its checks: `node 201/tools/check.mjs`.
