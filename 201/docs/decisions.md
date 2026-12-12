@@ -85,3 +85,18 @@ v0.8 plans and the checks on GitHub, v0.9 room fixes, v0.10 practice tasks, v0.1
 
 Harman asked that the language be in his voice and tone, with nothing that reads as Claude. The voice rules sit in `CLAUDE.md`, drawn from his style guides in the Tuesday repo; we take his voice, never his school's frameworks or motifs. The voice pass ships as v0.8, so every iteration in decision 15 moves up by one: plans become v0.9, and the Cloudflare move v0.15.
 
+## 17. Harman's calls after audit 07 (12 Dec 2026, Harman)
+
+- The move 1 slides are approved as drafted, and set the pattern for the other moves.
+- The moves keep their numbers for now; names wait until the content settles.
+- v0.9 is the 30, 60 and 90 day plans, with the checks running on GitHub.
+- The working notes to Harman (versions, decisions, audits) stay in plain register; the voice rules apply to what leaders read.
+
+## 18. Plans stay on the phone, and travel in the journal backup (12 Dec 2026, Claude)
+
+Plans are private, like the journal: the goal, the steps and the status live in this browser only. A leader moving phones needs them, so the journal backup carries them, and a restore checks every field and fills only the stages the phone has not planned yet. Security: nothing new leaves the phone.
+
+## 19. The checks run on GitHub (12 Dec 2026, Claude)
+
+A workflow, `.github/workflows/201.yml`, runs `201/tools/check.mjs` on every pull request and every push to `main` that touches `201/`, following the E21CC Log's own workflow. An edit Harman makes on GitHub is checked within minutes, and a failure shows on the commit. It sits outside `201/` only because GitHub requires workflows there.
+

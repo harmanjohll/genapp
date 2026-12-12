@@ -10,7 +10,7 @@ What this app depends on, and how each piece moves to Cloudflare or to Spaceship
 | Pages and content | Plain HTML, CSS, JavaScript; Markdown read in the browser | No change | No change |
 | Saved state | The leader's browser only | No change for private data | No change for private data |
 | Live sessions | The public MQTT relay `broker.hivemq.com`, reached by `assets/sync.js` over a secure WebSocket | A Durable Object per room, reached over a WebSocket; swap `assets/sync.js` | Short polling to a small server; swap `assets/sync.js` |
-| Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package) | No change | No change |
+| Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package), run on GitHub by `.github/workflows/201.yml` | No change | Run the same command in the new host's pipeline |
 
 No Cloudflare dependency exists yet. The public relay is a third party with no guarantees: see decision 14.
 

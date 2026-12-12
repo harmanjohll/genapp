@@ -463,6 +463,67 @@
           }
         }
       }
+    },
+    "201/#/plans",
+    "201/#/plans/30",
+    "201/#/plans/45",
+    {
+      "url": "201/#/plans",
+      "store": {
+        "group": "days",
+        "plans": {
+          "30": {
+            "goal": "An agent that drafts my weekly staff update from the public school calendar",
+            "steps": [
+              {
+                "text": "Pick the task and the calendar",
+                "done": true
+              },
+              {
+                "text": "Write the skill and test it on last week",
+                "done": false
+              }
+            ],
+            "status": "going",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          "90": {
+            "goal": "Ship the update agent to my VP",
+            "steps": [],
+            "status": "done",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/plans/30",
+      "store": {
+        "group": "days",
+        "plans": {
+          "30": {
+            "goal": "An agent that drafts my weekly staff update from the public school calendar",
+            "steps": [
+              {
+                "text": "Pick the task and the calendar",
+                "done": true
+              },
+              {
+                "text": "Write the skill and test it on last week",
+                "done": false
+              }
+            ],
+            "status": "going",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          "90": {
+            "goal": "Ship the update agent to my VP",
+            "steps": [],
+            "status": "done",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        }
+      }
     }
   ]
 }

@@ -1,6 +1,5 @@
 # What must stay human, and what is safe?
 
-Status: PROVISIONAL
 Move: 1
 
 ---

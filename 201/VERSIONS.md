@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.9 (12 Dec 2026): your 30, 60 and 90 day plans
+
+- Your plans: for each stage, the course aim, your own goal, up to three steps you tick off, and how it is going. Private, and kept on this phone; the stages and prompts live in `content/plans.md`.
+- A showcase in your group's schedule gives its stage a date.
+- A journal backup now carries your plans too, and a restore brings back any stage this phone has not planned yet.
+- Today and the menu point to your plans; the outcomes page links to them.
+- GitHub now runs the checks on every change to `201/`, including edits made on GitHub from a phone (`.github/workflows/201.yml`).
+- Harman approved the move 1 slides, so their Draft status is gone.
+
 ## v0.8 (12 Dec 2026): in Harman's voice
 
 - Every course page, the move 1 slides and the app's own wording rewritten in Harman's voice, from his style guides: warmer, fuller sentences, we and let's, questions as pivots.

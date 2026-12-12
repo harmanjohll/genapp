@@ -6,7 +6,7 @@
 // 2. Every page, opened in a real browser at phone and desktop sizes:
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
-// 3. Flows, end to end: the journal, the slides, and a live room with 100 simulated phones on a local relay.
+// 3. Flows, end to end: the journal, the slides, plans, and a live room with 100 simulated phones on a local relay.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -377,6 +377,57 @@ async function flows() {
   if (qerr.length) sp.push(...qerr.map((e) => `page error: ${e}`));
   await c2.close();
   if (sp.length) fail('flow     slides', sp); else pass('flow     slides');
+
+  // Plans: set a goal and steps, tick a step, survive a reload, travel in a backup, clear a plan.
+  const pl = [];
+  const c3 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const r = await c3.newPage();
+  const rerr = [];
+  r.on('pageerror', (e) => rerr.push(e.message));
+  try {
+    await r.goto(`${base}/201/?group=days#/plans`, { waitUntil: 'networkidle' });
+    if ((await r.locator('.plan').count()) !== 3) pl.push('the plans screen does not show three stages');
+    await r.click('a[href="#/plans/30"]');
+    await r.waitForSelector('#plan-form');
+    await r.click('#plan-form button[type=submit]');
+    if (!(await r.textContent('#plan-error')).trim()) pl.push('an empty plan saved without a message');
+    await r.fill('#p-goal', 'An agent that drafts my weekly staff update');
+    await r.fill('#p-s0', 'Pick the task');
+    await r.fill('#p-s1', 'Write the skill');
+    await r.click('#plan-form .choice:has-text("Under way")');
+    await r.click('#plan-form button[type=submit]');
+    await r.waitForSelector('[data-step]');
+    if (!/Under way/.test(await r.textContent('.plan >> nth=0'))) pl.push('the plan does not show it is under way');
+    await r.click('.steps .choice >> nth=0');
+    if (!/1 of 2 done/.test(await r.textContent('[data-count="30"]'))) pl.push('ticking a step did not update the count');
+    if (!/Saved/.test(await r.textContent('#plans-status'))) pl.push('ticking a step gave no message');
+    await r.reload({ waitUntil: 'networkidle' });
+    if (!(await r.isChecked('[data-step="30/0"]'))) pl.push('a ticked step did not survive a reload');
+
+    await r.goto(`${base}/201/#/journal`, { waitUntil: 'networkidle' });
+    await r.click('summary:has-text("Keep or move")');
+    const [dl] = await Promise.all([r.waitForEvent('download'), r.click('[data-export=backup]')]);
+    const backupPath = await dl.path();
+    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
+    if (backup.plans?.['30']?.steps?.[0]?.done !== true) pl.push('the backup does not hold the plan');
+    await r.evaluate(() => localStorage.removeItem('201:plans'));
+    await r.reload({ waitUntil: 'networkidle' });
+    await r.click('summary:has-text("Keep or move")');
+    await r.setInputFiles('[data-restore]', backupPath);
+    await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('[role=status]').textContent));
+    await r.goto(`${base}/201/#/plans/30`, { waitUntil: 'networkidle' });
+    if ((await r.inputValue('#p-s1')) !== 'Write the skill') pl.push('the restored plan lost its steps');
+
+    for (const id of ['#p-goal', '#p-s0', '#p-s1']) await r.fill(id, '');
+    await r.click('#plan-form button[type=submit]');
+    await r.waitForSelector('.plan');
+    if (await r.locator('[data-step]').count()) pl.push('clearing a plan left its steps');
+  } catch (e) {
+    pl.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (rerr.length) pl.push(...rerr.map((e) => `page error: ${e}`));
+  await c3.close();
+  if (pl.length) fail('flow     plans', pl); else pass('flow     plans');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

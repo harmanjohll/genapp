@@ -5,6 +5,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, todayISO, formatDate, text } from './schedule.js';
+import { savedPlans, cleanPlans } from './plans.js';
 
 const KEY = 'journal';
 const entries = () => store.get(KEY, []);
@@ -79,10 +80,10 @@ async function listView(ctx, notice = '') {
       : '<p>No entries yet. After your next session, try a learning log; it is three short questions, and takes about two minutes.</p>'}
     <details class="how">
       <summary>Keep or move your journal</summary>
-      <p>Download a copy to read or print, or make a backup to move your journal to a new phone.</p>
+      <p>Download a copy to read or print, or make a backup to move your journal and your plans to a new phone.</p>
       <p class="actions">
         <button class="button quiet" type="button" data-export="text"${list.length ? '' : ' disabled'}>Download as text</button>
-        <button class="button quiet" type="button" data-export="backup"${list.length ? '' : ' disabled'}>Make a backup</button>
+        <button class="button quiet" type="button" data-export="backup"${list.length || Object.keys(savedPlans()).length ? '' : ' disabled'}>Make a backup</button>
         <label class="button quiet file-button">Restore a backup<input class="visually-hidden" type="file" accept=".json,application/json" data-restore></label>
       </p>
     </details>
@@ -204,7 +205,7 @@ export async function wireJournal(main, ctx) {
         download('201 journal.txt', list.map((e) => asText(e, kinds)).join('\n\n\n'), 'text/plain;charset=utf-8');
         status('Downloaded your journal as a text file.');
       } else {
-        download('201 journal backup.json', JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list }, null, 2), 'application/json');
+        download('201 journal backup.json', JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list, plans: savedPlans() }, null, 2), 'application/json');
         status('Backup downloaded. Keep the file somewhere safe; it holds everything you wrote.');
       }
     });
@@ -232,7 +233,14 @@ export async function wireJournal(main, ctx) {
           updated: String(e.updated || ''),
         }));
       save(list.concat(valid));
-      ctx.rerender(`Restored ${valid.length} ${valid.length === 1 ? 'entry' : 'entries'}. Entries already on this phone were kept as they were.`);
+      // Plans come back for any stage this phone has not planned yet.
+      const mine = savedPlans();
+      const theirs = cleanPlans(data.plans);
+      const added = Object.keys(theirs).filter((d) => !mine[d]);
+      for (const d of added) mine[d] = theirs[d];
+      if (added.length) store.set('plans', mine);
+      const plansMsg = added.length ? ` and ${added.length} ${added.length === 1 ? 'plan' : 'plans'}` : '';
+      ctx.rerender(`Restored ${valid.length} ${valid.length === 1 ? 'entry' : 'entries'}${plansMsg}. Anything already on this phone was kept as it was.`);
     } catch {
       status('That file is not a journal backup from this app.');
     }
