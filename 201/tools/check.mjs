@@ -6,7 +6,7 @@
 // 2. Every page, opened in a real browser at phone and desktop sizes:
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
-// 3. Flows, end to end: the journal, the slides, plans, practice, the calendar, and a live room with 100 simulated phones on a local relay.
+// 3. Flows, end to end: the journal, the slides, plans, practice, the calendar, the showcase, and a live room with 100 simulated phones on a local relay.
 // 4. The QR codes scan, the calendar files read back with a separate reader, and the page's security policy blocks what it should.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -686,6 +686,101 @@ async function flows() {
   if (cerr.length) ca.push(...cerr.map((e) => `page error: ${e}`));
   await c5.close();
   if (ca.length) fail('flow     calendar', ca); else pass('flow     calendar');
+
+  // Showcase: get ready from Today, fill in the card, show it with a QR code that scans, copy and download it,
+  // carry it in a journal backup to a new phone, and refuse a link or text that could run as script.
+  const sc = [];
+  const c6 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const s6 = await c6.newPage();
+  const sce = [];
+  s6.on('pageerror', (e) => sce.push(e.message));
+  const at = async (q, hash) => {
+    await s6.goto(`${base}/201/${q}${hash}`, { waitUntil: 'networkidle' });
+    await s6.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const link = 'https://example.github.io/ccatally/';
+  let backup = '';
+  try {
+    await at('?group=days&on=2027-04-07', '#/today');
+    if (!(await s6.locator('a[href="#/showcase/30"]', { hasText: 'Get your showcase card ready' }).count())) sc.push('Today before the day 30 showcase does not point to the card');
+    await at('', '#/showcase/30');
+    await s6.click('#showcase-form button[type=submit]');
+    if (!(await s6.textContent('#showcase-error')).trim()) sc.push('an empty card saved without a message');
+    await s6.fill('#sc-0', 'A CCA points tally that adds up house points from the forms teachers send. It runs every Friday.');
+    await s6.fill('#sc-1', 'The CCA teacher in charge checks the totals before they go out.');
+    await s6.fill('#sc-2', 'It counted a late form twice; now it flags forms after Thursday.');
+    for (const bad of ['not a link', 'javascript:alert(1)']) {
+      await s6.fill('#sc-link', bad);
+      await s6.click('#showcase-form button[type=submit]');
+      if (!/whole link/.test(await s6.textContent('#showcase-error'))) sc.push(`the link "${bad}" was not refused`);
+    }
+    await s6.fill('#sc-link', link);
+    await s6.click('#showcase-form button[type=submit]');
+    await s6.waitForFunction(() => location.hash === '#/showcase' && !document.querySelector('main[aria-busy]'));
+    if (!/Ready to show/.test(await s6.textContent('.plan >> nth=0'))) sc.push('a full card is not shown as ready');
+    await s6.click('a[href="#/show/30"]');
+    await s6.waitForSelector('.show h1');
+    if ((await s6.textContent('.show h1')).trim() !== 'A CCA points tally that adds up house points from the forms teachers send.') sc.push(`the title is "${(await s6.textContent('.show h1')).trim()}"`);
+    if (!/It runs every Friday/.test(await s6.textContent('.show'))) sc.push('the rest of the first answer is missing');
+    if ((await s6.locator('.show-q').count()) !== 2) sc.push('the other two answers are not shown');
+    const svg = await s6.evaluate(() => document.querySelector('.show-link svg')?.outerHTML || '');
+    if (decodeQr(svg) !== link) sc.push('the QR code does not scan to the link');
+    if ((await s6.getAttribute('.show-link a', 'href')) !== link) sc.push('the link is not shown');
+    await s6.click('[data-show-copy]');
+    await s6.waitForFunction(() => /Copied/.test(document.querySelector('#show-status').textContent));
+    const copied = await s6.evaluate(() => navigator.clipboard.readText());
+    if (!copied.includes('It counted a late form twice') || !copied.includes(`Link: ${link}`)) sc.push('the copied card is not whole');
+    const [dl] = await Promise.all([s6.waitForEvent('download'), s6.click('[data-show-download]')]);
+    if (dl.suggestedFilename() !== '201 showcase day 30.txt' || readFileSync(await dl.path(), 'utf8') !== copied) sc.push('the downloaded card is not the same as the copy');
+    await at('?group=days&on=2027-04-08', '#/today');
+    if (!(await s6.locator('a[href="#/show/30"]').count())) sc.push('Today on the showcase does not point to the show screen');
+    await at('', '#/plans');
+    if (!(await s6.locator('a[href="#/showcase/30"]').count())) sc.push('the day 30 plan does not point to the card');
+    await at('', '#/journal');
+    await s6.click('summary:has-text("Keep or move")');
+    const [bk] = await Promise.all([s6.waitForEvent('download'), s6.click('[data-export=backup]')]);
+    backup = readFileSync(await bk.path(), 'utf8');
+    const saved = JSON.parse(backup).showcase || {};
+    if (!saved['30'] || saved['30'].link !== link) sc.push('the journal backup does not carry the showcase card');
+  } catch (e) {
+    sc.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await c6.close();
+
+  // A new phone: the backup brings the card back.
+  const c7 = await newContext({ viewport: { width: 390, height: 844 } });
+  const s7 = await c7.newPage();
+  s7.on('pageerror', (e) => sce.push(e.message));
+  try {
+    if (backup) {
+      await s7.goto(`${base}/201/#/journal`, { waitUntil: 'networkidle' });
+      await s7.setInputFiles('[data-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
+      await s7.waitForFunction(() => /Restored/.test(document.querySelector('[role=status]')?.textContent || ''));
+      if (!/1 showcase card/.test(await s7.textContent('[role=status]'))) sc.push('the restore does not mention the showcase card');
+      await s7.goto(`${base}/201/#/showcase`, { waitUntil: 'networkidle' });
+      if (!/Ready to show/.test(await s7.textContent('.plan >> nth=0'))) sc.push('the restored card is not on the new phone');
+    }
+  } catch (e) {
+    sc.push(`stopped on the new phone: ${e.message.split('\n')[0]}`);
+  }
+  await c7.close();
+
+  // Saved state someone tampered with: no script runs, no unsafe link shows.
+  const c8 = await newContext({ viewport: { width: 390, height: 844 } });
+  await c8.addInitScript(() => {
+    localStorage.setItem('201:showcase', JSON.stringify({ 30: { answers: [{ prompt: '<b>q</b>', text: '<img src=x onerror="window.hit=1">Tally' }], link: 'javascript:window.hit=1' } }));
+  });
+  const s8 = await c8.newPage();
+  try {
+    await s8.goto(`${base}/201/#/show/30`, { waitUntil: 'networkidle' });
+    const bad = await s8.evaluate(() => ({ img: document.querySelectorAll('main img, main b').length, js: [...document.querySelectorAll('a')].some((a) => /^javascript:/i.test(a.getAttribute('href') || '')), hit: !!window.hit }));
+    if (bad.img || bad.js || bad.hit) sc.push(`a tampered card got through: ${JSON.stringify(bad)}`);
+  } catch (e) {
+    sc.push(`stopped on a tampered card: ${e.message.split('\n')[0]}`);
+  }
+  await c8.close();
+  if (sce.length) sc.push(...sce.map((e) => `page error: ${e}`));
+  if (sc.length) fail('flow     showcase', sc); else pass('flow     showcase');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

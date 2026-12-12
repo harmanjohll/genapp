@@ -32,5 +32,5 @@ Format: Seven chats of two hours, two weeks apart. Between chats, you try it at 
 | Chat 4 | 25 Feb 2027 | 2.30pm to 4.30pm | To be confirmed | 3 | Try last chat's build at school. Bring one thing that worked and one that did not. |
 | Chat 5 | 11 Mar 2027 | 2.30pm to 4.30pm | To be confirmed | 4 | Try last chat's build at school. Bring one thing that worked and one that did not. |
 | Chat 6 | 25 Mar 2027 | 2.30pm to 4.30pm | To be confirmed | 5 | Show your build to one colleague and ask: did it help you? |
-| Chat 7: showcase | 8 Apr 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring one thing you built, one check you put on it, and one thing that broke. |
+| Chat 7: showcase, day 30 | 8 Apr 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring one thing you built, one check you put on it, and one thing that broke. |
 | Showcase, day 90 | 6 Jul 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring your finished build, tested with someone, and one line on what changed for them. |

@@ -121,3 +121,11 @@ v0.12 adds the brief's calendar and reminders (section 9, module 8). Without a s
 A file in a calendar does not update itself, so the app remembers which sessions were added and their date, time and place (course dates only) and names any change on Today and the schedule, with a file of just the changed sessions. Each session keeps one id, made from its group and name, so a moved session stays the same event. We chose a file over links to Google or Outlook, which would send the session details to those sites and work for one calendar each; a subscription feed, which updates by itself, waits for the Cloudflare move. The checks read every file back with a separate reader (ical.js).
 
 Move 5's practice task now pairs with AIBots, where public officers have built more than 20,000 bots of their own, per MDDI's reply to a parliamentary question. Verified by web search only, because neither site opens from where we build; marked so in the task. Security: nothing new leaves the phone.
+
+## 24. Showcase cards stay on the phone until the gallery has a server (12 Dec 2026, Claude)
+
+v0.13 is the showcase kit from audit 07: the brief's measure of success (one thing built, one check on it, one thing that broke) as a card for day 30, and the day 90 product, tested with someone, with its impact and how it was made. The questions come from the brief's own lines and live in `content/showcase.md`, PROVISIONAL. Cards are private and kept on the phone, like plans, and travel in the journal backup; a restore checks every field and adds only the cards the phone lacks.
+
+The show screen presents a card from the leader's own phone or laptop, with a QR code made here for the build's link. A link must start with http or https, is checked when saved and again when shown, and opens in a new tab; card text is always shown as text, never as markup. The day 90 card asks for a role, never a name, for the person who tested it.
+
+The gallery, where cards are shared with the cohort, waits for the Cloudflare move. Pictures of a build wait too: showing an image the leader picks would mean allowing `blob:` images in the security policy (decision 20), a call for Harman. Chat 7 is now named "Chat 7: showcase, day 30", so its date reaches the card and the plan. Security: nothing new leaves the phone.

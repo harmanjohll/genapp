@@ -774,6 +774,159 @@
           }
         }
       }
+    },
+    "201/#/showcase",
+    "201/#/showcase/30",
+    "201/#/showcase/90",
+    "201/#/showcase/45",
+    "201/#/show/30",
+    "201/#/show/77",
+    "201/?group=days&on=2027-04-07",
+    "201/?group=days&on=2027-04-08",
+    "201/?group=chats&on=2027-04-08",
+    {
+      "url": "201/?group=days&on=2027-03-20#/showcase",
+      "store": {
+        "showcase": {
+          "30": {
+            "answers": [
+              {
+                "prompt": "What did you build, and which usual task does it take on?",
+                "text": "A CCA points tally that adds up house points from the forms teachers send. It runs every Friday."
+              },
+              {
+                "prompt": "What check did you put on it, and who does it come back to?",
+                "text": "The CCA teacher in charge checks the totals before they go out."
+              },
+              {
+                "prompt": "What broke, and what did you change because of it?",
+                "text": "It counted a late form twice; now it flags forms after Thursday."
+              }
+            ],
+            "link": "https://example.github.io/ccatally/",
+            "updated": "2027-04-01T10:00:00.000Z"
+          },
+          "90": {
+            "answers": [
+              {
+                "prompt": "What did you finish, and who is it for?",
+                "text": "A relief timetable helper for the duty VP that reads the morning absence list, suggests who can cover each lesson from the free periods and the fairness count kept this term, and drafts the message to each teacher for the VP to send"
+              },
+              {
+                "prompt": "Who tested it with you, and how did they use it? A role is enough, such as a Head of Department; please leave out names.",
+                "text": "Our duty VP, for two weeks of mornings."
+              },
+              {
+                "prompt": "An older question we have since changed",
+                "text": "An answer to a question that is no longer on the card."
+              }
+            ],
+            "link": "",
+            "updated": "2027-07-01T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/show/30",
+      "store": {
+        "showcase": {
+          "30": {
+            "answers": [
+              {
+                "prompt": "What did you build, and which usual task does it take on?",
+                "text": "A CCA points tally that adds up house points from the forms teachers send. It runs every Friday."
+              },
+              {
+                "prompt": "What check did you put on it, and who does it come back to?",
+                "text": "The CCA teacher in charge checks the totals before they go out."
+              },
+              {
+                "prompt": "What broke, and what did you change because of it?",
+                "text": "It counted a late form twice; now it flags forms after Thursday."
+              }
+            ],
+            "link": "https://example.github.io/ccatally/",
+            "updated": "2027-04-01T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/show/90",
+      "store": {
+        "showcase": {
+          "90": {
+            "answers": [
+              {
+                "prompt": "What did you finish, and who is it for?",
+                "text": "A relief timetable helper for the duty VP that reads the morning absence list, suggests who can cover each lesson from the free periods and the fairness count kept this term, and drafts the message to each teacher for the VP to send"
+              },
+              {
+                "prompt": "Who tested it with you, and how did they use it? A role is enough, such as a Head of Department; please leave out names.",
+                "text": "Our duty VP, for two weeks of mornings."
+              },
+              {
+                "prompt": "An older question we have since changed",
+                "text": "An answer to a question that is no longer on the card."
+              }
+            ],
+            "link": "",
+            "updated": "2027-07-01T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/showcase/90",
+      "store": {
+        "showcase": {
+          "90": {
+            "answers": [
+              {
+                "prompt": "What did you finish, and who is it for?",
+                "text": "A relief timetable helper for the duty VP that reads the morning absence list, suggests who can cover each lesson from the free periods and the fairness count kept this term, and drafts the message to each teacher for the VP to send"
+              },
+              {
+                "prompt": "Who tested it with you, and how did they use it? A role is enough, such as a Head of Department; please leave out names.",
+                "text": "Our duty VP, for two weeks of mornings."
+              },
+              {
+                "prompt": "An older question we have since changed",
+                "text": "An answer to a question that is no longer on the card."
+              }
+            ],
+            "link": "",
+            "updated": "2027-07-01T10:00:00.000Z"
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2027-04-08",
+      "store": {
+        "group": "days",
+        "showcase": {
+          "30": {
+            "answers": [
+              {
+                "prompt": "What did you build, and which usual task does it take on?",
+                "text": "A CCA points tally that adds up house points from the forms teachers send. It runs every Friday."
+              },
+              {
+                "prompt": "What check did you put on it, and who does it come back to?",
+                "text": "The CCA teacher in charge checks the totals before they go out."
+              },
+              {
+                "prompt": "What broke, and what did you change because of it?",
+                "text": "It counted a late form twice; now it flags forms after Thursday."
+              }
+            ],
+            "link": "https://example.github.io/ccatally/",
+            "updated": "2027-04-01T10:00:00.000Z"
+          }
+        }
+      }
     }
   ]
 }

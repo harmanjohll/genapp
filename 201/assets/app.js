@@ -1,17 +1,18 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, practice, calendar, and live sessions (live for leaders, screen for the projector, host for the facilitator).
+// examples, journal, slides, plans, practice, calendar, showcase (and show), and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
-import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
+import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
 import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
 import { live, screen, host, wireLive, leaveLive } from './live.js';
 import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
+import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -30,7 +31,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -44,7 +45,7 @@ const ctx = {
 };
 
 const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -68,6 +69,7 @@ async function render() {
   if (name === 'plans') wirePlans(main);
   if (name === 'practice') wirePractice(main);
   if (name === 'calendar') await wireCalendar(main, ctx);
+  if (name === 'showcase' || name === 'show') await wireShowcase(main);
   if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -127,6 +129,10 @@ async function today() {
   const practised = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
   const practiceLinks = c.moves.filter((m) => practised.has(m.n))
     .map((m) => `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`).join('');
+  const stage = showcaseStage(c);
+  const hasCard = stage && (await loadShowcase().catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
+  const cardLink = !hasCard ? ''
+    : s.state === 'today' ? `<p><a href="#/show/${stage}">Show your showcase card</a></p>` : `<p><a href="#/showcase/${stage}">Get your showcase card ready</a></p>`;
   const cal = calendarState(g);
   const calNow = cal.added && !cal.current
     ? `<p>${esc(changeLine(cal))} <a href="#/calendar">Update your calendar</a></p>` : '';
@@ -150,6 +156,7 @@ async function today() {
       <p>${esc(doNow)}</p>
       ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
       ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
+      ${cardLink}
       ${calNow}
     </section>
     <section class="card" aria-labelledby="then">
@@ -264,6 +271,7 @@ async function menu() {
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
         <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals, and how they are going</span></a></li>
+        <li><a href="#/showcase"><span class="menu-name">Your showcase</span><span class="menu-meta">Get your card ready for day 30 and day 90, and show it from this phone</span></a></li>
         <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">One small, safe task for each move, about 15 minutes each</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work beyond schools, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
@@ -274,7 +282,7 @@ async function menu() {
       <ul class="soon">
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Exchange</span> Builds, prompts and questions from your cohort</li>
-        <li><span class="menu-name">Showcase</span> Finished builds, tested with someone, and what changed</li>
+        <li><span class="menu-name">Showcase gallery</span> Finished builds from across the cohort, once we can share them</li>
         <li><span class="menu-name">Sign up</span> Forms for sessions, kept on government systems</li>
       </ul>
     </details>`;

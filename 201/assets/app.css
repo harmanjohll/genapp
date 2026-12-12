@@ -343,7 +343,7 @@ main p, main li, main td { overflow-wrap: anywhere; }
 .status:empty { margin: 0; }
 
 .field-label { display: block; margin: 1.1rem 0 0.4rem; font-weight: 600; }
-textarea, select, input[type=text] {
+textarea, select, input[type=text], input[type=url] {
   display: block;
   width: 100%;
   min-height: var(--tap);
@@ -355,7 +355,7 @@ textarea, select, input[type=text] {
   font: inherit;
 }
 textarea { line-height: 1.5; resize: vertical; }
-textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, input[type=url]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .entries { list-style: none; margin: 0.5rem 0 0; padding: 0; }
 .entry { margin: 0 0 1rem; padding: 1rem 1.1rem 0.4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -497,3 +497,14 @@ html[data-view="screen"] .live-bar { padding: 0; border: 0; background: none; co
 /* ---------- v0.12: the calendar ---------- */
 .changes { padding-left: 1.25rem; }
 .changes li { margin: 0.5rem 0; }
+
+/* ---------- v0.13: the showcase kit ---------- */
+.hint { margin: -0.2rem 0 0.4rem; color: var(--ink-soft); }
+.show-link { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin: 1.25rem 0 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.show-link > div { flex: 1 1 14rem; min-width: 0; }
+.show-link .qr { width: 10rem; height: 10rem; }
+.show-link p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.show-q { margin: 1.75rem 0 0.3rem; font-size: 1rem; font-weight: 600; color: var(--ink-soft); }
+.show-a { margin: 0; font-size: var(--step-1); white-space: pre-line; overflow-wrap: anywhere; }
+html[data-view="show"] main { font-size: clamp(100%, 0.9vw + 0.65rem, 150%); }
+html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem); }
