@@ -7,6 +7,7 @@
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
 // 3. Flows, end to end: the journal, the slides, plans, and a live room with 100 simulated phones on a local relay.
+// 4. The QR codes scan, and the page's security policy blocks what it should.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -97,6 +98,42 @@ for (const file of walk(APP, '.md')) {
   else pass(`writing  ${rel}`);
 }
 
+// ---------- QR codes: every length the console could need decodes with a separate reader ----------
+
+const jsQR = require('jsqr');
+const { qrSvg } = await import(pathToFileURL(join(APP, 'assets/qr.js')).href);
+// Draw the SVG's squares into pixels, as a camera would see them, and read them back.
+function decodeQr(svg) {
+  const n = Number((svg.match(/viewBox="0 0 (\d+) /) || [])[1]);
+  if (!n) return null;
+  const scale = 6;
+  const w = n * scale;
+  const px = new Uint8ClampedArray(w * w * 4).fill(255);
+  for (const [, xs, ys] of svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
+    for (let dy = 0; dy < scale; dy++) {
+      for (let dx = 0; dx < scale; dx++) {
+        const i = ((Number(ys) * scale + dy) * w + Number(xs) * scale + dx) * 4;
+        px[i] = px[i + 1] = px[i + 2] = 0;
+      }
+    }
+  }
+  const got = jsQR(px, w, w);
+  return got ? got.data : null;
+}
+{
+  const bad = [];
+  for (let len = 1; len <= 106; len++) {
+    const text = Array.from({ length: len }, (_, i) => String.fromCharCode(33 + ((i * 7 + len) % 90))).join('');
+    if (decodeQr(qrSvg(text, 'x')) !== text) bad.push(`${len} characters did not decode`);
+  }
+  const link = 'https://harmanjohll.github.io/genapp/201/#/live/K7Q2';
+  if (decodeQr(qrSvg(link, 'x')) !== link) bad.push('the live site join link did not decode');
+  let threw = false;
+  try { qrSvg('q'.repeat(107), 'x'); } catch { threw = true; }
+  if (!threw) bad.push('107 characters should be refused, not drawn wrongly');
+  if (bad.length) fail('qr       1 to 106 characters decode', bad); else pass('qr       1 to 106 characters decode');
+}
+
 // ---------- version ----------
 
 const versionsMd = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');
@@ -143,7 +180,8 @@ const visits = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8')).visit
 const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(sep).join('/')), ...visits];
 const seen = new Set();
 const { chromium } = require('playwright');
-const axePath = require.resolve('axe-core/axe.min.js');
+// axe loads from this site, as any script must under the page's security policy.
+const axeUrl = '/' + relative(REPO, require.resolve('axe-core/axe.min.js')).split(sep).join('/');
 const browser = await chromium.launch();
 
 const SIZES = [
@@ -186,7 +224,7 @@ try {
 
       if (errors.length) fail(`errors   ${tag}`, errors); else pass(`errors   ${tag}`);
 
-      await p.addScriptTag({ path: axePath });
+      await p.addScriptTag({ url: base + axeUrl });
       const axe = await p.evaluate(async () => {
         // Open every disclosure so the scan sees what a reader can open.
         document.querySelectorAll('details').forEach((d) => { d.open = true; });
@@ -266,6 +304,8 @@ try {
   }
   await flows();
   await liveFlow();
+  await fallbackFlow();
+  await policyCheck();
 } finally {
   await browser.close();
   server.close();
@@ -439,9 +479,12 @@ async function liveFlow() {
     page.on('pageerror', (e) => errs.push(`${who} page error: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errs.push(`${who} console: ${m.text()}`); });
   };
-  const hostCtx = await newContext({ viewport: { width: 1280, height: 800 } });
+  const hostCtx = await newContext({ viewport: { width: 1280, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const hp = await hostCtx.newPage();
   watch(hp, 'console');
+  const screenCtx = await newContext({ viewport: { width: 1920, height: 1080 } });
+  const sp = await screenCtx.newPage();
+  watch(sp, 'screen');
   const phoneCtx = await newContext({ viewport: { width: 390, height: 844 } });
   const pp = await phoneCtx.newPage();
   watch(pp, 'phone');
@@ -457,6 +500,7 @@ async function liveFlow() {
   const pct = (list, p) => { const a = [...list].sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.ceil((p / 100) * a.length) - 1)] : NaN; };
   const hostStatus = () => hp.textContent('#host-status');
   const phoneStatus = () => pp.textContent('#live-status');
+  const screenStatus = () => sp.textContent('#live-status');
   let load = null;
 
   try {
@@ -467,6 +511,14 @@ async function liveFlow() {
     const code = (await hp.textContent('.room-code')).trim();
     await until(async () => /Connected/.test(await hostStatus()), 5000, 'the console never connected');
 
+    // The console's QR code opens the room, and its join link copies.
+    const link = `${base}/201/#/live/${code}`;
+    const qrText = decodeQr(await hp.$eval('.join-box svg.qr', (el) => el.outerHTML));
+    if (qrText !== link) problems.push(`the console's QR code reads "${qrText}", want "${link}"`);
+    await hp.click('[data-copy-link]');
+    await until(async () => /Copied/.test(await hp.textContent('#link-status')), 3000, 'copying the join link gave no message');
+    if ((await hp.evaluate(() => navigator.clipboard.readText())) !== link) problems.push('the join link did not copy');
+
     // A leader types the code, in lower case, and follows.
     await pp.goto(`${base}/201/#/live`, { waitUntil: 'networkidle' });
     await pp.click('#join-form button[type=submit]');
@@ -476,9 +528,24 @@ async function liveFlow() {
     await until(async () => /Slide 1 of/.test(await phoneStatus()), 5000, 'the phone did not reach slide 1');
     await until(async () => /1 phone in the room/.test(await hostStatus()), 5000, 'the console did not count the phone');
 
+    // The big screen opens from the console, shows the join code, follows, and is not counted as a phone.
+    await sp.goto(`${base}/201/${await hp.getAttribute('a[href^="#/screen/"]', 'href')}`, { waitUntil: 'networkidle' });
+    if (decodeQr(await sp.$eval('svg.qr', (el) => el.outerHTML)) !== link) problems.push('the screen\'s QR code does not open the room');
+    await until(async () => /Showing room \w+\. Slide 1 of 10: We draw the line/.test(await screenStatus()), 5000, 'the screen did not reach slide 1');
+    await new Promise((r) => setTimeout(r, 600));
+    if (!/1 phone in the room/.test(await hostStatus())) problems.push('the console counted the screen as a phone');
+
     // Next on the console: the phone follows to the poll, and answers it.
+    // A screen reader user reading the slide is taken to the new title, and the status line says it.
+    await pp.focus('#live-slide h1');
     await hp.click('[data-go="1"]');
     await pp.waitForSelector('[data-poll]', { timeout: 5000 });
+    const focused = await pp.evaluate(() => (document.activeElement?.matches('#live-slide h1') ? document.activeElement.textContent : ''));
+    if (!/^Walking in/.test(focused)) problems.push('a slide change lost the place of a reader who was on the slide');
+    await until(async () => /Slide 2 of 10: Walking in/.test(await phoneStatus()), 3000, 'the status line does not say the new slide\'s title');
+    await until(async () => /Slide 2 of 10/.test(await screenStatus()), 5000, 'the screen did not reach slide 2');
+    if (await sp.locator('#live-slide input').count()) problems.push('the screen shows answer buttons');
+    if (!/Please answer on your phone/.test(await sp.textContent('#live-slide'))) problems.push('the screen does not ask the room to answer on their phones');
     await pp.click('.poll .choice >> nth=1');
     if (!/Your answer is in/.test(await pp.textContent('.poll [role=status]'))) problems.push('a live answer gave no message');
 
@@ -514,6 +581,8 @@ async function liveFlow() {
     await pp.waitForSelector('.results', { timeout: 5000 });
     if (!new RegExp(`${total} answers`).test(await pp.textContent('.results'))) problems.push('the phone shows the wrong total');
     if (!/Yours/.test(await pp.textContent('.results'))) problems.push('the phone does not mark its own answer');
+    await sp.waitForSelector('.results', { timeout: 5000 });
+    if (!new RegExp(`${total} answers`).test(await sp.textContent('.results'))) problems.push('the screen shows the wrong total');
 
     // Next: everyone moves.
     t0 = Date.now();
@@ -555,11 +624,52 @@ async function liveFlow() {
     const kept = await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:host')).votes['move1/2'] || {}).length);
     if (kept !== total) problems.push(`after a reload the console holds ${kept} answers, want ${total}`);
 
-    // Close the room: phones say so.
-    hp.once('dialog', (d) => d.accept());
+    // Walking out: the same question as walking in, so the console, the phones and the screen show both side by side.
+    for (let n = 5; n <= 9; n++) {
+      await hp.click('[data-go="1"]');
+      await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of 10`);
+    }
+    await until(async () => /Slide 9 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 9');
+    await pp.click('.poll .choice >> nth=2');
+    const expected9 = [0, 0, 1];
+    for (const [i, sim] of sims.entries()) {
+      const c = i < 60 ? 2 : 1;
+      expected9[c]++;
+      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 9, c });
+    }
+    await until(async () => (await hp.textContent('.compare tfoot td:last-child').catch(() => '')).trim() === String(total), 10000, 'the console did not count the walking out answers');
+    const cols = await hp.$$eval('.compare tbody tr', (rows) => rows.map((r) => [...r.querySelectorAll('.result-count')].map((e) => Number(e.textContent.split(',')[0]))));
+    if (cols.map((c) => c[0]).join() !== expected.join()) problems.push(`the console's walking in column reads ${cols.map((c) => c[0]).join()}, want ${expected.join()}`);
+    if (cols.map((c) => c[1]).join() !== expected9.join()) problems.push(`the console's walking out column reads ${cols.map((c) => c[1]).join()}, want ${expected9.join()}`);
+    await hp.click('[data-show]');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 9 && s.m.before?.n === 2 && s.m.before.tally.join() === expected.join())), 10000, 'not every phone got both sets of results');
+    await pp.waitForSelector('.compare', { timeout: 5000 });
+    if (!/You answered Fairly sure on slide 2, and Sure now/.test(await pp.textContent('.results'))) problems.push('the phone does not show its own two answers');
+    await sp.waitForSelector('.compare', { timeout: 5000 });
+
+    // Copy the results before closing, and copy by hand where the browser will not.
+    await hp.click('[data-copy-results]');
+    await until(async () => /Copied/.test(await hp.textContent('#copy-status')), 3000, 'copying the results gave no message');
+    const copied = await hp.evaluate(() => navigator.clipboard.readText());
+    const line = (opt, c) => `${opt}: ${c} (${Math.round((c / total) * 100)}%)`;
+    for (const want of [`Room ${code}`, 'Slide 2. Walking in', line('Fairly sure', expected[1]), 'Slide 9. Walking out', line('Sure', expected9[2]), `${total} answers`]) {
+      if (!copied.includes(want)) problems.push(`the copied results lack "${want}"`);
+    }
+    await hp.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('not allowed')); });
+    await hp.click('[data-copy-results]');
+    await hp.waitForSelector('#copy-fallback textarea', { timeout: 3000 });
+    if ((await hp.inputValue('#copy-fallback textarea')) !== copied) problems.push('the results to copy by hand differ from the copied ones');
+    if (!/select the text/.test(await hp.textContent('#copy-status'))) problems.push('a refused copy gave no message');
+
+    // Close the room: phones and the screen say so.
+    let asked = '';
+    hp.once('dialog', (d) => { asked = d.message(); d.accept(); });
     await hp.click('[data-close]');
     await hp.waitForSelector('h1:has-text("Open a live room")');
+    if (!/copy them first/.test(asked)) problems.push('closing does not remind the facilitator to copy the results');
     await until(async () => /has ended/.test(await pp.textContent('h1')), 5000, 'the phone did not hear the room close');
+    await until(async () => /has ended/.test(await sp.textContent('h1')), 5000, 'the screen did not hear the room close');
+    if (await sp.locator('svg.qr').count()) problems.push('the screen still invites people to join a closed room');
     await until(() => sims.every((x) => x.states.some((s) => s.m.end === true)), 5000, 'not every simulated phone heard the room close');
 
     load = { showLag, moveLag, dropLag };
@@ -569,6 +679,7 @@ async function liveFlow() {
   for (const x of sims) x.conn.close();
   await hostCtx.close();
   await phoneCtx.close();
+  await screenCtx.close();
   if (errs.length) problems.push(...errs);
   if (problems.length) fail('flow     live room', problems); else pass('flow     live room');
 
@@ -578,6 +689,81 @@ async function liveFlow() {
     const slow = [load.showLag, load.moveLag, load.dropLag].some((lag) => pct(lag, 95) > 2000 || !Number.isFinite(Math.max(...lag)));
     if (slow) fail(name, ['want every phone within 2 seconds at p95']); else pass(name);
   } else fail('load     live room', ['the live flow stopped before the load test']);
+}
+
+// ---------- no relay: the console and a phone name the fallback ----------
+
+async function fallbackFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => {
+    localStorage.setItem('201:relay', JSON.stringify('ws://127.0.0.1:9/mqtt'));   // nothing listens here
+    localStorage.setItem('201:host', JSON.stringify({ code: 'K7Q2', id: 'hostcheck1', deck: 'move1', n: 1, show: false, votes: {} }));
+  });
+  const errs = [];
+  const wait = async (page, sel, re) => {
+    const end = Date.now() + 15000;
+    let text = '';
+    while (Date.now() < end) { text = (await page.textContent(sel).catch(() => '')) || ''; if (re.test(text)) return text; await new Promise((r) => setTimeout(r, 100)); }
+    return text;
+  };
+  try {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errs.push(`console page error: ${e.message}`));
+    await p.goto(`${base}/201/#/host/K7Q2`, { waitUntil: 'domcontentloaded' });
+    const said = await wait(p, '#host-status', /cannot reach/);
+    if (!/Go at my own pace/.test(said)) problems.push(`the console says "${said}", want it to name the fallback`);
+    const q = await ctx.newPage();
+    q.on('pageerror', (e) => errs.push(`phone page error: ${e.message}`));
+    await q.goto(`${base}/201/#/live/K7Q2`, { waitUntil: 'domcontentloaded' });
+    const told = await wait(q, '#live-status', /cannot reach/);
+    if (!/Go at your own pace/.test(told)) problems.push(`the phone says "${told}", want it to name the fallback`);
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  problems.push(...errs);
+  if (problems.length) fail('flow     no relay: the fallback is named', problems); else pass('flow     no relay: the fallback is named');
+}
+
+// ---------- the security policy ----------
+
+async function policyCheck() {
+  const problems = [];
+  const html = readFileSync(join(APP, 'index.html'), 'utf8');
+  const policy = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1] || '';
+  const { RELAY } = await import(pathToFileURL(join(APP, 'assets/sync.js')).href);
+  const want = ["script-src 'self'", "style-src 'self'", "object-src 'none'", new URL(RELAY).origin];
+  for (const w of want) if (!policy.includes(w)) problems.push(`the policy lacks ${w}`);
+  if (/unsafe/.test(policy)) problems.push('the policy allows something unsafe');
+
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const p = await ctx.newPage();
+    await p.goto(`${base}/201/#/today`, { waitUntil: 'networkidle' });
+    const got = await p.evaluate(async () => {
+      const seen = [];
+      window.addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective || e.violatedDirective), true);
+      const s = document.createElement('script');
+      s.textContent = 'window.__ran = 1';
+      document.body.append(s);
+      const d = document.createElement('div');
+      d.setAttribute('style', 'color: red');
+      document.body.append(d);
+      try { new WebSocket('wss://example.com/'); } catch { seen.push('connect-src'); }
+      await new Promise((r) => setTimeout(r, 400));
+      return { ran: Boolean(window.__ran), seen };
+    });
+    if (got.ran) problems.push('an inline script ran');
+    for (const d of ['script-src', 'style-src', 'connect-src']) {
+      if (!got.seen.some((x) => x.startsWith(d))) problems.push(`nothing was blocked under ${d}; saw ${got.seen.join(', ') || 'nothing'}`);
+    }
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('policy   inline scripts, inline styles and unknown hosts are blocked', problems);
+  else pass('policy   inline scripts, inline styles and unknown hosts are blocked');
 }
 
 // ---------- report ----------
