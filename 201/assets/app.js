@@ -23,9 +23,9 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples' };
 
-const routes = { today, schedule, group, menu, course, moves, read };
+const routes = { today, schedule, group, menu, course, moves, read, examples };
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
@@ -206,6 +206,7 @@ async function menu() {
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
+        <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">Real cases of AI doing work, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
     </nav>
@@ -213,7 +214,7 @@ async function menu() {
       <summary>Coming to this app</summary>
       <ul class="soon">
         <li><span class="menu-name">Session slides</span> Slides that follow your facilitator, live polls, and a card to keep</li>
-        <li><span class="menu-name">Notes and examples</span> Worked examples, sorted by move and by the job they help with</li>
+        <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
         <li><span class="menu-name">Journal</span> Private notes on this phone; you choose what to share</li>
         <li><span class="menu-name">Plans</span> Your 30, 60 and 90 day goals, and your progress</li>
@@ -238,13 +239,15 @@ async function course() {
 }
 
 async function moves() {
-  const [src, data] = await Promise.all([text('content/moves.md'), loadSchedule()]);
+  const [src, data, ex] = await Promise.all([text('content/moves.md'), loadSchedule(), loadExamples().catch(() => ({ list: [] }))]);
   const intro = renderMd(sections(src).intro, '');
+  const exCount = (n) => ex.list.filter((x) => x.move === n).length;
   const cards = Object.values(data.moves).sort((a, b) => a.n - b.n).map((m) => `
     <li class="move-card">
       <p class="move-label"><span class="move">${esc(moveLabel(m))}</span>${m.byDay ? ` <span class="by-day">Goal by day ${esc(m.byDay)}</span>` : ''}</p>
       <h2>${esc(m.question)}</h2>
       ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
+      ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this move</a></p>` : ''}
     </li>`).join('');
   return `
     ${draftTag(intro.fields)}
@@ -264,6 +267,63 @@ async function read(rest) {
     <h1>${inline(page.title || 'Untitled')}</h1>
     <div class="prose">${page.html}</div>
     ${await hubNav(`#/read/${path}`)}`;
+}
+
+// content/examples.md: one "## Title" section per example, with Key: value lines.
+async function loadExamples() {
+  const doc = sections(await text('content/examples.md'));
+  const intro = renderMd(doc.intro, '');
+  const list = doc.list.map((sec) => {
+    const f = {};
+    for (const line of sec.body.split('\n')) {
+      const m = line.match(/^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/);
+      if (m) f[m[1].trim().toLowerCase()] = m[2].trim();
+    }
+    return { title: sec.title, ...f, move: Number(f.move) || 0 };
+  });
+  return { intro, list };
+}
+
+async function examples(rest) {
+  const [{ intro, list }, data] = await Promise.all([loadExamples(), loadSchedule()]);
+  const only = Number((rest || '').match(/^move(\d)$/)?.[1]) || 0;
+  const shown = list.filter((x) => !only || x.move === only).sort((a, b) => a.move - b.move);
+  const m = only && data.moves[only];
+
+  const filters = [0, ...Object.keys(data.moves).map(Number)].map((n) => {
+    const label = n ? moveLabel(data.moves[n]) : 'All';
+    const count = n ? list.filter((x) => x.move === n).length : list.length;
+    const href = n ? `#/examples/move${n}` : '#/examples';
+    return `<li><a class="chip" href="${href}"${n === only ? ' aria-current="page"' : ''}>${esc(label)} <span class="count">${count}</span></a></li>`;
+  }).join('');
+
+  const cards = shown.map((x) => {
+    const mv = data.moves[x.move];
+    const line = (label, value) => (value ? `<p><span class="field">${label}</span> ${inline(value)}</p>` : '');
+    return `
+      <li class="example">
+        <p class="example-tags">${mv ? `<span class="move">${esc(moveLabel(mv))}</span>` : ''} ${esc([x.kind, x.sector].filter(Boolean).join(', '))}</p>
+        <h2>${inline(x.title)}</h2>
+        ${x.organisation ? `<p class="example-org">${inline(x.organisation)}</p>` : ''}
+        ${line('Where the human checks:', x['human checks'])}
+        <details>
+          <summary>The whole case</summary>
+          ${line('What the agent does:', x['agent does'])}
+          ${line('What went wrong:', x['went wrong'])}
+          ${line('Like school work because:', x['like school work'])}
+          ${line('Sources:', x.sources)}
+          ${x.checked ? `<p class="checked">Checked ${esc(x.checked)}</p>` : ''}
+        </details>
+      </li>`;
+  }).join('');
+
+  return `
+    ${draftTag(intro.fields)}
+    <h1>${only && m ? `Examples for ${esc(moveLabel(m))}` : inline(intro.title || 'Examples')}</h1>
+    ${only && m ? `<p class="lede">${esc(m.question)}</p>` : `<div class="prose">${intro.html}</div>`}
+    <nav aria-label="Filter by move"><ul class="chips">${filters}</ul></nav>
+    ${shown.length ? `<ol class="examples">${cards}</ol>` : '<p>No examples for this move yet. Try another move, or see them all.</p>'}
+    <p class="actions"><a class="button quiet" href="#/moves">The five moves</a> <a class="button" href="#/today">Back to today</a></p>`;
 }
 
 // The next page in the course list, and the way back: every page ends on a next step.
