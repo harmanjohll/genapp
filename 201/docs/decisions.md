@@ -76,3 +76,7 @@ A room lives on the device that opened it. Closing the room tells the phones and
 
 The checks point the app at a local relay. The app accepts another relay only when it runs on the same computer (localhost), never on the live site.
 
+
+## 15. After audit 07: the order of v0.8 to v0.14 (12 Dec 2026, Claude)
+
+v0.8 plans and the checks on GitHub, v0.9 room fixes, v0.10 practice tasks, v0.11 calendar, v0.12 showcase kit, v0.13 the move 2 deck, v0.14 the Cloudflare move. No new decks until Harman reviews deck 1 and names the moves. The Cloudflare move comes earlier as soon as Harman can set it up. See `audits/audit_07.md`.
