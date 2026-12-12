@@ -2,26 +2,26 @@
 
 Status: PROVISIONAL
 
-A course for school leaders on leading with AI. It is level 201: most of us have used AI for a draft or a summary. This course starts where that ends.
+This is a course for school leaders on leading with AI. We call it a 201 because most of us have already used AI for a draft or a summary; this course picks up from there.
 
-## We are expected to know it all. Here, we do not.
+## We are expected to know it all. Here, we need not.
 
-School leaders are expected to have the answers. This course takes the opposite stance: we learn and create, alone and together, in the open. Your facilitator shows real failures and dead ends, live.
+As school leaders, we are often expected to have the answers. In this course, let's take the opposite stance: we learn and create, alone and together, in the open. Your facilitator will show you failures and dead ends as they happen (a few of them will not be planned).
 
-## Building is how we learn
+## We learn by building
 
-In every session you build something real, from your own week: a reply to parents, a timetable check, a paper for the SMC. Most tasks fit in 15 minutes. Some run longer on purpose, to show what deeper work looks like. No coding is needed.
+In every session, we build something from our own week: a reply to parents, a timetable check, a paper for the SMC. Most tasks take about 15 minutes. A few run longer on purpose, so that we see what deeper work looks like. No coding is needed.
 
-## Most leader courses stop at awareness. This one ships.
+## Why build, rather than just learn about it?
 
-Most AI courses for school leaders cover awareness, policy and productivity. Few ask leaders to build something and put it live. That is what this course adds. By day 90 you will have a working product, tested with someone else.
+Most AI courses for school leaders cover awareness, policy and productivity, and these matter. Few ask leaders to build something and put it live. That is the gap this course tends to. By day 90, each of us will have a working product, tested with someone else.
 
 > Build one thing. Ship it. You stay in command. (From the 101)
 
 ## This app is part of the lesson
 
-This app keeps your choices on your phone: that is saved state. It reads its dates and pages from text files on GitHub: that is content you can edit without code. GitHub Pages serves it free: that is hosting. You will use each idea in what you build.
+The app in your hand remembers your choices on your phone; we call that saved state. It reads its dates and pages from text files on GitHub, which we can edit without writing any code, and GitHub Pages hosts it for free. Each of these ideas will turn up again in what you build.
 
 ## Who it is for
 
-School Principals and Vice Principals in Singapore. Most of us have done the 101, Leading with AI. If you are further ahead, you may be asked to help at your table.
+Principals and Vice Principals in Singapore. Most of us will have done the 101, Leading with AI. If you are further along, we may ask you to help at your table; thank you in advance.

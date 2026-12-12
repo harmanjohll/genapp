@@ -71,12 +71,12 @@ async function listView(ctx, notice = '') {
     ${/provisional/i.test(intro.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
     <h1>${inline(intro.title || 'Your journal')}</h1>
     <div class="prose">${intro.html}</div>
-    <p class="private">Private: saved on this phone only. Nothing leaves it unless you copy or download it.</p>
+    <p class="private">Private, and saved on this phone only. Nothing leaves it unless you copy or download it.</p>
     <p class="actions">${kinds.map((k) => `<a class="button${k.code === 'log' ? '' : ' quiet'}" href="#/journal/${k.code}">New ${esc(k.title.toLowerCase())}</a>`).join(' ')}</p>
     <p id="journal-status" class="status" role="status">${esc(notice)}</p>
     ${list.length
       ? `<h2>${list.length} ${list.length === 1 ? 'entry' : 'entries'}</h2><ol class="entries">${cards}</ol>`
-      : '<p>No entries yet. After your next session, start a learning log: three short questions, two minutes.</p>'}
+      : '<p>No entries yet. After your next session, try a learning log; it is three short questions, and takes about two minutes.</p>'}
     <details class="how">
       <summary>Keep or move your journal</summary>
       <p>Download a copy to read or print, or make a backup to move your journal to a new phone.</p>
@@ -88,8 +88,8 @@ async function listView(ctx, notice = '') {
     </details>
     <details class="how">
       <summary>How this screen works</summary>
-      <p>Your entries are saved in this browser: saved state again. No server sees them. Clear the browser, or lose the phone, and they are gone, so make a backup now and then.</p>
-      <p>Sharing with your cohort or your facilitator will come when the course has a server. For now, Copy to share puts an entry on your clipboard, and you choose where to paste it.</p>
+      <p>Your entries are saved in this browser, which is saved state again, and no server sees them. If you clear the browser or lose the phone, they are gone, so do make a backup now and then.</p>
+      <p>Sharing with your cohort or your facilitator will come once the course has a server. For now, Copy to share puts an entry on your clipboard, and you decide where to paste it.</p>
     </details>`;
 }
 
@@ -157,7 +157,7 @@ export async function wireJournal(main, ctx) {
       ev.preventDefault();
       const answers = kind.prompts.map((p, i) => ({ prompt: p, text: formEl.elements[`a${i}`].value.trim() }));
       if (!answers.some((a) => a.text)) {
-        main.querySelector('#journal-error').textContent = 'Write something first, even one line.';
+        main.querySelector('#journal-error').textContent = 'Write something first; even one line will do.';
         formEl.querySelector('textarea')?.focus();
         return;
       }
@@ -189,9 +189,9 @@ export async function wireJournal(main, ctx) {
       if (!e) return;
       try {
         await navigator.clipboard.writeText(asText(e, kinds));
-        status('Copied. Paste it wherever you want to share it, and check it holds no names first.');
+        status('Copied. Paste it wherever you would like to share it, but do check first that it holds no names.');
       } catch {
-        status('This browser would not copy. Open the entry and copy the text by hand.');
+        status('This browser would not copy it. Open the entry and copy the text by hand instead.');
       }
     });
   }

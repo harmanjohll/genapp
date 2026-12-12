@@ -92,14 +92,14 @@ async function today() {
     return `
       ${tag}
       <p class="eyebrow">${esc(g.name)}</p>
-      <h1>Every session is done</h1>
+      <h1>We have finished every session</h1>
       <section class="card next" aria-labelledby="now">
-        <h2 id="now">Do this now</h2>
-        <p>Keep building at school. Test what you built with one colleague, and ask whether it helped.</p>
+        <h2 id="now">What to do now</h2>
+        <p>Keep building at school. Test what you built with one colleague, and ask whether it helped them.</p>
       </section>
       <section class="card" aria-labelledby="then">
-        <h2 id="then">Then</h2>
-        <p>Whatever you keep in this app stays on this phone.</p>
+        <h2 id="then">What comes next</h2>
+        <p>Whatever you keep in this app stays on this phone, for as long as you need it.</p>
       </section>
       <p><a class="button quiet" href="#/schedule">See every session</a></p>
       ${howToday()}`;
@@ -114,11 +114,11 @@ async function today() {
 
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const doNow = s.state === 'today'
-    ? 'When the session starts, join the live session with the room code on the screen. No code? Open the slides and follow along.'
-    : c.before || 'Nothing to prepare. Come as you are.';
+    ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
+    : c.before || 'Nothing to prepare; come as you are.';
 
   const then = s.state === 'today'
-    ? (s.next ? `Before ${esc(s.next.name)} on ${esc(formatDate(s.next.date))}: ${esc(s.next.before || 'nothing to prepare.')}` : 'This is the last session. Keep building at school.')
+    ? (s.next ? `Before ${esc(s.next.name)} on ${esc(formatDate(s.next.date))}: ${esc(s.next.before || 'nothing to prepare.')}` : 'This is our last session. Keep building at school.')
     : (s.next ? `${esc(s.next.name)}, ${esc(formatDate(s.next.date))}.` : 'That is the last session.');
 
   return `
@@ -128,13 +128,13 @@ async function today() {
     <p class="when">${esc(when)}</p>
     ${focus}
     <section class="card next" aria-labelledby="now">
-      <h2 id="now">Do this now</h2>
+      <h2 id="now">What to do now</h2>
       <p>${esc(doNow)}</p>
       ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
-      ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, write a learning log: two minutes</a></p>' : ''}
+      ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
     </section>
     <section class="card" aria-labelledby="then">
-      <h2 id="then">Then</h2>
+      <h2 id="then">What comes next</h2>
       <p>${then}</p>
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
@@ -145,8 +145,8 @@ function howToday() {
   return `
     <details class="how">
       <summary>How this screen works</summary>
-      <p>The dates come from a text file on GitHub that your facilitator edits, even from a phone. Change the file and this screen changes.</p>
-      <p>Your group is saved in this browser: that is saved state. Nothing about you leaves this phone.</p>
+      <p>The dates come from a text file on GitHub, which your facilitator can edit, even from a phone. When the file changes, this screen changes with it.</p>
+      <p>Your group is saved in this browser; we call that saved state. Nothing about you leaves this phone.</p>
     </details>`;
 }
 
@@ -205,7 +205,7 @@ function pickGroup(data, first) {
 
   return `
     <h1>${first ? 'Which group are you in?' : 'Change your group'}</h1>
-    <p>Your facilitator will tell you. You can change it later from the menu.</p>
+    <p>Your facilitator will let you know, and you can change it later from the menu.</p>
     <form id="group-form" novalidate>
       <fieldset>
         <legend class="visually-hidden">Groups</legend>
@@ -216,7 +216,7 @@ function pickGroup(data, first) {
     </form>
     <details class="how">
       <summary>How this screen works</summary>
-      <p>Your choice is saved in this phone's browser, not on a server. That is saved state: the page remembers your group without knowing who you are. Clear the browser and it forgets.</p>
+      <p>Your choice is saved in this phone's browser rather than on a server. We call this saved state: the page remembers your group without knowing who you are, and if you clear the browser, it forgets.</p>
     </details>`;
 }
 
@@ -227,13 +227,13 @@ async function menu() {
     <h1>Find what you need</h1>
     <nav aria-label="Course">
       <ul class="menu">
-        <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
+        <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, what to do now, and what comes next</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
         <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Type the room code on the screen, follow the slides, and answer polls with the room</span></a></li>
-        <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along in a session, and keep a card at the end</span></a></li>
+        <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
-        <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">Real cases of AI doing work, and where a person checks it</span></a></li>
+        <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work beyond schools, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
     </nav>
@@ -347,7 +347,7 @@ async function examples(rest) {
     <h1>${only && m ? `Examples for ${esc(moveLabel(m))}` : inline(intro.title || 'Examples')}</h1>
     ${only && m ? `<p class="lede">${esc(m.question)}</p>` : `<div class="prose">${intro.html}</div>`}
     <nav aria-label="Filter by move"><ul class="chips">${filters}</ul></nav>
-    ${shown.length ? `<ol class="examples">${cards}</ol>` : '<p>No examples for this move yet. Try another move, or see them all.</p>'}
+    ${shown.length ? `<ol class="examples">${cards}</ol>` : '<p>We have no examples for this move yet. Try another move, or see them all.</p>'}
     <p class="actions"><a class="button quiet" href="#/moves">The five moves</a> <a class="button" href="#/today">Back to today</a></p>`;
 }
 
@@ -370,14 +370,14 @@ async function hubNav(here) {
 function notFound() {
   return `
     <h1>That page is not here</h1>
-    <p>The link may be old, or mistyped.</p>
+    <p>The link may be old, or mistyped. Let's start again from today.</p>
     <p><a class="button" href="#/today">Go to today</a></p>`;
 }
 
 function failed() {
   return `
     <h1>We could not load the course</h1>
-    <p>Check your connection, then try again.</p>
+    <p>Please check your connection, then try again.</p>
     <p><button class="button" type="button" data-retry>Try again</button></p>`;
 }
 

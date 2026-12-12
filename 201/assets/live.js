@@ -42,7 +42,7 @@ function countVotes(votes, len) {
   return tally;
 }
 
-function resultsHtml(options, tally, { mine = null, title = 'The room says' } = {}) {
+function resultsHtml(options, tally, { mine = null, title = 'How the room answered' } = {}) {
   const total = tally.reduce((a, b) => a + b, 0);
   const rows = options.map((opt, i) => {
     const pct = total ? Math.round((tally[i] / total) * 100) : 0;
@@ -77,7 +77,7 @@ export async function live(rest) {
     <div id="live-slide">
       <p class="eyebrow">Room ${code}</p>
       <h1>Waiting for the facilitator</h1>
-      <p>Keep this page open. Your phone moves to each slide when the facilitator does.</p>
+      <p>Keep this page open, and your phone will move to each slide with the facilitator.</p>
     </div>
     <p class="actions"><a class="button quiet" id="own-pace" href="#/slides">Go at my own pace</a> <a class="button quiet" href="#/live">Change the room</a></p>
     ${howLive()}`;
@@ -86,11 +86,11 @@ export async function live(rest) {
 function joinPage(error = '') {
   return `
     <h1>Join the live session</h1>
-    <p>Type the room code on the screen. Your phone then follows the facilitator's slides, and you answer polls with the room.</p>
+    <p>Type in the room code from the screen. Your phone will then follow the facilitator's slides, and you can answer polls with the rest of the room.</p>
     <form id="join-form" novalidate>
       <label class="field-label" for="room-code">Room code</label>
       <input id="room-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" aria-describedby="join-help join-error">
-      <p id="join-help" class="help">Four letters and numbers, shown on the screen.</p>
+      <p id="join-help" class="help">Four letters and numbers, shown on the screen at the front.</p>
       <p id="join-error" class="error" role="alert">${esc(error)}</p>
       <button class="button" type="submit">Join</button>
     </form>
@@ -103,7 +103,7 @@ function howLive() {
   return `
     <details class="how">
       <summary>How live sessions work</summary>
-      <p>Your phone follows the facilitator through a public relay: a message service anyone can use, like a noticeboard in a shared corridor.</p>
+      <p>Your phone follows the facilitator through a public relay, a message service open to anyone.</p>
       <p>It sends only which poll answer you pick, under a random number in place of your name. Anyone with the room code could read the counts, so polls never ask for anything personal.</p>
       <p>What you type on a take home card stays on this phone.</p>
     </details>`;
@@ -225,8 +225,8 @@ function follow(main, ctx, code) {
     box.innerHTML = `
       <p class="eyebrow">Room ${code}</p>
       <h1 tabindex="-1">The live session has ended</h1>
-      <p>Thank you. Your poll answers and your card are on this phone.</p>
-      <p class="actions"><a class="button" href="#/journal/log">Write a learning log: two minutes</a> <a class="button quiet" href="#/today">Back to today</a></p>`;
+      <p>Thank you for your time today. Your poll answers and your card are kept on this phone.</p>
+      <p class="actions"><a class="button" href="#/journal/log">Take two minutes for a learning log</a> <a class="button quiet" href="#/today">Back to today</a></p>`;
     setTitle(main);
   }
 
@@ -271,7 +271,7 @@ async function hostStart(h) {
   return `
     <p class="eyebrow">For facilitators</p>
     <h1>Open a live room</h1>
-    <p>Pick the slides. We make a room code. Leaders type it on their phones, and their phones follow your slides.</p>
+    <p>Pick the slides, and we will make a room code. Leaders type it into their phones, and their phones follow your slides from there.</p>
     <form id="host-form" novalidate>
       <fieldset>
         <legend class="field-label">Slides</legend>
@@ -291,8 +291,8 @@ function howHost() {
   return `
     <details class="how">
       <summary>How live rooms work</summary>
-      <p>Your console sends the slide number and the poll counts through a public relay. Phones send only which answer they pick, under a random number. No names travel, and nothing anyone types.</p>
-      <p>The room lives on this device: its code, where you are, and the answers. Close the room at the end to clear them.</p>
+      <p>Your console sends the slide number and the poll counts through a public relay. Phones send only the answer they pick, under a random number; no names travel, and nothing anyone types.</p>
+      <p>The room lives on this device, with its code, where you are, and the answers. Close the room at the end to clear them.</p>
       <p>To show the slides on a projector without your notes, open the app on a second screen and join your own room.</p>
     </details>`;
 }
@@ -312,7 +312,7 @@ async function hostConsole(h) {
       <h1 tabindex="-1">${inline(s.title || deck.title)}</h1>
       <div class="prose slide-body">${s.html}</div>
       ${tally ? `
-        <div id="host-results">${resultsHtml(s.poll, tally, { title: h.show ? 'Results: the room sees these' : 'Results: only you see these' })}</div>
+        <div id="host-results">${resultsHtml(s.poll, tally, { title: h.show ? 'Results, shown to the room' : 'Results, for your eyes only' })}</div>
         <p><button class="button${h.show ? ' quiet' : ''}" type="button" data-show>${h.show ? 'Hide results from the room' : 'Show results to the room'}</button></p>` : ''}
       ${s.card.length ? `<p>Leaders fill in a take home card on their phones. It stays on their phones.</p><ul>${s.card.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       ${s.notes ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div></section>` : ''}
@@ -415,7 +415,7 @@ async function runHost(main, ctx, h) {
     save();
     if (m.n === h.n) {
       const box = main.querySelector('#host-results');
-      if (box) box.innerHTML = resultsHtml(s.poll, countVotes(votes, s.poll.length), { title: h.show ? 'Results: the room sees these' : 'Results: only you see these' });
+      if (box) box.innerHTML = resultsHtml(s.poll, countVotes(votes, s.poll.length), { title: h.show ? 'Results, shown to the room' : 'Results, for your eyes only' });
       if (h.show) soon();
     }
     refresh();

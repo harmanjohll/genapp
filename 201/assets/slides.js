@@ -99,7 +99,7 @@ export function slideArticle(deck, n, { live = false } = {}) {
   const code = deck.code;
   const key = `${code}/${n}`;
 
-  const savedMsg = live ? 'Your answer is in. You see the room when the facilitator shows it.' : 'Your answer is saved on this phone.';
+  const savedMsg = live ? 'Your answer is in. You will see how the room answered when the facilitator shares it.' : 'Your answer is saved on this phone.';
   const answered = (store.get('polls', {}) || {})[key];
   const pollHtml = s.poll.length ? `
     <fieldset class="poll" data-saved="${esc(savedMsg)}">
@@ -141,7 +141,7 @@ async function deckList() {
     <h1>${inline(page.title || 'Session slides')}</h1>
     <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
     <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
-    <p>Slides for the other moves are still being written.</p>
+    <p>We are still writing the slides for the other moves.</p>
     <p><a class="button" href="#/today">Back to today</a></p>`;
 }
 

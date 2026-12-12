@@ -2,11 +2,11 @@
 
 Status: PROVISIONAL
 
-Plain meanings, with the hawker stall pictures from the 101.
+Plain meanings for the words we use, with the hawker stall pictures from the 101.
 
 ## Agent
 
-An AI that works through a task in steps: it sets a goal, acts, checks its own work, and tries again until the work is done. A tool answers once. An agent runs a loop.
+An AI that works through a task in steps. It sets a goal, acts, checks its own work, and tries again until the work is done. A tool answers once; an agent keeps going.
 
 ## Loop
 
@@ -26,7 +26,7 @@ What the AI keeps about you between conversations. Like the auntie who knows you
 
 ## Project
 
-A space that bundles instructions, connectors and skills for one piece of work. In concept, a Project with a skill is an AIBot with a knowledge base and a system prompt. The move transfers.
+A space that bundles instructions, connectors and skills for one piece of work. In concept, a Project with a skill is much like an AIBot with a knowledge base and a system prompt, so what we learn in one carries over to the other.
 
 ## Saved state
 
@@ -38,4 +38,4 @@ Putting an app on the internet so others can open it. This app is hosted free on
 
 ## Shipping
 
-Putting what you built live for a real person to use. You ship, then you fix in the open.
+Putting what you built live, for someone to use. We ship, then we fix it in the open.

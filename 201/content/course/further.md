@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Optional, before or after the course. They cover ideas we use, so our time together can go to building.
+These are optional, before or after the course. They cover ideas we draw on, so that our time together can go to building.
 
 ## Before: AI Fluency
 
@@ -10,8 +10,8 @@ Optional, before or after the course. They cover ideas we use, so our time toget
 
 ## After: agent skills
 
-[Introduction to agent skills](https://academy.claude.com/courses/introduction-to-agent-skills), on Claude Academy. How to write a skill: instructions the AI reuses, like a stall's recipe card.
+[Introduction to agent skills](https://academy.claude.com/courses/introduction-to-agent-skills), on Claude Academy. How to write a skill, a set of instructions the AI reuses, much like a stall's recipe card.
 
 ## Checked
 
-Both links checked on 12 Dec 2026. Whether each course is free is not yet confirmed; check before you sign up.
+We checked both links on 12 Dec 2026. We have not yet confirmed whether each course is free, so do check before you sign up.
