@@ -48,7 +48,7 @@ The course for school leaders on leading with AI, and the app that hosts it. `HA
 
 ## Loop
 
-- One iteration, one pull request: plan, build, check, open the PR, merge, then the next.
+- One iteration, one pull request: plan, build, check, open the PR, merge, then the next. Claude merges once every check passes (decision 6).
 - Before every push: `node 201/tools/check.mjs` (first time: `npm install` in `201/tools`). Every line must say PASS.
 - After every seventh iteration, stop and audit, written to `audits/audit_NN.md`. The archetypes are in `HANDOFF.md`, section 13.
 - Stop and ask Harman when a choice cannot be undone, touches data or security, or changes what the course means.

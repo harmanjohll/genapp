@@ -121,7 +121,11 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
-const pages = walk(APP, '.html').map((f) => relative(REPO, f).split(sep).join('/'));
+// Every HTML file, plus the screens and states listed in tools/visits.json,
+// plus every #/ route linked from a visited screen.
+const visits = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8')).visit;
+const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(sep).join('/')), ...visits];
+const seen = new Set();
 const { chromium } = require('playwright');
 const axePath = require.resolve('axe-core/axe.min.js');
 const browser = await chromium.launch();
@@ -132,9 +136,12 @@ const SIZES = [
 ];
 
 try {
-  for (const page of pages) {
+  while (queue.length) {
+    const page = queue.shift();
+    if (seen.has(page) || seen.size >= 60) continue;
+    seen.add(page);
     const url = `${base}/${page}`;
-    const name = page.replace(/^201\//, '');
+    const name = page.replace(/^201\//, '') || 'index';
 
     for (const size of SIZES) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
@@ -145,6 +152,7 @@ try {
       p.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
       p.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()}: ${r.url()}`); });
       await p.goto(url, { waitUntil: 'networkidle' });
+      await p.waitForFunction(() => !document.querySelector('main[aria-busy]'), null, { timeout: 5000 }).catch(() => {});
 
       const tag = `${size.label.padEnd(7)} ${name}`;
 
@@ -152,16 +160,19 @@ try {
 
       await p.addScriptTag({ path: axePath });
       const axe = await p.evaluate(async () => {
+        // Open every disclosure so the scan sees what a reader can open.
+        document.querySelectorAll('details').forEach((d) => { d.open = true; });
         const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-        return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length})`);
+        return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join('; ')})`);
       });
       if (axe.length) fail(`axe      ${tag}`, axe); else pass(`axe      ${tag}`);
 
       const taps = await p.evaluate(() => {
         const small = [];
-        const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, .tap');
+        const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice');
         for (const el of els) {
           if (el.classList.contains('skip')) continue;
+          if (el.matches('.choice input')) continue;  // the whole card is the target
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;
           if (r.height < 48 || r.width < 48) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)}`);
@@ -190,6 +201,7 @@ try {
           const h1 = document.querySelectorAll('h1').length;
           if (h1 !== 1) out.push(`${h1} h1 elements, want 1`);
           if (!document.querySelector('main')) out.push('no <main>');
+          if (/^Loading/.test(document.querySelector('h1')?.textContent || '')) out.push('still loading after 5 seconds');
           return out;
         });
         const v = await p.evaluate(() => document.querySelector('[data-version]')?.textContent.trim() || '');
@@ -202,10 +214,11 @@ try {
             .filter((u) => u.startsWith(location.origin)));
         const broken = [];
         for (const link of new Set(links)) {
-          const path = new URL(link).pathname;
-          let file = resolve(REPO, '.' + decodeURIComponent(path));
+          const u = new URL(link);
+          let file = resolve(REPO, '.' + decodeURIComponent(u.pathname));
           if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
-          if (!existsSync(file)) broken.push(path);
+          if (!existsSync(file)) broken.push(u.pathname);
+          if (u.hash.startsWith('#/')) queue.push(u.pathname.slice(1) + u.search + u.hash);
         }
         if (broken.length) fail(`links    ${name}`, broken); else pass(`links    ${name}`);
 

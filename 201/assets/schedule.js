@@ -1,0 +1,99 @@
+// Reads content/schedule.md and content/moves.md, and works out what a leader sees today.
+// Dates are compared as Singapore calendar days.
+
+import { sections, fields, table } from './md.js';
+
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+// "9 Mar 2027" or "9 March 2027" to "2027-03-09". Anything else gives null.
+export function parseDate(text) {
+  const m = String(text).trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})$/);
+  if (!m) return null;
+  const month = MONTHS[m[2].toLowerCase()];
+  const day = Number(m[1]);
+  if (!month || day < 1 || day > 31) return null;
+  return `${m[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+// Today in Singapore, or a preview date from ?on=2027-03-09.
+export function todayISO(override) {
+  if (override && /^\d{4}-\d{2}-\d{2}$/.test(override)) return override;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Singapore', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+const utc = (iso) => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+
+export function formatDate(iso) {
+  if (!iso) return 'Date to be set';
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    .format(new Date(utc(iso))).replace(',', '');
+}
+
+export function daysBetween(fromISO, toISO) {
+  return Math.round((utc(toISO) - utc(fromISO)) / 86400000);
+}
+
+export function inDays(n) {
+  if (n === 0) return 'today';
+  if (n === 1) return 'tomorrow';
+  if (n > 1 && n < 60) return `in ${n} days`;
+  if (n >= 60) return `in about ${Math.round(n / 7)} weeks`;
+  return '';
+}
+
+async function text(path) {
+  const res = await fetch(path, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(`${path}: ${res.status}`);
+  return res.text();
+}
+
+let cached = null;
+
+export async function loadSchedule() {
+  if (cached) return cached;
+  const [schedSrc, movesSrc] = await Promise.all([text('content/schedule.md'), text('content/moves.md')]);
+
+  const moves = {};
+  for (const row of table(sections(movesSrc).intro)) {
+    const n = Number(row.move);
+    if (n) moves[n] = { n, name: row.name || '', question: row.question || '' };
+  }
+
+  const doc = sections(schedSrc);
+  const provisional = /provisional/i.test(fields(doc.intro).status || '');
+  const groups = {};
+  const order = [];
+  for (const sec of doc.list) {
+    const f = fields(sec.body);
+    const code = (f.code || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!code) continue;
+    const sessions = table(sec.body).map((r) => ({
+      name: r.session || 'Session',
+      date: parseDate(r.date),
+      time: r.time || '',
+      place: r.place || '',
+      moves: String(r.moves || '').split(/[,\s]+/).map(Number).filter((n) => moves[n]).map((n) => moves[n]),
+      before: r.before || '',
+    }));
+    sessions.sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : 1);
+    groups[code] = { code, name: sec.title, format: f.format || '', sessions };
+    order.push(code);
+  }
+
+  cached = { provisional, moves, groups, order };
+  return cached;
+}
+
+// Where a leader stands on a given day:
+//   today:  a session is on that day
+//   before: the next session is still to come
+//   after:  every dated session is past
+export function standing(sessions, todayIso) {
+  const dated = sessions.filter((s) => s.date);
+  const i = dated.findIndex((s) => s.date >= todayIso);
+  if (i === -1) return { state: 'after', current: null, next: null, last: dated[dated.length - 1] || null };
+  const current = dated[i];
+  return { state: current.date === todayIso ? 'today' : 'before', current, next: dated[i + 1] || null };
+}
+
+export const moveLabel = (m) => (m.name ? m.name : `Move ${m.n}`);
