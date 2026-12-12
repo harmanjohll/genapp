@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, practice, and live sessions (live for leaders, screen for the projector, host for the facilitator).
+// examples, journal, slides, plans, practice, calendar, and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -11,6 +11,7 @@ import { slides, wireSlides, decksFor } from './slides.js';
 import { live, screen, host, wireLive, leaveLive } from './live.js';
 import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice } from './practice.js';
+import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -29,7 +30,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -42,7 +43,8 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice };
+const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -65,6 +67,7 @@ async function render() {
   if (name === 'slides') wireSlides(main, ctx);
   if (name === 'plans') wirePlans(main);
   if (name === 'practice') wirePractice(main);
+  if (name === 'calendar') await wireCalendar(main, ctx);
   if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -124,6 +127,10 @@ async function today() {
   const practised = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
   const practiceLinks = c.moves.filter((m) => practised.has(m.n))
     .map((m) => `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`).join('');
+  const cal = calendarState(g);
+  const calNow = cal.added && !cal.current
+    ? `<p>${esc(changeLine(cal))} <a href="#/calendar">Update your calendar</a></p>` : '';
+  const calNext = cal.added ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
   const doNow = s.state === 'today'
     ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
     : c.before || 'Nothing to prepare; come as you are.';
@@ -143,11 +150,13 @@ async function today() {
       <p>${esc(doNow)}</p>
       ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
       ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
+      ${calNow}
     </section>
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
       <p>${then}</p>
       ${practiceLinks}
+      ${calNext}
       <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
@@ -186,11 +195,19 @@ async function schedule() {
       </li>`;
   }).join('');
 
+  const cal = calendarState(g);
+  const calCard = !cal.now.length ? '' : !cal.added
+    ? `<p class="actions"><a class="button quiet" href="#/calendar">Add every session to my calendar</a></p>`
+    : cal.current
+      ? `<p>You added our sessions to your calendar${cal.on ? ` on ${esc(formatDate(cal.on))}` : ''}. <a href="#/calendar">Add them again, or to another calendar</a></p>`
+      : `<p>${esc(changeLine(cal))} <a href="#/calendar">Update your calendar</a></p>`;
+
   return `
     ${data.provisional ? '<p class="tag">Dates to be confirmed</p>' : ''}
     <p class="eyebrow">${esc(g.name)}</p>
     <h1>Every session</h1>
     <p>${esc(g.format)}</p>
+    ${calCard}
     <ol class="sessions">${items}</ol>
     <p><a class="button quiet" href="#/group">Change your group</a></p>
     <p><a class="button" href="#/today">Back to today</a></p>`;
@@ -241,7 +258,7 @@ async function menu() {
     <nav aria-label="Course">
       <ul class="menu">
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, what to do now, and what comes next</span></a></li>
-        <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
+        <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group, and a file to add them to your calendar</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
         <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Type the room code on the screen, follow the slides, and answer polls with the room</span></a></li>
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
@@ -411,7 +428,7 @@ function wire(name) {
         return;
       }
       store.set('group', picked.value);
-      if (name === 'today' || name === 'schedule') render();
+      if (name === 'today' || name === 'schedule' || name === 'calendar') render();
       else location.hash = '#/today';
     });
   }

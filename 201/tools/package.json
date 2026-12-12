@@ -9,6 +9,7 @@
   "devDependencies": {
     "aedes": "2.1.0",
     "axe-core": "4.14.1",
+    "ical.js": "2.2.1",
     "jsqr": "1.4.0",
     "ws": "8.23.2"
   }

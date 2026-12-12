@@ -569,6 +569,211 @@
           }
         }
       }
+    },
+    "201/#/calendar",
+    "201/?group=days&on=2026-12-12#/calendar",
+    "201/?group=chats&on=2027-02-12#/calendar",
+    {
+      "url": "201/?on=2026-12-12#/calendar",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "day",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-02|8.30am to 4.30pm|To be confirmed"
+            },
+            "day3": {
+              "name": "Day 3",
+              "sig": "2027-03-09|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2026-12-12#/calendar",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "two",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-01|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            },
+            "day4": {
+              "name": "Day 4",
+              "sig": "2027-03-16|8.30am to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2026-12-12#/calendar",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "hour",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-02|8.30am to 4.30pm|To be confirmed"
+            },
+            "day3": {
+              "name": "Day 3",
+              "sig": "2027-03-09|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            },
+            "day4": {
+              "name": "Day 4",
+              "sig": "2027-03-16|8.30am to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2026-12-12",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "two",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-01|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            },
+            "day4": {
+              "name": "Day 4",
+              "sig": "2027-03-16|8.30am to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2026-12-12#/schedule",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "day",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-02|8.30am to 4.30pm|To be confirmed"
+            },
+            "day3": {
+              "name": "Day 3",
+              "sig": "2027-03-09|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/?on=2026-12-12#/schedule",
+      "store": {
+        "group": "days",
+        "calendar": {
+          "group": "days",
+          "on": "2026-12-10",
+          "reminder": "two",
+          "sessions": {
+            "day1": {
+              "name": "Day 1",
+              "sig": "2027-02-23|8.30am to 4.30pm|To be confirmed"
+            },
+            "day2": {
+              "name": "Day 2",
+              "sig": "2027-03-01|8.30am to 4.30pm|To be confirmed"
+            },
+            "showcaseday30": {
+              "name": "Showcase, day 30",
+              "sig": "2027-04-08|2.30pm to 4.30pm|To be confirmed"
+            },
+            "showcaseday90": {
+              "name": "Showcase, day 90",
+              "sig": "2027-07-06|2.30pm to 4.30pm|To be confirmed"
+            },
+            "day4": {
+              "name": "Day 4",
+              "sig": "2027-03-16|8.30am to 4.30pm|To be confirmed"
+            }
+          }
+        }
+      }
     }
   ]
 }

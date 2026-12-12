@@ -6,8 +6,8 @@
 // 2. Every page, opened in a real browser at phone and desktop sizes:
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
-// 3. Flows, end to end: the journal, the slides, plans, and a live room with 100 simulated phones on a local relay.
-// 4. The QR codes scan, and the page's security policy blocks what it should.
+// 3. Flows, end to end: the journal, the slides, plans, practice, the calendar, and a live room with 100 simulated phones on a local relay.
+// 4. The QR codes scan, the calendar files read back with a separate reader, and the page's security policy blocks what it should.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -156,6 +156,77 @@ function decodeQr(svg) {
   try { qrSvg('q'.repeat(107), 'x'); } catch { threw = true; }
   if (!threw) bad.push('107 characters should be refused, not drawn wrongly');
   if (bad.length) fail('qr       1 to 106 characters decode', bad); else pass('qr       1 to 106 characters decode');
+}
+
+// ---------- calendar files: a separate reader gets back every session, time and reminder ----------
+
+const ICAL = (await import('ical.js')).default;
+const { buildIcs, parseTimes, REMINDERS } = await import(pathToFileURL(join(APP, 'assets/ics.js')).href);
+// Every event in a calendar file, as a calendar app would read it.
+function readIcs(body) {
+  const comp = new ICAL.Component(ICAL.parse(body));
+  return comp.getAllSubcomponents('vevent').map((v) => {
+    const e = new ICAL.Event(v);
+    const alarm = v.getFirstSubcomponent('valarm');
+    return {
+      uid: e.uid, summary: e.summary, description: e.description || '', location: e.location || '',
+      start: e.startDate.toString(), end: e.endDate.toString(), allDay: e.startDate.isDate,
+      trigger: alarm ? alarm.getFirstPropertyValue('trigger').toString() : '',
+    };
+  });
+}
+// Lines of 75 octets at most, each ending in CRLF, as the standard asks.
+function icsLineProblems(body) {
+  const out = [];
+  if (!body.endsWith('\r\n')) out.push('the file does not end with CRLF');
+  for (const line of body.split('\r\n')) {
+    if (line.includes('\n') || line.includes('\r')) out.push(`a bare line break in: ${clip(line)}`);
+    if (Buffer.byteLength(line) > 75) out.push(`${Buffer.byteLength(line)} octets: ${clip(line)}`);
+  }
+  return out;
+}
+{
+  const bad = [];
+  const times = { '8.30am to 4.30pm': [510, 990], '2:30 pm to 4:30 pm': [870, 990], '12pm to 1pm': [720, 780], '9am to 12.15pm': [540, 735] };
+  for (const [t, [a, b]] of Object.entries(times)) {
+    const got = parseTimes(t);
+    if (!got || got.start !== a || got.end !== b) bad.push(`"${t}" read as ${JSON.stringify(got)}`);
+  }
+  for (const t of ['all afternoon', '4pm to 2pm', '13pm to 2pm', '', '9.75am to 10am']) if (parseTimes(t)) bad.push(`"${t}" should not read as a time`);
+
+  const long = 'Pick one task, from your week; it takes an hour or more. Bring it, caf\u00e9 \u201cquotes\u201d and all, with a backslash \\ and a line long enough to fold several times across the octet limit.';
+  const g = { code: 'days', sessions: [
+    { name: 'Day 1', date: '2027-02-23', time: '8.30am to 4.30pm', place: 'To be confirmed', moves: [{ n: 1, name: '' }, { n: 2, name: '' }], before: long },
+    { name: 'Showcase, day 90', date: '2027-07-06', time: 'all afternoon', place: 'Hall; level 2, block B', moves: [], before: '' },
+    { name: 'Late', date: '2027-03-01', time: '7am to 9am', place: '', moves: [], before: '' },
+    { name: 'No date yet', date: null, time: '', place: '', moves: [], before: '' },
+  ] };
+  const opts = { code: 'days', provisional: true, appUrl: 'https://example.test/201/?group=days#/today', host: 'example.test' };
+  for (const reminder of Object.keys(REMINDERS)) {
+    const body = buildIcs(g, { ...opts, reminder });
+    bad.push(...icsLineProblems(body).map((x) => `${reminder}: ${x}`));
+    let ev = [];
+    try { ev = readIcs(body); } catch (e) { bad.push(`${reminder}: the reader refused the file: ${e.message}`); continue; }
+    if (ev.length !== 3) { bad.push(`${reminder}: ${ev.length} events, want 3 (a session with no date is left out)`); continue; }
+    const [d1, show, late] = ev;
+    if (d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') bad.push(`Day 1 runs ${d1.start} to ${d1.end}, want 8.30am to 4.30pm Singapore time`);
+    if (late.start !== '2027-02-28T23:00:00Z') bad.push(`a 7am start reads as ${late.start}, want the evening before in UTC`);
+    if (!show.allDay || show.start !== '2027-07-06' || show.end !== '2027-07-07') bad.push('a session with no readable time is not an all day event on its date');
+    if (!d1.description.includes(`Before it: ${long}`)) bad.push('the Before task does not read back whole');
+    if (!d1.description.includes('Works on Move 1 and Move 2.')) bad.push('the moves are not in the description');
+    if (!d1.description.includes('still to be confirmed')) bad.push('a provisional date does not say so');
+    if (d1.location) bad.push('a place to be confirmed is written as a place');
+    if (show.location !== 'Hall; level 2, block B') bad.push(`the place reads back as "${show.location}"`);
+    if (show.summary !== 'AI and Leadership 201: Showcase, day 90') bad.push(`the title reads back as "${show.summary}"`);
+    if (ev.some((e) => e.trigger !== REMINDERS[reminder].trigger)) bad.push(`${reminder}: the reminder reads back as ${ev.map((e) => e.trigger || 'none').join(', ')}`);
+    if (new Set(ev.map((e) => e.uid)).size !== 3) bad.push('two events share an id');
+  }
+  const a = readIcs(buildIcs(g, { ...opts, now: new Date('2026-12-01T00:00:00Z') }));
+  const b = readIcs(buildIcs(g, { ...opts, now: new Date('2027-01-05T09:00:00Z') }));
+  if (a.map((e) => e.uid).join() !== b.map((e) => e.uid).join()) bad.push('an event id changes from one file to the next');
+  const only = readIcs(buildIcs(g, { ...opts, only: new Set(['late']) }));
+  if (only.length !== 1 || only[0].summary !== 'AI and Leadership 201: Late') bad.push('a file of changed sessions holds more than the changed ones');
+  if (bad.length) fail('calendar files read back whole', bad); else pass('calendar files read back whole');
 }
 
 // ---------- version ----------
@@ -526,6 +597,95 @@ async function flows() {
   if (serr.length) pr.push(...serr.map((e) => `page error: ${e}`));
   await c4.close();
   if (pr.length) fail('flow     practice', pr); else pass('flow     practice');
+
+  // Calendar: make the file, read it back, then move a date, add a session and drop two, and follow the app's lead.
+  const ca = [];
+  const c5 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const realSchedule = readFileSync(join(APP, 'content/schedule.md'), 'utf8');
+  let variant = 0;   // 0 as written; 1 Day 2 moves, a Day 4 joins, the day 90 showcase goes; 2 as 1, and Day 3 goes too
+  await c5.route('**/content/schedule.md', (route) => {
+    let body = realSchedule;
+    if (variant >= 1) {
+      body = body.replace('| Day 2 | 2 Mar 2027 |', '| Day 2 | 3 Mar 2027 |')
+        .replace(/^(\| Day 3 \|.*)$/m, '$1\n| Day 4 | 16 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 5 | Bring your build. |')
+        .replace(/^\| Showcase, day 90 \| 6 Jul 2027 \|.*\n/m, '');
+    }
+    if (variant >= 2) body = body.replace(/^\| Day 3 \|.*\n/m, '');
+    route.fulfill({ status: 200, contentType: 'text/markdown; charset=utf-8', body });
+  });
+  const s5 = await c5.newPage();
+  const cerr = [];
+  s5.on('pageerror', (e) => cerr.push(e.message));
+  const open = async (hash) => {
+    await s5.goto(`${base}/201/?group=days&on=2026-12-12${hash}`, { waitUntil: 'networkidle' });
+    await s5.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const take = async (selector) => {
+    const [dl] = await Promise.all([s5.waitForEvent('download'), s5.click(selector)]);
+    const body = readFileSync(await dl.path(), 'utf8');
+    return { name: dl.suggestedFilename(), body, events: readIcs(body) };
+  };
+  try {
+    await open('#/today');
+    if (!(await s5.locator('a[href="#/calendar"]', { hasText: 'Put every session in your calendar' }).count())) ca.push('Today does not offer the calendar before it is made');
+    await open('#/schedule');
+    if (!(await s5.locator('a[href="#/calendar"]', { hasText: 'Add every session' }).count())) ca.push('Every session does not offer the calendar');
+    await open('#/calendar');
+    await s5.click('.choice:has-text("Two days before")');
+    const first = await take('#cal-form button[type=submit]');
+    if (first.name !== 'ai_leadership_201_days.ics') ca.push(`the file is named ${first.name}`);
+    ca.push(...icsLineProblems(first.body));
+    const ev = first.events;
+    if (ev.length !== 5) ca.push(`${ev.length} sessions in the file, want 5`);
+    const d1 = ev.find((e) => e.summary === 'AI and Leadership 201: Day 1');
+    if (!d1 || d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') ca.push(`Day 1 runs ${d1 && d1.start} to ${d1 && d1.end}, want 8.30am to 4.30pm Singapore time`);
+    if (ev.some((e) => e.trigger !== '-P2D')) ca.push('the reminder chosen is not the one in the file');
+    if (!d1 || !d1.description.includes('Before it: Pick one task from your week')) ca.push('the Before task is not in the file');
+    if (!d1 || !d1.description.includes('?group=days#/today')) ca.push('the file does not link back to the app with the group');
+    const words = writingProblems(ev.map((e) => [e.summary, e.description, e.location].join('\n')).join('\n'));
+    if (words.length) ca.push(...words.map((w) => `in the file: ${w}`));
+    if (!/ready/.test(await s5.textContent('#cal-status'))) ca.push('making the file gave no message');
+    if (!/Is every session in your calendar/.test(await s5.textContent('h1'))) ca.push('after the file, the screen does not show it as made');
+    await open('#/today');
+    if (await s5.locator('a[href="#/calendar"]').count()) ca.push('Today still points to the calendar after the file is made, with nothing changed');
+
+    variant = 1;
+    await open('#/today');
+    const now = await s5.textContent('.card.next');
+    if (!/Day 2, Day 4 and Showcase, day 90 have changed since you added our sessions/.test(now)) ca.push(`Today does not name the changes: ${clip(now)}`);
+    if (!(await s5.locator('.card.next a[href="#/calendar"]', { hasText: 'Update your calendar' }).count())) ca.push('Today does not link to the update');
+    await open('#/schedule');
+    if (!/have changed since/.test(await s5.textContent('main'))) ca.push('Every session does not name the changes');
+    await open('#/calendar');
+    const items = await s5.locator('.changes li').allTextContents();
+    if (items.length !== 3) ca.push(`${items.length} changes listed, want 3`);
+    if (!items.some((t) => /Day 2 was Tue 2 Mar 2027.*now Wed 3 Mar 2027/.test(t))) ca.push('the moved date does not say what it was and what it is now');
+    if (!items.some((t) => /Showcase, day 90.*no longer/.test(t))) ca.push('the dropped session is not named');
+    if (!(await s5.locator('input[name=reminder][value=two]:checked').count())) ca.push('the reminder chosen before is not kept');
+    const second = await take('#cal-form button[type=submit]');
+    if (second.name !== 'ai_leadership_201_days_changes.ics') ca.push(`the changes file is named ${second.name}`);
+    const got = second.events.map((e) => e.summary.replace('AI and Leadership 201: ', '')).sort().join(', ');
+    if (got !== 'Day 2, Day 4') ca.push(`the changes file holds ${got}, want Day 2, Day 4`);
+    const d2a = ev.find((e) => /Day 2$/.test(e.summary));
+    const d2b = second.events.find((e) => /Day 2$/.test(e.summary));
+    if (!d2a || !d2b || d2a.uid !== d2b.uid) ca.push('Day 2 has a new id, so a calendar cannot tell it is the same session');
+    if (!d2b || d2b.start !== '2027-03-03T00:30:00Z') ca.push('Day 2 is not on its new date in the file');
+    if (!/Is every session in your calendar/.test(await s5.textContent('h1'))) ca.push('after the changes file, the screen still shows changes');
+
+    variant = 2;
+    await open('#/calendar');
+    if ((await s5.locator('.changes li').count()) !== 1) ca.push('a dropped session alone is not listed as one change');
+    if (await s5.locator('#cal-form button[type=submit]').count()) ca.push('with nothing to add, the screen still offers a file');
+    await s5.click('[data-cal-done]');
+    if (!/Thank you/.test(await s5.textContent('#cal-status'))) ca.push('marking the calendar up to date gave no message');
+    await open('#/today');
+    if (await s5.locator('a[href="#/calendar"]').count()) ca.push('Today still shows a change after the calendar is marked up to date');
+  } catch (e) {
+    ca.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (cerr.length) ca.push(...cerr.map((e) => `page error: ${e}`));
+  await c5.close();
+  if (ca.length) fail('flow     calendar', ca); else pass('flow     calendar');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

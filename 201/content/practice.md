@@ -103,6 +103,8 @@ Time: About 15 minutes to build, and a few days for the test
 From: Card B and the five steps to ship in the 101. [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/), two tools from the 101, were built in a browser and shipped the same way.
 Safe data: Made up names and numbers only. A page on GitHub Pages is public, and anyone with the link can open it, so it holds nothing real.
 Real work: A tool that needs real names, records or official figures does not go on a public page. Do that work on Pair or AIBots, and keep the public tool for made up data.
+Pairs with: [AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/), where public officers build their own chatbot for one job each, such as answering HR questions or guiding a colleague through budget and procurement. More than 20,000 such bots had been built by the time of the [Ministry of Digital Development and Information's reply to a question in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/). (It is also where our own tool goes once it needs official data.)
+Checked: 12 Dec 2026, by web search. Open the reply once to confirm the figure.
 Done when: One colleague has used it without you beside them, and told you whether it helped.
 
 Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip, and ask for it as one file.

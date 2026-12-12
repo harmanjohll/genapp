@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.12 (12 Dec 2026): calendar and reminders
+
+- Put every session in your calendar: one file for your group, with the date and time, the place, what to do before each session, a link back to the app, and a reminder (the day before, two days before, an hour before, or none). The phone makes the file, so nothing about you leaves it.
+- When a date, time or place changes after you add the sessions, Today and Every session name the sessions that changed. The calendar screen shows what each was and is now, and makes a file of just the changed sessions, keeping each session's id so your calendar knows it.
+- Help for each kind of phone and calendar, including Google Calendar, which imports a file only on a computer.
+- Today points to the calendar until you have made the file; Every session has it too.
+- Move 5's practice task now pairs with AIBots, where public officers have built more than 20,000 bots of their own. Verified by web search; open the source once to confirm.
+- The checks read every calendar file back with a separate reader, then move a date, add a session and drop two, and follow the app through each change.
+
 ## v0.11 (12 Dec 2026): practice tasks
 
 - Practice tasks: one small task for each move, about 15 minutes each, drawn from the 101's cards. Move 1 spars with a made up letter, move 2 tries three quick wins on public documents, move 3 hands a made up staff survey to an agent and checks its themes, move 4 builds a parent letter skill and hands it to a colleague, and move 5 ships a small tool and tests it with one person. All PROVISIONAL, for Harman's review.

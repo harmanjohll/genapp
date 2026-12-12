@@ -11,6 +11,7 @@ What this app depends on, and how each piece moves to Cloudflare or to Spaceship
 | Saved state | The leader's browser only | No change for private data | No change for private data |
 | Live sessions | The public MQTT relay `broker.hivemq.com`, reached by `assets/sync.js` over a secure WebSocket | A Durable Object per room, reached over a WebSocket; swap `assets/sync.js`, and the relay host in the security policy | Short polling to a small server; swap `assets/sync.js`, and the relay host in the security policy |
 | Security policy | A `<meta>` tag in `index.html`: scripts and styles from this site, connections to this site and the relay | Send it as a header instead, and add `frame-ancestors 'none'`, which a meta tag cannot carry | The same header, from the host's settings |
+| Calendar | `assets/ics.js` makes a calendar file on the phone from `content/schedule.md`; the app remembers the dates added and names any change | A subscription feed from a Function, so calendars update by themselves; keep the file for those who prefer it | The same feed from any small server |
 | Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package), run on GitHub by `.github/workflows/201.yml` | No change | Run the same command in the new host's pipeline |
 
 No Cloudflare dependency exists yet. The public relay is a third party with no guarantees: see decision 14.
