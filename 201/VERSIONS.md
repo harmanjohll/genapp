@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.14 (12 Dec 2026): the move 2 slides
+
+- The second deck, What could this do for me?, drafted from the 101's pack: walking in and walking out polls, the research on use and guidance, three quick wins to try on public material, a live demonstration of a tool being built, teaching the AI our own voice, a table talk on surprises and shortfalls, the note on free and paid accounts, and a take home card. PROVISIONAL, for Harman's review.
+- A deck still in draft shows a Draft tag on the list of slides and on each slide a leader opens on their own; the room and the screen view never show it.
+- The checks now fail any task on a slide that does not name its safe data and send sensitive work to Pair or AIBots.
+
 ## v0.13 (12 Dec 2026): the showcase kit
 
 - Your showcase: a card for each showcase, kept on this phone. Day 30 asks for one thing you built, the check on it, and what broke; day 90 asks what you finished, who tested it, what changed for them, the check on it now, what broke, and how you made it. The questions live in `content/showcase.md`, PROVISIONAL.
