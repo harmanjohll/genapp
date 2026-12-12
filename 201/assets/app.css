@@ -514,3 +514,15 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .show-gate { margin: 1.25rem 0 1.5rem; padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--focus); border-radius: var(--radius); background: var(--card); }
 .show-gate p { margin: 0 0 0.75rem; }
 .show-gate p:last-child { margin-bottom: 0; }
+
+/* ---------- v0.16: the task timer ---------- */
+.timer-box { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--card); }
+.timer-box p { margin: 0 0 0.75rem; }
+.timer-box p:last-child, .timer-box .actions { margin-bottom: 0; }
+.timer-face { font-variant-numeric: tabular-nums; }
+.timer-left, .timer-up { font-size: var(--step-3); font-weight: 700; }
+.timer-up { color: var(--focus); }
+.timer-note { color: var(--ink-soft); }
+.screen-timer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.screen-timer .timer-left, .screen-timer .timer-up { display: block; font-size: clamp(2.5rem, 4vw + 1rem, 5rem); line-height: 1.1; }
+.screen-timer .timer-note { display: block; font-weight: 600; }

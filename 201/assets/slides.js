@@ -2,6 +2,7 @@
 // A line with only --- starts a new slide. In a slide:
 //   "## " is its title, "Poll:" then bullets is a poll, "Card:" then bullets is the take home card,
 //   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only.
+//   "Time: 5 minutes" sets the task timer the facilitator can start from the console; it is not shown on the slide.
 // Screens: #/slides (every deck), #/slides/<deck>/<n>.
 // Self paced here: polls are answered on this phone. assets/live.js shows the same slides in a live room.
 
@@ -41,7 +42,10 @@ function parseSlide(chunk) {
   let block = null;   // 'poll' or 'card' while reading their bullets
   const poll = [];
   const card = [];
+  let time = 0;
   for (const line of body) {
+    const tm = line.match(/^Time:\s*(.*)$/);
+    if (tm) { time = slideMinutes(tm[1]); continue; }
     const t = line.match(/^##\s+(.+)$/);
     if (t && !title) { title = t[1].trim(); continue; }
     if (/^Poll:\s*$/.test(line)) { block = 'poll'; continue; }
@@ -57,7 +61,14 @@ function parseSlide(chunk) {
   const md = rest.map((l) => l.replace(/^(Talk|Task):\s*/, (m, k) => `\u0001${k}\u0001`)).join('\n');
   let html = renderMd(md, 'sessions').html;
   html = html.replace(/<p>\u0001(Talk|Task)\u0001\s*/g, (m, k) => `<p class="prompt prompt-${k.toLowerCase()}"><span class="prompt-kind">${k}</span> `);
-  return { title, html, poll, card, notes };
+  return { title, html, poll, card, notes, time };
+}
+
+// "5 minutes" or "1 minute", from 1 to 60; anything else gives no timer (and the checks say so).
+export function slideMinutes(text) {
+  const m = String(text).trim().match(/^(\d{1,2})\s*minutes?\.?$/i);
+  const n = m ? Number(m[1]) : 0;
+  return n >= 1 && n <= 60 ? n : 0;
 }
 
 // The decks for a session: one per move it works on, if that deck is written.

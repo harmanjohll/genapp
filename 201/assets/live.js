@@ -41,6 +41,16 @@ const joinUrl = (code) => `${location.origin}${location.pathname}#/live/${code}`
 const joinQr = (code) => qrSvg(joinUrl(code), `QR code that opens room ${code} on a phone`);
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// The task timer (v0.16): started from the console, shown on the console and the big screen, never on phones.
+// The console sends how long is left, not a clock time, so a screen with its clock set differently still agrees.
+const TIMER_MOST = 60 * 60000;          // the longest a timer may run, adding minutes included
+const TIMER_OVER_MOST = 6 * 3600000;   // past this, a screen stops showing a timer someone forgot
+const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const timerFace = (left, what = 'left') => (left > 0
+  ? `<span class="timer-left">${clock(left)}</span> <span class="timer-note">${what}</span>`
+  : `<span class="timer-up">Time is up</span> <span class="timer-note">${clock(-left)} over</span>`);
+const validLeft = (t) => (t && Number.isInteger(t.left) && t.left <= TIMER_MOST && t.left > -TIMER_OVER_MOST ? t.left : null);
 const share = (count, total) => (total ? Math.round((count / total) * 100) : 0);
 const sum = (t) => t.reduce((a, b) => a + b, 0);
 const validTally = (t, len) => Array.isArray(t) && t.length === len && t.every((x) => Number.isInteger(x) && x >= 0 && x <= 100000);
@@ -195,6 +205,7 @@ export async function screen(rest) {
       <aside class="screen-join big" aria-label="How to join room ${code}">
         ${joinQr(code)}
         <p>Room <span class="room-code">${code}</span></p>
+        <div id="screen-timer" class="screen-timer" role="timer" aria-label="Task timer" hidden></div>
       </aside>
     </div>
     <p class="live-bar"><span class="live-dot" aria-hidden="true"></span><span id="live-status" role="status">Connecting to room ${code}</span></p>
@@ -233,7 +244,7 @@ function follow(main, ctx, code, mode) {
     store.set('live', { code, voter });
   }
 
-  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {} };
+  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {}, timerEnd: null };
   let state = 'connecting';
   let chain = Promise.resolve();
   let known = null;   // the deck list, read once per room: messages arrive often
@@ -297,6 +308,7 @@ function follow(main, ctx, code, mode) {
     if (m.end === true) {
       r.host = m.h;
       r.ended = true;
+      r.timerEnd = null;
       paintEnded();
       refresh();
       return;
@@ -323,7 +335,22 @@ function follow(main, ctx, code, mode) {
     const before = twin && m.before && m.before.n === twin && validTally(m.before.tally, slide.poll.length)
       ? { n: twin, tally: m.before.tally } : null;
     paintResults(slide, tally, before);
+    if (onScreen) {
+      const left = validLeft(m.timer);
+      r.timerEnd = left === null ? null : Date.now() + left;
+      paintTimer();
+    }
     refresh();
+  }
+
+  // The big screen's countdown; phones never show it.
+  function paintTimer() {
+    const el = main.querySelector('#screen-timer');
+    if (!el) return;
+    if (r.timerEnd === null) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; } return; }
+    const html = timerFace(r.timerEnd - Date.now(), 'left for this task');
+    if (el.innerHTML !== html) el.innerHTML = html;
+    el.hidden = false;
   }
 
   // If the reader was in the slide when it changed, take them to the new title, so a screen reader keeps its place.
@@ -384,10 +411,11 @@ function follow(main, ctx, code, mode) {
 
   const helloTimer = onScreen ? null : setInterval(() => { if (conn.ready) hello(); }, HELLO_EVERY);
   const tick = setInterval(refresh, 5000);
+  const timerTick = onScreen ? setInterval(paintTimer, 250) : null;
   const handle = {
     code,
     role: mode,
-    stop() { clearInterval(helloTimer); clearInterval(tick); conn.close(); },
+    stop() { clearInterval(helloTimer); clearInterval(tick); clearInterval(timerTick); conn.close(); },
   };
   room = handle;
 }
@@ -471,6 +499,25 @@ function beforeFor(h, deck, n) {
   return sum(tally) ? { n: twin, tally } : null;
 }
 
+// The console's timer: a start button on a slide with a Time line, and the countdown while one runs, on any slide.
+function timerBox(h, s) {
+  if (h.timer && !Number.isFinite(h.timer.end)) h.timer = null;
+  if (!h.timer && !s.time) return '';
+  if (!h.timer) {
+    return `
+    <section class="timer-box" aria-label="Task timer">
+      <p>This slide's task takes ${plural(s.time, 'minute', 'minutes')}.</p>
+      <p><button class="button" type="button" data-timer-start>Start the ${s.time} minute timer</button></p>
+    </section>`;
+  }
+  return `
+    <section class="timer-box running" aria-label="Task timer">
+      <p class="timer-face" role="timer" data-timer-face>${timerFace(h.timer.end - Date.now())}</p>
+      <p class="actions"><button class="button quiet" type="button" data-timer-add>Add a minute</button> <button class="button quiet" type="button" data-timer-stop>Stop the timer</button></p>
+      <p id="timer-said" class="visually-hidden" role="status"></p>
+    </section>`;
+}
+
 async function hostConsole(h) {
   const deck = await loadDeck(h.deck);
   const total = deck.slides.length;
@@ -490,6 +537,7 @@ async function hostConsole(h) {
       </div>
     </aside>
     <p class="live-bar"><span class="live-dot" aria-hidden="true"></span><span id="host-status" role="status">Connecting</span></p>
+    ${timerBox(h, s)}
     <article class="slide host-slide" aria-roledescription="slide" aria-label="Slide ${n} of ${total}">
       <h1 tabindex="-1">${inline(s.title || deck.title)}</h1>
       <div class="prose slide-body">${s.html}</div>
@@ -606,7 +654,8 @@ async function runHost(main, ctx, h) {
     const s = deck.slides[h.n - 1];
     const tally = s.poll.length && h.show ? countVotes(h.votes[`${deck.code}/${h.n}`], s.poll.length) : null;
     const before = tally ? beforeFor(h, deck, h.n) : null;
-    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}) };
+    const timer = h.timer ? { timer: { left: Math.round(h.timer.end - Date.now()) } } : {};
+    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}), ...timer };
   };
   const sendState = (extra) => { clearTimeout(pending); pending = null; if (conn.ready) conn.send({ ...stateMsg(), ...extra }); };
   const soon = () => { if (!pending) pending = setTimeout(() => sendState(), 300); };
@@ -658,6 +707,7 @@ async function runHost(main, ctx, h) {
     if (n === h.n) return;
     h.n = n;
     h.show = false;
+    if (h.timer && Date.now() >= h.timer.end) h.timer = null;   // a finished timer goes when we move on; a running one carries on
     save();
     sendState();
     paint(`[data-go="${step}"]`);
@@ -672,8 +722,46 @@ async function runHost(main, ctx, h) {
       paint('[data-show]');
     });
     main.querySelector('[data-close]')?.addEventListener('click', closeRoom);
+    main.querySelector('[data-timer-start]')?.addEventListener('click', () => {
+      const s = deck.slides[h.n - 1];
+      if (!s.time) return;
+      h.timer = { end: Date.now() + s.time * 60000 };
+      timed('[data-timer-stop]', `Timer started: ${plural(s.time, 'minute', 'minutes')}.`);
+    });
+    main.querySelector('[data-timer-add]')?.addEventListener('click', () => {
+      if (!h.timer) return;
+      h.timer = { end: Math.min(Math.max(h.timer.end, Date.now()) + 60000, Date.now() + TIMER_MOST) };
+      timed('[data-timer-add]', 'A minute added.');
+    });
+    main.querySelector('[data-timer-stop]')?.addEventListener('click', () => {
+      h.timer = null;
+      timed('[data-timer-start]', '');
+    });
     wireCopy(main);
   }
+
+  async function timed(focus, said) {
+    save();
+    sendState();
+    await paint(focus);
+    const el = main.querySelector('#timer-said');
+    if (el && said) el.textContent = said;
+  }
+
+  // The console's countdown, and one word to a screen reader when time is up.
+  const timerTick = setInterval(() => {
+    const face = main.querySelector('[data-timer-face]');
+    if (!face || !h.timer) return;
+    const left = h.timer.end - Date.now();
+    const html = timerFace(left);
+    if (face.innerHTML !== html) face.innerHTML = html;
+    if (left <= 0 && !h.timer.up) {
+      h.timer.up = true;   // once per timer, however often the console repaints
+      const el = main.querySelector('#timer-said');
+      if (el) el.textContent = 'Time is up.';
+      sendState();
+    }
+  }, 250);
 
   // Arrow keys move the room, unless the facilitator is typing.
   const onKey = (e) => {
@@ -697,6 +785,7 @@ async function runHost(main, ctx, h) {
       clearTimeout(pending);
       clearInterval(beat);
       clearInterval(tick);
+      clearInterval(timerTick);
       document.removeEventListener('keydown', onKey);
       conn.close();
     },
