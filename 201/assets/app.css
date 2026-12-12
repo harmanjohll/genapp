@@ -432,7 +432,8 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible { o
 .result-name { font-weight: 600; }
 .result-count { font-weight: 600; font-variant-numeric: tabular-nums; }
 .result-bar { grid-column: 1 / -1; height: 0.75rem; border-radius: 999px; background: #e7e3d8; overflow: hidden; }
-.result-bar > span { display: block; height: 100%; background: var(--accent); }
+.result-bar svg { display: block; width: 100%; height: 100%; }
+.result-bar rect { fill: var(--accent); }
 .result-total { margin: 0; color: var(--ink-soft); }
 .host-slide .notes { margin-top: 1.5rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }
@@ -447,3 +448,42 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible { o
 .field { font-weight: 600; }
 .steps { margin: 0.8rem 0 0; }
 .steps legend { margin: 0 0 0.4rem; padding: 0; }
+
+/* ---------- v0.10: joining by QR code, the screen view, results side by side ---------- */
+
+.qr { display: block; flex: none; width: 9rem; height: 9rem; }
+.join-box { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.join-box > div { flex: 1 1 16rem; }
+.join-box .join-line { margin: 0 0 0.75rem; }
+.join-box .actions { margin: 0 0 0.5rem; }
+
+.compare { margin: 0 0 0.5rem; }
+.compare caption { margin: 0 0 0.5rem; text-align: left; color: var(--ink-soft); }
+.compare th, .compare td { padding: 0.5rem 0.5rem 0.6rem 0; background: none; }
+.compare thead th { color: var(--ink-soft); font-size: 1rem; }
+.compare td .result-count { display: block; }
+.compare td .result-bar { display: block; margin-top: 0.3rem; }
+.compare tfoot th, .compare tfoot td { border-top: 1px solid var(--line); border-bottom: 0; color: var(--ink-soft); }
+.result-yours { margin: 0.6rem 0 0; color: var(--ink-soft); }
+
+/* The screen view goes on a projector: type grows with the screen, and the app's bar and footer step aside. */
+html[data-view="screen"] { font-size: clamp(100%, 1.45vw, 190%); }
+html[data-view="screen"] .bar,
+html[data-view="screen"] footer { display: none; }
+html[data-view="screen"] main { max-width: 120rem; padding: 1.5rem 2rem 2rem; }
+.screen { display: grid; gap: 1.5rem 3rem; }
+@media (min-width: 50rem) { .screen { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
+.screen h1, .screen .slide h1 { font-size: 2.3rem; }
+html[data-view="screen"] .live-bar { padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: 0.85rem; }
+.screen .results { margin-top: 0.5rem; padding: 0.75rem 1rem; }
+.screen .compare th, .screen .compare td { padding: 0.3rem 1rem 0.4rem 0; }
+.screen .compare tbody th { white-space: nowrap; }
+.screen .slide { padding-bottom: 1rem; }
+.screen .slide-body, .screen .poll-list { font-size: 1.4rem; }
+.screen .results h2 { font-size: 1.6rem; }
+.poll-list { margin: 1rem 0; padding-left: 1.4rem; }
+.screen-join { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-align: center; }
+.screen-join .qr { width: 12rem; height: 12rem; margin: 0 auto 0.75rem; }
+.screen-join.big .qr { width: 20rem; height: 20rem; max-width: 100%; }
+.screen-join p { margin: 0; font-weight: 600; }
+.screen-exit { margin: 2rem 0 0; }

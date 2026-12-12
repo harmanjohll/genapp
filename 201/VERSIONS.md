@@ -2,6 +2,18 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.10 (12 Dec 2026): the room fixes from audit 07
+
+- Join by QR code: the console shows a code that a phone camera scans, and it opens the room straight away, with no group to pick first. Copy the join link to paste into a chat.
+- The screen view, for the projector (`#/screen/<code>`): each slide in big type, the join code and QR code beside it, the poll options, and the results when you share them. Never your notes, and it is not counted as a phone.
+- Walking in and walking out side by side: when a poll asks the same question as an earlier one, the console shows both, and so do the phones and the screen when you share the results. A phone also says how its leader answered each time.
+- Copy the results: every poll in the deck as plain text, from the console or before closing the room; closing now reminds you to copy first. Where a browser will not copy, the text shows to copy by hand.
+- A screen reader keeps its place: if a leader was reading the slide when it changed, the phone takes them to the new title, and the status line says the title.
+- When the room cannot connect, the console names the fallback: carry on from the console, and leaders tap Go at my own pace.
+- Opening a room asks whether we have tried the venue's wifi, with a rehearsal for the day before.
+- A security policy in the page: scripts and styles from this site only, connections to this site and the relay only. The result bars are drawn in SVG, so no inline style is needed.
+- The QR codes are made here, in `assets/qr.js`, so nothing loads from another site. The checks read every code back with a separate reader.
+
 ## v0.9 (12 Dec 2026): your 30, 60 and 90 day plans
 
 - Your plans: for each stage, the course aim, your own goal, up to three steps you tick off, and how it is going. Private, and kept on this phone; the stages and prompts live in `content/plans.md`.

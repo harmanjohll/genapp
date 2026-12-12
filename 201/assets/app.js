@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, and live sessions (live for leaders, host for the facilitator).
+// examples, journal, slides, plans, and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -8,7 +8,7 @@ import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
 import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
-import { live, host, wireLive, leaveLive } from './live.js';
+import { live, screen, host, wireLive, leaveLive } from './live.js';
 import { plans, wirePlans } from './plans.js';
 
 const main = document.getElementById('main');
@@ -41,13 +41,15 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, host, plans };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans };
+const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
   const name = routeName || 'today';
   const view = routes[name] || notFound;
-  if (name !== 'live' && name !== 'host') leaveLive();   // a live room stays open only on its own screens
+  if (!LIVE.has(name)) leaveLive();   // a live room stays open only on its own screens
+  document.documentElement.dataset.view = name;   // the screen view sets its own size of type
 
   main.setAttribute('aria-busy', 'true');
   try {
@@ -61,7 +63,7 @@ async function render() {
   if (name === 'journal') await wireJournal(main, ctx);
   if (name === 'slides') wireSlides(main, ctx);
   if (name === 'plans') wirePlans(main);
-  if (name === 'live' || name === 'host') await wireLive(main, ctx, name, rest);
+  if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
   document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;

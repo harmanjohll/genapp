@@ -100,3 +100,12 @@ Plans are private, like the journal: the goal, the steps and the status live in 
 
 A workflow, `.github/workflows/201.yml`, runs `201/tools/check.mjs` on every pull request and every push to `main` that touches `201/`, following the E21CC Log's own workflow. An edit Harman makes on GitHub is checked within minutes, and a failure shows on the commit. It sits outside `201/` only because GitHub requires workflows there.
 
+## 20. A security policy in the page (12 Dec 2026, Claude)
+
+`index.html` carries a Content Security Policy, from audit 07 (F8). Scripts, styles, images and fonts come from this site only; connections go to this site and the relay only; no plugins, and forms post only here. If a rendering bug ever let a script into a page, the browser would refuse to run it, and it could not send anything to another site. The policy also allows a relay on the same computer (`127.0.0.1` or `localhost`), because the checks run one; that reaches nothing beyond the leader's own device. The result bars moved from inline styles to SVG, so no style needs an exception. A meta tag cannot set `frame-ancestors`; that waits for the Cloudflare move, where the policy becomes a header. Security: tighter; nothing new leaves the phone.
+
+## 21. The QR code is made here, and the screen view listens without counting (12 Dec 2026, Claude)
+
+The console's QR code is drawn by our own small module, `assets/qr.js`, after the published QR standard, so no script or image loads from another site and the policy stays tight. The checks read every length the console could need back with a separate reader. The code holds only the room's link, which a leader would see on the screen anyway, and the link opens the room with no group to pick, as audit 07 asked (F1).
+
+The screen view follows the room like a phone, but asks for the slide with a `look` message that carries no id, so it is never counted as a phone, and it never sends an answer. When a poll asks the same question as an earlier one in the deck (walking in and walking out), the console sends both sets of counts; phones check that the earlier slide really asks the same question before they show it. Security: only counts travel, as before.

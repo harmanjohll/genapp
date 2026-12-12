@@ -407,6 +407,9 @@
     "201/#/live/nope",
     "201/#/host",
     "201/#/host/ZZZZ",
+    "201/#/screen",
+    "201/#/screen/K7Q2",
+    "201/#/screen/nope",
     {
       "url": "201/#/host/K7Q2",
       "store": {
@@ -440,6 +443,30 @@
               "aaaaaaa1": 0,
               "aaaaaaa2": 1,
               "aaaaaaa3": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/host/K7Q2",
+      "store": {
+        "host": {
+          "code": "K7Q2",
+          "id": "hostcheck1",
+          "deck": "move1",
+          "n": 9,
+          "show": true,
+          "votes": {
+            "move1/2": {
+              "aaaaaaa1": 0,
+              "aaaaaaa2": 1,
+              "aaaaaaa3": 1
+            },
+            "move1/9": {
+              "aaaaaaa1": 2,
+              "aaaaaaa2": 2,
+              "aaaaaaa4": 1
             }
           }
         }

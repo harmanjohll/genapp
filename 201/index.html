@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Scripts and styles from this site only. Connections to this site and the live relay only (and a relay on this computer, for the checks). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>AI and Leadership 201</title>
   <meta name="description" content="A course for school leaders on leading with AI, and the app that runs it.">
   <link rel="stylesheet" href="assets/app.css">
@@ -26,7 +28,7 @@
   </main>
 
   <footer>
-    <p>Version <span data-version>0.9</span>. Built in the open.</p>
+    <p>Version <span data-version>0.10</span>. Built in the open.</p>
   </footer>
 </body>
 </html>

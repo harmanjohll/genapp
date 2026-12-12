@@ -14,6 +14,7 @@ The course for school leaders on leading with AI, and the app that hosts it. `HA
 - No build step. Plain HTML, CSS and JavaScript modules. Course text lives in Markdown under `content/` and is turned into pages in the browser, so Harman can edit text on GitHub from his phone and see it live.
 - No server yet. Saved state lives in the browser. Anything that needs a server (the cohort board, sharing with Harman, login) waits for the move to Cloudflare. `PORTABILITY.md` lists what moves and how.
 - Keep storage behind one module and live sync behind one module, so the move swaps a file, not the app.
+- The page carries a security policy (decision 20): no inline scripts, no inline styles, no outside scripts or fonts, and no connection beyond this site and the relay. Draw shapes such as result bars in SVG.
 
 ## Content
 
