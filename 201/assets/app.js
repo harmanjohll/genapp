@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, and live sessions (live for leaders, screen for the projector, host for the facilitator).
+// examples, journal, slides, plans, practice, and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -10,6 +10,7 @@ import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
 import { live, screen, host, wireLive, leaveLive } from './live.js';
 import { plans, wirePlans } from './plans.js';
+import { practice, wirePractice, loadPractice } from './practice.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -41,7 +42,7 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -63,6 +64,7 @@ async function render() {
   if (name === 'journal') await wireJournal(main, ctx);
   if (name === 'slides') wireSlides(main, ctx);
   if (name === 'plans') wirePlans(main);
+  if (name === 'practice') wirePractice(main);
   if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -101,6 +103,7 @@ async function today() {
         <h2 id="now">What to do now</h2>
         <p>Keep building at school. Test what you built with one colleague, and ask whether it helped them.</p>
         <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
+        <p><a href="#/practice">Try a practice task you have not done yet</a></p>
       </section>
       <section class="card" aria-labelledby="then">
         <h2 id="then">What comes next</h2>
@@ -118,6 +121,9 @@ async function today() {
     : '';
 
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
+  const practised = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
+  const practiceLinks = c.moves.filter((m) => practised.has(m.n))
+    .map((m) => `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`).join('');
   const doNow = s.state === 'today'
     ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
     : c.before || 'Nothing to prepare; come as you are.';
@@ -141,6 +147,7 @@ async function today() {
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
       <p>${then}</p>
+      ${practiceLinks}
       <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
@@ -240,6 +247,7 @@ async function menu() {
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
         <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals, and how they are going</span></a></li>
+        <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">One small, safe task for each move, about 15 minutes each</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work beyond schools, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
@@ -248,7 +256,6 @@ async function menu() {
       <summary>Coming to this app</summary>
       <ul class="soon">
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
-        <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
         <li><span class="menu-name">Exchange</span> Builds, prompts and questions from your cohort</li>
         <li><span class="menu-name">Showcase</span> Finished builds, tested with someone, and what changed</li>
         <li><span class="menu-name">Sign up</span> Forms for sessions, kept on government systems</li>

@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.11 (12 Dec 2026): practice tasks
+
+- Practice tasks: one small task for each move, about 15 minutes each, drawn from the 101's cards. Move 1 spars with a made up letter, move 2 tries three quick wins on public documents, move 3 hands a made up staff survey to an agent and checks its themes, move 4 builds a parent letter skill and hands it to a colleague, and move 5 ships a small tool and tests it with one person. All PROVISIONAL, for Harman's review.
+- Every task says which data is safe for it, and that the real version of the work goes to Pair or AIBots. A check now fails any task that leaves either out.
+- Text to paste has a Copy button. The made up survey downloads or copies whole, and its counts are planted, so leaders can check the AI's themes against what we put in.
+- Each task pairs with a verified case or reference where the link is real, and says so where it is not yet.
+- Today points to the practice task for each move in your next session; the menu has Practice tasks. Ticking a task as tried stays on this phone.
+
 ## v0.10 (12 Dec 2026): the room fixes from audit 07
 
 - Join by QR code: the console shows a code that a phone camera scans, and it opens the room straight away, with no group to pick first. Copy the join link to paste into a chat.

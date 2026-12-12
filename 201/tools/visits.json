@@ -491,6 +491,24 @@
         }
       }
     },
+    "201/#/practice",
+    "201/#/practice/move9",
+    {
+      "url": "201/#/practice",
+      "store": {
+        "practice": {
+          "3": "2026-12-12"
+        }
+      }
+    },
+    {
+      "url": "201/#/practice/move3",
+      "store": {
+        "practice": {
+          "3": "2026-12-12"
+        }
+      }
+    },
     "201/#/plans",
     "201/#/plans/30",
     "201/#/plans/45",
