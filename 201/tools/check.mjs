@@ -6,11 +6,12 @@
 // 2. Every page, opened in a real browser at phone and desktop sizes:
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
+// 3. Flows, end to end: the journal, the slides, and a live room with 100 simulated phones on a local relay.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, relative, extname, dirname, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -121,6 +122,21 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
+// A local relay, so live screens connect here and never to the public one.
+// The app reads the relay from saved state only on localhost; every context below sets it.
+const { Aedes } = await import('aedes');
+const { WebSocketServer, createWebSocketStream } = require('ws');
+const broker = await Aedes.createBroker();
+const wss = new WebSocketServer({ host: '127.0.0.1', port: 0 });
+wss.on('connection', (ws) => broker.handle(createWebSocketStream(ws)));
+await new Promise((r) => wss.on('listening', r));
+const relay = `ws://127.0.0.1:${wss.address().port}/mqtt`;
+async function newContext(opts) {
+  const c = await browser.newContext(opts);
+  await c.addInitScript((url) => localStorage.setItem('201:relay', JSON.stringify(url)), relay);
+  return c;
+}
+
 // Every HTML file, plus the screens and states listed in tools/visits.json,
 // plus every #/ route linked from a visited screen.
 const visits = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8')).visit;
@@ -149,7 +165,7 @@ try {
     const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');
 
     for (const size of SIZES) {
-      const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      const ctx = await newContext({ viewport: { width: size.width, height: size.height } });
       if (seed) {
         await ctx.addInitScript((pairs) => {
           if (sessionStorage.getItem('seeded')) return;
@@ -249,9 +265,13 @@ try {
     }
   }
   await flows();
+  await liveFlow();
 } finally {
   await browser.close();
   server.close();
+  for (const c of wss.clients) c.terminate();
+  wss.close();
+  broker.close();
 }
 
 // ---------- flows: what a leader does, end to end ----------
@@ -259,7 +279,7 @@ try {
 async function flows() {
   // Journal: write, read back, edit, back up, delete, restore, survive a reload.
   const problems = [];
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -322,7 +342,7 @@ async function flows() {
 
   // Slides: open from Today on a session day, answer a poll, move with the keyboard, keep the card.
   const sp = [];
-  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const c2 = await newContext({ viewport: { width: 390, height: 844 } });
   const q = await c2.newPage();
   const qerr = [];
   q.on('pageerror', (e) => qerr.push(e.message));
@@ -357,6 +377,156 @@ async function flows() {
   if (qerr.length) sp.push(...qerr.map((e) => `page error: ${e}`));
   await c2.close();
   if (sp.length) fail('flow     slides', sp); else pass('flow     slides');
+}
+
+// ---------- live: a facilitator, one real phone, and 100 simulated phones ----------
+
+async function liveFlow() {
+  const problems = [];
+  const errs = [];
+  const watch = (page, who) => {
+    page.on('pageerror', (e) => errs.push(`${who} page error: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error') errs.push(`${who} console: ${m.text()}`); });
+  };
+  const hostCtx = await newContext({ viewport: { width: 1280, height: 800 } });
+  const hp = await hostCtx.newPage();
+  watch(hp, 'console');
+  const phoneCtx = await newContext({ viewport: { width: 390, height: 844 } });
+  const pp = await phoneCtx.newPage();
+  watch(pp, 'phone');
+  const { joinRoom, newId } = await import(pathToFileURL(join(APP, 'assets/sync.js')).href);
+  const sims = [];
+  const SIMS = 100;
+  const until = async (test, ms, what) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { if (await test()) return true; await new Promise((r) => setTimeout(r, 50)); }
+    problems.push(`timed out: ${what}`);
+    return false;
+  };
+  const pct = (list, p) => { const a = [...list].sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.ceil((p / 100) * a.length) - 1)] : NaN; };
+  const hostStatus = () => hp.textContent('#host-status');
+  const phoneStatus = () => pp.textContent('#live-status');
+  let load = null;
+
+  try {
+    // The facilitator opens a room.
+    await hp.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await hp.click('#host-form button[type=submit]');
+    await hp.waitForSelector('[data-go]');
+    const code = (await hp.textContent('.room-code')).trim();
+    await until(async () => /Connected/.test(await hostStatus()), 5000, 'the console never connected');
+
+    // A leader types the code, in lower case, and follows.
+    await pp.goto(`${base}/201/#/live`, { waitUntil: 'networkidle' });
+    await pp.click('#join-form button[type=submit]');
+    if (!/four letters/.test(await pp.textContent('#join-error'))) problems.push('an empty code gave no message');
+    await pp.fill('#room-code', code.toLowerCase());
+    await pp.click('#join-form button[type=submit]');
+    await until(async () => /Slide 1 of/.test(await phoneStatus()), 5000, 'the phone did not reach slide 1');
+    await until(async () => /1 phone in the room/.test(await hostStatus()), 5000, 'the console did not count the phone');
+
+    // Next on the console: the phone follows to the poll, and answers it.
+    await hp.click('[data-go="1"]');
+    await pp.waitForSelector('[data-poll]', { timeout: 5000 });
+    await pp.click('.poll .choice >> nth=1');
+    if (!/Your answer is in/.test(await pp.textContent('.poll [role=status]'))) problems.push('a live answer gave no message');
+
+    // 100 more phones join and answer.
+    const expected = [0, 1, 0];
+    for (let i = 0; i < SIMS; i++) {
+      const v = newId();
+      const sim = { v, states: [] };
+      sim.conn = joinRoom({
+        code, role: 'phone', url: relay,
+        onStatus(st) { if (st === 'open') sim.conn.send({ t: 'hi', v }); },
+        onMessage(m) { sim.states.push({ at: Date.now(), m }); if (m.roll) sim.conn.send({ t: 'hi', v }); },
+      });
+      sims.push(sim);
+    }
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 2)), 10000, 'not every simulated phone reached slide 2');
+    for (const [i, sim] of sims.entries()) {
+      const c = i % 3;
+      expected[c]++;
+      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 2, c });
+    }
+    const total = SIMS + 1;
+    await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, `the console did not count ${total} phones`);
+    await until(async () => new RegExp(`^${total} answers`).test((await hp.textContent('.result-total')).trim()), 10000, `the console did not count ${total} answers`);
+    const counts = await hp.$$eval('.result-count', (els) => els.map((e) => Number(e.textContent.split(',')[0])));
+    if (counts.join() !== expected.join()) problems.push(`the console counts ${counts.join()}, want ${expected.join()}`);
+
+    // Show results: every phone sees the room.
+    let t0 = Date.now();
+    await hp.click('[data-show]');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.show && s.m.tally?.join() === expected.join())), 10000, 'not every phone got the results');
+    const showLag = sims.map((x) => (x.states.find((s) => s.m.show && s.m.tally?.join() === expected.join())?.at || Infinity) - t0);
+    await pp.waitForSelector('.results', { timeout: 5000 });
+    if (!new RegExp(`${total} answers`).test(await pp.textContent('.results'))) problems.push('the phone shows the wrong total');
+    if (!/Yours/.test(await pp.textContent('.results'))) problems.push('the phone does not mark its own answer');
+
+    // Next: everyone moves.
+    t0 = Date.now();
+    await hp.click('[data-go="1"]');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 3 && s.at >= t0)), 10000, 'not every phone reached slide 3');
+    const moveLag = sims.map((x) => (x.states.find((s) => s.m.n === 3 && s.at >= t0)?.at || Infinity) - t0);
+    await until(async () => /Slide 3 of/.test(await phoneStatus()), 5000, 'the phone did not reach slide 3');
+    if (!/#\/slides\/move1\/3$/.test(await pp.getAttribute('#own-pace', 'href'))) problems.push('"Go at my own pace" does not keep the slide');
+
+    // A stray sender with its own id is ignored. One that copies the console's id gets only checked slides.
+    const hostId = await hp.evaluate(() => JSON.parse(localStorage.getItem('201:host')).id);
+    const stray = joinRoom({ code, role: 'host', url: relay });
+    await until(() => stray.ready, 5000, 'the stray sender never connected');
+    stray.send({ t: 'state', h: 'strangerid1', deck: 'move1', n: 5, show: false, tally: null });
+    stray.send({ t: 'state', h: hostId, deck: '../../secret', n: 1 });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 999 });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: true, tally: ['<b>x</b>', 1, 2] });
+    stray.send({ text: '<img src=x onerror=alert(1)>' });
+    await new Promise((r) => setTimeout(r, 800));
+    if (!/Slide 3 of/.test(await phoneStatus())) problems.push('a stray message moved the phone');
+    if (await pp.locator('.results').count()) problems.push('a stray message showed results');
+    stray.close();
+
+    // The relay drops everyone: all reconnect, and the room carries on.
+    for (const c of wss.clients) c.terminate();
+    await until(async () => /Connected/.test(await hostStatus()), 10000, 'the console did not reconnect');
+    await until(async () => /Following room/.test(await phoneStatus()), 10000, 'the phone did not reconnect');
+    await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'the count did not recover after the drop');
+    t0 = Date.now();
+    await hp.click('[data-go="1"]');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 4 && s.at >= t0)), 10000, 'after the drop, not every phone reached slide 4');
+    const dropLag = sims.map((x) => (x.states.find((s) => s.m.n === 4 && s.at >= t0)?.at || Infinity) - t0);
+
+    // The facilitator reloads: same room, same slide, answers kept, phones counted again.
+    await hp.reload({ waitUntil: 'networkidle' });
+    await hp.waitForSelector('[data-go]');
+    if ((await hp.textContent('.slide-count')).trim() !== '4 of 10') problems.push('a reload lost the console\'s place');
+    await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after a reload, the console did not count the phones again');
+    const kept = await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:host')).votes['move1/2'] || {}).length);
+    if (kept !== total) problems.push(`after a reload the console holds ${kept} answers, want ${total}`);
+
+    // Close the room: phones say so.
+    hp.once('dialog', (d) => d.accept());
+    await hp.click('[data-close]');
+    await hp.waitForSelector('h1:has-text("Open a live room")');
+    await until(async () => /has ended/.test(await pp.textContent('h1')), 5000, 'the phone did not hear the room close');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.end === true)), 5000, 'not every simulated phone heard the room close');
+
+    load = { showLag, moveLag, dropLag };
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  for (const x of sims) x.conn.close();
+  await hostCtx.close();
+  await phoneCtx.close();
+  if (errs.length) problems.push(...errs);
+  if (problems.length) fail('flow     live room', problems); else pass('flow     live room');
+
+  if (load) {
+    const line = (label, lag) => `${label} p95 ${pct(lag, 95)}ms, slowest ${Math.max(...lag)}ms`;
+    const name = `load     ${SIMS + 1} phones: ${line('results', load.showLag)}; ${line('next slide', load.moveLag)}; ${line('after a drop', load.dropLag)}`;
+    const slow = [load.showLag, load.moveLag, load.dropLag].some((lag) => pct(lag, 95) > 2000 || !Number.isFinite(Math.max(...lag)));
+    if (slow) fail(name, ['want every phone within 2 seconds at p95']); else pass(name);
+  } else fail('load     live room', ['the live flow stopped before the load test']);
 }
 
 // ---------- report ----------

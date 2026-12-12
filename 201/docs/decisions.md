@@ -65,3 +65,14 @@ The brief asks for a per entry choice: keep private, share with the cohort, or s
 ## 13. Slides are Markdown, one deck per move (12 Dec 2026, Claude)
 
 A session uses the decks for the moves it works on, so Day 1 (moves 1 and 2) and Chat 2 (move 1) share the same move 1 deck: one copy, as decision 4 asks. Facilitator notes sit in the same file under `Notes:` and never show to participants. The repo is public, so anyone can read the notes on GitHub; nothing private belongs in them.
+
+## 14. Security: live sessions run on the public relay, anonymously (12 Dec 2026, Claude)
+
+Phones follow the facilitator through the public MQTT relay the 101 used (`broker.hivemq.com`), until the move to Cloudflare. It needs no account and no secret, and it has no guarantees: anyone who knows or guesses a room code can read that room's messages, or send some.
+
+So only anonymous numbers travel: the deck, the slide number, poll choices under a random id made fresh for each room, and counts. No names, no typed text; take home cards stay on the phone. A phone never shows text from the relay: it checks every message and shows only our own slides and numbers. It follows only the console it heard first, which stops a careless sender; a determined one could still move phones between our own slides or skew a poll. That is the limit we accept for now, and polls never ask for anything personal.
+
+A room lives on the device that opened it. Closing the room tells the phones and clears the answers from that device. The relay can be swapped in one file, `assets/sync.js`.
+
+The checks point the app at a local relay. The app accepts another relay only when it runs on the same computer (localhost), never on the live site.
+
