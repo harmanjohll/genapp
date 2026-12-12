@@ -137,14 +137,26 @@ const SIZES = [
 
 try {
   while (queue.length) {
-    const page = queue.shift();
-    if (seen.has(page) || seen.size >= 60) continue;
-    seen.add(page);
+    const item = queue.shift();
+    // A visit is a path, or { "url": path, "store": { key: value } } to start with saved state.
+    const page = typeof item === 'string' ? item : item.url;
+    const seed = typeof item === 'string' ? null : item.store;
+    const key = page + (seed ? ' ' + JSON.stringify(seed) : '');
+    if (seen.has(key)) continue;
+    if (seen.size >= 150) { fail('visits   cap', [`stopped at 150 visits; ${queue.length + 1} left unchecked. Raise the cap or trim visits.json`]); break; }
+    seen.add(key);
     const url = `${base}/${page}`;
-    const name = page.replace(/^201\//, '') || 'index';
+    const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');
 
     for (const size of SIZES) {
       const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
+      if (seed) {
+        await ctx.addInitScript((pairs) => {
+          if (sessionStorage.getItem('seeded')) return;
+          sessionStorage.setItem('seeded', '1');
+          for (const [k, v] of Object.entries(pairs)) localStorage.setItem('201:' + k, JSON.stringify(v));
+        }, seed);
+      }
       const p = await ctx.newPage();
       const errors = [];
       p.on('pageerror', (e) => errors.push(`page error: ${e.message}`));
@@ -171,7 +183,7 @@ try {
         const small = [];
         const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice');
         for (const el of els) {
-          if (el.classList.contains('skip')) continue;
+          if (el.classList.contains('skip') || el.classList.contains('visually-hidden')) continue;
           if (el.matches('.choice input')) continue;  // the whole card is the target
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;
@@ -218,7 +230,13 @@ try {
           let file = resolve(REPO, '.' + decodeURIComponent(u.pathname));
           if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
           if (!existsSync(file)) broken.push(u.pathname);
-          if (u.hash.startsWith('#/')) queue.push(u.pathname.slice(1) + u.search + u.hash);
+          if (u.hash.startsWith('#/')) {
+            // Follow the screen, not the date preview: visits.json covers the dated states.
+            const keep = new URLSearchParams(u.search); keep.delete('on');
+            const q = keep.toString();
+            const next = u.pathname.slice(1).replace(/index\.html$/, '') + (q ? `?${q}` : '') + u.hash;
+            queue.push(seed ? { url: next, store: seed } : next);
+          }
         }
         if (broken.length) fail(`links    ${name}`, broken); else pass(`links    ${name}`);
 
@@ -229,9 +247,77 @@ try {
       await ctx.close();
     }
   }
+  await flows();
 } finally {
   await browser.close();
   server.close();
+}
+
+// ---------- flows: what a leader does, end to end ----------
+
+async function flows() {
+  // Journal: write, read back, edit, back up, delete, restore, survive a reload.
+  const problems = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const go = async (hash) => { await p.goto(`${base}/201/?on=2027-02-23${hash}`, { waitUntil: 'networkidle' }); };
+  const count = () => p.locator('.entry').count();
+  try {
+    await p.goto(`${base}/201/?group=days&on=2027-02-23#/journal/log`, { waitUntil: 'networkidle' });
+    await p.click('button[type=submit]');
+    if (!(await p.textContent('#journal-error')).trim()) problems.push('an empty entry saved without a message');
+    const boxes = p.locator('textarea');
+    await boxes.nth(0).fill('Built a parent reply skill.');
+    await boxes.nth(1).fill('It drafted well; it missed one urgent request.');
+    await boxes.nth(2).fill('Add an urgency check. Try it with my VP.');
+    const session = await p.locator('#j-session').inputValue();
+    if (session !== 'Day 1') problems.push(`session picker chose "${session}", want "Day 1"`);
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.entry');
+    if ((await count()) !== 1) problems.push('the new entry is not in the list');
+
+    await p.click('.entry a');
+    await p.waitForSelector('#journal-form');
+    await p.locator('textarea').nth(0).fill('Built a parent reply skill, version 2.');
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.entry');
+    if (!(await p.textContent('.entry-text')).includes('version 2')) problems.push('an edit did not save');
+
+    await go('#/journal');
+    if ((await count()) !== 1) problems.push('the entry did not survive a reload');
+
+    await p.click('summary:has-text("Keep or move")');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-export=backup]')]);
+    const backupPath = await dl.path();
+    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
+    if (backup.entries?.length !== 1) problems.push('the backup does not hold the entry');
+    const [dlText] = await Promise.all([p.waitForEvent('download'), p.click('[data-export=text]')]);
+    if (!readFileSync(await dlText.path(), 'utf8').includes('urgency check')) problems.push('the text download is missing the entry');
+
+    await p.click('.entry a');
+    await p.waitForSelector('[data-delete]');
+    p.once('dialog', (d) => d.accept());
+    await p.click('[data-delete]');
+    await p.waitForSelector('h1:has-text("Your journal")');
+    if ((await count()) !== 0) problems.push('delete did not remove the entry');
+
+    await p.click('summary:has-text("Keep or move")');
+    await p.setInputFiles('[data-restore]', backupPath);
+    await p.waitForSelector('.entry');
+    if ((await count()) !== 1) problems.push('restore did not bring the entry back');
+    if (!/Restored 1 entry/.test(await p.textContent('[role=status]'))) problems.push('restore gave no message');
+
+    await p.setInputFiles('[data-restore]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') });
+    await p.waitForFunction(() => /not a journal backup/.test(document.querySelector('[role=status]').textContent));
+    if ((await count()) !== 1) problems.push('a bad file changed the journal');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  await ctx.close();
+  if (problems.length) fail('flow     journal', problems); else pass('flow     journal');
 }
 
 // ---------- report ----------

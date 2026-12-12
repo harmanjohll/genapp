@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.5 (12 Dec 2026): the journal
+
+- A private journal on the phone: a learning log (three short questions) or a quick note. Prompts live in `content/journal.md`.
+- Each entry can be tied to a session. Open, edit or delete any entry.
+- Share by copying an entry to paste where you choose; no server sees it. A reminder: no student or staff names.
+- Download the journal as text, make a backup, and restore it on a new phone. A bad file changes nothing.
+- On a session day, Today points to a learning log for after the session.
+- The checks now walk the whole journal: write, edit, reload, back up, delete, restore.
+
 ## v0.4 (12 Dec 2026): real examples
 
 - Examples: five cases of AI doing real work with a person checking it, from healthcare, public advice, law (a Singapore High Court case), software and the public sector. Each says what the agent does, where the human checks, what went wrong, and why it is like school work, with sources and the date checked.

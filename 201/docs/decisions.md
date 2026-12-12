@@ -57,3 +57,7 @@ v0.4 examples (the verified industry cases), v0.5 journal, v0.6 session slides, 
 Five cases went in; a sixth (a freight firm's booking agents) was left out because it rests only on the company's own claims and documents nothing going wrong. The figures come from web search extracts of each source: the session's network blocked opening most source pages directly. Each case says so in its Checked line. Before any case goes on a slide, open its source once.
 
 Whether the two Claude Academy courses are free could not be confirmed, so the app does not say they are free.
+
+## 12. Security: the journal shares by copy, until there is a server (12 Dec 2026, Claude)
+
+The brief asks for a per entry choice: keep private, share with the cohort, or share with Harman. With no server, the app cannot send anything, and it never shows a control that does nothing. So every entry is private, and Copy to share puts one entry on the clipboard for the leader to paste where they choose, with a reminder to check it holds no names. The three way choice arrives with the server. Backups are plain files the leader keeps; a restore accepts only this app's journal backups and checks every field.

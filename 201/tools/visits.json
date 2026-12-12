@@ -12,6 +12,97 @@
     "201/?group=days&on=2027-03-02#/schedule",
     "201/?group=chats&on=2027-02-12#/schedule",
     "201/?group=chats#/group",
-    "201/?group=chats#/menu"
+    "201/?group=chats#/menu",
+    {
+      "url": "201/?on=2027-02-24#/journal",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        ]
+      }
+    },
+    {
+      "url": "201/?on=2027-02-24#/journal/edit/t1",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          }
+        ]
+      }
+    },
+    "201/?group=days&on=2027-02-23#/journal/log",
+    "201/#/journal/note",
+    "201/?on=2027-02-23&group=days"
   ]
 }

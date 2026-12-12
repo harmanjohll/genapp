@@ -335,3 +335,35 @@ tr:last-child td { border-bottom: 0; }
 .visually-hidden { clip-path: inset(50%); }
 /* Long words and addresses wrap instead of widening the page. */
 main p, main li, main td { overflow-wrap: anywhere; }
+
+/* ---------- v0.5: journal ---------- */
+
+.private { padding: 0.6rem 0.9rem; border-radius: var(--radius); background: #e3efe9; color: #17463f; font-weight: 600; }
+.status { min-height: 1.2em; color: #17463f; font-weight: 600; }
+.status:empty { margin: 0; }
+
+.field-label { display: block; margin: 1.1rem 0 0.4rem; font-weight: 600; }
+textarea, select {
+  display: block;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.7rem 0.8rem;
+  border: 2px solid #8a948f;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+textarea { line-height: 1.5; resize: vertical; }
+textarea:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.entries { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.entry { margin: 0 0 1rem; padding: 1rem 1.1rem 0.4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.entry-meta { margin: 0 0 0.3rem; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; }
+.entry-text { margin: 0 0 0.6rem; }
+.entry .actions { margin: 0.4rem 0 0.6rem; }
+
+.button:disabled { opacity: 0.55; cursor: not-allowed; }
+.button.danger { color: #a1260d; border-color: #a1260d; }
+.file-button { position: relative; }
+.file-button:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
