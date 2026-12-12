@@ -83,6 +83,7 @@ export async function slides(rest, ctx) {
   const prev = n > 1 ? `#/slides/${code}/${n - 1}` : '';
   const next = n < total ? `#/slides/${code}/${n + 1}` : '';
   return `
+    ${/provisional/i.test(deck.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
     ${slideArticle(deck, n)}
     <nav class="slide-nav" aria-label="Slides">
       ${prev ? `<a class="button quiet" href="${prev}" data-key="prev">Back</a>` : '<a class="button quiet" href="#/slides">All slides</a>'}
@@ -136,11 +137,13 @@ export function slideArticle(deck, n, { live = false } = {}) {
 
 async function deckList() {
   const { page, decks } = await loadDecks();
+  const drafts = new Set((await Promise.all(decks.map((d) => loadDeck(d.code).catch(() => null))))
+    .filter((d) => d && /provisional/i.test(d.fields.status || '')).map((d) => d.code));
   return `
     ${/provisional/i.test(page.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
     <h1>${inline(page.title || 'Session slides')}</h1>
     <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
-    <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
+    <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}${drafts.has(d.code) ? ' <span class="pill">Draft</span>' : ''}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
     <p>We are still writing the slides for the other moves.</p>
     <p><a class="button" href="#/today">Back to today</a></p>`;
 }

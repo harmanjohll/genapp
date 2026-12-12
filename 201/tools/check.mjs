@@ -122,6 +122,23 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   else pass('practice every task names its data, and where the real work goes');
 }
 
+// ---------- session slides: every task names its safe data, and where sensitive work goes ----------
+
+{
+  const bad = [];
+  for (const file of readdirSync(join(APP, 'content/sessions')).filter((f) => /^move\d+\.md$/.test(f))) {
+    const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').split(/^---[ \t]*$/m).slice(1);
+    slides.forEach((sl, i) => {
+      const shown = sl.split(/^Notes:/m)[0];
+      if (!/^Task:/m.test(shown)) return;
+      if (!/\bpublic\b|made up/i.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say which data is safe`);
+      if (!/Pair|AIBots/.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say sensitive work goes to Pair or AIBots`);
+    });
+  }
+  if (bad.length) fail('slides   every task names its data, and where sensitive work goes', bad);
+  else pass('slides   every task names its data, and where sensitive work goes');
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');

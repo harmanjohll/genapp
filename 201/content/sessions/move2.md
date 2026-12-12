@@ -1,0 +1,123 @@
+# What could this do for me?
+
+Status: PROVISIONAL
+Move: 2
+
+---
+
+## Let's play before we plan
+
+This hour is for trying things. We take small jobs from our own week, try them on public or made up material, and notice where the AI surprises us and where it falls short.
+
+Every task here works on a free account, and none of it needs to go right the first time.
+
+Notes: Before we start, set the room in pods, one table for each skill group, with a table helper at each; the pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it. Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
+
+---
+
+## Walking in: how many of your usual tasks could AI help with this week?
+
+Poll:
+- None that I can see yet
+- One or two
+- Several
+
+Notes: Leave the result up. We ask the same question at the end, and compare.
+
+---
+
+## Many of us already use it, and few of our schools have guidance yet
+
+RAND's survey of school leaders in the United States found that nearly 60 percent of principals already used AI tools in their work in 2023 to 2024. A UNESCO survey of more than 450 schools and universities in 2023 found that fewer than 10 percent had formal guidance on generative AI.
+
+So we are already using something we have not yet learned to govern. That gap is why this course asks us to build, and to learn the governing as we go.
+
+[RAND's report](https://www.rand.org/pubs/research_reports/RRA134-25.html)
+
+Notes: From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Move 1 drew our line, and this hour plays inside it.
+
+---
+
+## Three quick wins, five minutes each
+
+Pick one, and try it on something public from our week, such as a circular, a policy page or a report on the web.
+
+- Paste a long report, and ask for a one page brief that leads with the three things that matter most for a school leader.
+- Paste a dense policy paragraph, and ask for a version a Secondary 1 student would understand, keeping every fact.
+- Give the goal of a meeting and the time you have, and ask for a 45 minute agenda with a time on each item.
+
+Task: Five minutes. Try one quick win on public material, then swap screens with the leader beside you. Anything official or sensitive goes to Pair or AIBots instead.
+
+[The practice task, with prompts to copy](#/practice/move2)
+
+Notes: From the 101's quick wins. Table helpers, please look out for the leader who has not typed yet, and help them start on the agenda; it is the gentlest of the three.
+
+---
+
+## Which quick win would give you back the most time?
+
+Poll:
+- A one page brief
+- A lower reading age
+- An agenda that fits the clock
+
+Notes: A quick read of the room. Ask a leader who picked the top answer what they will use it for on Monday.
+
+---
+
+## What happens when we ask for a whole tool?
+
+Let's watch it build a small working tool from a prompt, in front of us. It writes, runs, checks its own work, fixes what broke, and finishes.
+
+Notes: Wow to show, from the 101. Run it on the paid account, and keep a recording ready in case the wifi lets us down; the phases of the moon explainer works well. Name the loop as it happens, since Move 3 builds on it.
+
+---
+
+## Let's teach it our own voice
+
+Task: 10 minutes. Paste three things you have written and already published, such as a newsletter piece or a speech you have given. Ask the AI to work out the rules of your voice and write them down, then ask it to draft something new in that voice, and see whether it holds.
+
+Only writing that is already public, please, and nothing from a staff or student file. Official writing goes to Pair or AIBots.
+
+Notes: From the 101's wow they can do. Leaders who finish early can turn their rules into a skill, which is where Move 4 begins.
+
+---
+
+## Where did it surprise you, and where did it fall short?
+
+Talk: At your table, each of us names one surprise and one shortfall. Table helpers, please gather the shortfalls, because they tell us what to check.
+
+Notes: Collect two or three shortfalls aloud. They lead straight into Move 3, where every handover comes with a check.
+
+---
+
+## Every task here works on a free account
+
+A free account covers drafting, rewriting, summarising pasted text, building small tools and skills, and Projects. A paid account adds connectors to live data, and agents that work on real files, so we keep those for the demonstrations.
+
+Whatever the account, the line from Move 1 holds: open work on general tools, and official or sensitive work on Pair and AIBots.
+
+Notes: From the 101's note on free and paid. The question tends to come up in the first five minutes, so bring this slide forward if it does.
+
+---
+
+## Walking out: how many of your usual tasks could AI help with this week?
+
+Poll:
+- None that I can see yet
+- One or two
+- Several
+
+Notes: Show this beside the walking in result, and ask a leader whose answer moved what moved it.
+
+---
+
+## Keep what it did for you
+
+Card:
+- The quick win I will use this week
+- Where it fell short, and the check I will add
+- One task from my week I will try next
+- Who I will show it to
+
+Notes: Leaders keep this card in their journal. Ask them to bring it along to the next session.
