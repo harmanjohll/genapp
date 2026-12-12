@@ -103,6 +103,304 @@
     },
     "201/?group=days&on=2027-02-23#/journal/log",
     "201/#/journal/note",
-    "201/?on=2027-02-23&group=days"
+    "201/?on=2027-02-23&group=days",
+    {
+      "url": "201/?on=2027-02-23#/slides/move1/2",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          {
+            "id": "cardmove1",
+            "kind": "card",
+            "title": "What must stay human, and what is safe?",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "Open work I will try on a general AI tool",
+                "text": "Drafting a newsletter from public dates"
+              },
+              {
+                "prompt": "One thing I will never hand to AI",
+                "text": "Telling a parent about a sanction"
+              }
+            ],
+            "created": "2027-02-23T11:00:00.000Z",
+            "updated": "2027-02-23T11:00:00.000Z"
+          }
+        ],
+        "cards": {
+          "move1": [
+            "Drafting a newsletter from public dates",
+            "Anything with names: AIBots",
+            "Telling a parent about a sanction",
+            "I read every date against the calendar"
+          ]
+        },
+        "polls": {
+          "move1/2": 1
+        }
+      }
+    },
+    {
+      "url": "201/?on=2027-02-23#/slides/move1/10",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          {
+            "id": "cardmove1",
+            "kind": "card",
+            "title": "What must stay human, and what is safe?",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "Open work I will try on a general AI tool",
+                "text": "Drafting a newsletter from public dates"
+              },
+              {
+                "prompt": "One thing I will never hand to AI",
+                "text": "Telling a parent about a sanction"
+              }
+            ],
+            "created": "2027-02-23T11:00:00.000Z",
+            "updated": "2027-02-23T11:00:00.000Z"
+          }
+        ],
+        "cards": {
+          "move1": [
+            "Drafting a newsletter from public dates",
+            "Anything with names: AIBots",
+            "Telling a parent about a sanction",
+            "I read every date against the calendar"
+          ]
+        },
+        "polls": {
+          "move1/2": 1
+        }
+      }
+    },
+    {
+      "url": "201/?on=2027-02-24#/journal",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          {
+            "id": "cardmove1",
+            "kind": "card",
+            "title": "What must stay human, and what is safe?",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "Open work I will try on a general AI tool",
+                "text": "Drafting a newsletter from public dates"
+              },
+              {
+                "prompt": "One thing I will never hand to AI",
+                "text": "Telling a parent about a sanction"
+              }
+            ],
+            "created": "2027-02-23T11:00:00.000Z",
+            "updated": "2027-02-23T11:00:00.000Z"
+          }
+        ],
+        "cards": {
+          "move1": [
+            "Drafting a newsletter from public dates",
+            "Anything with names: AIBots",
+            "Telling a parent about a sanction",
+            "I read every date against the calendar"
+          ]
+        },
+        "polls": {
+          "move1/2": 1
+        }
+      }
+    },
+    {
+      "url": "201/?on=2027-02-24#/journal/edit/cardmove1",
+      "store": {
+        "group": "days",
+        "journal": [
+          {
+            "id": "t1",
+            "kind": "log",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "What did I try?",
+                "text": "Built a parent reply skill."
+              },
+              {
+                "prompt": "What happened?",
+                "text": "It drafted well; it missed one urgent request."
+              },
+              {
+                "prompt": "What will I try next, and who will I try it with?",
+                "text": "Add an urgency check. Try it with my VP."
+              }
+            ],
+            "created": "2027-02-23T10:00:00.000Z",
+            "updated": "2027-02-23T10:00:00.000Z"
+          },
+          {
+            "id": "t2",
+            "kind": "note",
+            "date": "2027-02-24",
+            "session": "",
+            "answers": [
+              {
+                "prompt": "Note",
+                "text": "Ask for the agent's sources every time."
+              }
+            ],
+            "created": "2027-02-24T10:00:00.000Z",
+            "updated": "2027-02-24T10:00:00.000Z"
+          },
+          {
+            "id": "cardmove1",
+            "kind": "card",
+            "title": "What must stay human, and what is safe?",
+            "date": "2027-02-23",
+            "session": "Day 1",
+            "answers": [
+              {
+                "prompt": "Open work I will try on a general AI tool",
+                "text": "Drafting a newsletter from public dates"
+              },
+              {
+                "prompt": "One thing I will never hand to AI",
+                "text": "Telling a parent about a sanction"
+              }
+            ],
+            "created": "2027-02-23T11:00:00.000Z",
+            "updated": "2027-02-23T11:00:00.000Z"
+          }
+        ],
+        "cards": {
+          "move1": [
+            "Drafting a newsletter from public dates",
+            "Anything with names: AIBots",
+            "Telling a parent about a sanction",
+            "I read every date against the calendar"
+          ]
+        },
+        "polls": {
+          "move1/2": 1
+        }
+      }
+    },
+    "201/#/slides/nothere/1",
+    "201/?group=days&on=2027-02-23#/slides"
   ]
 }

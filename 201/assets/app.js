@@ -6,6 +6,7 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
 import { journal, wireJournal } from './journal.js';
+import { slides, wireSlides, decksFor } from './slides.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -25,6 +26,7 @@ let firstRender = true;
 }
 
 const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal' };
+// Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
 const ctx = {
@@ -36,7 +38,7 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides };
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
@@ -53,6 +55,7 @@ async function render() {
   main.removeAttribute('aria-busy');
   wire(name);
   if (name === 'journal') await wireJournal(main, ctx);
+  if (name === 'slides') wireSlides(main, ctx);
 
   const heading = main.querySelector('h1')?.textContent.trim();
   document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
@@ -105,8 +108,9 @@ async function today() {
     ? `<ul class="focus" aria-label="What this session works on">${c.moves.map((m) => `<li><span class="move">${esc(moveLabel(m))}</span> ${esc(m.question)}</li>`).join('')}</ul>`
     : '';
 
+  const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const doNow = s.state === 'today'
-    ? 'Keep this page open. When the session starts, the slides will follow your facilitator here.'
+    ? 'Keep this page open. When the session starts, open the slides and follow along.'
     : c.before || 'Nothing to prepare. Come as you are.';
 
   const then = s.state === 'today'
@@ -122,6 +126,7 @@ async function today() {
     <section class="card next" aria-labelledby="now">
       <h2 id="now">Do this now</h2>
       <p>${esc(doNow)}</p>
+      ${todaysDecks.length ? `<p class="actions">${todaysDecks.map((d, i) => `<a class="button${i ? ' quiet' : ''}" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
       ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, write a learning log: two minutes</a></p>' : ''}
     </section>
     <section class="card" aria-labelledby="then">
@@ -147,7 +152,8 @@ async function schedule() {
   if (!g) return pickGroup(data, true);
   const day = todayISO(PREVIEW_DATE);
 
-  const items = g.sessions.map((x) => {
+  const deckLinks = await Promise.all(g.sessions.map((x) => decksFor(x)));
+  const items = g.sessions.map((x, idx) => {
     const past = x.date && x.date < day;
     const isToday = x.date === day;
     const moves = x.moves.map((m) => moveLabel(m)).join(', ');
@@ -158,6 +164,7 @@ async function schedule() {
         <p>${esc([formatDate(x.date), x.time].filter(Boolean).join(', '))}</p>
         ${x.place ? `<p>Place: ${esc(x.place)}</p>` : ''}
         ${moves ? `<p>Works on: ${esc(moves)}</p>` : ''}
+        ${deckLinks[idx].length ? `<p>Slides: ${deckLinks[idx].map((d) => `<a href="#/slides/${esc(d.code)}/1">${esc(d.meta || d.title)}</a>`).join(', ')}</p>` : ''}
         ${x.before && !past ? `<p>Before it: ${esc(x.before)}</p>` : ''}
       </li>`;
   }).join('');
@@ -219,6 +226,7 @@ async function menu() {
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
+        <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along in a session, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">Real cases of AI doing work, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
@@ -227,7 +235,7 @@ async function menu() {
     <details class="how">
       <summary>Coming to this app</summary>
       <ul class="soon">
-        <li><span class="menu-name">Session slides</span> Slides that follow your facilitator, live polls, and a card to keep</li>
+        <li><span class="menu-name">Live sessions</span> Slides that follow your facilitator, and live polls the room sees</li>
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
         <li><span class="menu-name">Plans</span> Your 30, 60 and 90 day goals, and your progress</li>

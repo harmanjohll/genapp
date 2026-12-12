@@ -367,3 +367,29 @@ textarea:focus-visible, select:focus-visible { outline: 3px solid var(--focus); 
 .button.danger { color: #a1260d; border-color: #a1260d; }
 .file-button { position: relative; }
 .file-button:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+/* ---------- v0.6: session slides ---------- */
+
+.slide { padding-bottom: 6rem; }
+.slide h1 { font-size: clamp(1.8rem, 6vw, 2.4rem); }
+.slide-body { font-size: var(--step-1); }
+.slide-body p, .slide-body li { line-height: 1.5; }
+.prompt { padding: 0.8rem 1rem; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+.prompt-kind { display: inline-block; margin-right: 0.4rem; padding: 0 0.5rem; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 0.9rem; font-weight: 700; vertical-align: 0.1em; }
+.poll { margin: 1rem 0; }
+.poll .choice { align-items: center; font-size: var(--step-1); }
+
+.slide-nav {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 calc(var(--space) * -1);
+  padding: 0.75rem var(--space) calc(0.75rem + env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.slide-nav .button { min-width: 6rem; }
+.slide-count { color: var(--ink-soft); font-weight: 600; }
