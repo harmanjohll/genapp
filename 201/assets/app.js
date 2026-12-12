@@ -1,5 +1,6 @@
 // The app: a small router and one function per screen.
-// Screens: today (home), schedule, group, menu, course, moves, and read (any page under content/).
+// Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
+// examples, journal, slides, and live sessions (live for leaders, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -7,6 +8,7 @@ import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
 import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
+import { live, host, wireLive, leaveLive } from './live.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -38,12 +40,13 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, host };
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
   const name = routeName || 'today';
   const view = routes[name] || notFound;
+  if (name !== 'live' && name !== 'host') leaveLive();   // a live room stays open only on its own screens
 
   main.setAttribute('aria-busy', 'true');
   try {
@@ -56,6 +59,7 @@ async function render() {
   wire(name);
   if (name === 'journal') await wireJournal(main, ctx);
   if (name === 'slides') wireSlides(main, ctx);
+  if (name === 'live' || name === 'host') await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
   document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
@@ -110,7 +114,7 @@ async function today() {
 
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const doNow = s.state === 'today'
-    ? 'Keep this page open. When the session starts, open the slides and follow along.'
+    ? 'When the session starts, join the live session with the room code on the screen. No code? Open the slides and follow along.'
     : c.before || 'Nothing to prepare. Come as you are.';
 
   const then = s.state === 'today'
@@ -126,7 +130,7 @@ async function today() {
     <section class="card next" aria-labelledby="now">
       <h2 id="now">Do this now</h2>
       <p>${esc(doNow)}</p>
-      ${todaysDecks.length ? `<p class="actions">${todaysDecks.map((d, i) => `<a class="button${i ? ' quiet' : ''}" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
+      ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
       ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, write a learning log: two minutes</a></p>' : ''}
     </section>
     <section class="card" aria-labelledby="then">
@@ -226,6 +230,7 @@ async function menu() {
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
+        <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Type the room code on the screen, follow the slides, and answer polls with the room</span></a></li>
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along in a session, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">Real cases of AI doing work, and where a person checks it</span></a></li>
@@ -235,7 +240,6 @@ async function menu() {
     <details class="how">
       <summary>Coming to this app</summary>
       <ul class="soon">
-        <li><span class="menu-name">Live sessions</span> Slides that follow your facilitator, and live polls the room sees</li>
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
         <li><span class="menu-name">Plans</span> Your 30, 60 and 90 day goals, and your progress</li>

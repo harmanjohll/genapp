@@ -3,7 +3,7 @@
 //   "## " is its title, "Poll:" then bullets is a poll, "Card:" then bullets is the take home card,
 //   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only.
 // Screens: #/slides (every deck), #/slides/<deck>/<n>.
-// v0.6 is self paced: polls are answered on this phone. Live following arrives with the relay.
+// Self paced here: polls are answered on this phone. assets/live.js shows the same slides in a live room.
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
@@ -79,20 +79,39 @@ export async function slides(rest, ctx) {
   const deck = await loadDeck(code);
   const total = deck.slides.length;
   const n = Math.min(Math.max(Number(nRaw) || 1, 1), total);
+
+  const prev = n > 1 ? `#/slides/${code}/${n - 1}` : '';
+  const next = n < total ? `#/slides/${code}/${n + 1}` : '';
+  return `
+    ${slideArticle(deck, n)}
+    <nav class="slide-nav" aria-label="Slides">
+      ${prev ? `<a class="button quiet" href="${prev}" data-key="prev">Back</a>` : '<a class="button quiet" href="#/slides">All slides</a>'}
+      <span class="slide-count">${n} of ${total}</span>
+      ${next ? `<a class="button" href="${next}" data-key="next">Next</a>` : '<a class="button" href="#/today">Done</a>'}
+    </nav>`;
+}
+
+// One slide as a leader sees it, on their own or following a live room.
+// Live, the poll answer also goes to the room, and the room's results appear under it.
+export function slideArticle(deck, n, { live = false } = {}) {
+  const total = deck.slides.length;
   const s = deck.slides[n - 1];
+  const code = deck.code;
   const key = `${code}/${n}`;
 
+  const savedMsg = live ? 'Your answer is in. You see the room when the facilitator shows it.' : 'Your answer is saved on this phone.';
   const answered = (store.get('polls', {}) || {})[key];
   const pollHtml = s.poll.length ? `
-    <fieldset class="poll">
+    <fieldset class="poll" data-saved="${esc(savedMsg)}">
       <legend class="visually-hidden">Your answer</legend>
       ${s.poll.map((opt, i) => `
         <label class="choice">
           <input type="radio" name="poll" value="${i}"${answered === i ? ' checked' : ''} data-poll="${esc(key)}">
           <span class="choice-name">${esc(opt)}</span>
         </label>`).join('')}
-      <p class="status" role="status">${answered != null ? 'Your answer is saved on this phone.' : ''}</p>
-    </fieldset>` : '';
+      <p class="status" role="status">${answered != null ? esc(savedMsg) : ''}</p>
+    </fieldset>
+    ${live ? '<div id="room-results"></div>' : ''}` : '';
 
   const saved = (store.get('cards', {}) || {})[code];
   const cardHtml = s.card.length ? `
@@ -100,13 +119,11 @@ export async function slides(rest, ctx) {
       ${s.card.map((p, i) => `
         <label class="field-label" for="c-${i}">${esc(p)}</label>
         <textarea id="c-${i}" name="c${i}" rows="2">${esc(saved ? (saved[i] || '') : '')}</textarea>`).join('')}
-      <p class="private">Use made up or public examples only. No student or staff names.</p>
+      <p class="private">Use made up or public examples only. No student or staff names. What you type stays on this phone.</p>
       <p class="actions"><button class="button" type="submit">Keep this card in my journal</button></p>
       <p class="status" role="status"></p>
     </form>` : '';
 
-  const prev = n > 1 ? `#/slides/${code}/${n - 1}` : '';
-  const next = n < total ? `#/slides/${code}/${n + 1}` : '';
   return `
     <article class="slide" aria-roledescription="slide" aria-label="Slide ${n} of ${total}">
       <p class="eyebrow">${esc(deck.title)}</p>
@@ -114,12 +131,7 @@ export async function slides(rest, ctx) {
       <div class="prose slide-body">${s.html}</div>
       ${pollHtml}
       ${cardHtml}
-    </article>
-    <nav class="slide-nav" aria-label="Slides">
-      ${prev ? `<a class="button quiet" href="${prev}" data-key="prev">Back</a>` : '<a class="button quiet" href="#/slides">All slides</a>'}
-      <span class="slide-count">${n} of ${total}</span>
-      ${next ? `<a class="button" href="${next}" data-key="next">Next</a>` : '<a class="button" href="#/today">Done</a>'}
-    </nav>`;
+    </article>`;
 }
 
 async function deckList() {
@@ -143,13 +155,20 @@ export function wireSlides(main, ctx) {
       const polls = store.get('polls', {}) || {};
       polls[input.dataset.poll] = Number(input.value);
       store.set('polls', polls);
-      const st = input.closest('fieldset').querySelector('[role=status]');
-      if (st) st.textContent = 'Your answer is saved on this phone.';
+      const box = input.closest('fieldset');
+      const st = box.querySelector('[role=status]');
+      if (st) st.textContent = box.dataset.saved || 'Your answer is saved on this phone.';
     });
   }
 
   const form = main.querySelector('#card-form');
   if (form) {
+    // Keep what is typed as it is typed, so a slide change in a live room loses nothing.
+    form.addEventListener('input', () => {
+      const cards = store.get('cards', {}) || {};
+      cards[form.dataset.deck] = [...form.querySelectorAll('textarea')].map((t) => t.value);
+      store.set('cards', cards);
+    });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const code = form.dataset.deck;

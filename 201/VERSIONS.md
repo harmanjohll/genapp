@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.7 (12 Dec 2026): live sessions
+
+- Join the live session: a leader types the room code on the screen, and the phone follows the facilitator's slides.
+- Live polls: each answer goes to the room under a random id. The facilitator sees the count as it comes in, and shows the room's results to every phone when ready.
+- The facilitator console: open a room, move the slides with buttons or arrow keys, read the notes, see how many phones are in the room, and close the room at the end.
+- It runs on the public relay the 101 used, through one module, `assets/sync.js`. Only slide positions, poll choices and counts travel: no names, no typed text. Take home cards stay on the phone.
+- A phone follows only the console it heard first, and shows only our own slides and numbers, whatever arrives.
+- Phones and the console reconnect by themselves after a dropped connection; a phone back from the background checks its connection at once.
+- Today on a session day leads with Join the live session. The menu has it too.
+- The checks now run a local relay and a whole live room: one real phone and 100 simulated phones join, answer, see results, survive a dropped relay and a console reload, and hear the room close.
+
 ## v0.6 (12 Dec 2026): session slides
 
 - Slides are Markdown: one file per move in `content/sessions/`, a line of `---` between slides. `Poll:`, `Card:`, `Talk:`, `Task:` and `Notes:` mark the special parts; notes never show to participants.

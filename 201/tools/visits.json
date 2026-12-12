@@ -1,5 +1,5 @@
 {
-  "about": "Screens and states the checks open, beyond every HTML file. ?group= picks a group; ?on= previews a date. Links to #/ screens from each visit are followed too.",
+  "about": "Screens and states the checks open, beyond every HTML file. ?group= picks a group; ?on= previews a date. Links to #/ screens from each visit are followed too. Live screens connect to a local relay the checks start.",
   "visit": [
     "201/",
     "201/?group=days&on=2026-12-12",
@@ -401,6 +401,68 @@
       }
     },
     "201/#/slides/nothere/1",
-    "201/?group=days&on=2027-02-23#/slides"
+    "201/?group=days&on=2027-02-23#/slides",
+    "201/#/live",
+    "201/#/live/K7Q2",
+    "201/#/live/nope",
+    "201/#/host",
+    "201/#/host/ZZZZ",
+    {
+      "url": "201/#/host/K7Q2",
+      "store": {
+        "host": {
+          "code": "K7Q2",
+          "id": "hostcheck1",
+          "deck": "move1",
+          "n": 2,
+          "show": true,
+          "votes": {
+            "move1/2": {
+              "aaaaaaa1": 0,
+              "aaaaaaa2": 1,
+              "aaaaaaa3": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/host/K7Q2",
+      "store": {
+        "host": {
+          "code": "K7Q2",
+          "id": "hostcheck1",
+          "deck": "move1",
+          "n": 10,
+          "show": false,
+          "votes": {
+            "move1/2": {
+              "aaaaaaa1": 0,
+              "aaaaaaa2": 1,
+              "aaaaaaa3": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "url": "201/#/host",
+      "store": {
+        "host": {
+          "code": "K7Q2",
+          "id": "hostcheck1",
+          "deck": "move1",
+          "n": 2,
+          "show": true,
+          "votes": {
+            "move1/2": {
+              "aaaaaaa1": 0,
+              "aaaaaaa2": 1,
+              "aaaaaaa3": 1
+            }
+          }
+        }
+      }
+    }
   ]
 }
