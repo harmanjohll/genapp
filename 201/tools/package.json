@@ -1,0 +1,12 @@
+{
+  "name": "check-201",
+  "private": true,
+  "description": "Checks for the 201 course app: writing rules, structure, links, accessibility.",
+  "type": "module",
+  "scripts": {
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}
