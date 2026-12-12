@@ -135,3 +135,13 @@ The gallery, where cards are shared with the cohort, waits for the Cloudflare mo
 v0.14 drafts the move 2 deck from `s3/slaic/leadaipacket.md`: the quick wins, the wow moments, the note on free and paid, and two lines from its research section. Those two were checked by web search before they went on a slide: RAND's figure on principals' use, and UNESCO's 2023 survey on guidance (through the World Economic Forum's and UN News's reports of it). The pack's line from Kumar and Sarkar, that AI fits managerial work better than relational work, could not be confirmed from the paper's abstract, so it stays out. Every task on a slide names its safe data and Pair or AIBots, and the checks hold every deck to that.
 
 Harman pointed us to his pedagogies repository for its classroom layout and slide deck. We read it only, and take nothing from it that holds student data. For now the deck's notes suggest planning the room with CoCher's pods layout. Ideas for later, for Harman to choose: a map of the tables with each table's helper, a timer for timed tasks on the console and the screen, and a PowerPoint copy of a deck. Security: nothing new leaves the phone.
+
+## 26. Harman's calls on CoCher, pictures and timing (12 Dec 2026, Harman)
+
+- From CoCher, build all three: the table map with helpers, the task timer, and a PowerPoint copy of a deck. They come after audit 14.
+- Showcase cards take links only for now. Pictures wait, so the security policy stays as it is (decision 24).
+- A showcase turn stays at about three minutes, with a minute for a question.
+
+## 27. After audit 14: the order of v0.15 to v0.21 (12 Dec 2026, Claude, for Harman to confirm)
+
+v0.15 keeps leaders' work safe on Safari, and says what is safe behind a showcase link and on a free account. v0.16 is the task timer, v0.17 the table map and Next deck in the same room, v0.18 the PowerPoint copy, v0.19 a thinner Today and menu with a review list for Harman, v0.20 the move 3 deck once Harman has reviewed move 2, and v0.21 is kept free for his review. The Cloudflare move takes the next free slot once Harman can set it up. v0.15 comes before the CoCher pieces because it is the only finding where a leader loses work; Harman confirms the order. See `audits/audit_14.md`.
