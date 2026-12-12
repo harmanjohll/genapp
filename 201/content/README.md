@@ -21,4 +21,4 @@ Every page of the course is a Markdown file in this folder. Edit one on GitHub, 
 
 ## The writing rules
 
-No hyphens or dashes, British spelling, none of the banned words. Claude runs the checks on every change it makes, and will catch anything in yours on the next pass.
+Write as Harman speaks: warm, full sentences, we and let's. No hyphens or dashes, British spelling, none of the banned words. Claude runs the checks on every change it makes, and will catch anything in yours on the next pass.

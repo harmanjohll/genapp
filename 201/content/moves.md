@@ -15,14 +15,14 @@ By day: 30
 
 Name:
 Question: What could this do for me?
-Covers: Play. Small practice tasks and playgrounds, using open data, drawn from a real week.
+Covers: Play, through small practice tasks and playgrounds that use open data and come from a typical week.
 By day: 30
 
 ## Move 3
 
 Name:
 Question: What will I hand to an agent, and what will I check?
-Covers: Agents, skills and workflows, and the check that comes back to you. A tool answers once; an agent runs a loop.
+Covers: Agents, skills and workflows, and the check that comes back to you. A tool answers once, whereas an agent keeps going until the work is done.
 By day: 30
 
 ## Move 4

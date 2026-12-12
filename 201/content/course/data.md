@@ -6,21 +6,21 @@ Status: PROVISIONAL
 
 ## The line we hold
 
-- No student data. No staff personal data. Nothing on appraisal. Ever.
-- Open work goes on general AI tools such as Claude: drafts from public information, practice tasks, made up data.
+- No student data, no staff personal data, and nothing on appraisal. Ever.
+- Open work can go on general AI tools such as Claude: drafts from public information, practice tasks, made up data.
 - Official and sensitive work goes on Pair and AIBots, the government's own AI tools for public officers.
-- Know the line before you build.
+- Let's know where the line is before we build.
 
 ## Why appraisal stays out
 
-Some school systems overseas already use AI to help evaluate staff. We leave appraisal out of this course on purpose, and talk about why in move 1.
+Some school systems overseas already use AI to help evaluate staff. We leave appraisal out of this course deliberately, and we will talk about why in move 1.
 
 ## What this app keeps
 
-- Your group, and later your journal and plans: on this phone only.
-- No name, no email, no login. Nothing about you reaches a server.
-- Live polls, when they come, are anonymous.
+- Your group, your journal and your poll answers stay on this phone.
+- We ask for no name, no email and no login, so nothing about you reaches a server.
+- In a live session, only your poll choice travels, under a random number. Your name never does.
 
-## Every activity tells you
+## Every activity names its data
 
-Which data is safe to use for it, and where the sensitive version of the work should go.
+Each activity tells you which data is safe to use for it, and where the sensitive version of the work should go.

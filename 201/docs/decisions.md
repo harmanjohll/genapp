@@ -80,3 +80,8 @@ The checks point the app at a local relay. The app accepts another relay only wh
 ## 15. After audit 07: the order of v0.8 to v0.14 (12 Dec 2026, Claude)
 
 v0.8 plans and the checks on GitHub, v0.9 room fixes, v0.10 practice tasks, v0.11 calendar, v0.12 showcase kit, v0.13 the move 2 deck, v0.14 the Cloudflare move. No new decks until Harman reviews deck 1 and names the moves. The Cloudflare move comes earlier as soon as Harman can set it up. See `audits/audit_07.md`.
+
+## 16. Everything a leader reads is in Harman's voice (12 Dec 2026, Harman)
+
+Harman asked that the language be in his voice and tone, with nothing that reads as Claude. The voice rules sit in `CLAUDE.md`, drawn from his style guides in the Tuesday repo; we take his voice, never his school's frameworks or motifs. The voice pass ships as v0.8, so every iteration in decision 15 moves up by one: plans become v0.9, and the Cloudflare move v0.15.
+

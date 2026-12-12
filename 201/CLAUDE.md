@@ -40,6 +40,17 @@ The course for school leaders on leading with AI, and the app that hosts it. `HA
 - Verb forward, concrete, short. Belief before rule. We and our.
 - Action titles on slides and sections. Neutral MOE register.
 
+## Voice (Harman's, not Claude's)
+
+Every word a leader reads is in Harman's voice. His guides are `knowledge/style.md` and `knowledge/teaching_style.md` in his private Tuesday repo; read them before writing. Take his voice, never his content: no school frameworks, motto or signature motifs here.
+
+- Warm authority: a principal speaking as a fellow learner. We, us, our, and let's.
+- Full sentences. A longer, layered sentence, then a short one to land the point. Not a string of clipped fragments.
+- Questions as pivots, in headings and on slides. Acknowledge the difficulty, then reframe it.
+- A light aside in brackets, now and then. Courtesy where it is due: please, thank you.
+- His words where they fit: tend to, spar, try, fall back, try again.
+- Claude tells to avoid: colon reveals ("that is saved state", "a learning log: two minutes"); reflex contrasts ("not X, but Y"); aphorisms to close a point ("An instruction is not a lock"); "real" as filler; "the one thing"; invented metaphors (use only the 101's hawker set); stock labels such as "Do this now".
+
 ## Experience
 
 - Phone first. WCAG 2.1 AA. Base type 18px; tap targets at least 48px.

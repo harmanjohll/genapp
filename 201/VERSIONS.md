@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.8 (12 Dec 2026): in Harman's voice
+
+- Every course page, the move 1 slides and the app's own wording rewritten in Harman's voice, from his style guides: warmer, fuller sentences, we and let's, questions as pivots.
+- Out went the habits that read as written by an AI: colon reveals, clipped fragments, closing aphorisms, an invented metaphor, and stock labels such as Do this now.
+- `CLAUDE.md` now carries the voice rules, so every later pass follows them.
+
 ## v0.7 (12 Dec 2026): live sessions
 
 - Join the live session: a leader types the room code on the screen, and the phone follows the facilitator's slides.

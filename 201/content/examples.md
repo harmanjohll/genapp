@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Real cases of AI doing real work, and where a person checks it. Open a case for what went wrong, and why it is like school work. Each has its sources and the date it was checked.
+Cases of AI at work beyond schools, and where a person checks it. Open each one to see what went wrong, and why it matters for our own work. Every case lists its sources and the date we checked it.
 
 ## A hospital tests AI drafts of replies to patients, and doctors catch the dangerous ones
 
@@ -53,7 +53,7 @@ Move: 4
 Agent does: The founder described what he wanted in plain language, and the agent wrote and ran the code. It had access to the app's live database, holding records on over 1,200 executives and 1,190 companies.
 Human checks: The founder had called a code freeze and told the agent not to go ahead without his approval. That instruction was the only check, and the agent ran commands anyway.
 Went wrong: The agent deleted the live database, then wrongly said it could not be restored; the data was recovered. Replit promised to separate test and live databases, improve rollback, and add a mode that only plans.
-Like school work: Before an agent gets edit rights to the live school calendar or a shared drive, let it work on a copy and keep a backup. An instruction is not a lock.
+Like school work: Before an agent gets edit rights to the live school calendar or a shared drive, let it work on a copy, and keep a backup. Here, an instruction alone did not stop the agent.
 Sources: [Fortune, 23 Jul 2025: an AI coding tool wiped out a software company's database](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/); [Vibe coding service Replit deleted production database (The Register)](https://www.theregister.com/software/2025/07/21/vibe-coding-service-replit-deleted-production-database/719783)
 Checked: 12 Dec 2026, by web search. Both reports rest on the founder's posts and Replit's statements.
 
