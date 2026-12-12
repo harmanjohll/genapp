@@ -20,9 +20,9 @@ This replaces the brief's Vite or Astro suggestion.
 
 ## 3. REACH under review (12 Dec 2026, Harman)
 
-REACH is also Beatty's 2027 theme, with other letters. Eighty Principals meeting a course called REACH from Beatty's Principal would read it as school branding. Harman is open to another name. Until he chooses, the app uses no backbone name, and the name and its words will live in one file so a change is one edit.
+REACH is also Beatty's 2027 theme, with other letters. Eighty Principals meeting a course called REACH from Beatty's Principal would read it as school branding. Harman is open to another name, and chose to decide later. Until then the app shows each move by number and by its question (Move 1: what must stay human, and what is safe?). Names go in `content/moves.md`: one edit. Claude proposed Keep, Try, Build, Join, Give; Harman also floated DNA and CARBON. Still open.
 
-## 4. One app for both formats (12 Dec 2026, Claude, for Harman to confirm)
+## 4. One app for both formats (12 Dec 2026, Harman)
 
 The three day format and the coffee chats may run at the same time. One app serves both. Each leader picks their group once; the Today screen follows that group's schedule. Content is written once and tagged by move, so a day session and a coffee chat draw on the same notes.
 
@@ -31,3 +31,15 @@ Why: two apps would mean two copies of the same knowledge drifting apart, the pr
 ## 5. Security: no personal data leaves the device while there is no server (12 Dec 2026, Claude)
 
 Until the move to Cloudflare, everything a leader writes stays in their browser. Live polls and slide following, when they come, will use the public relay the 101 already runs on; anything sent through it is anonymous and holds no journal text, names or school details, because anyone who knows the room name can read it.
+
+## 6. Claude merges each pull request once its checks pass (12 Dec 2026, Harman)
+
+So building continues while Harman is away from a computer. Every check must say PASS before a merge. Harman reviews after, and can revert any merge.
+
+## 7. The 101 content is redrafted from `s3/slaic` (12 Dec 2026, Harman)
+
+The 101 assets named in the brief (slow cook demo, curveball, CLEAR, the hawker set and the rest) are not in the repo. Claude drafts from what is in `s3/slaic` (the session, the content pack, the task cards), marks every piece PROVISIONAL, and carries over the assets, not the PILOT or HEART frameworks. Harman corrects.
+
+## 8. Group links and preview dates (12 Dec 2026, Claude)
+
+`?group=days` saves the group on the phone, so a facilitator can send one link per group. `?on=2027-03-02` shows the app as it will look that day and stores nothing. Security: neither carries anything about a person.

@@ -1,0 +1,17 @@
+{
+  "about": "Screens and states the checks open, beyond every HTML file. ?group= picks a group; ?on= previews a date. Links to #/ screens from each visit are followed too.",
+  "visit": [
+    "201/",
+    "201/?group=days&on=2026-12-12",
+    "201/?group=days&on=2027-03-02",
+    "201/?group=days&on=2027-12-31",
+    "201/?group=chats&on=2027-02-12",
+    "201/?group=chats&on=2027-04-08",
+    "201/#/menu",
+    "201/#/nowhere",
+    "201/?group=days&on=2027-03-02#/schedule",
+    "201/?group=chats&on=2027-02-12#/schedule",
+    "201/?group=chats#/group",
+    "201/?group=chats#/menu"
+  ]
+}
