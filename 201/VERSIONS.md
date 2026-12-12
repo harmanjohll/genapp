@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.6 (12 Dec 2026): session slides
+
+- Slides are Markdown: one file per move in `content/sessions/`, a line of `---` between slides. `Poll:`, `Card:`, `Talk:`, `Task:` and `Notes:` mark the special parts; notes never show to participants.
+- The first deck: move 1, what must stay human and what is safe, drafted from the 101 and the brief. PROVISIONAL. It pairs the 101's data line and parent letter skill with the verified hospital study.
+- On a session day, Today opens the right slides. Every session lists its slides.
+- Polls are answered on the phone for now; the room's live results come in v0.7.
+- The take home card saves into the journal, where it can be opened and edited.
+- Arrow keys move between slides.
+
 ## v0.5 (12 Dec 2026): the journal
 
 - A private journal on the phone: a learning log (three short questions) or a quick note. Prompts live in `content/journal.md`.

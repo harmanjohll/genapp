@@ -235,7 +235,8 @@ try {
             const keep = new URLSearchParams(u.search); keep.delete('on');
             const q = keep.toString();
             const next = u.pathname.slice(1).replace(/index\.html$/, '') + (q ? `?${q}` : '') + u.hash;
-            queue.push(seed ? { url: next, store: seed } : next);
+            // Saved state matters on the screens visits.json names; links from them are followed fresh.
+            queue.push(next);
           }
         }
         if (broken.length) fail(`links    ${name}`, broken); else pass(`links    ${name}`);
@@ -318,6 +319,44 @@ async function flows() {
   if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   await ctx.close();
   if (problems.length) fail('flow     journal', problems); else pass('flow     journal');
+
+  // Slides: open from Today on a session day, answer a poll, move with the keyboard, keep the card.
+  const sp = [];
+  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const q = await c2.newPage();
+  const qerr = [];
+  q.on('pageerror', (e) => qerr.push(e.message));
+  try {
+    await q.goto(`${base}/201/?group=days&on=2027-02-23`, { waitUntil: 'networkidle' });
+    await q.click('a:has-text("Open the slides")');
+    await q.waitForSelector('.slide-count');
+    if ((await q.textContent('.slide-count')).trim() !== '1 of 10') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
+    await q.keyboard.press('ArrowRight');
+    await q.waitForSelector('[data-poll]');
+    await q.click('.poll .choice >> nth=1');
+    await q.reload({ waitUntil: 'networkidle' });
+    if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
+    await q.goto(`${base}/201/?on=2027-02-23#/slides/move1/10`, { waitUntil: 'networkidle' });
+    await q.click('#card-form button[type=submit]');
+    if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
+    await q.fill('#c-0', 'Drafting a newsletter from public dates');
+    await q.fill('#c-2', 'Telling a parent about a sanction');
+    await q.click('#card-form button[type=submit]');
+    await q.waitForSelector('#card-form [role=status] a');
+    await q.click('#card-form [role=status] a');
+    await q.waitForSelector('.entry');
+    if (!/Take home card/.test(await q.textContent('.entry-meta'))) sp.push('the card is not in the journal');
+    await q.click('.entry a');
+    await q.waitForSelector('#journal-form');
+    if ((await q.inputValue('textarea >> nth=2')) !== 'Telling a parent about a sanction') sp.push('the card opens in the journal without its answers');
+    await q.goto(`${base}/201/#/slides/nothere/1`, { waitUntil: 'networkidle' });
+    if (!/not here/.test(await q.textContent('h1'))) sp.push('a missing deck does not say so');
+  } catch (e) {
+    sp.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (qerr.length) sp.push(...qerr.map((e) => `page error: ${e}`));
+  await c2.close();
+  if (sp.length) fail('flow     slides', sp); else pass('flow     slides');
 }
 
 // ---------- report ----------

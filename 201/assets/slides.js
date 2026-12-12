@@ -1,0 +1,191 @@
+// Session slides, written in Markdown: content/sessions/<deck>.md.
+// A line with only --- starts a new slide. In a slide:
+//   "## " is its title, "Poll:" then bullets is a poll, "Card:" then bullets is the take home card,
+//   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only.
+// Screens: #/slides (every deck), #/slides/<deck>/<n>.
+// v0.6 is self paced: polls are answered on this phone. Live following arrives with the relay.
+
+import { store } from './store.js';
+import { esc, inline, render as renderMd, safePath } from './md.js';
+import { loadSchedule, todayISO, text } from './schedule.js';
+
+const deckCache = new Map();
+
+export async function loadDecks() {
+  const src = await text('content/sessions/index.md');
+  const page = renderMd(src, 'sessions');
+  const decks = [...src.matchAll(/^\s*[-*]\s+\[([^\]]+)\]\(([a-z0-9_]+)\.md\)(?:\s*[:,]\s*(.*))?$/gm)]
+    .map(([, title, code, meta]) => ({ title, code, meta: meta || '' }));
+  return { page, decks };
+}
+
+export async function loadDeck(code) {
+  if (deckCache.has(code)) return deckCache.get(code);
+  const src = await text(`content/sessions/${code}.md`);
+  const chunks = src.replace(/\r/g, '').split(/^---[ \t]*$/m);
+  const head = renderMd(chunks[0], 'sessions');
+  const slides = chunks.slice(1).map(parseSlide).filter(Boolean);
+  const deck = { code, title: head.title || code, fields: head.fields, slides };
+  deckCache.set(code, deck);
+  return deck;
+}
+
+function parseSlide(chunk) {
+  const lines = chunk.split('\n');
+  const notesAt = lines.findIndex((l) => /^Notes:/.test(l));
+  const notes = notesAt >= 0 ? lines.slice(notesAt).join('\n').replace(/^Notes:\s*/, '').trim() : '';
+  const body = notesAt >= 0 ? lines.slice(0, notesAt) : lines;
+
+  let title = '';
+  const rest = [];
+  let block = null;   // 'poll' or 'card' while reading their bullets
+  const poll = [];
+  const card = [];
+  for (const line of body) {
+    const t = line.match(/^##\s+(.+)$/);
+    if (t && !title) { title = t[1].trim(); continue; }
+    if (/^Poll:\s*$/.test(line)) { block = 'poll'; continue; }
+    if (/^Card:\s*$/.test(line)) { block = 'card'; continue; }
+    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+    if (block && bullet) { (block === 'poll' ? poll : card).push(bullet[1].trim()); continue; }
+    if (block && line.trim()) block = null;
+    rest.push(line);
+  }
+  if (!title && !rest.join('').trim() && !poll.length && !card.length) return null;
+
+  // Talk: and Task: lines become prompts; the rest is ordinary Markdown.
+  const md = rest.map((l) => l.replace(/^(Talk|Task):\s*/, (m, k) => `\u0001${k}\u0001`)).join('\n');
+  let html = renderMd(md, 'sessions').html;
+  html = html.replace(/<p>\u0001(Talk|Task)\u0001\s*/g, (m, k) => `<p class="prompt prompt-${k.toLowerCase()}"><span class="prompt-kind">${k}</span> `);
+  return { title, html, poll, card, notes };
+}
+
+// The decks for a session: one per move it works on, if that deck is written.
+export async function decksFor(session) {
+  if (!session || !session.moves.length) return [];
+  const { decks } = await loadDecks().catch(() => ({ decks: [] }));
+  return session.moves.map((m) => decks.find((d) => d.code === `move${m.n}`)).filter(Boolean);
+}
+
+// ---------- screens ----------
+
+export async function slides(rest, ctx) {
+  const [code, nRaw] = (rest || '').split('/');
+  if (!code) return deckList();
+  const missing = '<h1>Those slides are not here</h1><p>They may not be written yet.</p><p><a class="button" href="#/slides">All slides</a></p>';
+  if (!safePath(code)) return missing;
+  const { decks } = await loadDecks();
+  if (!decks.some((d) => d.code === code)) return missing;
+  const deck = await loadDeck(code);
+  const total = deck.slides.length;
+  const n = Math.min(Math.max(Number(nRaw) || 1, 1), total);
+  const s = deck.slides[n - 1];
+  const key = `${code}/${n}`;
+
+  const answered = (store.get('polls', {}) || {})[key];
+  const pollHtml = s.poll.length ? `
+    <fieldset class="poll">
+      <legend class="visually-hidden">Your answer</legend>
+      ${s.poll.map((opt, i) => `
+        <label class="choice">
+          <input type="radio" name="poll" value="${i}"${answered === i ? ' checked' : ''} data-poll="${esc(key)}">
+          <span class="choice-name">${esc(opt)}</span>
+        </label>`).join('')}
+      <p class="status" role="status">${answered != null ? 'Your answer is saved on this phone.' : ''}</p>
+    </fieldset>` : '';
+
+  const saved = (store.get('cards', {}) || {})[code];
+  const cardHtml = s.card.length ? `
+    <form id="card-form" data-deck="${esc(code)}" novalidate>
+      ${s.card.map((p, i) => `
+        <label class="field-label" for="c-${i}">${esc(p)}</label>
+        <textarea id="c-${i}" name="c${i}" rows="2">${esc(saved ? (saved[i] || '') : '')}</textarea>`).join('')}
+      <p class="private">Use made up or public examples only. No student or staff names.</p>
+      <p class="actions"><button class="button" type="submit">Keep this card in my journal</button></p>
+      <p class="status" role="status"></p>
+    </form>` : '';
+
+  const prev = n > 1 ? `#/slides/${code}/${n - 1}` : '';
+  const next = n < total ? `#/slides/${code}/${n + 1}` : '';
+  return `
+    <article class="slide" aria-roledescription="slide" aria-label="Slide ${n} of ${total}">
+      <p class="eyebrow">${esc(deck.title)}</p>
+      <h1>${inline(s.title || deck.title)}</h1>
+      <div class="prose slide-body">${s.html}</div>
+      ${pollHtml}
+      ${cardHtml}
+    </article>
+    <nav class="slide-nav" aria-label="Slides">
+      ${prev ? `<a class="button quiet" href="${prev}" data-key="prev">Back</a>` : '<a class="button quiet" href="#/slides">All slides</a>'}
+      <span class="slide-count">${n} of ${total}</span>
+      ${next ? `<a class="button" href="${next}" data-key="next">Next</a>` : '<a class="button" href="#/today">Done</a>'}
+    </nav>`;
+}
+
+async function deckList() {
+  const { page, decks } = await loadDecks();
+  return `
+    ${/provisional/i.test(page.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
+    <h1>${inline(page.title || 'Session slides')}</h1>
+    <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
+    <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
+    <p>Slides for the other moves are still being written.</p>
+    <p><a class="button" href="#/today">Back to today</a></p>`;
+}
+
+// ---------- behaviour ----------
+
+let keyHandler = null;
+
+export function wireSlides(main, ctx) {
+  for (const input of main.querySelectorAll('[data-poll]')) {
+    input.addEventListener('change', () => {
+      const polls = store.get('polls', {}) || {};
+      polls[input.dataset.poll] = Number(input.value);
+      store.set('polls', polls);
+      const st = input.closest('fieldset').querySelector('[role=status]');
+      if (st) st.textContent = 'Your answer is saved on this phone.';
+    });
+  }
+
+  const form = main.querySelector('#card-form');
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = form.dataset.deck;
+      const deck = await loadDeck(code);
+      const cardSlide = deck.slides.find((x) => x.card.length);
+      const answers = cardSlide.card.map((p, i) => ({ prompt: p, text: form.elements[`c${i}`].value.trim() }));
+      const st = form.querySelector('[role=status]');
+      if (!answers.some((a) => a.text)) { st.textContent = 'Fill in at least one line first.'; return; }
+
+      const cards = store.get('cards', {}) || {};
+      cards[code] = answers.map((a) => a.text);
+      store.set('cards', cards);
+
+      const data = await loadSchedule().catch(() => null);
+      const g = data && data.groups[store.get('group')];
+      const day = todayISO(ctx.previewDate);
+      const session = g ? ((g.sessions.filter((x) => x.date && x.date <= day).pop()) || {}).name || '' : '';
+      const journal = store.get('journal', []) || [];
+      const id = `card${code}`;
+      const now = new Date().toISOString();
+      const existing = journal.find((x) => x.id === id);
+      if (existing) Object.assign(existing, { answers, updated: now, title: deck.title });
+      else journal.push({ id, kind: 'card', title: deck.title, date: day, session, answers, created: now, updated: now });
+      store.set('journal', journal);
+      st.innerHTML = 'Kept in your journal. <a href="#/journal">Open your journal</a>';
+    });
+  }
+
+  // Arrow keys move between slides, unless the leader is typing.
+  if (keyHandler) document.removeEventListener('keydown', keyHandler);
+  keyHandler = (e) => {
+    if (!location.hash.startsWith('#/slides/')) return;
+    if (e.target.closest('input, textarea, select')) return;
+    const which = e.key === 'ArrowRight' ? 'next' : e.key === 'ArrowLeft' ? 'prev' : '';
+    const link = which && main.querySelector(`[data-key="${which}"]`);
+    if (link) { e.preventDefault(); location.hash = link.getAttribute('href'); }
+  };
+  document.addEventListener('keydown', keyHandler);
+}

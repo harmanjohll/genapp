@@ -61,3 +61,7 @@ Whether the two Claude Academy courses are free could not be confirmed, so the a
 ## 12. Security: the journal shares by copy, until there is a server (12 Dec 2026, Claude)
 
 The brief asks for a per entry choice: keep private, share with the cohort, or share with Harman. With no server, the app cannot send anything, and it never shows a control that does nothing. So every entry is private, and Copy to share puts one entry on the clipboard for the leader to paste where they choose, with a reminder to check it holds no names. The three way choice arrives with the server. Backups are plain files the leader keeps; a restore accepts only this app's journal backups and checks every field.
+
+## 13. Slides are Markdown, one deck per move (12 Dec 2026, Claude)
+
+A session uses the decks for the moves it works on, so Day 1 (moves 1 and 2) and Chat 2 (move 1) share the same move 1 deck: one copy, as decision 4 asks. Facilitator notes sit in the same file under `Notes:` and never show to participants. The repo is public, so anyone can read the notes on GitHub; nothing private belongs in them.

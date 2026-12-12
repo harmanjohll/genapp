@@ -15,6 +15,7 @@ Every page of the course is a Markdown file in this folder. Edit one on GitHub, 
 - `moves.md`: the five moves. To name one, type the name after `Name:`.
 - `course/index.md`: the list of course pages, in order. To add a page, write the file and add a line here. The order sets each page's Next button.
 - `course/`: the course pages. `words.md`: plain meanings.
+- `sessions/`: slides, one file per move, listed in `sessions/index.md`. A line of `---` starts a new slide; `## ` is its title. `Poll:` then bullets makes a poll. `Card:` then bullets makes the take home card. A line starting `Talk:` or `Task:` becomes a prompt. Everything after `Notes:` is for the facilitator and never shows to participants, but anyone can read it on GitHub.
 - `examples.md`: real cases. Each is a `## ` heading, then these lines: Kind, Sector, Organisation, Move (a number), Agent does, Human checks, Went wrong, Like school work, Pairs with (optional), Sources, Checked. Never add a case you have not checked at its source.
 
 ## The writing rules

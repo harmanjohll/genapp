@@ -25,10 +25,16 @@ async function loadKinds() {
   return { intro, kinds };
 }
 
-const kindTitle = (kinds, code) => (kinds.find((k) => k.code === code) || { title: 'Entry' }).title;
+const kindTitle = (kinds, code) => (code === 'card' ? 'Take home card' : (kinds.find((k) => k.code === code) || { title: 'Entry' }).title);
+
+// The kind of an entry: from content/journal.md, or a take home card that carries its own prompts.
+function kindFor(kinds, code, entry) {
+  if (code === 'card' && entry) return { code: 'card', title: entry.title || 'Take home card', about: '', prompts: entry.answers.map((a) => a.prompt) };
+  return kinds.find((k) => k.code === code) || kinds[0];
+}
 
 function asText(e, kinds) {
-  const head = `${kindTitle(kinds, e.kind)}, ${formatDate(e.date)}${e.session ? `, ${e.session}` : ''}`;
+  const head = `${e.kind === 'card' && e.title ? `Take home card: ${e.title}` : kindTitle(kinds, e.kind)}, ${formatDate(e.date)}${e.session ? `, ${e.session}` : ''}`;
   const body = e.answers.map((a) => (a.prompt && a.prompt !== 'Note' ? `${a.prompt}\n${a.text}` : a.text)).join('\n\n');
   return `${head}\n\n${body}`;
 }
@@ -52,7 +58,7 @@ async function listView(ctx, notice = '') {
     const first = (e.answers.find((a) => a.text.trim()) || { text: '' }).text.trim();
     return `
       <li class="entry">
-        <p class="entry-meta">${esc(kindTitle(kinds, e.kind))}, ${esc(formatDate(e.date))}${e.session ? `, ${esc(e.session)}` : ''}</p>
+        <p class="entry-meta">${esc(e.kind === 'card' && e.title ? `Take home card: ${e.title}` : kindTitle(kinds, e.kind))}, ${esc(formatDate(e.date))}${e.session ? `, ${esc(e.session)}` : ''}</p>
         <p class="entry-text">${esc(first.length > 160 ? first.slice(0, 157) + '...' : first)}</p>
         <p class="actions">
           <a class="button quiet" href="#/journal/edit/${esc(e.id)}">Open</a>
@@ -89,7 +95,7 @@ async function listView(ctx, notice = '') {
 
 async function form(kindCode, entry, ctx) {
   const { kinds } = await loadKinds();
-  const kind = kinds.find((k) => k.code === kindCode) || kinds[0];
+  const kind = kindFor(kinds, kindCode, entry);
   const data = await loadSchedule().catch(() => null);
   const g = data && data.groups[store.get('group')];
   const day = todayISO(ctx.previewDate);
@@ -145,7 +151,8 @@ export async function wireJournal(main, ctx) {
   const formEl = main.querySelector('#journal-form');
   if (formEl) {
     const { kinds } = await loadKinds();
-    const kind = kinds.find((k) => k.code === formEl.dataset.kind) || kinds[0];
+    const editing = entries().find((x) => x.id === formEl.dataset.id);
+    const kind = kindFor(kinds, formEl.dataset.kind, editing);
     formEl.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const answers = kind.prompts.map((p, i) => ({ prompt: p, text: formEl.elements[`a${i}`].value.trim() }));
@@ -216,7 +223,8 @@ export async function wireJournal(main, ctx) {
           && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && !have.has(e.id))
         .map((e) => ({
           id: e.id,
-          kind: e.kind === 'note' ? 'note' : 'log',
+          kind: ['note', 'card'].includes(e.kind) ? e.kind : 'log',
+          title: String(e.title || '').slice(0, 200),
           date: e.date,
           session: String(e.session || '').slice(0, 120),
           answers: e.answers.map((a) => ({ prompt: String((a && a.prompt) || '').slice(0, 300), text: String((a && a.text) || '').slice(0, 20000) })),
