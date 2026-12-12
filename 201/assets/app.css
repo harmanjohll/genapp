@@ -291,3 +291,47 @@ tr:last-child td { border-bottom: 0; }
 .move-card p { margin: 0 0 0.4rem; }
 .move-label { margin: 0; }
 .by-day { color: var(--ink-soft); font-size: 0.95rem; }
+
+/* ---------- v0.4: examples ---------- */
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.5rem; padding: 0; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  justify-content: center;
+  padding: 0 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.chip[aria-current="page"] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.chip .count { font-weight: 400; }
+
+.examples { list-style: none; margin: 0; padding: 0; }
+.example {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem 0.2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.example h2 { font-size: var(--step-1); margin: 0.4rem 0 0.3rem; }
+.example p { margin: 0 0 0.6rem; }
+.example-tags { color: var(--ink-soft); font-size: 0.95rem; margin: 0; }
+.example-tags .move, .example .move { display: inline-block; padding: 0 0.5rem; border-radius: 6px; background: #e3efe9; color: #17463f; font-weight: 600; }
+.example-org { color: var(--ink-soft); }
+.example .field { font-weight: 600; }
+.example details > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); font-weight: 600; }
+.checked { color: var(--ink-soft); font-size: 0.95rem; }
+
+/* Hidden helper text stays inside its own link, so it never widens the page. */
+.prose a, .example a, a:has(> .visually-hidden), label:has(> .visually-hidden) { position: relative; }
+.visually-hidden { clip-path: inset(50%); }
+/* Long words and addresses wrap instead of widening the page. */
+main p, main li, main td { overflow-wrap: anywhere; }

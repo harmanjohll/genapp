@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.4 (12 Dec 2026): real examples
+
+- Examples: five cases of AI doing real work with a person checking it, from healthcare, public advice, law (a Singapore High Court case), software and the public sector. Each says what the agent does, where the human checks, what went wrong, and why it is like school work, with sources and the date checked.
+- Filter examples by move. Each move on the moves page links to its examples.
+- Two cases pair with the 101: the survey themes task, and the parent letter skill.
+- Go further: two optional Claude Academy courses, AI Fluency and agent skills, with links checked.
+- Long words and links now wrap on small screens.
+
 ## v0.3 (12 Dec 2026): the course, in Markdown
 
 - Course pages are Markdown files in `content/`, shown in the app with no build step. Edit a file on GitHub and the page changes. `content/README.md` says how.
