@@ -63,6 +63,8 @@ Notes: Pairs with the parent letter skill from the 101. The skill sets the voice
 
 Some school systems overseas already use AI to help evaluate staff. In this course, we leave appraisal out deliberately.
 
+Time: 2 minutes
+
 Talk: Turn to the person beside you, and ask why appraisal might belong on the human side of the line. Two minutes.
 
 Notes: Let the room disagree, and spar a little. Two reasons usually surface: the data is personal, and an appraisal is a relationship rather than a draft.
@@ -70,6 +72,8 @@ Notes: Let the room disagree, and spar a little. Two reasons usually surface: th
 ---
 
 ## Draw your own data line
+
+Time: 15 minutes
 
 Task: 15 minutes. Take three tasks from your own week, and for each one, decide the following.
 

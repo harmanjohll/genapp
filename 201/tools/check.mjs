@@ -126,17 +126,24 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
 
 {
   const bad = [];
+  const { slideMinutes } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  for (const [text, want] of [['5 minutes', 5], ['1 minute', 1], ['15 minutes.', 15], ['Five minutes', 0], ['90 minutes', 0], ['0 minutes', 0]]) {
+    if (slideMinutes(text) !== want) bad.push(`"Time: ${text}" gives ${slideMinutes(text)}, want ${want}`);
+  }
   for (const file of readdirSync(join(APP, 'content/sessions')).filter((f) => /^move\d+\.md$/.test(f))) {
     const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').split(/^---[ \t]*$/m).slice(1);
     slides.forEach((sl, i) => {
       const shown = sl.split(/^Notes:/m)[0];
+      for (const [, t] of shown.matchAll(/^Time:\s*(.*)$/gm)) {
+        if (!slideMinutes(t)) bad.push(`${file}, slide ${i + 1}: "Time: ${t}" is not a length the timer can use; write it like "Time: 5 minutes"`);
+      }
       if (!/^Task:/m.test(shown)) return;
       if (!/\bpublic\b|made up/i.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say which data is safe`);
       if (!/Pair|AIBots/.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say sensitive work goes to Pair or AIBots`);
     });
   }
-  if (bad.length) fail('slides   every task names its data, and where sensitive work goes', bad);
-  else pass('slides   every task names its data, and where sensitive work goes');
+  if (bad.length) fail('slides   every task names its data, and where sensitive work goes; every Time line reads', bad);
+  else pass('slides   every task names its data, and where sensitive work goes; every Time line reads');
 }
 
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
@@ -1071,7 +1078,10 @@ async function liveFlow() {
     stray.send({ t: 'state', h: hostId, deck: 'move1', n: 999 });
     stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: true, tally: ['<b>x</b>', 1, 2] });
     stray.send({ text: '<img src=x onerror=alert(1)>' });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: 99999999 } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: '<b>5</b>' } });
     await new Promise((r) => setTimeout(r, 800));
+    if (await sp.isVisible('#screen-timer')) problems.push('a timer that is too long, or not a number, showed on the screen');
     if (!/Slide 3 of/.test(await phoneStatus())) problems.push('a stray message moved the phone');
     if (await pp.locator('.results').count()) problems.push('a stray message showed results');
     stray.close();
@@ -1095,10 +1105,50 @@ async function liveFlow() {
     if (kept !== total) problems.push(`after a reload the console holds ${kept} answers, want ${total}`);
 
     // Walking out: the same question as walking in, so the console, the phones and the screen show both side by side.
-    for (let n = 5; n <= 9; n++) {
+    const next = async (n) => {
       await hp.click('[data-go="1"]');
       await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of 10`);
-    }
+    };
+    const face = async (pg, sel) => ((await pg.textContent(sel).catch(() => '')) || '').trim();
+    const secs = (t) => { const m = t.match(/(\d+):(\d\d)/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
+    for (let n = 5; n <= 6; n++) await next(n);
+
+    // The task timer (slide 6 has "Time: 2 minutes"): started from the console, shown on the screen, never on a phone.
+    if ((await hp.locator('[data-timer-start]').count()) !== 1 || !/Start the 2 minute timer/.test(await hp.textContent('.timer-box'))) problems.push('the console does not offer the slide\'s 2 minute timer');
+    await hp.click('[data-timer-start]');
+    await until(async () => { const v = secs(await face(hp, '[data-timer-face]')); return v >= 115 && v <= 120; }, 3000, 'the console timer did not start at 2 minutes');
+    await until(async () => /left for this task/.test(await face(sp, '#screen-timer')), 5000, 'the screen did not show the timer');
+    { const v = secs(await face(sp, '#screen-timer')); if (v < 110 || v > 120) problems.push(`the screen's timer reads ${v} seconds, want about 120`); }
+    await until(async () => /Slide 6 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 6');
+    if (await pp.locator('.timer-left, .timer-up, .timer-box, #screen-timer').count()) problems.push('a phone shows the timer');
+    if (/Time: 2 minutes/.test(await pp.textContent('main'))) problems.push('the Time line shows on the phone\'s slide');
+    await hp.click('[data-timer-add]');
+    await until(async () => { const v = secs(await face(hp, '[data-timer-face]')); return v >= 170 && v <= 180; }, 3000, 'Add a minute did not add one on the console');
+    await until(async () => { const v = secs(await face(sp, '#screen-timer')); return v >= 165 && v <= 180; }, 5000, 'the screen did not get the extra minute');
+    // A running timer carries on to the next slide.
+    await next(7);
+    if (!(await hp.locator('[data-timer-face]').count())) problems.push('a running timer stopped when the slide changed');
+    // Time is up: the console and the screen say so, and count the time over.
+    await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 65000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
+    await hp.reload({ waitUntil: 'networkidle' });
+    await hp.waitForSelector('[data-go]');
+    if (!/Time is up/.test(await face(hp, '.timer-box'))) problems.push('the console does not say time is up');
+    await until(async () => /Time is up/.test(await face(sp, '#screen-timer')), 8000, 'the screen does not say time is up');
+    if (!/1:0\d over/.test(await face(sp, '#screen-timer'))) problems.push(`the screen does not count the time over: "${await face(sp, '#screen-timer')}"`);
+    // Stop: the timer goes from both, and the console offers this slide's own timer.
+    await hp.click('[data-timer-stop]');
+    if (!/Start the 15 minute timer/.test(await face(hp, '.timer-box'))) problems.push('after a stop, the console does not offer this slide\'s 15 minute timer');
+    await until(async () => !(await sp.isVisible('#screen-timer')), 5000, 'the screen still shows a stopped timer');
+    // A finished timer goes by itself when the facilitator moves on.
+    await hp.click('[data-timer-start]');
+    await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 1000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
+    await hp.reload({ waitUntil: 'networkidle' });
+    await hp.waitForSelector('[data-go]');
+    await next(8);
+    if (await hp.locator('.timer-box').count()) problems.push('a finished timer stayed after moving on');
+    await until(async () => !(await sp.isVisible('#screen-timer')), 5000, 'the screen kept a finished timer after the facilitator moved on');
+    await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after the timer reloads, the console did not count the phones again');
+    await next(9);
     await until(async () => /Slide 9 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 9');
     await pp.click('.poll .choice >> nth=2');
     const expected9 = [0, 0, 1];

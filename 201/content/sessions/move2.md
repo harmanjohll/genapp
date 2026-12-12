@@ -46,6 +46,8 @@ Pick one, and try it on something public from our week, such as a circular, a po
 - Paste a dense policy paragraph, and ask for a version a Secondary 1 student would understand, keeping every fact.
 - Give the goal of a meeting and the time you have, and ask for a 45 minute agenda with a time on each item.
 
+Time: 5 minutes
+
 Task: Five minutes. Try one quick win on public material, then swap screens with the leader beside you. Anything official or sensitive goes to Pair or AIBots instead.
 
 [The practice task, with prompts to copy](#/practice/move2)
@@ -74,6 +76,8 @@ Notes: Wow to show, from the 101. Run it on the paid account, and keep a recordi
 ---
 
 ## Let's teach it our own voice
+
+Time: 10 minutes
 
 Task: 10 minutes. Paste three things you have written and already published, such as a newsletter piece or a speech you have given. Ask the AI to work out the rules of your voice and write them down, then ask it to draft something new in that voice, and see whether it holds.
 

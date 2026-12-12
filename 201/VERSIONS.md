@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.16 (12 Dec 2026): the task timer
+
+- A task timer on the console: on a slide with a Time line, Start the 5 minute timer; then Add a minute, or Stop the timer. A running timer carries on when we move to the next slide, and a finished one goes when we move on.
+- The screen view shows the countdown in big type beside the join code, then Time is up and how long over, with no sound. Phones never show it, so leaders keep working.
+- A slide sets its own length with a line like `Time: 5 minutes`, which does not show on the slide. The move 1 and move 2 decks now carry one on each timed talk or task.
+- The checks start, extend, finish and stop a timer in a live room, make sure no phone shows it, and refuse a timer message that is too long or not a number.
+
 ## v0.15 (12 Dec 2026): keep your work safe
 
 - Keep your work safe (`#/keep`): what this phone holds, when you last made a backup, and a backup and a restore in one place. Help for iPhone and Android, including how to put the app on the Home Screen, where Safari does not clear it, and how to move your work there.

@@ -165,3 +165,9 @@ v0.15 answers audit 14's F16 to F18. Leaders' writing still lives only in their 
 - The free account lines rest on each provider's own help pages, read through web search, since those sites do not open from where we build. Gemini's settings are changing as we write (November 2026), so its line names the change.
 
 Security: nothing new leaves the phone; one more request to the browser, and a clearer warning before a link is shown to a room.
+
+## 30. The task timer runs on the console and the screen (12 Dec 2026, Harman and Claude)
+
+Harman's calls: the timer shows on the console and the big screen, not on phones; when time is up it says so quietly and counts the time over, as CoCher's presenter does, with no sound; and each slide sets its own length with a `Time:` line, so the length lives in the deck. We added Time lines to the timed talk and task on the move 1 slides (2 and 15 minutes, as their text already said) and to the two tasks on move 2 (5 and 10 minutes). The line is for the console only and does not change any words a leader reads, so move 1 stays approved.
+
+The console sends how long is left, in milliseconds, with each message, rather than a clock time, so a screen whose clock differs from the laptop's still shows the right countdown. The screen accepts only a whole number up to an hour ahead and less than six hours over; anything else shows no timer. Phones ignore it. A running timer carries on across slides; a finished one goes when the facilitator moves on. Security: one number more on the relay, checked before use; nothing about a leader travels.
