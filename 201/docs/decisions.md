@@ -171,3 +171,13 @@ Security: nothing new leaves the phone; one more request to the browser, and a c
 Harman's calls: the timer shows on the console and the big screen, not on phones; when time is up it says so quietly and counts the time over, as CoCher's presenter does, with no sound; and each slide sets its own length with a `Time:` line, so the length lives in the deck. We added Time lines to the timed talk and task on the move 1 slides (2 and 15 minutes, as their text already said) and to the two tasks on move 2 (5 and 10 minutes). The line is for the console only and does not change any words a leader reads, so move 1 stays approved.
 
 The console sends how long is left, in milliseconds, with each message, rather than a clock time, so a screen whose clock differs from the laptop's still shows the right countdown. The screen accepts only a whole number up to an hour ahead and less than six hours over; anything else shows no timer. Phones ignore it. A running timer carries on across slides; a finished one goes when the facilitator moves on. Security: one number more on the relay, checked before use; nothing about a leader travels.
+
+## 31. The table map keeps helpers' names on the laptop (12 Dec 2026, Harman and Claude)
+
+Harman's calls: helpers' names stay on the facilitator's laptop; the map is a grid of tables, as in CoCher's pods layout; and it shows on the big screen only when the facilitator asks for it. The console's Table map and helpers box takes a number of tables (1 to 16) and up to 8 helpers, one per line, and shares the tables out in order, as evenly as they go. It saves them on the laptop under `tablemap`, with a button to clear the names.
+
+The relay carries only the number of tables and, for each table, a helper's number. A screen view on the same laptop fills in the names from what the laptop saved, if the map still matches; any other device shows Helper 1, Helper 2 and on. Phones never show the map. On the big screen the map takes the slide's place while it shows, so sixteen tables and their legend fit a 1080 line screen; the slide comes back when the facilitator hides it. The screen accepts a map only if every number is in range, and shows names as text, never as markup.
+
+On the last slide, the console offers the next deck in the list, in the same room. The room code stays, phones and the screen follow, a finished timer goes, and Copy the results now lists every deck the room used.
+
+Security: helpers' names are staff names, so they never leave the laptop; only numbers cross the public relay, and they are checked before use. Nothing about a leader travels.

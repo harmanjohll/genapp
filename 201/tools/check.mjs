@@ -1080,8 +1080,11 @@ async function liveFlow() {
     stray.send({ text: '<img src=x onerror=alert(1)>' });
     stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: 99999999 } });
     stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: '<b>5</b>' } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, map: { tables: 99, of: [0] } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, map: { tables: 2, of: [0, '<b>1</b>'] } });
     await new Promise((r) => setTimeout(r, 800));
     if (await sp.isVisible('#screen-timer')) problems.push('a timer that is too long, or not a number, showed on the screen');
+    if (await sp.isVisible('#screen-map')) problems.push('a table map with too many tables, or a helper that is not a number, showed on the screen');
     if (!/Slide 3 of/.test(await phoneStatus())) problems.push('a stray message moved the phone');
     if (await pp.locator('.results').count()) problems.push('a stray message showed results');
     stray.close();
@@ -1137,7 +1140,7 @@ async function liveFlow() {
     if (!/1:0\d over/.test(await face(sp, '#screen-timer'))) problems.push(`the screen does not count the time over: "${await face(sp, '#screen-timer')}"`);
     // Stop: the timer goes from both, and the console offers this slide's own timer.
     await hp.click('[data-timer-stop]');
-    if (!/Start the 15 minute timer/.test(await face(hp, '.timer-box'))) problems.push('after a stop, the console does not offer this slide\'s 15 minute timer');
+    await until(async () => /Start the 15 minute timer/.test(await face(hp, '.timer-box')), 3000, 'after a stop, the console does not offer this slide\'s 15 minute timer');
     await until(async () => !(await sp.isVisible('#screen-timer')), 5000, 'the screen still shows a stopped timer');
     // A finished timer goes by itself when the facilitator moves on.
     await hp.click('[data-timer-start]');
@@ -1167,6 +1170,42 @@ async function liveFlow() {
     if (!/You answered Fairly sure on slide 2, and Sure now/.test(await pp.textContent('.results'))) problems.push('the phone does not show its own two answers');
     await sp.waitForSelector('.compare', { timeout: 5000 });
 
+    // The table map: the names stay on the facilitator's laptop; the relay, the phones and any other screen see numbers only.
+    const sp2 = await hostCtx.newPage();   // a screen view opened on the facilitator's own laptop
+    watch(sp2, 'screen on the laptop');
+    await sp2.goto(`${base}/201/#/screen/${code}`, { waitUntil: 'networkidle' });
+    await hp.click('summary:has-text("Table map and helpers")');
+    await hp.fill('#map-tables', '0');
+    await hp.click('#map-form button[type=submit]');
+    if (!/from 1 to 16/.test(await hp.textContent('#map-error'))) problems.push('a table count of 0 was not refused');
+    await hp.fill('#map-tables', '6');
+    await hp.fill('#map-helpers', 'Aisha\nBen\n<b>Cy</b>');
+    await hp.click('#map-form button[type=submit]');
+    await until(async () => /Table map saved/.test(await hp.textContent('#map-status')), 3000, 'saving the table map gave no message');
+    if ((await hp.locator('.map-preview .pod').count()) !== 6) problems.push('the console\'s preview does not show 6 tables');
+    if (!/Aisha: tables 1 and 2/.test(await hp.textContent('.map-preview'))) problems.push('the console\'s preview does not share the tables out in order');
+    if (await sp.isVisible('#screen-map')) problems.push('the map shows on the screen before the facilitator shows it');
+    const mark = Date.now();
+    await hp.click('[data-map-show]');
+    await until(async () => (await sp2.locator('#screen-map .pod').count()) === 6, 5000, 'the laptop\'s screen view did not show the table map');
+    const near = await sp2.textContent('#screen-map');
+    if (!/Aisha: tables 1 and 2/.test(near) || !/<b>Cy<\/b>: tables 5 and 6/.test(near)) problems.push(`the laptop's screen view does not name the helpers: ${clip(near)}`);
+    if (await sp2.locator('#screen-map b').count()) problems.push('a helper\'s name ran as markup');
+    await until(async () => (await sp.locator('#screen-map .pod').count()) === 6, 5000, 'the screen on another device did not show the table map');
+    const far = await sp.textContent('#screen-map');
+    if (/Aisha|Ben|Cy/.test(far) || !/Helper 1: tables 1 and 2/.test(far)) problems.push(`a screen on another device shows ${clip(far)}`);
+    if (await pp.locator('.table-map').count()) problems.push('a phone shows the table map');
+    if (await sp.isVisible('#live-slide')) problems.push('the slide still shows behind the table map');
+    await until(() => sims.every((x) => x.states.some((s) => s.at >= mark && s.m.map?.tables === 6)), 10000, 'the map did not reach every phone\'s messages');
+    if (sims.some((x) => x.states.some((s) => s.at >= mark && /Aisha|Ben|Cy/.test(JSON.stringify(s.m))))) problems.push('a helper\'s name crossed the relay');
+    await hp.click('[data-map-show]');
+    await until(async () => !(await sp.isVisible('#screen-map')), 5000, 'hiding the table map left it on the screen');
+    if (!(await sp.isVisible('#live-slide'))) problems.push('hiding the table map did not bring the slide back');
+    await hp.click('[data-map-clear]');
+    await until(async () => /Names cleared/.test(await hp.textContent('#map-status')), 3000, 'clearing the names gave no message');
+    if (await hp.evaluate(() => (JSON.parse(localStorage.getItem('201:tablemap')) || {}).helpers?.length)) problems.push('the names were not cleared from the laptop');
+    await sp2.close();
+
     // Copy the results before closing, and copy by hand where the browser will not.
     await hp.click('[data-copy-results]');
     await until(async () => /Copied/.test(await hp.textContent('#copy-status')), 3000, 'copying the results gave no message');
@@ -1180,6 +1219,21 @@ async function liveFlow() {
     await hp.waitForSelector('#copy-fallback textarea', { timeout: 3000 });
     if ((await hp.inputValue('#copy-fallback textarea')) !== copied) problems.push('the results to copy by hand differ from the copied ones');
     if (!/select the text/.test(await hp.textContent('#copy-status'))) problems.push('a refused copy gave no message');
+
+    // The last slide offers the next slides; carrying on keeps the room and its code, and everyone follows.
+    if (await hp.locator('[data-next-deck]').count()) problems.push('the next slides are offered before the last slide');
+    await next(10);
+    if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck]'))) problems.push('the last slide does not offer the next slides');
+    const t1 = Date.now();
+    await hp.click('[data-next-deck]');
+    await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim() === '1 of 11');
+    if ((await hp.textContent('.room-code')).trim() !== code) problems.push('carrying on changed the room code');
+    await until(async () => /Slide 1 of 11/.test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
+    await until(async () => /Slide 1 of 11/.test(await screenStatus()), 5000, 'the screen did not follow to the next slides');
+    await until(() => sims.every((x) => x.states.some((s) => s.at >= t1 && s.m.deck === 'move2' && s.m.n === 1)), 10000, 'not every phone followed to the next slides');
+    await hp.click('[data-copy-results]');
+    await until(async () => { const t = await hp.inputValue('#copy-fallback textarea').catch(() => ''); return t.includes('What could this do for me?'); }, 3000, 'the results do not include the next slides');
+    if (!(await hp.inputValue('#copy-fallback textarea')).includes('Slide 9. Walking out')) problems.push('after carrying on, the results lost the first slides');
 
     // Close the room: phones and the screen say so.
     let asked = '';
