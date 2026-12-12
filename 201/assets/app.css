@@ -437,3 +437,13 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible { o
 .host-slide .notes { margin-top: 1.5rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }
 #join-form { margin-bottom: 1.5rem; }
+
+/* ---------- v0.9: plans ---------- */
+
+.plans { list-style: none; margin: 1rem 0 0; padding: 0; }
+.plan { margin: 0 0 1rem; }
+.plan h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.plan-date { margin: -0.3rem 0 0.8rem; color: var(--ink-soft); font-weight: 600; }
+.field { font-weight: 600; }
+.steps { margin: 0.8rem 0 0; }
+.steps legend { margin: 0 0 0.4rem; padding: 0; }

@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-You set your own goals for each stage and track them on this app. The showcase is how we will know it worked.
+You set your own goals for each stage and track them on this app, in [your plans](#/plans). The showcase is how we will know it worked.
 
 | By day | Moves | What you will have |
 |---|---|---|

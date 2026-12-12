@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, and live sessions (live for leaders, host for the facilitator).
+// examples, journal, slides, plans, and live sessions (live for leaders, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -9,6 +9,7 @@ import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, move
 import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
 import { live, host, wireLive, leaveLive } from './live.js';
+import { plans, wirePlans } from './plans.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -27,7 +28,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -40,7 +41,7 @@ const ctx = {
   },
 };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, host };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, host, plans };
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
@@ -59,6 +60,7 @@ async function render() {
   wire(name);
   if (name === 'journal') await wireJournal(main, ctx);
   if (name === 'slides') wireSlides(main, ctx);
+  if (name === 'plans') wirePlans(main);
   if (name === 'live' || name === 'host') await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -96,6 +98,7 @@ async function today() {
       <section class="card next" aria-labelledby="now">
         <h2 id="now">What to do now</h2>
         <p>Keep building at school. Test what you built with one colleague, and ask whether it helped them.</p>
+        <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
       </section>
       <section class="card" aria-labelledby="then">
         <h2 id="then">What comes next</h2>
@@ -136,6 +139,7 @@ async function today() {
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
       <p>${then}</p>
+      <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
     ${howToday()}`;
@@ -233,6 +237,7 @@ async function menu() {
         <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Type the room code on the screen, follow the slides, and answer polls with the room</span></a></li>
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
         <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
+        <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals, and how they are going</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work beyond schools, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
@@ -242,7 +247,6 @@ async function menu() {
       <ul class="soon">
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
-        <li><span class="menu-name">Plans</span> Your 30, 60 and 90 day goals, and your progress</li>
         <li><span class="menu-name">Exchange</span> Builds, prompts and questions from your cohort</li>
         <li><span class="menu-name">Showcase</span> Finished builds, tested with someone, and what changed</li>
         <li><span class="menu-name">Sign up</span> Forms for sessions, kept on government systems</li>

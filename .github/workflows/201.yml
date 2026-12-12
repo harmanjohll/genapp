@@ -1,0 +1,28 @@
+name: 201 checks
+
+# Runs the 201 course app's checks whenever anything in 201/ changes,
+# including edits made straight on GitHub from a phone.
+on:
+  pull_request:
+    paths: ['201/**', '.github/workflows/201.yml']
+  push:
+    branches: [main]
+    paths: ['201/**', '.github/workflows/201.yml']
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the check tools
+        working-directory: 201/tools
+        run: |
+          npm ci
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run the checks
+        run: node 201/tools/check.mjs
