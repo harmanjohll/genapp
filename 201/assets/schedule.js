@@ -109,3 +109,19 @@ export function parseMoves(src) {
 }
 
 export const moveLabel = (m) => (m.name ? m.name : `Move ${m.n}`);
+
+// A showcase session named "day 30", "day 60" or "day 90" gives that stage a date: { '30': '2027-04-08', ... }.
+export function showcaseDates(sessions) {
+  const out = {};
+  for (const s of sessions || []) {
+    const day = (s.name.match(/\bday (30|60|90)\b/i) || [])[1];
+    if (day && s.date && !out[day]) out[day] = s.date;
+  }
+  return out;
+}
+
+// The showcase stage a session is for: "30", "60" or "90", or '' when it is not a showcase.
+export function showcaseStage(session) {
+  if (!session || !/showcase/i.test(session.name)) return '';
+  return (session.name.match(/\bday (30|60|90)\b/i) || [])[1] || '';
+}

@@ -4,7 +4,8 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, fields } from './md.js';
-import { loadSchedule, formatDate, text } from './schedule.js';
+import { loadSchedule, formatDate, text, showcaseDates } from './schedule.js';
+import { loadShowcase } from './showcase.js';
 
 const KEY = 'plans';
 const DAYS = ['30', '60', '90'];
@@ -44,15 +45,10 @@ export const savedPlans = () => cleanPlans(store.get(KEY, {}));
 const savePlans = (plans) => store.set(KEY, cleanPlans(plans));
 
 // A showcase in the leader's group named "day 30" or "day 90" gives that stage a date.
-async function showcaseDates() {
+async function groupShowcaseDates() {
   const data = await loadSchedule().catch(() => null);
   const g = data && data.groups[store.get('group')];
-  const out = {};
-  for (const s of (g ? g.sessions : [])) {
-    const day = (s.name.match(/\bday (30|60|90)\b/i) || [])[1];
-    if (day && s.date && !out[day]) out[day] = s.date;
-  }
-  return out;
+  return showcaseDates(g ? g.sessions : []);
 }
 
 const draftTag = (f) => (/provisional/i.test(f.status || '') ? '<p class="tag">Draft</p>' : '');
@@ -72,8 +68,9 @@ export async function plans(rest) {
   }
 
   const mine = savedPlans();
-  const dates = await showcaseDates();
-  const cards = stages.map((s) => {
+  const dates = await groupShowcaseDates();
+  const cards = new Set((await loadShowcase().catch(() => ({ stages: [] }))).stages.map((st) => st.day));
+  const items = stages.map((s) => {
     const p = mine[s.day];
     return `
       <li class="card plan">
@@ -91,6 +88,7 @@ export async function plans(rest) {
               </label>`).join('')}
           </fieldset>` : ''}
         <p class="actions"><a class="button quiet" href="#/plans/${s.day}">${p ? 'Edit this plan' : 'Set your goal'}<span class="visually-hidden">, ${esc(s.title.toLowerCase())}</span></a></p>
+        ${cards.has(s.day) ? `<p><a href="#/showcase/${s.day}">Get your showcase card ready for day ${s.day}</a></p>` : ''}
       </li>`;
   }).join('');
 
@@ -99,7 +97,7 @@ export async function plans(rest) {
     <h1>${inline(intro.title || 'Your plans')}</h1>
     <div class="prose">${intro.html}</div>
     <p class="private">Private, and saved on this phone only. A backup of your journal keeps your plans too.</p>
-    <ol class="plans">${cards}</ol>
+    <ol class="plans">${items}</ol>
     <p class="status" role="status" id="plans-status"></p>
     <p class="actions"><a class="button" href="#/today">Back to today</a> <a class="button quiet" href="#/journal">Back up from your journal</a></p>`;
 }

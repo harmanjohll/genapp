@@ -23,6 +23,7 @@ No Cloudflare dependency exists yet. The public relay is a third party with no g
 | Cohort board, sharing with Harman | A database | D1, plain SQL behind one data module | Any SQL database behind the same module |
 | Login (cohort code, display name) | A server | Pages Functions or Workers | Any small web server |
 | Facilitator login | A server or an access gate | To be decided with Harman (security) | The host's own sign in |
+| Showcase gallery, cards shared by choice, with pictures | A database and a place for pictures | D1 for the cards and R2 for pictures, behind the same data module; allow those pictures in the security policy | Any SQL database and file store |
 | A private live room, with a facilitator key | A server | A Durable Object per room that accepts slide changes only from the facilitator | The same, on any WebSocket server |
 
 Rule: storage sits behind one module and live sync behind one module. A move changes those modules, not the screens that use them.

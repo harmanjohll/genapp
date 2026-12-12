@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.13 (12 Dec 2026): the showcase kit
+
+- Your showcase: a card for each showcase, kept on this phone. Day 30 asks for one thing you built, the check on it, and what broke; day 90 asks what you finished, who tested it, what changed for them, the check on it now, what broke, and how you made it. The questions live in `content/showcase.md`, PROVISIONAL.
+- Show it: the card on one screen, in big type for a phone held up or a projector, with a QR code that opens your build's link on everyone's phone. Copy it as text or download it, ready to share.
+- A checklist for before your turn, and a reminder on every card to leave out names.
+- Today points to your card the week of a showcase, and to the show screen on the day; each plan points to its card; the menu has Your showcase.
+- A journal backup carries your showcase cards too, and a restore brings back any card this phone does not have.
+- Chat 7 in the schedule is now named as the day 30 showcase, so the coffee chat group's card and plan get its date.
+- The checks fill in a card, scan its QR code, copy and download it, move it to a new phone in a backup, and make sure a tampered card cannot run a script or show an unsafe link.
+
 ## v0.12 (12 Dec 2026): calendar and reminders
 
 - Put every session in your calendar: one file for your group, with the date and time, the place, what to do before each session, a link back to the app, and a reminder (the day before, two days before, an hour before, or none). The phone makes the file, so nothing about you leaves it.
