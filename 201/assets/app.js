@@ -5,6 +5,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text } from './schedule.js';
+import { journal, wireJournal } from './journal.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -23,9 +24,19 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal' };
 
-const routes = { today, schedule, group, menu, course, moves, read, examples };
+// What screens may need beyond the route: the preview date, and a way to redraw with a message.
+const ctx = {
+  previewDate: PREVIEW_DATE,
+  async rerender(message) {
+    await render();
+    const el = main.querySelector('[role=status]');
+    if (el && message) el.textContent = message;
+  },
+};
+
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal };
 
 async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
@@ -34,13 +45,14 @@ async function render() {
 
   main.setAttribute('aria-busy', 'true');
   try {
-    main.innerHTML = await view(rest);
+    main.innerHTML = await view(rest, ctx);
   } catch (err) {
     console.warn(err);
     main.innerHTML = failed();
   }
   main.removeAttribute('aria-busy');
   wire(name);
+  if (name === 'journal') await wireJournal(main, ctx);
 
   const heading = main.querySelector('h1')?.textContent.trim();
   document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
@@ -110,6 +122,7 @@ async function today() {
     <section class="card next" aria-labelledby="now">
       <h2 id="now">Do this now</h2>
       <p>${esc(doNow)}</p>
+      ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, write a learning log: two minutes</a></p>' : ''}
     </section>
     <section class="card" aria-labelledby="then">
       <h2 id="then">Then</h2>
@@ -206,6 +219,7 @@ async function menu() {
         <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, the one thing to do now, and the step after</span></a></li>
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group</span></a></li>
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
+        <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">Real cases of AI doing work, and where a person checks it</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
       </ul>
@@ -216,7 +230,6 @@ async function menu() {
         <li><span class="menu-name">Session slides</span> Slides that follow your facilitator, live polls, and a card to keep</li>
         <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
         <li><span class="menu-name">Practice tasks</span> Small, safe tasks to try, using open data only</li>
-        <li><span class="menu-name">Journal</span> Private notes on this phone; you choose what to share</li>
         <li><span class="menu-name">Plans</span> Your 30, 60 and 90 day goals, and your progress</li>
         <li><span class="menu-name">Exchange</span> Builds, prompts and questions from your cohort</li>
         <li><span class="menu-name">Showcase</span> Finished builds, tested with someone, and what changed</li>
