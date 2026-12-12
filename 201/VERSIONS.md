@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.17 (12 Dec 2026): the table map, and the next slides in the same room
+
+- A table map on the console: give the number of tables and your helpers' names, and the app shares the tables out among them. Show it on the big screen when you need it, in place of the slide, and hide it again with one tap.
+- The names stay on your laptop. A screen view on the same laptop shows them; any other screen shows Helper 1, Helper 2 and on, and phones never show the map.
+- On the last slide, Carry on with the next slides moves the room to the next deck. The code stays the same, and phones and the screen follow. Copy the results now lists the polls from every deck the room used.
+- The checks set up a map, look for names on every device and in every relay message, refuse a map that is out of range, and carry a room from the move 1 slides to the move 2 slides.
+
 ## v0.16 (12 Dec 2026): the task timer
 
 - A task timer on the console: on a slide with a Time line, Start the 5 minute timer; then Add a minute, or Stop the timer. A running timer carries on when we move to the next slide, and a finished one goes when we move on.

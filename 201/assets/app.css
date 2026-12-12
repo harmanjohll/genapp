@@ -343,7 +343,7 @@ main p, main li, main td { overflow-wrap: anywhere; }
 .status:empty { margin: 0; }
 
 .field-label { display: block; margin: 1.1rem 0 0.4rem; font-weight: 600; }
-textarea, select, input[type=text], input[type=url] {
+textarea, select, input[type=text], input[type=url], input[type=number] {
   display: block;
   width: 100%;
   min-height: var(--tap);
@@ -355,7 +355,7 @@ textarea, select, input[type=text], input[type=url] {
   font: inherit;
 }
 textarea { line-height: 1.5; resize: vertical; }
-textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, input[type=url]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, input[type=url]:focus-visible, input[type=number]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .entries { list-style: none; margin: 0.5rem 0 0; padding: 0; }
 .entry { margin: 0 0 1rem; padding: 1rem 1.1rem 0.4rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -526,3 +526,27 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .screen-timer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .screen-timer .timer-left, .screen-timer .timer-up { display: block; font-size: clamp(2.5rem, 4vw + 1rem, 5rem); line-height: 1.1; }
 .screen-timer .timer-note { display: block; font-weight: 600; }
+
+/* ---------- v0.17: the table map, and the next slides in the same room ---------- */
+.next-deck { margin: 1rem 0 0.25rem; }
+.map-setup input[type=number] { max-width: 8rem; }
+.map-preview { margin-top: 1rem; }
+.table-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.6rem; }
+.pod { display: flex; flex-direction: column; justify-content: center; min-height: 4.5rem; padding: 0.5rem 0.6rem; border: 2px solid var(--line); border-radius: 1.25rem; background: var(--card); text-align: center; }
+.pod-n { font-weight: 700; }
+.pod-who { overflow-wrap: anywhere; }
+.map-legend { list-style: none; margin: 0.9rem 0 0; padding: 0; }
+.map-legend li { display: flex; align-items: baseline; gap: 0.5rem; margin: 0 0 0.35rem; }
+.swatch { flex: none; display: inline-block; width: 1rem; height: 1rem; border: 2px solid var(--line); border-radius: 0.3rem; }
+.h0 { background: #d7ebe7; border-color: #24665d; }
+.h1 { background: #f6dfcc; border-color: #a24d17; }
+.h2 { background: #dfe3f5; border-color: #3b4f9a; }
+.h3 { background: #f3dbe6; border-color: #93355f; }
+.h4 { background: #ebe6c9; border-color: #6c6420; }
+.h5 { background: #d9ecf6; border-color: #1f6a8f; }
+.h6 { background: #ece0f3; border-color: #6a3d86; }
+.h7 { background: #e6e6e6; border-color: #555; }
+.screen-map h2 { margin-top: 0; font-size: 2.3rem; }
+.screen-map .table-map { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
+.screen-map .pod { min-height: 6rem; font-size: 1.5rem; }
+.screen-map .map-legend { margin-top: 1.25rem; font-size: 1.4rem; columns: 2 18rem; column-gap: 2rem; }

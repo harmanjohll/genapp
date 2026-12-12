@@ -12,6 +12,7 @@ import { esc, inline, render as renderMd, safePath } from './md.js';
 import { loadDecks, loadDeck, slideArticle, wireSlides } from './slides.js';
 import { joinRoom, RELAY, newCode, newId, isId, normCode } from './sync.js';
 import { qrSvg } from './qr.js';
+import { savedMap, saveMap, relayMap, validMap, namesFor, mapHtml, MOST_TABLES, MOST_HELPERS } from './tablemap.js';
 
 const HEARTBEAT = 15000;    // the console repeats where it is, so a late phone catches up
 const HELLO_EVERY = 25000;  // each phone says it is still here
@@ -197,10 +198,13 @@ export async function screen(rest) {
   if (!code) return codePage('screen', 'That code is not right. It has four letters and numbers.');
   return `
     <div class="screen">
-      <div id="live-slide">
-        <p class="eyebrow">Room ${code}</p>
-        <h1>Join room ${code} on your phone</h1>
-        <p class="lede">Scan the code with your phone's camera. Or open the course app, tap Join the live session, and type ${code}.</p>
+      <div class="screen-main">
+        <div id="live-slide">
+          <p class="eyebrow">Room ${code}</p>
+          <h1>Join room ${code} on your phone</h1>
+          <p class="lede">Scan the code with your phone's camera. Or open the course app, tap Join the live session, and type ${code}.</p>
+        </div>
+        <section id="screen-map" class="screen-map" aria-labelledby="map-title" hidden></section>
       </div>
       <aside class="screen-join big" aria-label="How to join room ${code}">
         ${joinQr(code)}
@@ -244,7 +248,7 @@ function follow(main, ctx, code, mode) {
     store.set('live', { code, voter });
   }
 
-  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {}, timerEnd: null };
+  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {}, timerEnd: null, map: '' };
   let state = 'connecting';
   let chain = Promise.resolve();
   let known = null;   // the deck list, read once per room: messages arrive often
@@ -339,8 +343,20 @@ function follow(main, ctx, code, mode) {
       const left = validLeft(m.timer);
       r.timerEnd = left === null ? null : Date.now() + left;
       paintTimer();
+      paintMap(validMap(m.map));
     }
     refresh();
+  }
+
+  // The big screen's table map, in place of the slide while it shows, with names only if this device holds them; phones never show it.
+  function paintMap(map) {
+    const el = main.querySelector('#screen-map');
+    const sig = map ? JSON.stringify(map) : '';
+    if (!el || sig === r.map) return;
+    r.map = sig;
+    el.innerHTML = map ? `<h2 id="map-title">Who helps at your table?</h2>${mapHtml(map, namesFor(map))}` : '';
+    el.hidden = !map;
+    main.querySelector('#live-slide').hidden = Boolean(map);
   }
 
   // The big screen's countdown; phones never show it.
@@ -405,6 +421,8 @@ function follow(main, ctx, code, mode) {
       <p>Thank you for your time today. Your poll answers and your card are kept on this phone.</p>
       <p class="actions"><a class="button" href="#/journal/log">Take two minutes for a learning log</a> <a class="button quiet" href="#/today">Back to today</a></p>`;
     main.querySelector('.screen-join')?.remove();
+    main.querySelector('#screen-map')?.remove();
+    box.hidden = false;
     setTitle(main);
     if (inside) box.querySelector('h1').focus();
   }
@@ -518,11 +536,35 @@ function timerBox(h, s) {
     </section>`;
 }
 
+let mapOpen = false;   // keep the table map's settings open while the console repaints
+
+function mapSetup(h) {
+  const map = savedMap();
+  return `
+    <details class="how map-setup" id="map-setup"${mapOpen ? ' open' : ''}>
+      <summary>Table map and helpers</summary>
+      <p>Tell us how many tables the room has and who helps, and the screen view shows which tables each helper looks after. Tables are shared out in order. The names stay on this laptop; the room's phones and the relay only ever see table and helper numbers.</p>
+      <form id="map-form" novalidate>
+        <label class="field-label" for="map-tables">Tables, from 1 to ${MOST_TABLES}</label>
+        <input id="map-tables" name="tables" type="number" inputmode="numeric" min="1" max="${MOST_TABLES}" value="${map.tables}">
+        <label class="field-label" for="map-helpers">Helpers' first names, one on each line (up to ${MOST_HELPERS})</label>
+        <textarea id="map-helpers" name="helpers" rows="4">${esc(map.helpers.join('\n'))}</textarea>
+        <p id="map-error" class="error" role="alert"></p>
+        <p class="actions"><button class="button quiet" type="submit">Save the table map</button>${map.helpers.length ? ' <button class="button quiet" type="button" data-map-clear>Clear the names</button>' : ''}</p>
+      </form>
+      <p id="map-status" class="status" role="status"></p>
+      <div class="map-preview">${mapHtml(relayMap(map), (i) => map.helpers[i])}</div>
+    </details>`;
+}
+
 async function hostConsole(h) {
   const deck = await loadDeck(h.deck);
   const total = deck.slides.length;
   h.n = Math.min(Math.max(Number.isInteger(h.n) ? h.n : 1, 1), total);
   const n = h.n;
+  const { decks } = await loadDecks();
+  const at = decks.findIndex((d) => d.code === h.deck);
+  const following = n === total && at >= 0 ? decks[at + 1] : null;
   const s = deck.slides[n - 1];
   const tally = s.poll.length ? countVotes((h.votes || {})[`${deck.code}/${n}`], s.poll.length) : null;
   return `
@@ -552,25 +594,35 @@ async function hostConsole(h) {
       <span class="slide-count">${n} of ${total}</span>
       <button class="button" type="button" data-go="1"${n === total ? ' disabled' : ''}>Next</button>
     </nav>
-    <p class="actions"><button class="button quiet" type="button" data-copy-results>Copy the results</button> <a class="button quiet" href="#/live/${h.code}" target="_blank" rel="noopener">See what phones see</a> <button class="button quiet danger" type="button" data-close>Close the room</button></p>
+    ${following ? `<p class="next-deck"><button class="button" type="button" data-next-deck="${esc(following.code)}">Carry on with the next slides: ${esc(plainTitle(following.title))}</button></p>
+    <p class="hint">Same room and code; phones and the screen follow you.</p>` : ''}
+    <p class="actions"><button class="button quiet" type="button" data-copy-results>Copy the results</button> <button class="button quiet" type="button" data-map-show>${h.mapShown ? 'Hide the table map' : 'Show the table map on the screen'}</button> <a class="button quiet" href="#/live/${h.code}" target="_blank" rel="noopener">See what phones see</a> <button class="button quiet danger" type="button" data-close>Close the room</button></p>
     <p id="copy-status" class="status" role="status"></p>
     <div id="copy-fallback"></div>
+    ${mapSetup(h)}
     ${howHost()}`;
 }
 
-// Every poll in the deck as plain text, to paste into our session notes before the room closes.
+// Every poll in every deck the room used, as plain text, to paste into our session notes before the room closes.
 async function resultsText(h) {
-  const deck = await loadDeck(h.deck);
+  const { decks } = await loadDecks();
+  const used = new Set(Object.keys(h.votes || {}).map((k) => k.split('/')[0]).concat(h.deck));
   const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  const lines = [plainTitle(deck.title), `Room ${h.code}, ${day}`, ''];
-  deck.slides.forEach((s, i) => {
-    if (!s.poll.length) return;
-    const tally = countVotes((h.votes || {})[`${deck.code}/${i + 1}`], s.poll.length);
-    const total = sum(tally);
-    lines.push(`Slide ${i + 1}. ${plainTitle(s.title)}`);
-    s.poll.forEach((opt, j) => lines.push(`${opt}: ${tally[j]} (${share(tally[j], total)}%)`));
-    lines.push(plural(total, 'answer', 'answers'), '');
-  });
+  const lines = [];
+  for (const d of decks.filter((x) => used.has(x.code))) {
+    const deck = await loadDeck(d.code);
+    lines.push(plainTitle(deck.title));
+    if (lines.length === 1) lines.push(`Room ${h.code}, ${day}`);
+    lines.push('');
+    deck.slides.forEach((s, i) => {
+      if (!s.poll.length) return;
+      const tally = countVotes((h.votes || {})[`${deck.code}/${i + 1}`], s.poll.length);
+      const total = sum(tally);
+      lines.push(`Slide ${i + 1}. ${plainTitle(s.title)}`);
+      s.poll.forEach((opt, j) => lines.push(`${opt}: ${tally[j]} (${share(tally[j], total)}%)`));
+      lines.push(plural(total, 'answer', 'answers'), '');
+    });
+  }
   return lines.join('\n').trim() + '\n';
 }
 
@@ -621,7 +673,7 @@ let ctxRerender = () => {};
 
 async function runHost(main, ctx, h) {
   leaveLive();
-  const deck = await loadDeck(h.deck);
+  let deck = await loadDeck(h.deck);   // changes when the facilitator carries on with the next slides
   if (!location.hash.startsWith(`#/host/${h.code}`)) return;
   h.votes = h.votes && typeof h.votes === 'object' ? h.votes : {};
   const seen = new Map();   // random phone ids and when each was last heard; kept in memory only
@@ -655,7 +707,8 @@ async function runHost(main, ctx, h) {
     const tally = s.poll.length && h.show ? countVotes(h.votes[`${deck.code}/${h.n}`], s.poll.length) : null;
     const before = tally ? beforeFor(h, deck, h.n) : null;
     const timer = h.timer ? { timer: { left: Math.round(h.timer.end - Date.now()) } } : {};
-    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}), ...timer };
+    const map = h.mapShown ? { map: relayMap(savedMap()) } : {};
+    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}), ...timer, ...map };
   };
   const sendState = (extra) => { clearTimeout(pending); pending = null; if (conn.ready) conn.send({ ...stateMsg(), ...extra }); };
   const soon = () => { if (!pending) pending = setTimeout(() => sendState(), 300); };
@@ -737,7 +790,58 @@ async function runHost(main, ctx, h) {
       h.timer = null;
       timed('[data-timer-start]', '');
     });
+    main.querySelector('[data-next-deck]')?.addEventListener('click', async (e) => {
+      const code = e.currentTarget.dataset.nextDeck;
+      const { decks } = await loadDecks();
+      if (!decks.some((d) => d.code === code)) return;
+      deck = await loadDeck(code);
+      h.deck = code;
+      h.n = 1;
+      h.show = false;
+      if (h.timer && Date.now() >= h.timer.end) h.timer = null;
+      save();
+      sendState();
+      paint();
+    });
+    main.querySelector('[data-map-show]')?.addEventListener('click', () => {
+      h.mapShown = !h.mapShown;
+      save();
+      sendState();
+      paint('[data-map-show]');
+    });
+    const setup = main.querySelector('#map-setup');
+    setup?.addEventListener('toggle', () => { mapOpen = setup.open; });
+    main.querySelector('#map-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const tables = Number(form.elements.tables.value);
+      if (!Number.isInteger(tables) || tables < 1 || tables > MOST_TABLES) {
+        main.querySelector('#map-error').textContent = `Please give a number of tables from 1 to ${MOST_TABLES}.`;
+        form.elements.tables.focus();
+        return;
+      }
+      const names = form.elements.helpers.value.split('\n').map((x) => x.trim()).filter(Boolean);
+      if (names.length > MOST_HELPERS) {
+        main.querySelector('#map-error').textContent = `Please keep to ${MOST_HELPERS} helpers or fewer.`;
+        form.elements.helpers.focus();
+        return;
+      }
+      saveMap({ tables, helpers: names });
+      mapSaved('Table map saved.');
+    });
+    main.querySelector('[data-map-clear]')?.addEventListener('click', () => {
+      saveMap({ tables: savedMap().tables, helpers: [] });
+      mapSaved('Names cleared from this laptop.');
+    });
     wireCopy(main);
+  }
+
+  async function mapSaved(said) {
+    mapOpen = true;
+    if (h.mapShown) sendState();
+    await paint('#map-form button[type=submit]');
+    const el = main.querySelector('#map-status');
+    if (el) el.textContent = said;
   }
 
   async function timed(focus, said) {
