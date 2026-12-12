@@ -165,7 +165,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 
 .focus { list-style: none; margin: 0 0 1rem; padding: 0; }
 .focus li { margin: 0 0 0.4rem; color: var(--ink-soft); }
-.focus .move, .pill {
+.focus .move, .move-label .move, .pill {
   display: inline-block;
   margin-right: 0.35rem;
   padding: 0 0.5rem;
@@ -249,3 +249,45 @@ fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
   overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; border: 0;
 }
+
+/* ---------- v0.3: content pages and the five moves ---------- */
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 0; }
+
+.prose h2 { margin-top: 1.8rem; }
+.prose h3 { margin-top: 1.4rem; }
+.prose ul, .prose ol { padding-left: 1.3rem; margin: 0 0 1em; }
+.prose li { margin: 0 0 0.4rem; }
+.prose ul.menu { padding-left: 0; }
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.8rem 1.1rem;
+  border-left: 5px solid var(--accent);
+  background: var(--card);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: var(--step-1);
+}
+.prose blockquote p { margin: 0; }
+.prose code { font-size: 0.95em; background: #ebe8df; padding: 0.05rem 0.3rem; border-radius: 4px; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.table-wrap:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 1rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); }
+th { background: #eef3f1; }
+tr:last-child td { border-bottom: 0; }
+
+.moves { list-style: none; margin: 1.5rem 0; padding: 0; }
+.move-card {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius);
+}
+.move-card h2 { font-size: var(--step-1); margin: 0.4rem 0 0.5rem; }
+.move-card p { margin: 0 0 0.4rem; }
+.move-label { margin: 0; }
+.by-day { color: var(--ink-soft); font-size: 0.95rem; }

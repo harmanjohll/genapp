@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.3 (12 Dec 2026): the course, in Markdown
+
+- Course pages are Markdown files in `content/`, shown in the app with no build step. Edit a file on GitHub and the page changes. `content/README.md` says how.
+- The course: what it is, the five moves, the two formats, what you will have at 30, 60 and 90 days, where your data goes, and plain meanings of the words we use. All PROVISIONAL, drawn from the brief and from the 101's own lines.
+- The five moves now have their own page, shown by number and question until named.
+- Every content page ends on a next step: the next page in the course, or back to the course.
+- The page reader escapes everything and keeps links inside the app; links out open a new tab and say so.
+
 ## v0.2 (12 Dec 2026): Today, groups and the schedule
 
 - Today is the home screen: your next session, the one thing to do now, and the step after. On a session day it says so.

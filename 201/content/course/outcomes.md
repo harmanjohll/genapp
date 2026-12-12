@@ -1,0 +1,15 @@
+# What you will have at 30, 60 and 90 days
+
+Status: PROVISIONAL
+
+You set your own goals for each stage, and track them on this app. The showcase is how we know it worked.
+
+| By day | Moves | What you will have |
+|---|---|---|
+| 30 | 1, 2, 3 | An agent running a usual task for you, with checks that come back to you |
+| 60 | 4 | A demonstration for teachers of what learning could look like, and one changed teacher or admin workflow |
+| 90 | 5 | A finished product, tested with someone else, shown at the showcase with its impact |
+
+## How we know it worked
+
+At the showcase, each of us brings one thing we built, one check we put on it, and one thing that broke. The thing that broke matters as much as the build: it shows where the check was needed.

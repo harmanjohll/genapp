@@ -41,7 +41,7 @@ export function inDays(n) {
   return '';
 }
 
-async function text(path) {
+export async function text(path) {
   const res = await fetch(path, { cache: 'no-cache' });
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
   return res.text();
@@ -53,11 +53,7 @@ export async function loadSchedule() {
   if (cached) return cached;
   const [schedSrc, movesSrc] = await Promise.all([text('content/schedule.md'), text('content/moves.md')]);
 
-  const moves = {};
-  for (const row of table(sections(movesSrc).intro)) {
-    const n = Number(row.move);
-    if (n) moves[n] = { n, name: row.name || '', question: row.question || '' };
-  }
+  const moves = parseMoves(movesSrc);
 
   const doc = sections(schedSrc);
   const provisional = /provisional/i.test(fields(doc.intro).status || '');
@@ -94,6 +90,22 @@ export function standing(sessions, todayIso) {
   if (i === -1) return { state: 'after', current: null, next: null, last: dated[dated.length - 1] || null };
   const current = dated[i];
   return { state: current.date === todayIso ? 'today' : 'before', current, next: dated[i + 1] || null };
+}
+
+// content/moves.md: one "## Move N" section each, with Name, Question, Covers and By day lines.
+export function parseMoves(src) {
+  const moves = {};
+  for (const sec of sections(src).list) {
+    const n = Number((sec.title.match(/\d+/) || [])[0]);
+    if (!n) continue;
+    const f = {};
+    for (const line of sec.body.split('\n')) {
+      const m = line.match(/^(Name|Question|Covers|By day):[ \t]*(.*)$/i);
+      if (m) f[m[1].toLowerCase()] = m[2].trim();
+    }
+    moves[n] = { n, name: f.name || '', question: f.question || '', covers: f.covers || '', byDay: f['by day'] || '' };
+  }
+  return moves;
 }
 
 export const moveLabel = (m) => (m.name ? m.name : `Move ${m.n}`);
