@@ -325,6 +325,8 @@ async function newContext(opts) {
 const visits = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8')).visit;
 const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(sep).join('/')), ...visits];
 const seen = new Set();
+// A guard against a crawl that never ends: five decks of slides need about 170 screens.
+const MOST_VISITS = 220;
 const { chromium } = require('playwright');
 // axe loads from this site, as any script must under the page's security policy.
 const axeUrl = '/' + relative(REPO, require.resolve('axe-core/axe.min.js')).split(sep).join('/');
@@ -343,7 +345,7 @@ try {
     const seed = typeof item === 'string' ? null : item.store;
     const key = page + (seed ? ' ' + JSON.stringify(seed) : '');
     if (seen.has(key)) continue;
-    if (seen.size >= 150) { fail('visits   cap', [`stopped at 150 visits; ${queue.length + 1} left unchecked. Raise the cap or trim visits.json`]); break; }
+    if (seen.size >= MOST_VISITS) { fail('visits   cap', [`stopped at ${MOST_VISITS} visits; ${queue.length + 1} left unchecked. Raise the cap or trim visits.json`]); break; }
     seen.add(key);
     const url = `${base}/${page}`;
     const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');

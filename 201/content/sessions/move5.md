@@ -1,0 +1,133 @@
+# Who used it, and did it help them?
+
+Status: PROVISIONAL
+Move: 5
+
+---
+
+## We put it where someone else can use it
+
+This hour, we take what we have built and put it live, then plan who will test it before day 90, and who we will teach it to next. A build that stays on our own laptop helps one person; once it is live, others can try it, tell us what broke, and pass it on.
+
+Notes: Open with something you shipped that someone used in a way you did not expect, or something that broke the day it went live. Keep it under two minutes.
+
+---
+
+## Walking in: how ready are you to put something live for others to use?
+
+Poll:
+- Not ready yet
+- Ready, with some help
+- Ready on my own
+
+Notes: Leave the result up. We ask the same question at the end, and compare.
+
+---
+
+## How far is a prompt from a live link?
+
+CoCher and SgSL, two tools from the 101, were built in a browser on a free account and put live on GitHub Pages, where anyone with the link can open them.
+
+Putting a tool live takes five steps and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for.
+
+[CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/)
+
+Notes: Wow to show, from the 101. Open one on the screen and the other on a phone. Then say plainly that a public page may hold made up data only, which leads into the next slide.
+
+---
+
+## We keep public tools to made up data
+
+A page on GitHub Pages is public, so anyone with the link can open it, and it holds made up names and numbers only. When a tool needs real names, records or official figures, it belongs on AIBots, where public officers had built more than 20,000 bots for their own jobs by the time of the Ministry of Digital Development and Information's reply in Parliament.
+
+[The Ministry's reply in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/)
+
+Notes: The figure was checked by web search on 12 Dec 2026, with the move 5 practice task; open the reply once before presenting. The line we drew in Move 1 holds at the last step too.
+
+---
+
+## Let's put one small tool live
+
+Time: 20 minutes
+
+Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker, and build it as one file with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five steps.
+
+Made up names and numbers only, please, since a public page holds nothing real. A tool that needs real records is built on Pair or AIBots instead.
+
+[The practice task, with the prompt and the five steps](#/practice/move5)
+
+Notes: Card B and the five steps to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public; then give it a few minutes.
+
+---
+
+## Is yours live?
+
+Poll:
+- Live, with a link
+- Built, not live yet
+- Still building
+
+Notes: Ask a leader whose tool is live to open it on a neighbour's phone. Anyone still building can finish before the next session; table helpers, please pair them with someone whose tool is live.
+
+---
+
+## Did it save them time, or add to their load?
+
+A 2026 study interviewed nine principals in the United States who had won the NASSP's Digital Principals Award. They saw AI's main value in taking tasks off educators, so that the time goes to teaching, and they warned that leaning on it too much could weaken students' thinking.
+
+So let's test our builds with the people who use them: one colleague, without us beside them, for a few days. Then we ask whether it saved them time or added to their load, and write down what they say, in their own words.
+
+Talk: Who will test yours? Describe them to your table by role, and say what you will ask them.
+
+[The study, in Frontiers in Education](https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full)
+
+Notes: Checked by web search on 13 Dec 2026, through the article's abstract and Baylor University's release about it; open the article once before presenting. The questions match the day 90 card on the showcase page.
+
+---
+
+## Can a colleague start without us?
+
+A tool spreads when the next person can start on their own, so let's write the help they need, short enough to read on a phone.
+
+Time: 5 minutes
+
+Task: 5 minutes. Write three lines for a colleague: what the tool is for, the first thing to tap, and what to do when it goes wrong. Use made up examples only, and keep anything official on Pair or AIBots.
+
+Notes: This is the teaching part of Move 5. The three lines go on the tool's own page, or into the message that sends the link. The lead teachers from Move 4 are the first people to teach it to.
+
+---
+
+## What will you bring to the showcase?
+
+Time: 10 minutes
+
+Task: 10 minutes. Open your day 90 showcase card, and draft your three minutes: what you finished and who it is for, who tested it, what changed for them, the check on it now, and what broke along the way.
+
+Keep to public or made up material, with roles in place of names. Anything official stays on Pair or AIBots, and out of the room.
+
+[Your showcase card](#/showcase)
+
+Notes: A showcase turn is about three minutes, with a minute for a question. The card holds the questions, and leaders fill it in a little at a time between now and day 90.
+
+---
+
+## Walking out: how ready are you now to put something live for others to use?
+
+Poll:
+- Not ready yet
+- Ready, with some help
+- Ready on my own
+
+Notes: Show this beside the walking in result, and ask a leader whose answer moved what moved it.
+
+---
+
+## Keep your shipping plan
+
+Card:
+- What I put live, and where to find it
+- Who will test it, by role, and by when
+- What I will ask them
+- Who I will teach it to next, by role
+
+Notes: Leaders keep this card in their journal, and it feeds their day 90 plan. Ask them to bring what their tester said, in the tester's own words, to the showcase.
