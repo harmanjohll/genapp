@@ -2,6 +2,11 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.34 (13 Dec 2026): Start afresh, a tap away
+
+- Harman asked for a reset he can find. Start afresh is now in the footer of every screen, and at the foot of Today, as well as in the menu. It still lists what would go, offers a backup first, and clears only after a second tap.
+- The footer leaves it out on Start afresh itself, and on the projector screen, where the footer steps aside.
+
 ## v0.33 (13 Dec 2026): the review list, folded by date
 
 - The review list now shows the pages needed next in full, with any already needed, and folds each later date to one line that says how many pages wait there (audit 28, F41). On a phone it falls from 8841 pixels to 6119, with three more pages on it than at the audit.

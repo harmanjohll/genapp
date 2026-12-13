@@ -1185,6 +1185,19 @@ async function resetFlow() {
     await p.goto(`${base}/201/#/reset/done`, { waitUntil: 'networkidle' });
     await ready();
     if (!(await ours()).includes('201:host') || /This phone is clear/.test(await text())) problems.push('#/reset/done with something kept says the phone is clear, or cleared it');
+    if (await p.isVisible('footer a[href="#/reset"]')) problems.push('the footer offers Start afresh on its own screen');
+
+    // Start afresh is a tap away on Today, on a session day and after the last one, and in the footer of every other screen (v0.34).
+    for (const [on, what] of [['2027-02-23', 'a session day'], ['2027-12-31', 'after the last session']]) {
+      await p.goto(`${base}/201/?group=days&on=${on}#/today`, { waitUntil: 'networkidle' });
+      await ready();
+      if (!(await p.locator('main .afresh a[href="#/reset"]').count())) problems.push(`Today on ${what} has no Start afresh link`);
+      if (!(await p.isVisible('footer a[href="#/reset"]'))) problems.push(`the footer on Today, ${what}, has no Start afresh link`);
+    }
+    await p.goto(`${base}/201/#/schedule`, { waitUntil: 'networkidle' });
+    await ready();
+    await p.click('footer a[href="#/reset"]');
+    if (!(await p.waitForFunction(() => location.hash === '#/reset' && /^Start afresh/.test(document.title), null, { timeout: 5000 }).catch(() => null))) problems.push('the footer link does not open Start afresh');
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);

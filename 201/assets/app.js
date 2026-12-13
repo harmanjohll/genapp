@@ -128,6 +128,7 @@ async function today() {
         <p>Whatever you keep in this app stays on this phone, and nowhere else, so a backup now and then keeps it safe. <a href="#/keep">Keep your work safe</a></p>
       </section>
       <p><a class="button quiet" href="#/schedule">See every session</a></p>
+      ${afreshLine}
       ${howToday()}`;
   }
 
@@ -186,8 +187,12 @@ async function today() {
       ${s.state === 'today' ? '' : '<p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>'}
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
+    ${afreshLine}
     ${howToday()}`;
 }
+
+// Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.
+const afreshLine = '<p class="aside afresh">Trying the course again from the start, or passing this phone to someone else? <a href="#/reset">Start afresh on this phone</a></p>';
 
 function howToday() {
   return `
