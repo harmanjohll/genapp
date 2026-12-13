@@ -15,6 +15,7 @@ import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } f
 import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { review } from './review.js';
+import { reset, wireReset } from './reset.js';
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -33,7 +34,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -47,7 +48,7 @@ const ctx = {
 };
 
 const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -73,6 +74,7 @@ async function render() {
   if (name === 'calendar') await wireCalendar(main, ctx);
   if (name === 'showcase' || name === 'show') await wireShowcase(main);
   if (name === 'keep') wireKeep(main, ctx);
+  if (name === 'reset') wireReset(main);
   if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -289,6 +291,7 @@ async function menu() {
         <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals</span></a></li>
         <li><a href="#/showcase"><span class="menu-name">Your showcase</span><span class="menu-meta">Your card for day 30 and day 90</span></a></li>
         <li><a href="#/keep"><span class="menu-name">Keep your work safe</span><span class="menu-meta">A backup, or a move to a new phone</span></a></li>
+        <li><a href="#/reset"><span class="menu-name">Start afresh</span><span class="menu-meta">Clear this phone and begin again</span></a></li>
       </ul>
       <h2 class="menu-group">About the course</h2>
       <ul class="menu">

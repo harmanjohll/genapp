@@ -165,6 +165,7 @@ export async function keep() {
       <p>Chrome clears a site's saved work only when the phone runs short of space, and this app asks it to keep ours. To put the app on your Home Screen, tap the menu, then Add to Home screen or Install app.</p>
     </section>
     <p><a class="button quiet" href="#/journal">Your journal</a></p>
+    <p class="aside">Trying the course again from the start, or passing this phone to someone else? <a href="#/reset">Start afresh on this phone</a></p>
     <details class="how">
       <summary>How this screen works</summary>
       <p>A backup is one file with your journal, your plans and your showcase cards. Keep it somewhere private, such as your own files; it holds everything you wrote. A restore adds only what this phone does not have yet, so nothing here is overwritten.</p>

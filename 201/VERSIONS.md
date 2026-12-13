@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.28 (13 Dec 2026): start afresh on this phone
+
+- A new screen, Start afresh, clears everything this app keeps on this phone, so it opens as it would for a leader seeing it for the first time. It helps when we want to try the course again from the start, and before we pass a shared phone or tablet to someone else.
+- It lists what would go (the group, the journal, plans and showcase cards, answers in the slides, the last live room, and a few small settings), offers a backup first when there is writing to keep, and clears only after a second tap. Keep it all steps back.
+- A facilitator running a room is asked to close it first, so the phones following it know it has ended.
+- It sits in the menu, under what is yours on this phone, and on Keep your work safe, the review list and the console.
+- It clears only this app's own saved state. The other apps at the same address, and anything a live room has already counted, are left as they are.
+
 ## v0.27 (13 Dec 2026): slides for the showcase
 
 - The showcases now have their own slides, for day 30 and day 90 alike: what we show and why breaks are welcome, a check of what is on show before anyone shows it, circles of six at tables with three minutes and a question each, a talk and a poll on where our builds broke, one build from each table to the whole room, a plan for the next stage, a walking in and walking out poll, and a take home card of what we will borrow. PROVISIONAL, for Harman's review.

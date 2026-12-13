@@ -59,4 +59,25 @@ export const store = {
     if (persistent) { try { localStorage.removeItem(NS + key); } catch { /* ignore */ } }
     memory.delete(key);
   },
+
+  // Every key this app keeps in this browser, without the prefix.
+  keys() {
+    const out = new Set(memory.keys());
+    if (persistent) {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(NS)) out.add(k.slice(NS.length));
+        }
+      } catch { /* blocked: memory only */ }
+    }
+    return [...out];
+  },
+
+  // Start afresh (v0.28): remove every key of this app's, and nothing else. The same address serves
+  // the other apps in genapp, so their keys, which carry other prefixes, are left as they are.
+  clearAll() {
+    for (const k of this.keys()) this.remove(k);
+    memory.clear();
+  },
 };

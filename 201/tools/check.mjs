@@ -507,6 +507,7 @@ try {
   await pptxFlow();
   await reviewFlow();
   await todayMenuFlow();
+  await resetFlow();
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
@@ -1073,7 +1074,7 @@ async function todayMenuFlow() {
       let el = h && h.nextElementSibling; while (el && !el.matches('ul')) el = el.nextElementSibling;
       return el ? [...el.querySelectorAll('a')].map((a) => a.getAttribute('href')) : [];
     });
-    if (yours.join(' ') !== '#/journal #/plans #/showcase #/keep') problems.push(`Yours, on this phone holds ${yours.join(' ')}`);
+    if (yours.join(' ') !== '#/journal #/plans #/showcase #/keep #/reset') problems.push(`Yours, on this phone holds ${yours.join(' ')}`);
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
@@ -1082,6 +1083,79 @@ async function todayMenuFlow() {
 }
 
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
+
+// ---------- Start afresh: shows what goes, offers a backup, clears only this app's keys, and only after two taps (v0.28) ----------
+async function resetFlow() {
+  const problems = [];
+  // No relay key from newContext here: the flow counts every key, and the reset screen needs no relay.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const ours = () => p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('201:')).sort());
+  const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  const text = async () => (await p.textContent('main')).replace(/\s+/g, ' ');
+  try {
+    await p.goto(`${base}/201/?on=2027-02-24#/reset`, { waitUntil: 'networkidle' });
+    await ready();
+    if (!/holds nothing from this app yet/.test(await text())) problems.push('an empty phone is not told it holds nothing');
+    if (await p.locator('[data-reset-ask]').count()) problems.push('an empty phone is offered the clear button');
+
+    await p.evaluate(() => {
+      const put = (k, v) => localStorage.setItem(`201:${k}`, JSON.stringify(v));
+      put('group', 'days');
+      put('journal', [{ id: 'r1', kind: 'note', date: '2027-02-24', session: '', answers: [{ prompt: 'Note', text: 'Ask for sources.' }], created: '2027-02-24T10:00:00.000Z', updated: '2027-02-24T10:00:00.000Z' }]);
+      put('polls', { 'move1/2': 1 });
+      put('live', { code: 'K7Q2', voter: 'aaaaaaa9' });
+      put('calendar', { group: 'days', on: '2027-02-20', reminder: 'none', sessions: [] });
+      localStorage.setItem('other:keep', 'x');   // another app at this address
+    });
+    await p.reload({ waitUntil: 'networkidle' });
+    await ready();
+    const items = await p.$$eval('#reset-holds ~ ul li', (lis) => lis.map((l) => l.textContent.trim()));
+    const want = ['Your group (the three day group)', '1 journal entry', 'Your answers in the session slides', 'Your place in live room K7Q2'];
+    for (const w of want) if (!items.includes(w)) problems.push(`the list of what goes lacks "${w}": ${items.join(' | ')}`);
+    if (!items.some((i) => /small settings/.test(i))) problems.push('the list does not mention the small settings');
+    if (!(await p.locator('#reset-keep ~ p a[href="#/keep"]').count())) problems.push('there is writing, and no offer of a backup first');
+    if (!(await p.isVisible('[data-reset-ask]')) || await p.isVisible('[data-reset-go]')) problems.push('the first tap is not the only button showing');
+    if ((await ours()).length !== 5) problems.push(`opening the screen changed what is kept: ${(await ours()).join(', ')}`);
+
+    await p.click('[data-reset-ask]');
+    if (!(await p.isVisible('[data-reset-go]'))) problems.push('the first tap does not ask to confirm');
+    if (await p.evaluate(() => document.activeElement && document.activeElement.id) !== 'reset-q') problems.push('the question does not take focus after the first tap');
+    problems.push(...(await axeScan(p)).map((x) => `axe while asking to confirm: ${x}`));
+    await p.click('[data-reset-keep]');
+    if (await p.isVisible('[data-reset-go]') || !(await p.isVisible('[data-reset-ask]'))) problems.push('Keep it all does not step back');
+    if ((await ours()).length !== 5) problems.push('Keep it all cleared something');
+
+    await p.click('[data-reset-ask]');
+    await p.waitForTimeout(500);
+    await Promise.all([p.waitForEvent('load'), p.click('[data-reset-go]')]);
+    await ready();
+    if (!p.url().endsWith('?on=2027-02-24#/reset/done')) problems.push(`after clearing, the address is ${p.url()}`);
+    if ((await ours()).length) problems.push(`keys left after clearing: ${(await ours()).join(', ')}`);
+    if (await p.evaluate(() => localStorage.getItem('other:keep')) !== 'x') problems.push('clearing touched another app\'s key');
+    if (!/This phone is clear/.test(await text())) problems.push('the screen after clearing does not say the phone is clear');
+    await p.click('main a[href="#/today"]');
+    await p.waitForSelector('#group-form');
+    if ((await p.textContent('h1')).trim() !== 'Which group are you in?') problems.push('after clearing, Today does not ask for the group');
+
+    // A facilitator running a room is asked to close it first, and is offered no clear button.
+    await p.evaluate(() => localStorage.setItem('201:host', JSON.stringify({ code: 'K7Q2', id: 'hostcheck1', deck: 'move1', n: 2, show: false, votes: {} })));
+    await p.goto(`${base}/201/#/reset`, { waitUntil: 'networkidle' });
+    await ready();
+    if (!(await p.locator('#reset-room').count()) || await p.locator('[data-reset-ask]').count()) problems.push('a running room does not ask to be closed first');
+    // The address #/reset/done clears nothing on its own.
+    await p.goto(`${base}/201/#/reset/done`, { waitUntil: 'networkidle' });
+    await ready();
+    if (!(await ours()).includes('201:host') || /This phone is clear/.test(await text())) problems.push('#/reset/done with something kept says the phone is clear, or cleared it');
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     start afresh', problems); else pass('flow     start afresh');
+}
 
 async function reviewFlow() {
   const problems = [];
