@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.24 (13 Dec 2026): a thinner Today, and the menu in three groups
+
+- On a session day, Today keeps what helps in the room: join the live session, open the slides, the learning log (with more space above it), and the practice tasks for after. The calendar and the plans wait for another day. On Day 1 that is 9 things to tap instead of 11.
+- In the week before a session, Put every session in your calendar moves up to What to do now, since that is when it helps most.
+- The menu falls into three groups: our sessions, what is yours on this phone, and about the course. Keep your work safe joins the second group, and every description fits on one line, so the menu is shorter than before with one more item.
+- The checks open Today on a session day, the week before and two weeks before, and look for the three groups in the menu.
+
 ## v0.23 (13 Dec 2026): what happened when we tried it at school?
 
 - Decks 2 to 5 now open with what happened since we last met: ten minutes of talk at tables about what each of us tried and what the colleague on the other end made of it, by role and never by name, with a poll (It worked, It half worked, It broke, I have not tried it yet) so the facilitator knows which stories to ask for. PROVISIONAL, for Harman's review.
