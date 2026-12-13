@@ -169,6 +169,15 @@ Needed: move 5
 - Is 20 minutes long enough to put one small tool live?
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 
+## sessions/showcase.md
+
+Shows at: #/slides/showcase/1
+Needed: day 30 showcase
+
+- Circles of six at tables, then one build from each table to the room: is that the afternoon you want?
+- The poll on where our builds broke.
+- One set of slides serves both day 30 and day 90. Should day 90 have its own?
+
 ## showcase.md
 
 Shows at: #/showcase

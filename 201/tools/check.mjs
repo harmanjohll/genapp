@@ -1061,6 +1061,9 @@ async function todayMenuFlow() {
     await p.goto(`${base}/201/?group=chats&on=2027-01-28#/today`, { waitUntil: 'networkidle' });
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (await p.locator('a[href="#/slides/opening/1"]').count()) problems.push('Today on Chat 2 offers the opening slides');
+    await p.goto(`${base}/201/?group=chats&on=2027-04-08#/today`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+    if (!(await p.locator('.card.next a[href="#/slides/showcase/1"]').count())) problems.push('Today on the day 30 showcase does not open its slides');
 
     await at('', '#/menu');
     const groups = await p.$$eval('nav .menu-group', (hs) => hs.map((h) => h.textContent.trim()));
@@ -1147,7 +1150,7 @@ async function pptxFlow() {
     await p.goto(`${base}/201/#/slides`, { waitUntil: 'networkidle' });
     await p.waitForSelector('#pptx-form');
     const codes = await p.$$eval('#pptx-deck option', (os) => os.map((o) => o.value));
-    if (codes.length < 6) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 6`);
+    if (codes.length < 7) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 7`);
     if (/still writing the slides/.test(await p.textContent('main'))) problems.push('the slides list still says the other decks are being written');
     for (const code of codes) {
       const src = readFileSync(join(APP, 'content/sessions', `${code}.md`), 'utf8').replace(/\r/g, '');
@@ -1156,7 +1159,7 @@ async function pptxFlow() {
       const say = (what) => problems.push(`${code}: ${what}`);
       await p.selectOption('#pptx-deck', code);
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#pptx-form button[type=submit]')]);
-      if (!/^AI and Leadership 201, (move \d|the opening)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
+      if (!/^AI and Leadership 201, (move \d|the opening|the showcase)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
       const { parts, listed, first } = unzipStored(readFileSync(await dl.path()));
       await p.waitForFunction(() => /in your downloads/.test(document.querySelector('#pptx-status')?.textContent || ''), null, { timeout: 5000 });
       if (!new RegExp(`Your copy of ${chunks.length + 1} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');

@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Each move has its own slides, and a session uses the slides for the moves it works on. The opening chat has its own slides too, for any session whose name says opening; the three day group can run them at the start of Day 1. The order here is the order the console carries on in.
+Each move has its own slides, and a session uses the slides for the moves it works on. The opening chat and the showcases have their own slides too, for any session whose name says opening or showcase; the three day group can run the opening slides at the start of Day 1. The order here is the order the console carries on in.
 
 - [Where do we start, and where will we be by day 90?](opening.md): Opening
 - [What must stay human, and what is safe?](move1.md): Move 1
@@ -10,3 +10,4 @@ Each move has its own slides, and a session uses the slides for the moves it wor
 - [What will I hand to an agent, and what will I check?](move3.md): Move 3
 - [What does it need, and who does it serve?](move4.md): Move 4
 - [Who used it, and did it help them?](move5.md): Move 5
+- [What did we build, and what did it change?](showcase.md): Showcase
