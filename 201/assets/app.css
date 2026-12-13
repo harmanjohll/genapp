@@ -591,6 +591,23 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .review-done { padding-left: 1.2rem; }
 .review-done li { margin: 0 0 0.75rem; }
 .review-when h2 { margin: 2rem 0 0.25rem; }
+/* v0.33: later dates fold to one line each. */
+.review-later > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); font-weight: 600; }
+.review-later > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.review-later[open] > summary { margin-bottom: 0.5rem; }
+/* v0.33: every fold shows a small marker that turns as it opens, so it reads as something to open. */
+.how > summary::before, .example details > summary::before, .review-later > summary::before {
+  content: '';
+  flex: none;
+  margin-right: 0.6rem;
+  border-left: 0.45em solid currentColor;
+  border-top: 0.32em solid transparent;
+  border-bottom: 0.32em solid transparent;
+}
+.how[open] > summary::before, .example details[open] > summary::before, .review-later[open] > summary::before { transform: rotate(90deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .how > summary::before, .example details > summary::before, .review-later > summary::before { transition: transform 150ms ease; }
+}
 .review-when .example h3 { font-size: var(--step-1); margin: 0.2rem 0 0.3rem; }
 
 /* ---------- v0.24: a thinner Today, and the menu in three groups ---------- */

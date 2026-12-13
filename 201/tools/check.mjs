@@ -1402,6 +1402,28 @@ async function reviewFlow() {
     if (done.length !== approved) problems.push(`the approved list holds ${done.length} pages, want ${approved}: ${JSON.stringify(done)}`);
     const m1 = items.find((i) => i.path === 'sessions/move1');
     if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== '2027-01-28') problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
+
+    // The pages needed next show in full, and later dates fold to one line each (v0.33, audit 28, F41).
+    const folds = () => p.$$eval('.review-when', (ss) => ss.map((x) => ({
+      open: x.classList.contains('review-now'),
+      folded: !!x.querySelector('details.review-later:not([open])'),
+      says: x.querySelector('.review-later > summary')?.textContent.trim() || '',
+      n: x.querySelectorAll('.review-item').length,
+      seen: [...x.querySelectorAll('.review-item')].filter((i) => i.checkVisibility()).length,   // a closed fold keeps its boxes, unseen
+    })));
+    const f1 = await folds();
+    if (!f1[0]?.open || f1[0].seen !== f1[0].n) problems.push('the pages needed next are not all shown');
+    f1.slice(1).forEach((g, i) => {
+      if (g.open || !g.folded || g.seen) problems.push(`the date after next, number ${i + 2}, is not folded`);
+      if (g.says !== (g.n === 1 ? 'Show the one page' : `Show these ${g.n} pages`)) problems.push(`a fold says "${g.says}" for ${g.n} pages`);
+    });
+    await p.click('.review-later >> nth=0 >> summary');
+    if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
+    await p.goto(`${base}/201/?on=2027-02-01#/review`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.review-count');
+    const f2 = await folds();
+    const opened = f2.map((g) => g.open);
+    if (opened.slice(0, 3).join() !== 'true,true,true' || opened.slice(3).some(Boolean)) problems.push(`on 1 Feb 2027 the open dates are ${opened.join(', ')}, want the two already needed and the next one`);
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);

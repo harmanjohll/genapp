@@ -94,13 +94,19 @@ export async function review(rest, ctx) {
           ${p.checks.length ? `<ul class="review-checks">${p.checks.map((c) => `<li>${inline(c)}</li>`).join('')}</ul>` : ''}
           <p class="actions">${p.shows ? `<a class="button quiet" href="${p.shows}">Read it<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}${list.editAt ? ` <a class="button quiet" href="${esc(list.editAt + p.path)}.md" rel="noopener" target="_blank">Edit it on GitHub<span class="visually-hidden">: ${esc(p.title)} (opens a new tab)</span></a>` : ''}</p>
         </li>`;
+  // The pages needed next, and any needed already, show in full; later dates fold to one line each (v0.33, audit 28, F41),
+  // so a sitting of ten minutes starts and ends with one date.
+  const next = groups.find((g) => g.when && g.when.date >= today);
+  const open = (g) => !!g.when && (g.when.date < today || g === next);
   const section = (g) => {
     const { h, sub } = heading(g.when);
+    const n = g.items.length;
+    const listed = `<ol class="examples">${g.items.map(item).join('')}</ol>`;
     return `
-    <section class="review-when">
+    <section class="review-when${open(g) ? ' review-now' : ''}">
       <h2>${h}</h2>
       ${sub ? `<p class="example-tags">${sub}</p>` : ''}
-      <ol class="examples">${g.items.map(item).join('')}</ol>
+      ${open(g) ? listed : `<details class="review-later"><summary>Show ${n === 1 ? 'the one page' : `these ${n} pages`}</summary>${listed}</details>`}
     </section>`;
   };
   const count = drafts.length === 1 ? 'One page to review' : `${drafts.length} pages to review`;
@@ -108,7 +114,7 @@ export async function review(rest, ctx) {
     ${list.draft ? '<p class="tag">Draft</p>' : ''}
     <p class="eyebrow">For facilitators</p>
     <h1>${inline(list.title || 'Which page shall we review next?')}</h1>
-    <p>Every page we drafted carries a Draft tag until you approve it. Here they are in the order leaders first need them, by the dates in the schedule, with what to check in each.</p>
+    <p>Every page we drafted carries a Draft tag until you approve it. Here they are in the order leaders first need them, by the dates in the schedule, with what to check in each. The pages needed next are open; later dates wait, folded, until we get to them.</p>
     <p>To approve a page, please read it in the app, then open it on GitHub, tap the pencil and delete its Status line.</p>
     <p class="review-count">${drafts.length ? `${count}, and ${approved.length} approved.` : `Every page is approved (${approved.length} in all). Thank you.`}</p>
     ${groups.map(section).join('')}

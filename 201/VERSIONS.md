@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.33 (13 Dec 2026): the review list, folded by date
+
+- The review list now shows the pages needed next in full, with any already needed, and folds each later date to one line that says how many pages wait there (audit 28, F41). On a phone it falls from 8841 pixels to 6119, with three more pages on it than at the audit.
+- The 14 pages needed by the first session are still one long date, since all of them are needed then. Each later sitting opens one fold.
+- Every fold in the app now shows a small marker that turns as it opens, so it reads as something to open.
+
 ## v0.32 (13 Dec 2026): a lighter start
 
 - The live room's code now loads only when one of its screens opens: joining a room, the screen view or the console. Today and the other screens no longer wait for it, so a leader on a weak connection in a hall sees Today sooner. What a phone loads before its first tap falls from 242 KB to 184 KB (audit 28, F28).
