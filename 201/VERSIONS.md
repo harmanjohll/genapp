@@ -2,6 +2,11 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.19 (13 Dec 2026): the move 4 slides
+
+- The fourth deck, What does it need, and who does it serve?, drafted from the 101: what the AI needs from us (a skill, a connector and memory, with the hawker stall pictures, and a Project as the bridge to AIBots), a demonstration of an agent reaching live data on a made up account, the case of the agent that deleted a live database, the relay in threes with a parent letter skill, the OECD's finding on what stays when the tool is gone, Estonia's lead teachers, a sketch of the day 60 demonstration, and a take home card. PROVISIONAL, for Harman's review.
+- The move 3 slides now carry on into move 4, in the same room.
+
 ## v0.18 (13 Dec 2026): the move 3 slides
 
 - The third deck, What will I hand to an agent, and what will I check?, drafted from the 101: what makes an agent keep going, the five layers of an agent, a slow cook task the facilitator sets going at the start and opens at the end, the survey themes task with a poll on whether the counts matched, the Consult case on checking the checker, a handover plan built on the four habits of AI Fluency, and a take home card. PROVISIONAL, for Harman's review.
