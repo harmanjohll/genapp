@@ -488,6 +488,7 @@ try {
   await flows();
   await pptxFlow();
   await reviewFlow();
+  await todayMenuFlow();
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
@@ -1003,6 +1004,52 @@ function unzipStored(buf) {
   }
   const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   return { parts, listed: end >= 0 ? buf.readUInt16LE(end + 10) : -1, first: parts.keys().next().value };
+}
+
+// ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
+
+async function todayMenuFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const at = async (q, hash) => {
+    await p.goto(`${base}/201/?group=days${q}${hash}`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const has = (sel, text) => p.locator(sel, { hasText: text }).count();
+  try {
+    await at('&on=2027-02-23', '#/today');
+    if (await has('main a[href="#/calendar"]', 'Put every session')) problems.push('on a session day, Today still offers the calendar');
+    if (await has('main a[href="#/plans"]', 'plans')) problems.push('on a session day, Today still offers the plans');
+    if (!(await has('.card.next a[href="#/journal/log"]', 'learning log'))) problems.push('on a session day, Today does not offer the learning log');
+    if (!(await has('main a[href="#/practice/move1"]', 'practice task'))) problems.push('on a session day, Today does not offer the practice task');
+    const gap = await p.evaluate(() => {
+      const a = document.querySelector('.card.next .actions'); const log = document.querySelector('.card.next .after-actions');
+      return a && log ? log.getBoundingClientRect().top - a.getBoundingClientRect().bottom : -1;
+    });
+    if (gap < 20) problems.push(`the learning log link sits ${gap}px under the buttons, want at least 20`);
+
+    await at('&on=2027-02-16', '#/today');
+    if (!(await has('.card.next a[href="#/calendar"]', 'Put every session'))) problems.push('in the week before a session, the calendar is not under What to do now');
+    if (!(await has('main a[href="#/plans"]', 'plans'))) problems.push('before a session, Today does not offer the plans');
+    await at('&on=2027-02-09', '#/today');
+    if (await has('.card.next a[href="#/calendar"]', 'Put every session')) problems.push('two weeks before a session, the calendar is under What to do now');
+    if (!(await has('.card:not(.next) a[href="#/calendar"]', 'Put every session'))) problems.push('two weeks before a session, the calendar is not under What comes next');
+
+    await at('', '#/menu');
+    const groups = await p.$$eval('nav .menu-group', (hs) => hs.map((h) => h.textContent.trim()));
+    if (groups.join('|') !== 'Our sessions|Yours, on this phone|About the course') problems.push(`the menu groups are ${groups.join(', ')}`);
+    const yours = await p.evaluate(() => {
+      const h = [...document.querySelectorAll('nav .menu-group')].find((x) => /Yours/.test(x.textContent));
+      let el = h && h.nextElementSibling; while (el && !el.matches('ul')) el = el.nextElementSibling;
+      return el ? [...el.querySelectorAll('a')].map((a) => a.getAttribute('href')) : [];
+    });
+    if (yours.join(' ') !== '#/journal #/plans #/showcase #/keep') problems.push(`Yours, on this phone holds ${yours.join(' ')}`);
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     Today and the menu', problems); else pass('flow     Today and the menu');
 }
 
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------

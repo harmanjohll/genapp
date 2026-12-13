@@ -140,7 +140,9 @@ async function today() {
   const cal = calendarState(g);
   const calNow = cal.added && !cal.current
     ? `<p>${esc(changeLine(cal))} <a href="#/calendar">Update your calendar</a></p>` : '';
-  const calNext = cal.added ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
+  // The calendar helps most in the week before a session, so it moves up then; on a session day it waits (audit 14, F21).
+  const weekBefore = s.state === 'before' && n <= 7;
+  const calLink = cal.added || s.state === 'today' ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
   const backup = backupLine();
   const doNow = s.state === 'today'
     ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
@@ -160,9 +162,10 @@ async function today() {
       <h2 id="now">What to do now</h2>
       <p>${esc(doNow)}</p>
       ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
-      ${s.state === 'today' ? '<p><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
+      ${s.state === 'today' ? '<p class="after-actions"><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
       ${cardLink}
       ${calNow}
+      ${weekBefore ? calLink : ''}
       ${s.state === 'today' ? '' : backup}
     </section>
     <section class="card" aria-labelledby="then">
@@ -170,8 +173,8 @@ async function today() {
       <p>${then}</p>
       ${s.state === 'today' ? backup : ''}
       ${practiceLinks}
-      ${calNext}
-      <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
+      ${weekBefore ? '' : calLink}
+      ${s.state === 'today' ? '' : '<p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>'}
     </section>
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
     ${howToday()}`;
@@ -270,18 +273,27 @@ async function menu() {
   return `
     <h1>Find what you need</h1>
     <nav aria-label="Course">
+      <h2 class="menu-group">Our sessions</h2>
       <ul class="menu">
-        <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">Your session, what to do now, and what comes next</span></a></li>
-        <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates for your group, and a file to add them to your calendar</span></a></li>
-        <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What the course is, the five moves, both formats, and where your data goes</span></a></li>
-        <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Type the room code on the screen, follow the slides, and answer polls with the room</span></a></li>
-        <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace, and keep a card at the end</span></a></li>
-        <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs, kept on this phone</span></a></li>
-        <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals, and how they are going</span></a></li>
-        <li><a href="#/showcase"><span class="menu-name">Your showcase</span><span class="menu-meta">Get your card ready for day 30 and day 90, and show it from this phone</span></a></li>
-        <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">One small, safe task for each move, about 15 minutes each</span></a></li>
-        <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work beyond schools, and where a person checks it</span></a></li>
-        <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}. Change it here` : 'Pick the group you are in'}</span></a></li>
+        <li><a href="#/today"><span class="menu-name">Today</span><span class="menu-meta">What to do now, and next</span></a></li>
+        <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates, and a calendar file</span></a></li>
+        <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Join with the code on the screen</span></a></li>
+        <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace</span></a></li>
+        <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">A 15 minute task for each move</span></a></li>
+        <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}` : 'Pick the group you are in'}</span></a></li>
+      </ul>
+      <h2 class="menu-group">Yours, on this phone</h2>
+      <p class="menu-note">These stay on this phone, and only you see them.</p>
+      <ul class="menu">
+        <li><a href="#/journal"><span class="menu-name">Journal</span><span class="menu-meta">Private notes and learning logs</span></a></li>
+        <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals</span></a></li>
+        <li><a href="#/showcase"><span class="menu-name">Your showcase</span><span class="menu-meta">Your card for day 30 and day 90</span></a></li>
+        <li><a href="#/keep"><span class="menu-name">Keep your work safe</span><span class="menu-meta">A backup, or a move to a new phone</span></a></li>
+      </ul>
+      <h2 class="menu-group">About the course</h2>
+      <ul class="menu">
+        <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What it is, and where your data goes</span></a></li>
+        <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
       </ul>
     </nav>
     <details class="how">
