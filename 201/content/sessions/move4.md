@@ -105,6 +105,17 @@ Notes: Ask a User who got stuck what they needed, and a Governor what they caugh
 
 ---
 
+## When the AI tool is taken away, what happens to the student's gains?
+
+The OECD looked at students who use general AI tools for their schoolwork, in its Digital Education Outlook 2026.
+
+Ask first:
+- The gains hold
+- The gains grow, since the student has learned from the tool
+- The gains tend to vanish, and sometimes reverse
+- Nobody has looked yet
+Answer: 3
+
 ## What stays with the student when the tool is gone?
 
 The OECD's Digital Education Outlook 2026 reports that students who use general AI tools often produce better work, yet the gain tends to vanish once the tool is taken away, and sometimes reverses. Tools built and used with a clear teaching purpose did better.
@@ -113,7 +124,7 @@ So when we show our teachers what learning could look like, let's look past the 
 
 [The OECD's Digital Education Outlook 2026](https://www.oecd.org/en/publications/2026/01/oecd-digital-education-outlook-2026_940e0dd8.html)
 
-Notes: Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it; open the report once before presenting. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
+Notes: Ask first. Let the room answer, show the results, then show the answer before we read the rest. Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it; open the report once before presenting. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
 
 ---
 

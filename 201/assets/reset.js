@@ -9,7 +9,7 @@ import { holdings } from './keep.js';
 import { loadSchedule } from './schedule.js';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const KNOWN = new Set(['group', 'journal', 'plans', 'showcase', 'polls', 'cards', 'live', 'host']);
+const KNOWN = new Set(['group', 'journal', 'plans', 'showcase', 'polls', 'cards', 'seen', 'live', 'host']);
 const filled = (key) => Object.keys(store.get(key, {}) || {}).length > 0;
 
 // What this phone holds, in words, one line each.
@@ -24,7 +24,7 @@ async function what() {
     h.entries ? count(h.entries, 'journal entry', 'journal entries') : '',
     h.plans ? count(h.plans, 'plan', 'plans') : '',
     h.cards ? count(h.cards, 'showcase card', 'showcase cards') : '',
-    filled('polls') || filled('cards') ? 'Your answers in the session slides' : '',
+    filled('polls') || filled('cards') || filled('seen') ? 'Your answers in the session slides' : '',
     live && live.code ? `Your place in live room ${esc(String(live.code))}` : '',
     keys.some((k) => !KNOWN.has(k)) ? 'A few small settings this app keeps for you, such as your calendar and your last backup' : '',
   ].filter(Boolean);

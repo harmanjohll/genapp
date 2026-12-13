@@ -138,6 +138,7 @@ Needed: move 2
 - RAND's figure and UNESCO's survey were checked on 12 Dec 2026. Please open both once.
 - The lines on switching off training in four tools.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
+- Slide 4 now asks first (v0.29): how many principals were already using AI, before RAND's figure shows. Are the three wrong answers fair guesses?
 
 ## sessions/move3.md
 
@@ -148,6 +149,7 @@ Needed: move 3
 - The five layers of an agent, with the hawker stall pictures from the 101.
 - The handover plan, built on the four habits of AI Fluency.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
+- Slide 4 now asks first (v0.29): what makes an agent keep going, before the answer from the 101. Are the three wrong answers what most of us would try first?
 
 ## sessions/move4.md
 
@@ -158,6 +160,7 @@ Needed: move 4
 - Estonia's two lead teachers rest on one report, from GovInsider. Please open it once.
 - The relay in threes, from the 101's Card D.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
+- Slide 9 now asks first (v0.29): what happens to a student's gains when the tool is taken away, before the OECD's finding. Are the three wrong answers fair guesses?
 
 ## sessions/move5.md
 
@@ -168,6 +171,7 @@ Needed: move 5
 - The 101's line that leaders create safety by going first stays out until you can point us to its source.
 - Is 20 minutes long enough to put one small tool live?
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
+- Slide 8 now asks first (v0.29): where the award winning principals saw AI's main value, before the study shows. Are the three wrong answers fair guesses?
 
 ## sessions/showcase.md
 

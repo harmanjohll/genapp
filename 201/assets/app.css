@@ -434,6 +434,32 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, in
 .result-bar { grid-column: 1 / -1; height: 0.75rem; border-radius: 999px; background: #e7e3d8; overflow: hidden; }
 .result-bar svg { display: block; width: 100%; height: 100%; }
 .result-bar rect { fill: var(--accent); }
+
+/* Ask first (v0.29): the question before the content, and the answer marked in words as well as colour. */
+.ask-answer { margin: 1.25rem 0 0; }
+.ask-right { margin: 0 0 0.75rem; font-size: var(--step-1); font-weight: 700; color: #17463f; }
+.choice.is-answer { border-color: var(--accent); background: #eef6f2; }
+.poll:disabled .choice { cursor: default; }
+.pill.answer-pill { margin: 0 0 0 0.4rem; background: var(--accent); color: var(--accent-ink); }
+.poll-list .is-answer, .result-list .is-answer .result-name { color: #17463f; }
+.compare tr.is-answer th { color: #17463f; }
+
+/* Motion on the multiple choice (v0.29, audit 28, F40): short, gentle and never the only cue. Bars grow as results
+   first show, a choice nods when it is made, and the answer arrives and is marked once. None of it runs when a phone
+   asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .results.grow .result-bar rect { transform-box: fill-box; transform-origin: left center; animation: bar-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .results.grow li:nth-child(2) .result-bar rect, .results.grow tr:nth-child(2) .result-bar rect { animation-delay: 90ms; }
+  .results.grow li:nth-child(3) .result-bar rect, .results.grow tr:nth-child(3) .result-bar rect { animation-delay: 180ms; }
+  .results.grow li:nth-child(n+4) .result-bar rect, .results.grow tr:nth-child(n+4) .result-bar rect { animation-delay: 270ms; }
+  .choice.chose { animation: chose 320ms ease-out; }
+  .ask-answer.arrive { animation: arrive 450ms ease-out both; }
+  .is-answer.arrive { animation: mark 900ms ease-out 1; }
+}
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes chose { 0% { transform: scale(1); } 45% { transform: scale(1.015); } 100% { transform: scale(1); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+@keyframes mark { from { box-shadow: 0 0 0 0 rgba(36, 102, 93, 0.45); } to { box-shadow: 0 0 0 12px rgba(36, 102, 93, 0); } }
 .result-total { margin: 0; color: var(--ink-soft); }
 .host-slide .notes { margin-top: 1.5rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }

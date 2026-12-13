@@ -9,7 +9,7 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
-import { loadDecks, loadDeck, slideArticle, wireSlides } from './slides.js';
+import { loadDecks, loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill } from './slides.js';
 import { joinRoom, RELAY, newCode, newId, isId, normCode } from './sync.js';
 import { qrSvg } from './qr.js';
 import { savedMap, saveMap, relayMap, validMap, namesFor, mapHtml, MOST_TABLES, MOST_HELPERS } from './tablemap.js';
@@ -75,20 +75,21 @@ function twinOf(deck, n) {
 // Bars are drawn in SVG, so the page needs no inline styles (see the security policy in index.html).
 const bar = (pct) => `<span class="result-bar" aria-hidden="true"><svg viewBox="0 0 100 1" preserveAspectRatio="none" focusable="false"><rect width="${pct}" height="1"/></svg></span>`;
 
-function resultsHtml(options, tally, { mine = null, title = 'How the room answered', before = null } = {}) {
-  if (before) return compareHtml(options, tally, before, title, mine);
+// On an Ask first slide, answer is the right option once it is shown; grow lets the bars grow the first time they show.
+function resultsHtml(options, tally, { mine = null, title = 'How the room answered', before = null, answer = -1, grow = false } = {}) {
+  if (before) return compareHtml(options, tally, before, title, mine, answer, grow);
   const total = sum(tally);
   const rows = options.map((opt, i) => {
     const pct = share(tally[i], total);
     return `
-      <li>
-        <span class="result-name">${esc(opt)}${mine && mine.now === i ? ' <span class="pill">Yours</span>' : ''}</span>
+      <li${i === answer ? ' class="is-answer"' : ''}>
+        <span class="result-name">${esc(opt)}${i === answer ? answerPill : ''}${mine && mine.now === i ? ' <span class="pill">Yours</span>' : ''}</span>
         <span class="result-count">${tally[i]}, ${pct}%</span>
         ${bar(pct)}
       </li>`;
   }).join('');
   return `
-    <section class="results">
+    <section class="results${grow ? ' grow' : ''}">
       <h2>${esc(title)}</h2>
       <ul class="result-list">${rows}</ul>
       <p class="result-total">${plural(total, 'answer', 'answers')}</p>
@@ -96,7 +97,7 @@ function resultsHtml(options, tally, { mine = null, title = 'How the room answer
 }
 
 // Both answers to the same question, side by side, so the room can see what shifted.
-function compareHtml(options, tally, before, title, mine) {
+function compareHtml(options, tally, before, title, mine, answer = -1, grow = false) {
   const then = sum(before.tally);
   const now = sum(tally);
   const cell = (c, t) => `<td><span class="result-count">${c}, ${share(c, t)}%</span>${bar(share(c, t))}</td>`;
@@ -104,12 +105,12 @@ function compareHtml(options, tally, before, title, mine) {
   if (mine && options[mine.then] !== undefined) yours.push(`${options[mine.then]} on slide ${before.n}`);
   if (mine && options[mine.now] !== undefined) yours.push(`${options[mine.now]} now`);
   return `
-    <section class="results">
+    <section class="results${grow ? ' grow' : ''}">
       <h2>${esc(title)}</h2>
       <table class="compare">
         <caption>The same question on slide ${before.n}, beside the answers now</caption>
         <thead><tr><th scope="col">Answer</th><th scope="col">Slide ${before.n}</th><th scope="col">Now</th></tr></thead>
-        <tbody>${options.map((opt, i) => `<tr><th scope="row">${esc(opt)}</th>${cell(before.tally[i], then)}${cell(tally[i], now)}</tr>`).join('')}</tbody>
+        <tbody>${options.map((opt, i) => `<tr${i === answer ? ' class="is-answer"' : ''}><th scope="row">${esc(opt)}${i === answer ? answerPill : ''}</th>${cell(before.tally[i], then)}${cell(tally[i], now)}</tr>`).join('')}</tbody>
         <tfoot><tr><th scope="row">Answers</th><td>${then}</td><td>${now}</td></tr></tfoot>
       </table>
       ${yours.length ? `<p class="result-yours">You answered ${esc(yours.join(', and '))}.</p>` : ''}
@@ -153,6 +154,7 @@ export async function live(rest) {
       <h1>Waiting for the facilitator</h1>
       <p>Keep this page open, and your phone will move to each slide with the facilitator.</p>
     </div>
+    <p id="live-said" class="visually-hidden" role="status"></p>
     <p class="actions"><a class="button quiet" id="own-pace" href="#/slides">Go at my own pace</a> <a class="button quiet" href="#/live">Change the room</a></p>
     ${howLive()}`;
 }
@@ -216,9 +218,9 @@ export async function screen(rest) {
     <p class="screen-exit"><a href="#/today">Leave the screen view</a></p>`;
 }
 
-const pollList = (poll) => `
-  <p class="prompt"><span class="prompt-kind">Poll</span> Please answer on your phone.</p>
-  <ul class="poll-list">${poll.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>`;
+const pollList = (poll, answer = -1, ask = false) => `
+  <p class="prompt"><span class="prompt-kind">${ask ? 'Ask first' : 'Poll'}</span> Please answer on your phone.</p>
+  <ul class="poll-list">${poll.map((o, i) => `<li${i === answer ? ' class="is-answer"' : ''}>${esc(o)}${i === answer ? answerPill : ''}</li>`).join('')}</ul>`;
 
 // One slide for the room to read: big, with no inputs and no notes.
 function screenArticle(deck, n) {
@@ -229,7 +231,12 @@ function screenArticle(deck, n) {
       <p class="eyebrow">${esc(deck.title)}</p>
       <h1>${inline(s.title || deck.title)}</h1>
       <div class="prose slide-body">${s.html}</div>
-      ${s.poll.length ? `<div id="room-results">${pollList(s.poll)}</div>` : ''}
+      ${s.poll.length ? `<div id="room-results">${pollList(s.poll, -1, s.ask)}</div>` : ''}
+      ${s.ask ? `
+        <section class="ask-answer" id="ask-answer" aria-label="The answer" hidden>
+          <p class="ask-right">${esc(answerLine(s))}</p>
+          ${s.after ? `<div class="prose slide-body">${s.after}</div>` : ''}
+        </section>` : ''}
       ${s.card.length ? `
         <p class="prompt"><span class="prompt-kind">Card</span> Please fill in your take home card on your phone. It stays on your phone.</p>
         <ul>${s.card.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
@@ -248,7 +255,7 @@ function follow(main, ctx, code, mode) {
     store.set('live', { code, voter });
   }
 
-  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {}, timerEnd: null, map: '' };
+  const r = { code, host: null, deck: null, n: 0, total: 0, title: '', heard: 0, ended: false, everOpen: false, tries: 0, tally: '', sent: {}, timerEnd: null, map: '', revealed: false };
   let state = 'connecting';
   let chain = Promise.resolve();
   let known = null;   // the deck list, read once per room: messages arrive often
@@ -327,12 +334,22 @@ function follow(main, ctx, code, mode) {
     r.heard = Date.now();
     r.ended = false;
     const slide = deck.slides[m.n - 1];
-    if (r.deck !== m.deck || r.n !== m.n) {
+    const reveal = slide.ask && m.reveal === true;
+    if (r.deck !== m.deck || r.n !== m.n || (r.revealed && !reveal)) {
       r.deck = m.deck;
       r.n = m.n;
       r.total = deck.slides.length;
       r.tally = null;
+      r.revealed = false;
       paintSlide(deck, m.n);
+    }
+    if (reveal && !r.revealed) {
+      r.revealed = true;
+      r.marking = true;   // the answer is marked with a little motion once, as it is shown
+      r.tally = null;     // the results mark the answer from now on
+      const box = main.querySelector('#live-slide');
+      const line = box ? revealAnswer(box, slide, `${m.deck}/${m.n}`) : '';
+      if (!onScreen) say(line);
     }
     const tally = m.show === true && validTally(m.tally, slide.poll.length) ? m.tally : null;
     const twin = tally ? twinOf(deck, m.n) : 0;
@@ -399,12 +416,25 @@ function follow(main, ctx, code, mode) {
 
   function paintResults(slide, tally, before) {
     const box = main.querySelector('#room-results');
-    const sig = JSON.stringify([tally, before]);
+    const sig = JSON.stringify([tally, before, r.revealed]);
     if (!box || sig === r.tally) return;
+    const first = tally && !box.querySelector('.results');   // bars grow only as they first appear, not with each new vote
     r.tally = sig;
     const polls = store.get('polls', {}) || {};
     const mine = onScreen ? null : { now: polls[`${r.deck}/${r.n}`], then: before ? polls[`${r.deck}/${before.n}`] : undefined };
-    box.innerHTML = tally ? resultsHtml(slide.poll, tally, { mine, before }) : (onScreen ? pollList(slide.poll) : '');
+    const answer = r.revealed ? slide.answer : -1;
+    box.innerHTML = tally ? resultsHtml(slide.poll, tally, { mine, before, answer, grow: first })
+      : (onScreen ? pollList(slide.poll, answer, slide.ask) : '');
+    if (r.marking) { box.querySelector('.is-answer')?.classList.add('arrive'); r.marking = false; }
+    if (first && !onScreen) say('The facilitator is showing how the room answered, below your answer.');
+  }
+
+  // A phone with a screen reader hears results and answers arrive, without losing its place (audit 28, F39).
+  function say(text) {
+    const el = main.querySelector('#live-said');
+    if (!el || !text) return;
+    el.textContent = '';
+    setTimeout(() => { el.textContent = text; }, 50);
   }
 
   function paintEnded() {
@@ -591,8 +621,15 @@ async function hostConsole(h) {
       <h1 tabindex="-1">${inline(s.title || deck.title)}</h1>
       <div class="prose slide-body">${s.html}</div>
       ${tally ? `
-        <div id="host-results">${resultsHtml(s.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, n) })}</div>
+        <div id="host-results">${resultsHtml(s.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, n), answer: s.ask ? s.answer : -1, grow: h.show })}</div>
         <p><button class="button${h.show ? ' quiet' : ''}" type="button" data-show>${h.show ? 'Hide results from the room' : 'Show results to the room'}</button></p>` : ''}
+      ${s.ask ? `
+        <section class="card ask-host" aria-labelledby="ask-h">
+          <h2 id="ask-h">${h.reveal ? 'The answer, showing to the room' : 'The answer, for your eyes only'}</h2>
+          <p class="ask-right">${esc(answerLine(s))}</p>
+          ${s.after ? `<div class="prose">${s.after}</div>` : ''}
+          <p><button class="button${h.reveal ? ' quiet' : ''}" type="button" data-reveal>${h.reveal ? 'Hide the answer from the room' : 'Show the answer to the room'}</button></p>
+        </section>` : ''}
       ${s.card.length ? `<p>Leaders fill in a take home card on their phones. It stays on their phones.</p><ul>${s.card.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
       ${s.notes ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div></section>` : ''}
     </article>
@@ -626,7 +663,7 @@ async function resultsText(h) {
       const tally = countVotes((h.votes || {})[`${deck.code}/${i + 1}`], s.poll.length);
       const total = sum(tally);
       lines.push(`Slide ${i + 1}. ${plainTitle(s.title)}`);
-      s.poll.forEach((opt, j) => lines.push(`${opt}: ${tally[j]} (${share(tally[j], total)}%)`));
+      s.poll.forEach((opt, j) => lines.push(`${opt}: ${tally[j]} (${share(tally[j], total)}%)${j === s.answer ? ', the answer' : ''}`));
       lines.push(plural(total, 'answer', 'answers'), '');
     });
   }
@@ -715,7 +752,8 @@ async function runHost(main, ctx, h) {
     const before = tally ? beforeFor(h, deck, h.n) : null;
     const timer = h.timer ? { timer: { left: Math.round(h.timer.end - Date.now()) } } : {};
     const map = h.mapShown ? { map: relayMap(savedMap()) } : {};
-    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}), ...timer, ...map };
+    const reveal = s.ask && h.reveal ? { reveal: true } : {};
+    return { t: 'state', h: h.id, deck: deck.code, n: h.n, show: !!tally, tally, ...(before ? { before } : {}), ...reveal, ...timer, ...map };
   };
   const sendState = (extra) => { clearTimeout(pending); pending = null; if (conn.ready) conn.send({ ...stateMsg(), ...extra }); };
   const soon = () => { if (!pending) pending = setTimeout(() => sendState(), 300); };
@@ -746,7 +784,7 @@ async function runHost(main, ctx, h) {
     const cur = deck.slides[h.n - 1];
     if (m.n === h.n || m.n === twinOf(deck, h.n)) {
       const box = main.querySelector('#host-results');
-      if (box) box.innerHTML = resultsHtml(cur.poll, countVotes(h.votes[`${deck.code}/${h.n}`], cur.poll.length), { title: resultsTitle(h), before: beforeFor(h, deck, h.n) });
+      if (box) box.innerHTML = resultsHtml(cur.poll, countVotes(h.votes[`${deck.code}/${h.n}`], cur.poll.length), { title: resultsTitle(h), before: beforeFor(h, deck, h.n), answer: cur.ask ? cur.answer : -1 });
       if (h.show) soon();
     }
     refresh();
@@ -767,6 +805,7 @@ async function runHost(main, ctx, h) {
     if (n === h.n) return;
     h.n = n;
     h.show = false;
+    h.reveal = false;
     if (h.timer && Date.now() >= h.timer.end) h.timer = null;   // a finished timer goes when we move on; a running one carries on
     save();
     sendState();
@@ -780,6 +819,12 @@ async function runHost(main, ctx, h) {
       save();
       sendState();
       paint('[data-show]');
+    });
+    main.querySelector('[data-reveal]')?.addEventListener('click', () => {
+      h.reveal = !h.reveal;
+      save();
+      sendState();
+      paint('[data-reveal]');
     });
     main.querySelector('[data-close]')?.addEventListener('click', closeRoom);
     main.querySelector('[data-timer-start]')?.addEventListener('click', () => {
@@ -805,6 +850,7 @@ async function runHost(main, ctx, h) {
       h.deck = code;
       h.n = 1;
       h.show = false;
+      h.reveal = false;
       if (h.timer && Date.now() >= h.timer.end) h.timer = null;
       save();
       sendState();

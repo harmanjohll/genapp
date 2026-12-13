@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.29 (13 Dec 2026): questions before content
+
+- A slide can now ask its question before the content. The title is the question, the options follow, and what the slide has to say waits until the answer is shown. On their own, leaders have a guess and tap Show the answer. In a live room, the facilitator shows it to every phone and the screen at once, from the console, after the room has answered.
+- The right option is marked in words (The answer) as well as by colour, and a guess cannot change once the answer shows. A right guess is acknowledged.
+- Four slides now ask first, one in each of moves 2 to 5: how many principals were already using AI (RAND), what makes an agent keep going (the 101), what happens to a student's gains when the tool is taken away (OECD), and where award winning principals saw AI's main value (Frontiers in Education). The findings are as they were; the wrong answers are ours, PROVISIONAL, for Harman's review.
+- Motion on the multiple choice: result bars grow as they first show, a choice nods when it is made, and the answer arrives and is marked once. All of it is short and gentle, none of it carries meaning alone, and none of it runs on a phone that asks for less motion.
+- A phone in a live room now tells a screen reader when results are showing and what the answer is, without moving its place (audit 28, F39).
+- In the PowerPoint copy, a question asked first becomes two slides, the question and then its answer.
+- The checks now hold every deck to the safety rules for tasks, the opening and the showcase included, and count every deck's slides in the crawl's cap (audit 28, F42).
+
 ## v0.28 (13 Dec 2026): start afresh on this phone
 
 - A new screen, Start afresh, clears everything this app keeps on this phone, so it opens as it would for a leader seeing it for the first time. It helps when we want to try the course again from the start, and before we pass a shared phone or tablet to someone else.
