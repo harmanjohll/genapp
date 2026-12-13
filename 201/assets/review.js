@@ -116,6 +116,7 @@ export async function review(rest, ctx) {
     <h2>Approved</h2>
     <ul class="review-done">${approved.map((p) => `<li>${p.shows ? `<a href="${p.shows}">${inline(p.title)}</a>` : inline(p.title)}</li>`).join('')}</ul>` : ''}
     <p class="actions"><a class="button" href="#/host">Back to the console</a></p>
+    <p class="aside">To see the app as a new leader would, please <a href="#/reset">start afresh on this phone</a>. It offers a backup of your own writing first.</p>
     <details class="how">
       <summary>How this screen works</summary>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>

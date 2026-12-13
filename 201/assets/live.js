@@ -490,8 +490,8 @@ async function hostStart(h) {
     ${reviewLink()}`;
 }
 
-// For whoever reviews the drafts (v0.22, audit 21, F20).
-const reviewLink = () => '<p class="aside"><a href="#/review">Which pages of the course still need your review?</a></p>';
+// For whoever reviews the drafts (v0.22, audit 21, F20), and a way to start afresh to try the course again (v0.28).
+const reviewLink = () => '<p class="aside"><a href="#/review">Which pages of the course still need your review?</a> To try the course again as a new leader would, <a href="#/reset">start afresh on this phone</a>.</p>';
 
 function rehearse() {
   return `
