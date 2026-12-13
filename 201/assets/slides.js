@@ -144,7 +144,7 @@ export function slideArticle(deck, n, { live = false } = {}) {
       ${s.poll.map((opt, i) => `
         <label class="choice${shown && i === s.answer ? ' is-answer' : ''}">
           <input type="radio" name="poll" value="${i}"${answered === i ? ' checked' : ''} data-poll="${esc(key)}">
-          <span class="choice-name">${esc(opt)}${shown && i === s.answer ? answerPill : ''}</span>
+          <span class="choice-name">${esc(opt)}${shown && i === s.answer ? answerPill : ''}${shown && i === answered ? yoursPill : ''}</span>
         </label>`).join('')}
       <p class="status" role="status">${answered != null ? esc(savedMsg) : ''}</p>
     </fieldset>
@@ -175,11 +175,15 @@ export function slideArticle(deck, n, { live = false } = {}) {
 // ---------- Ask first (v0.29) ----------
 
 export const answerPill = ' <span class="pill answer-pill">The answer</span>';
+const yoursPill = ' <span class="pill">Yours</span>';
+
+// An option inside a sentence: "Nearly six in ten" becomes "nearly six in ten"; "AI at work" stays as it is.
+export const inSentence = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 
 // What the answer line says, with the leader's own guess when it was right.
 export function answerLine(s, mine) {
   if (s.answer < 0) return mine == null ? 'Let\'s see what we know.' : 'Thank you for your answer. Let\'s see what we know.';
-  const right = s.poll[s.answer];
+  const right = inSentence(s.poll[s.answer]);
   return mine === s.answer ? `The answer is ${right}, as you said.` : `The answer is ${right}.`;
 }
 
@@ -210,11 +214,14 @@ export function revealAnswer(root, s, key, { focus = false } = {}) {
   const field = root.querySelector('fieldset.ask-poll');
   if (field) {
     field.disabled = true;
-    const right = field.querySelectorAll('.choice')[s.answer];
+    const choices = field.querySelectorAll('.choice');
+    const right = choices[s.answer];
     if (right && !right.classList.contains('is-answer')) {
       right.classList.add('is-answer', 'arrive');
       right.querySelector('.choice-name').insertAdjacentHTML('beforeend', answerPill);
     }
+    const mine = [...choices].find((c) => c.querySelector('input:checked'));
+    if (mine) mine.querySelector('.choice-name').insertAdjacentHTML('beforeend', yoursPill);
   }
   if (focus) box.querySelector('.ask-right').focus();
   return line;

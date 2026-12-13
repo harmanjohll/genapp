@@ -395,6 +395,8 @@ const browser = await chromium.launch();
 
 // axe on a page as it stands, for screens that show only part way through a flow (audit 21, F38).
 async function axeScan(p) {
+  // Let any motion settle first: contrast is judged on what stays on the screen, not on a fade half way through.
+  await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'), null, { timeout: 5000 }).catch(() => {});
   if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ url: base + axeUrl });
   return p.evaluate(async () => {
     const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
@@ -1191,6 +1193,7 @@ async function askFlow() {
   const answer = Number(c.match(/^Answer:\s*(\d+)/m)[1]) - 1;
   const heldTitle = held.match(/^##\s+(.+)$/m)[1].trim();
   const wrong = answer === 0 ? 1 : 0;
+  const said = /^[A-Z][a-z]/.test(options[answer]) ? options[answer][0].toLowerCase() + options[answer].slice(1) : options[answer];
   const anim = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el).animationName);
   const ctxs = [];
   const open = async (opts, who) => { const x = await newContext(opts); ctxs.push(x); const pg = await x.newPage(); watch(pg, who); return pg; };
@@ -1213,10 +1216,11 @@ async function askFlow() {
     await q.click('[data-reveal]');
     if (!(await q.isVisible('#ask-answer')) || !(await q.isVisible(`h2:has-text("${heldTitle}")`))) problems.push('Show the answer does not show what was held back');
     const line = (await q.textContent('.ask-right')).trim();
-    if (line !== `The answer is ${options[answer]}.`) problems.push(`after a wrong guess the answer reads "${line}"`);
+    if (line !== `The answer is ${said}.`) problems.push(`after a wrong guess the answer reads "${line}"`);
     if (await q.evaluate(() => document.activeElement && document.activeElement.className) !== 'ask-right') problems.push('the answer does not take focus');
     const marked = await q.$$eval('.poll .choice', (cs) => cs.map((x, i) => [i, x.classList.contains('is-answer'), x.textContent.includes('The answer')]).filter(([, a, b]) => a || b));
     if (JSON.stringify(marked) !== JSON.stringify([[answer, true, true]])) problems.push(`the marked options are ${JSON.stringify(marked)}, want only ${answer} marked in words`);
+    if (!/Yours/.test(await q.textContent(`.poll .choice >> nth=${wrong}`))) problems.push('a wrong guess is not marked as the leader\'s own once the answer shows');
     if (!(await q.$eval('fieldset.ask-poll', (f) => f.disabled))) problems.push('the guess can still change once the answer shows');
     if (await anim(q, '#ask-answer') !== 'arrive') problems.push('the answer arrives without its motion');
     problems.push(...(await axeScan(q)).map((x) => `axe with the answer shown: ${x}`));
@@ -1230,7 +1234,7 @@ async function askFlow() {
     await still.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
     await still.click(`.poll .choice >> nth=${answer}`);
     await still.click('[data-reveal]');
-    if ((await still.textContent('.ask-right')).trim() !== `The answer is ${options[answer]}, as you said.`) problems.push('a right guess is not acknowledged');
+    if ((await still.textContent('.ask-right')).trim() !== `The answer is ${said}, as you said.`) problems.push('a right guess is not acknowledged');
     for (const sel of ['#ask-answer', '.choice.is-answer', '.choice.chose']) if (await anim(still, sel) !== 'none') problems.push(`${sel} moves on a phone that asks for less motion`);
 
     // In a live room: the console holds the answer back, then shows it to every phone and the screen.
@@ -1260,8 +1264,8 @@ async function askFlow() {
     await hp.click('[data-reveal]');
     await until(async () => pp.isVisible('#ask-answer'), 8000, 'the phone shows the answer');
     await until(async () => sp.isVisible('#ask-answer'), 8000, 'the screen shows the answer');
-    if ((await pp.textContent('.ask-right')).trim() !== `The answer is ${options[answer]}, as you said.`) problems.push(`the phone's answer reads "${await pp.textContent('.ask-right')}"`);
-    await until(async () => (await pp.textContent('#live-said')).trim() === `The answer is ${options[answer]}, as you said.`, 3000, 'the phone says the answer');
+    if ((await pp.textContent('.ask-right')).trim() !== `The answer is ${said}, as you said.`) problems.push(`the phone's answer reads "${await pp.textContent('.ask-right')}"`);
+    await until(async () => (await pp.textContent('#live-said')).trim() === `The answer is ${said}, as you said.`, 3000, 'the phone says the answer');
     if (!(await pp.$eval('fieldset.ask-poll', (f) => f.disabled))) problems.push('a phone can change its guess once the answer shows');
     if (!/The answer/.test(await pp.textContent('#room-results .is-answer'))) problems.push('the phone\'s results do not mark the answer in words');
     if (!(await sp.locator('#room-results .is-answer.arrive').count())) problems.push('the screen does not mark the answer as it arrives');
@@ -1411,7 +1415,8 @@ async function pptxFlow() {
           if (next[0] !== heldTitle) say(`slide ${i + 1}'s answer slide is titled "${next[0]}", want "${heldTitle}"`);
           const n = Number((c.match(/^Answer:\s*(\d+)/m) || [])[1] || 0);
           const option = n ? held.split('\n').filter((l) => /^\s*[-*]\s+/.test(l))[n - 1].replace(/^\s*[-*]\s+/, '').trim() : '';
-          if (n && !next.includes(`The answer is ${option}.`)) say(`slide ${i + 1}'s answer slide does not give the answer "${option}"`);
+          const said = /^[A-Z][a-z]/.test(option) ? option[0].toLowerCase() + option.slice(1) : option;
+          if (n && !next.includes(`The answer is ${said}.`)) say(`slide ${i + 1}'s answer slide does not give the answer "${said}"`);
           if (heldTitle !== titles[i] && words.includes(heldTitle)) say(`slide ${i + 1}'s question slide gives away the answer's title`);
         }
         const notes = texts(text.get(`ppt/notesSlides/notesSlide${at}.xml`) || '').join(' ');
