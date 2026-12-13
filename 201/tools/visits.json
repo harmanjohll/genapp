@@ -25,11 +25,11 @@
     "201/#/journal/note",
     "201/?on=2027-02-23&group=days",
     {
-      "url": "201/?on=2027-02-23#/slides/move1/2",
+      "url": "201/?on=2027-02-23#/slides/move1/3",
       "state": "after the move 1 slides"
     },
     {
-      "url": "201/?on=2027-02-23#/slides/move1/10",
+      "url": "201/?on=2027-02-23#/slides/move1/11",
       "state": "after the move 1 slides"
     },
     {
@@ -52,7 +52,7 @@
     "201/#/screen/nope",
     {
       "url": "201/#/host/K7Q2",
-      "state": "a room on slide 2, results shown"
+      "state": "a room on slide 3, results shown"
     },
     {
       "url": "201/#/host/K7Q2",
@@ -60,11 +60,11 @@
     },
     {
       "url": "201/#/host/K7Q2",
-      "state": "a room on slide 9, results shown"
+      "state": "a room on slide 10, results shown"
     },
     {
       "url": "201/#/host",
-      "state": "a room on slide 2, results shown"
+      "state": "a room on slide 3, results shown"
     },
     "201/#/practice",
     "201/#/practice/move9",
@@ -158,7 +158,7 @@
     },
     {
       "url": "201/#/reset",
-      "state": "a room on slide 2, results shown"
+      "state": "a room on slide 3, results shown"
     }
   ],
   "states": {
@@ -271,18 +271,18 @@
         ]
       },
       "polls": {
-        "move1/2": 1
+        "move1/3": 1
       }
     },
-    "a room on slide 2, results shown": {
+    "a room on slide 3, results shown": {
       "host": {
         "code": "K7Q2",
         "id": "hostcheck1",
         "deck": "move1",
-        "n": 2,
+        "n": 3,
         "show": true,
         "votes": {
-          "move1/2": {
+          "move1/3": {
             "aaaaaaa1": 0,
             "aaaaaaa2": 1,
             "aaaaaaa3": 1
@@ -295,10 +295,10 @@
         "code": "K7Q2",
         "id": "hostcheck1",
         "deck": "move1",
-        "n": 10,
+        "n": 11,
         "show": false,
         "votes": {
-          "move1/2": {
+          "move1/3": {
             "aaaaaaa1": 0,
             "aaaaaaa2": 1,
             "aaaaaaa3": 1
@@ -306,20 +306,20 @@
         }
       }
     },
-    "a room on slide 9, results shown": {
+    "a room on slide 10, results shown": {
       "host": {
         "code": "K7Q2",
         "id": "hostcheck1",
         "deck": "move1",
-        "n": 9,
+        "n": 10,
         "show": true,
         "votes": {
-          "move1/2": {
+          "move1/3": {
             "aaaaaaa1": 0,
             "aaaaaaa2": 1,
             "aaaaaaa3": 1
           },
-          "move1/9": {
+          "move1/10": {
             "aaaaaaa1": 2,
             "aaaaaaa2": 2,
             "aaaaaaa4": 1

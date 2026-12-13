@@ -615,13 +615,13 @@ async function flows() {
     await q.goto(`${base}/201/?group=days&on=2027-02-23`, { waitUntil: 'networkidle' });
     await q.click('a:has-text("Open the slides")');
     await q.waitForSelector('.slide-count');
-    if ((await q.textContent('.slide-count')).trim() !== '1 of 10') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
+    if ((await q.textContent('.slide-count')).trim() !== '1 of 11') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
     await q.keyboard.press('ArrowRight');
     await q.waitForSelector('[data-poll]');
     await q.click('.poll .choice >> nth=1');
     await q.reload({ waitUntil: 'networkidle' });
     if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
-    await q.goto(`${base}/201/?on=2027-02-23#/slides/move1/10`, { waitUntil: 'networkidle' });
+    await q.goto(`${base}/201/?on=2027-02-23#/slides/move1/11`, { waitUntil: 'networkidle' });
     await q.click('#card-form button[type=submit]');
     if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
     await q.fill('#c-0', 'Drafting a newsletter from public dates');
@@ -1332,7 +1332,9 @@ async function reviewFlow() {
     const count = (await p.textContent('.review-count')).trim();
     if (count !== `${want.length} pages to review, and ${approved} approved.`) problems.push(`the count says "${count}"`);
     const done = await p.$$eval('.review-done a', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
-    if (!done.some(([t, h]) => /^Move 1 slides: /.test(t) && h === '#/slides/move1/1')) problems.push(`the approved list does not hold the move 1 slides: ${JSON.stringify(done)}`);
+    if (done.length !== approved) problems.push(`the approved list holds ${done.length} pages, want ${approved}: ${JSON.stringify(done)}`);
+    const m1 = items.find((i) => i.path === 'sessions/move1');
+    if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== '2027-01-28') problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
@@ -1500,9 +1502,13 @@ async function liveFlow() {
     // The big screen opens from the console, shows the join code, follows, and is not counted as a phone.
     await sp.goto(`${base}/201/${await hp.getAttribute('a[href^="#/screen/"]', 'href')}`, { waitUntil: 'networkidle' });
     if (decodeQr(await sp.$eval('svg.qr', (el) => el.outerHTML)) !== link) problems.push('the screen\'s QR code does not open the room');
-    await until(async () => /Showing room \w+\. Slide 1 of 10: We draw the line/.test(await screenStatus()), 5000, 'the screen did not reach slide 1');
+    await until(async () => /Showing room \w+\. Slide 1 of 11: We draw the line/.test(await screenStatus()), 5000, 'the screen did not reach slide 1');
     await new Promise((r) => setTimeout(r, 600));
     if (!/1 phone in the room/.test(await hostStatus())) problems.push('the console counted the screen as a phone');
+
+    // Slide 2 hears back from school (v0.30); the room moves on from it to the walking in poll.
+    await hp.click('[data-go="1"]');
+    await until(async () => /Slide 2 of 11: What happened when we tried it at school/.test(await phoneStatus()), 5000, 'the phone did not reach slide 2');
 
     // Next on the console: the phone follows to the poll, and answers it.
     // A screen reader user reading the slide is taken to the new title, and the status line says it.
@@ -1511,8 +1517,8 @@ async function liveFlow() {
     await pp.waitForSelector('[data-poll]', { timeout: 5000 });
     const focused = await pp.evaluate(() => (document.activeElement?.matches('#live-slide h1') ? document.activeElement.textContent : ''));
     if (!/^Walking in/.test(focused)) problems.push('a slide change lost the place of a reader who was on the slide');
-    await until(async () => /Slide 2 of 10: Walking in/.test(await phoneStatus()), 3000, 'the status line does not say the new slide\'s title');
-    await until(async () => /Slide 2 of 10/.test(await screenStatus()), 5000, 'the screen did not reach slide 2');
+    await until(async () => /Slide 3 of 11: Walking in/.test(await phoneStatus()), 3000, 'the status line does not say the new slide\'s title');
+    await until(async () => /Slide 3 of 11/.test(await screenStatus()), 5000, 'the screen did not reach slide 3');
     if (await sp.locator('#live-slide input').count()) problems.push('the screen shows answer buttons');
     if (!/Please answer on your phone/.test(await sp.textContent('#live-slide'))) problems.push('the screen does not ask the room to answer on their phones');
     await pp.click('.poll .choice >> nth=1');
@@ -1530,11 +1536,11 @@ async function liveFlow() {
       });
       sims.push(sim);
     }
-    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 2)), 10000, 'not every simulated phone reached slide 2');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 3)), 10000, 'not every simulated phone reached slide 3');
     for (const [i, sim] of sims.entries()) {
       const c = i % 3;
       expected[c]++;
-      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 2, c });
+      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 3, c });
     }
     const total = SIMS + 1;
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, `the console did not count ${total} phones`);
@@ -1556,10 +1562,10 @@ async function liveFlow() {
     // Next: everyone moves.
     t0 = Date.now();
     await hp.click('[data-go="1"]');
-    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 3 && s.at >= t0)), 10000, 'not every phone reached slide 3');
-    const moveLag = sims.map((x) => (x.states.find((s) => s.m.n === 3 && s.at >= t0)?.at || Infinity) - t0);
-    await until(async () => /Slide 3 of/.test(await phoneStatus()), 5000, 'the phone did not reach slide 3');
-    if (!/#\/slides\/move1\/3$/.test(await pp.getAttribute('#own-pace', 'href'))) problems.push('"Go at my own pace" does not keep the slide');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 4 && s.at >= t0)), 10000, 'not every phone reached slide 4');
+    const moveLag = sims.map((x) => (x.states.find((s) => s.m.n === 4 && s.at >= t0)?.at || Infinity) - t0);
+    await until(async () => /Slide 4 of/.test(await phoneStatus()), 5000, 'the phone did not reach slide 4');
+    if (!/#\/slides\/move1\/4$/.test(await pp.getAttribute('#own-pace', 'href'))) problems.push('"Go at my own pace" does not keep the slide');
 
     // A stray sender with its own id is ignored. One that copies the console's id gets only checked slides.
     const hostId = await hp.evaluate(() => JSON.parse(localStorage.getItem('201:host')).id);
@@ -1568,16 +1574,16 @@ async function liveFlow() {
     stray.send({ t: 'state', h: 'strangerid1', deck: 'move1', n: 5, show: false, tally: null });
     stray.send({ t: 'state', h: hostId, deck: '../../secret', n: 1 });
     stray.send({ t: 'state', h: hostId, deck: 'move1', n: 999 });
-    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: true, tally: ['<b>x</b>', 1, 2] });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 4, show: true, tally: ['<b>x</b>', 1, 2] });
     stray.send({ text: '<img src=x onerror=alert(1)>' });
-    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: 99999999 } });
-    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, timer: { left: '<b>5</b>' } });
-    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, map: { tables: 99, of: [0] } });
-    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 3, show: false, tally: null, map: { tables: 2, of: [0, '<b>1</b>'] } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 4, show: false, tally: null, timer: { left: 99999999 } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 4, show: false, tally: null, timer: { left: '<b>5</b>' } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 4, show: false, tally: null, map: { tables: 99, of: [0] } });
+    stray.send({ t: 'state', h: hostId, deck: 'move1', n: 4, show: false, tally: null, map: { tables: 2, of: [0, '<b>1</b>'] } });
     await new Promise((r) => setTimeout(r, 800));
     if (await sp.isVisible('#screen-timer')) problems.push('a timer that is too long, or not a number, showed on the screen');
     if (await sp.isVisible('#screen-map')) problems.push('a table map with too many tables, or a helper that is not a number, showed on the screen');
-    if (!/Slide 3 of/.test(await phoneStatus())) problems.push('a stray message moved the phone');
+    if (!/Slide 4 of/.test(await phoneStatus())) problems.push('a stray message moved the phone');
     if (await pp.locator('.results').count()) problems.push('a stray message showed results');
     stray.close();
 
@@ -1588,27 +1594,27 @@ async function liveFlow() {
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'the count did not recover after the drop');
     t0 = Date.now();
     await hp.click('[data-go="1"]');
-    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 4 && s.at >= t0)), 10000, 'after the drop, not every phone reached slide 4');
-    const dropLag = sims.map((x) => (x.states.find((s) => s.m.n === 4 && s.at >= t0)?.at || Infinity) - t0);
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 5 && s.at >= t0)), 10000, 'after the drop, not every phone reached slide 5');
+    const dropLag = sims.map((x) => (x.states.find((s) => s.m.n === 5 && s.at >= t0)?.at || Infinity) - t0);
 
     // The facilitator reloads: same room, same slide, answers kept, phones counted again.
     await hp.reload({ waitUntil: 'networkidle' });
     await hp.waitForSelector('[data-go]');
-    if ((await hp.textContent('.slide-count')).trim() !== '4 of 10') problems.push('a reload lost the console\'s place');
+    if ((await hp.textContent('.slide-count')).trim() !== '5 of 11') problems.push('a reload lost the console\'s place');
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after a reload, the console did not count the phones again');
-    const kept = await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:host')).votes['move1/2'] || {}).length);
+    const kept = await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:host')).votes['move1/3'] || {}).length);
     if (kept !== total) problems.push(`after a reload the console holds ${kept} answers, want ${total}`);
 
     // Walking out: the same question as walking in, so the console, the phones and the screen show both side by side.
     const next = async (n) => {
       await hp.click('[data-go="1"]');
-      await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of 10`);
+      await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of 11`);
     };
     const face = async (pg, sel) => ((await pg.textContent(sel).catch(() => '')) || '').trim();
     const secs = (t) => { const m = t.match(/(\d+):(\d\d)/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
-    for (let n = 5; n <= 6; n++) await next(n);
+    for (let n = 6; n <= 7; n++) await next(n);
 
-    // The task timer (slide 6 has "Time: 2 minutes"): started from the console, shown on the screen, never on a phone.
+    // The task timer (slide 7 has "Time: 2 minutes"): started from the console, shown on the screen, never on a phone.
     if ((await hp.locator('[data-timer-start]').count()) !== 1 || !/Start the 2 minute timer/.test(await hp.textContent('.timer-box'))) problems.push('the console does not offer the slide\'s 2 minute timer');
     if (!/say the time aloud/.test(await hp.textContent('.timer-box'))) problems.push('the console does not ask us to say the time aloud');
     await hp.click('[data-timer-start]');
@@ -1616,14 +1622,14 @@ async function liveFlow() {
     await until(async () => /left for this task/.test(await face(sp, '#screen-timer')), 5000, 'the screen did not show the timer');
     { const v = secs(await face(sp, '#screen-timer')); if (v < 110 || v > 120) problems.push(`the screen's timer reads ${v} seconds, want about 120`); }
     for (const [pg, who] of [[sp, 'the screen'], [hp, 'the console']]) problems.push(...(await axeScan(pg)).map((x) => `axe on ${who} with the timer running: ${x}`));
-    await until(async () => /Slide 6 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 6');
+    await until(async () => /Slide 7 of 11/.test(await phoneStatus()), 5000, 'the phone did not reach slide 7');
     if (await pp.locator('.timer-left, .timer-up, .timer-box, #screen-timer').count()) problems.push('a phone shows the timer');
     if (/Time: 2 minutes/.test(await pp.textContent('main'))) problems.push('the Time line shows on the phone\'s slide');
     await hp.click('[data-timer-add]');
     await until(async () => { const v = secs(await face(hp, '[data-timer-face]')); return v >= 170 && v <= 180; }, 3000, 'Add a minute did not add one on the console');
     await until(async () => { const v = secs(await face(sp, '#screen-timer')); return v >= 165 && v <= 180; }, 5000, 'the screen did not get the extra minute');
     // A running timer carries on to the next slide.
-    await next(7);
+    await next(8);
     if (!(await hp.locator('[data-timer-face]').count())) problems.push('a running timer stopped when the slide changed');
     // Time is up: the console and the screen say so, and count the time over.
     await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 65000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
@@ -1641,27 +1647,27 @@ async function liveFlow() {
     await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 1000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
     await hp.reload({ waitUntil: 'networkidle' });
     await hp.waitForSelector('[data-go]');
-    await next(8);
+    await next(9);
     if (await hp.locator('.timer-box').count()) problems.push('a finished timer stayed after moving on');
     await until(async () => !(await sp.isVisible('#screen-timer')), 5000, 'the screen kept a finished timer after the facilitator moved on');
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after the timer reloads, the console did not count the phones again');
-    await next(9);
-    await until(async () => /Slide 9 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 9');
+    await next(10);
+    await until(async () => /Slide 10 of 11/.test(await phoneStatus()), 5000, 'the phone did not reach slide 10');
     await pp.click('.poll .choice >> nth=2');
     const expected9 = [0, 0, 1];
     for (const [i, sim] of sims.entries()) {
       const c = i < 60 ? 2 : 1;
       expected9[c]++;
-      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 9, c });
+      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 10, c });
     }
     await until(async () => (await hp.textContent('.compare tfoot td:last-child').catch(() => '')).trim() === String(total), 10000, 'the console did not count the walking out answers');
     const cols = await hp.$$eval('.compare tbody tr', (rows) => rows.map((r) => [...r.querySelectorAll('.result-count')].map((e) => Number(e.textContent.split(',')[0]))));
     if (cols.map((c) => c[0]).join() !== expected.join()) problems.push(`the console's walking in column reads ${cols.map((c) => c[0]).join()}, want ${expected.join()}`);
     if (cols.map((c) => c[1]).join() !== expected9.join()) problems.push(`the console's walking out column reads ${cols.map((c) => c[1]).join()}, want ${expected9.join()}`);
     await hp.click('[data-show]');
-    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 9 && s.m.before?.n === 2 && s.m.before.tally.join() === expected.join())), 10000, 'not every phone got both sets of results');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 10 && s.m.before?.n === 3 && s.m.before.tally.join() === expected.join())), 10000, 'not every phone got both sets of results');
     await pp.waitForSelector('.compare', { timeout: 5000 });
-    if (!/You answered Fairly sure on slide 2, and Sure now/.test(await pp.textContent('.results'))) problems.push('the phone does not show its own two answers');
+    if (!/You answered Fairly sure on slide 3, and Sure now/.test(await pp.textContent('.results'))) problems.push('the phone does not show its own two answers');
     await sp.waitForSelector('.compare', { timeout: 5000 });
 
     // The table map: the names stay on the facilitator's laptop; the relay, the phones and any other screen see numbers only.
@@ -1706,7 +1712,7 @@ async function liveFlow() {
     await until(async () => /Copied/.test(await hp.textContent('#copy-status')), 3000, 'copying the results gave no message');
     const copied = await hp.evaluate(() => navigator.clipboard.readText());
     const line = (opt, c) => `${opt}: ${c} (${Math.round((c / total) * 100)}%)`;
-    for (const want of [`Room ${code}`, 'Slide 2. Walking in', line('Fairly sure', expected[1]), 'Slide 9. Walking out', line('Sure', expected9[2]), `${total} answers`]) {
+    for (const want of [`Room ${code}`, 'Slide 3. Walking in', line('Fairly sure', expected[1]), 'Slide 10. Walking out', line('Sure', expected9[2]), `${total} answers`]) {
       if (!copied.includes(want)) problems.push(`the copied results lack "${want}"`);
     }
     await hp.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('not allowed')); });
@@ -1717,7 +1723,7 @@ async function liveFlow() {
 
     // The last slide offers the next slides; carrying on keeps the room and its code, and everyone follows.
     if (await hp.locator('[data-next-deck]').count()) problems.push('the next slides are offered before the last slide');
-    await next(10);
+    await next(11);
     if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck]'))) problems.push('the last slide does not offer the next slides');
     const t1 = Date.now();
     await hp.click('[data-next-deck]');
@@ -1728,7 +1734,7 @@ async function liveFlow() {
     await until(() => sims.every((x) => x.states.some((s) => s.at >= t1 && s.m.deck === 'move2' && s.m.n === 1)), 10000, 'not every phone followed to the next slides');
     await hp.click('[data-copy-results]');
     await until(async () => { const t = await hp.inputValue('#copy-fallback textarea').catch(() => ''); return t.includes('What could this do for me?'); }, 3000, 'the results do not include the next slides');
-    if (!(await hp.inputValue('#copy-fallback textarea')).includes('Slide 9. Walking out')) problems.push('after carrying on, the results lost the first slides');
+    if (!(await hp.inputValue('#copy-fallback textarea')).includes('Slide 10. Walking out')) problems.push('after carrying on, the results lost the first slides');
 
     // Close the room: phones and the screen say so.
     let asked = '';
