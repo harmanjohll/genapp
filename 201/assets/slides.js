@@ -190,8 +190,9 @@ export function slideArticle(deck, n, { live = false } = {}) {
 export const answerPill = ' <span class="pill answer-pill">The answer</span>';
 const yoursPill = ' <span class="pill">Yours</span>';
 
-// An option inside a sentence: "Nearly six in ten" becomes "nearly six in ten"; "AI at work" stays as it is.
-export const inSentence = (t) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+// An option inside a sentence: "Nearly six in ten" becomes "nearly six in ten", and "A build" "a build" (v0.36);
+// "AI at work" and "I" stay as they are.
+export const inSentence = (t) => (/^(?:[A-Z][a-z]|A\s)/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 
 // What the answer line says, with the leader's own guess when it was right.
 export function answerLine(s, mine) {

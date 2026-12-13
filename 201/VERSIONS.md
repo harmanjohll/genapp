@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.36 (13 Dec 2026): every deck asks first
+
+- Harman asked for more questions before content. Every deck now asks first at least once, so a leader meets one in the first hour of the course:
+  - the opening asks what few courses for school leaders ask of us, before it says why we build;
+  - move 1 asks what made the doctors' risky AI drafts risky, before it says they misjudged urgency;
+  - build time asks how often an advice charity's supervisor passed the AI's drafts unchanged (about eight in ten), before the block where we add a check of our own;
+  - the showcase asks which of four things is safe to put on the screen, before we check what is on show.
+- Each finding was already in the course. The wrong answers are ours, PROVISIONAL, for Harman's review, and the review list asks about each one.
+- The checks now hold every deck to at least one question asked first.
+- An answer that starts with A now reads in lower case inside its sentence (The answer is a build that runs on made up data), and the checks use the app's own rule for it.
+
 ## v0.35 (13 Dec 2026): motion on the multiple choice that we notice
 
 - Harman asked for animation on the multiple choice, and did not see the first version. A choice now fills with colour as we tap it, from left to right, and a tick comes in beside the line that says our answer is saved.

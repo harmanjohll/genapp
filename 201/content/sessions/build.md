@@ -61,13 +61,28 @@ Notes: Show the results. If more than a third of the room is stuck, stop for two
 
 ---
 
+## How often did an advice charity's AI drafts pass a supervisor's check unchanged?
+
+Citizens Advice in Greater Manchester tried Caddy, an AI tool that drafts answers for its advisers. A supervisor checks every draft before an adviser sees it.
+
+Ask first:
+- About two in ten
+- About half
+- About eight in ten
+- Nearly all of them
+Answer: 3
+
 ## Build block two: what check will we put on it?
+
+In early trial results, about eight in ten drafts were good enough to pass on unchanged. So the supervisor's second look still changed about one draft in five.
 
 Time: 45 minutes
 
-Task: 45 minutes. Add one check to your build, the way the morning showed us: a second look, a test with a wrong entry, or a line it must not cross. Then fix what broke in block one. Public information or made up data only; anything official goes to Pair or AIBots.
+Task: 45 minutes. Add one check to your build, the way today's moves showed us: a second look, a test with a wrong entry, or a line it must not cross. Then fix what broke in block one. Public information or made up data only; anything official goes to Pair or AIBots.
 
-Notes: Start the timer, and say the time aloud. A break follows this block.
+[Read the case](#/examples/move3)
+
+Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under move 3. The figure is the UK Government's Incubator for AI's own early trial result, checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School; open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
 
 ---
 
