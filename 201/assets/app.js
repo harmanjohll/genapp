@@ -8,7 +8,6 @@ import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
 import { journal, wireJournal } from './journal.js';
 import { slides, wireSlides, decksFor } from './slides.js';
-import { live, screen, host, wireLive, leaveLive } from './live.js';
 import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
@@ -48,6 +47,14 @@ const ctx = {
 };
 
 const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
+
+// The live room loads only when one of its screens opens (v0.32, audit 28, F28), so Today does not wait for it.
+// A failed load is not kept, so the next visit tries again.
+let liveRoom = null;
+const liveModule = () => (liveRoom ||= import('./live.js').catch((e) => { liveRoom = null; throw e; }));
+const live = async (rest, c) => (await liveModule()).live(rest, c);
+const screen = async (rest, c) => (await liveModule()).screen(rest, c);
+const host = async (rest, c) => (await liveModule()).host(rest, c);
 const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset };
 const LIVE = new Set(['live', 'screen', 'host']);
 
@@ -55,7 +62,7 @@ async function render() {
   const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
   const name = routeName || 'today';
   const view = routes[name] || notFound;
-  if (!LIVE.has(name)) leaveLive();   // a live room stays open only on its own screens
+  if (!LIVE.has(name) && liveRoom) await liveRoom.then((m) => m.leaveLive(), () => {});   // a live room stays open only on its own screens
   document.documentElement.dataset.view = name;   // the screen view sets its own size of type
 
   main.setAttribute('aria-busy', 'true');
@@ -75,7 +82,7 @@ async function render() {
   if (name === 'showcase' || name === 'show') await wireShowcase(main);
   if (name === 'keep') wireKeep(main, ctx);
   if (name === 'reset') wireReset(main);
-  if (LIVE.has(name)) await wireLive(main, ctx, name, rest);
+  if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
 
   const heading = main.querySelector('h1')?.textContent.trim();
   document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
