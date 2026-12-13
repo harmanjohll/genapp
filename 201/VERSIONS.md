@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.25 (13 Dec 2026): the room's small fixes
+
+- The console's rehearsal card asks us to keep a PowerPoint copy of the day's slides on the laptop, in case the venue's network lets nothing through.
+- Before a timer starts, the console asks us to say the time aloud as it starts and with a minute to go, since phones do not show it.
+- The checks now run axe on the console and the screen while a timer runs and while the table map shows, which the crawl never sees.
+- The crawl's cap grows with the app (every slide, visit and page, with room to spare), so a new deck never needs it raised by hand.
+- `tools/visits.json` writes each saved state once and names it, down from 981 lines to 597, with the same visits.
+
 ## v0.24 (13 Dec 2026): a thinner Today, and the menu in three groups
 
 - On a session day, Today keeps what helps in the room: join the live session, open the slides, the learning log (with more space above it), and the practice tasks for after. The calendar and the plans wait for another day. On Day 1 that is 9 things to tap instead of 11.

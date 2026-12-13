@@ -357,15 +357,33 @@ async function newContext(opts) {
 
 // Every HTML file, plus the screens and states listed in tools/visits.json,
 // plus every #/ route linked from a visited screen.
-const visits = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8')).visit;
+const VISITS = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8'));
+// A visit names its saved state once, under "states" (audit 14, F14).
+const visits = VISITS.visit.map((v) => {
+  if (typeof v === 'string' || !v.state) return v;
+  if (!VISITS.states || !VISITS.states[v.state]) { fail('visits   states', [`${v.url} names a state that is not under states: "${v.state}"`]); return v.url; }
+  return { url: v.url, store: VISITS.states[v.state] };
+});
 const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(sep).join('/')), ...visits];
 const seen = new Set();
-// A guard against a crawl that never ends: five decks of slides need about 170 screens.
-const MOST_VISITS = 220;
+// A guard against a crawl that never ends. It grows with the app (every slide, every visit, every page,
+// and room to spare), so a new deck or screen never needs it raised by hand (audit 21, F37).
+const SLIDES = readdirSync(join(APP, 'content/sessions')).filter((f) => /^move\d+\.md$/.test(f))
+  .reduce((n, f) => n + readFileSync(join(APP, 'content/sessions', f), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length, 0);
+const MOST_VISITS = 100 + SLIDES + visits.length + walk(join(APP, 'content'), '.md').length + walk(APP, '.html').length;
 const { chromium } = require('playwright');
 // axe loads from this site, as any script must under the page's security policy.
 const axeUrl = '/' + relative(REPO, require.resolve('axe-core/axe.min.js')).split(sep).join('/');
 const browser = await chromium.launch();
+
+// axe on a page as it stands, for screens that show only part way through a flow (audit 21, F38).
+async function axeScan(p) {
+  if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ url: base + axeUrl });
+  return p.evaluate(async () => {
+    const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+    return r.violations.map((v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join('; ')})`);
+  });
+}
 
 const SIZES = [
   { label: 'phone', width: 390, height: 844 },
@@ -380,7 +398,7 @@ try {
     const seed = typeof item === 'string' ? null : item.store;
     const key = page + (seed ? ' ' + JSON.stringify(seed) : '');
     if (seen.has(key)) continue;
-    if (seen.size >= MOST_VISITS) { fail('visits   cap', [`stopped at ${MOST_VISITS} visits; ${queue.length + 1} left unchecked. Raise the cap or trim visits.json`]); break; }
+    if (seen.size >= MOST_VISITS) { fail('visits   cap', [`stopped at ${MOST_VISITS} visits; ${queue.length + 1} left unchecked. Something may link to a new address on every visit; look for a link that keeps changing`]); break; }
     seen.add(key);
     const url = `${base}/${page}`;
     const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');
@@ -1063,6 +1081,7 @@ async function reviewFlow() {
   try {
     await p.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
     if (!(await p.$('main a[href="#/review"]'))) problems.push('the console does not link to the review list');
+    if (!/PowerPoint copy of the day's slides/.test(await p.textContent('main'))) problems.push('the rehearsal card does not mention the PowerPoint copy');
 
     await p.goto(`${base}/201/?on=2026-12-13#/review`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.review-count');
@@ -1359,10 +1378,12 @@ async function liveFlow() {
 
     // The task timer (slide 6 has "Time: 2 minutes"): started from the console, shown on the screen, never on a phone.
     if ((await hp.locator('[data-timer-start]').count()) !== 1 || !/Start the 2 minute timer/.test(await hp.textContent('.timer-box'))) problems.push('the console does not offer the slide\'s 2 minute timer');
+    if (!/say the time aloud/.test(await hp.textContent('.timer-box'))) problems.push('the console does not ask us to say the time aloud');
     await hp.click('[data-timer-start]');
     await until(async () => { const v = secs(await face(hp, '[data-timer-face]')); return v >= 115 && v <= 120; }, 3000, 'the console timer did not start at 2 minutes');
     await until(async () => /left for this task/.test(await face(sp, '#screen-timer')), 5000, 'the screen did not show the timer');
     { const v = secs(await face(sp, '#screen-timer')); if (v < 110 || v > 120) problems.push(`the screen's timer reads ${v} seconds, want about 120`); }
+    for (const [pg, who] of [[sp, 'the screen'], [hp, 'the console']]) problems.push(...(await axeScan(pg)).map((x) => `axe on ${who} with the timer running: ${x}`));
     await until(async () => /Slide 6 of 10/.test(await phoneStatus()), 5000, 'the phone did not reach slide 6');
     if (await pp.locator('.timer-left, .timer-up, .timer-box, #screen-timer').count()) problems.push('a phone shows the timer');
     if (/Time: 2 minutes/.test(await pp.textContent('main'))) problems.push('the Time line shows on the phone\'s slide');
@@ -1437,6 +1458,7 @@ async function liveFlow() {
     if (/Aisha|Ben|Cy/.test(far) || !/Helper 1: tables 1 and 2/.test(far)) problems.push(`a screen on another device shows ${clip(far)}`);
     if (await pp.locator('.table-map').count()) problems.push('a phone shows the table map');
     if (await sp.isVisible('#live-slide')) problems.push('the slide still shows behind the table map');
+    for (const [pg, who] of [[sp2, 'the laptop\'s screen view'], [sp, 'the screen'], [hp, 'the console']]) problems.push(...(await axeScan(pg)).map((x) => `axe on ${who} with the table map showing: ${x}`));
     await until(() => sims.every((x) => x.states.some((s) => s.at >= mark && s.m.map?.tables === 6)), 10000, 'the map did not reach every phone\'s messages');
     if (sims.some((x) => x.states.some((s) => s.at >= mark && /Aisha|Ben|Cy/.test(JSON.stringify(s.m))))) problems.push('a helper\'s name crossed the relay');
     await hp.click('[data-map-show]');
