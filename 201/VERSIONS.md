@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.30 (13 Dec 2026): move 1 hears back from the opening chat
+
+- Move 1 now opens, like moves 2 to 5, with a slide asking what happened when we tried it at school: which part of our hour we tried, what AI took off us, and what the colleague we showed it to made of it. Ten minutes of talk at tables, roles only, with the same four answer poll. Harman asked for it.
+- It serves Chat 2, two weeks after the opening chat. The notes ask the three day group to skip it on Day 1, which comes straight from the opening.
+- The rest of move 1 is as Harman approved it. The deck carries a Draft tag again until he has read slide 2, and the review list says that slide 2 is all there is to read.
+
 ## v0.29 (13 Dec 2026): questions before content
 
 - A slide can now ask its question before the content. The title is the question, the options follow, and what the slide has to say waits until the answer is shown. On their own, leaders have a guess and tap Show the answer. In a live room, the facilitator shows it to every phone and the screen at once, from the console, after the room has answered.

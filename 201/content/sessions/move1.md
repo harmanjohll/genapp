@@ -1,5 +1,6 @@
 # What must stay human, and what is safe?
 
+Status: PROVISIONAL
 Move: 1
 
 ---
@@ -11,6 +12,24 @@ This hour, let's decide where our judgement stays, which data goes where, and on
 We learn in the open here, so expect a few failures along the way, the facilitator's included.
 
 Notes: Open with one of your own near misses: a draft you nearly sent, or a check you skipped. Keep it under two minutes.
+
+---
+
+## What happened when we tried it at school?
+
+We each left the opening chat with an hour from our week, and one part of it to try with AI on open work. What happened when we tried it?
+
+Talk: 10 minutes, at your table. Which part of your hour did you try, what did AI take off you, and what did the colleague you showed it to make of it? Roles only, please, such as a Head of Department, and no names.
+
+Time: 10 minutes
+
+Poll:
+- It worked
+- It half worked
+- It broke
+- I have not tried it yet
+
+Notes: Added in v0.30 at Harman's call; the rest of this deck is as he approved it. Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 the three day group comes straight from the opening, so skip this slide there; in the coffee chats, keep it for Chat 2.
 
 ---
 

@@ -126,8 +126,11 @@ Needed: move 1
 
 ## sessions/move1.md
 
-Shows at: #/slides/move1/1
+Shows at: #/slides/move1/2
 Needed: move 1
+
+- Only slide 2 is new (v0.30): it hears back from the opening chat, as you asked. The rest is as you approved it, so a read of slide 2 is enough.
+- Is ten minutes the right time for the room's stories at Chat 2?
 
 ## sessions/move2.md
 
