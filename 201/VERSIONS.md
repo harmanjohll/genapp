@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.21 (13 Dec 2026): a PowerPoint copy of any deck
+
+- On the slides list, Would you rather present from PowerPoint? offers any deck as a PowerPoint file, made on the device. Each slide carries the facilitator's notes, the timer's length and working links back to the app, and the title slide says when a deck is still a draft.
+- Polls and take home cards come across as plain lists, so leaders still answer them in the app. Changes made in the file stay in that file.
+- The slides list no longer says the other decks are still being written.
+- The checks download all five decks and open each file part by part.
+
 ## v0.20 (13 Dec 2026): the move 5 slides
 
 - The fifth deck, Who used it, and did it help them?, drafted from the 101: CoCher and SgSL as tools built in a browser and put live, the line that public tools hold made up data and real records go to AIBots, a 20 minute build that ends with a live link, a poll on whose tool is live, a study of award winning principals on time and load with a plan to test with one colleague, three lines of help so a colleague can start alone, a draft of the day 90 showcase turn, and a take home card. PROVISIONAL, for Harman's review.

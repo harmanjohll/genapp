@@ -203,3 +203,11 @@ The 101's pack also says that senior leaders create safety by going first, citin
 The test of a build, the talk about testers and the take home card all ask for roles, never names, as in decision 33. Security: no change to the app; nothing new leaves the phone.
 
 With five decks, the checks visit about 165 screens, past their old cap of 150, so the cap is now 220 (`MOST_VISITS` in `tools/check.mjs`). A full run takes about five minutes.
+
+## 35. The PowerPoint copy is made on the device (13 Dec 2026, Claude)
+
+v0.21 is the PowerPoint copy Harman asked for in decision 26. The slides list offers every deck as a PowerPoint file, with the facilitator's notes under each slide, the timer's length in the notes, links that open the app, and a title slide that says when a deck is still a draft. Polls and take home cards come across as plain lists, since leaders still answer them in the app, and anything changed in the file stays in that file; the Markdown stays the one source of the course text.
+
+The file is written in the browser by `assets/pptx.js`, with no outside script, so the security policy is unchanged. The fixed parts (theme, slide master, two layouts and the notes master) sit in `assets/pptx/`, taken from the default template of the open source Python library for PowerPoint files under its MIT licence (kept beside them), trimmed and widened to 16:9. They load only when someone asks for a copy. The parts are packed into a zip without compression, so no library is needed to write it or to check it. We checked the files by opening them with that Python library and turning them into PDFs with LibreOffice; we have no copy of PowerPoint here, so Harman's first open is the real test.
+
+The checks download every deck and open each file part by part: every part is well formed and has its content type, every link inside points to a part that exists, every checksum holds, and every slide carries its title, its notes, its timer, its poll and its table rows. Security: the file is made on the device from course text that is already public, and nothing leaves the phone.
