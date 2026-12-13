@@ -1420,10 +1420,10 @@ async function liveFlow() {
     if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck]'))) problems.push('the last slide does not offer the next slides');
     const t1 = Date.now();
     await hp.click('[data-next-deck]');
-    await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim() === '1 of 11');
+    await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim() === '1 of 12');
     if ((await hp.textContent('.room-code')).trim() !== code) problems.push('carrying on changed the room code');
-    await until(async () => /Slide 1 of 11/.test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
-    await until(async () => /Slide 1 of 11/.test(await screenStatus()), 5000, 'the screen did not follow to the next slides');
+    await until(async () => /Slide 1 of 12/.test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
+    await until(async () => /Slide 1 of 12/.test(await screenStatus()), 5000, 'the screen did not follow to the next slides');
     await until(() => sims.every((x) => x.states.some((s) => s.at >= t1 && s.m.deck === 'move2' && s.m.n === 1)), 10000, 'not every phone followed to the next slides');
     await hp.click('[data-copy-results]');
     await until(async () => { const t = await hp.inputValue('#copy-fallback textarea').catch(() => ''); return t.includes('What could this do for me?'); }, 3000, 'the results do not include the next slides');

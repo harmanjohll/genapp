@@ -128,6 +128,7 @@ Needed: move 2
 - Are the three quick wins tasks from a leader's week?
 - RAND's figure and UNESCO's survey were checked on 12 Dec 2026. Please open both once.
 - The lines on switching off training in four tools.
+- The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 
 ## sessions/move3.md
 
@@ -137,6 +138,7 @@ Needed: move 3
 - The slow cook dish in the notes is a one page brief for three readers from a public MOE report. Shall we keep it, or would you rather cook something else?
 - The five layers of an agent, with the hawker stall pictures from the 101.
 - The handover plan, built on the four habits of AI Fluency.
+- The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 
 ## sessions/move4.md
 
@@ -146,6 +148,7 @@ Needed: move 4
 - The live data demonstration runs on an account with made up entries. Which account will we use?
 - Estonia's two lead teachers rest on one report, from GovInsider. Please open it once.
 - The relay in threes, from the 101's Card D.
+- The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 
 ## sessions/move5.md
 
@@ -155,6 +158,7 @@ Needed: move 5
 - The study of nine award winning principals, in Frontiers in Education (2026). Please open it once.
 - The 101's line that leaders create safety by going first stays out until you can point us to its source.
 - Is 20 minutes long enough to put one small tool live?
+- The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 
 ## showcase.md
 

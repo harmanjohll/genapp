@@ -219,3 +219,9 @@ v0.22 is a review list for Harman, with every draft in the order leaders meet it
 ## 37. The review list reads each page as it stands (13 Dec 2026, Claude)
 
 v0.22 is the review list from audit 21 (F20). It reads `content/review.md` for where each page shows, when it is first needed and what to check, and reads each page's own Status line to tell a draft from an approved page, so the list never needs updating by hand when Harman approves something. Dates come from the schedule, across both groups. The list sits behind a link on the live room console, so leaders do not meet it in the menu; anyone with the address can open it, and it shows only what the public repository already shows. The GitHub address lives in the file's Edit at line, so a move of the content changes one line. Security: no change; nothing is stored, and nothing new leaves the phone.
+
+## 38. Each session after the first hears back from school (13 Dec 2026, Claude)
+
+v0.23 answers audit 21's F31. Every take home card and every Before line asks leaders to bring something back, and the brief puts that return at the centre of the coffee chats ("try at school, come back, share"), so decks 2 to 5 now carry it as their second slide: a talk at tables with a timer, and a poll of four answers, the last of which lets a leader say they have not tried it yet without losing face. It sits after the opening and before the walking in poll, so the room looks back before it looks forward. The three day group runs two decks on Day 1 and Day 2, so the notes say to skip it in the second deck of the day.
+
+The move 1 slides are approved, so we have not touched them. In the coffee chats, Chat 2 runs move 1 a fortnight after the opening chat, and its Before line asks leaders to bring back what they tried; whether move 1 gets the same slide is Harman's call. The talk asks for roles, never names, as in decisions 33 and 34. Security: no change; the poll is anonymous like every other.
