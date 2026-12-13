@@ -193,3 +193,13 @@ The move 3 slides draw on the 101 only: the loop (a goal, a check and a stop rul
 The move 4 slides draw on the 101: what an AI needs (a skill, a connector and memory, with the hawker stall pictures), the line that a Project with a skill is much like an AIBot, the live data demonstration, and the relay in threes from Card D, which runs on the move 4 practice task. Two outside references are new, both checked by web search on 13 Dec 2026: the OECD's Digital Education Outlook 2026, on gains that vanish when the tool is taken away, and Estonia's AI Leap, whose two lead teachers per school rest on one report (GovInsider). The deck's notes say so, and ask the facilitator to open both once.
 
 The talk about lead teachers asks leaders to describe colleagues without naming them, and the take home card asks for roles, since the journal is no place for staff names. The live data demonstration runs on a demonstration account with made up entries. Security: no change to the app; nothing new leaves the phone.
+
+## 34. The move 5 slides, and a line we left out (13 Dec 2026, Claude)
+
+The move 5 slides draw on the 101's prompt to a live link (CoCher and SgSL), Card B and its five steps to ship, which are already the move 5 practice task, and the day 90 showcase card. Two outside references: the Ministry of Digital Development and Information's reply on AIBots, checked on 12 Dec 2026 with the practice task, and a 2026 study in Frontiers in Education of nine principals who won the NASSP's Digital Principals Award, checked by web search on 13 Dec 2026 through its abstract and Baylor University's release.
+
+The 101's pack also says that senior leaders create safety by going first, citing the Center for Creative Leadership through Partners for Educational Leadership. We could not find that source, so the line stays out of the slides until Harman can point us to it.
+
+The test of a build, the talk about testers and the take home card all ask for roles, never names, as in decision 33. Security: no change to the app; nothing new leaves the phone.
+
+With five decks, the checks visit about 165 screens, past their old cap of 150, so the cap is now 220 (`MOST_VISITS` in `tools/check.mjs`). A full run takes about five minutes.

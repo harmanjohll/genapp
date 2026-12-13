@@ -2,6 +2,11 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.20 (13 Dec 2026): the move 5 slides
+
+- The fifth deck, Who used it, and did it help them?, drafted from the 101: CoCher and SgSL as tools built in a browser and put live, the line that public tools hold made up data and real records go to AIBots, a 20 minute build that ends with a live link, a poll on whose tool is live, a study of award winning principals on time and load with a plan to test with one colleague, three lines of help so a colleague can start alone, a draft of the day 90 showcase turn, and a take home card. PROVISIONAL, for Harman's review.
+- All five moves now have slides, and each deck carries on into the next in the same room.
+
 ## v0.19 (13 Dec 2026): the move 4 slides
 
 - The fourth deck, What does it need, and who does it serve?, drafted from the 101: what the AI needs from us (a skill, a connector and memory, with the hawker stall pictures, and a Project as the bridge to AIBots), a demonstration of an agent reaching live data on a made up account, the case of the agent that deleted a live database, the relay in threes with a parent letter skill, the OECD's finding on what stays when the tool is gone, Estonia's lead teachers, a sketch of the day 60 demonstration, and a take home card. PROVISIONAL, for Harman's review.
