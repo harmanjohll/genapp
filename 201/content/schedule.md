@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL. Placeholder dates, places and tasks until Harman sets them.
 
-How to edit: each group is a heading. Code is the short name in the group's link (for example `?group=days`); keep it one word. Dates are written like 9 Mar 2027. Moves are numbers from the moves file, separated by commas. Before is the one thing a leader does before that session.
+How to edit: each group is a heading. Code is the short name in the group's link (for example `?group=days`); keep it one word. Dates are written like 9 Mar 2027. Moves are numbers from the moves file, separated by commas. Before is what a leader does ahead of that session.
 
 Calendars: write times like 8.30am to 4.30pm, so a leader's calendar file gets them right (any other wording makes that session an all day event). Once a session's name is set, please keep it, because the app knows each session by its name; a renamed session shows to leaders as one dropped and one new. When you change a date, time or place, leaders who added our sessions to their calendar see the change on Today.
 

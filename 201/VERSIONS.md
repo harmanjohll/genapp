@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.22 (13 Dec 2026): which page shall we review next?
+
+- A review list for Harman (`#/review`, linked from the live room console). Every draft page, grouped by the date leaders first need it in the schedule, with two or three things to check in each, a link to read it in the app and a link to edit it on GitHub. Approved pages sit at the foot.
+- The list collects the questions already waiting for Harman: the slow cook dish, the Consult case's move, the source for going first, which account the live data demonstration uses, and the sources to open once.
+- A page leaves the list as soon as its Status line is deleted. What to check, and when each page is needed, lives in `content/review.md`, which Harman can edit like any page.
+- The note at the top of the schedule and the content guide no longer use a phrase our own writing rules list as a tell.
+- The checks make sure every page in `content/` is on the list, and open the list to see the drafts in date order with the right links.
+
 ## v0.21 (13 Dec 2026): a PowerPoint copy of any deck
 
 - On the slides list, Would you rather present from PowerPoint? offers any deck as a PowerPoint file, made on the device. Each slide carries the facilitator's notes, the timer's length and working links back to the app, and the title slide says when a deck is still a draft.

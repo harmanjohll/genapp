@@ -465,7 +465,8 @@ async function hostStart(h) {
       <p class="actions"><a class="button" href="#/host/${h.code}">Go back to room ${h.code}</a> <button class="button quiet" type="button" data-copy-results>Copy the results</button> <button class="button quiet danger" type="button" data-close>Close room ${h.code}</button></p>
       <p id="copy-status" class="status" role="status"></p>
       <div id="copy-fallback"></div>
-      ${howHost()}`;
+      ${howHost()}
+      ${reviewLink()}`;
   }
   const { decks } = await loadDecks();
   return `
@@ -485,8 +486,12 @@ async function hostStart(h) {
       <button class="button" type="submit">Open a room</button>
     </form>
     ${rehearse()}
-    ${howHost()}`;
+    ${howHost()}
+    ${reviewLink()}`;
 }
+
+// For whoever reviews the drafts (v0.22, audit 21, F20).
+const reviewLink = () => '<p class="aside"><a href="#/review">Which pages of the course still need your review?</a></p>';
 
 function rehearse() {
   return `
