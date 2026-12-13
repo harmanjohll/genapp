@@ -63,6 +63,12 @@
       "state": "a room on slide 10, results shown"
     },
     {
+      "url": "201/#/host/K7Q2",
+      "state": "a room at the end of build time"
+    },
+    "201/#/read/runsheet",
+    "201/?group=chats&on=2027-01-28",
+    {
       "url": "201/#/host",
       "state": "a room on slide 3, results shown"
     },
@@ -600,6 +606,25 @@
           "updated": "2027-02-24T10:00:00.000Z"
         }
       ]
+    },
+    "a room at the end of build time": {
+      "host": {
+        "code": "K7Q2",
+        "id": "hostcheck1",
+        "deck": "build",
+        "n": 10,
+        "show": false,
+        "votes": {
+          "build/2": {
+            "aaaaaaa1": 0,
+            "aaaaaaa2": 1
+          },
+          "build/9": {
+            "aaaaaaa1": 2,
+            "aaaaaaa2": 3
+          }
+        }
+      }
     }
   }
 }

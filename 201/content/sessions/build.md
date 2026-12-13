@@ -1,0 +1,112 @@
+# What will we build today?
+
+Status: PROVISIONAL
+Part: build time
+
+---
+
+## Now we build, with today's moves in hand
+
+We each brought an hour from our week. Now we build something that takes part of it, with what today's moves gave us, and we let someone else try it before we go.
+
+We build with public information and made up data only. Anything official or sensitive waits for Pair or AIBots.
+
+Notes: Say which moves we covered today, and what that means for the build. Day 1: a first build on open work, inside the data line from move 1, starting from one of the quick wins in move 2. Day 2: an agent with a goal, a check and a finish line, and the handover plan from moves 3 and 4. Day 3: one small tool put live, as move 5 showed, ready for a colleague to test. In a coffee chat, run build block one only, for 30 minutes, and stop the timer early.
+
+---
+
+## Walking in: how ready is your build to try at school?
+
+Poll:
+- Not started
+- Started, nothing working yet
+- Working, not tested
+- Tested with someone
+
+Notes: Leave the result up. We ask the same question at the end, and compare.
+
+---
+
+## Who helps at your table?
+
+Each table has a helper who has built before. Please ask them early, while a fix is still small. (Helpers, please go round your table once in the first ten minutes, before anyone is stuck for long.)
+
+Notes: Show the table map from the console now, if you have set it up, and leave it up for a minute.
+
+---
+
+## Build block one: can we get a first version working?
+
+Time: 45 minutes
+
+Task: 45 minutes. Pick the part of your hour you will build for, and get a first version working from start to finish, however rough. Use public information or made up data only; anything official or sensitive goes to Pair or AIBots. When something breaks, write down what broke and what you tried.
+
+Notes: Start the timer, and say the time aloud as it starts and again with a minute to go. Walk the room, and look for anyone who has not typed for five minutes.
+
+---
+
+## Where is your build?
+
+Talk: 10 minutes, at your table. Say where you are, and what is in your way. Helpers, pick the one block you can clear fastest.
+
+Time: 10 minutes
+
+Poll:
+- Working
+- Half working
+- Stuck
+- Not started
+
+Notes: Show the results. If more than a third of the room is stuck, stop for two minutes and clear the most common block together.
+
+---
+
+## Build block two: what check will we put on it?
+
+Time: 45 minutes
+
+Task: 45 minutes. Add one check to your build, the way the morning showed us: a second look, a test with a wrong entry, or a line it must not cross. Then fix what broke in block one. Public information or made up data only; anything official goes to Pair or AIBots.
+
+Notes: Start the timer, and say the time aloud. A break follows this block.
+
+---
+
+## Can someone else use it?
+
+Time: 20 minutes
+
+Task: 20 minutes. Swap with someone at another table. Try their build on a made up case, without them explaining it first, and tell them one thing that worked and one thing that confused you. Then swap back. Made up data only; anything official stays on Pair or AIBots.
+
+Notes: This is the first test by someone else, and a rehearsal for testing at school. Ask pairs to say what confused them before what worked.
+
+---
+
+## What did your table build?
+
+Talk: 30 minutes. Each table picks one build to show the room in three minutes: what it does, the check on it, and one thing that broke. Roles only, and no names, if a colleague comes into it.
+
+Time: 30 minutes
+
+Notes: Keep each table to three minutes, with a minute for a question. Thank the first person who shows a break.
+
+---
+
+## Walking out: how ready is your build to try at school?
+
+Poll:
+- Not started
+- Started, nothing working yet
+- Working, not tested
+- Tested with someone
+
+Notes: Show both sets of results side by side, and name the shift you see.
+
+---
+
+## Before we go, shall we write it down?
+
+Please take two minutes in the app for a learning log: what you built, what broke, and what you will try at school. Then think of one colleague you will show it to this week; a role is enough if you tell your table.
+
+[Write a learning log](#/journal/log)
+
+Notes: Close the room once everyone has had their two minutes.

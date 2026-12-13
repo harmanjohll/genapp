@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.31 (13 Dec 2026): the run sheet, and slides for build time
+
+- A run sheet now says how each format runs, hour by hour: the three full days, a coffee chat and a showcase, and which slides go when. A full day runs its decks in the morning and builds in the afternoon, as Harman asked. Day 3 has one deck, so its build starts before lunch. The console's first screen and the session slides' page link to it. PROVISIONAL, for Harman's review.
+- Build time has its own slides: a walking in poll on how ready our build is to try at school, the helper at each table, two build blocks of 45 minutes with a check in on where we are between them, someone from another table trying each build, one build from each table to the room, a walking out poll to compare, and a learning log before we go. Every task names public information or made up data, with anything sensitive on Pair or AIBots. PROVISIONAL.
+- From the last slide of every other deck, the console now offers build time beside the next slides, in the same room with the same code. Today and Every session offer the build time slides for any session that works on a move.
+- A coffee chat ends with the first build block, cut to 30 minutes, and the learning log.
+- The review list asks Harman about both new pages, and no longer asks whether day 90 needs its own showcase slides, since he has answered.
+- On a phone, the first column of a table (a time, or a session) keeps each word whole, so 8.30am no longer breaks across two lines.
+
 ## v0.30 (13 Dec 2026): move 1 hears back from the opening chat
 
 - Move 1 now opens, like moves 2 to 5, with a slide asking what happened when we tried it at school: which part of our hour we tried, what AI took off us, and what the colleague we showed it to made of it. Ten minutes of talk at tables, roles only, with the same four answer poll. Harman asked for it.

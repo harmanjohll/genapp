@@ -9,7 +9,7 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
-import { loadDecks, loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill } from './slides.js';
+import { loadDecks, loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill, carryOn } from './slides.js';
 import { joinRoom, RELAY, newCode, newId, isId, normCode } from './sync.js';
 import { qrSvg } from './qr.js';
 import { savedMap, saveMap, relayMap, validMap, namesFor, mapHtml, MOST_TABLES, MOST_HELPERS } from './tablemap.js';
@@ -520,8 +520,9 @@ async function hostStart(h) {
     ${reviewLink()}`;
 }
 
-// For whoever reviews the drafts (v0.22, audit 21, F20), and a way to start afresh to try the course again (v0.28).
-const reviewLink = () => '<p class="aside"><a href="#/review">Which pages of the course still need your review?</a> To try the course again as a new leader would, <a href="#/reset">start afresh on this phone</a>.</p>';
+// The run sheet for whoever runs the day (v0.31), the review list for whoever reviews the drafts (v0.22, audit 21, F20),
+// and a way to start afresh to try the course again (v0.28).
+const reviewLink = () => '<p class="aside"><a href="#/read/runsheet">How does each session run?</a> The run sheet gives each format\'s times, and which slides go when. <a href="#/review">Which pages of the course still need your review?</a> To try the course again as a new leader would, <a href="#/reset">start afresh on this phone</a>.</p>';
 
 function rehearse() {
   return `
@@ -601,7 +602,7 @@ async function hostConsole(h) {
   const n = h.n;
   const { decks } = await loadDecks();
   const at = decks.findIndex((d) => d.code === h.deck);
-  const following = n === total && at >= 0 ? decks[at + 1] : null;
+  const { next: following, build } = n === total && at >= 0 ? carryOn(decks, h.deck) : {};
   const s = deck.slides[n - 1];
   const tally = s.poll.length ? countVotes((h.votes || {})[`${deck.code}/${n}`], s.poll.length) : null;
   return `
@@ -638,7 +639,7 @@ async function hostConsole(h) {
       <span class="slide-count">${n} of ${total}</span>
       <button class="button" type="button" data-go="1"${n === total ? ' disabled' : ''}>Next</button>
     </nav>
-    ${following ? `<p class="next-deck"><button class="button" type="button" data-next-deck="${esc(following.code)}">Carry on with the next slides: ${esc(plainTitle(following.title))}</button></p>
+    ${following || build ? `<p class="next-deck">${following ? `<button class="button" type="button" data-next-deck="${esc(following.code)}">Carry on with the next slides: ${esc(plainTitle(following.title))}</button>` : ''}${build ? ` <button class="button${following ? ' quiet' : ''}" type="button" data-next-deck="${esc(build.code)}">${following ? 'Or go to the build time slides' : 'Carry on with the build time slides'}</button>` : ''}</p>
     <p class="hint">Same room and code; phones and the screen follow you.</p>` : ''}
     <p class="actions"><button class="button quiet" type="button" data-copy-results>Copy the results</button> <button class="button quiet" type="button" data-map-show>${h.mapShown ? 'Hide the table map' : 'Show the table map on the screen'}</button> <a class="button quiet" href="#/live/${h.code}" target="_blank" rel="noopener">See what phones see</a> <button class="button quiet danger" type="button" data-close>Close the room</button></p>
     <p id="copy-status" class="status" role="status"></p>
@@ -842,7 +843,7 @@ async function runHost(main, ctx, h) {
       h.timer = null;
       timed('[data-timer-start]', '');
     });
-    main.querySelector('[data-next-deck]')?.addEventListener('click', async (e) => {
+    main.querySelectorAll('[data-next-deck]').forEach((b) => b.addEventListener('click', async (e) => {
       const code = e.currentTarget.dataset.nextDeck;
       const { decks } = await loadDecks();
       if (!decks.some((d) => d.code === code)) return;
@@ -855,7 +856,7 @@ async function runHost(main, ctx, h) {
       save();
       sendState();
       paint();
-    });
+    }));
     main.querySelector('[data-map-show]')?.addEventListener('click', () => {
       h.mapShown = !h.mapShown;
       save();
