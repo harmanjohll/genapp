@@ -16,7 +16,7 @@ What this app depends on, and how each piece moves to Cloudflare or to Spaceship
 | PowerPoint copy | `assets/pptx.js` writes the file in the browser, with the fixed parts in `assets/pptx/` | No change | No change |
 | Review list | `assets/review.js` reads `content/review.md` and each page's Status line; Edit it on GitHub opens the address in that file's Edit at line | No change while the content stays on GitHub | Change the Edit at line, if the content moves |
 | Home Screen app | `manifest.webmanifest` and the icons in `assets/`, with paths relative to the folder | No change, if the app keeps its own folder | No change, if the app keeps its own folder |
-| Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package), run on GitHub by `.github/workflows/201.yml` | No change | Run the same command in the new host's pipeline |
+| Checks | `tools/check.mjs` (Node, Playwright, axe, and a local relay from the `aedes` package), run before every merge (GitHub Actions is off for the account, decision 50; `.github/workflows/201.yml` holds the same run) | No change | Run the same command in the new host's pipeline |
 
 No Cloudflare dependency exists yet. The public relay is a third party with no guarantees: see decision 14.
 
