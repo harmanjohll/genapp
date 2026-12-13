@@ -451,6 +451,7 @@ try {
     }
   }
   await flows();
+  await pptxFlow();
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
@@ -947,6 +948,107 @@ async function flows() {
   await c10.close();
   if (kerr.length) kp.push(...kerr.map((e) => `page error: ${e}`));
   if (kp.length) fail('flow     keep your work safe', kp); else pass('flow     keep your work safe');
+}
+
+// ---------- the PowerPoint copy: each deck downloaded, and opened part by part ----------
+
+// The app stores every part uncompressed, so reading the zip needs no library.
+function unzipStored(buf) {
+  const parts = new Map();
+  let at = 0;
+  while (at + 30 <= buf.length && buf.readUInt32LE(at) === 0x04034b50) {
+    const size = buf.readUInt32LE(at + 18);
+    const nameLen = buf.readUInt16LE(at + 26);
+    const extra = buf.readUInt16LE(at + 28);
+    const name = buf.toString('utf8', at + 30, at + 30 + nameLen);
+    const start = at + 30 + nameLen + extra;
+    parts.set(name, { method: buf.readUInt16LE(at + 8), crc: buf.readUInt32LE(at + 14), data: buf.subarray(start, start + size) });
+    at = start + size;
+  }
+  const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  return { parts, listed: end >= 0 ? buf.readUInt16LE(end + 10) : -1, first: parts.keys().next().value };
+}
+
+async function pptxFlow() {
+  const problems = [];
+  const { crc32 } = await import('node:zlib');
+  const ctx = await newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const unescape = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  const texts = (xml) => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => unescape(m[1]));
+  try {
+    await p.goto(`${base}/201/#/slides`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#pptx-form');
+    const codes = await p.$$eval('#pptx-deck option', (os) => os.map((o) => o.value));
+    if (codes.length < 5) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 5`);
+    if (/still writing the slides/.test(await p.textContent('main'))) problems.push('the slides list still says the other decks are being written');
+    for (const code of codes) {
+      const src = readFileSync(join(APP, 'content/sessions', `${code}.md`), 'utf8').replace(/\r/g, '');
+      const chunks = src.split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+      const titles = chunks.map((c) => (c.match(/^##\s+(.+)$/m) || [])[1]?.trim() || '');
+      const say = (what) => problems.push(`${code}: ${what}`);
+      await p.selectOption('#pptx-deck', code);
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#pptx-form button[type=submit]')]);
+      if (!/^AI and Leadership 201, move \d\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
+      const { parts, listed, first } = unzipStored(readFileSync(await dl.path()));
+      await p.waitForFunction(() => /in your downloads/.test(document.querySelector('#pptx-status')?.textContent || ''), null, { timeout: 5000 });
+      if (!new RegExp(`Your copy of ${chunks.length + 1} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');
+      if (first !== '[Content_Types].xml') say('the content types are not the first part');
+      if (listed !== parts.size) say(`the zip lists ${listed} parts but holds ${parts.size}`);
+      for (const [name, part] of parts) {
+        if (part.method !== 0) say(`${name} is compressed`);
+        if (crc32(part.data) !== part.crc) say(`${name} fails its checksum`);
+      }
+      const text = new Map([...parts].map(([n, v]) => [n, v.data.toString('utf8')]));
+      const broken = await p.evaluate((list) => list.filter(([, t]) => new DOMParser().parseFromString(t, 'application/xml').querySelector('parsererror')).map(([n]) => n), [...text]);
+      if (broken.length) say(`not well formed: ${broken.join(', ')}`);
+      const types = text.get('[Content_Types].xml') || '';
+      for (const name of text.keys()) {
+        if (name.endsWith('.rels') || name === '[Content_Types].xml') continue;
+        if (!types.includes(`PartName="/${name}"`)) say(`${name} has no content type`);
+      }
+      for (const [name, xml] of text) {
+        if (!name.endsWith('.rels')) continue;
+        const from = dirname(dirname(name));
+        for (const m of xml.matchAll(/<Relationship [^>]*Target="([^"]+)"([^>]*)\/>/g)) {
+          const target = unescape(m[1]);
+          if (/TargetMode="External"/.test(m[2])) {
+            if (!target.startsWith(`${base}/201/#/`) && !/^https:\/\//.test(target)) say(`${name} links to ${target}`);
+            continue;
+          }
+          const want = join(from === '.' ? '' : from, target).split(sep).join('/');
+          if (!parts.has(want)) say(`${name} points to ${want}, which is not in the file`);
+        }
+      }
+      const slideCount = [...text.keys()].filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length;
+      if (slideCount !== chunks.length + 1) say(`${slideCount} slides, want ${chunks.length + 1} (a title slide and the deck)`);
+      const opening = texts(text.get('ppt/slides/slide1.xml') || '').join(' ');
+      if (/Status:\s*PROVISIONAL/i.test(src) && !/A draft, for review/.test(opening)) say('the title slide does not say it is a draft');
+      chunks.forEach((c, i) => {
+        const xml = text.get(`ppt/slides/slide${i + 2}.xml`) || '';
+        const words = texts(xml);
+        if (words[0] !== titles[i]) say(`slide ${i + 1} is titled "${words[0]}", want "${titles[i]}"`);
+        if (words.some((w) => /\]\(|\*\*|^Notes:|^Time:|^Poll:|^Card:/.test(w))) say(`slide ${i + 1} shows Markdown or a field line`);
+        const notes = texts(text.get(`ppt/notesSlides/notesSlide${i + 2}.xml`) || '').join(' ');
+        const firstNote = (c.match(/^Notes:\s*(.{1,40})/m) || [])[1];
+        if (firstNote && !notes.includes(firstNote.replace(/\[([^\]]+)\].*/, '$1').trim())) say(`slide ${i + 1}'s notes are missing`);
+        if (/^Time:\s*\d+/m.test(c) && !/Timer on the console/.test(notes)) say(`slide ${i + 1}'s notes do not give its timer`);
+        if (/^Poll:/m.test(c) && !words.includes('Poll, answered in the app')) say(`slide ${i + 1}'s poll is missing`);
+        for (const row of c.split('\n').filter((l) => /^\|.*\|\s*$/.test(l) && !/^\|[\s:|-]+\|\s*$/.test(l))) {
+          const cell = row.split('|')[1].trim();
+          if (!words.some((w) => w.startsWith(`${cell} `) || w.startsWith(`${cell}: `))) say(`slide ${i + 1}'s table row "${cell}" does not stand on its own line`);
+        }
+      });
+    }
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  if (problems.length) fail('flow     PowerPoint copy of every deck', problems); else pass('flow     PowerPoint copy of every deck');
 }
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------

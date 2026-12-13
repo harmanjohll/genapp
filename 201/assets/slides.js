@@ -155,7 +155,17 @@ async function deckList() {
     <h1>${inline(page.title || 'Session slides')}</h1>
     <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
     <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}${drafts.has(d.code) ? ' <span class="pill">Draft</span>' : ''}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
-    <p>We are still writing the slides for the other moves.</p>
+    ${decks.length < 5 ? '<p>We are still writing the slides for the other moves.</p>' : ''}
+    <section class="pptx-box" aria-labelledby="pptx-title">
+      <h2 id="pptx-title">Would you rather present from PowerPoint?</h2>
+      <p>Take any deck with you as a PowerPoint file, with the facilitator's notes under each slide. Polls and take home cards come across as plain lists, so leaders still answer them in the app, and anything you change in the file stays in that file.</p>
+      <form id="pptx-form" novalidate>
+        <label class="field-label" for="pptx-deck">Which slides?</label>
+        <select id="pptx-deck" name="deck">${decks.map((d) => `<option value="${esc(d.code)}">${esc(d.meta ? `${d.meta}: ${d.title}` : d.title)}</option>`).join('')}</select>
+        <p class="actions"><button class="button quiet" type="submit">Download the PowerPoint copy</button></p>
+        <p id="pptx-status" class="status" role="status"></p>
+      </form>
+    </section>
     <p><a class="button" href="#/today">Back to today</a></p>`;
 }
 
@@ -164,6 +174,23 @@ async function deckList() {
 let keyHandler = null;
 
 export function wireSlides(main, ctx) {
+  const pptxForm = main.querySelector('#pptx-form');
+  pptxForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const said = main.querySelector('#pptx-status');
+    const button = pptxForm.querySelector('button');
+    button.disabled = true;
+    said.textContent = 'Making your copy.';
+    try {
+      const { downloadPptx } = await import('./pptx.js');
+      const { slides } = await downloadPptx(pptxForm.elements.deck.value);
+      said.textContent = `Your copy of ${slides} slides is in your downloads, with the notes under each slide.`;
+    } catch {
+      said.textContent = 'That did not work. Please check your connection, and try again.';
+    }
+    button.disabled = false;
+  });
+
   for (const input of main.querySelectorAll('[data-poll]')) {
     input.addEventListener('change', () => {
       const polls = store.get('polls', {}) || {};
