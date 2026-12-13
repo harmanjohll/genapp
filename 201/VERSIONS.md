@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.35 (13 Dec 2026): motion on the multiple choice that we notice
+
+- Harman asked for animation on the multiple choice, and did not see the first version. A choice now fills with colour as we tap it, from left to right, and a tick comes in beside the line that says our answer is saved.
+- When the answer shows, its option fills with a deeper colour, its pill (The answer) pops in, and what was held back rises into place a moment later. A wrong guess keeps its own lighter colour and its Yours pill.
+- A phone set to reduce motion now sees a gentle version, where the colours and the answer fade in and nothing moves. Until now it saw no motion at all, which may be why none showed.
+- In a live room the result bars still grow as they first show; on a phone that asks for less motion they fade in.
+
 ## v0.34 (13 Dec 2026): Start afresh, a tap away
 
 - Harman asked for a reset he can find. Start afresh is now in the footer of every screen, and at the foot of Today, as well as in the menu. It still lists what would go, offers a backup first, and clears only after a second tap.

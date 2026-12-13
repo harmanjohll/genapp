@@ -1275,6 +1275,10 @@ async function askFlow() {
   const wrong = answer === 0 ? 1 : 0;
   const said = /^[A-Z][a-z]/.test(options[answer]) ? options[answer][0].toLowerCase() + options[answer].slice(1) : options[answer];
   const anim = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el).animationName);
+  const animB = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el, '::before').animationName);
+  // Every property any animation on the page changes, apart from opacity: a phone that asks for less motion should have none.
+  const moving = (p) => p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))]
+    .filter((k) => !['offset', 'computedOffset', 'easing', 'composite', 'opacity'].includes(k)));
   const ctxs = [];
   const open = async (opts, who) => { const x = await newContext(opts); ctxs.push(x); const pg = await x.newPage(); watch(pg, who); return pg; };
   const until = async (test, ms, what) => {
@@ -1292,7 +1296,9 @@ async function askFlow() {
     if (await q.isVisible('#ask-answer') || await q.isVisible(`h2:has-text("${heldTitle}")`)) problems.push('the answer shows before the leader has guessed');
     if (!/have a guess first/.test(await q.textContent('main'))) problems.push('no line asks for a guess first');
     await q.click(`.poll .choice >> nth=${wrong}`);
-    if (!(await q.locator('.choice.chose').count())) problems.push('a choice made gets no nod');
+    if (!(await q.locator('.choice.chose').count())) problems.push('a choice made gets no motion');
+    if (await animB(q, '.choice.chose') !== 'sweep') problems.push('a choice made does not fill with colour');
+    if (await animB(q, '.poll .status.said') !== 'tick') problems.push('the saved line gets no tick');
     await q.click('[data-reveal]');
     if (!(await q.isVisible('#ask-answer')) || !(await q.isVisible(`h2:has-text("${heldTitle}")`))) problems.push('Show the answer does not show what was held back');
     const line = (await q.textContent('.ask-right')).trim();
@@ -1303,19 +1309,24 @@ async function askFlow() {
     if (!/Yours/.test(await q.textContent(`.poll .choice >> nth=${wrong}`))) problems.push('a wrong guess is not marked as the leader\'s own once the answer shows');
     if (!(await q.$eval('fieldset.ask-poll', (f) => f.disabled))) problems.push('the guess can still change once the answer shows');
     if (await anim(q, '#ask-answer') !== 'arrive') problems.push('the answer arrives without its motion');
+    if (await animB(q, '.choice.is-answer') !== 'sweep') problems.push('the answer\'s option does not fill with colour');
+    if (await anim(q, '.pill.answer-pill') !== 'pop') problems.push('the answer\'s pill does not pop in');
     problems.push(...(await axeScan(q)).map((x) => `axe with the answer shown: ${x}`));
     await q.reload({ waitUntil: 'networkidle' });
     await q.waitForSelector('#ask-answer');
     if (!(await q.isVisible('#ask-answer')) || await q.isVisible('[data-reveal]')) problems.push('the answer is hidden again after a reload');
     if (await anim(q, '#ask-answer') !== 'none') problems.push('the answer moves again on a later visit');
 
-    // A phone that asks for less motion sees none of it.
+    // A phone that asks for less motion sees a gentle version (v0.35): fades and colour, and nothing that moves.
     const still = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }, 'phone, less motion');
     await still.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
     await still.click(`.poll .choice >> nth=${answer}`);
+    if (await animB(still, '.choice.chose') !== 'glow') problems.push('on a phone that asks for less motion, a choice made does not fade in its colour');
     await still.click('[data-reveal]');
     if ((await still.textContent('.ask-right')).trim() !== `The answer is ${said}, as you said.`) problems.push('a right guess is not acknowledged');
-    for (const sel of ['#ask-answer', '.choice.is-answer', '.choice.chose']) if (await anim(still, sel) !== 'none') problems.push(`${sel} moves on a phone that asks for less motion`);
+    if (await anim(still, '#ask-answer') !== 'fade') problems.push('on a phone that asks for less motion, the answer does not fade in');
+    const moved = await moving(still);
+    if (moved.length) problems.push(`on a phone that asks for less motion, something still moves: ${moved.join(', ')}`);
 
     // In a live room: the console holds the answer back, then shows it to every phone and the screen.
     const hp = await open({ viewport: { width: 1280, height: 800 } }, 'console');
