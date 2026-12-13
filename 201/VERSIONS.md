@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.27 (13 Dec 2026): slides for the showcase
+
+- The showcases now have their own slides, for day 30 and day 90 alike: what we show and why breaks are welcome, a check of what is on show before anyone shows it, circles of six at tables with three minutes and a question each, a talk and a poll on where our builds broke, one build from each table to the whole room, a plan for the next stage, a walking in and walking out poll, and a take home card of what we will borrow. PROVISIONAL, for Harman's review.
+- The circles are there because 80 leaders at three minutes and a question each would take over five hours in one room, and a showcase has two.
+- Any session whose name says showcase opens these slides from Today and Every session.
+
 ## v0.26 (13 Dec 2026): slides for the opening chat
 
 - The opening chat, the first date in the schedule, now has its own slides: learning in the open, what we will have at 30, 60 and 90 days, the five questions, why we build, the data line, the hour each of us brought, the weeks between sessions, setting up the app on our phones, a walking in and walking out poll, and a take home card that starts the day 30 plan. Drawn from the course pages and the 101. PROVISIONAL, for Harman's review.
