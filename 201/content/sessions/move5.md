@@ -13,6 +13,24 @@ Notes: Open with something you shipped that someone used in a way you did not ex
 
 ---
 
+## What happened when we tried it at school?
+
+We each left Move 4 with a skill to redraft, and a plan for day 60. Who used it without us, and what did they find?
+
+Talk: 10 minutes, at your table. Who tried your skill without you in the room, where did they get stuck, and what did you change? Roles only, please, such as a Head of Department, and no names.
+
+Time: 10 minutes
+
+Poll:
+- It worked
+- It half worked
+- It broke
+- I have not tried it yet
+
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed.
+
+---
+
 ## Walking in: how ready are you to put something live for others to use?
 
 Poll:

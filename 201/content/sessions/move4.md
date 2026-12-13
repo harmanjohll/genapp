@@ -15,6 +15,24 @@ Notes: Open with something you built that a colleague now uses without you, or o
 
 ---
 
+## What happened when we tried it at school?
+
+We each left Move 3 with a handover plan, and a first run to try. What came back, and what broke?
+
+Talk: 10 minutes, at your table. What did you hand over, what came back, and where did your check catch something, or miss it? Roles only, please, and no names.
+
+Time: 10 minutes
+
+Poll:
+- It worked
+- It half worked
+- It broke
+- I have not tried it yet
+
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 2 this deck follows Move 3 on the same day, so skip this slide there; in the coffee chats, keep it.
+
+---
+
 ## Walking in: how clear are you on who your build will serve?
 
 Poll:

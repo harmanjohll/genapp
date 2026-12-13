@@ -15,6 +15,24 @@ Notes: Before we start, set the room in pods, one table for each skill group, wi
 
 ---
 
+## What happened when we tried it at school?
+
+We each left Move 1 with a data line, and some open work to try on a general AI tool. What happened when we tried it?
+
+Talk: 10 minutes, at your table. What did you try, where did your data line hold or get tested, and what did the colleague on the other end make of it? Roles only, please, such as a Head of Department, and no names.
+
+Time: 10 minutes
+
+Poll:
+- It worked
+- It half worked
+- It broke
+- I have not tried it yet
+
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 this deck follows Move 1 on the same day, so skip this slide there; in the coffee chats, keep it.
+
+---
+
 ## Walking in: how many of your usual tasks could AI help with this week?
 
 Poll:

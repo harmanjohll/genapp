@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.23 (13 Dec 2026): what happened when we tried it at school?
+
+- Decks 2 to 5 now open with what happened since we last met: ten minutes of talk at tables about what each of us tried and what the colleague on the other end made of it, by role and never by name, with a poll (It worked, It half worked, It broke, I have not tried it yet) so the facilitator knows which stories to ask for. PROVISIONAL, for Harman's review.
+- Where a deck follows another on the same day (move 2 on Day 1, move 4 on Day 2), the notes say to skip it.
+- The review list asks Harman about the new slide in each deck.
+
 ## v0.22 (13 Dec 2026): which page shall we review next?
 
 - A review list for Harman (`#/review`, linked from the live room console). Every draft page, grouped by the date leaders first need it in the schedule, with two or three things to check in each, a link to read it in the app and a link to edit it on GitHub. Approved pages sit at the foot.

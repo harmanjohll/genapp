@@ -11,7 +11,25 @@ In Move 2, we asked for one thing at a time. This hour, we hand a whole task to 
 
 Our part sits at both ends. We write the goal and the check before it starts, and we bring our own judgement when the work comes back to us.
 
-Notes: Open with a task you handed over this term, and the check that caught something before it went out. Keep it under two minutes. The shortfalls the tables gathered in Move 2 make a good bridge, since each one is a check waiting to be written.
+Notes: Open with a task you handed over this term, and the check that caught something before it went out. Keep it under two minutes.
+
+---
+
+## What happened when we tried it at school?
+
+We each left Move 2 with a quick win to use, and a place where it fell short. What happened when we used it at school?
+
+Talk: 10 minutes, at your table. Which quick win did you use, what came back, and what did the colleague who received it do with it? Roles only, please, such as a form teacher, and no names.
+
+Time: 10 minutes
+
+Poll:
+- It worked
+- It half worked
+- It broke
+- I have not tried it yet
+
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. The shortfalls make a good bridge into this hour, since each one is a check waiting to be written.
 
 ---
 
