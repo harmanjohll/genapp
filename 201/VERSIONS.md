@@ -2,6 +2,11 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.18 (13 Dec 2026): the move 3 slides
+
+- The third deck, What will I hand to an agent, and what will I check?, drafted from the 101: what makes an agent keep going, the five layers of an agent, a slow cook task the facilitator sets going at the start and opens at the end, the survey themes task with a poll on whether the counts matched, the Consult case on checking the checker, a handover plan built on the four habits of AI Fluency, and a take home card. PROVISIONAL, for Harman's review.
+- The move 2 slides now end with Carry on with the next slides into move 3, in the same room.
+
 ## v0.17 (12 Dec 2026): the table map, and the next slides in the same room
 
 - A table map on the console: give the number of tables and your helpers' names, and the app shares the tables out among them. Show it on the big screen when you need it, in place of the slide, and hide it again with one tap.

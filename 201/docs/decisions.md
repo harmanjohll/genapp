@@ -181,3 +181,9 @@ The relay carries only the number of tables and, for each table, a helper's numb
 On the last slide, the console offers the next deck in the list, in the same room. The room code stays, phones and the screen follow, a finished timer goes, and Copy the results now lists every deck the room used.
 
 Security: helpers' names are staff names, so they never leave the laptop; only numbers cross the public relay, and they are checked before use. Nothing about a leader travels.
+
+## 32. Content first: the move 3, 4 and 5 slides come next (13 Dec 2026, Harman, then Claude)
+
+Harman asked us to keep building content, under the same loop. So the decks move ahead of the remaining app work in decision 27: v0.18 is the move 3 slides, v0.19 the move 4 slides and v0.20 the move 5 slides, each PROVISIONAL until he reviews it. v0.21 is the PowerPoint copy, which is more use once all five decks exist. The thinner Today and menu, and the review list of drafts, move to the plan after audit 21. Claude's order, for Harman to confirm.
+
+The move 3 slides draw on the 101 only: the loop (a goal, a check and a stop rule), the five layer agent stack with the hawker stall pictures for a skill and a connector, the slow cook pot from its demonstration shape, and the survey themes task that is already the move 3 practice task. The outside pairings were checked on 12 Dec 2026: the Consult evaluation (in the examples) and the four habits of Anthropic's AI Fluency course (on the Go further page). The slow cook dish in the notes, a one page brief for three readers from a public MOE report, is built from the 101's quick win of the same name, for Harman to keep or change. Every task names its safe data and sends real surveys to Pair or AIBots. Security: no change to the app; nothing new leaves the phone.
