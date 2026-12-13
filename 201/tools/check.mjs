@@ -216,6 +216,22 @@ const REVIEW = (() => {
   else pass('review   every page is on the review list, with where it shows and when it is needed');
 }
 
+// ---------- the run sheet: every session in the schedule finds its format there (v0.38, audit 35, F45) ----------
+
+{
+  const bad = [];
+  const { formatKey } = await import(pathToFileURL(join(APP, 'assets/runsheet.js')).href);
+  const cases = [['Day 1: moves 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: move 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'chat'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
+  for (const [name, want] of cases) if (formatKey(name) !== want) bad.push(`"${name}" reads as ${formatKey(name)}, want ${want}`);
+  const keys = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').replace(/\r/g, '').matchAll(/^## (.+)$/gm)].map((m) => formatKey(m[1]));
+  if (new Set(keys).size !== keys.length) bad.push(`two run sheet sections read as the same format: ${keys.join(', ')}`);
+  const sessions = [...readFileSync(join(APP, 'content/schedule.md'), 'utf8').replace(/\r/g, '').matchAll(/^\|([^|]+)\|/gm)].map((m) => m[1].trim()).filter((x) => x && x !== 'Session' && !/^-+$/.test(x));
+  if (sessions.length < 10) bad.push(`read ${sessions.length} sessions from the schedule, want them all`);
+  for (const x of sessions) if (!keys.includes(formatKey(x))) bad.push(`${x} has no section on the run sheet to open at (it reads as ${formatKey(x)})`);
+  if (bad.length) fail('runsheet every session in the schedule opens at its own part of the run sheet', bad);
+  else pass('runsheet every session in the schedule opens at its own part of the run sheet');
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');
@@ -543,6 +559,7 @@ try {
   await flows();
   await pptxFlow();
   await reviewFlow();
+  await runsheetFlow();
   await todayMenuFlow();
   await resetFlow();
   await weightFlow();
@@ -1492,6 +1509,65 @@ async function reviewFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     review list', problems); else pass('flow     review list');
+}
+
+// The run sheet opens at the session in hand, and folds the other formats (v0.38, audit 35, F45).
+async function runsheetFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const look = async (url) => {
+    await p.goto(`${base}/201/${url}`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('main h1');
+    return p.evaluate(() => ({
+      open: [...document.querySelectorAll('.runsheet-now')].map((x) => ({ part: x.dataset.part, h: x.querySelector('h2')?.textContent.trim(), says: x.querySelector('.example-tags')?.textContent.trim() || '', top: x.querySelector('h2')?.getBoundingClientRect().top, rows: x.querySelectorAll('tbody tr').length })),
+      folded: [...document.querySelectorAll('details.runsheet-later')].map((d) => ({ part: d.dataset.part, open: d.open, seen: [...d.querySelectorAll('tr, p')].filter((e) => e.checkVisibility()).length })),
+      others: !!document.querySelector('.runsheet-rest h2'),
+      height: document.documentElement.scrollHeight,
+    }));
+  };
+  try {
+    await p.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    if (!(await p.$('main a[href="#/read/runsheet"]'))) problems.push('the console does not link to the run sheet');
+
+    // 8.30am on Day 2: the day's table is on the first screen, and the rest fold.
+    const day2 = await look('?on=2027-03-02#/read/runsheet');
+    const d2 = day2.open[0];
+    if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: moves 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
+    if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
+    if (d2 && !(d2.top < 844)) problems.push(`Day 2's heading starts ${Math.round(d2.top)}px down, below the first screen`);
+    if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
+    if (day2.folded.length !== 4 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
+    if (!day2.others) problems.push('the folds have no heading to say what they are');
+    await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = true; }));
+    const whole = await p.evaluate(() => document.documentElement.scrollHeight);
+    if (day2.height > whole * 0.6) problems.push(`the run sheet on Day 2 is ${day2.height}px, ${Math.round((100 * day2.height) / whole)}% of the whole (${whole}px); want well under`);
+    await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = false; }));   // the same address with a hash would not reload
+    await p.click('details.runsheet-later[data-part="day1"] > summary');
+    if (!(await p.locator('details.runsheet-later[data-part="day1"] tbody tr >> nth=0').isVisible())) problems.push('opening Day 1 does not show its table');
+
+    // The day before a coffee chat, a week before the showcase, and after the last session.
+    const cases = [
+      ['?on=2027-02-24#/read/runsheet', 'chat', 'For Chat 4, on Thu 25 Feb 2027, tomorrow.'],
+      ['?on=2027-04-01#/read/runsheet', 'showcase', 'For Showcase, day 30, in both groups, on Thu 8 Apr 2027, in 7 days.'],
+      ['?on=2026-12-13#/read/runsheet/day3', 'day3', 'For Day 3, on Tue 9 Mar 2027, in about 12 weeks.'],
+      ['?on=2026-12-13#/read/runsheet/nope', 'chat', 'For Chat 1: opening, on Thu 14 Jan 2027, in 32 days.'],
+    ];
+    for (const [url, part, says] of cases) {
+      const r = await look(url);
+      if (r.open.length !== 1 || r.open[0].part !== part || r.open[0].says !== says) problems.push(`${url} opens ${JSON.stringify(r.open.map((o) => [o.part, o.says]))}, want ${part}, "${says}"`);
+      if (r.folded.length !== 4) problems.push(`${url} folds ${r.folded.length} formats, want 4`);
+    }
+    const after = await look('?on=2027-08-01#/read/runsheet');
+    if (after.open.length || after.folded.length !== 5 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     the run sheet opens at the session in hand', problems); else pass('flow     the run sheet opens at the session in hand');
 }
 
 async function pptxFlow() {

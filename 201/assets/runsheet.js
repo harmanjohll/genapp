@@ -1,0 +1,79 @@
+// The run sheet, opened at the session in hand (v0.38, audit 35, F45).
+// content/runsheet.md holds one "## " section a format: each day, a coffee chat, a showcase. The section for the
+// next session in the schedule opens at the top; the others fold below, one line each. #/read/runsheet/day2 opens a
+// given format instead, so a facilitator can send a colleague straight to it.
+import { esc, inline, render as renderMd, sections } from './md.js';
+import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
+
+// One key for a format, from a run sheet heading or a session's name: Day 1: moves 1 and 2 and Day 1 are day1,
+// A coffee chat and Chat 3 are chat, and any showcase is showcase.
+export function formatKey(name) {
+  const s = String(name || '');
+  if (/showcase/i.test(s)) return 'showcase';
+  if (/\bchat\b/i.test(s)) return 'chat';
+  return s.split(/[:,]/)[0].toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+const dated = (data, today) => (data ? data.order.flatMap((code) => data.groups[code].sessions.map((s) => ({ ...s, group: code }))) : [])
+  .filter((s) => s.date && s.date >= today);
+
+// The keys of the sessions on the next date with any session, today included.
+export function inHand(data, today) {
+  const ahead = dated(data, today);
+  const date = ahead.map((s) => s.date).sort()[0];
+  return date ? [...new Set(ahead.filter((s) => s.date === date).map((s) => formatKey(s.name)))] : [];
+}
+
+// When a format next runs, for which session, and in how many groups.
+export function nextFor(data, today, key) {
+  const ahead = dated(data, today).filter((s) => formatKey(s.name) === key);
+  const date = ahead.map((s) => s.date).sort()[0];
+  if (!date) return null;
+  const on = ahead.filter((s) => s.date === date);
+  return { date, name: on[0].name, groups: new Set(on.map((s) => s.group)).size };
+}
+
+export function runsheetParts(list, data, today, part) {
+  const parts = list.map((sec) => ({ key: formatKey(sec.title), title: sec.title, html: renderMd(sec.body, '').html }));
+  const asked = part && parts.some((p) => p.key === part) ? [part] : null;
+  const keys = asked || inHand(data, today);
+  const open = parts.filter((p) => keys.includes(p.key));
+  const rest = parts.filter((p) => !keys.includes(p.key));
+  const when = (key) => {
+    const n = nextFor(data, today, key);
+    if (!n) return '';
+    const d = daysBetween(today, n.date);
+    const groups = n.groups > 1 ? `, in ${n.groups === 2 ? 'both' : n.groups} groups` : '';
+    return `<p class="example-tags">For ${esc(n.name)}${groups}, ${d === 0 ? 'today' : `on ${formatDate(n.date)}, ${inDays(d)}`}.</p>`;
+  };
+  return `
+    ${open.map((p) => `
+    <section class="runsheet-now" data-part="${p.key}">
+      <h2>${inline(p.title)}</h2>
+      ${when(p.key)}
+      ${p.html}
+    </section>`).join('')}
+    ${rest.length ? `
+    <section class="runsheet-rest">
+      ${open.length ? '<h2>The other days and formats</h2>' : ''}
+      ${rest.map((p) => `
+      <details class="runsheet-later" data-part="${p.key}">
+        <summary>${inline(p.title)}</summary>
+        ${p.html}
+      </details>`).join('')}
+    </section>` : ''}`;
+}
+
+const draftTag = (f) => (/provisional/i.test(f.status || '') ? '<p class="tag">Draft</p>' : '');
+
+export async function runsheet(part, ctx) {
+  const [src, data] = await Promise.all([text('content/runsheet.md'), loadSchedule().catch(() => null)]);
+  const doc = sections(src);
+  const page = renderMd(doc.intro, '');
+  return `
+    ${draftTag(page.fields)}
+    <p class="eyebrow">For facilitators</p>
+    <h1>${inline(page.title || 'How does each session run?')}</h1>
+    <div class="prose">${page.html}</div>
+    ${runsheetParts(doc.list, data, todayISO(ctx && ctx.previewDate), part)}`;
+}

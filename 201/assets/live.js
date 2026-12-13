@@ -520,9 +520,9 @@ async function hostStart(h) {
     ${reviewLink()}`;
 }
 
-// The run sheet for whoever runs the day (v0.31), the review list for whoever reviews the drafts (v0.22, audit 21, F20),
+// The run sheet for whoever runs the day (v0.31), open at the session in hand (v0.38), the review list for whoever reviews the drafts (v0.22, audit 21, F20),
 // and a way to start afresh to try the course again (v0.28).
-const reviewLink = () => '<p class="aside"><a href="#/read/runsheet">How does each session run?</a> The run sheet gives each format\'s times, and which slides go when. <a href="#/review">Which pages of the course still need your review?</a> To try the course again as a new leader would, <a href="#/reset">start afresh on this phone</a>.</p>';
+const reviewLink = () => '<p class="aside"><a href="#/read/runsheet">How does each session run?</a> The run sheet opens at today\'s session, or the next one, with its times and which slides go when. <a href="#/review">Which pages of the course still need your review?</a> To try the course again as a new leader would, <a href="#/reset">start afresh on this phone</a>.</p>';
 
 function rehearse() {
   return `
