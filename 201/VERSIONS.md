@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.37 (13 Dec 2026): what is new, and how long each page takes to read
+
+- The review list now opens with what is new: the three newest versions, each with a Try it link that opens the change itself, so a sitting can start by trying what changed (audit 35, F43).
+- Each page on the list shows about how long it takes to read, at 200 words a minute, notes included, and each date says how long its pages take in all, so ten minutes between meetings can pick what fits (F44). The 14 pages needed by 14 Jan 2027 come to about 29 minutes, or three sittings of ten.
+- From here on, each version in this file ends with a Try it line, naming the screen where the change shows.
+
+Try it: #/review
+
 ## v0.36 (13 Dec 2026): every deck asks first
 
 - Harman asked for more questions before content. Every deck now asks first at least once, so a leader meets one in the first hour of the course:
@@ -13,6 +21,8 @@ Newest first. The footer of every page shows the version at the top of this list
 - The checks now hold every deck to at least one question asked first.
 - An answer that starts with A now reads in lower case inside its sentence (The answer is a build that runs on made up data), and the checks use the app's own rule for it.
 
+Try it: #/slides/opening/5
+
 ## v0.35 (13 Dec 2026): motion on the multiple choice that we notice
 
 - Harman asked for animation on the multiple choice, and did not see the first version. A choice now fills with colour as we tap it, from left to right, and a tick comes in beside the line that says our answer is saved.
@@ -20,10 +30,14 @@ Newest first. The footer of every page shows the version at the top of this list
 - A phone set to reduce motion now sees a gentle version, where the colours and the answer fade in and nothing moves. Until now it saw no motion at all, which may be why none showed.
 - In a live room the result bars still grow as they first show; on a phone that asks for less motion they fade in.
 
+Try it: #/slides/move2/4
+
 ## v0.34 (13 Dec 2026): Start afresh, a tap away
 
 - Harman asked for a reset he can find. Start afresh is now in the footer of every screen, and at the foot of Today, as well as in the menu. It still lists what would go, offers a backup first, and clears only after a second tap.
 - The footer leaves it out on Start afresh itself, and on the projector screen, where the footer steps aside.
+
+Try it: #/reset
 
 ## v0.33 (13 Dec 2026): the review list, folded by date
 

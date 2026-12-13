@@ -618,6 +618,13 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .review-done { padding-left: 1.2rem; }
 .review-done li { margin: 0 0 0.75rem; }
 .review-when h2 { margin: 2rem 0 0.25rem; }
+/* v0.37: what is new, and reading times. */
+.review-new h2 { margin-top: 0; }
+.review-new-list { list-style: none; margin: 0; padding: 0; }
+.review-new-list li { margin: 0 0 0.6rem; }
+.review-new-list li:last-child { margin-bottom: 0; }
+.review-total { margin: 0 0 0.75rem; }
+.review-mins { margin: 0 0 0.3rem; }
 /* v0.33: later dates fold to one line each. */
 .review-later > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); font-weight: 600; }
 .review-later > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

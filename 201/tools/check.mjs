@@ -1389,6 +1389,7 @@ async function askFlow() {
 }
 
 async function reviewFlow() {
+  const { readingMinutes, newest } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
@@ -1442,14 +1443,42 @@ async function reviewFlow() {
       folded: !!x.querySelector('details.review-later:not([open])'),
       says: x.querySelector('.review-later > summary')?.textContent.trim() || '',
       n: x.querySelectorAll('.review-item').length,
+      mins: [...x.querySelectorAll('.review-mins')].reduce((a, e) => a + Number((e.textContent.match(/\d+/) || [0])[0]), 0),
       seen: [...x.querySelectorAll('.review-item')].filter((i) => i.checkVisibility()).length,   // a closed fold keeps its boxes, unseen
     })));
     const f1 = await folds();
     if (!f1[0]?.open || f1[0].seen !== f1[0].n) problems.push('the pages needed next are not all shown');
     f1.slice(1).forEach((g, i) => {
       if (g.open || !g.folded || g.seen) problems.push(`the date after next, number ${i + 2}, is not folded`);
-      if (g.says !== (g.n === 1 ? 'Show the one page' : `Show these ${g.n} pages`)) problems.push(`a fold says "${g.says}" for ${g.n} pages`);
+      const mins = (m) => `about ${m} minute${m === 1 ? '' : 's'}`;
+      if (g.says !== `${g.n === 1 ? 'Show the one page' : `Show these ${g.n} pages`}, ${mins(g.mins)}`) problems.push(`a fold says "${g.says}" for ${g.n} pages, ${g.mins} minutes`);
     });
+    // Each page says about how long it takes to read, and each open date adds them up (v0.37, audit 35, F44).
+    const timed = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.querySelector('.review-mins')?.textContent.trim() || '']));
+    for (const [path, says] of timed) {
+      const m = readingMinutes(readFileSync(join(APP, 'content', `${path}.md`), 'utf8'));
+      const want = `About ${m} minute${m === 1 ? '' : 's'} to read`;
+      if (says !== want) problems.push(`${path} says "${says}", want "${want}"`);
+    }
+    const first = f1[0];
+    const firstSays = (await p.textContent('.review-now .review-total'))?.trim();
+    const firstWant = `${first.n === 1 ? 'One page' : `${first.n} pages`}, about ${first.mins} minute${first.mins === 1 ? '' : 's'} to read${first.n === 1 ? '' : ' in all'}.`;
+    if (firstSays !== firstWant) problems.push(`the first date says "${firstSays}", want "${firstWant}"`);
+    // What is new: the three newest versions, each with a Try it link that opens a screen (v0.37, F43).
+    const wantNew = newest(readFileSync(join(APP, 'VERSIONS.md'), 'utf8'));
+    const gotNew = await p.$$eval('.review-new li', (ls) => ls.map((l) => ({ v: l.querySelector('.pill')?.textContent.trim(), href: l.querySelector('a')?.getAttribute('href') || '' })));
+    if (wantNew.length !== 3 || gotNew.length !== 3) problems.push(`what is new shows ${gotNew.length} versions, want the 3 newest`);
+    wantNew.forEach((w, i) => {
+      if (gotNew[i]?.v !== `v${w.version}`) problems.push(`what is new, line ${i + 1}, shows ${gotNew[i]?.v}, want v${w.version}`);
+      if (!w.tryAt || gotNew[i]?.href !== w.tryAt) problems.push(`v${w.version}: Try it is "${gotNew[i]?.href}", want the Try it line in VERSIONS.md ("${w.tryAt}")`);
+    });
+    for (const w of wantNew.filter((x) => x.tryAt)) {
+      const q = await ctx.newPage();
+      await q.goto(`${base}/201/${w.tryAt}`, { waitUntil: 'networkidle' });
+      const h1 = (await q.waitForSelector('main h1', { timeout: 5000 }).then((h) => h.textContent(), () => '')) || '';
+      if (!h1.trim() || /not here|could not load/i.test(h1)) problems.push(`v${w.version}: Try it (${w.tryAt}) opens "${h1.trim()}"`);
+      await q.close();
+    }
     await p.click('.review-later >> nth=0 >> summary');
     if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
     await p.goto(`${base}/201/?on=2027-02-01#/review`, { waitUntil: 'networkidle' });
