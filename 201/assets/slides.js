@@ -3,6 +3,9 @@
 //   "## " is its title, "Poll:" then bullets is a poll, "Card:" then bullets is the take home card,
 //   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only.
 //   "Time: 5 minutes" sets the task timer the facilitator can start from the console; it is not shown on the slide.
+//   "Ask first:" then bullets asks the question before the content (v0.29): the title is the question, lines
+//   above it show with the question, and lines below it wait until the answer is shown. "Answer: 2" names
+//   the right option, counting from 1; leave it out for a question with no right answer.
 // Screens: #/slides (every deck), #/slides/<deck>/<n>.
 // Self paced here: polls are answered on this phone. assets/live.js shows the same slides in a live room.
 
@@ -43,12 +46,17 @@ function parseSlide(chunk) {
   const poll = [];
   const card = [];
   let time = 0;
+  let askAt = -1;     // where the content held back by an Ask first question begins
+  let answer = -1;
   for (const line of body) {
     const tm = line.match(/^Time:\s*(.*)$/);
     if (tm) { time = slideMinutes(tm[1]); continue; }
+    const an = line.match(/^Answer:\s*(\d+)\s*$/);
+    if (an) { answer = Number(an[1]) - 1; block = null; continue; }
     const t = line.match(/^##\s+(.+)$/);
     if (t && !title) { title = t[1].trim(); continue; }
     if (/^Poll:\s*$/.test(line)) { block = 'poll'; continue; }
+    if (/^Ask first:\s*$/.test(line)) { block = 'poll'; askAt = rest.length; continue; }
     if (/^Card:\s*$/.test(line)) { block = 'card'; continue; }
     const bullet = line.match(/^\s*[-*]\s+(.+)$/);
     if (block && bullet) { (block === 'poll' ? poll : card).push(bullet[1].trim()); continue; }
@@ -57,11 +65,21 @@ function parseSlide(chunk) {
   }
   if (!title && !rest.join('').trim() && !poll.length && !card.length) return null;
 
-  // Talk: and Task: lines become prompts; the rest is ordinary Markdown.
-  const md = rest.map((l) => l.replace(/^(Talk|Task):\s*/, (m, k) => `\u0001${k}\u0001`)).join('\n');
-  let html = renderMd(md, 'sessions').html;
-  html = html.replace(/<p>\u0001(Talk|Task)\u0001\s*/g, (m, k) => `<p class="prompt prompt-${k.toLowerCase()}"><span class="prompt-kind">${k}</span> `);
-  return { title, html, poll, card, notes, time };
+  const ask = askAt >= 0 && poll.length > 0;
+  if (!ask || answer >= poll.length) answer = -1;
+  const lead = ask ? rest.slice(0, askAt) : rest;
+  const held = ask ? rest.slice(askAt) : [];
+  const after = held.join('').trim() ? prose(held) : '';
+  // The title of the held back part, if it opens with one, for the PowerPoint copy's answer slide.
+  const afterTitle = ((held.find((l) => l.trim()) || '').match(/^##\s+(.+)$/) || [])[1]?.trim() || '';
+  return { title, html: prose(lead), poll, card, notes, time, ask, answer, after, afterTitle };
+}
+
+// Talk: and Task: lines become prompts; the rest is ordinary Markdown.
+function prose(lines) {
+  const md = lines.map((l) => l.replace(/^(Talk|Task):\s*/, (m, k) => `\u0001${k}\u0001`)).join('\n');
+  const html = renderMd(md, 'sessions').html;
+  return html.replace(/<p>\u0001(Talk|Task)\u0001\s*/g, (m, k) => `<p class="prompt prompt-${k.toLowerCase()}"><span class="prompt-kind">${k}</span> `);
 }
 
 // "5 minutes" or "1 minute", from 1 to 60; anything else gives no timer (and the checks say so).
@@ -109,6 +127,8 @@ export async function slides(rest, ctx) {
 
 // One slide as a leader sees it, on their own or following a live room.
 // Live, the poll answer also goes to the room, and the room's results appear under it.
+// An Ask first slide holds back what follows the question: on their own, a leader shows it with a tap;
+// in a live room, the facilitator shows it to every phone at once.
 export function slideArticle(deck, n, { live = false } = {}) {
   const total = deck.slides.length;
   const s = deck.slides[n - 1];
@@ -117,16 +137,18 @@ export function slideArticle(deck, n, { live = false } = {}) {
 
   const savedMsg = live ? 'Your answer is in. You will see how the room answered when the facilitator shares it.' : 'Your answer is saved on this phone.';
   const answered = (store.get('polls', {}) || {})[key];
+  const shown = s.ask && !live && (store.get('seen', {}) || {})[key] === true;
   const pollHtml = s.poll.length ? `
-    <fieldset class="poll" data-saved="${esc(savedMsg)}">
-      <legend class="visually-hidden">Your answer</legend>
+    <fieldset class="poll${s.ask ? ' ask-poll' : ''}" data-saved="${esc(savedMsg)}"${shown ? ' disabled' : ''}>
+      <legend class="visually-hidden">${s.ask ? 'Your guess' : 'Your answer'}</legend>
       ${s.poll.map((opt, i) => `
-        <label class="choice">
+        <label class="choice${shown && i === s.answer ? ' is-answer' : ''}">
           <input type="radio" name="poll" value="${i}"${answered === i ? ' checked' : ''} data-poll="${esc(key)}">
-          <span class="choice-name">${esc(opt)}</span>
+          <span class="choice-name">${esc(opt)}${shown && i === s.answer ? answerPill : ''}</span>
         </label>`).join('')}
       <p class="status" role="status">${answered != null ? esc(savedMsg) : ''}</p>
     </fieldset>
+    ${s.ask ? askHtml(s, key, { live, shown, mine: answered }) : ''}
     ${live ? '<div id="room-results"></div>' : ''}` : '';
 
   const saved = (store.get('cards', {}) || {})[code];
@@ -150,6 +172,54 @@ export function slideArticle(deck, n, { live = false } = {}) {
     </article>`;
 }
 
+// ---------- Ask first (v0.29) ----------
+
+export const answerPill = ' <span class="pill answer-pill">The answer</span>';
+
+// What the answer line says, with the leader's own guess when it was right.
+export function answerLine(s, mine) {
+  if (s.answer < 0) return mine == null ? 'Let\'s see what we know.' : 'Thank you for your answer. Let\'s see what we know.';
+  const right = s.poll[s.answer];
+  return mine === s.answer ? `The answer is ${right}, as you said.` : `The answer is ${right}.`;
+}
+
+function askHtml(s, key, { live, shown, mine }) {
+  return `
+    ${live
+      ? '<p class="ask-wait">Your facilitator will show the answer once the room has answered.</p>'
+      : `<div class="ask-go"${shown ? ' hidden' : ''}>
+          <p class="hint">Please have a guess first. Even a wrong guess helps the answer stay with us.</p>
+          <p class="actions"><button class="button" type="button" data-reveal="${esc(key)}">Show the answer</button></p>
+        </div>`}
+    <section class="ask-answer" id="ask-answer" aria-label="The answer"${shown ? '' : ' hidden'}>
+      <p class="ask-right" tabindex="-1">${esc(answerLine(s, mine))}</p>
+      ${s.after ? `<div class="prose slide-body">${s.after}</div>` : ''}
+    </section>`;
+}
+
+// Show what an Ask first slide held back, in place, with the right option marked in words as well as colour.
+// Returns the answer line, for a screen reader to hear, or '' if there was nothing to show.
+export function revealAnswer(root, s, key, { focus = false } = {}) {
+  const box = root.querySelector('#ask-answer');
+  if (!s || !s.ask || !box || !box.hidden) return '';
+  const line = answerLine(s, (store.get('polls', {}) || {})[key]);
+  box.querySelector('.ask-right').textContent = line;
+  box.hidden = false;
+  box.classList.add('arrive');
+  for (const el of root.querySelectorAll('.ask-go, .ask-wait')) el.hidden = true;
+  const field = root.querySelector('fieldset.ask-poll');
+  if (field) {
+    field.disabled = true;
+    const right = field.querySelectorAll('.choice')[s.answer];
+    if (right && !right.classList.contains('is-answer')) {
+      right.classList.add('is-answer', 'arrive');
+      right.querySelector('.choice-name').insertAdjacentHTML('beforeend', answerPill);
+    }
+  }
+  if (focus) box.querySelector('.ask-right').focus();
+  return line;
+}
+
 async function deckList() {
   const { page, decks } = await loadDecks();
   const drafts = new Set((await Promise.all(decks.map((d) => loadDeck(d.code).catch(() => null))))
@@ -162,7 +232,7 @@ async function deckList() {
     ${decks.length < 5 ? '<p>We are still writing the slides for the other moves.</p>' : ''}
     <section class="pptx-box" aria-labelledby="pptx-title">
       <h2 id="pptx-title">Would you rather present from PowerPoint?</h2>
-      <p>Take any deck with you as a PowerPoint file, with the facilitator's notes under each slide. Polls and take home cards come across as plain lists, so leaders still answer them in the app, and anything you change in the file stays in that file.</p>
+      <p>Take any deck with you as a PowerPoint file, with the facilitator's notes under each slide. Polls and take home cards come across as plain lists, so leaders still answer them in the app. A question we ask before the content comes across as two slides, the question and then its answer. Anything you change in the file stays in that file.</p>
       <form id="pptx-form" novalidate>
         <label class="field-label" for="pptx-deck">Which slides?</label>
         <select id="pptx-deck" name="deck">${decks.map((d) => `<option value="${esc(d.code)}">${esc(d.meta ? `${d.meta}: ${d.title}` : d.title)}</option>`).join('')}</select>
@@ -203,8 +273,24 @@ export function wireSlides(main, ctx) {
       const box = input.closest('fieldset');
       const st = box.querySelector('[role=status]');
       if (st) st.textContent = box.dataset.saved || 'Your answer is saved on this phone.';
+      // A small nod to the choice just made; the reduced motion rule in app.css stills it.
+      for (const c of box.querySelectorAll('.choice.chose')) c.classList.remove('chose');
+      const choice = input.closest('.choice');
+      void choice.offsetWidth;
+      choice.classList.add('chose');
     });
   }
+
+  // On their own, a leader shows an Ask first slide's answer once they have had a guess, and it stays shown.
+  main.querySelector('[data-reveal]')?.addEventListener('click', async (e) => {
+    const key = e.currentTarget.dataset.reveal;
+    const [code, n] = key.split('/');
+    const deck = await loadDeck(code);
+    const seen = store.get('seen', {}) || {};
+    seen[key] = true;
+    store.set('seen', seen);
+    revealAnswer(main, deck.slides[Number(n) - 1], key, { focus: true });
+  });
 
   const form = main.querySelector('#card-form');
   if (form) {

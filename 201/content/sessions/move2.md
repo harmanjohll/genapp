@@ -44,6 +44,17 @@ Notes: Leave the result up. We ask the same question at the end, and compare.
 
 ---
 
+## How many principals were already using AI in their work?
+
+RAND asked school leaders across the United States in 2023 to 2024.
+
+Ask first:
+- About one in ten
+- About a third
+- Nearly six in ten
+- Nearly nine in ten
+Answer: 3
+
 ## Many of us already use it, and few of our schools have guidance yet
 
 RAND's survey of school leaders in the United States found that nearly 60 percent of principals already used AI tools in their work in 2023 to 2024. A UNESCO survey of more than 450 schools and universities in 2023 found that fewer than 10 percent had formal guidance on generative AI.
@@ -52,7 +63,7 @@ So we are already using something we have not yet learned to govern. That gap is
 
 [RAND's report](https://www.rand.org/pubs/research_reports/RRA134-25.html)
 
-Notes: From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Move 1 drew our line, and this hour plays inside it.
+Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Move 1 drew our line, and this hour plays inside it.
 
 ---
 

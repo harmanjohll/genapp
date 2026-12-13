@@ -130,10 +130,26 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   for (const [text, want] of [['5 minutes', 5], ['1 minute', 1], ['15 minutes.', 15], ['Five minutes', 0], ['90 minutes', 0], ['0 minutes', 0]]) {
     if (slideMinutes(text) !== want) bad.push(`"Time: ${text}" gives ${slideMinutes(text)}, want ${want}`);
   }
-  for (const file of readdirSync(join(APP, 'content/sessions')).filter((f) => /^move\d+\.md$/.test(f))) {
-    const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').split(/^---[ \t]*$/m).slice(1);
+  // Every deck, the opening and the showcase as well as the moves (audit 28, F42).
+  const deckFiles = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md');
+  if (deckFiles.length < 7) bad.push(`only ${deckFiles.length} decks found`);
+  let asks = 0;
+  for (const file of deckFiles) {
+    const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1);
     slides.forEach((sl, i) => {
       const shown = sl.split(/^Notes:/m)[0];
+      // Ask first (v0.29): two to six options, an Answer that names one of them, and something held back to show.
+      const ask = shown.match(/^Ask first:[ \t]*\n((?:[ \t]*[-*][ \t]+.+\n?)+)/m);
+      const answer = shown.match(/^Answer:\s*(.*)$/m);
+      if (/^Ask first:/m.test(shown)) {
+        asks++;
+        const options = ask ? ask[1].split('\n').filter((l) => l.trim()).length : 0;
+        if (options < 2 || options > 6) bad.push(`${file}, slide ${i + 1}: Ask first has ${options} options; give two to six`);
+        if (/^Poll:/m.test(shown)) bad.push(`${file}, slide ${i + 1}: a slide with Ask first cannot also have a Poll`);
+        if (answer && !(/^\d+$/.test(answer[1].trim()) && Number(answer[1]) >= 1 && Number(answer[1]) <= options)) bad.push(`${file}, slide ${i + 1}: "Answer: ${answer[1]}" does not name one of the ${options} options`);
+        const held = shown.slice(shown.search(/^Ask first:/m)).replace(/^Ask first:[ \t]*\n(?:[ \t]*[-*][ \t]+.+\n?)+/m, '').replace(/^Answer:.*$/m, '');
+        if (!held.trim()) bad.push(`${file}, slide ${i + 1}: Ask first holds nothing back to show once the room has answered`);
+      } else if (answer) bad.push(`${file}, slide ${i + 1}: an Answer line with no Ask first above it`);
       for (const [, t] of shown.matchAll(/^Time:\s*(.*)$/gm)) {
         if (!slideMinutes(t)) bad.push(`${file}, slide ${i + 1}: "Time: ${t}" is not a length the timer can use; write it like "Time: 5 minutes"`);
       }
@@ -142,8 +158,9 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
       if (!/Pair|AIBots/.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say sensitive work goes to Pair or AIBots`);
     });
   }
-  if (bad.length) fail('slides   every task names its data, and where sensitive work goes; every Time line reads', bad);
-  else pass('slides   every task names its data, and where sensitive work goes; every Time line reads');
+  if (asks < 4) bad.push(`${asks} Ask first slides, want at least 4 (moves 2 to 5)`);
+  if (bad.length) fail('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds', bad);
+  else pass('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds');
 }
 
 // ---------- the review list: every page in content/ is on it once, with where it shows and when it is needed ----------
@@ -368,7 +385,7 @@ const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(sep).joi
 const seen = new Set();
 // A guard against a crawl that never ends. It grows with the app (every slide, every visit, every page,
 // and room to spare), so a new deck or screen never needs it raised by hand (audit 21, F37).
-const SLIDES = readdirSync(join(APP, 'content/sessions')).filter((f) => /^move\d+\.md$/.test(f))
+const SLIDES = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md')
   .reduce((n, f) => n + readFileSync(join(APP, 'content/sessions', f), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length, 0);
 const MOST_VISITS = 100 + SLIDES + visits.length + walk(join(APP, 'content'), '.md').length + walk(APP, '.html').length;
 const { chromium } = require('playwright');
@@ -508,6 +525,7 @@ try {
   await reviewFlow();
   await todayMenuFlow();
   await resetFlow();
+  await askFlow();
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
@@ -1157,6 +1175,115 @@ async function resetFlow() {
   if (problems.length) fail('flow     start afresh', problems); else pass('flow     start afresh');
 }
 
+// ---------- Ask first: the question before the content, on a phone alone and in a live room (v0.29) ----------
+async function askFlow() {
+  const problems = [];
+  const errs = [];
+  const watch = (page, who) => page.on('pageerror', (e) => errs.push(`${who}: ${e.message}`));
+  // The first Ask first slide in move 2, read from the deck itself.
+  const src = readFileSync(join(APP, 'content/sessions/move2.md'), 'utf8').replace(/\r/g, '');
+  const chunks = src.split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+  const n = chunks.findIndex((c) => /^Ask first:/m.test(c)) + 1;
+  const c = chunks[n - 1];
+  const question = c.match(/^##\s+(.+)$/m)[1].trim();
+  const held = c.split(/^Ask first:/m)[1];
+  const options = held.split('\n').filter((l) => /^\s*[-*]\s+/.test(l)).map((l) => l.replace(/^\s*[-*]\s+/, '').trim());
+  const answer = Number(c.match(/^Answer:\s*(\d+)/m)[1]) - 1;
+  const heldTitle = held.match(/^##\s+(.+)$/m)[1].trim();
+  const wrong = answer === 0 ? 1 : 0;
+  const anim = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el).animationName);
+  const ctxs = [];
+  const open = async (opts, who) => { const x = await newContext(opts); ctxs.push(x); const pg = await x.newPage(); watch(pg, who); return pg; };
+  const until = async (test, ms, what) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { if (await test().catch(() => false)) return true; await new Promise((r) => setTimeout(r, 50)); }
+    problems.push(`timed out: ${what}`);
+    return false;
+  };
+  try {
+    // On a phone alone: guess, then show the answer; it stays shown.
+    const q = await open({ viewport: { width: 390, height: 844 } }, 'phone alone');
+    await q.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
+    await q.waitForSelector('[data-reveal]');
+    if ((await q.textContent('h1')).trim() !== question) problems.push(`slide ${n} is titled "${await q.textContent('h1')}", want the question`);
+    if (await q.isVisible('#ask-answer') || await q.isVisible(`h2:has-text("${heldTitle}")`)) problems.push('the answer shows before the leader has guessed');
+    if (!/have a guess first/.test(await q.textContent('main'))) problems.push('no line asks for a guess first');
+    await q.click(`.poll .choice >> nth=${wrong}`);
+    if (!(await q.locator('.choice.chose').count())) problems.push('a choice made gets no nod');
+    await q.click('[data-reveal]');
+    if (!(await q.isVisible('#ask-answer')) || !(await q.isVisible(`h2:has-text("${heldTitle}")`))) problems.push('Show the answer does not show what was held back');
+    const line = (await q.textContent('.ask-right')).trim();
+    if (line !== `The answer is ${options[answer]}.`) problems.push(`after a wrong guess the answer reads "${line}"`);
+    if (await q.evaluate(() => document.activeElement && document.activeElement.className) !== 'ask-right') problems.push('the answer does not take focus');
+    const marked = await q.$$eval('.poll .choice', (cs) => cs.map((x, i) => [i, x.classList.contains('is-answer'), x.textContent.includes('The answer')]).filter(([, a, b]) => a || b));
+    if (JSON.stringify(marked) !== JSON.stringify([[answer, true, true]])) problems.push(`the marked options are ${JSON.stringify(marked)}, want only ${answer} marked in words`);
+    if (!(await q.$eval('fieldset.ask-poll', (f) => f.disabled))) problems.push('the guess can still change once the answer shows');
+    if (await anim(q, '#ask-answer') !== 'arrive') problems.push('the answer arrives without its motion');
+    problems.push(...(await axeScan(q)).map((x) => `axe with the answer shown: ${x}`));
+    await q.reload({ waitUntil: 'networkidle' });
+    await q.waitForSelector('#ask-answer');
+    if (!(await q.isVisible('#ask-answer')) || await q.isVisible('[data-reveal]')) problems.push('the answer is hidden again after a reload');
+    if (await anim(q, '#ask-answer') !== 'none') problems.push('the answer moves again on a later visit');
+
+    // A phone that asks for less motion sees none of it.
+    const still = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }, 'phone, less motion');
+    await still.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
+    await still.click(`.poll .choice >> nth=${answer}`);
+    await still.click('[data-reveal]');
+    if ((await still.textContent('.ask-right')).trim() !== `The answer is ${options[answer]}, as you said.`) problems.push('a right guess is not acknowledged');
+    for (const sel of ['#ask-answer', '.choice.is-answer', '.choice.chose']) if (await anim(still, sel) !== 'none') problems.push(`${sel} moves on a phone that asks for less motion`);
+
+    // In a live room: the console holds the answer back, then shows it to every phone and the screen.
+    const hp = await open({ viewport: { width: 1280, height: 800 } }, 'console');
+    await hp.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await hp.evaluate(({ n }) => localStorage.setItem('201:host', JSON.stringify({ code: 'A5K9', id: 'askcheck01', deck: 'move2', n, show: false, votes: {} })), { n });
+    await hp.goto(`${base}/201/#/host/A5K9`, { waitUntil: 'networkidle' });
+    await hp.waitForSelector('[data-reveal]');
+    if ((await hp.textContent('#ask-h')).trim() !== 'The answer, for your eyes only') problems.push('the console does not hold the answer for the facilitator alone');
+    const pp = await open({ viewport: { width: 390, height: 844 } }, 'phone in the room');
+    await pp.goto(`${base}/201/#/live/A5K9`, { waitUntil: 'networkidle' });
+    const sp = await open({ viewport: { width: 1920, height: 1080 } }, 'screen');
+    await sp.goto(`${base}/201/#/screen/A5K9`, { waitUntil: 'networkidle' });
+    await until(async () => (await pp.textContent('h1')).trim() === question, 8000, 'the phone shows the question');
+    await until(async () => (await sp.textContent('h1')).trim() === question, 8000, 'the screen shows the question');
+    if (await pp.isVisible('#ask-answer') || !(await pp.isVisible('.ask-wait'))) problems.push('the phone shows the answer before the facilitator does, or does not say who will');
+    if (await pp.locator('[data-reveal]').count()) problems.push('a phone in a room can show the answer itself');
+    if (await sp.isVisible('#ask-answer') || (await sp.locator('.poll-list li').count()) !== options.length) problems.push('the screen shows the answer early, or not every option');
+    await pp.click(`.poll .choice >> nth=${answer}`);
+    await until(async () => /1 answer\b/.test(await hp.textContent('#host-results')), 8000, 'the console counts the vote');
+    if (!(await hp.locator('#host-results .is-answer').count())) problems.push('the console does not mark the answer for the facilitator');
+    await hp.click('[data-show]');
+    await until(async () => (await pp.locator('#room-results .results.grow').count()) > 0, 8000, 'the phone shows the results, growing');
+    await until(async () => /showing how the room answered/.test(await pp.textContent('#live-said')), 3000, 'the phone says the results are showing');
+    if (await pp.locator('#room-results .is-answer').count()) problems.push('the phone\'s results mark the answer before it is shown');
+    if (await anim(pp, '#room-results .result-bar rect') !== 'bar-grow') problems.push('the bars do not grow as they first show');
+    await hp.click('[data-reveal]');
+    await until(async () => pp.isVisible('#ask-answer'), 8000, 'the phone shows the answer');
+    await until(async () => sp.isVisible('#ask-answer'), 8000, 'the screen shows the answer');
+    if ((await pp.textContent('.ask-right')).trim() !== `The answer is ${options[answer]}, as you said.`) problems.push(`the phone's answer reads "${await pp.textContent('.ask-right')}"`);
+    await until(async () => (await pp.textContent('#live-said')).trim() === `The answer is ${options[answer]}, as you said.`, 3000, 'the phone says the answer');
+    if (!(await pp.$eval('fieldset.ask-poll', (f) => f.disabled))) problems.push('a phone can change its guess once the answer shows');
+    if (!/The answer/.test(await pp.textContent('#room-results .is-answer'))) problems.push('the phone\'s results do not mark the answer in words');
+    if (!(await sp.locator('#room-results .is-answer.arrive').count())) problems.push('the screen does not mark the answer as it arrives');
+    if ((await hp.textContent('#ask-h')).trim() !== 'The answer, showing to the room') problems.push('the console does not say the answer is showing');
+    if (await pp.isVisible('.ask-wait')) problems.push('the phone still says the facilitator will show the answer');
+    problems.push(...(await axeScan(pp)).map((x) => `axe on the phone with the answer shown: ${x}`));
+    problems.push(...(await axeScan(sp)).map((x) => `axe on the screen with the answer shown: ${x}`));
+    // On to the next slide and back: the answer is held back again, and the phone's guess stays.
+    await hp.click('[data-go="1"]');
+    await until(async () => (await pp.textContent('h1')).trim() !== question, 8000, 'the phone moves on');
+    await hp.click('[data-go="-1"]');
+    await until(async () => (await pp.textContent('h1')).trim() === question, 8000, 'the phone comes back');
+    if (await pp.isVisible('#ask-answer')) problems.push('coming back to the slide shows the answer before the facilitator does');
+    if (!(await pp.isChecked(`.poll input >> nth=${answer}`))) problems.push('the phone forgot its guess');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  for (const x of ctxs) await x.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  if (problems.length) fail('flow     ask first', problems); else pass('flow     ask first');
+}
+
 async function reviewFlow() {
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 } });
@@ -1230,13 +1357,15 @@ async function pptxFlow() {
       const src = readFileSync(join(APP, 'content/sessions', `${code}.md`), 'utf8').replace(/\r/g, '');
       const chunks = src.split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
       const titles = chunks.map((c) => (c.match(/^##\s+(.+)$/m) || [])[1]?.trim() || '');
+      const asks = chunks.map((c) => /^Ask first:/m.test(c.split(/^Notes:/m)[0]));
+      const want = chunks.length + asks.filter(Boolean).length + 1;   // a title slide, the deck, and an answer after each Ask first
       const say = (what) => problems.push(`${code}: ${what}`);
       await p.selectOption('#pptx-deck', code);
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#pptx-form button[type=submit]')]);
       if (!/^AI and Leadership 201, (move \d|the opening|the showcase)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
       const { parts, listed, first } = unzipStored(readFileSync(await dl.path()));
       await p.waitForFunction(() => /in your downloads/.test(document.querySelector('#pptx-status')?.textContent || ''), null, { timeout: 5000 });
-      if (!new RegExp(`Your copy of ${chunks.length + 1} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');
+      if (!new RegExp(`Your copy of ${want} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');
       if (first !== '[Content_Types].xml') say('the content types are not the first part');
       if (listed !== parts.size) say(`the zip lists ${listed} parts but holds ${parts.size}`);
       for (const [name, part] of parts) {
@@ -1265,15 +1394,27 @@ async function pptxFlow() {
         }
       }
       const slideCount = [...text.keys()].filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).length;
-      if (slideCount !== chunks.length + 1) say(`${slideCount} slides, want ${chunks.length + 1} (a title slide and the deck)`);
+      if (slideCount !== want) say(`${slideCount} slides, want ${want} (a title slide, the deck, and an answer after each Ask first)`);
       const opening = texts(text.get('ppt/slides/slide1.xml') || '').join(' ');
       if (/Status:\s*PROVISIONAL/i.test(src) && !/A draft, for review/.test(opening)) say('the title slide does not say it is a draft');
       chunks.forEach((c, i) => {
-        const xml = text.get(`ppt/slides/slide${i + 2}.xml`) || '';
+        const at = i + 2 + asks.slice(0, i).filter(Boolean).length;
+        const xml = text.get(`ppt/slides/slide${at}.xml`) || '';
         const words = texts(xml);
         if (words[0] !== titles[i]) say(`slide ${i + 1} is titled "${words[0]}", want "${titles[i]}"`);
-        if (words.some((w) => /\]\(|\*\*|^Notes:|^Time:|^Poll:|^Card:/.test(w))) say(`slide ${i + 1} shows Markdown or a field line`);
-        const notes = texts(text.get(`ppt/notesSlides/notesSlide${i + 2}.xml`) || '').join(' ');
+        if (words.some((w) => /\]\(|\*\*|^Notes:|^Time:|^Poll:|^Card:|^Ask first:|^Answer:/.test(w))) say(`slide ${i + 1} shows Markdown or a field line`);
+        if (asks[i]) {
+          if (!words.includes('Ask first, answered in the app')) say(`slide ${i + 1}'s question is missing`);
+          const next = texts(text.get(`ppt/slides/slide${at + 1}.xml`) || '');
+          const held = c.split(/^Notes:/m)[0].split(/^Ask first:/m)[1] || '';
+          const heldTitle = (held.match(/^##\s+(.+)$/m) || [])[1]?.trim() || titles[i];
+          if (next[0] !== heldTitle) say(`slide ${i + 1}'s answer slide is titled "${next[0]}", want "${heldTitle}"`);
+          const n = Number((c.match(/^Answer:\s*(\d+)/m) || [])[1] || 0);
+          const option = n ? held.split('\n').filter((l) => /^\s*[-*]\s+/.test(l))[n - 1].replace(/^\s*[-*]\s+/, '').trim() : '';
+          if (n && !next.includes(`The answer is ${option}.`)) say(`slide ${i + 1}'s answer slide does not give the answer "${option}"`);
+          if (heldTitle !== titles[i] && words.includes(heldTitle)) say(`slide ${i + 1}'s question slide gives away the answer's title`);
+        }
+        const notes = texts(text.get(`ppt/notesSlides/notesSlide${at}.xml`) || '').join(' ');
         const firstNote = (c.match(/^Notes:\s*(.{1,40})/m) || [])[1];
         if (firstNote && !notes.includes(firstNote.replace(/\[([^\]]+)\].*/, '$1').trim())) say(`slide ${i + 1}'s notes are missing`);
         if (/^Time:\s*\d+/m.test(c) && !/Timer on the console/.test(notes)) say(`slide ${i + 1}'s notes do not give its timer`);

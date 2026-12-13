@@ -3,7 +3,7 @@
 // from the default template of the Python library for PowerPoint files (see assets/pptx/LICENSE), trimmed and widened to 16:9. Each slide and its
 // notes are written here, and the parts are packed into a zip with nothing compressed.
 
-import { loadDeck } from './slides.js';
+import { loadDeck, answerLine } from './slides.js';
 
 const TYPE = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
 const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
@@ -89,7 +89,7 @@ export function paragraphs(slide, base) {
   };
   for (const el of doc.body.children) walk(el);
   if (slide.poll.length) {
-    add([{ t: 'Poll, answered in the app', b: true }], '', true);
+    add([{ t: slide.ask ? 'Ask first, answered in the app' : 'Poll, answered in the app', b: true }], '', true);
     for (const o of slide.poll) add([{ t: o }], 'bullet');
   }
   if (slide.card.length) {
@@ -97,6 +97,13 @@ export function paragraphs(slide, base) {
     for (const o of slide.card) add([{ t: o }], 'bullet');
   }
   return paras;
+}
+
+// An Ask first slide's answer, for the slide after the question: the answer, then what the app held back.
+// The held back part's own title, if it opens with one, is the slide's title instead.
+export function answerParagraphs(slide, base) {
+  const html = slide.afterTitle ? slide.after.replace(/^\s*<h2[^>]*>[\s\S]*?<\/h2>/, '') : slide.after;
+  return [{ runs: [{ t: answerLine(slide), b: true }], list: '', head: true }, ...paragraphs({ html, poll: [], card: [] }, base)];
 }
 
 // Notes are Markdown: links become their words, then the address in brackets.
@@ -192,6 +199,11 @@ export function pptxParts(deck, { base, now = new Date(), fixed }) {
     const links = [];
     const xml = slideXml(s.title, paragraphs(s, base), links);
     slides.push({ xml, links, notes: noteLines(s, base), layout: 2 });
+    if (s.ask) {
+      const answerLinks = [];
+      const answerXml = slideXml(s.afterTitle || s.title, answerParagraphs(s, base), answerLinks);
+      slides.push({ xml: answerXml, links: answerLinks, notes: [`${answerLine(s)} Show this once the room has answered the question on the slide before.`], layout: 2 });
+    }
   }
 
   const parts = [];
@@ -324,5 +336,5 @@ export async function downloadPptx(code) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return { deck, slides: deck.slides.length + 1 };
+  return { deck, slides: deck.slides.length + deck.slides.filter((s) => s.ask).length + 1 };
 }

@@ -46,11 +46,20 @@ Notes: Leave the result up. We ask the same question at the end, and compare.
 
 ## What makes an agent keep going?
 
+Ask first:
+- A longer, more detailed prompt
+- A more powerful model
+- A goal, a check and a finish line
+- Telling it to keep trying
+Answer: 3
+
+## A goal, a check and a finish line keep it going
+
 A quick ask gets one pass, a question in and an answer out. Give the AI a goal, a check and a finish line, and it plans, drafts, checks the draft against the goal, and goes round again until the check holds.
 
 So the check we write into the task matters as much as the task itself.
 
-Notes: From the 101: a goal, a check and a stop rule are what make it loop. The room watched a loop build a small tool in Move 2; ask a leader to name the goal, the check and the finish line in that build.
+Notes: Ask first. Let the room answer, show the results, then show the answer; the other three are what most of us try first. From the 101: a goal, a check and a stop rule are what make it loop. The room watched a loop build a small tool in Move 2; ask a leader to name the goal, the check and the finish line in that build.
 
 ---
 

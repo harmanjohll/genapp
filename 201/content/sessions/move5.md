@@ -89,6 +89,17 @@ Notes: Ask a leader whose tool is live to open it on a neighbour's phone. Anyone
 
 ---
 
+## Where did award winning digital principals see AI's main value?
+
+A 2026 study interviewed nine principals in the United States who had won the NASSP's Digital Principals Award.
+
+Ask first:
+- Personalising learning for each student
+- Taking tasks off educators, so the time goes to teaching
+- Reading school data to guide decisions
+- Writing to parents and the community
+Answer: 2
+
 ## Did it save them time, or add to their load?
 
 A 2026 study interviewed nine principals in the United States who had won the NASSP's Digital Principals Award. They saw AI's main value in taking tasks off educators, so that the time goes to teaching, and they warned that leaning on it too much could weaken students' thinking.
@@ -99,7 +110,7 @@ Talk: Who will test yours? Describe them to your table by role, and say what you
 
 [The study, in Frontiers in Education](https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full)
 
-Notes: Checked by web search on 13 Dec 2026, through the article's abstract and Baylor University's release about it; open the article once before presenting. The questions match the day 90 card on the showcase page.
+Notes: Ask first. Let the room answer, show the results, then show the answer, and then the talk. Checked by web search on 13 Dec 2026, through the article's abstract and Baylor University's release about it; open the article once before presenting. The questions match the day 90 card on the showcase page.
 
 ---
 
