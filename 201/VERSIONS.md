@@ -2,6 +2,12 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.32 (13 Dec 2026): a lighter start
+
+- The live room's code now loads only when one of its screens opens: joining a room, the screen view or the console. Today and the other screens no longer wait for it, so a leader on a weak connection in a hall sees Today sooner. What a phone loads before its first tap falls from 242 KB to 184 KB (audit 28, F28).
+- If the live room cannot load, the screen says so, and Try again loads it once the connection is back.
+- A new check holds the start under 250 KB, and makes sure the live room still loads when it opens.
+
 ## v0.31 (13 Dec 2026): the run sheet, and slides for build time
 
 - A run sheet now says how each format runs, hour by hour: the three full days, a coffee chat and a showcase, and which slides go when. A full day runs its decks in the morning and builds in the afternoon, as Harman asked. Day 3 has one deck, so its build starts before lunch. The console's first screen and the session slides' page link to it. PROVISIONAL, for Harman's review.

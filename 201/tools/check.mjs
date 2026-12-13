@@ -7,6 +7,7 @@
 //    writing rules on the text a person sees, structure, local links, the version in the footer,
 //    tap target size, reflow at 320px, console errors, and an axe scan for WCAG 2.1 A and AA.
 // 3. Flows, end to end: the journal, the slides, plans, practice, the calendar, the showcase, and a live room with 100 simulated phones on a local relay.
+//    What Today loads before a tap stays under 250 KB, with the live room left until a live screen opens.
 // 4. The QR codes scan, the calendar files read back with a separate reader, and the page's security policy blocks what it should.
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -536,6 +537,7 @@ try {
   await reviewFlow();
   await todayMenuFlow();
   await resetFlow();
+  await weightFlow();
   await askFlow();
   await liveFlow();
   await fallbackFlow();
@@ -1189,6 +1191,57 @@ async function resetFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     start afresh', problems); else pass('flow     start afresh');
+}
+
+// What a leader loads before tapping anything (audit 28, F28): under 250 KB, with the live room and the
+// PowerPoint copy left until their screens open (v0.32). Then the live room loads, and leaving it is clean.
+async function weightFlow() {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const got = [];
+  p.on('response', async (r) => {
+    try { got.push([new URL(r.url()).pathname.replace(/^\/201\//, ''), (await r.body()).length]); } catch { /* a response with no body */ }
+  });
+  const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  let kb = 0;
+  try {
+    await p.goto(`${base}/201/?group=days&on=2027-02-23`, { waitUntil: 'networkidle' });
+    await ready();
+    await p.waitForTimeout(300);
+    kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
+    if (!got.length) problems.push('no files were counted');
+    if (kb > 250) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 250 KB line`);
+    const early = got.map(([u]) => u).filter((u) => /^assets\/(live|sync|tablemap|pptx)\.js$/.test(u));
+    if (early.length) problems.push(`Today loads ${early.join(', ')}, which only the live room and the PowerPoint copy use`);
+    got.length = 0;
+    await p.click('.card.next a[href="#/live"]');
+    await p.waitForSelector('h1:has-text("Join the live session")');
+    await ready();
+    if (!got.some(([u]) => u === 'assets/live.js')) problems.push('the live room did not load when its screen opened');
+    await p.click('#menu-link');
+    await p.waitForSelector('#menu-link:has-text("Close")');
+    await p.goto(`${base}/201/?on=2027-02-23#/host`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#host-form');
+    await p.click('#menu-link');
+    await p.waitForSelector('#menu-link:has-text("Close")');
+    // When the live room cannot load, the screen says so, and Try again loads it once the connection is back.
+    const q = await ctx.newPage();
+    q.on('pageerror', (e) => errs.push(e.message));
+    await q.route('**/assets/live.js', (r) => r.abort());
+    await q.goto(`${base}/201/?on=2027-02-23#/live`, { waitUntil: 'networkidle' });
+    await q.waitForSelector('h1:has-text("We could not load the course")');
+    await q.unroute('**/assets/live.js');
+    await q.click('[data-retry]');
+    await q.waitForSelector('h1:has-text("Join the live session")', { timeout: 5000 }).catch(() => problems.push('Try again did not load the live room once the connection was back'));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  await ctx.close();
+  if (problems.length) fail('flow     the start stays light', problems); else pass(`flow     the start stays light: Today loads ${kb.toFixed(0)} KB before a tap`);
 }
 
 // ---------- Ask first: the question before the content, on a phone alone and in a live room (v0.29) ----------
