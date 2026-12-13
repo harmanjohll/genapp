@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.38 (13 Dec 2026): the run sheet opens at the day in hand
+
+- The run sheet now opens at today's session, or the next one in the schedule, with a line saying which session and when. The other days and formats fold below it, one line each, so at 8.30am on Day 2 the day's table is on the first screen (audit 35, F45). On a phone, Day 2 now comes to 2218 pixels, against 5392 with every format open.
+- Each format has its own address, so we can send a colleague straight to it: `#/read/runsheet/day2`, `#/read/runsheet/chat` or `#/read/runsheet/showcase`.
+- The console's link says so. The checks make sure every session in the schedule finds its own part of the run sheet, so a renamed heading cannot leave a session without one.
+
+Try it: #/read/runsheet/day2
+
 ## v0.37 (13 Dec 2026): what is new, and how long each page takes to read
 
 - The review list now opens with what is new: the three newest versions, each with a Try it link that opens the change itself, so a sitting can start by trying what changed (audit 35, F43).

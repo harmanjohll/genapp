@@ -14,6 +14,7 @@ import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } f
 import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { review } from './review.js';
+import { runsheet } from './runsheet.js';
 import { reset, wireReset } from './reset.js';
 
 const main = document.getElementById('main');
@@ -354,9 +355,11 @@ async function moves() {
     ${await hubNav('#/moves')}`;
 }
 
-async function read(rest) {
+async function read(rest, c) {
   const path = safePath(rest || '');
   if (!path) return notFound();
+  const sheet = path.match(/^runsheet(?:\/([a-z0-9]+))?$/);   // the run sheet opens at the session in hand (v0.38)
+  if (sheet) return `${await runsheet(sheet[1], c)}${await hubNav('#/read/runsheet')}`;
   const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
   const page = renderMd(await text(`content/${path}.md`), dir);
   return `
