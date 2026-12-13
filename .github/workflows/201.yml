@@ -1,8 +1,10 @@
 name: 201 checks
 
 # Runs the 201 course app's checks whenever anything in 201/ changes,
-# including edits made straight on GitHub from a phone.
+# including edits made straight on GitHub from a phone. The Run workflow
+# button on the Actions page runs them by hand.
 on:
+  workflow_dispatch:
   pull_request:
     paths: ['201/**', '.github/workflows/201.yml']
   push:
