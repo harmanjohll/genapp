@@ -1,0 +1,165 @@
+# Which page shall we review next?
+
+Status: PROVISIONAL
+
+How to use: the review list in the app (`#/review`, linked from the live room console) reads this file. Each `## ` heading is a page in this folder, in the order leaders meet it. Shows at is where leaders meet it in the app. Needed is when they first need it: the first session, a move (move 1 to move 5), or the day 30 or day 90 showcase; the app works out the date from the schedule. Each bullet is something to check. A page leaves the list once you delete its Status line.
+
+Edit at: https://github.com/harmanjohll/genapp/edit/main/201/content/
+
+## schedule.md
+
+Shows at: #/schedule
+Needed: first session
+
+- Every date, time and place is a placeholder for now. Are they right for both groups?
+- Is each Before line the task you would set?
+- Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
+
+## course/index.md
+
+Shows at: #/course
+Needed: first session
+
+- Is this the order you would read the course pages in? It sets each page's Next button.
+
+## course/overview.md
+
+Shows at: #/read/course/overview
+Needed: first session
+
+- Does it say what the course is, as you would say it to a colleague?
+- Who it is for: is anyone missing?
+
+## course/outcomes.md
+
+Shows at: #/read/course/outcomes
+Needed: first session
+
+- Are these the goals at 30, 60 and 90 days you will hold us to?
+- How we will know it worked: would you count these?
+
+## course/formats.md
+
+Shows at: #/read/course/formats
+Needed: first session
+
+- Three days, or seven chats: is that the rhythm you want?
+- The page says the first showcase comes at day 30 or 60, and the schedule sets it at day 30. Which shall we keep?
+
+## course/data.md
+
+Shows at: #/read/course/data
+Needed: first session
+
+- Is the line we hold the line you hold, for general AI tools and for Pair and AIBots?
+- Does What this app keeps match what you will tell leaders?
+
+## moves.md
+
+Shows at: #/moves
+Needed: first session
+
+- Is each move's question the one you want leaders to carry away?
+- The names wait for you (decision 17). Type one after Name: when you are ready.
+
+## words.md
+
+Shows at: #/read/words
+Needed: first session
+
+- Would a leader new to AI follow each plain meaning without help?
+
+## course/further.md
+
+Shows at: #/read/course/further
+Needed: first session
+
+- Are these the courses you would point leaders to, before and after?
+- Please open each link once.
+
+## journal.md
+
+Shows at: #/journal
+Needed: first session
+
+- Could a leader answer the learning log in two minutes after a session?
+
+## plans.md
+
+Shows at: #/plans
+Needed: first session
+
+- Do the goals by day 30, 60 and 90 match the outcomes page?
+
+## examples.md
+
+Shows at: #/examples
+Needed: first session
+
+- Each case was checked at its source. Please open the sources once.
+- The Consult case is tagged move 5, and the move 3 slides use it for checking themes. Shall we tag it move 3?
+
+## practice.md
+
+Shows at: #/practice
+Needed: move 1
+
+- Are the Safe data and Real work lines on each task the lines you would draw?
+- Could a leader new to AI finish each task in about 15 minutes?
+- Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.
+
+## sessions/index.md
+
+Shows at: #/slides
+Needed: move 1
+
+- Is this the order of the decks? Each deck carries on into the next in this order, in the same room.
+
+## sessions/move1.md
+
+Shows at: #/slides/move1/1
+Needed: move 1
+
+## sessions/move2.md
+
+Shows at: #/slides/move2/1
+Needed: move 2
+
+- Are the three quick wins tasks from a leader's week?
+- RAND's figure and UNESCO's survey were checked on 12 Dec 2026. Please open both once.
+- The lines on switching off training in four tools.
+
+## sessions/move3.md
+
+Shows at: #/slides/move3/1
+Needed: move 3
+
+- The slow cook dish in the notes is a one page brief for three readers from a public MOE report. Shall we keep it, or would you rather cook something else?
+- The five layers of an agent, with the hawker stall pictures from the 101.
+- The handover plan, built on the four habits of AI Fluency.
+
+## sessions/move4.md
+
+Shows at: #/slides/move4/1
+Needed: move 4
+
+- The live data demonstration runs on an account with made up entries. Which account will we use?
+- Estonia's two lead teachers rest on one report, from GovInsider. Please open it once.
+- The relay in threes, from the 101's Card D.
+
+## sessions/move5.md
+
+Shows at: #/slides/move5/1
+Needed: move 5
+
+- The study of nine award winning principals, in Frontiers in Education (2026). Please open it once.
+- The 101's line that leaders create safety by going first stays out until you can point us to its source.
+- Is 20 minutes long enough to put one small tool live?
+
+## showcase.md
+
+Shows at: #/showcase
+Needed: day 30 showcase
+
+- The questions on each card, including whether a build saved its tester time or added to their load.
+- The checklist for the day, and the reminder that everyone in the room can open the link.

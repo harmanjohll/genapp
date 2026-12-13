@@ -146,6 +146,41 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   else pass('slides   every task names its data, and where sensitive work goes; every Time line reads');
 }
 
+// ---------- the review list: every page in content/ is on it once, with where it shows and when it is needed ----------
+
+const REVIEW = (() => {
+  const src = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '');
+  const editAt = (src.match(/^Edit at:\s+(https:\/\/\S+\/)$/m) || [])[1] || '';
+  const entries = src.split(/^## /m).slice(1).map((e) => {
+    const path = e.split('\n')[0].trim();
+    const field = (k) => (e.match(new RegExp(`^${k}:\\s+(.+)$`, 'm')) || [])[1] || '';
+    const file = join(APP, 'content', path);
+    const page = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r/g, '') : '';
+    return { path, needed: field('Needed'), shows: field('Shows at'), exists: !!page, draft: /^Status:.*provisional/im.test(page.split(/^## /m)[0]) };
+  });
+  return { editAt, entries };
+})();
+
+{
+  const bad = [];
+  if (!REVIEW.editAt) bad.push('content/review.md has no Edit at line, an https address ending in /');
+  const listed = new Set();
+  for (const e of REVIEW.entries) {
+    if (listed.has(e.path)) bad.push(`${e.path} is listed twice`);
+    listed.add(e.path);
+    if (!e.exists) bad.push(`${e.path} is listed, but there is no such page`);
+    if (!/^(first session|move [1-5]|day (30|60|90) showcase)$/i.test(e.needed)) bad.push(`${e.path}: Needed should be first session, move 1 to move 5, or day 30, 60 or 90 showcase`);
+    if (!/^#\/[a-z0-9/]*$/.test(e.shows)) bad.push(`${e.path}: Shows at should be a screen in the app, like #/schedule`);
+  }
+  for (const file of walk(join(APP, 'content'), '.md')) {
+    const rel = relative(join(APP, 'content'), file).split(sep).join('/');
+    if (rel === 'README.md' || rel === 'review.md') continue;
+    if (!listed.has(rel)) bad.push(`${rel} is not on the review list; please add it to content/review.md`);
+  }
+  if (bad.length) fail('review   every page is on the review list, with where it shows and when it is needed', bad);
+  else pass('review   every page is on the review list, with where it shows and when it is needed');
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');
@@ -452,6 +487,7 @@ try {
   }
   await flows();
   await pptxFlow();
+  await reviewFlow();
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
@@ -967,6 +1003,60 @@ function unzipStored(buf) {
   }
   const end = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
   return { parts, listed: end >= 0 ? buf.readUInt16LE(end + 10) : -1, first: parts.keys().next().value };
+}
+
+// ---------- the review list on screen: drafts in date order, each with its edit link ----------
+
+async function reviewFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await p.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    if (!(await p.$('main a[href="#/review"]'))) problems.push('the console does not link to the review list');
+
+    await p.goto(`${base}/201/?on=2026-12-13#/review`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.review-count');
+    const items = await p.$$eval('.review-item', (els) => els.map((e) => ({
+      path: e.dataset.path,
+      date: e.dataset.date,
+      edit: [...e.querySelectorAll('a')].find((a) => /GitHub/.test(a.textContent))?.getAttribute('href') || '',
+      read: [...e.querySelectorAll('a')].find((a) => /^Read it/.test(a.textContent))?.getAttribute('href') || '',
+    })));
+    const want = REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, ''));
+    const got = items.map((i) => i.path);
+    if (got.length !== want.length || want.some((w) => !got.includes(w))) problems.push(`the list shows ${got.length} drafts (${got.join(', ')}), want ${want.length} (${want.join(', ')})`);
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].date < items[i - 1].date) problems.push(`${items[i].path} (${items[i].date}) comes after ${items[i - 1].path} (${items[i - 1].date})`);
+    }
+    // When each is first needed, by the schedule's placeholder dates, across both groups.
+    const dates = { schedule: '2027-01-14', practice: '2027-01-28', 'sessions/move2': '2027-02-11', 'sessions/move3': '2027-02-25', 'sessions/move4': '2027-03-02', 'sessions/move5': '2027-03-09', showcase: '2027-04-08' };
+    for (const [path, date] of Object.entries(dates)) {
+      const it = items.find((i) => i.path === path);
+      if (it && it.date !== date) problems.push(`${path} is first needed on ${it.date}, want ${date}`);
+    }
+    for (const it of items) {
+      if (it.edit !== `${REVIEW.editAt}${it.path}.md`) problems.push(`${it.path}: edit link is "${it.edit}"`);
+      const entry = REVIEW.entries.find((e) => e.path === `${it.path}.md`);
+      if (entry && it.read !== entry.shows) problems.push(`${it.path}: read link is "${it.read}", want "${entry.shows}"`);
+    }
+    const heads = await p.$$eval('.review-when h2', (hs) => hs.map((h) => h.textContent.trim()));
+    if (heads[0] !== 'Needed by Thu 14 Jan 2027, in 32 days') problems.push(`the first heading is "${heads[0]}"`);
+    const subs = await p.$$eval('.review-when .example-tags', (ps) => ps.map((x) => x.textContent.trim()));
+    if (!subs.includes('For Showcase, day 30, in both groups.')) problems.push(`no heading says the day 30 showcase is in both groups: ${subs.join(' | ')}`);
+    const approved = REVIEW.entries.filter((e) => e.exists && !e.draft).length;
+    const count = (await p.textContent('.review-count')).trim();
+    if (count !== `${want.length} pages to review, and ${approved} approved.`) problems.push(`the count says "${count}"`);
+    const done = await p.$$eval('.review-done a', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+    if (!done.some(([t, h]) => /^Move 1 slides: /.test(t) && h === '#/slides/move1/1')) problems.push(`the approved list does not hold the move 1 slides: ${JSON.stringify(done)}`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     review list', problems); else pass('flow     review list');
 }
 
 async function pptxFlow() {

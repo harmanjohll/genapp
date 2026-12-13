@@ -11,7 +11,7 @@ Every page of the course is a Markdown file in this folder. Edit one on GitHub, 
 
 ## Where things live
 
-- `schedule.md`: dates, times, places, and the one thing to do before each session. The note at its top says how.
+- `schedule.md`: dates, times, places, and what to do before each session. The note at its top says how.
 - `moves.md`: the five moves. To name one, type the name after `Name:`.
 - `course/index.md`: the list of course pages, in order. To add a page, write the file and add a line here. The order sets each page's Next button.
 - `course/`: the course pages. `words.md`: plain meanings.
@@ -20,6 +20,7 @@ Every page of the course is a Markdown file in this folder. Edit one on GitHub, 
 - `practice.md`: the practice tasks, one per move. Each is a `## ` heading, then these lines: Move, Time, From, File (optional, a made up file in `practice/`), Safe data, Real work (where the real version goes: Pair or AIBots), Pairs with and Checked (optional), Done when, Answer (optional, shown folded). Then the steps; a line starting `> ` is text to paste, and gets a Copy button.
 - `showcase.md`: the showcase cards. Each showcase is a `## ` heading with these lines: Stage (30, 60 or 90), Bring (the line from the schedule), Link (the question for a link to the build). Each bullet is a question on the card; a sentence after the question mark shows as a hint. A `## ` heading with no Stage line is a checklist for the day. A showcase in `schedule.md` whose name says day 30, day 60 or day 90 gives that card its date.
 - `examples.md`: real cases. Each is a `## ` heading, then these lines: Kind, Sector, Organisation, Move (a number), Agent does, Human checks, Went wrong, Like school work, Pairs with (optional), Sources, Checked. Never add a case you have not checked at its source.
+- `review.md`: the review list. Every page in this folder has a `## ` heading there, with Shows at (where leaders meet it in the app), Needed (the first session, move 1 to move 5, or the day 30 or day 90 showcase) and a bullet for each thing to check. The app shows the drafts in the order leaders first need them, at `#/review`, linked from the live room console. When you add a page, please add it there too; the checks will remind us.
 
 ## The writing rules
 
