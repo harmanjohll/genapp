@@ -15,6 +15,15 @@ Needed: first session
 - Is each Before line the task you would set?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
 
+## sessions/opening.md
+
+Shows at: #/slides/opening/1
+Needed: first session
+
+- Does it open the course the way you would open it?
+- The hour each leader brings: is 15 minutes enough to size it at tables?
+- Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
+
 ## course/index.md
 
 Shows at: #/course

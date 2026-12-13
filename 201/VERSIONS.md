@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.26 (13 Dec 2026): slides for the opening chat
+
+- The opening chat, the first date in the schedule, now has its own slides: learning in the open, what we will have at 30, 60 and 90 days, the five questions, why we build, the data line, the hour each of us brought, the weeks between sessions, setting up the app on our phones, a walking in and walking out poll, and a take home card that starts the day 30 plan. Drawn from the course pages and the 101. PROVISIONAL, for Harman's review.
+- A session whose name says opening opens these slides from Today and Every session, and the console carries on from them into move 1. The three day group can run them at the start of Day 1.
+- The PowerPoint copy names a deck that is not a move by its Part line, as in AI and Leadership 201, the opening.
+- The review list asks Harman about the opening slides, among the pages needed for the first session.
+
 ## v0.25 (13 Dec 2026): the room's small fixes
 
 - The console's rehearsal card asks us to keep a PowerPoint copy of the day's slides on the laptop, in case the venue's network lets nothing through.
