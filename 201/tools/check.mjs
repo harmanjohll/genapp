@@ -127,7 +127,10 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
 
 {
   const bad = [];
-  const { slideMinutes } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const { slideMinutes, inSentence } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  for (const [text, want] of [['Nearly six in ten', 'nearly six in ten'], ['A build that runs on made up data', 'a build that runs on made up data'], ['AI at work', 'AI at work'], ['I think so', 'I think so']]) {
+    if (inSentence(text) !== want) bad.push(`"${text}" inside a sentence reads "${inSentence(text)}", want "${want}"`);
+  }
   for (const [text, want] of [['5 minutes', 5], ['1 minute', 1], ['15 minutes.', 15], ['Five minutes', 0], ['90 minutes', 0], ['0 minutes', 0]]) {
     if (slideMinutes(text) !== want) bad.push(`"Time: ${text}" gives ${slideMinutes(text)}, want ${want}`);
   }
@@ -135,7 +138,9 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   const deckFiles = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md');
   if (deckFiles.length < 8) bad.push(`only ${deckFiles.length} decks found`);
   let asks = 0;
+  const asksIn = {};
   for (const file of deckFiles) {
+    asksIn[file] = 0;
     const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1);
     slides.forEach((sl, i) => {
       const shown = sl.split(/^Notes:/m)[0];
@@ -144,6 +149,7 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
       const answer = shown.match(/^Answer:\s*(.*)$/m);
       if (/^Ask first:/m.test(shown)) {
         asks++;
+        asksIn[file]++;
         const options = ask ? ask[1].split('\n').filter((l) => l.trim()).length : 0;
         if (options < 2 || options > 6) bad.push(`${file}, slide ${i + 1}: Ask first has ${options} options; give two to six`);
         if (/^Poll:/m.test(shown)) bad.push(`${file}, slide ${i + 1}: a slide with Ask first cannot also have a Poll`);
@@ -159,7 +165,9 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
       if (!/Pair|AIBots/.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say sensitive work goes to Pair or AIBots`);
     });
   }
-  if (asks < 4) bad.push(`${asks} Ask first slides, want at least 4 (moves 2 to 5)`);
+  if (asks < 8) bad.push(`${asks} Ask first slides, want at least 8`);
+  // Every deck asks first at least once (v0.36, audit 35, F43), so a leader meets one in the first hour.
+  for (const [file, k] of Object.entries(asksIn)) if (!k) bad.push(`${file} has no Ask first slide; every deck asks first at least once`);
   // From the last slide of a deck the console offers the next deck, and build time (v0.31); build time offers neither.
   const { carryOn, BUILD } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
   const order = [...readFileSync(join(APP, 'content/sessions/index.md'), 'utf8').matchAll(/^- \[[^\]]+\]\(([a-z0-9]+)\.md\)/gm)].map((m) => ({ code: m[1] }));
@@ -1273,7 +1281,8 @@ async function askFlow() {
   const answer = Number(c.match(/^Answer:\s*(\d+)/m)[1]) - 1;
   const heldTitle = held.match(/^##\s+(.+)$/m)[1].trim();
   const wrong = answer === 0 ? 1 : 0;
-  const said = /^[A-Z][a-z]/.test(options[answer]) ? options[answer][0].toLowerCase() + options[answer].slice(1) : options[answer];
+  const { inSentence } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const said = inSentence(options[answer]);
   const anim = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el).animationName);
   const animB = (p, sel) => p.$eval(sel, (el) => getComputedStyle(el, '::before').animationName);
   // Every property any animation on the page changes, apart from opacity: a phone that asks for less motion should have none.
@@ -1457,6 +1466,7 @@ async function reviewFlow() {
 }
 
 async function pptxFlow() {
+  const { inSentence } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
   const problems = [];
   const { crc32 } = await import('node:zlib');
   const ctx = await newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
@@ -1530,7 +1540,7 @@ async function pptxFlow() {
           if (next[0] !== heldTitle) say(`slide ${i + 1}'s answer slide is titled "${next[0]}", want "${heldTitle}"`);
           const n = Number((c.match(/^Answer:\s*(\d+)/m) || [])[1] || 0);
           const option = n ? held.split('\n').filter((l) => /^\s*[-*]\s+/.test(l))[n - 1].replace(/^\s*[-*]\s+/, '').trim() : '';
-          const said = /^[A-Z][a-z]/.test(option) ? option[0].toLowerCase() + option.slice(1) : option;
+          const said = inSentence(option);
           if (n && !next.includes(`The answer is ${said}.`)) say(`slide ${i + 1}'s answer slide does not give the answer "${said}"`);
           if (heldTitle !== titles[i] && words.includes(heldTitle)) say(`slide ${i + 1}'s question slide gives away the answer's title`);
         }

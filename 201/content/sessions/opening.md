@@ -56,13 +56,22 @@ Notes: The moves go by number and question for now; their names will come later.
 
 ---
 
+## What do few AI courses for school leaders ask of us?
+
+Ask first:
+- Knowing what AI can do
+- Writing an AI policy for our school
+- Using AI to save time in our own work
+- Building something, and putting it live
+Answer: 4
+
 ## Why build, rather than just learn about it?
 
 Most AI courses for school leaders cover awareness, policy and productivity, and these matter. Few ask us to build something and put it live, so that is the gap we tend to here.
 
 > Leaders build literacy by doing, govern the conditions rather than approve tools, model use in the open, and guard the human core. (From the 101)
 
-Notes: If anyone asks whether they will need to code, the answer is no; every build in this course starts from plain words.
+Notes: Ask first. Let the room answer, show the results, then show the answer. From Harman's brief, which looked at courses for school leaders in the United States, the United Kingdom and Australia; most stay at awareness, policy and productivity. If anyone asks whether they will need to code, the answer is no; every build in this course starts from plain words.
 
 ---
 

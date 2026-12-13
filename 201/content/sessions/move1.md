@@ -66,15 +66,26 @@ Notes: The line from the 101. Ask the room which of their tasks this week came c
 
 ---
 
+## What made the risky AI drafts risky?
+
+Doctors checked AI drafts of replies to patient questions. They judged that about 7 in 100 unedited drafts risked severe harm.
+
+Ask first:
+- A wrong fact about the illness
+- A cold or careless tone
+- Misjudging how urgent the problem was
+- Advice against the hospital's own rules
+Answer: 3
+
 ## A fluent draft can still miss what matters most
 
-Doctors checked AI drafts of replies to patient questions. They judged that about 7 in 100 unedited drafts risked severe harm, mostly because the draft misjudged how urgent the problem was.
+Most of the risky drafts misjudged how urgent the problem was.
 
 A parent email is the same job. The draft may read well, yet only we can judge that it needs action today.
 
 [Read the case](#/examples/move1)
 
-Notes: Pairs with the parent letter skill from the 101. The skill sets the voice; the leader still judges urgency. The figures came from a web search; open the source once before presenting.
+Notes: Ask first. Let the room answer, show the results, then show the answer. Pairs with the parent letter skill from the 101. The skill sets the voice; the leader still judges urgency. The figures came from a web search, checked on 12 Dec 2026; open the source once before presenting. The three wrong answers are ours, for Harman's review.
 
 ---
 

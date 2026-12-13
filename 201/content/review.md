@@ -23,6 +23,7 @@ Needed: first session
 - Does it open the course the way you would open it?
 - The hour each leader brings: is 15 minutes enough to size it at tables?
 - Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
+- Slide 5 now asks first (v0.36): what few courses for school leaders ask of us, from your brief. Is it too easy to guess?
 
 ## runsheet.md
 
@@ -139,7 +140,7 @@ Needed: move 1
 Shows at: #/slides/move1/2
 Needed: move 1
 
-- Only slide 2 is new (v0.30): it hears back from the opening chat, as you asked. The rest is as you approved it, so a read of slide 2 is enough.
+- Only slides 2 and 6 are new. Slide 2 (v0.30) hears back from the opening chat, as you asked. Slide 6 (v0.36) now asks first what made the doctors' risky drafts risky; are the three wrong answers fair guesses? The rest is as you approved it, so a read of those two slides is enough.
 - Is ten minutes the right time for the room's stories at Chat 2?
 
 ## sessions/move2.md
@@ -195,6 +196,7 @@ Needed: move 1
 - Is 20 minutes enough for someone at another table to try each build?
 - The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
+- Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
 
 ## sessions/showcase.md
 
@@ -203,6 +205,7 @@ Needed: day 30 showcase
 
 - Circles of six at tables, then one build from each table to the room: is that the afternoon you want?
 - The poll on where our builds broke.
+- Slide 3 now asks first (v0.36): which of four things is safe to put on the screen. Are the three that cross the line the ones you would pick?
 
 ## showcase.md
 
