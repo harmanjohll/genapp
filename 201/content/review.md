@@ -24,6 +24,15 @@ Needed: first session
 - The hour each leader brings: is 15 minutes enough to size it at tables?
 - Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
 
+## runsheet.md
+
+Shows at: #/read/runsheet
+Needed: first session
+
+- New in v0.31. Every time is a guide, built from the schedule's hours and the slides' timers. Are the breaks and lunch where you want them?
+- Day 3 has one deck, so its build starts before lunch. Is that right?
+- Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
+
 ## course/index.md
 
 Shows at: #/course
@@ -123,6 +132,7 @@ Shows at: #/slides
 Needed: move 1
 
 - Is this the order of the decks? Each deck carries on into the next in this order, in the same room.
+- Build time sits after move 5 (v0.31), and the console offers it from the last slide of every other deck.
 
 ## sessions/move1.md
 
@@ -176,6 +186,16 @@ Needed: move 5
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 8 now asks first (v0.29): where the award winning principals saw AI's main value, before the study shows. Are the three wrong answers fair guesses?
 
+## sessions/build.md
+
+Shows at: #/slides/build/1
+Needed: move 1
+
+- New in v0.31, from your call that a full day builds in the afternoon. Two blocks of 45 minutes, with a check in between: is that the shape you want?
+- Is 20 minutes enough for someone at another table to try each build?
+- The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
+- A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
+
 ## sessions/showcase.md
 
 Shows at: #/slides/showcase/1
@@ -183,7 +203,6 @@ Needed: day 30 showcase
 
 - Circles of six at tables, then one build from each table to the room: is that the afternoon you want?
 - The poll on where our builds broke.
-- One set of slides serves both day 30 and day 90. Should day 90 have its own?
 
 ## showcase.md
 

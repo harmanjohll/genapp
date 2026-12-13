@@ -132,7 +132,7 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   }
   // Every deck, the opening and the showcase as well as the moves (audit 28, F42).
   const deckFiles = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md');
-  if (deckFiles.length < 7) bad.push(`only ${deckFiles.length} decks found`);
+  if (deckFiles.length < 8) bad.push(`only ${deckFiles.length} decks found`);
   let asks = 0;
   for (const file of deckFiles) {
     const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1);
@@ -159,6 +159,15 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
     });
   }
   if (asks < 4) bad.push(`${asks} Ask first slides, want at least 4 (moves 2 to 5)`);
+  // From the last slide of a deck the console offers the next deck, and build time (v0.31); build time offers neither.
+  const { carryOn, BUILD } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const order = [...readFileSync(join(APP, 'content/sessions/index.md'), 'utf8').matchAll(/^- \[[^\]]+\]\(([a-z0-9]+)\.md\)/gm)].map((m) => ({ code: m[1] }));
+  if (!order.some((d) => d.code === BUILD)) bad.push('the session index does not list the build time slides');
+  for (const [i, d] of order.entries()) {
+    const { next, build } = carryOn(order, d.code);
+    const want = d.code === BUILD ? [null, null] : [order[i + 1]?.code || null, order[i + 1]?.code === BUILD ? null : BUILD];
+    if ((next?.code || null) !== want[0] || (build?.code || null) !== want[1]) bad.push(`${d.code}: the last slide offers ${next?.code || 'no next deck'} and ${build?.code || 'no build time'}, want ${want[0] || 'no next deck'} and ${want[1] || 'no build time'}`);
+  }
   if (bad.length) fail('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds', bad);
   else pass('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds');
 }
@@ -1085,6 +1094,11 @@ async function todayMenuFlow() {
     await p.goto(`${base}/201/?group=chats&on=2027-04-08#/today`, { waitUntil: 'networkidle' });
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/showcase/1"]').count())) problems.push('Today on the day 30 showcase does not open its slides');
+    if (await p.locator('a[href="#/slides/build/1"]').count()) problems.push('Today on the day 30 showcase offers the build time slides');
+    await p.goto(`${base}/201/?group=days&on=2027-02-23#/today`, { waitUntil: 'networkidle' });
+    await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+    const day1 = await p.$$eval('.card.next a[href^="#/slides/"]', (as) => as.map((a) => a.textContent.trim()));
+    if (day1.join(' | ') !== 'Open the slides: Move 1 | Open the slides: Move 2 | Open the slides: Build time') problems.push(`Today on Day 1 offers ${day1.join(' | ')}`);
 
     await at('', '#/menu');
     const groups = await p.$$eval('nav .menu-group', (hs) => hs.map((h) => h.textContent.trim()));
@@ -1314,7 +1328,7 @@ async function reviewFlow() {
       if (items[i].date < items[i - 1].date) problems.push(`${items[i].path} (${items[i].date}) comes after ${items[i - 1].path} (${items[i - 1].date})`);
     }
     // When each is first needed, by the schedule's placeholder dates, across both groups.
-    const dates = { schedule: '2027-01-14', practice: '2027-01-28', 'sessions/move2': '2027-02-11', 'sessions/move3': '2027-02-25', 'sessions/move4': '2027-03-02', 'sessions/move5': '2027-03-09', showcase: '2027-04-08' };
+    const dates = { schedule: '2027-01-14', practice: '2027-01-28', 'sessions/move2': '2027-02-11', 'sessions/move3': '2027-02-25', 'sessions/move4': '2027-03-02', 'sessions/move5': '2027-03-09', showcase: '2027-04-08', 'sessions/build': '2027-01-28', runsheet: '2027-01-14' };
     for (const [path, date] of Object.entries(dates)) {
       const it = items.find((i) => i.path === path);
       if (it && it.date !== date) problems.push(`${path} is first needed on ${it.date}, want ${date}`);
@@ -1357,7 +1371,7 @@ async function pptxFlow() {
     await p.goto(`${base}/201/#/slides`, { waitUntil: 'networkidle' });
     await p.waitForSelector('#pptx-form');
     const codes = await p.$$eval('#pptx-deck option', (os) => os.map((o) => o.value));
-    if (codes.length < 7) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 7`);
+    if (codes.length < 8) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 8`);
     if (/still writing the slides/.test(await p.textContent('main'))) problems.push('the slides list still says the other decks are being written');
     for (const code of codes) {
       const src = readFileSync(join(APP, 'content/sessions', `${code}.md`), 'utf8').replace(/\r/g, '');
@@ -1368,7 +1382,7 @@ async function pptxFlow() {
       const say = (what) => problems.push(`${code}: ${what}`);
       await p.selectOption('#pptx-deck', code);
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#pptx-form button[type=submit]')]);
-      if (!/^AI and Leadership 201, (move \d|the opening|the showcase)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
+      if (!/^AI and Leadership 201, (move \d|the opening|the showcase|build time)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
       const { parts, listed, first } = unzipStored(readFileSync(await dl.path()));
       await p.waitForFunction(() => /in your downloads/.test(document.querySelector('#pptx-status')?.textContent || ''), null, { timeout: 5000 });
       if (!new RegExp(`Your copy of ${want} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');
@@ -1724,9 +1738,10 @@ async function liveFlow() {
     // The last slide offers the next slides; carrying on keeps the room and its code, and everyone follows.
     if (await hp.locator('[data-next-deck]').count()) problems.push('the next slides are offered before the last slide');
     await next(11);
-    if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck]'))) problems.push('the last slide does not offer the next slides');
+    if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck="move2"]'))) problems.push('the last slide does not offer the next slides');
+    if ((await hp.textContent('[data-next-deck="build"]').catch(() => '')).trim() !== 'Or go to the build time slides') problems.push('the last slide does not offer the build time slides');
     const t1 = Date.now();
-    await hp.click('[data-next-deck]');
+    await hp.click('[data-next-deck="move2"]');
     await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim() === '1 of 12');
     if ((await hp.textContent('.room-code')).trim() !== code) problems.push('carrying on changed the room code');
     await until(async () => /Slide 1 of 12/.test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
