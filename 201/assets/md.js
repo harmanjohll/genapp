@@ -95,7 +95,7 @@ export function inline(text, dir = '') {
 }
 
 // Only these keys are read as fields at the top of a page; any other "Word: text" line is text.
-const FIELD_KEYS = new Set(['status', 'move', 'moves', 'job', 'jobs', 'sector', 'organisation', 'source', 'sources',
+const FIELD_KEYS = new Set(['status', 'move', 'moves', 'part', 'job', 'jobs', 'sector', 'organisation', 'source', 'sources',
   'checked', 'confidence', 'name', 'question', 'covers', 'by day', 'code', 'format', 'time', 'place']);
 
 const LINK_ITEM = /^\[([^\]]+)\]\(([^)\s]+)\)(?:\s*[:,]\s*(.*))?$/;

@@ -171,14 +171,17 @@ function notesXml(lines) {
 
 const rels = (list) => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([id, type, target, external]) => `<Relationship Id="${id}" Type="${type.startsWith('http') ? type : REL + type}" Target="${x(target)}"${external ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
 
+// "move 3", or a deck's Part line ("the opening"), for the title slide and the file's name.
+const deckLabel = (deck) => ((deck.fields.move || '').trim() ? `move ${deck.fields.move.trim()}` : (deck.fields.part || deck.code).trim());
+
 // Every part of the package, as text, in the order it is zipped.
 export function pptxParts(deck, { base, now = new Date(), fixed }) {
   const draft = /provisional/i.test(deck.fields.status || '');
-  const move = (deck.fields.move || '').trim();
+  const label = deckLabel(deck);
   const made = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const slides = [{
     xml: titleSlideXml(deck.title, [
-      `AI and Leadership 201${move ? `, move ${move}` : ''}`,
+      `AI and Leadership 201, ${label}`,
       `${draft ? 'A draft, for review. ' : ''}Copied from the course app on ${made}.`,
     ]),
     links: [],
@@ -315,7 +318,7 @@ export async function downloadPptx(code) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `AI and Leadership 201, move ${(deck.fields.move || code).trim()}.pptx`;
+  a.download = `AI and Leadership 201, ${deckLabel(deck)}.pptx`;
   a.hidden = true;
   document.body.append(a);
   a.click();

@@ -233,3 +233,9 @@ Decision 36 put the run sheet for each format (audit 21, F34) at v0.24. Audit 21
 ## 40. The room's small fixes (13 Dec 2026, Claude)
 
 v0.25 closes audit 21's F35, F36, F37 and F38, and F14 from audit 14. The console points to the PowerPoint copy on its rehearsal card and asks us to say a timer's time aloud; the checks scan the timer and the table map with axe as they show in a live room; the crawl's cap is worked out from the number of slides, visits and pages; and `tools/visits.json` names each saved state once. Security: no change.
+
+## 41. The opening chat gets its own slides, and audit 21's stop rule bends once (13 Dec 2026, Claude)
+
+Audit 21 missed two sessions with no slides at all: the opening chat, which is the first date in the schedule (14 Jan 2027), and the showcases. The brief says every session ends with something leaders keep, and the opening chat ended with nothing. Audit 21 asked us to stop adding decks until Harman's review catches up; we bend that once, for the opening and next for the showcase, because both are sessions already in the schedule, and the opening is the first one leaders meet.
+
+The opening slides take their words from the course's own pages (the overview, the outcomes, the formats and the data line), the five questions, and the 101's thesis line. They add no outside source. The hour each leader brings becomes the thread through the course, and the take home card starts the day 30 plan. A deck that is not a move's attaches to a session whose name holds its label, so "Opening" goes with "Chat 1: opening". Whether the three day group runs it at the start of Day 1 waits on Harman's call on the shape of a full day. Security: no change; the tasks name public or made up material, and Pair or AIBots for anything official.

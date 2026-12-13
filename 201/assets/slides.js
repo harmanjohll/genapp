@@ -71,11 +71,15 @@ export function slideMinutes(text) {
   return n >= 1 && n <= 60 ? n : 0;
 }
 
-// The decks for a session: one per move it works on, if that deck is written.
+// The decks for a session: one per move it works on, if that deck is written, after any deck that is not
+// a move's and whose label is a word in the session's name (the opening deck, for "Chat 1: opening").
+const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export async function decksFor(session) {
-  if (!session || !session.moves.length) return [];
+  if (!session) return [];
   const { decks } = await loadDecks().catch(() => ({ decks: [] }));
-  return session.moves.map((m) => decks.find((d) => d.code === `move${m.n}`)).filter(Boolean);
+  const named = decks.filter((d) => !/^move\d+$/.test(d.code) && d.meta && new RegExp(`\\b${escRe(d.meta.trim())}\\b`, 'i').test(session.name));
+  const byMove = session.moves.map((m) => decks.find((d) => d.code === `move${m.n}`));
+  return [...named, ...byMove].filter(Boolean);
 }
 
 // ---------- screens ----------
