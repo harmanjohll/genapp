@@ -499,6 +499,7 @@ function rehearse() {
       <h2 id="rehearse-h">Have we tried the venue's wifi?</h2>
       <p>The day before, please open a room on the venue's wifi, join it from your phone, and answer a poll. Some school networks block the relay, and it is far better to find out then than in front of the room.</p>
       <p>If the room cannot connect on the day, we carry on regardless. Present from the console, and leaders tap Go at my own pace to follow the slides on their phones.</p>
+      <p>Please keep a PowerPoint copy of the day's slides on this laptop as well, from <a href="#/slides">Session slides</a>, so the big screen still has them if the venue's network lets nothing through.</p>
     </section>`;
 }
 
@@ -531,6 +532,7 @@ function timerBox(h, s) {
     <section class="timer-box" aria-label="Task timer">
       <p>This slide's task takes ${plural(s.time, 'minute', 'minutes')}.</p>
       <p><button class="button" type="button" data-timer-start>Start the ${s.time} minute timer</button></p>
+      <p class="timer-say">Phones do not show the timer, so please say the time aloud as it starts, and again with a minute to go.</p>
     </section>`;
   }
   return `

@@ -229,3 +229,7 @@ The move 1 slides are approved, so we have not touched them. In the coffee chats
 ## 39. Today and the menu come before the run sheet (13 Dec 2026, Claude)
 
 Decision 36 put the run sheet for each format (audit 21, F34) at v0.24. Audit 21 also says that how an 8 hour day runs is Harman's call, so we ask him for its shape first and draft it once he answers. Today and the menu (F21, F22, F33) move up to v0.24, and the room's small fixes follow as v0.25. On a session day Today now holds only what helps in the room and just after it; the calendar moves up in the week before a session; the menu is grouped, with Keep your work safe beside the other things kept on the phone. Security: no change.
+
+## 40. The room's small fixes (13 Dec 2026, Claude)
+
+v0.25 closes audit 21's F35, F36, F37 and F38, and F14 from audit 14. The console points to the PowerPoint copy on its rehearsal card and asks us to say a timer's time aloud; the checks scan the timer and the table map with axe as they show in a live room; the crawl's cap is worked out from the number of slides, visits and pages; and `tools/visits.json` names each saved state once. Security: no change.
