@@ -230,11 +230,12 @@ export function revealAnswer(root, s, key, { focus = false } = {}) {
     const choices = field.querySelectorAll('.choice');
     const right = choices[s.answer];
     if (right && !right.classList.contains('is-answer')) {
+      right.classList.remove('chose');
       right.classList.add('is-answer', 'arrive');
-      right.querySelector('.choice-name').insertAdjacentHTML('beforeend', answerPill);
+      right.querySelector('.choice-name').insertAdjacentHTML('beforeend', answerPill.replace('answer-pill', 'answer-pill arrive'));
     }
     const mine = [...choices].find((c) => c.querySelector('input:checked'));
-    if (mine) mine.querySelector('.choice-name').insertAdjacentHTML('beforeend', yoursPill);
+    if (mine) mine.querySelector('.choice-name').insertAdjacentHTML('beforeend', yoursPill.replace('"pill"', '"pill arrive"'));
   }
   if (focus) box.querySelector('.ask-right').focus();
   return line;
@@ -293,11 +294,14 @@ export function wireSlides(main, ctx) {
       const box = input.closest('fieldset');
       const st = box.querySelector('[role=status]');
       if (st) st.textContent = box.dataset.saved || 'Your answer is saved on this phone.';
-      // A small nod to the choice just made; the reduced motion rule in app.css stills it.
+      // The choice just made fills with colour, and a tick comes in beside the saved line (v0.35).
+      // On a phone that asks for less motion, app.css turns both into fades.
       for (const c of box.querySelectorAll('.choice.chose')) c.classList.remove('chose');
+      st?.classList.remove('said');
       const choice = input.closest('.choice');
       void choice.offsetWidth;
       choice.classList.add('chose');
+      st?.classList.add('said');
     });
   }
 

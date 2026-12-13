@@ -445,7 +445,7 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, in
 /* Ask first (v0.29): the question before the content, and the answer marked in words as well as colour. */
 .ask-answer { margin: 1.25rem 0 0; }
 .ask-right { margin: 0 0 0.75rem; font-size: var(--step-1); font-weight: 700; color: #17463f; }
-.choice.is-answer { border-color: var(--accent); background: #eef6f2; }
+.choice.is-answer, .poll .choice.is-answer:has(input:checked) { border-color: var(--accent); background: #d8ece3; }
 .poll:disabled .choice { cursor: default; }
 .pill.answer-pill { margin: 0 0 0 0.4rem; background: var(--accent); color: var(--accent-ink); }
 .poll-list .is-answer, .result-list .is-answer .result-name { color: #17463f; }
@@ -454,19 +454,41 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, in
 /* Motion on the multiple choice (v0.29, audit 28, F40): short, gentle and never the only cue. Bars grow as results
    first show, a choice nods when it is made, and the answer arrives and is marked once. None of it runs when a phone
    asks for less motion. */
+/* v0.35: motion on the multiple choice that we notice. A choice fills with colour as it is made, with a tick beside
+   the line that says it is saved; the answer fills its option, and its pill pops in. Every one of these also shows
+   without motion, as a colour, a pill or a line of words, so motion never carries meaning alone (audit 28, F40). */
+.poll .choice { position: relative; isolation: isolate; }
+.poll .choice:has(input:checked) { background: #edf4f1; }
+.poll .choice::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: calc(var(--radius) - 2px); background: #cfe5da; opacity: 0; pointer-events: none; }
+.poll .choice.is-answer::before { background: #b9dccb; }
+.poll .status:not(:empty)::before { content: ''; display: inline-block; width: 0.4em; height: 0.75em; margin: 0 0.6rem 0.15em 0.15rem; border: solid currentColor; border-width: 0 0.16em 0.16em 0; transform: rotate(45deg); vertical-align: middle; }
 @media (prefers-reduced-motion: no-preference) {
   .results.grow .result-bar rect { transform-box: fill-box; transform-origin: left center; animation: bar-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .results.grow li:nth-child(2) .result-bar rect, .results.grow tr:nth-child(2) .result-bar rect { animation-delay: 90ms; }
   .results.grow li:nth-child(3) .result-bar rect, .results.grow tr:nth-child(3) .result-bar rect { animation-delay: 180ms; }
   .results.grow li:nth-child(n+4) .result-bar rect, .results.grow tr:nth-child(n+4) .result-bar rect { animation-delay: 270ms; }
-  .choice.chose { animation: chose 320ms ease-out; }
-  .ask-answer.arrive { animation: arrive 450ms ease-out both; }
+  .poll .choice.chose::before { transform-origin: left center; animation: sweep 550ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .poll .status.said::before { animation: tick 320ms ease-out both; }
+  .ask-answer.arrive { animation: arrive 450ms ease-out 250ms both; }
+  .poll .choice.is-answer.arrive::before { transform-origin: left center; animation: sweep 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .is-answer.arrive { animation: mark 900ms ease-out 1; }
+  .pill.arrive { animation: pop 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3) 300ms both; }
+}
+/* v0.35: a phone that asks for less motion sees a gentle version, where nothing moves: colour and fades only. */
+@media (prefers-reduced-motion: reduce) {
+  .results.grow .result-bar rect { animation: fade 500ms ease-out both !important; }
+  .poll .choice.chose::before, .poll .choice.is-answer.arrive::before { animation: glow 650ms ease-out both !important; }
+  .ask-answer.arrive { animation: fade 450ms ease-out 200ms both !important; }
+  .pill.arrive, .poll .status.said::before { animation: fade 300ms ease-out both !important; }
 }
 @keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes chose { 0% { transform: scale(1); } 45% { transform: scale(1.015); } 100% { transform: scale(1); } }
+@keyframes sweep { 0% { transform: scaleX(0); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes tick { from { opacity: 0; transform: rotate(45deg) scale(0.3); } to { opacity: 1; transform: rotate(45deg); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
 @keyframes mark { from { box-shadow: 0 0 0 0 rgba(36, 102, 93, 0.45); } to { box-shadow: 0 0 0 12px rgba(36, 102, 93, 0); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes glow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 .result-total { margin: 0; color: var(--ink-soft); }
 .host-slide .notes { margin-top: 1.5rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }
