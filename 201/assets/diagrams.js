@@ -117,6 +117,16 @@ function dataSvg(steps, at) {
 
 const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg };
 
+// A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
+// through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.
+export function pictureFigure(d) {
+  if (!d || !DRAW[d.id]) return '';
+  const svg = DRAW[d.id](d.steps, d.steps.length + 1)
+    .replace(/id="dg-head"/, `id="sp-head-${d.id}"`).replace(/url\(#dg-head\)/g, `url(#sp-head-${d.id})`)
+    .replace(/dg-t-/g, 'sp-t-');
+  return `<figure class="slide-picture" data-picture="${d.id}">${svg}<figcaption><a href="#/diagrams/${d.id}">${esc(d.title)} A picture we can step through.</a></figcaption></figure>`;
+}
+
 // ---------- what this app keeps ----------
 
 function countOf(key) {

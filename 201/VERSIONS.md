@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.44 (14 Dec 2026): pictures on the slides, and on the big screen
+
+- Audit 42 found that the pictures could not reach the big screen (F49). A slide can now hold a picture with one line, such as `Picture: loop`. It is drawn whole on the slide, on every phone and on the big screen, with a link to step through it.
+- Move 3 now shows the loop on slide 4, once the answer is shown, and the five layers on slide 5. Move 1 stays as Harman approved it; the review list asks whether its slide 5 should show the data line.
+- The PowerPoint copy carries the picture's link, and none of its drawing as stray words.
+
+Try it: #/slides/move3/5
+
 ## v0.43 (14 Dec 2026): Today steps each move on, from the practice task to the check
 
 - Audit 42 found the knowledge checks two taps from Today, and only for a leader who did the practice task first (F47). After a session, Today still offers that move's practice task first. Once we mark it as tried, the same line offers the move's knowledge check; once we pass the check, a toy problem on the move; and once those are done, the line goes.

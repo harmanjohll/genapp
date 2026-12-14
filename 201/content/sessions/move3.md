@@ -59,6 +59,8 @@ A quick ask gets one pass, a question in and an answer out. Give the AI a goal, 
 
 So the check we write into the task matters as much as the task itself.
 
+Picture: loop
+
 Notes: Ask first. Let the room answer, show the results, then show the answer; the other three are what most of us try first. From the 101: a goal, a check and a stop rule are what make it loop. The room watched a loop build a small tool in Move 2; ask a leader to name the goal, the check and the finish line in that build.
 
 ---
@@ -74,6 +76,8 @@ Five layers, from the 101, with us on top:
 - The model: the engine that reasons.
 
 Each layer is a place where we can check, from the goal we set to what we let it reach.
+
+Picture: layers
 
 Notes: From the 101's five layer agent stack. Most of us know the model and little else; naming the layers turns the magic into parts we can govern. Connections are where Move 4 begins.
 
