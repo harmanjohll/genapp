@@ -15,7 +15,7 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
-export const SHAPES = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -138,7 +138,9 @@ function needsSvg(steps, at) {
 }
 
 // From one file to a live link (v0.47): five numbered steps down the page, each joined to the last.
-function shipSvg(steps, at) {
+// Numbered steps down the page, joined by plain lines: the five steps that put a tool live (v0.47), and the first
+// moves once the data line is crossed (v0.56). One drawing for both, sized to its steps.
+const stepsSvg = (id, says) => (steps, at) => {
   const row = (s, i) => {
     const k = i + 1;
     const y = 8 + i * 58;
@@ -147,13 +149,15 @@ function shipSvg(steps, at) {
       <g class="dg-label ${state(k, at)}" data-step="${k}"><text x="60" y="${y + 17}">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="60" y="${y + 37}">${esc(s.tag)}</text>` : ''}</g>`;
   };
   return `
-    <svg class="dg-svg" viewBox="0 0 340 290" role="img" aria-labelledby="dg-t-ship" focusable="false">
-      <title id="dg-t-ship">Five steps from one file to a live link: ${esc(steps.map((s) => s.label).join(', '))}.</title>
+    <svg class="dg-svg" viewBox="0 0 340 ${steps.length * 58}" role="img" aria-labelledby="dg-t-${id}" focusable="false">
+      <title id="dg-t-${id}">${says}: ${esc(steps.map((s) => s.label).join(', '))}.</title>
       ${steps.map(row).join('')}
     </svg>`;
-}
+};
+const shipSvg = stepsSvg('ship', 'Five steps from one file to a live link');
+const breachSvg = stepsSvg('breach', 'Four first moves once the data line is crossed');
 
-const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, needs: needsSvg, ship: shipSvg };
+const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, needs: needsSvg, ship: shipSvg };
 
 // A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
 // through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.

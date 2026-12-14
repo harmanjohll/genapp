@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Six pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Seven pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -82,6 +82,30 @@ Official and sensitive work goes on Pair and AIBots, the government's own AI too
 Tag: appraisal
 Nothing on appraisal, ever, on any platform. Some school systems overseas already use AI to help evaluate staff, and we leave it out deliberately.
 
+
+## What do we do once the line is crossed?
+
+Id: breach
+Move: 1
+Taught in: #/slides/move1/5
+
+Four first moves from the 101's clear breach read, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
+
+### Report it now
+Tag: never delete quietly
+Deleting the chat does not undo the exposure, since a public tool may already have logged it, and waiting lets the exposure stand. We thank the colleague who told us, and act today.
+
+### Log the breach
+Tag: what, where and when
+We write down what was pasted, into which tool, and when, so everyone we bring in works from the same facts.
+
+### Call HOD ICT and DPO
+Tag: the data protection officer
+Our HOD ICT or EdTech and the data protection officer take it on with us. A breach is not ours to absorb alone, and policy is to escalate.
+
+### Work with our partner
+Tag: GovTech or DXD
+With our GovTech or DXD partner, we close the exposure, and the work moves to Pair or AIBots, where sensitive work belongs.
 
 ## What does the AI need from us?
 
