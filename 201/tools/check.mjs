@@ -1899,6 +1899,23 @@ async function reviewFlow() {
       if (!h1.trim() || /not here|could not load/i.test(h1)) problems.push(`v${w.version}: Try it (${w.tryAt}) opens "${h1.trim()}"`);
       await q.close();
     }
+    // Facts to check again (v0.65, audit 63, F60): every page names the facts that will be more than 60 days old by the
+    // session that next needs it, worked out here from the content and the dates the list shows, and nothing else.
+    const { factChecks, FRESH_DAYS, counted } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+    const sample = factChecks('Notes: Checked by web search on 12 Dec 2026, and again on 3 Jan 2027. A figure from 2026.\n- The switches were [checked](https://x.test/) on 9 Feb 2027.');
+    if (JSON.stringify(sample.map((f) => f.date)) !== '["2027-01-03","2027-02-09"]' || !/^Checked by web search/.test(sample[0]?.said || '')) problems.push(`the list reads checked dates as ${JSON.stringify(sample)}`);
+    const ageAt = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+    const shown = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.dataset.date, e.querySelectorAll('.review-due li').length, e.querySelector('.review-due p')?.textContent.trim() || '']));
+    let flagged = 0;
+    for (const [path, date, n, says] of shown) {
+      const due = factChecks(readFileSync(join(APP, 'content', `${path}.md`), 'utf8')).filter((f) => ageAt(f.date, date) > FRESH_DAYS);
+      flagged += due.length;
+      if (n !== due.length) problems.push(`${path} names ${n} facts to check again, want ${due.length} (${due.map((f) => f.date).join(', ')})`);
+      if (due.length === 1 && !says.includes(`will be ${ageAt(due[0].date, date)} days old`)) problems.push(`${path} says "${says}"`);
+    }
+    if (!flagged) problems.push('no fact is named to check again; on 13 Dec 2026, the move 2 slides checked on 12 Dec 2026 are 61 days old by Thu 11 Feb 2027');
+    const dueTop = (await p.textContent('.review-due-all').catch(() => '')) || '';
+    if (flagged && !dueTop.includes(`${counted(flagged, 'fact', 'facts')} on`)) problems.push(`the top of the list says "${dueTop.trim().slice(0, 160)}", want ${flagged} facts`);
     await p.click('.review-later >> nth=0 >> summary');
     if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
     if (await p.$('.review-fix, .review-problems')) problems.push('the review list says something did not read, on content that reads');

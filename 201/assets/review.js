@@ -3,6 +3,8 @@
 // and what to check. Each page's own Status line says whether it is still a draft, so a page leaves
 // the list as soon as Harman deletes that line. It also names any line in a page that did not read (v0.50, audit 49,
 // F51), since an edit on GitHub goes live with no check run, and the screens leave such a line out without a word.
+// And it names any fact a page says was checked on a date, once that date will be more than 60 days old by the session
+// that next needs the page (v0.65, audit 63, F60), so a setting that has moved is checked again before the room meets it.
 
 import { esc, inline, sections, fields, safePath } from './md.js';
 import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
@@ -58,15 +60,35 @@ export async function loadReview() {
   };
 }
 
-// The first dated session, across every group, that needs this page.
-export function firstNeeded(needed, data) {
+// Facts a page says were checked, with the date: any sentence with "checked" in it and a date such as 12 Dec 2026,
+// however it is worded ("checked on", "checked by web search on", "and again on"). The latest date in the sentence counts.
+export const FRESH_DAYS = 60;
+const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+export const counted = (n, one, many) => `${n < WORDS.length ? WORDS[n] : n} ${n === 1 ? one : many}`;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const DATED = /\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})\b/g;
+export function factChecks(src) {
+  const out = [];
+  const plain = String(src || '').replace(/\r/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+  for (const line of plain.split('\n')) {
+    for (const said of line.replace(/\.\s+/g, '.\u0000').split('\u0000')) {
+      if (!/\bchecked\b/i.test(said)) continue;
+      const dates = [...said.matchAll(DATED)].map((m) => `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`);
+      if (dates.length) out.push({ date: dates.sort().pop(), said: said.replace(/^\s*(?:[-*]\s+)?(?:Notes|Why|Why not):\s*/, '').trim() });
+    }
+  }
+  return out;
+}
+
+// The first dated session, across every group, that needs this page; from a date, the first on or after it.
+export function firstNeeded(needed, data, from = '') {
   const move = Number((needed.match(/^move (\d)$/) || [])[1]) || 0;
   const day = (needed.match(/^day (30|60|90) showcase$/) || [])[1];
   let best = null;
   for (const code of data.order) {
     const g = data.groups[code];
     for (const s of g.sessions) {
-      if (!s.date) continue;
+      if (!s.date || (from && s.date < from)) continue;
       const hit = needed === 'first session'
         || (move && s.moves.some((m) => m.n === move))
         || (day && new RegExp(`\\bday ${day}\\b`, 'i').test(s.name));
@@ -87,7 +109,9 @@ export async function review(rest, ctx) {
     const when = p.needed ? firstNeeded(p.needed, data) : null;
     const move = (p.path.match(/^sessions\/move(\d)$/) || [])[1];
     const title = src === null ? p.path : titleOf(src) || p.path;
-    return { ...p, order: i, title: move ? `Move ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src), problems: problemsIn(p.path, src) };
+    const next = p.needed ? firstNeeded(p.needed, data, today) : null;
+    const due = next ? factChecks(src).filter((f) => daysBetween(f.date, next.date) > FRESH_DAYS) : [];
+    return { ...p, order: i, title: move ? `Move ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src), problems: problemsIn(p.path, src), next, due };
   });
   const key = (p) => (p.when ? p.when.date : '9999');
   const drafts = pages.filter((p) => p.draft).sort((a, b) => key(a).localeCompare(key(b)) || a.order - b.order);
@@ -114,11 +138,19 @@ export async function review(rest, ctx) {
             <p>${p.problems.length === 1 ? 'One line here did not read' : `${p.problems.length} lines here did not read`}, so the screen leaves ${p.problems.length === 1 ? 'it' : 'them'} out. Please fix ${p.problems.length === 1 ? 'it' : 'them'} on GitHub; the rest of the page shows as it is.</p>
             <ul>${p.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           </div>` : '');
+  // Facts checked long enough ago to go stale before the page is next used (v0.65, audit 63, F60).
+  const short = (s) => (s.length > 170 ? `${s.slice(0, 167).replace(/\s+\S*$/, '')}…` : s);
+  const stale = (p) => (p.due.length ? `
+          <div class="review-due">
+            <p>${p.due.length === 1 ? `One fact here was checked on ${formatDate(p.due[0].date)}, and will be ${daysBetween(p.due[0].date, p.next.date)} days old` : `${counted(p.due.length, 'fact', 'facts')} here were checked on ${[...new Set(p.due.map((f) => formatDate(f.date)))].join(' or ')}, and will be more than ${FRESH_DAYS} days old`} by ${formatDate(p.next.date)}, when this page is next needed. Please check ${p.due.length === 1 ? 'it' : 'each'} again before then, and change the date beside ${p.due.length === 1 ? 'it' : 'each'}.</p>
+            <ul>${p.due.map((f) => `<li>${esc(short(f.said))}</li>`).join('')}</ul>
+          </div>` : '');
   const item = (p) => `
         <li class="example review-item" data-path="${esc(p.path)}" data-date="${p.when ? p.when.date : ''}">
           <h3>${inline(p.title)}</h3>
           ${p.mins ? `<p class="example-tags review-mins">${minutes(p.mins)[0].toUpperCase()}${minutes(p.mins).slice(1)} to read</p>` : ''}
           ${unread(p)}
+          ${stale(p)}
           ${p.missing ? '<p>We could not read this page just now. Please try again in a moment.</p>' : ''}
           ${p.checks.length ? `<ul class="review-checks">${p.checks.map((c) => `<li>${inline(c)}</li>`).join('')}</ul>` : ''}
           <p class="actions">${p.shows ? `<a class="button quiet" href="${p.shows}">Read it<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}${list.editAt ? ` <a class="button quiet" href="${esc(list.editAt + p.path)}.md" rel="noopener" target="_blank">Edit it on GitHub<span class="visually-hidden">: ${esc(p.title)} (opens a new tab)</span></a>` : ''}</p>
@@ -141,6 +173,8 @@ export async function review(rest, ctx) {
   };
   const count = drafts.length === 1 ? 'One page to review' : `${drafts.length} pages to review`;
   const broken = pages.filter((p) => p.problems.length);
+  const dueAll = pages.filter((p) => p.due.length);
+  const dueCount = dueAll.reduce((a, p) => a + p.due.length, 0);
   return `
     ${list.draft ? '<p class="tag">Draft</p>' : ''}
     <p class="eyebrow">For facilitators</p>
@@ -159,11 +193,16 @@ export async function review(rest, ctx) {
       <h2 id="fix-h">Something did not read</h2>
       <p>${broken.length === 1 ? 'One page has' : `${broken.length} pages have`} a line the app could not read, so leaders do not see ${broken.reduce((a, p) => a + p.problems.length, 0) === 1 ? 'it' : 'them'}: ${broken.map((p) => esc(p.title)).join(', ')}. Each is marked below, with what to fix.</p>
     </section>` : ''}
+    ${dueAll.length ? `
+    <section class="card review-due-all" aria-labelledby="due-h">
+      <h2 id="due-h">Facts to check again</h2>
+      <p>${counted(dueCount, 'fact', 'facts')} on ${counted(dueAll.length, 'page', 'pages').toLowerCase()} will be more than ${FRESH_DAYS} days old by the session that next needs ${dueAll.length === 1 ? 'it' : 'them'}: ${dueAll.map((p) => esc(p.title)).join(', ')}. Settings and figures move, so each is marked below, with the date to check it by.</p>
+    </section>` : ''}
     <p class="review-count">${drafts.length ? `${count}, and ${approved.length} approved.` : `Every page is approved (${approved.length} in all). Thank you.`}</p>
     ${groups.map(section).join('')}
     ${approved.length ? `
     <h2>Approved</h2>
-    <ul class="review-done">${approved.map((p) => `<li data-path="${esc(p.path)}">${p.shows ? `<a href="${p.shows}">${inline(p.title)}</a>` : inline(p.title)}${unread(p)}</li>`).join('')}</ul>` : ''}
+    <ul class="review-done">${approved.map((p) => `<li data-path="${esc(p.path)}">${p.shows ? `<a href="${p.shows}">${inline(p.title)}</a>` : inline(p.title)}${unread(p)}${stale(p)}</li>`).join('')}</ul>` : ''}
     <p class="actions"><a class="button" href="#/host">Back to the console</a></p>
     <p class="aside">To see the app as a new leader would, please <a href="#/reset">start afresh on this phone</a>. It offers a backup of your own writing first.</p>
     <details class="how">
@@ -171,6 +210,7 @@ export async function review(rest, ctx) {
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
+      <p>Where a page says a fact was checked on a date, the list names it once that date will be more than ${FRESH_DAYS} days old by the next session that needs the page, so we can check it again in time.</p>
       <p>What to check, and when each page is needed, comes from <code>content/review.md</code>. When we draft a new page, we add it there as well, and the checks make sure no page is left off.</p>
     </details>`;
 }

@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.65 (14 Dec 2026): facts to check again before their session
+
+- Audit 63 found ten facts in the decks dated when they were checked, in December 2026, with nothing to say when they fall due, though the sessions that use them run to July 2027 (F60). The most fragile is move 2's slide on where to switch off training in four tools.
+- The review list now reads every sentence in a page that says a fact was checked on a date, however it is worded, and names each one that will be more than 60 days old by the session that next needs the page, with the date to check it by. A card at the top counts them, and the facilitator sees them whether or not the page is approved.
+- It finds 25 dated facts on ten pages. Today it names eight of them, on the move 2 to move 5 slides, which will be 61 to 87 days old by February and March; the examples, the practice tasks and the rest join them from late January, a few weeks before they fall due. Changing the date beside a fact once it is checked again clears it.
+
+Try it: #/review
+
 ## v0.64 (14 Dec 2026): names out of published writing, and a Pages site open to anyone
 
 - Audit 63 found that the voice task treated writing we have already published as safe to paste, though a newsletter piece or a speech often names students and staff (F58). Move 2's slide 8, its picture, its toy problem and its knowledge check now ask us to take the names out first, or to pick pieces that have none.
