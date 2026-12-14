@@ -114,7 +114,8 @@ async function render() {
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
 
   const heading = main.querySelector('h1')?.textContent.trim();
-  document.title = `${TITLES[name] || heading || 'Not found'}: AI and Leadership 201`;
+  const title = name === 'record' && rest === 'certificate' ? 'Your certificate' : TITLES[name];
+  document.title = `${title || heading || 'Not found'}: AI and Leadership 201`;
   const onMenu = name === 'menu';
   menuLink.textContent = onMenu ? 'Close' : 'Menu';
   menuLink.href = onMenu ? '#/today' : '#/menu';

@@ -138,6 +138,7 @@ Needed: move 1
 - Every wrong option has a Why not line. Is each one fair to a leader who picked it?
 - The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
 - The 101's clear breach read (named wellbeing notes pasted into a public chatbot) is not taught anywhere in the 201 yet, so it is not in a check. Shall we add it to move 1's slides, and then to its check?
+- New in v0.54. A certificate of completion at #/record/certificate, made on the phone from the record: each move with the day its practice task was tried and its check first passed, and no scores. A leader types a name to print it, and the app never keeps the name. You had not yet chosen between completion only, completion with scores, or no certificate, so this is completion only, the easiest to undo (decision 57). Should a leader need all five moves for it, and does the wording read as you would want a certificate to read?
 
 ## diagrams.md
 

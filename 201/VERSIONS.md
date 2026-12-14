@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.54 (14 Dec 2026): a certificate, once the five moves are done
+
+- Harman asked for assessment we can trace, like Coursera's, and a Coursera course ends with a certificate. Ours sits under Your record. Once each move's practice task is tried and its knowledge check passed, it gives the five moves with the day each was done, and the day the course was completed.
+- It never shows a score, so it stays apart from appraisal. We type our name on the screen to print it, or save it as a PDF; the app never keeps the name. Printed, the certificate stands alone on the page.
+- Until then, it shows five dots, one for each move, and what is left, with a link to each step. Like the record file, it is made on the phone and nobody else checks it, and it says so (decision 57).
+
+Try it: #/record/certificate
+
 ## v0.53 (14 Dec 2026): a toy problem on a breach, from the 101
 
 - The 101's clear breach read, the class list with named wellbeing notes pasted into a free public chatbot, was not yet anywhere in the course. It is now a toy problem for move 1: our Vice Principal's kind note back to the teacher, with nine lines to read and five to change.
