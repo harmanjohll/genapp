@@ -166,6 +166,7 @@ Needed: move 1
 - The exam rule in the move 2 problem is made up. Is it close enough to how our schools run medical certificates to ring true, without reading as any one school's policy?
 - New in v0.53. A toy problem on the 101's clear breach read, the named wellbeing notes pasted into a public chatbot: a Vice Principal's kind note back to the teacher, with five lines to change. Its whys keep the 101's own words (log it, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner, never delete quietly, never wait). It links to move 1's slide 5, since the breach is not on a slide yet. Is the note fair to how you would handle it, and shall the read join move 1's slides?
 - New in v0.59. A second problem for move 2, on slide 8's voice task: five rules the AI wrote down from a made up principal's published pieces, and a new piece for parents with five lines that break them (one person's credit in a we voice, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date). The rules and the piece are ours. Are these the slips you see when leaders try the task?
+- New in v0.61. A second problem for move 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
 
 ## sessions/index.md
 

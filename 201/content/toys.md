@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Nine small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Ten small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -360,6 +360,49 @@ Fine: It writes the check into the skill, so a User who did not build it knows w
 
 ### If the notes hold a name, a phone number or a health need, stop, and ask the User to paste them again without it.
 Fine: The Governor's question, what should never go into a general AI tool, is answered inside the skill itself.
+
+## Skill, connector, memory or Project?
+
+Id: needs
+Move: 4
+Kind: sort
+Bins: A skill | A connector | Memory | A Project
+Taught in: #/slides/move4/4
+Time: About 5 minutes
+
+Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from move 4 gives each one? Let's picture the stall from the 101: the recipe card, the line to the suppliers, the auntie who knows our usual, and a Project that bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here.
+
+### A written routine for turning any long report into a one page brief, in our order of what matters
+Goes: 1
+Why: It is our way of working, written down once, like the recipe card anyone at the stall can cook from, so it is a skill.
+
+### Reading the events on our school's public calendar as they change
+Goes: 2
+Why: It needs a direct line to data that changes, like the stall's line to its suppliers, so it is a connector.
+
+### Recalling, in a new chat next week, that we like short paragraphs
+Goes: 3
+Why: What it keeps about us between conversations is memory, like the auntie who knows our usual.
+
+### One place for sports day, with its instructions, our letter skill and the public programme
+Goes: 4
+Why: It bundles instructions, a skill and documents for one piece of work, so it is a Project.
+
+### Our checklist for every parent letter: the date, the reply by date, and who to contact
+Goes: 1
+Why: A checklist we follow every time is a recipe card too, so it is a skill, and the tool can use it on any letter we ask for.
+
+### Recalling that we asked about reading periods last month
+Goes: 3
+Why: This is memory too. It is worth asking, as move 4 does, what we would not want the auntie to remember.
+
+### Searching a shared folder of public circulars, without our pasting each one in
+Goes: 2
+Why: A connector reaches whatever we point it at, so we point it at public material only. Official data stays on Pair and AIBots.
+
+### A space for open house that holds the brief, last year's public flyers and the tone we want
+Goes: 4
+Why: Another bundle for one piece of work. In concept it is much like an AIBot with a knowledge base and a system prompt, so the same pattern can be rebuilt on AIBots once the work is official.
 
 ## Is this showcase turn ready?
 
