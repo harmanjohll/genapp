@@ -1,5 +1,5 @@
 // Your record (v0.40): everything a leader has done in the course, on this phone, with dates, and a file to keep.
-// The toy problems joined it in v0.41.
+// The toy problems joined it in v0.41, and the certificate, at #/record/certificate, in v0.54.
 // Screen: #/record.
 //
 // It reads what the other screens already keep: practice tasks tried, knowledge check tries, the 30, 60 and 90 day
@@ -95,6 +95,89 @@ const toyLine = (t) => (t.toy
 const planLine = (p) => (p.plan ? `${PLAN_STATUS[p.plan.status][0].toUpperCase()}${PLAN_STATUS[p.plan.status].slice(1)}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} steps done` : 'Not set yet');
 const cardLine = (s) => (s.card ? `Written${s.card.updated ? `, last changed on ${day(s.card.updated)}` : ''}${s.card.link ? ', with a link to the build' : ''}` : 'Not written yet');
 
+// ---------- the certificate (v0.54, decision 57) ----------
+// Completion only: each of the five moves, with the day its practice task was tried and the day its knowledge check
+// was first passed. It shows no score, so it cannot drift towards appraisal. The name is typed on the screen to print,
+// and never kept.
+
+// The day a move's check was first passed: the certificate dates the pass, not the best score.
+const firstPass = (m, share) => m.list.filter((t) => t.score >= passMark(share, t.of)).map((t) => t.at).sort()[0] || '';
+
+export function completion(r, share) {
+  const moves = r.moves.map((m) => {
+    const passed = firstPass(m, share);
+    return { n: m.n, question: m.question, practice: m.practice, passed, done: !!(m.practice && passed) };
+  });
+  const count = moves.filter((m) => m.done).length;
+  const done = count === moves.length;
+  const on = done ? moves.flatMap((m) => [localDay(m.practice), localDay(m.passed)]).sort().pop() : '';
+  return { moves, count, done, on };
+}
+
+const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five'];
+
+// Five dots, one for each move, filled once it is done.
+const dots = (c) => `
+    <svg class="cert-dots" viewBox="0 0 250 50" role="img" aria-label="${c.count} of ${c.moves.length} moves done">
+      ${c.moves.map((m, i) => `<g class="cert-dot${m.done ? ' is-done' : ''}"><circle cx="${25 + i * 50}" cy="25" r="19"></circle><text x="${25 + i * 50}" y="31" text-anchor="middle">${m.n}</text></g>`).join('')}
+    </svg>`;
+
+const certHow = `
+    <details class="how">
+      <summary>How the certificate works</summary>
+      <p>It reads the same record as Your record, so there is nothing to fill in. A move counts once its practice task is tried and its knowledge check is passed, and the certificate gives the day each was done. The toy problems, the plans and the showcase cards are there to practise and reflect with, and do not count towards it.</p>
+      <p>It never shows a score, and it stays apart from appraisal, as everything in this course does. We do not keep the name you type; it stays on the screen until you leave.</p>
+      <p>The certificate is made on this phone, so, like the record file, it proves nothing on its own. Until the course has a server, nobody else checks it, and the printout says so.</p>
+    </details>`;
+
+function certificate(r, share) {
+  const c = completion(r, share);
+  const head = '<p class="eyebrow">Yours, on this phone</p>';
+  if (!c.done) {
+    const todo = (m) => [
+      !m.practice && `<a href="#/practice/move${m.n}">try the practice task</a>`,
+      !m.passed && `<a href="#/checks/move${m.n}">pass the knowledge check</a>`,
+    ].filter(Boolean).join(', then ');
+    return `
+    ${head}
+    <h1>Your certificate, once the five moves are done</h1>
+    <p>The certificate records that we have finished the course, with the practice task tried and the knowledge check passed for each of the five moves. ${c.count ? `${WORDS[c.count]} of the five ${c.count === 1 ? 'is' : 'are'} done so far.` : "None is done yet, so let's start with move 1."}</p>
+    ${dots(c)}
+    <h2>What is left?</h2>
+    <ul class="cert-left">
+      ${c.moves.filter((m) => !m.done).map((m) => `<li><span class="field">Move ${m.n}${m.question ? `: ${esc(m.question)}` : ''}</span> To finish it, ${todo(m)}.</li>`).join('')}
+    </ul>
+    <p class="actions"><a class="button" href="#/record">Back to your record</a></p>
+    ${certHow}`;
+  }
+  return `
+    ${head}
+    <h1>Your certificate</h1>
+    <p>All five moves are done, and thank you for the work behind each one. Please type your name as it should read, then print the certificate or save it as a PDF.</p>
+    <label class="field-label" for="cert-name">Your name, as it should read</label>
+    <p id="cert-name-help" class="hint">We do not keep it. It stays on this screen until you leave.</p>
+    <input type="text" id="cert-name" name="name" autocomplete="name" spellcheck="false" maxlength="80" aria-describedby="cert-name-help">
+    <p class="actions"><button class="button" type="button" data-cert-print>Print, or save as a PDF</button></p>
+    <p id="cert-status" class="status" role="status"></p>
+    <article class="certificate" aria-labelledby="cert-h">
+      <p class="cert-course">AI and Leadership 201</p>
+      <h2 id="cert-h">Certificate of completion</h2>
+      <p>This records that</p>
+      <p class="cert-name is-blank" data-cert-name>Your name</p>
+      <p>has completed the five moves of the course, trying each practice task and passing each knowledge check.</p>
+      ${dots(c)}
+      <table class="cert-moves">
+        <tbody>
+          ${c.moves.map((m) => `<tr><th scope="row">Move ${m.n}</th><td>${m.question ? `<span class="cert-q">${esc(m.question)}</span>` : ''}<span class="cert-when">Practice task tried on ${day(m.practice)}; knowledge check passed on ${day(m.passed)}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+      <p class="cert-on">Completed on ${day(c.on)}</p>
+      <p class="cert-note">Made from the course record on the leader's own phone. It shows the work done, and no scores, and nobody else has checked it.</p>
+    </article>
+    <p class="actions"><a class="button" href="#/record">Back to your record</a></p>
+    ${certHow}`;
+}
+
 // The file: plain text, readable on any phone, with what was done and when, and none of what was written.
 export function recordText(r, share, now = new Date()) {
   const lines = [
@@ -134,6 +217,8 @@ async function load() {
 
 export async function record(rest, ctx) {
   const { share, r } = await load();
+  if (rest === 'certificate') return certificate(r, share);
+  const cert = completion(r, share);
   const row = (what, status, href, ok) => `<tr><th scope="row"><a href="${href}">${what}</a></th><td>${ok ? '<span class="pill now">Done</span> ' : ''}${esc(status)}</td></tr>`;
   return `
     <p class="eyebrow">Yours, on this phone</p>
@@ -145,6 +230,8 @@ export async function record(rest, ctx) {
       <p>A practice task counts once tried, a check or a toy problem once passed, a plan once you mark it done, and a showcase card once written.</p>
       <p class="actions"><button class="button" type="button" data-record-download>Download your record</button></p>
       <p id="record-status" class="status" role="status"></p>
+      ${cert.done ? '<p><a href="#/record/certificate">Your certificate is ready to print</a></p>'
+        : `<p>A certificate comes once the five moves are done, and ${WORDS[cert.count].toLowerCase()} of the five ${cert.count === 1 ? 'is' : 'are'} done so far. <a href="#/record/certificate">See what is left</a></p>`}
     </section>
     ${r.moves.map((m) => `
     <section class="record-move" aria-labelledby="rm${m.n}">
@@ -200,5 +287,27 @@ export function wireRecord(main) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     main.querySelector('#record-status').textContent = 'Downloaded. It holds what you did and when, and none of what you wrote.';
+  });
+
+  // The certificate: the name is typed here and never kept, and printing asks for it first (v0.54).
+  const nameIn = main.querySelector('#cert-name');
+  const nameOut = main.querySelector('[data-cert-name]');
+  if (nameIn && nameOut) {
+    const blank = nameOut.textContent;
+    nameIn.addEventListener('input', () => {
+      const v = nameIn.value.trim();
+      nameOut.textContent = v || blank;
+      nameOut.classList.toggle('is-blank', !v);
+    });
+  }
+  main.querySelector('[data-cert-print]')?.addEventListener('click', () => {
+    const status = main.querySelector('#cert-status');
+    if (nameIn && !nameIn.value.trim()) {
+      status.textContent = 'Please type your name first, as it should read on the certificate.';
+      nameIn.focus();
+      return;
+    }
+    status.textContent = '';
+    window.print();
   });
 }

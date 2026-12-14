@@ -780,6 +780,7 @@ try {
   await ladderFlow();
   await diagramsFlow();
   await recordFlow();
+  await certificateFlow();
   await todayMenuFlow();
   await resetFlow();
   await weightFlow();
@@ -1386,6 +1387,98 @@ async function todayMenuFlow() {
 }
 
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
+
+// ---------- the certificate: completion only, the name never kept, and only the certificate prints (v0.54) ----------
+
+async function certificateFlow() {
+  const problems = [];
+  const errs = [];
+  const seeded = async (state) => {
+    const c = await newContext({ viewport: { width: 390, height: 844 } });
+    await c.addInitScript((st) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      for (const [k, v] of Object.entries(st)) localStorage.setItem(`201:${k}`, JSON.stringify(v));
+    }, state);
+    const pg = await c.newPage();
+    pg.on('pageerror', (e) => errs.push(e.message));
+    return [c, pg];
+  };
+  const kept = (pg) => pg.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
+  const tri = (at, score) => ({ at, score, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' });
+  let ctx = null;
+  try {
+    // Part way: move 1 done, and move 3's practice task tried.
+    let p;
+    [ctx, p] = await seeded({ practice: { 1: '2027-02-23', 3: '2027-03-02' }, checks: { move1: [tri('2027-02-24T01:30:00.000Z', 5)] } });
+    await openScreen(p, '#/record');
+    if (!(await p.$('.record-sum a[href="#/record/certificate"]'))) problems.push('the record does not link to the certificate');
+    await openScreen(p, '#/record/certificate');
+    const h1 = (await p.textContent('main h1')).trim();
+    if (h1 !== 'Your certificate, once the five moves are done') problems.push(`part way, the certificate screen is headed "${h1}"`);
+    if (await p.$('.certificate')) problems.push('part way, a certificate shows');
+    if ((await p.$$('.cert-dot.is-done')).length !== 1 || (await p.getAttribute('.cert-dots', 'aria-label')) !== '1 of 5 moves done' || !/One of the five is done so far\./.test(await p.textContent('main'))) problems.push('part way, the dots or the words do not show one move done');
+    const left = await p.$$eval('.cert-left li', (ls) => ls.map((l) => [l.textContent.replace(/\s+/g, ' ').trim(), [...l.querySelectorAll('a')].map((a) => a.getAttribute('href'))]));
+    const l2 = left.find(([t]) => /^Move 2/.test(t));
+    const l3 = left.find(([t]) => /^Move 3/.test(t));
+    if (left.length !== 4 || !l2 || JSON.stringify(l2[1]) !== '["#/practice/move2","#/checks/move2"]' || !/To finish it, try the practice task, then pass the knowledge check\.$/.test(l2[0]) || !l3 || JSON.stringify(l3[1]) !== '["#/checks/move3"]') problems.push(`what is left reads ${JSON.stringify(left)}`);
+    if ((await p.title()) !== 'Your certificate: AI and Leadership 201') problems.push(`the tab reads "${await p.title()}"`);
+    const v0 = await axeScan(p);
+    if (v0.length) problems.push(...v0.map((x) => `axe on the certificate part way: ${x}`));
+    await ctx.close();
+
+    // All five done. Each check fails once, passes the next day at the pass mark, and scores higher a month on:
+    // the certificate dates the first pass.
+    const practice = {};
+    const checks = {};
+    for (let n = 1; n <= 5; n++) {
+      practice[n] = `2027-03-0${n}`;
+      checks[`move${n}`] = [tri(`2027-03-0${n}T02:00:00.000Z`, 2), tri(`2027-03-0${n + 1}T02:00:00.000Z`, 4), tri(`2027-04-0${n}T02:00:00.000Z`, 5)];
+    }
+    [ctx, p] = await seeded({ practice, checks });
+    await openScreen(p, '#/record');
+    if (!(await p.$('.record-sum a[href="#/record/certificate"]')) || !/Your certificate is ready to print/.test(await p.textContent('.record-sum'))) problems.push('the record does not say the certificate is ready');
+    await openScreen(p, '#/record/certificate');
+    await p.waitForSelector('.certificate');
+    if ((await p.$$('.cert-dot.is-done')).length !== 5) problems.push('all five done, the dots do not all fill');
+    const rows = await p.$$eval('.cert-moves tr', (rs) => rs.map((r) => [...r.querySelectorAll('th, .cert-q, .cert-when')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).join(' | ')));
+    if (rows.length !== 5 || !/^Move 1 \| .+ \| Practice task tried on Mon 1 Mar 2027; knowledge check passed on Tue 2 Mar 2027$/.test(rows[0]) || !/knowledge check passed on Sat 6 Mar 2027$/.test(rows[4])) problems.push(`the certificate's moves read ${JSON.stringify(rows)}`);
+    const cert = (await p.textContent('.certificate')).replace(/\s+/g, ' ');
+    if (!cert.includes('Completed on Sat 6 Mar 2027')) problems.push(`the certificate does not date the last move: "${cert.slice(0, 160)}"`);
+    if (/\b\d+ of \d+\b/.test(cert) || /\bbest\b/i.test(cert)) problems.push('the certificate shows a score');
+    const wp = writingProblems(cert);
+    if (wp.length) problems.push(...wp.map((w) => `the certificate: ${w}`));
+
+    // The name: asked for before printing, shown as typed, and never kept.
+    const before = await kept(p);
+    await p.evaluate(() => { window.printed = 0; window.print = () => { window.printed += 1; }; });
+    await p.click('[data-cert-print]');
+    if (!/Please type your name first/.test(await p.textContent('#cert-status')) || (await p.evaluate(() => document.activeElement && document.activeElement.id)) !== 'cert-name' || (await p.evaluate(() => window.printed))) problems.push('printing with no name does not ask for it first');
+    await p.fill('#cert-name', 'A. Leader');
+    if ((await p.textContent('[data-cert-name]')).trim() !== 'A. Leader') problems.push('the name typed does not show on the certificate');
+    await p.click('[data-cert-print]');
+    if ((await p.evaluate(() => window.printed)) !== 1) problems.push('the print button does not print');
+    if ((await kept(p)) !== before) problems.push('typing a name or printing saved something on the phone');
+    const v1 = await axeScan(p);
+    if (v1.length) problems.push(...v1.map((x) => `axe on the certificate: ${x}`));
+
+    // Printed, the certificate stands alone on the page.
+    await p.emulateMedia({ media: 'print' });
+    const shown = await p.evaluate(() => ['.certificate', 'header.bar', 'footer', '#cert-name', 'main > h1', 'main > details.how'].map((sel) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; }));
+    if (JSON.stringify(shown) !== '[true,false,false,false,false,false]') problems.push(`printed, the page shows ${JSON.stringify(shown)} for the certificate, the bar, the footer, the name box, the heading and the how it works; want the certificate alone`);
+    await p.emulateMedia({ media: 'screen' });
+
+    // Opened afresh, the name has gone.
+    await openScreen(p, '#/record/certificate');
+    if ((await p.textContent('[data-cert-name]')).trim() !== 'Your name' || (await p.inputValue('#cert-name'))) problems.push('the name came back when the screen opened afresh');
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (ctx) await ctx.close().catch(() => {});
+  if (problems.length) fail('flow     the certificate: completion only, dated, the name never kept, and printed alone', problems);
+  else pass('flow     the certificate: completion only, dated, the name never kept, and printed alone');
+}
 
 // ---------- Start afresh: shows what goes, offers a backup, clears only this app's keys, and only after two taps (v0.28) ----------
 async function resetFlow() {

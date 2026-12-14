@@ -26,6 +26,7 @@ No Cloudflare dependency exists yet. The public relay is a third party with no g
 |---|---|---|---|
 | Cohort board, sharing with Harman | A database | D1, plain SQL behind one data module | Any SQL database behind the same module |
 | Login (cohort code, display name) | A server | Pages Functions or Workers | Any small web server |
+| Certificates that others can check | A server, and a login | A Function that signs each certificate with a key kept in a Cloudflare environment variable, and a page that checks a certificate's code | Any small server with the same check |
 | Facilitator login | A server or an access gate | To be decided with Harman (security) | The host's own sign in |
 | Showcase gallery, cards shared by choice, with pictures | A database and a place for pictures | D1 for the cards and R2 for pictures, behind the same data module; allow those pictures in the security policy | Any SQL database and file store |
 | A copy of each leader's work kept on the server, by their choice, so a cleared or lost phone loses nothing | A database and login | D1 behind the same data module, with the backup file's format | Any SQL database |
