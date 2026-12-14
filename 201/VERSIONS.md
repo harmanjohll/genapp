@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.55 (14 Dec 2026): a case in every knowledge check
+
+- Audit 42 found that the checks asked us mostly to recall the slides, so a leader who sat the session could ace them on a first try (F46). One question in each move is now a case, which asks us to use the move's idea on something the slides do not show.
+- Move 1 takes the 101's clear breach read; move 2, a brief made from a public circular; move 3, an agent's survey summary that says most staff; move 4, a User stuck on a skill in the relay; and move 5, a class list for a tool on GitHub Pages. Each has a Why not under every wrong answer, and a link back to the slide.
+- Each takes the place of a question that only asked us to recall a slide, so every check stays at five questions, with four right to pass. Scores already kept stay as they were.
+
+Try it: #/checks/move3
+
 ## v0.54 (14 Dec 2026): a certificate, once the five moves are done
 
 - Harman asked for assessment we can trace, like Coursera's, and a Coursera course ends with a certificate. Ours sits under Your record. Once each move's practice task is tried and its knowledge check passed, it gives the five moves with the day each was done, and the day the course was completed.

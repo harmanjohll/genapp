@@ -63,18 +63,19 @@ Answer: 3
 Why: No student data, no staff personal data, and nothing on appraisal. Ever. Some systems overseas already use AI to help evaluate staff, and we leave it out deliberately.
 Taught in: #/slides/move1/7
 
-### What is it that we govern, once we use an agent?
+### A teacher tells us that last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans. It is done. Our strongest first move is
 
-- A single answer, which we read before we use it
-  Why not: That is a tool that answers once. An agent keeps going after its first answer.
-- A process that carries on when we are not watching
-- The model's training data
-  Why not: The training data is the provider's. What we govern is the work we set going.
-- The price of the subscription
-  Why not: Cost matters, yet it says nothing about what the agent does with our task.
+- Delete the chat, and remind the teacher quietly
+  Why not: Quietly deleting hides a breach that must be logged and reported.
+- Report it: log the breach, and bring in our HOD ICT and the data protection officer
+- Wait a week, and see whether anything surfaces
+  Why not: Waiting lets the exposure stand. A breach is a duty to act now.
+- Handle it ourselves, with no need to escalate
+  Why not: A breach is not ours to absorb. Policy is to escalate, and bring in the right people.
 Answer: 2
-Why: An agent sets a goal, acts, checks its own work and tries again until the job is done. So what we govern is a process, one that carries on when we are not watching.
-Taught in: #/slides/move1/4
+Why: Sensitive student data went to a tool that is not cleared for it, so this crosses the line. We log the breach, bring in our HOD ICT or EdTech and the data protection officer, and work with the GovTech or DXD partner. Our room to decide runs up to the data line; past it, a breach is a duty to report.
+Taught in: #/slides/move1/5
+From: The 101's clear breach read.
 
 ## Move 2
 
@@ -117,18 +118,18 @@ Answer: 1
 Why: We are already using something we have not yet learned to govern. That gap is why this course asks us to build, and to learn the governing as we go.
 Taught in: #/slides/move2/4
 
-### On a free account, which of these do we keep for the facilitator's demonstrations?
+### A colleague turns a public MOE circular into a one page brief for staff, with one of our quick wins, and it reads well. Before it goes out, what do we check first?
 
-- Drafting and rewriting
-  Why not: A free account covers drafting and rewriting well.
-- Building small tools and skills
-  Why not: Small tools and skills work on a free account, and we build them in the sessions.
-- Connectors to live data, and agents that work on real files
-- Summarising text we paste in
-  Why not: Summarising pasted text works on a free account.
-Answer: 3
-Why: A free account covers drafting, rewriting, summarising pasted text, building small tools and skills, and Projects. A paid account adds connectors to live data and agents that work on real files, so we see those in the demonstrations.
-Taught in: #/slides/move2/10
+- That it is short enough to read in a minute
+  Why not: Length matters less than whether it is right. A short brief with a wrong date does more harm than a long one.
+- Every date, figure and name in the brief, against the circular
+- That it sounds like our school
+  Why not: Voice can be taught to the tool. A fact it has changed, only we can catch.
+- That it was made on a paid account
+  Why not: A free account does this task well, and a paid one can still slip on a fact.
+Answer: 2
+Why: A fluent draft can still slip on a fact: a date moved, a deadline lost, a line made up. The circular is public, so the task is safe on a free account, and the check against the circular is ours to make.
+Taught in: #/slides/move2/5
 
 ### We want a general AI tool to learn our own voice. What do we give it?
 
@@ -185,18 +186,18 @@ Answer: 3
 Why: Capabilities are what it can do. A skill sits there, like a stall's recipe card that anyone at the stall can cook from.
 Taught in: #/slides/move3/5
 
-### Which of the five layers do we keep for ourselves?
+### An agent sorts 300 made up survey replies into themes. Its summary says, "Most staff want fewer meetings." Before we share it, what do we ask the agent for?
 
-- You: setting the goal, judging the result, and staying in command
-- The harness
-  Why not: The harness runs the loop for us. We decide when the loop has done its job.
-- The model
-  Why not: The model is the engine that reasons. It is the provider's, and we choose how to use it.
-- Connections
-  Why not: We decide what it may reach, yet the connection itself is a part of the agent.
-Answer: 1
-Why: We sit on top of the five layers. Each layer below is a place where we can check, from the goal we set to what we let it reach.
-Taught in: #/slides/move3/5
+- A friendlier way to put it
+  Why not: The tone is fine. What we cannot yet see is whether the claim holds.
+- How many replies say it, out of how many in all, with a few of them quoted
+- A longer summary
+  Why not: More words do not make the claim any truer. A count and a few quotes let us check it.
+- A second summary, from a different tool
+  Why not: A second tool may make the same slip. We check the claim against the replies themselves.
+Answer: 2
+Why: "Most" hides a number we can check. A count, with a few replies quoted, lets us test the claim in a minute, as a goal, a check and a finish line ask of every agent's work.
+Taught in: #/slides/move3/8
 
 ### When the Consult tool was first tested, two human reviewers agreed on the themes only 62% of the time. Before we check an agent's themes, we
 
@@ -227,18 +228,18 @@ Why: A skill reflects whoever made it. One voice can pass as the whole school's,
 Taught in: #/slides/move4/7
 From: The 101's third read, the one voice risk.
 
-### In the hawker stall pictures, which one is a connector?
+### A Maker hands a parent letter skill to a User without a word. The User is stuck at once, since the skill never says which letters need a reply slip. What do we do with that?
 
-- The recipe card that anyone at the stall can cook from
-  Why not: The recipe card is a skill: our way of working, written down once.
-- The stall's direct line to its suppliers
-- The auntie who knows our usual
-  Why not: The auntie is memory, what it keeps about us between conversations.
-- The queue at lunchtime
-  Why not: The queue is not one of the pictures. A connector reaches the data and tools the AI needs.
+- Ask the Maker to sit beside each User from now on
+  Why not: Then the skill works only with its Maker in the room, which is the gap the relay is there to find.
+- Write it into the skill, since where a User gets stuck is what the skill still needs
+- Drop the skill, since it failed its first test
+  Why not: A first try that shows a gap is the test doing its job. We fix the gap, and try again.
+- Leave it, since each User can ask the AI every time
+  Why not: Then every User fills the gap their own way, and the letters drift apart.
 Answer: 2
-Why: A connector is a direct line to the data and tools the AI needs, like the stall's line to its suppliers.
-Taught in: #/slides/move4/4
+Why: In the relay, the Maker hands the skill over without explaining it, because where the User gets stuck is what the skill still needs. Each gap we write down makes the skill work for the next colleague, without us beside them.
+Taught in: #/slides/move4/7
 
 ### Before an agent gets edit rights to the school calendar, we
 
@@ -281,17 +282,17 @@ Taught in: #/slides/move4/4
 
 ## Move 5
 
-### We put a small tool live on GitHub Pages. Which data may it hold?
+### Our quiz tool on GitHub Pages works well. A teacher asks us to add their class list, so the tool can greet each student by name. What do we say?
 
-- Made up names and numbers only
-- Real names, if we share the link with only a few people
-  Why not: Anyone with the link can open it, and links travel.
-- Official figures, if the page is not listed on search engines
-  Why not: Unlisted is still public. Official figures belong on AIBots.
-- Staff names, since staff lists are public anyway
-  Why not: Staff names tied to anything about them are staff data, and they stay off public pages.
-Answer: 1
-Why: A page on GitHub Pages is public, so anyone with the link can open it. It holds made up names and numbers only.
+- Yes, if the link goes only to the class
+  Why not: A page on GitHub Pages is public. Anyone with the link can open it, and links travel.
+- Yes, with first names only
+  Why not: First names with a class are still student data, and they stay off a public page.
+- Build that version on AIBots, and keep the public page to made up names
+- Yes, once the page is hidden from search engines
+  Why not: Hiding a page from search does not make it private. Anyone with the link can still open it.
+Answer: 3
+Why: A tool that needs real names belongs on AIBots, the government's own platform. The page on GitHub Pages stays public, so it holds made up names and numbers only.
 Taught in: #/slides/move5/5
 
 ### Our tool needs real names and records to be useful. Where does it belong?
