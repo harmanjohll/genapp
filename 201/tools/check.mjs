@@ -329,6 +329,25 @@ const REVIEW = (() => {
   else pass(`toys     every toy problem reads, with its answers, why, its data, and where we learn it: ${toys.length} problems`);
 }
 
+// ---------- the room points to the checks (v0.57, audit 56, F55) ----------
+
+{
+  const bad = [];
+  const build = readFileSync(join(APP, 'content/sessions/build.md'), 'utf8').split(/^---[ \t]*$/m).filter((x) => x.trim());
+  const last = build[build.length - 1] || '';
+  const shown = last.split(/^Notes:/m)[0];
+  if (!/knowledge check/.test(shown) || !/\bToday\b/.test(shown)) bad.push("build time's last slide does not point the room to Today's next steps and the knowledge checks");
+  if (!/^Notes:.*\baloud\b/m.test(last)) bad.push("build time's last slide has no note asking the facilitator to say it aloud");
+  for (const part of readFileSync(join(APP, 'content/runsheet.md'), 'utf8').split(/^## /m).slice(1)) {
+    const head = part.split('\n')[0].trim();
+    if (!/^(Day \d|A coffee chat)/.test(head)) continue;
+    const rows = part.split('\n').filter((l) => l.startsWith('|') && /Build time slides? (9 and )?10/.test(l));
+    if (!rows.length || !rows.every((l) => /knowledge check/.test(l))) bad.push(`the run sheet's ${head} does not close with the knowledge checks`);
+  }
+  if (bad.length) fail('room     every session closes by pointing to the checks', bad);
+  else pass('room     every session closes by pointing to the checks');
+}
+
 // ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
 
 {

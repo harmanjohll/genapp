@@ -122,6 +122,8 @@ Notes: Show both sets of results side by side, and name the shift you see.
 
 Please take two minutes in the app for a learning log: what you built, what broke, and what you will try at school. Then think of one colleague you will show it to this week; a role is enough if you tell your table.
 
+Before the next session, Today offers each move's next step, its practice task and then its knowledge check. Once all five checks are passed, Your record offers a certificate.
+
 [Write a learning log](#/journal/log)
 
-Notes: Close the room once everyone has had their two minutes.
+Notes: Before you close, please point the room to Today's next steps once, aloud. Each check takes about five minutes, we can try as often as we like, and the scores stay on our own phones, for us alone. Close the room once everyone has had their two minutes.
