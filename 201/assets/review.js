@@ -1,10 +1,12 @@
 // The review list (v0.22, from audit 21, F20). Screen: #/review.
 // content/review.md names every page in content/, with where it shows, when leaders first need it,
 // and what to check. Each page's own Status line says whether it is still a draft, so a page leaves
-// the list as soon as Harman deletes that line.
+// the list as soon as Harman deletes that line. It also names any line in a page that did not read (v0.50, audit 49,
+// F51), since an edit on GitHub goes live with no check run, and the screens leave such a line out without a word.
 
 import { esc, inline, sections, fields, safePath } from './md.js';
 import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
+import { problemsIn } from './lint.js';
 
 const SHOWS = /^#\/[a-z0-9/]*$/;
 const EDIT_AT = /^https:\/\/[^\s"'<>]+\/$/;
@@ -85,7 +87,7 @@ export async function review(rest, ctx) {
     const when = p.needed ? firstNeeded(p.needed, data) : null;
     const move = (p.path.match(/^sessions\/move(\d)$/) || [])[1];
     const title = src === null ? p.path : titleOf(src) || p.path;
-    return { ...p, order: i, title: move ? `Move ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src) };
+    return { ...p, order: i, title: move ? `Move ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src), problems: problemsIn(p.path, src) };
   });
   const key = (p) => (p.when ? p.when.date : '9999');
   const drafts = pages.filter((p) => p.draft).sort((a, b) => key(a).localeCompare(key(b)) || a.order - b.order);
@@ -106,10 +108,17 @@ export async function review(rest, ctx) {
       sub: `For ${esc(w.session)}, ${w.groups.length > 1 ? 'in both groups' : `in the ${esc(w.groups[0].toLowerCase())}`}.`,
     };
   };
+  // What did not read in a page, with how to put it right.
+  const unread = (p) => (p.problems.length ? `
+          <div class="review-problems">
+            <p>${p.problems.length === 1 ? 'One line here did not read' : `${p.problems.length} lines here did not read`}, so the screen leaves ${p.problems.length === 1 ? 'it' : 'them'} out. Please fix ${p.problems.length === 1 ? 'it' : 'them'} on GitHub; the rest of the page shows as it is.</p>
+            <ul>${p.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>` : '');
   const item = (p) => `
         <li class="example review-item" data-path="${esc(p.path)}" data-date="${p.when ? p.when.date : ''}">
           <h3>${inline(p.title)}</h3>
           ${p.mins ? `<p class="example-tags review-mins">${minutes(p.mins)[0].toUpperCase()}${minutes(p.mins).slice(1)} to read</p>` : ''}
+          ${unread(p)}
           ${p.missing ? '<p>We could not read this page just now. Please try again in a moment.</p>' : ''}
           ${p.checks.length ? `<ul class="review-checks">${p.checks.map((c) => `<li>${inline(c)}</li>`).join('')}</ul>` : ''}
           <p class="actions">${p.shows ? `<a class="button quiet" href="${p.shows}">Read it<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}${list.editAt ? ` <a class="button quiet" href="${esc(list.editAt + p.path)}.md" rel="noopener" target="_blank">Edit it on GitHub<span class="visually-hidden">: ${esc(p.title)} (opens a new tab)</span></a>` : ''}</p>
@@ -117,7 +126,7 @@ export async function review(rest, ctx) {
   // The pages needed next, and any needed already, show in full; later dates fold to one line each (v0.33, audit 28, F41),
   // so a sitting of ten minutes starts and ends with one date.
   const next = groups.find((g) => g.when && g.when.date >= today);
-  const open = (g) => !!g.when && (g.when.date < today || g === next);
+  const open = (g) => (!!g.when && (g.when.date < today || g === next)) || g.items.some((p) => p.problems.length);
   const section = (g) => {
     const { h, sub } = heading(g.when);
     const n = g.items.length;
@@ -131,6 +140,7 @@ export async function review(rest, ctx) {
     </section>`;
   };
   const count = drafts.length === 1 ? 'One page to review' : `${drafts.length} pages to review`;
+  const broken = pages.filter((p) => p.problems.length);
   return `
     ${list.draft ? '<p class="tag">Draft</p>' : ''}
     <p class="eyebrow">For facilitators</p>
@@ -144,17 +154,23 @@ export async function review(rest, ctx) {
         <li><span class="pill">v${esc(v.version)}</span> ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
       </ul>
     </section>` : ''}
+    ${broken.length ? `
+    <section class="card review-fix" aria-labelledby="fix-h">
+      <h2 id="fix-h">Something did not read</h2>
+      <p>${broken.length === 1 ? 'One page has' : `${broken.length} pages have`} a line the app could not read, so leaders do not see ${broken.reduce((a, p) => a + p.problems.length, 0) === 1 ? 'it' : 'them'}: ${broken.map((p) => esc(p.title)).join(', ')}. Each is marked below, with what to fix.</p>
+    </section>` : ''}
     <p class="review-count">${drafts.length ? `${count}, and ${approved.length} approved.` : `Every page is approved (${approved.length} in all). Thank you.`}</p>
     ${groups.map(section).join('')}
     ${approved.length ? `
     <h2>Approved</h2>
-    <ul class="review-done">${approved.map((p) => `<li>${p.shows ? `<a href="${p.shows}">${inline(p.title)}</a>` : inline(p.title)}</li>`).join('')}</ul>` : ''}
+    <ul class="review-done">${approved.map((p) => `<li data-path="${esc(p.path)}">${p.shows ? `<a href="${p.shows}">${inline(p.title)}</a>` : inline(p.title)}${unread(p)}</li>`).join('')}</ul>` : ''}
     <p class="actions"><a class="button" href="#/host">Back to the console</a></p>
     <p class="aside">To see the app as a new leader would, please <a href="#/reset">start afresh on this phone</a>. It offers a backup of your own writing first.</p>
     <details class="how">
       <summary>How this screen works</summary>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
+      <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
       <p>What to check, and when each page is needed, comes from <code>content/review.md</code>. When we draft a new page, we add it there as well, and the checks make sure no page is left off.</p>
     </details>`;
 }

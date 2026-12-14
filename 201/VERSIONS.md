@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.50 (14 Dec 2026): the review list names any line that did not read
+
+- Audit 49 found that a wrong line in a content file made things vanish without a word (F51). An edit on GitHub goes live with no check run, and the screens left out what they could not read.
+- The review list now reads each page the way its screen does, and names any line it could not read, in plain words, beside the page: for example, a toy problem item whose Goes line names no bin, a question with no right answer, a picture with a step too many, or a Picture line on a slide that names no picture. A card at the top says which pages, and a folded date opens if one of its pages needs a fix.
+- The checks prove it finds nothing in the course as it stands, and finds a line broken on purpose in each format.
+
+Try it: #/review
+
 ## v0.49 (14 Dec 2026): one module for the scored screens
 
 - Audit 42 found that the knowledge checks and the toy problems repeated each other: the list, every try, the result and the look back (F50). Those parts now live in one module, so a third kind of scored work brings only its own questions and its own marking.

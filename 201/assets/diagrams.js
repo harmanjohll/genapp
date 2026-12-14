@@ -15,7 +15,7 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
-const SHAPES = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);

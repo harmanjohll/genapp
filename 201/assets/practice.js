@@ -14,8 +14,10 @@ import { loadSchedule, moveLabel, text } from './schedule.js';
 const KEYS = new Set(['move', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
 const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
 
-export async function loadPractice() {
-  const { intro, list } = sections(await text('content/practice.md'));
+export const loadPractice = async () => parsePractice(await text('content/practice.md'));
+
+export function parsePractice(src) {
+  const { intro, list } = sections(src);
   const page = renderMd(intro);
   const tasks = list.map((s) => {
     const f = {};
