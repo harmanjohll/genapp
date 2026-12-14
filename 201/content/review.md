@@ -33,6 +33,7 @@ Needed: first session
 - New in v0.31. Every time is a guide, built from the schedule's hours and the slides' timers. Are the breaks and lunch where you want them?
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
+- New in v0.57. Each day and each move's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The opening chat and the showcases close on their own slides, so they do not. Is that how you would close?
 
 ## course/index.md
 
@@ -234,6 +235,7 @@ Needed: move 1
 - The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
 - Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
+- New in v0.57. The last slide now tells the room that Today offers each move's next step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
 
 ## sessions/showcase.md
 

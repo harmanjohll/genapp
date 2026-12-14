@@ -20,7 +20,7 @@ The console carries on from one deck to the next in the same room, with the same
 | 2.20pm | Build time: the check on it | Build time slide 6 |
 | 3.05pm | Break | |
 | 3.20pm | Build time: someone else tries it, then each table shows one | Build time slides 7 and 8 |
-| 4.10pm | Walking out, and a learning log | Build time slides 9 and 10 |
+| 4.10pm | Walking out, a learning log, and the knowledge checks waiting on Today | Build time slides 9 and 10 |
 | 4.30pm | Close | |
 
 ## Day 2: moves 3 and 4
@@ -36,7 +36,7 @@ The console carries on from one deck to the next in the same room, with the same
 | 2.05pm | Build time: the check on it | Build time slide 6 |
 | 2.50pm | Break | |
 | 3.05pm | Build time: someone else tries it, then each table shows one | Build time slides 7 and 8 |
-| 3.55pm | Walking out, and a learning log | Build time slides 9 and 10 |
+| 3.55pm | Walking out, a learning log, and the knowledge checks waiting on Today | Build time slides 9 and 10 |
 | 4.05pm | Our 30, 60 and 90 day plans | Your plans, in the app |
 | 4.30pm | Close | |
 
@@ -54,7 +54,7 @@ Day 3 has one deck, so the build starts before lunch.
 | 1.00pm | Build time: the check on it | Build time slide 6 |
 | 1.45pm | Build time: someone else tries it, then each table shows one | Build time slides 7 and 8 |
 | 2.35pm | Break | |
-| 2.50pm | Walking out, and a learning log | Build time slides 9 and 10 |
+| 2.50pm | Walking out, a learning log, and the knowledge checks waiting on Today | Build time slides 9 and 10 |
 | 3.00pm | Our 30, 60 and 90 day plans | Your plans, in the app |
 | 3.30pm | Getting ready for the showcase: each of us drafts our three minutes, and tries them on our table | Your showcase, in the app |
 | 4.30pm | Close | |
@@ -66,7 +66,7 @@ Day 3 has one deck, so the build starts before lunch.
 | 2.30pm | Arrive, and join the room | The chat's slides, slide 1 |
 | 2.35pm | The chat's move, opening with what happened at school | The move's slides |
 | 3.50pm | Build time, one block | Build time slide 4, for 30 minutes; stop the timer early |
-| 4.20pm | A learning log, and close | Build time slide 10 |
+| 4.20pm | A learning log, the move's knowledge check waiting on Today, and close | Build time slide 10 |
 
 The opening chat runs the opening slides from start to finish, and the day 30 chat runs the showcase slides.
 

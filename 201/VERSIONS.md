@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.57 (14 Dec 2026): every session closes by pointing to the checks
+
+- Audit 56 found that no deck and no part of the run sheet sent anyone to the knowledge checks, the toy problems or the certificate (F55). A leader met them only on Today, one line at a time.
+- Build time's last slide, which closes each day and each move's coffee chat, now says that Today offers each move's next step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once, and the run sheet's closing rows name the checks too.
+- The checks now fail if that slide or the run sheet stops pointing to the checks.
+
+Try it: #/slides/build/10
+
 ## v0.56 (14 Dec 2026): a picture for the day the line is crossed
 
 - How it fits together now holds seven pictures. The new one, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner.
