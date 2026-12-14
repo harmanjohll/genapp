@@ -427,8 +427,21 @@ const REVIEW = (() => {
       if (!want[m[1].trim()]) bad.push(`${f}: Picture: ${m[1].trim()} names no drawing; use ${Object.keys(want).join(', ')}`);
     }
   }
+  // The content guide names every picture a slide may use, read from the drawings themselves (v0.52, audit 49, F54).
+  const guide = readFileSync(join(APP, 'content/README.md'), 'utf8');
+  for (const id of Object.keys(want)) if (!guide.includes('`' + id + '`')) bad.push(`content/README.md does not name the picture ${id} among those a slide may use`);
   if (bad.length) fail('pictures every drawing has its steps and words, and the schema names every key the app saves', bad);
   else pass(`pictures every drawing has its steps and words, and the schema names every key the app saves: ${code.size} keys`);
+}
+
+// ---------- the suite moves between screens one way, and waits for each to draw (v0.52, audit 49, F53) ----------
+
+{
+  const own = readFileSync(join(HERE, 'check.mjs'), 'utf8').split('\n');
+  const strays = own.map((l, i) => [i + 1, l.trim()]).filter(([, l]) => /\.goto\(/.test(l) && !/\.goto\(url, \{ waitUntil: 'networkidle' \}\);$/.test(l) && !/waitUntil: 'domcontentloaded'/.test(l));
+  const moves = own.filter((l) => /\bopenScreen\(\w+, /.test(l) && !/function openScreen/.test(l)).length;
+  if (strays.length) fail('suite    every move between screens waits for the new screen to draw', strays.map(([n, l]) => `line ${n} moves with goto; use openScreen, which waits for the app to draw: ${l.slice(0, 80)}`));
+  else pass(`suite    every move between screens waits for the new screen to draw: ${moves} moves`);
 }
 
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
@@ -779,6 +792,24 @@ try {
   broker.close();
 }
 
+// ---------- moving between screens ----------
+
+// Opens a screen of the app and waits until the app has drawn and wired it (v0.52, audit 49, F53). An address that
+// differs only in its hash does not reload the page, so waiting for the network proves nothing: the old screen may
+// still be showing. The app marks main with the hash it last drew, so we clear the mark, move, and wait for it.
+// The same address twice would not redraw at all, so that reloads instead.
+async function openScreen(pg, path) {
+  const url = `${base}/201/${path}`;
+  await pg.evaluate(() => document.querySelector('main')?.removeAttribute('data-drawn')).catch(() => {});
+  if (pg.url() === url) await pg.reload({ waitUntil: 'networkidle' });
+  else await pg.goto(url, { waitUntil: 'networkidle' });
+  const ok = await pg.waitForFunction(() => {
+    const m = document.querySelector('main');
+    return m && m.hasAttribute('data-drawn') && m.dataset.drawn === location.hash;
+  }, null, { timeout: 10000 }).catch(() => null);
+  if (!ok) throw new Error(`${path || 'the start page'} did not finish drawing within 10 seconds`);
+}
+
 // ---------- flows: what a leader does, end to end ----------
 
 async function flows() {
@@ -788,10 +819,10 @@ async function flows() {
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  const go = async (hash) => { await p.goto(`${base}/201/?on=2027-02-23${hash}`, { waitUntil: 'networkidle' }); };
+  const go = async (hash) => { await openScreen(p, `?on=2027-02-23${hash}`); };
   const count = () => p.locator('.entry').count();
   try {
-    await p.goto(`${base}/201/?group=days&on=2027-02-23#/journal/log`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=days&on=2027-02-23#/journal/log`);
     await p.click('button[type=submit]');
     if (!(await p.textContent('#journal-error')).trim()) problems.push('an empty entry saved without a message');
     const boxes = p.locator('textarea');
@@ -852,7 +883,7 @@ async function flows() {
   const qerr = [];
   q.on('pageerror', (e) => qerr.push(e.message));
   try {
-    await q.goto(`${base}/201/?group=days&on=2027-02-23`, { waitUntil: 'networkidle' });
+    await openScreen(q, `?group=days&on=2027-02-23`);
     await q.click('a:has-text("Open the slides")');
     await q.waitForSelector('.slide-count');
     if ((await q.textContent('.slide-count')).trim() !== '1 of 11') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
@@ -861,7 +892,7 @@ async function flows() {
     await q.click('.poll .choice >> nth=1');
     await q.reload({ waitUntil: 'networkidle' });
     if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
-    await q.goto(`${base}/201/?on=2027-02-23#/slides/move1/11`, { waitUntil: 'networkidle' });
+    await openScreen(q, `?on=2027-02-23#/slides/move1/11`);
     await q.click('#card-form button[type=submit]');
     if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
     await q.fill('#c-0', 'Drafting a newsletter from public dates');
@@ -874,7 +905,7 @@ async function flows() {
     await q.click('.entry a');
     await q.waitForSelector('#journal-form');
     if ((await q.inputValue('textarea >> nth=2')) !== 'Telling a parent about a sanction') sp.push('the card opens in the journal without its answers');
-    await q.goto(`${base}/201/#/slides/nothere/1`, { waitUntil: 'networkidle' });
+    await openScreen(q, `#/slides/nothere/1`);
     if (!/not here/.test(await q.textContent('h1'))) sp.push('a missing deck does not say so');
   } catch (e) {
     sp.push(`stopped: ${e.message.split('\n')[0]}`);
@@ -890,7 +921,7 @@ async function flows() {
   const rerr = [];
   r.on('pageerror', (e) => rerr.push(e.message));
   try {
-    await r.goto(`${base}/201/?group=days#/plans`, { waitUntil: 'networkidle' });
+    await openScreen(r, `?group=days#/plans`);
     if ((await r.locator('.plan').count()) !== 3) pl.push('the plans screen does not show three stages');
     await r.click('a[href="#/plans/30"]');
     await r.waitForSelector('#plan-form');
@@ -909,7 +940,7 @@ async function flows() {
     await r.reload({ waitUntil: 'networkidle' });
     if (!(await r.isChecked('[data-step="30/0"]'))) pl.push('a ticked step did not survive a reload');
 
-    await r.goto(`${base}/201/#/journal`, { waitUntil: 'networkidle' });
+    await openScreen(r, `#/journal`);
     await r.click('summary:has-text("Keep or move")');
     const [dl] = await Promise.all([r.waitForEvent('download'), r.click('[data-export=backup]')]);
     const backupPath = await dl.path();
@@ -920,7 +951,7 @@ async function flows() {
     await r.click('summary:has-text("Keep or move")');
     await r.setInputFiles('[data-restore]', backupPath);
     await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('[role=status]').textContent));
-    await r.goto(`${base}/201/#/plans/30`, { waitUntil: 'networkidle' });
+    await openScreen(r, `#/plans/30`);
     if ((await r.inputValue('#p-s1')) !== 'Write the skill') pl.push('the restored plan lost its steps');
 
     for (const id of ['#p-goal', '#p-s0', '#p-s1']) await r.fill(id, '');
@@ -941,9 +972,9 @@ async function flows() {
   const serr = [];
   s4.on('pageerror', (e) => serr.push(e.message));
   try {
-    await s4.goto(`${base}/201/?group=days&on=2027-02-23#/today`, { waitUntil: 'networkidle' });
+    await openScreen(s4, `?group=days&on=2027-02-23#/today`);
     if (!(await s4.locator('a[href="#/practice/move1"]').count())) pr.push('Today on a move 1 day does not point to its practice task');
-    await s4.goto(`${base}/201/#/practice`, { waitUntil: 'networkidle' });
+    await openScreen(s4, `#/practice`);
     if ((await s4.locator('.task').count()) !== 5) pr.push('the list does not show five tasks');
     await s4.click('a[href="#/practice/move3"]');
     await s4.waitForSelector('.task-steps blockquote');
@@ -965,7 +996,7 @@ async function flows() {
     if (!/does not fit a theme/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the Go further prompt did not copy');
     await s4.click('.next .choice');
     if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
-    await s4.goto(`${base}/201/#/practice`, { waitUntil: 'networkidle' });
+    await openScreen(s4, `#/practice`);
     if (!/Tried/.test(await s4.textContent('.task >> nth=2'))) pr.push('the tick does not show on the list');
     if (/Tried/.test(await s4.textContent('.task >> nth=0'))) pr.push('an untried task shows as tried');
   } catch (e) {
@@ -994,7 +1025,7 @@ async function flows() {
   const cerr = [];
   s5.on('pageerror', (e) => cerr.push(e.message));
   const open = async (hash) => {
-    await s5.goto(`${base}/201/?group=days&on=2026-12-12${hash}`, { waitUntil: 'networkidle' });
+    await openScreen(s5, `?group=days&on=2026-12-12${hash}`);
     await s5.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   };
   const take = async (selector) => {
@@ -1072,7 +1103,7 @@ async function flows() {
   const sce = [];
   s6.on('pageerror', (e) => sce.push(e.message));
   const at = async (q, hash) => {
-    await s6.goto(`${base}/201/${q}${hash}`, { waitUntil: 'networkidle' });
+    await openScreen(s6, `${q}${hash}`);
     await s6.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   };
   const link = 'https://example.github.io/ccatally/';
@@ -1136,11 +1167,11 @@ async function flows() {
   s7.on('pageerror', (e) => sce.push(e.message));
   try {
     if (backup) {
-      await s7.goto(`${base}/201/#/journal`, { waitUntil: 'networkidle' });
+      await openScreen(s7, `#/journal`);
       await s7.setInputFiles('[data-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
       await s7.waitForFunction(() => /Restored/.test(document.querySelector('[role=status]')?.textContent || ''));
       if (!/1 showcase card/.test(await s7.textContent('[role=status]'))) sc.push('the restore does not mention the showcase card');
-      await s7.goto(`${base}/201/#/showcase`, { waitUntil: 'networkidle' });
+      await openScreen(s7, `#/showcase`);
       if (!/Ready to show/.test(await s7.textContent('.plan >> nth=0'))) sc.push('the restored card is not on the new phone');
     }
   } catch (e) {
@@ -1155,7 +1186,7 @@ async function flows() {
   });
   const s8 = await c8.newPage();
   try {
-    await s8.goto(`${base}/201/#/show/30`, { waitUntil: 'networkidle' });
+    await openScreen(s8, `#/show/30`);
     const bad = await s8.evaluate(() => ({ img: document.querySelectorAll('main img, main b').length, js: [...document.querySelectorAll('a')].some((a) => /^javascript:/i.test(a.getAttribute('href') || '')), hit: !!window.hit }));
     if (bad.img || bad.js || bad.hit) sc.push(`a tampered card got through: ${JSON.stringify(bad)}`);
   } catch (e) {
@@ -1182,10 +1213,7 @@ async function flows() {
   const k = await c9.newPage();
   k.on('pageerror', (e) => kerr.push(e.message));
   const kat = async (q, hash) => {
-    const url = `${base}/201/${q}${hash}`;
-    // The same address twice would only change the hash, and not redraw, so reload instead.
-    if (k.url() === url) await k.reload({ waitUntil: 'networkidle' }); else await k.goto(url, { waitUntil: 'networkidle' });
-    await k.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+    await openScreen(k, `${q}${hash}`);
   };
   const nudge = () => k.locator('main a[href="#/keep"]', { hasText: /backup/ }).count();
   const note = async (words) => {
@@ -1254,7 +1282,7 @@ async function flows() {
   const k2 = await c10.newPage();
   k2.on('pageerror', (e) => kerr.push(e.message));
   try {
-    await k2.goto(`${base}/201/?group=days#/keep`, { waitUntil: 'networkidle' });
+    await openScreen(k2, `?group=days#/keep`);
     if (!/Nothing written yet/.test(await k2.textContent('main'))) kp.push('a new phone does not say it holds nothing yet');
     if (!(await k2.isDisabled('[data-keep-backup]'))) kp.push('a backup can be made with nothing to back up');
     if (keepBackup) {
@@ -1299,7 +1327,7 @@ async function todayMenuFlow() {
   const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
   const at = async (q, hash) => {
-    await p.goto(`${base}/201/?group=days${q}${hash}`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=days${q}${hash}`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   };
   const has = (sel, text) => p.locator(sel, { hasText: text }).count();
@@ -1323,17 +1351,17 @@ async function todayMenuFlow() {
     if (!(await has('.card:not(.next) a[href="#/calendar"]', 'Put every session'))) problems.push('two weeks before a session, the calendar is not under What comes next');
 
     // The opening chat has its own slides (v0.26).
-    await p.goto(`${base}/201/?group=chats&on=2027-01-14#/today`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=chats&on=2027-01-14#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/opening/1"]').count())) problems.push('Today on the opening chat does not open its slides');
-    await p.goto(`${base}/201/?group=chats&on=2027-01-28#/today`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=chats&on=2027-01-28#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (await p.locator('a[href="#/slides/opening/1"]').count()) problems.push('Today on Chat 2 offers the opening slides');
-    await p.goto(`${base}/201/?group=chats&on=2027-04-08#/today`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=chats&on=2027-04-08#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/showcase/1"]').count())) problems.push('Today on the day 30 showcase does not open its slides');
     if (await p.locator('a[href="#/slides/build/1"]').count()) problems.push('Today on the day 30 showcase offers the build time slides');
-    await p.goto(`${base}/201/?group=days&on=2027-02-23#/today`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=days&on=2027-02-23#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     const day1 = await p.$$eval('.card.next a[href^="#/slides/"]', (as) => as.map((a) => a.textContent.trim()));
     if (day1.join(' | ') !== 'Open the slides: Move 1 | Open the slides: Move 2 | Open the slides: Build time') problems.push(`Today on Day 1 offers ${day1.join(' | ')}`);
@@ -1368,7 +1396,7 @@ async function resetFlow() {
   const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   const text = async () => (await p.textContent('main')).replace(/\s+/g, ' ');
   try {
-    await p.goto(`${base}/201/?on=2027-02-24#/reset`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?on=2027-02-24#/reset`);
     await ready();
     if (!/holds nothing from this app yet/.test(await text())) problems.push('an empty phone is not told it holds nothing');
     if (await p.locator('[data-reset-ask]').count()) problems.push('an empty phone is offered the clear button');
@@ -1414,23 +1442,23 @@ async function resetFlow() {
 
     // A facilitator running a room is asked to close it first, and is offered no clear button.
     await p.evaluate(() => localStorage.setItem('201:host', JSON.stringify({ code: 'K7Q2', id: 'hostcheck1', deck: 'move1', n: 2, show: false, votes: {} })));
-    await p.goto(`${base}/201/#/reset`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/reset`);
     await ready();
     if (!(await p.locator('#reset-room').count()) || await p.locator('[data-reset-ask]').count()) problems.push('a running room does not ask to be closed first');
     // The address #/reset/done clears nothing on its own.
-    await p.goto(`${base}/201/#/reset/done`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/reset/done`);
     await ready();
     if (!(await ours()).includes('201:host') || /This phone is clear/.test(await text())) problems.push('#/reset/done with something kept says the phone is clear, or cleared it');
     if (await p.isVisible('footer a[href="#/reset"]')) problems.push('the footer offers Start afresh on its own screen');
 
     // Start afresh is a tap away on Today, on a session day and after the last one, and in the footer of every other screen (v0.34).
     for (const [on, what] of [['2027-02-23', 'a session day'], ['2027-12-31', 'after the last session']]) {
-      await p.goto(`${base}/201/?group=days&on=${on}#/today`, { waitUntil: 'networkidle' });
+      await openScreen(p, `?group=days&on=${on}#/today`);
       await ready();
       if (!(await p.locator('main .afresh a[href="#/reset"]').count())) problems.push(`Today on ${what} has no Start afresh link`);
       if (!(await p.isVisible('footer a[href="#/reset"]'))) problems.push(`the footer on Today, ${what}, has no Start afresh link`);
     }
-    await p.goto(`${base}/201/#/schedule`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/schedule`);
     await ready();
     await p.click('footer a[href="#/reset"]');
     if (!(await p.waitForFunction(() => location.hash === '#/reset' && /^Start afresh/.test(document.title), null, { timeout: 5000 }).catch(() => null))) problems.push('the footer link does not open Start afresh');
@@ -1457,7 +1485,7 @@ async function weightFlow() {
   const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   let kb = 0;
   try {
-    await p.goto(`${base}/201/?group=days&on=2027-02-23`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=days&on=2027-02-23`);
     await ready();
     await p.waitForTimeout(300);
     kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
@@ -1472,7 +1500,7 @@ async function weightFlow() {
     if (!got.some(([u]) => u === 'assets/live.js')) problems.push('the live room did not load when its screen opened');
     await p.click('#menu-link');
     await p.waitForSelector('#menu-link:has-text("Close")');
-    await p.goto(`${base}/201/?on=2027-02-23#/host`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?on=2027-02-23#/host`);
     await p.waitForSelector('#host-form');
     await p.click('#menu-link');
     await p.waitForSelector('#menu-link:has-text("Close")');
@@ -1480,7 +1508,7 @@ async function weightFlow() {
     const q = await ctx.newPage();
     q.on('pageerror', (e) => errs.push(e.message));
     await q.route('**/assets/live.js', (r) => r.abort());
-    await q.goto(`${base}/201/?on=2027-02-23#/live`, { waitUntil: 'networkidle' });
+    await openScreen(q, `?on=2027-02-23#/live`);
     await q.waitForSelector('h1:has-text("We could not load the course")');
     await q.unroute('**/assets/live.js');
     await q.click('[data-retry]');
@@ -1527,7 +1555,7 @@ async function askFlow() {
   try {
     // On a phone alone: guess, then show the answer; it stays shown.
     const q = await open({ viewport: { width: 390, height: 844 } }, 'phone alone');
-    await q.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
+    await openScreen(q, `#/slides/move2/${n}`);
     await q.waitForSelector('[data-reveal]');
     if ((await q.textContent('h1')).trim() !== question) problems.push(`slide ${n} is titled "${await q.textContent('h1')}", want the question`);
     if (await q.isVisible('#ask-answer') || await q.isVisible(`h2:has-text("${heldTitle}")`)) problems.push('the answer shows before the leader has guessed');
@@ -1556,7 +1584,7 @@ async function askFlow() {
 
     // A phone that asks for less motion sees a gentle version (v0.35): fades and colour, and nothing that moves.
     const still = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }, 'phone, less motion');
-    await still.goto(`${base}/201/#/slides/move2/${n}`, { waitUntil: 'networkidle' });
+    await openScreen(still, `#/slides/move2/${n}`);
     await still.click(`.poll .choice >> nth=${answer}`);
     if (await animB(still, '.choice.chose') !== 'glow') problems.push('on a phone that asks for less motion, a choice made does not fade in its colour');
     await still.click('[data-reveal]');
@@ -1567,15 +1595,15 @@ async function askFlow() {
 
     // In a live room: the console holds the answer back, then shows it to every phone and the screen.
     const hp = await open({ viewport: { width: 1280, height: 800 } }, 'console');
-    await hp.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await openScreen(hp, `#/host`);
     await hp.evaluate(({ n }) => localStorage.setItem('201:host', JSON.stringify({ code: 'A5K9', id: 'askcheck01', deck: 'move2', n, show: false, votes: {} })), { n });
-    await hp.goto(`${base}/201/#/host/A5K9`, { waitUntil: 'networkidle' });
+    await openScreen(hp, `#/host/A5K9`);
     await hp.waitForSelector('[data-reveal]');
     if ((await hp.textContent('#ask-h')).trim() !== 'The answer, for your eyes only') problems.push('the console does not hold the answer for the facilitator alone');
     const pp = await open({ viewport: { width: 390, height: 844 } }, 'phone in the room');
-    await pp.goto(`${base}/201/#/live/A5K9`, { waitUntil: 'networkidle' });
+    await openScreen(pp, `#/live/A5K9`);
     const sp = await open({ viewport: { width: 1920, height: 1080 } }, 'screen');
-    await sp.goto(`${base}/201/#/screen/A5K9`, { waitUntil: 'networkidle' });
+    await openScreen(sp, `#/screen/A5K9`);
     await until(async () => (await pp.textContent('h1')).trim() === question, 8000, 'the phone shows the question');
     await until(async () => (await sp.textContent('h1')).trim() === question, 8000, 'the screen shows the question');
     if (await pp.isVisible('#ask-answer') || !(await pp.isVisible('.ask-wait'))) problems.push('the phone shows the answer before the facilitator does, or does not say who will');
@@ -1624,11 +1652,11 @@ async function reviewFlow() {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   try {
-    await p.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/host`);
     if (!(await p.$('main a[href="#/review"]'))) problems.push('the console does not link to the review list');
     if (!/PowerPoint copy of the day's slides/.test(await p.textContent('main'))) problems.push('the rehearsal card does not mention the PowerPoint copy');
 
-    await p.goto(`${base}/201/?on=2026-12-13#/review`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?on=2026-12-13#/review`);
     await p.waitForSelector('.review-count');
     const items = await p.$$eval('.review-item', (els) => els.map((e) => ({
       path: e.dataset.path,
@@ -1702,7 +1730,7 @@ async function reviewFlow() {
     });
     for (const w of wantNew.filter((x) => x.tryAt)) {
       const q = await ctx.newPage();
-      await q.goto(`${base}/201/${w.tryAt}`, { waitUntil: 'networkidle' });
+      await openScreen(q, `${w.tryAt}`);
       const h1 = (await q.waitForSelector('main h1', { timeout: 5000 }).then((h) => h.textContent(), () => '')) || '';
       if (!h1.trim() || /not here|could not load/i.test(h1)) problems.push(`v${w.version}: Try it (${w.tryAt}) opens "${h1.trim()}"`);
       await q.close();
@@ -1710,7 +1738,7 @@ async function reviewFlow() {
     await p.click('.review-later >> nth=0 >> summary');
     if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
     if (await p.$('.review-fix, .review-problems')) problems.push('the review list says something did not read, on content that reads');
-    await p.goto(`${base}/201/?on=2027-02-01#/review`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?on=2027-02-01#/review`);
     await p.waitForSelector('.review-count');
     const f2 = await folds();
     const opened = f2.map((g) => g.open);
@@ -1721,7 +1749,7 @@ async function reviewFlow() {
     b.on('pageerror', (e) => errs.push(e.message));
     const deck = readFileSync(join(APP, 'content/sessions/move5.md'), 'utf8').replace('Picture: ship', 'Picture: Ship');
     await b.route('**/content/sessions/move5.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: deck }));
-    await b.goto(`${base}/201/#/review`, { waitUntil: 'networkidle' });
+    await openScreen(b, `#/review`);
     await b.waitForSelector('.review-count');
     const top = (await b.textContent('.review-fix').catch(() => '')) || '';
     if (!/One page has a line the app could not read/.test(top) || !/Move 5 slides/.test(top)) problems.push(`with a broken Picture line, the top of the list says "${top.trim().slice(0, 160)}"`);
@@ -1748,7 +1776,7 @@ async function runsheetFlow() {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   const look = async (url) => {
-    await p.goto(`${base}/201/${url}`, { waitUntil: 'networkidle' });
+    await openScreen(p, `${url}`);
     await p.waitForSelector('main h1');
     return p.evaluate(() => ({
       open: [...document.querySelectorAll('.runsheet-now')].map((x) => ({ part: x.dataset.part, h: x.querySelector('h2')?.textContent.trim(), says: x.querySelector('.example-tags')?.textContent.trim() || '', top: x.querySelector('h2')?.getBoundingClientRect().top, rows: x.querySelectorAll('tbody tr').length })),
@@ -1758,7 +1786,7 @@ async function runsheetFlow() {
     }));
   };
   try {
-    await p.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/host`);
     if (!(await p.$('main a[href="#/read/runsheet"]'))) problems.push('the console does not link to the run sheet');
 
     // 8.30am on Day 2: the day's table is on the first screen, and the rest fold.
@@ -1818,7 +1846,7 @@ async function checksFlow() {
     await p.waitForSelector('#check-result:not([hidden])');
   };
   try {
-    await p.goto(`${base}/201/?group=days#/checks`, { waitUntil: 'networkidle' });
+    await openScreen(p, `?group=days#/checks`);
     await p.waitForSelector('.checks-list');
     const items = await p.$$eval('.check-item', (ls) => ls.map((l) => l.querySelector('.check-best').textContent.trim()));
     if (items.length !== checks.length) problems.push(`the list shows ${items.length} checks, want ${checks.length}`);
@@ -1827,7 +1855,7 @@ async function checksFlow() {
     if (await p.$('table.tries')) problems.push('a list with no tries shows a table of tries');
 
     // Checking with gaps saves nothing, and says which question to answer.
-    await p.goto(`${base}/201/#/checks/move1`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks/move1`);
     await p.waitForSelector('#check-form');
     await p.check('input[name="q0"][value="0"]');
     await p.click('#check-form button[type=submit]');
@@ -1839,8 +1867,8 @@ async function checksFlow() {
     // One wrong answer: four of five, a pass, and the why not for the option picked.
     const right = c1.questions.map((q) => q.answer);
     const wrong1 = (right[1] + 1) % c1.questions[1].options.length;
-    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
-    await p.goto(`${base}/201/#/checks/move1`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks`);
+    await openScreen(p, `#/checks/move1`);
     await take(right.map((a, i) => (i === 1 ? wrong1 : a)));
     const h = (await p.textContent('#result-h')).trim();
     if (h !== `${c1.questions.length - 1} of ${c1.questions.length}`) problems.push(`the score says "${h}"`);
@@ -1866,7 +1894,7 @@ async function checksFlow() {
     if (await p.$('.check-q[disabled]')) problems.push('trying again starts with questions already marked');
     await take(right.map((a, i) => (a + 1) % c1.questions[i].options.length));
     if (!/Not yet a pass/.test(await p.textContent('#check-result'))) problems.push('none right does not say Not yet a pass');
-    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks`);
     await p.waitForSelector('.checks-list');
     const m1 = (await p.textContent('.check-item[data-move="1"]')).replace(/\s+/g, ' ');
     if (!/Passed/.test(m1) || !/Best 4 of 5, passed, on \w{3} \d{1,2} \w{3} \d{4}\. 2 tries in all\./.test(m1)) problems.push(`move 1 on the list says "${m1.trim()}"`);
@@ -1886,19 +1914,19 @@ async function checksFlow() {
 
     // A try on questions since edited still counts, though it cannot be marked again.
     await p.evaluate(() => localStorage.setItem('201:checks', JSON.stringify({ move2: [{ at: '2027-02-23T02:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'old' }] })));
-    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks`);
     await p.waitForSelector('.checks-list');
     const m2 = (await p.textContent('.check-item[data-move="2"]')).replace(/\s+/g, ' ');
     if (!/Best 5 of 5, passed/.test(m2) || /Look back/.test(m2)) problems.push(`a try on edited questions shows as "${m2.trim()}"`);
     const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
-    await p.goto(`${base}/201/#/checks/move2/review`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks/move2/review`);
     if (!(await heading('Nothing to look back on yet'))) problems.push('looking back at a try on edited questions does not say there is nothing to look back on');
-    await p.goto(`${base}/201/#/checks/move9`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks/move9`);
     if (!(await heading('That check is not here'))) problems.push('a check that is not there does not say so');
 
     // On a phone that asks for less motion, only fades.
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    await p.goto(`${base}/201/#/checks/move3`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/checks/move3`);
     await take(checks.find((c) => c.move === 3).questions.map((q) => q.answer));
     const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
     if (moving.some((k) => k !== 'opacity')) problems.push(`with less motion asked for, a check animates ${moving.join(', ')}`);
@@ -1932,7 +1960,7 @@ async function toysFlow() {
   };
   try {
     if (!data || !draft || !loop) throw new Error('content/toys.md lacks the data, draft or loop problem');
-    await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys`);
     await p.waitForSelector('.toy-item');
     if (!/0 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('.toy-item')).length !== toys.length) problems.push('the list does not show every toy problem');
@@ -1940,7 +1968,7 @@ async function toysFlow() {
     if (v0.length) problems.push(...v0.map((v) => `axe on the toy problems: ${v}`));
 
     // A sort with gaps asks for the first gap; then one wrong answer of ten is still a pass, and the board shows it.
-    await p.goto(`${base}/201/#/toys/data`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/data`);
     await sort(data.items.map((it, k) => (k < 2 ? it.answer : -1)));
     const err = (await p.textContent('#check-error')).trim();
     if (err !== `Please place number 3 before we check, and ${data.items.length - 3} more after it.`) problems.push(`a sort with gaps says "${err}"`);
@@ -1962,7 +1990,7 @@ async function toysFlow() {
     if (v1.length) problems.push(...v1.map((v) => `axe on a marked sort: ${v}`));
 
     // A flag: three of four found, and one fine line marked, is 7 of 9 and not yet a pass.
-    await p.goto(`${base}/201/#/toys/draft`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/draft`);
     await p.waitForSelector('#toy-form [data-letter]');
     const change = draft.items.map((it, k) => (it.answer === 1 ? k : -1)).filter((k) => k >= 0);
     const fine = draft.items.map((it, k) => (it.answer === 0 ? k : -1)).filter((k) => k >= 0);
@@ -1992,7 +2020,7 @@ async function toysFlow() {
     // line right is a pass.
     const survey = toys.find((t) => t.id === 'survey');
     if (!survey) throw new Error('content/toys.md lacks the survey problem');
-    await p.goto(`${base}/201/#/toys/survey`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/survey`);
     await p.waitForSelector('#toy-form [data-letter]');
     if ((await p.textContent('#toy-form legend')).trim() !== "The agent's summary: tap each line you would change") problems.push(`the survey problem's lines are headed "${(await p.textContent('#toy-form legend')).trim()}"`);
     for (const [k, it] of survey.items.entries()) if (it.answer === 1) await p.check(`input[name="q${k}"]`);
@@ -2004,24 +2032,24 @@ async function toysFlow() {
     if (!(await p.$('#check-result a[href="#/slides/move3/8"]'))) problems.push('the survey problem does not link back to where we learn it');
 
     // The list counts the passes, and every try has a line.
-    await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys`);
     await p.waitForSelector('.toy-item');
     if (!/2 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('table.tries tbody tr')).length !== 3) problems.push('the list does not show a line for each try');
     if (!/Best 9 of 10, passed/.test(await p.textContent('.toy-item[data-toy="data"]'))) problems.push('the list does not show the best try');
-    await p.goto(`${base}/201/#/toys/loop/review`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/loop/review`);
     if (!(await heading('Nothing to look back on yet'))) problems.push('looking back with no try does not say so');
-    await p.goto(`${base}/201/#/toys/nope`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/nope`);
     if (!(await heading('That toy problem is not here'))) problems.push('a toy problem that is not there does not say so');
 
     // Each move with a toy problem links to it.
-    await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/moves`);
     await p.waitForSelector('.move-card');
     for (const t of toys) if (!(await p.$(`.move-card:nth-child(${t.move}) a[href="#/toys/${t.id}"]`))) problems.push(`move ${t.move} does not link to ${t.title}`);
 
     // On a phone that asks for less motion, only fades.
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    await p.goto(`${base}/201/#/toys/loop`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/toys/loop`);
     await sort(loop.items.map((it) => it.answer));
     await p.waitForSelector('#check-result:not([hidden])');
     const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
@@ -2059,7 +2087,7 @@ async function ladderFlow() {
     const fetched = [];
     p.on('request', (r) => fetched.push(r.url()));
     try {
-      await p.goto(`${base}/201/?on=2027-01-15#/today`, { waitUntil: 'networkidle' });
+      await openScreen(p, `?on=2027-01-15#/today`);
       await p.waitForSelector('main h1');
       const lines = await p.$$eval('main p', (l) => l.map((x) => x.textContent.trim()).filter((t) => /practice task|knowledge check|Check yourself|toy problem/.test(t)));
       if (want ? lines.length !== 1 || !want.test(lines[0]) : lines.length) problems.push(`with ${name}, Today offers ${JSON.stringify(lines)}`);
@@ -2085,14 +2113,14 @@ async function diagramsFlow() {
   const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
   const at = () => p.evaluate(() => ({ count: document.querySelector('.dg-count')?.textContent.trim(), on: document.querySelectorAll('#dg .dg-on').length, later: document.querySelectorAll('#dg .dg-later').length, back: document.querySelector('[data-dg-back]')?.disabled, next: document.querySelector('[data-dg-next]')?.textContent.trim() }));
   try {
-    await p.goto(`${base}/201/#/diagrams`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/diagrams`);
     await p.waitForSelector('.dg-item');
     if ((await p.$$('.dg-item')).length !== 6 || (await p.$$('.dg-thumb svg')).length !== 5) problems.push('the list does not show six pictures, five of them drawn small');
     if ((await p.$$('.dg-thumb .dg-later')).length) problems.push('a small drawing on the list is not drawn whole');
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the pictures: ${v}`));
     for (const [id, n] of [['loop', 6], ['layers', 5], ['data', 4], ['needs', 4], ['ship', 5]]) {
-      await p.goto(`${base}/201/#/diagrams/${id}`, { waitUntil: 'networkidle' });
+      await openScreen(p, `#/diagrams/${id}`);
       await p.waitForSelector('#dg');
       let a = await at();
       if (a.count !== `Step 1 of ${n}` || !a.back || a.on < 1 || a.later < 1) problems.push(`${id} does not open at step 1 with the rest faint: ${JSON.stringify(a)}`);
@@ -2118,7 +2146,7 @@ async function diagramsFlow() {
       localStorage.setItem('201:checks', JSON.stringify({ move1: [{ at: '2027-01-01T00:00:00.000Z', score: 4, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-01-02T00:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }));
       localStorage.setItem('201:mystery', '1');
     });
-    await p.goto(`${base}/201/#/diagrams/keeps`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/diagrams/keeps`);
     await heading('What does this app keep on our phone?');
     await p.waitForSelector('.keeps-list');
     const held = await p.evaluate(() => document.querySelectorAll('.keeps-item.is-held').length);
@@ -2127,24 +2155,24 @@ async function diagramsFlow() {
     if (!/201:mystery/.test((await p.textContent('.dg-unnamed').catch(() => '')) || '')) problems.push('the schema does not name a key it does not describe');
     const vk = await axeScan(p);
     if (vk.length) problems.push(...vk.map((x) => `axe on the schema: ${x}`));
-    await p.goto(`${base}/201/#/diagrams/nope`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/diagrams/nope`);
     if (!(await heading('That picture is not here'))) problems.push('a picture that is not there does not say so');
 
     // A Picture line draws the picture on its slide; below an Ask first question, it waits for the answer (v0.44).
-    await p.goto(`${base}/201/#/slides/move3/5`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/slides/move3/5`);
     await p.waitForSelector('.slide');
     if (!(await p.$('.slide-picture[data-picture="layers"] svg[role=img] title')) || !(await p.$('.slide-picture a[href="#/diagrams/layers"]'))) problems.push('move 3, slide 5 does not draw the layers, with a link to step through them');
     if (await p.$('.slide-picture .dg-later')) problems.push('a picture on a slide is not drawn whole');
     for (const [deck, n, id] of [['move4', 4, 'needs'], ['move5', 4, 'ship']]) {
-      await p.goto(`${base}/201/#/slides/${deck}/${n}`, { waitUntil: 'networkidle' });
+      await openScreen(p, `#/slides/${deck}/${n}`);
       await p.waitForSelector(`.slide-picture[data-picture="${id}"]`, { timeout: 5000 }).catch(() => {});
       if (!(await p.$(`.slide-picture[data-picture="${id}"] svg[role=img] title`)) || !(await p.$(`.slide-picture a[href="#/diagrams/${id}"]`))) problems.push(`${deck}, slide ${n} does not draw the ${id} picture, with a link to step through it`);
     }
-    await p.goto(`${base}/201/#/slides/move3/5`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/slides/move3/5`);
     await p.waitForSelector('.slide-picture[data-picture="layers"]', { timeout: 5000 }).catch(() => {});
     const vs = await axeScan(p);
     if (vs.length) problems.push(...vs.map((x) => `axe on a slide with a picture: ${x}`));
-    await p.goto(`${base}/201/#/slides/move3/4`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/slides/move3/4`);
     await p.waitForSelector('.slide-picture[data-picture="loop"]', { state: 'attached', timeout: 5000 }).catch(() => {});
     if (!(await p.$('#ask-answer[hidden] .slide-picture[data-picture="loop"]'))) problems.push('move 3, slide 4 shows the loop before the answer, or not at all');
     await p.check('input[name=poll][value="2"]');
@@ -2152,17 +2180,17 @@ async function diagramsFlow() {
     await p.waitForSelector('#ask-answer:not([hidden]) .slide-picture[data-picture="loop"]', { timeout: 5000 }).catch(() => problems.push('the loop does not show with the answer'));
 
     // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
-    await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/moves`);
     await p.waitForSelector('.move-card');
     for (const [n, id] of [[1, 'data'], [3, 'loop'], [3, 'layers'], [4, 'needs'], [5, 'ship']]) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
-    await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/keep`);
     await p.waitForSelector('[data-keep-backup]');
     if (!(await p.$('main a[href="#/diagrams/keeps"]'))) problems.push('the keep screen does not link to what the app keeps');
     if (await p.$('[data-keep-backup]:disabled')) problems.push('with only check tries on the phone, the backup cannot be made');
 
     // On a phone that asks for less motion, only fades.
     await p.emulateMedia({ reducedMotion: 'reduce' });
-    await p.goto(`${base}/201/#/diagrams/loop`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/diagrams/loop`);
     await p.waitForSelector('#dg');
     await p.click('[data-dg-next]');
     const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
@@ -2197,7 +2225,7 @@ async function recordFlow() {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   try {
-    await p.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/record`);
     await p.waitForSelector('.record-sum');
     const sum = (await p.textContent('#sum-h')).trim();
     if (sum !== '4 of 22 done') problems.push(`the record says "${sum}", want 4 of 22 done (two practice tasks, one check and one toy problem passed)`);
@@ -2221,7 +2249,7 @@ async function recordFlow() {
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
 
     // The backup carries the tries and the practice tasks, and a restore adds each once.
-    await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/keep`);
     await p.waitForSelector('[data-keep-backup]');
     const [bk] = await Promise.all([p.waitForEvent('download'), p.click('[data-keep-backup]')]);
     const backup = readFileSync(await bk.path(), 'utf8');
@@ -2230,10 +2258,10 @@ async function recordFlow() {
     const c2 = await newContext({ viewport: { width: 390, height: 844 } });
     const q = await c2.newPage();
     q.on('pageerror', (e) => errs.push(e.message));
-    await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await openScreen(q, `#/record`);
     await q.waitForSelector('.record-sum');
     if ((await q.textContent('#sum-h')).trim() !== '0 of 22 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
-    await q.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    await openScreen(q, `#/keep`);
     const restore = async () => {
       await q.waitForSelector('#keep-status');
       await q.$eval('#keep-status', (el) => { el.textContent = ''; });
@@ -2246,7 +2274,7 @@ async function recordFlow() {
     await restore();
     const after = await q.evaluate(() => JSON.parse(localStorage.getItem('201:checks') || '{}'));
     if (after.move1?.length !== 2) problems.push(`restoring twice leaves ${after.move1?.length} tries, want 2`);
-    await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await openScreen(q, `#/record`);
     await q.waitForSelector('.record-sum');
     if ((await q.textContent('#sum-h')).trim() !== '4 of 22 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
     await c2.close();
@@ -2271,7 +2299,7 @@ async function pptxFlow() {
   const unescape = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   const texts = (xml) => [...xml.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => unescape(m[1]));
   try {
-    await p.goto(`${base}/201/#/slides`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/slides`);
     await p.waitForSelector('#pptx-form');
     const codes = await p.$$eval('#pptx-deck option', (os) => os.map((o) => o.value));
     if (codes.length < 8) problems.push(`the PowerPoint list offers ${codes.length} decks, want all 8`);
@@ -2398,7 +2426,7 @@ async function liveFlow() {
 
   try {
     // The facilitator opens a room.
-    await hp.goto(`${base}/201/#/host`, { waitUntil: 'networkidle' });
+    await openScreen(hp, `#/host`);
     await hp.check('#host-form input[name=deck][value=move1]');
     await hp.click('#host-form button[type=submit]');
     await hp.waitForSelector('[data-go]');
@@ -2414,7 +2442,7 @@ async function liveFlow() {
     if ((await hp.evaluate(() => navigator.clipboard.readText())) !== link) problems.push('the join link did not copy');
 
     // A leader types the code, in lower case, and follows.
-    await pp.goto(`${base}/201/#/live`, { waitUntil: 'networkidle' });
+    await openScreen(pp, `#/live`);
     await pp.click('#join-form button[type=submit]');
     if (!/four letters/.test(await pp.textContent('#join-error'))) problems.push('an empty code gave no message');
     await pp.fill('#room-code', code.toLowerCase());
@@ -2423,7 +2451,7 @@ async function liveFlow() {
     await until(async () => /1 phone in the room/.test(await hostStatus()), 5000, 'the console did not count the phone');
 
     // The big screen opens from the console, shows the join code, follows, and is not counted as a phone.
-    await sp.goto(`${base}/201/${await hp.getAttribute('a[href^="#/screen/"]', 'href')}`, { waitUntil: 'networkidle' });
+    await openScreen(sp, `${await hp.getAttribute('a[href^="#/screen/"]', 'href')}`);
     if (decodeQr(await sp.$eval('svg.qr', (el) => el.outerHTML)) !== link) problems.push('the screen\'s QR code does not open the room');
     await until(async () => /Showing room \w+\. Slide 1 of 11: We draw the line/.test(await screenStatus()), 5000, 'the screen did not reach slide 1');
     await new Promise((r) => setTimeout(r, 600));
@@ -2596,7 +2624,7 @@ async function liveFlow() {
     // The table map: the names stay on the facilitator's laptop; the relay, the phones and any other screen see numbers only.
     const sp2 = await hostCtx.newPage();   // a screen view opened on the facilitator's own laptop
     watch(sp2, 'screen on the laptop');
-    await sp2.goto(`${base}/201/#/screen/${code}`, { waitUntil: 'networkidle' });
+    await openScreen(sp2, `#/screen/${code}`);
     await hp.click('summary:has-text("Table map and helpers")');
     await hp.fill('#map-tables', '0');
     await hp.click('#map-form button[type=submit]');
@@ -2739,7 +2767,7 @@ async function policyCheck() {
   const ctx = await newContext({ viewport: { width: 390, height: 844 } });
   try {
     const p = await ctx.newPage();
-    await p.goto(`${base}/201/#/today`, { waitUntil: 'networkidle' });
+    await openScreen(p, `#/today`);
     const got = await p.evaluate(async () => {
       const seen = [];
       window.addEventListener('securitypolicyviolation', (e) => seen.push(e.effectiveDirective || e.violatedDirective), true);
