@@ -333,7 +333,7 @@ const REVIEW = (() => {
   const { parseDiagrams } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
   const src = readFileSync(join(APP, 'content/diagrams.md'), 'utf8').replace(/\r/g, '');
   const { list } = parseDiagrams(src);
-  const want = { loop: 6, layers: 5, data: 4 };
+  const want = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };
   for (const [id, n] of Object.entries(want)) {
     const d = list.find((x) => x.id === id);
     if (!d) { bad.push(`content/diagrams.md has no picture with Id: ${id}, and ${n} steps under ### headings`); continue; }
@@ -2007,11 +2007,11 @@ async function diagramsFlow() {
   try {
     await p.goto(`${base}/201/#/diagrams`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.dg-item');
-    if ((await p.$$('.dg-item')).length !== 4 || (await p.$$('.dg-thumb svg')).length !== 3) problems.push('the list does not show four pictures, three of them drawn small');
+    if ((await p.$$('.dg-item')).length !== 6 || (await p.$$('.dg-thumb svg')).length !== 5) problems.push('the list does not show six pictures, five of them drawn small');
     if ((await p.$$('.dg-thumb .dg-later')).length) problems.push('a small drawing on the list is not drawn whole');
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the pictures: ${v}`));
-    for (const [id, n] of [['loop', 6], ['layers', 5], ['data', 4]]) {
+    for (const [id, n] of [['loop', 6], ['layers', 5], ['data', 4], ['needs', 4], ['ship', 5]]) {
       await p.goto(`${base}/201/#/diagrams/${id}`, { waitUntil: 'networkidle' });
       await p.waitForSelector('#dg');
       let a = await at();
@@ -2055,10 +2055,17 @@ async function diagramsFlow() {
     await p.waitForSelector('.slide');
     if (!(await p.$('.slide-picture[data-picture="layers"] svg[role=img] title')) || !(await p.$('.slide-picture a[href="#/diagrams/layers"]'))) problems.push('move 3, slide 5 does not draw the layers, with a link to step through them');
     if (await p.$('.slide-picture .dg-later')) problems.push('a picture on a slide is not drawn whole');
+    for (const [deck, n, id] of [['move4', 4, 'needs'], ['move5', 4, 'ship']]) {
+      await p.goto(`${base}/201/#/slides/${deck}/${n}`, { waitUntil: 'networkidle' });
+      await p.waitForSelector(`.slide-picture[data-picture="${id}"]`, { timeout: 5000 }).catch(() => {});
+      if (!(await p.$(`.slide-picture[data-picture="${id}"] svg[role=img] title`)) || !(await p.$(`.slide-picture a[href="#/diagrams/${id}"]`))) problems.push(`${deck}, slide ${n} does not draw the ${id} picture, with a link to step through it`);
+    }
+    await p.goto(`${base}/201/#/slides/move3/5`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.slide-picture[data-picture="layers"]', { timeout: 5000 }).catch(() => {});
     const vs = await axeScan(p);
     if (vs.length) problems.push(...vs.map((x) => `axe on a slide with a picture: ${x}`));
     await p.goto(`${base}/201/#/slides/move3/4`, { waitUntil: 'networkidle' });
-    await p.waitForSelector('.slide');
+    await p.waitForSelector('.slide-picture[data-picture="loop"]', { state: 'attached', timeout: 5000 }).catch(() => {});
     if (!(await p.$('#ask-answer[hidden] .slide-picture[data-picture="loop"]'))) problems.push('move 3, slide 4 shows the loop before the answer, or not at all');
     await p.check('input[name=poll][value="2"]');
     await p.click('[data-reveal]');
@@ -2067,7 +2074,7 @@ async function diagramsFlow() {
     // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
     await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.move-card');
-    for (const [n, id] of [[1, 'data'], [3, 'loop'], [3, 'layers']]) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
+    for (const [n, id] of [[1, 'data'], [3, 'loop'], [3, 'layers'], [4, 'needs'], [5, 'ship']]) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
     await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
     await p.waitForSelector('[data-keep-backup]');
     if (!(await p.$('main a[href="#/diagrams/keeps"]'))) problems.push('the keep screen does not link to what the app keeps');
@@ -2243,7 +2250,7 @@ async function pptxFlow() {
         if (pic) {
           const all = [...words, ...(asks[i] ? texts(text.get(`ppt/slides/slide${at + 1}.xml`) || '') : [])].join(' ');
           if (!/A picture we can step through/.test(all)) say(`slide ${i + 1}'s picture has no link in the PowerPoint copy`);
-          if (/sit here|goal and judgement|Round again/.test(all)) say(`slide ${i + 1}'s picture spills the words of its drawing into the PowerPoint copy`);
+          if (/sit here|goal and judgement|Round again|AI needs from us:|one file to a live link:|by that name|line to suppliers/.test(all)) say(`slide ${i + 1}'s picture spills the words of its drawing into the PowerPoint copy`);
         }
         if (asks[i]) {
           if (!words.includes('Ask first, answered in the app')) say(`slide ${i + 1}'s question is missing`);

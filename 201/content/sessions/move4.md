@@ -54,6 +54,8 @@ Three things, with the hawker stall pictures from the 101:
 
 A Project bundles instructions, skills and documents for one piece of work. In concept, a Project with a skill is much like an AIBot with a knowledge base and a system prompt, so what we learn on one carries over to the other.
 
+Picture: needs
+
 Notes: From the 101. The AIBot line is our bridge to official work: build and test the pattern on public material, then rebuild it on AIBots with official documents. Memory deserves a word of care; ask the room what they would not want the auntie to remember.
 
 ---

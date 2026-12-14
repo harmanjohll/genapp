@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Four pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Six pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -82,6 +82,58 @@ Official and sensitive work goes on Pair and AIBots, the government's own AI too
 Tag: appraisal
 Nothing on appraisal, ever, on any platform. Some school systems overseas already use AI to help evaluate staff, and we leave it out deliberately.
 
+
+## What does the AI need from us?
+
+Id: needs
+Move: 4
+Taught in: #/slides/move4/4
+
+Three things, with the hawker stall pictures from the 101, and a fourth that bundles them for one piece of work.
+
+### A skill
+Tag: recipe card
+Our way of working, written down once, like a recipe card that anyone at the stall can cook from.
+
+### A connector
+Tag: line to suppliers
+A direct line to the data and tools it needs, like the stall's line to its suppliers. It reaches whatever we point it at, so official data stays on Pair and AIBots.
+
+### Memory
+Tag: knows our usual
+What it keeps about us between conversations, like the auntie who knows our usual. It is worth asking what we would not want the auntie to remember.
+
+### A Project
+Tag: much like an AIBot
+A Project bundles instructions, skills and documents for one piece of work. In concept it is much like an AIBot with a knowledge base and a system prompt, so what we learn on one carries over to the other.
+
+## How do we put a tool live?
+
+Id: ship
+Move: 5
+Taught in: #/slides/move5/4
+
+Five steps from the 101 take one file to a link anyone can open. Putting it live takes a few minutes; finding out whether it helps someone takes longer.
+
+### Make an account
+Tag: free is enough
+We go to github.com and sign up. The free account is enough for everything here.
+
+### A new repository
+Tag: set to public
+We click New, give it a name, set it to Public, and create it. Anyone can open what is in it, so it holds made up names and numbers only.
+
+### Add index.html
+Tag: at the top, by that name
+We add our file with Add file, then Upload files. It must be named index.html, and it sits at the top of the repository, not in a folder.
+
+### Turn on Pages
+Tag: main, and the root
+In Settings, then Pages, we choose Deploy from a branch, pick main and the root, and save.
+
+### Open the link
+Tag: after a minute or two
+After a minute or two the tool is live at our own github.io address, and anyone with the link can open it. If the page comes up blank, we check its name, where it sits, and that the repository is public.
 ## What does this app keep on our phone?
 
 Id: keeps

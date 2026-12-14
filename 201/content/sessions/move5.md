@@ -48,6 +48,8 @@ CoCher and SgSL, two tools from the 101, were built in a browser on a free accou
 
 Putting a tool live takes five steps and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for.
 
+Picture: ship
+
 [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/)
 
 Notes: Wow to show, from the 101. Open one on the screen and the other on a phone. Then say plainly that a public page may hold made up data only, which leads into the next slide.
