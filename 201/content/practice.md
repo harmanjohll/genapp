@@ -32,6 +32,14 @@ Now let it spar with you.
 
 Read its answers slowly. Did it catch the line about the student in 2E, and would you have? Decide which line you would change, and which parts of the real letter you would draft on Pair or AIBots instead.
 
+### Go further
+
+The 101 had a quick win that keeps the choice with us. Describe a hard message to a parent in one made up sentence, with no names, such as a parent upset that their child was not picked for a CCA team, and ask for three ways in.
+
+> Draft three openings for a hard message to a parent about [the situation, made up, with no names]: one warm, one direct, one that buys time. I will choose.
+
+Which would you send, and what would you change in it first? When the message is about a real parent and child, we draft it on Pair or AIBots, or by hand.
+
 ## Try three quick wins from our own week
 
 Move: 2
@@ -57,6 +65,18 @@ Last, think of a meeting coming up, and let it build the agenda.
 
 Which one surprised you, and which would you trust without a second read?
 
+### Go further
+
+Two more quick wins from the 101 are worth five minutes each. First, lay out a choice we have to make, such as three ways to run next term's parent teacher meetings, against what matters to us.
+
+> Make a simple decision table for [the options] against [what matters to us]. Mark the trade offs. Do not pick for me.
+
+Then jot three or four points for a notice, and let it draft them.
+
+> Draft a short parent notice from these points. Warm, clear, under one screen. No filler.
+
+Keep both to options and points we could say in public. The same moves on an internal minute, or on a case with names in it, go to Pair or AIBots.
+
 ## Hand a survey to an agent, and check its themes
 
 Move: 3
@@ -74,6 +94,14 @@ The survey asked staff one question: what is one change that would give you back
 > Here is a staff survey, one reply per row. Find the themes, and count the replies under each. Keep only the themes with three or more replies. Then check your own work: pick five replies at random, and confirm each one sits under the right theme. If any does not, fix the themes and count again. Finish with a half page summary for school leaders, with the one action each theme points to.
 
 Now it is our turn to check. Pick three replies yourself, find where the AI put them, and ask whether you would have put them there. Did it keep the photocopier theme, with exactly three replies? Did it drop the car park, with two? Then open what we planted, below, and compare the counts.
+
+### Go further
+
+The 101's version of this task asked for one thing more: whatever does not fit. Run the loop again on the same made up survey, and add this line at the end of the prompt.
+
+> Then list anything that does not fit a theme, with how many replies say it.
+
+Did it find the car park, and the three ideas that came up only once? Now add the check you wish it had run the first time, and run the loop once more. Whatever the prompt, our own surveys go to Pair or AIBots.
 
 ## Give a skill our context, and hand it to a colleague
 
@@ -98,6 +126,14 @@ Open a Claude Project, and paste the SKILL.md into the project instructions. Add
 
 Then hand the SKILL.md to a colleague, and ask them to draft a letter with it in a chat or a Project of their own, without your help. Where did they get stuck? That is what the skill still needs.
 
+### Go further
+
+Let's be our own Governor, as in the 101's relay. Paste the SKILL.md into a fresh chat, and ask it to find the gaps.
+
+> Here is a writing skill. What would a colleague who did not write it get stuck on, and what in it could lead them to put personal data into a public AI tool? Suggest three changes.
+
+Then take it one step further. A Project with a skill is, in concept, an AIBot with a knowledge base and a system prompt, so the same skill can become a bot on the AIBots platform, with the SKILL.md as its system prompt and official documents as its knowledge base. Letters that name a parent or a student belong there, or on Pair, and never in the public pages we used here.
+
 ## Ship a small tool, and test it with one person
 
 Move: 5
@@ -116,3 +152,11 @@ Think of one small job on your plate, such as a CCA points tally, a duty roster 
 Open it, and try a wrong entry on purpose. Then put it live with the five steps from the 101: make a GitHub account, make a new public repository, upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
 
 Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
+
+### Go further
+
+The 101's other build is for our students. Pick one thing students often get wrong in a subject you know, and build a one screen page that teaches it.
+
+> Build one self contained HTML file. It must open offline and run on a phone. Topic: [your topic]. Year level: [level]. The one thing a student must do: [the interaction]. Wrong idea to target: [the misconception]. Rules: one interaction; show the task before the answer; a wrong answer gets feedback that teaches; end on a clear done state; no login, no internet once open.
+
+Try a wrong answer first, and see whether the feedback teaches. It is done when a student can open it on a phone and knows what to do. Like the tool, it is public and holds made up examples only, with no student's name or marks; anything that keeps track of a real student is built on Pair or AIBots.

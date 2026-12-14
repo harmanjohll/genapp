@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.46 (14 Dec 2026): a Go further part on every practice task
+
+- Audit 14 found that a keen leader could finish every practice task in about 75 minutes, with nothing after (F27). Each task now ends with a folded Go further part, after When is it done?, with a prompt to copy, its safe data, and where the real version goes.
+- Each comes from a part of the 101's pack the course had not used yet: the awkward email with three openings (move 1), the decision table and the parent notice (move 2), whatever does not fit the themes (move 3), the Governor's questions on our own skill, and the skill rebuilt as an AIBot (move 4), and the one screen lesson page for students (move 5).
+- The checks now ask every task for a Go further part that names its data, as the task itself does.
+
+Try it: #/practice/move3
+
 ## v0.45 (14 Dec 2026): four toy problems that ask us to use what we learned
 
 - Audit 42 found that the checks and toys mostly asked us to recall what a slide said (F46). Four new toy problems hand us something we have not seen and ask what we would change before it goes any further: a plainer version of an exam rule that drifts from its source (move 2), an agent's summary of the made up staff survey, held up against the counts we planted (move 3), a parent letter skill read as the Governor in the relay (move 4), and a draft showcase turn (move 5).

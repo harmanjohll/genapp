@@ -126,6 +126,8 @@ Needed: move 1
 - Are the Safe data and Real work lines on each task the lines you would draw?
 - Could a leader new to AI finish each task in about 15 minutes?
 - Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.
+- New in v0.46. Each task now ends with a folded Go further part, for the leader who finishes early (audit 14, F27). Each comes from a part of your 101 pack the course had not used: the awkward email with three openings (move 1), the decision table and the parent notice (move 2), whatever does not fit from Card C (move 3), the Governor's questions turned on our own skill, and the skill rebuilt as an AIBot (move 4), and Card B's lesson page for students (move 5). Are these the stretches you would give a keen leader?
+- The move 2 decision table keeps the 101's words, Do not pick for me. The move 4 Governor prompt is new, built from the relay's two questions. Does it ask what you would ask?
 
 ## checks.md
 
