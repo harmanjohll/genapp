@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Ten small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Eleven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -443,3 +443,52 @@ Fine: It names who carries it next, by role, which is how a tool reaches the sta
 
 ### I also pasted the class lists into a general AI tool, to see which students miss the most CCA sessions.
 Change: Class lists are student data, so they stay off a public page and off general AI tools. That work belongs on Pair or AIBots.
+
+## What would we fix before we share the link?
+
+Id: fix
+Move: 5
+Kind: sort
+Bins: The file's name or place | The repository | The Pages setting | Wait, then reload | Take it down
+Taught in: #/slides/move5/4
+Time: About 5 minutes
+
+Nine things that went wrong as leaders put a tool live, with the five steps from the 101 on move 5's slide 4. Every case is made up. For each one, what would we fix first? A public page holds made up names and numbers only, and anything official goes to Pair or AIBots.
+
+The GitHub details were checked on 14 Dec 2026 against GitHub's guides to [creating a Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) and [choosing what it publishes](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+### The file is called quiz.html, and the link says the page is not found
+Goes: 1
+Why: The link opens the file named index.html at the top of the repository. With no file by that name, there is nothing to show, so we rename it.
+
+### The quiz is live, and its questions use the names on a class list from school
+Goes: 5
+Why: Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down and follow the clear breach read from move 1: report it, log it, and call in our HOD ICT and the data protection officer.
+
+### In Settings, then Pages, the branch is still set to None
+Goes: 3
+Why: Pages is not on until we pick main and the root, and save.
+
+### We saved the Pages setting a moment ago, and the link shows nothing yet
+Goes: 4
+Why: It takes a minute or two to go live, and GitHub's guide allows up to ten. We wait, then reload, before we change anything.
+
+### The repository was set to Private, and the link never comes up
+Goes: 2
+Why: On a free account, Pages publishes from public repositories only, which is why the 101's steps set it to Public, and why it holds made up data.
+
+### index.html sits inside a folder called quiz, not at the top
+Goes: 1
+Why: The 101's steps publish from the root, so the file sits at the top of the repository, not in a folder.
+
+### Pages is set to publish from the docs folder, but index.html sits at the top
+Goes: 3
+Why: The setting and the file have to agree. The 101's steps pick main and the root, which is where the file is.
+
+### We uploaded a fix a moment ago, and the old version still shows
+Goes: 4
+Why: Every change takes a few minutes to publish too, so we wait, then reload.
+
+### The duty roster tool is live, with this term's duties and staff names
+Goes: 5
+Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down, treat it as a breach as move 1 sets out, and rebuild it with made up names, keeping the roster itself on Pair or AIBots.
