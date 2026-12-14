@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Seven pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Eight pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -106,6 +106,34 @@ Our HOD ICT or EdTech and the data protection officer take it on with us. A brea
 ### Work with our partner
 Tag: GovTech or DXD
 With our GovTech or DXD partner, we close the exposure, and the work moves to Pair or AIBots, where sensitive work belongs.
+
+## How do we teach it our own voice?
+
+Id: voice
+Move: 2
+Taught in: #/slides/move2/8
+
+The 101's routine for teaching a general AI tool how we write, from move 2. It takes about ten minutes. Only writing we have already published goes in, never anything from a staff or student file, and official writing goes to Pair or AIBots.
+
+### Three public pieces
+Tag: already published
+Three things we have written and already published, such as a newsletter piece or a speech we have given. Writing that is already public keeps us on the open side of the data line.
+
+### The rules of our voice
+Tag: the AI writes them down
+We ask the AI to work out the rules of our voice and write them down, so we can read them and correct any that miss.
+
+### A new draft
+Tag: in that voice
+We ask for something new in that voice, on a topic none of the three pieces covered, so we see the rules at work with nothing to copy from.
+
+### Does it hold?
+Tag: we read it as our reader would
+We read the draft as our reader would. Where it slips, we fix the rule that let it slip and ask again, which is the loop at the side of the picture.
+
+### Keep it as a skill
+Tag: where move 4 begins
+Once the voice holds, the rules are worth keeping. Saved as a skill, they come with us to the next piece of writing, and move 4 picks up from there.
 
 ## What does the AI need from us?
 

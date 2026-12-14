@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.58 (14 Dec 2026): a picture for teaching the AI our voice
+
+- Move 2 was the one move without a picture. How it fits together now holds eight, and the new one, How do we teach it our own voice?, draws slide 8's routine from the 101: three pieces we have already published, the rules of our voice that the AI writes down, a new draft in that voice, and whether it holds.
+- Where the draft slips, a loop at the side sends us back to fix a rule and ask again. Once it holds, the rules are kept as a skill, which is where move 4 begins. It builds a step at a time like the others, slide 8 draws it under the task, and move 2's card on the course page links to it.
+
+Try it: #/diagrams/voice
+
 ## v0.57 (14 Dec 2026): every session closes by pointing to the checks
 
 - Audit 56 found that no deck and no part of the run sheet sent anyone to the knowledge checks, the toy problems or the certificate (F55). A leader met them only on Today, one line at a time.
