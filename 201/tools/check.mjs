@@ -1401,8 +1401,8 @@ async function weightFlow() {
     kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
     if (!got.length) problems.push('no files were counted');
     if (kb > 250) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 250 KB line`);
-    const early = got.map(([u]) => u).filter((u) => /^assets\/(live|sync|tablemap|pptx)\.js$/.test(u));
-    if (early.length) problems.push(`Today loads ${early.join(', ')}, which only the live room and the PowerPoint copy use`);
+    const early = got.map(([u]) => u).filter((u) => /^assets\/(live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js$/.test(u));
+    if (early.length) problems.push(`Today loads ${early.join(', ')}, which only their own screens use`);
     got.length = 0;
     await p.click('.card.next a[href="#/live"]');
     await p.waitForSelector('h1:has-text("Join the live session")');

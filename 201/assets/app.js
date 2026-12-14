@@ -6,25 +6,36 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
-import { journal, wireJournal } from './journal.js';
-import { slides, wireSlides, decksFor } from './slides.js';
 import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
 import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
-import { review } from './review.js';
-import { runsheet } from './runsheet.js';
 import { checks, wireChecks, loadChecks, tries, best, passMark } from './checks.js';
 import { toyKept } from './tries.js';
-import { record, wireRecord } from './record.js';
 // The toy problems load when first opened, to keep the start light (v0.41).
 const toysModule = () => import('./toys.js');
 const toys = (rest, ctx) => toysModule().then((m) => m.toys(rest, ctx));
 // So do the pictures (v0.42).
 const diagramsModule = () => import('./diagrams.js');
 const diagrams = (rest) => diagramsModule().then((m) => m.diagrams(rest));
-import { reset, wireReset } from './reset.js';
+
+// Screens a leader opens now and then load when first opened, so Today stays light (v0.48). The slides load on a
+// session day too, for Today's links to the decks. A failed load is not kept, so the next visit tries again.
+const lazy = (load) => { let p = null; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+const slidesModule = lazy(() => import('./slides.js'));
+const journalModule = lazy(() => import('./journal.js'));
+const reviewModule = lazy(() => import('./review.js'));
+const runsheetModule = lazy(() => import('./runsheet.js'));
+const recordModule = lazy(() => import('./record.js'));
+const resetModule = lazy(() => import('./reset.js'));
+const slides = async (rest, c) => (await slidesModule()).slides(rest, c);
+const decksFor = async (session) => (await slidesModule()).decksFor(session);
+const journal = async (rest, c) => (await journalModule()).journal(rest, c);
+const review = async (rest, c) => (await reviewModule()).review(rest, c);
+const runsheet = async (part, c) => (await runsheetModule()).runsheet(part, c);
+const record = async (rest, c) => (await recordModule()).record(rest, c);
+const reset = async (rest) => (await resetModule()).reset(rest);
 
 const main = document.getElementById('main');
 const menuLink = document.getElementById('menu-link');
@@ -84,16 +95,16 @@ async function render() {
   }
   main.removeAttribute('aria-busy');
   wire(name);
-  if (name === 'journal') await wireJournal(main, ctx);
-  if (name === 'slides') wireSlides(main, ctx);
+  if (name === 'journal') await journalModule().then((m) => m.wireJournal(main, ctx));
+  if (name === 'slides') await slidesModule().then((m) => m.wireSlides(main, ctx));
   if (name === 'plans') wirePlans(main);
   if (name === 'practice') wirePractice(main);
   if (name === 'calendar') await wireCalendar(main, ctx);
   if (name === 'showcase' || name === 'show') await wireShowcase(main);
   if (name === 'keep') wireKeep(main, ctx);
-  if (name === 'reset') wireReset(main);
+  if (name === 'reset') await resetModule().then((m) => m.wireReset(main));
   if (name === 'checks') await wireChecks(main, ctx);
-  if (name === 'record') wireRecord(main);
+  if (name === 'record') await recordModule().then((m) => m.wireRecord(main));
   if (name === 'toys') await toysModule().then((m) => m.wireToys(main, ctx));
   if (name === 'diagrams') await diagramsModule().then((m) => m.wireDiagrams(main));
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
