@@ -22,6 +22,9 @@ const APP = resolve(HERE, '..');          // 201/
 const REPO = resolve(APP, '..');          // genapp/
 const SKIP_DIRS = new Set(['node_modules', 'out', '.git']);
 const EXEMPT_MD = new Set(['HANDOFF.md']);
+// The record counts five practice tasks, five checks, every toy problem, three plans and two showcase cards (v0.40).
+const RECORD_OF = 5 + 5 + (readFileSync(join(APP, 'content/toys.md'), 'utf8').match(/^Kind: /gm) || []).length + 3 + 2;
+
 
 const results = [];
 const pass = (name) => results.push({ ok: true, name });
@@ -1962,7 +1965,7 @@ async function toysFlow() {
     if (!data || !draft || !loop) throw new Error('content/toys.md lacks the data, draft or loop problem');
     await openScreen(p, `#/toys`);
     await p.waitForSelector('.toy-item');
-    if (!/0 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if (!new RegExp(`0 of ${toys.length} toy problems passed`).test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('.toy-item')).length !== toys.length) problems.push('the list does not show every toy problem');
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the toy problems: ${v}`));
@@ -2034,7 +2037,7 @@ async function toysFlow() {
     // The list counts the passes, and every try has a line.
     await openScreen(p, `#/toys`);
     await p.waitForSelector('.toy-item');
-    if (!/2 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if (!new RegExp(`2 of ${toys.length} toy problems passed`).test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('table.tries tbody tr')).length !== 3) problems.push('the list does not show a line for each try');
     if (!/Best 9 of 10, passed/.test(await p.textContent('.toy-item[data-toy="data"]'))) problems.push('the list does not show the best try');
     await openScreen(p, `#/toys/loop/review`);
@@ -2067,12 +2070,16 @@ async function toysFlow() {
 async function ladderFlow() {
   const problems = [];
   const at = (iso) => `2027-01-15T0${iso}:00:00.000Z`;
+  // Every toy problem on move 1, passed, read from the content so a new one joins the test (v0.53).
+  const { parseToys } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
+  const move1 = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8')).toys.filter((t) => Number(t.move) === 1);
+  const allPassed = Object.fromEntries(move1.map((t, i) => [t.id, [{ at: at(2 + i), score: t.items.length, of: t.items.length, picks: [], v: 'x' }]]));
   const steps = [
     ['nothing tried', {}, /^Try the practice task for Move 1$/, false],
     ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on Move 1, in five questions$/, true],
     ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on Move 1 again, in five questions$/, true],
     ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Where does it go\? A toy problem on Move 1, about five minutes\.$/, true],
-    ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: { data: [{ at: at(2), score: 9, of: 10, picks: [], v: 'x' }], draft: [{ at: at(3), score: 9, of: 9, picks: [], v: 'x' }] } }, null, true],
+    ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: allPassed }, null, true],
   ];
   const errs = [];
   for (const [name, state, want, loadsChecks] of steps) {
@@ -2228,7 +2235,7 @@ async function recordFlow() {
     await openScreen(p, `#/record`);
     await p.waitForSelector('.record-sum');
     const sum = (await p.textContent('#sum-h')).trim();
-    if (sum !== '4 of 22 done') problems.push(`the record says "${sum}", want 4 of 22 done (two practice tasks, one check and one toy problem passed)`);
+    if (sum !== `4 of ${RECORD_OF} done`) problems.push(`the record says "${sum}", want 4 of ${RECORD_OF} done (two practice tasks, one check and one toy problem passed)`);
     const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
     const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
@@ -2243,7 +2250,7 @@ async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes('Done so far: 4 of 22.') || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
@@ -2260,7 +2267,7 @@ async function recordFlow() {
     q.on('pageerror', (e) => errs.push(e.message));
     await openScreen(q, `#/record`);
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '0 of 22 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
+    if ((await q.textContent('#sum-h')).trim() !== `0 of ${RECORD_OF} done` || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
     await openScreen(q, `#/keep`);
     const restore = async () => {
       await q.waitForSelector('#keep-status');
@@ -2276,7 +2283,7 @@ async function recordFlow() {
     if (after.move1?.length !== 2) problems.push(`restoring twice leaves ${after.move1?.length} tries, want 2`);
     await openScreen(q, `#/record`);
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '4 of 22 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
+    if ((await q.textContent('#sum-h')).trim() !== `4 of ${RECORD_OF} done`) problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
     await c2.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {

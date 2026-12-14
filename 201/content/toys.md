@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Seven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a plainer version of a rule, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Eight small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -100,6 +100,46 @@ Fine: A warm close, and nothing in it to check.
 
 ### Warm regards, the Science Department
 Fine: It signs off as the notes ask.
+
+## What would we change in the note after a breach?
+
+Id: breach
+Move: 1
+Kind: flag
+Lines: The note
+Taught in: #/slides/move1/5
+Time: About 5 minutes
+
+A teacher comes to us first thing. Last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans for the term. It is done. Our Vice Principal drafted the note below to send back to the teacher. The teacher, the class and the note are made up, and the case comes from the 101's clear breach read.
+
+The note is kind, and some of it is right. Which lines would we change before it goes? Tap each one, then check.
+
+### Thank you for telling me so quickly; that was the right thing to do.
+Fine: We want every colleague to come forward as fast as this, so we thank them for it.
+
+### Please delete the chat today, and we will leave it there.
+Change: Deleting the chat does not undo the exposure, since a public tool may already have logged it. Quietly deleting it also hides a breach that must be logged and reported.
+
+### I have logged what happened, and asked our HOD ICT and the data protection officer to join us this afternoon.
+Fine: This is the first move the 101 named: log the breach, and bring in our HOD ICT or EdTech and the data protection officer.
+
+### As it was only one class, we can treat it as a small slip.
+Change: A smaller breach is still a breach. How many students it touches does not change where their data belongs.
+
+### Let's give it a week, and report it if anything surfaces.
+Change: Waiting lets the exposure stand. A breach is a duty to act now.
+
+### With our GovTech or DXD partner, we will work out what happens next.
+Fine: The 101's read asks us to work with the GovTech or DXD partner, so the people who know the platforms help us close it.
+
+### For now, please paste the notes back in with the names taken out, so the plans are ready by Friday.
+Change: Wellbeing notes are sensitive student data. Taking the names out does not make them open work, since a class's notes can be traced back to its students. They stay off general AI tools altogether.
+
+### When we draft the support plans again, we will do them on Pair or AIBots.
+Fine: Sensitive work goes on Pair or AIBots, the government's own tools, as move 1 sets out.
+
+### I will keep this between the two of us, so there is no need to tell anyone else.
+Change: A breach is not ours to absorb. Policy is to escalate and bring in the right people, which the note had already begun to do.
 
 ## Did the plainer version keep every fact?
 

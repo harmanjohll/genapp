@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.53 (14 Dec 2026): a toy problem on a breach, from the 101
+
+- The 101's clear breach read, the class list with named wellbeing notes pasted into a free public chatbot, was not yet anywhere in the course. It is now a toy problem for move 1: our Vice Principal's kind note back to the teacher, with nine lines to read and five to change.
+- Each why keeps the 101's own words: log it, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner, and never delete quietly or wait to see. Like every toy problem, each try is kept on the phone with its date and score, and shows on the record.
+- It waits for Harman's review, with a question on whether the read should join move 1's slides.
+
+Try it: #/toys/breach
+
 ## v0.52 (14 Dec 2026): the checks wait for each screen to draw
 
 - Audit 49 found that two checks had failed because of the suite rather than the app (F53). Moving to a new screen by changing only the end of the address does not reload the page, so a check could read the old screen before the new one drew.
