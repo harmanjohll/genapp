@@ -112,6 +112,8 @@ Task: 10 minutes. Paste three things you have written and already published, suc
 
 Only writing that is already public, please, and nothing from a staff or student file. Official writing goes to Pair or AIBots.
 
+Picture: voice
+
 Notes: From the 101's wow they can do. Leaders who finish early can turn their rules into a skill, which is where Move 4 begins.
 
 ---

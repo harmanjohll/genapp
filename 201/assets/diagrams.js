@@ -1,8 +1,9 @@
 // Diagrams (v0.42): pictures that build a step at a time, with their words in content/diagrams.md.
 // Screens: #/diagrams (every picture, drawn whole), #/diagrams/<id> (one, opened at its first step).
 //
-// Five are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
-// what the AI needs from us (four, v0.47) and the five steps from one file to a live link (v0.47). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
+// Seven are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
+// the first moves once the line is crossed (four, v0.56), teaching the AI our voice (five, v0.58), what the AI needs
+// from us (four, v0.47) and the five steps from one file to a live link (v0.47). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
 // "Tag:" line the small words under it, and the rest the caption. Every shape carries data-step, so a step lights
 // its own shapes, keeps earlier ones drawn, and holds later ones faint.
 //
@@ -15,7 +16,7 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
-export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, ship: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -157,7 +158,36 @@ const stepsSvg = (id, says) => (steps, at) => {
 const shipSvg = stepsSvg('ship', 'Five steps from one file to a live link');
 const breachSvg = stepsSvg('breach', 'Four first moves once the data line is crossed');
 
-const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, needs: needsSvg, ship: shipSvg };
+// Teaching the AI our voice (v0.58): three published pieces, the rules the AI draws from them, a new draft, and the
+// question of whether it holds. Not yet loops back to the rules; once it holds, the rules are kept as a skill.
+function voiceSvg(steps, at) {
+  const [pieces, rules, draft, holds, skill] = steps;
+  const x = 22;
+  const w = 216;
+  const pill = (k, cy, s, behind = '') => `
+    <g class="dg-node ${state(k, at)}" data-step="${k}">${behind}<rect x="${x}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${x + w / 2}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${x + w / 2}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
+  const pile = [12, 6].map((d) => `<rect x="${x + d}" y="${18 - d}" width="${w}" height="52" rx="16"></rect>`).join('');
+  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  return `
+    <svg class="dg-svg" viewBox="0 0 340 422" role="img" aria-labelledby="dg-t-voice" focusable="false">
+      <title id="dg-t-voice">Teaching the AI our voice: ${esc(steps.map((s) => s.label).join(', '))}, and back to the rules until it holds.</title>
+      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${arrow(2, 'M130 70V98')}
+      ${arrow(3, 'M130 156V184')}
+      ${arrow(4, 'M130 242V270')}
+      ${arrow(4, 'M238 302H292V130H244')}
+      <text class="dg-note ${state(4, at)}" data-step="4" x="312" y="216" text-anchor="middle" transform="rotate(-90 312 216)">not yet, so fix a rule</text>
+      ${arrow(5, 'M130 328V356')}
+      <text class="dg-note ${state(5, at)}" data-step="5" x="148" y="347">it holds</text>
+      ${pill(1, 44, pieces, pile)}
+      ${pill(2, 130, rules)}
+      ${pill(3, 216, draft)}
+      ${pill(4, 302, holds)}
+      ${pill(5, 388, skill)}
+    </svg>`;
+}
+
+const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, voice: voiceSvg, needs: needsSvg, ship: shipSvg };
 
 // A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
 // through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.

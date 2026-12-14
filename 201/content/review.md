@@ -152,6 +152,7 @@ Needed: move 1
 - The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
 - What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
 - New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside move 1's slide 5?
+- New in v0.58. An eighth picture, How do we teach it our own voice?, draws move 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
 
 ## toys.md
 
@@ -191,6 +192,7 @@ Needed: move 2
 - The lines on switching off training in four tools.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 4 now asks first (v0.29): how many principals were already using AI, before RAND's figure shows. Are the three wrong answers fair guesses?
+- New in v0.58. Slide 8, on teaching it our own voice, now draws the routine as a picture under the task, with a link to step through it. Is the slide still easy to read from the back of the room?
 
 ## sessions/move3.md
 
