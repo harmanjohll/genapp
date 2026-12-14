@@ -10,13 +10,21 @@ import { esc } from './md.js';
 import { formatDate } from './schedule.js';
 import { savedPlans, cleanPlans } from './plans.js';
 import { savedShowcase, cleanShowcase } from './showcase.js';
+import { tries, mergeTries } from './checks.js';
 
 const WEEK = 7 * 86400000;
 const entries = () => store.get('journal', []);
+// The practice tasks tried, by move, with the day: { '1': '2027-02-23' }.
+const practiceTried = () => {
+  const t = store.get('practice', {});
+  const out = {};
+  if (t && typeof t === 'object') for (const n of ['1', '2', '3', '4', '5']) if (/^\d{4}-\d{2}-\d{2}$/.test(t[n] || '')) out[n] = t[n];
+  return out;
+};
 
 // A short fingerprint of everything written, so we can tell whether it changed since the last backup.
 function fingerprint() {
-  const s = JSON.stringify([entries(), savedPlans(), savedShowcase()]);
+  const s = JSON.stringify([entries(), savedPlans(), savedShowcase(), tries(), practiceTried()]);
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
   return `${s.length}.${h.toString(36)}`;
@@ -61,7 +69,7 @@ export function backupLine() {
 
 export function backupText() {
   const list = entries().slice().sort((a, b) => (a.created < b.created ? -1 : 1));
-  return JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list, plans: savedPlans(), showcase: savedShowcase() }, null, 2);
+  return JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list, plans: savedPlans(), showcase: savedShowcase(), checks: tries(), practice: practiceTried() }, null, 2);
 }
 
 export function markBackup() {
@@ -113,10 +121,19 @@ export function restoreFrom(raw) {
   const addedCards = Object.keys(theirCards).filter((d) => !cards[d]);
   for (const d of addedCards) cards[d] = theirCards[d];
   if (addedCards.length) store.set('showcase', cards);
+  // Check tries and practice tasks come back too, since they are the record of what was done (v0.40).
+  const addedTries = mergeTries(data.checks);
+  const done = practiceTried();
+  const theirDone = data.practice && typeof data.practice === 'object' ? data.practice : {};
+  const addedDone = ['1', '2', '3', '4', '5'].filter((n) => !done[n] && /^\d{4}-\d{2}-\d{2}$/.test(theirDone[n] || ''));
+  for (const n of addedDone) done[n] = theirDone[n];
+  if (addedDone.length) store.set('practice', { ...(store.get('practice', {}) || {}), ...done });
   const parts = [
     `${valid.length} ${valid.length === 1 ? 'entry' : 'entries'}`,
     added.length ? `${added.length} ${added.length === 1 ? 'plan' : 'plans'}` : '',
     addedCards.length ? `${addedCards.length} showcase ${addedCards.length === 1 ? 'card' : 'cards'}` : '',
+    addedTries ? `${addedTries} ${addedTries === 1 ? 'try' : 'tries'} at the knowledge checks` : '',
+    addedDone.length ? `${addedDone.length} practice ${addedDone.length === 1 ? 'task' : 'tasks'} tried` : '',
   ].filter(Boolean);
   const said = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0];
   return `Restored ${said}. Anything already on this phone was kept as it was.`;
@@ -168,7 +185,7 @@ export async function keep() {
     <p class="aside">Trying the course again from the start, or passing this phone to someone else? <a href="#/reset">Start afresh on this phone</a></p>
     <details class="how">
       <summary>How this screen works</summary>
-      <p>A backup is one file with your journal, your plans and your showcase cards. Keep it somewhere private, such as your own files; it holds everything you wrote. A restore adds only what this phone does not have yet, so nothing here is overwritten.</p>
+      <p>A backup is one file with your journal, your plans, your showcase cards, and your record of practice tasks and knowledge checks. Keep it somewhere private, such as your own files; it holds everything you wrote. A restore adds only what this phone does not have yet, so nothing here is overwritten.</p>
       <p>Today reminds you to make a backup when your writing has changed and your last backup is a week old, or there is none yet.</p>
     </details>`;
 }

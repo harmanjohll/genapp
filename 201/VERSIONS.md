@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.40 (14 Dec 2026): your record, everything we have done with its date
+
+- Your record gathers the course in one place, as Coursera does: each move's practice task and knowledge check, the 30, 60 and 90 day plans, the showcase cards and the learning logs, each with its date, and a count of how much is done.
+- Everything, by date, lists each thing we did, newest first, so we can see the course as we went through it. A download gives the same lines as a plain text file, to keep or to send.
+- The record shows what we did and when, and none of what we wrote, so we can share it without sharing our thinking (decision 52).
+- The backup now carries the check tries and the practice tasks too, so a new phone gets the record back. It is in the menu under Yours, on this phone, and the checks list links to it.
+
+Try it: #/record
+
 ## v0.39 (14 Dec 2026): a knowledge check for each move, and every try kept
 
 - Harman asked for assessment that can be traced. Each move now has a check of five questions, to take after its session. Four right is a pass, and we can try as often as we like.
