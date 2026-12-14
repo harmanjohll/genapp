@@ -18,7 +18,7 @@ import { resultBody } from './checks.js';
 const mark = (s) => [...String(s)].reduce((h, c) => ((h * 33) ^ c.charCodeAt(0)) >>> 0, 5381).toString(36);
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
-const HEAD = /^(Id|Move|Kind|Bins|Taught in|Time):\s*(.+)$/;
+const HEAD = /^(Id|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
 function parseToy(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -47,7 +47,7 @@ function parseToy(sec) {
   const id = /^[a-z][a-z0-9]{0,19}$/.test(f.id || '') ? f.id : '';
   const taught = /^#\/[\w/]*$/.test(f['taught in'] || '') ? f['taught in'] : '';
   if (!id || !kind || items.length < 2 || (kind === 'sort' && bins.length < 2)) return null;
-  return { id, move: Number(f.move) || 0, kind, bins, title: sec.title, lede: renderMd(lede.join('\n')).html, taught, time: f.time || '', items, v: mark(sec.body) };
+  return { id, move: Number(f.move) || 0, kind, bins, lines: kind === 'flag' ? (f.lines || 'The lines') : '', title: sec.title, lede: renderMd(lede.join('\n')).html, taught, time: f.time || '', items, v: mark(sec.body) };
 }
 
 export function parseToys(src) {
@@ -144,7 +144,7 @@ function sortItems(toy) {
 function flagItems(toy) {
   return `
       <fieldset class="toy-letter" data-letter>
-        <legend>The letter: tap each line you would change</legend>
+        <legend>${esc(toy.lines)}: tap each line you would change</legend>
         ${toy.items.map((it, k) => `
         <div class="flag-row" data-q="${k}">
           <label class="flag-line"><input type="checkbox" name="q${k}" value="1"> <span class="flag-text">${inline(it.text)}</span></label>

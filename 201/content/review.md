@@ -155,6 +155,8 @@ Needed: move 1
 - New in v0.41. Three toy problems, each about five minutes on made up material: where ten tasks from our week should go, what to change in an AI's letter to parents, and which line of an agent's prompt is its goal, its check or its finish line. Are these the calls you would want leaders to practise?
 - Where does it go? puts our own staff survey, with the names taken out, on Pair or AIBots, and ranking teachers for performance grades under Not on any AI. Do both match how you hold the line at school?
 - The letter reuses the Science Fair notes from move 1's practice task, with four planted slips: a wrong date, the 2E allergy line, refreshments the notes never mention, and a lost reply date. Too easy, or about right for a first try?
+- New in v0.45. Four harder problems ask leaders to use the course on something new, after audit 42 found the checks testing recall: a plainer version of a made up exam rule that loses a number, turns a rule round and softens it (move 2); an agent's summary of the move 3 survey that keeps the car park, drops the photocopier, says most staff and invents a Head of Department (move 3); a parent letter skill that guesses missing dates, asks for names and health needs, and signs as the Principal (move 4); and a showcase turn that puts the duty roster on a public page, stretches one tester's ten minutes to every teacher, and skips what broke (move 5). Do these match the calls you want leaders to make on their own, and is any of them a stretch?
+- The exam rule in the move 2 problem is made up. Is it close enough to how our schools run medical certificates to ring true, without reading as any one school's policy?
 
 ## sessions/index.md
 

@@ -309,6 +309,7 @@ const REVIEW = (() => {
       const lines = sec.split(/^### /m).slice(1);
       lines.forEach((l, i) => { if (!/^(Fine|Change):\s*\S/m.test(l)) bad.push(`${title}, line ${i + 1}: say Fine: or Change:, with why`); });
       if (!t.items.some((it) => it.answer === 1) || !t.items.some((it) => it.answer === 0)) bad.push(`${title}: a flag needs some lines to change and some that are fine`);
+      if (!/^Lines:\s*\S/m.test(sec.split(/^### /m)[0])) bad.push(`${title}: no Lines line naming what we read, such as Lines: The letter`);
     }
     const right = t.items.map((it) => it.answer);
     if (toyScore(t, right) !== t.items.length) bad.push(`${title}: every right answer scores ${toyScore(t, right)}, want ${t.items.length}`);
@@ -1840,7 +1841,7 @@ async function toysFlow() {
     if (!data || !draft || !loop) throw new Error('content/toys.md lacks the data, draft or loop problem');
     await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.toy-item');
-    if (!/0 of 3 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if (!/0 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('.toy-item')).length !== toys.length) problems.push('the list does not show every toy problem');
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the toy problems: ${v}`));
@@ -1894,11 +1895,26 @@ async function toysFlow() {
     if ((await p.$$('.flag-row.flagged')).length !== marked.length || await p.$('#toy-form button[type=submit]')) problems.push('looking back does not show the lines as they were marked, or offers a check');
     if ((await saved()).draft?.length !== 1) problems.push('looking back saved a try');
 
-    // The list counts the pass, and every try has a line.
+    // A problem that asks us to use the course on something new (v0.45): the flag names what we read, and every
+    // line right is a pass.
+    const survey = toys.find((t) => t.id === 'survey');
+    if (!survey) throw new Error('content/toys.md lacks the survey problem');
+    await p.goto(`${base}/201/#/toys/survey`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#toy-form [data-letter]');
+    if ((await p.textContent('#toy-form legend')).trim() !== "The agent's summary: tap each line you would change") problems.push(`the survey problem's lines are headed "${(await p.textContent('#toy-form legend')).trim()}"`);
+    for (const [k, it] of survey.items.entries()) if (it.answer === 1) await p.check(`input[name="q${k}"]`);
+    await p.click('#toy-form button[type=submit]');
+    await p.waitForSelector('#check-result:not([hidden])');
+    const sv = (await p.textContent('#check-result')).replace(/\s+/g, ' ');
+    const sc = survey.items.filter((it) => it.answer === 1).length;
+    if ((await p.textContent('#result-h')).trim() !== `${survey.items.length} of ${survey.items.length}` || !/Passed/.test(sv) || !sv.includes(`You found ${sc} of the ${sc} lines to change, and left every fine line alone.`)) problems.push(`a perfect try at the survey problem reads "${sv.slice(0, 200)}"`);
+    if (!(await p.$('#check-result a[href="#/slides/move3/8"]'))) problems.push('the survey problem does not link back to where we learn it');
+
+    // The list counts the passes, and every try has a line.
     await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.toy-item');
-    if (!/1 of 3 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
-    if ((await p.$$('table.tries tbody tr')).length !== 2) problems.push('the list does not show a line for each try');
+    if (!/2 of 7 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if ((await p.$$('table.tries tbody tr')).length !== 3) problems.push('the list does not show a line for each try');
     if (!/Best 9 of 10, passed/.test(await p.textContent('.toy-item[data-toy="data"]'))) problems.push('the list does not show the best try');
     await p.goto(`${base}/201/#/toys/loop/review`, { waitUntil: 'networkidle' });
     if (!(await heading('Nothing to look back on yet'))) problems.push('looking back with no try does not say so');
@@ -2084,7 +2100,7 @@ async function recordFlow() {
     await p.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.record-sum');
     const sum = (await p.textContent('#sum-h')).trim();
-    if (sum !== '4 of 18 done') problems.push(`the record says "${sum}", want 4 of 18 done (two practice tasks, one check and one toy problem passed)`);
+    if (sum !== '4 of 22 done') problems.push(`the record says "${sum}", want 4 of 22 done (two practice tasks, one check and one toy problem passed)`);
     const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
     const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
@@ -2099,7 +2115,7 @@ async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes('Done so far: 4 of 18.') || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes('Done so far: 4 of 22.') || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
@@ -2116,7 +2132,7 @@ async function recordFlow() {
     q.on('pageerror', (e) => errs.push(e.message));
     await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '0 of 18 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
+    if ((await q.textContent('#sum-h')).trim() !== '0 of 22 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
     await q.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
     const restore = async () => {
       await q.waitForSelector('#keep-status');
@@ -2132,7 +2148,7 @@ async function recordFlow() {
     if (after.move1?.length !== 2) problems.push(`restoring twice leaves ${after.move1?.length} tries, want 2`);
     await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '4 of 18 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
+    if ((await q.textContent('#sum-h')).trim() !== '4 of 22 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
     await c2.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
