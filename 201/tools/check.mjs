@@ -2213,13 +2213,17 @@ async function diagramsFlow() {
   const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
   const at = () => p.evaluate(() => ({ count: document.querySelector('.dg-count')?.textContent.trim(), on: document.querySelectorAll('#dg .dg-on').length, later: document.querySelectorAll('#dg .dg-later').length, back: document.querySelector('[data-dg-back]')?.disabled, next: document.querySelector('[data-dg-next]')?.textContent.trim() }));
   try {
+    // Every drawing in diagrams.js, and the schema, read from the code and the content (v0.56).
+    const { SHAPES, parseDiagrams } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
+    const pictures = parseDiagrams(readFileSync(join(APP, 'content/diagrams.md'), 'utf8').replace(/\r/g, '')).list;
+    const drawn = Object.keys(SHAPES).length;
     await openScreen(p, `#/diagrams`);
     await p.waitForSelector('.dg-item');
-    if ((await p.$$('.dg-item')).length !== 6 || (await p.$$('.dg-thumb svg')).length !== 5) problems.push('the list does not show six pictures, five of them drawn small');
+    if ((await p.$$('.dg-item')).length !== drawn + 1 || (await p.$$('.dg-thumb svg')).length !== drawn) problems.push(`the list does not show ${drawn + 1} pictures, ${drawn} of them drawn small`);
     if ((await p.$$('.dg-thumb .dg-later')).length) problems.push('a small drawing on the list is not drawn whole');
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the pictures: ${v}`));
-    for (const [id, n] of [['loop', 6], ['layers', 5], ['data', 4], ['needs', 4], ['ship', 5]]) {
+    for (const [id, n] of Object.entries(SHAPES)) {
       await openScreen(p, `#/diagrams/${id}`);
       await p.waitForSelector('#dg');
       let a = await at();
@@ -2282,7 +2286,7 @@ async function diagramsFlow() {
     // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
     await openScreen(p, `#/moves`);
     await p.waitForSelector('.move-card');
-    for (const [n, id] of [[1, 'data'], [3, 'loop'], [3, 'layers'], [4, 'needs'], [5, 'ship']]) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
+    for (const [n, id] of pictures.filter((d) => SHAPES[d.id]).map((d) => [Number(d.move), d.id])) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
     await openScreen(p, `#/keep`);
     await p.waitForSelector('[data-keep-backup]');
     if (!(await p.$('main a[href="#/diagrams/keeps"]'))) problems.push('the keep screen does not link to what the app keeps');

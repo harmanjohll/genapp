@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.56 (14 Dec 2026): a picture for the day the line is crossed
+
+- How it fits together now holds seven pictures. The new one, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner.
+- It builds a step at a time like the others, and move 1 links to it beside the data line. With the toy problem from v0.53 and the case in move 1's check from v0.55, the breach read is now something we can see, practise and be checked on.
+- The picture of the five steps that put a tool live and this one now share one drawing, sized to their steps, and the checks read every picture from the code rather than a list typed into the suite.
+
+Try it: #/diagrams/breach
+
 ## v0.55 (14 Dec 2026): a case in every knowledge check
 
 - Audit 42 found that the checks asked us mostly to recall the slides, so a leader who sat the session could ace them on a first try (F46). One question in each move is now a case, which asks us to use the move's idea on something the slides do not show.

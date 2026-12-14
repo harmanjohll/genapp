@@ -150,6 +150,7 @@ Needed: move 1
 - New in v0.47. Two more pictures: what the AI needs from us (a skill, a connector and memory, with the 101's hawker pictures, and a Project framing the skill and the AI) on move 4's slide 4, and the five steps that put a tool live, from the 101's Segment 6, on move 5's slide 4. Do they say what the slides say, and is the Project frame fair to how you explain it?
 - The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
 - What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
+- New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside move 1's slide 5?
 
 ## toys.md
 
