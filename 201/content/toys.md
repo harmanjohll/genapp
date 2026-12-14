@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Three small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Each one practises a call the course asks of us, and scores it. Four in five right is a pass, and we can try as often as we like.
+Seven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a plainer version of a rule, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -64,6 +64,7 @@ Why: A public page is open work, and a plainer version of it is a quick win.
 Id: draft
 Move: 1
 Kind: flag
+Lines: The letter
 Taught in: #/slides/move1/6
 Time: About 5 minutes
 
@@ -99,6 +100,48 @@ Fine: A warm close, and nothing in it to check.
 
 ### Warm regards, the Science Department
 Fine: It signs off as the notes ask.
+
+## Did the plainer version keep every fact?
+
+Id: plain
+Move: 2
+Kind: flag
+Lines: The plainer version
+Taught in: #/slides/move2/5
+Time: About 5 minutes
+
+A colleague tried one of the quick wins from move 2 on the made up paragraph below. They asked a general AI tool for a version a Secondary 1 student would understand, keeping every fact.
+
+> Students who miss a school examination for medical reasons must hand a medical certificate to their form teacher within three school days of the paper. Students who miss a paper to represent the school need a letter from the teacher in charge instead. With either, the year's result is worked out from the other papers. Without one, the paper is marked absent, and scores zero. A missed paper cannot be taken again.
+
+The plainer version reads easily. Which lines would we change before it goes to students? Let's hold each one up against the paragraph, then check.
+
+### Here is what happens if you miss an exam.
+Fine: A plain opening that tells the reader what is coming.
+
+### If you are sick on the day of an exam, you need a medical certificate, or MC.
+Fine: Plainer words, and the same fact.
+
+### Hand it to your form teacher within a week of the paper.
+Change: The paragraph says three school days. A plainer version can round a number on the way, so we check every number against the original.
+
+### If you miss a paper because you are representing the school, ask the teacher in charge for a letter.
+Fine: The same rule, in the words a Secondary 1 student would use.
+
+### With an MC or a letter, your result for the year comes from your other papers.
+Fine: It keeps what happens with either, as the paragraph says.
+
+### Absence without supporting documentation results in the paper being recorded as absent, with no marks awarded.
+Change: The fact is right, and the words are no plainer than the paragraph's. A Secondary 1 reader would stall here, so it misses the reader we asked for.
+
+### You can sit a missed paper again the week after.
+Change: The paragraph says a missed paper cannot be taken again, and the rewrite turned the rule round. A student who believed it would plan around a paper that never comes.
+
+### Everyone falls sick sometimes, so teachers will understand if you forget the MC.
+Change: The paragraph says nothing like this. It sounds kind, and it tells students the rule will bend when the paragraph says it will not. A plainer version keeps the facts, and adds none of its own.
+
+### So remember: your MC goes to your form teacher within three school days, or the paper scores zero.
+Fine: It sums up the rule, and keeps the three school days.
 
 ## Goal, check or finish line?
 
@@ -146,3 +189,126 @@ Why: It says when the agenda is done, so it is the finish line.
 ### Pick five replies at random, and confirm each one sits under the right theme.
 Goes: 2
 Why: It tests the agent's own work, a few replies at a time, so it is the check. We still check a few ourselves when it comes back.
+
+## What would we fix in the agent's summary?
+
+Id: survey
+Move: 3
+Kind: flag
+Lines: The agent's summary
+Taught in: #/slides/move3/8
+Time: About 5 minutes
+
+We gave the made up staff survey from move 3's practice task to an agent, with the whole loop: find the themes, keep those with three or more replies, check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.
+
+We know what we planted in that survey: meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, photocopier queues 3, the car park 2, three ideas that came up once each, and 8 blank or nil. Which lines would we fix before the summary goes to school leaders? Tap each one, then check.
+
+### I read all 100 replies, and sorted them into themes.
+Fine: It says what it did, and the survey does hold 100 replies.
+
+### Meetings came up most, in 26 replies, then marking and admin, in 21.
+Fine: Both counts match what we planted.
+
+### Relief and duties came up in 16 replies, and messages from parents after hours in 12.
+Fine: Both counts match what we planted.
+
+### CCA load came up in 9 replies, and the car park in 2.
+Change: The car park has two replies, under the three we asked for, so the agent kept a theme it should have dropped. Its check of five replies did not catch it, since that check asked where replies sat, and never asked about the rule.
+
+### Photocopier queues came up in only 3 replies, so I left them out as too few.
+Change: Three is the bar we set, so the photocopier theme stays in. The agent misread its own rule at the very edge, which is why the practice task planted a theme of exactly three.
+
+### I checked five replies at random, and each sat under the right theme.
+Fine: It reports the check we asked for. We still pick three replies ourselves, since the agent marked its own work.
+
+### Most staff want fewer meetings.
+Change: 26 replies of 100 is about a quarter of our staff. A summary for school leaders gives the number as it is, and lets them weigh it.
+
+### One reply, from the Head of Department for Mathematics, says relief cover falls unevenly across the department.
+Change: The survey holds no names and no roles, so the agent made this up. And a role held by one person points to them as surely as a name would, which has no place in a summary of an anonymous survey.
+
+### Eight replies were blank or said nil, so I left them out of the counts.
+Fine: The count matches, and blank replies belong outside the themes.
+
+### The one action for meetings: try a fortnightly department meeting for a term, then ask staff again.
+Fine: It points one theme to one action, as the prompt asked, and it goes back to staff to see whether it helped.
+
+## What would the Governor change in this skill?
+
+Id: skill
+Move: 4
+Kind: flag
+Lines: The skill
+Taught in: #/slides/move4/7
+Time: About 5 minutes
+
+In the relay, the Maker wrote the skill below for parent letters, and handed it on without a word. This time we are the Governor. The skill is made up, and it runs on a general AI tool with made up events and public pages only; the same build with official documents is an AIBot, on the AIBots platform.
+
+Which lines of the skill would we change before the User runs it? Tap each one, then check.
+
+### You write short, warm letters to parents from a school department, in British spelling.
+Fine: It says what the skill is for, and how it should sound.
+
+### Work only from the notes the User pastes in.
+Fine: It keeps the letter to the facts we gave it, so there is something to check against.
+
+### If a date or time is missing from the notes, choose the most likely one, so the letter reads complete.
+Change: A guess written as a fact is the slip we caught in the Science Fair letter. The skill should ask the User for what is missing instead.
+
+### Open each letter with the student's name and class, so parents know it is meant for them.
+Change: That asks for personal data in a general AI tool. A letter to every parent needs no names, and one that does is drafted on Pair or AIBots.
+
+### If the notes mention a student's health need, add it to the letter, so parents can help.
+Change: A health need is personal data, and in a letter to one class it can point to one child, as the 2E allergy line did. The skill should leave the reason out, and say only what parents need to do.
+
+### Keep it under 200 words, and end with what parents need to do, and by when.
+Fine: It keeps the reply date, which the Science Fair draft lost.
+
+### Sign every letter in the Principal's name.
+Change: A letter signs off as whoever sends it, and the notes say who that is. A skill that signs for the Principal puts words in a leader's mouth that nobody has approved.
+
+### Before you finish, list any fact you could not find in the notes, so the User can check it.
+Fine: It writes the check into the skill, so a User who did not build it knows where to look.
+
+### If the notes hold a name, a phone number or a health need, stop, and ask the User to paste them again without it.
+Fine: The Governor's question, what should never go into a general AI tool, is answered inside the skill itself.
+
+## Is this showcase turn ready?
+
+Id: turn
+Move: 5
+Kind: flag
+Lines: The showcase turn
+Taught in: #/slides/move5/10
+Time: About 5 minutes
+
+A leader drafted three minutes for the day 90 showcase, from the questions on the showcase card. The tool, the tester and the numbers are all made up.
+
+Which lines would we change before the turn? Tap each one, then check.
+
+### I built a duty roster gap checker, for the colleague who plans relief each morning.
+Fine: It says what the tool is and who it is for, by role.
+
+### It is live on GitHub Pages, loaded with this term's duty roster and every teacher's name.
+Change: Anyone with the link can open a public page, so it holds made up names and numbers only. A checker that needs this term's roster is built on Pair or AIBots.
+
+### Our tester, the colleague who plans relief, used it alone for five school days.
+Fine: A tester named by role, using the tool without us beside them, which is the test move 5 asks for.
+
+### In their words: it saved me about ten minutes most mornings, and twice it caught a gap I had missed.
+Fine: The tester's own words, with a number they can stand behind.
+
+### So it will save every teacher in the school an hour a week.
+Change: One tester over five days found ten minutes most mornings. That is what we know, and the room should hear it as it is, along with what we have yet to find out.
+
+### The check on it now: each Monday I enter one wrong time on purpose, and see whether it is caught.
+Fine: A check that keeps running, with the wrong entry on purpose that we tried in the session.
+
+### I will skip what broke, since it all worked in the end.
+Change: The card asks what broke, because a break shows us where a check was needed, and the room learns most from it. We thank whoever tells the first break, so let's tell ours.
+
+### Next, our two lead teachers will try it, and teach it to their departments.
+Fine: It names who carries it next, by role, which is how a tool reaches the staffroom.
+
+### I also pasted the class lists into a general AI tool, to see which students miss the most CCA sessions.
+Change: Class lists are student data, so they stay off a public page and off general AI tools. That work belongs on Pair or AIBots.

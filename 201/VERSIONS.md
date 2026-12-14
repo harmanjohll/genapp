@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.45 (14 Dec 2026): four toy problems that ask us to use what we learned
+
+- Audit 42 found that the checks and toys mostly asked us to recall what a slide said (F46). Four new toy problems hand us something we have not seen and ask what we would change before it goes any further: a plainer version of an exam rule that drifts from its source (move 2), an agent's summary of the made up staff survey, held up against the counts we planted (move 3), a parent letter skill read as the Governor in the relay (move 4), and a draft showcase turn (move 5).
+- Every move now has at least one toy problem, so Today's line for each move can step on to one once its check is passed.
+- Each flag names what we are reading, such as the skill or the agent's summary, where it used to say the letter for every one.
+- All seven are drafts for Harman's review, and the record now counts 22 things to do.
+
+Try it: #/toys/survey
+
 ## v0.44 (14 Dec 2026): pictures on the slides, and on the big screen
 
 - Audit 42 found that the pictures could not reach the big screen (F49). A slide can now hold a picture with one line, such as `Picture: loop`. It is drawn whole on the slide, on every phone and on the big screen, with a link to step through it.
