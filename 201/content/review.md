@@ -137,6 +137,15 @@ Needed: move 1
 - The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
 - The 101's clear breach read (named wellbeing notes pasted into a public chatbot) is not taught anywhere in the 201 yet, so it is not in a check. Shall we add it to move 1's slides, and then to its check?
 
+## diagrams.md
+
+Shows at: #/diagrams
+Needed: move 1
+
+- New in v0.42. Four pictures that build a step at a time: an agent's loop and its five layers from move 3, the data line from move 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
+- The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
+- What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
+
 ## toys.md
 
 Shows at: #/toys

@@ -36,6 +36,9 @@ export function holdings() {
 }
 
 const hasWork = (h = holdings()) => h.entries + h.plans + h.cards > 0;
+// Tries at the checks and toy problems, and practice tasks tried: the record, which a backup carries too (v0.42).
+const triesIn = (all) => Object.values(all).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0);
+const recordHeld = () => triesIn(tries()) + triesIn(toyKept.all()) + Object.keys(practiceTried()).length;
 
 function lastBackup() {
   const b = store.get('backup');
@@ -155,7 +158,9 @@ export async function keep() {
     h.entries ? count(h.entries, 'journal entry', 'journal entries') : '',
     h.plans ? count(h.plans, 'plan', 'plans') : '',
     h.cards ? count(h.cards, 'showcase card', 'showcase cards') : '',
+    recordHeld() ? 'your record of checks, toy problems and practice tasks' : '',
   ].filter(Boolean);
+  const any = items.length > 0;
   const holds = items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : items[0];
   const home = onHomeScreen();
   return `
@@ -164,13 +169,14 @@ export async function keep() {
     <p>Everything you write here (your journal, your plans and your showcase cards) is kept in this browser, on this phone, and nowhere else. That keeps it private. It also means a backup now and then is the surest way to keep it, because a lost or reset phone takes it all with it.</p>
     <section class="card next" aria-labelledby="keep-now">
       <h2 id="keep-now">What this phone holds</h2>
-      <p>${hasWork(h) ? `${esc(holds)}.` : 'Nothing written yet. Once you write in the journal, a plan or a showcase card, a backup will keep it safe.'}</p>
+      <p>${any ? `${esc(holds.charAt(0).toUpperCase() + holds.slice(1))}.` : 'Nothing written yet. Once you write in the journal, a plan or a showcase card, a backup will keep it safe.'}</p>
       <p>${b ? `Your last backup was on ${esc(backupDay(b))}.` : 'You have not made a backup on this phone yet.'}${kept ? ' This browser has also agreed to keep your work for you.' : ''}</p>
       <p class="actions">
-        <button class="button" type="button" data-keep-backup${hasWork(h) ? '' : ' disabled'}>Make a backup</button>
+        <button class="button" type="button" data-keep-backup${any ? '' : ' disabled'}>Make a backup</button>
         <label class="button quiet file-button">Restore a backup<input class="visually-hidden" type="file" accept=".json,application/json" data-keep-restore></label>
       </p>
       <p id="keep-status" class="status" role="status"></p>
+      <p><a href="#/diagrams/keeps">Everything this app keeps on your phone, and whether any of it leaves</a></p>
     </section>
     <section class="card" aria-labelledby="keep-iphone">
       <h2 id="keep-iphone">On an iPhone</h2>
