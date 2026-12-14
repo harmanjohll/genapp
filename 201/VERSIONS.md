@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.59 (14 Dec 2026): a toy problem on whether the draft kept our voice
+
+- Move 2 now has two toy problems. The new one, Did the draft keep our voice?, picks up slide 8's task and the picture from v0.58: a made up principal's five rules of voice, as the AI wrote them down from three published pieces, and a new piece for parents on a reading period.
+- Five of its nine lines break a rule (one person's credit where the school speaks as we, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date), and four keep to them. Each answer says which rule, and why.
+- It is scored like the others and kept on this phone with its date, so it shows on Today's line for move 2 and in Your record.
+
+Try it: #/toys/voice
+
 ## v0.58 (14 Dec 2026): a picture for teaching the AI our voice
 
 - Move 2 was the one move without a picture. How it fits together now holds eight, and the new one, How do we teach it our own voice?, draws slide 8's routine from the 101: three pieces we have already published, the rules of our voice that the AI writes down, a new draft in that voice, and whether it holds.
