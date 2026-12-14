@@ -13,16 +13,20 @@ import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { checks, wireChecks, loadChecks, tries, best, passMark } from './checks.js';
 import { toyKept } from './tries.js';
-// The toy problems load when first opened, to keep the start light (v0.41).
-const toysModule = () => import('./toys.js');
-const toys = (rest, ctx) => toysModule().then((m) => m.toys(rest, ctx));
-// So do the pictures (v0.42).
-const diagramsModule = () => import('./diagrams.js');
-const diagrams = (rest) => diagramsModule().then((m) => m.diagrams(rest));
 
-// Screens a leader opens now and then load when first opened, so Today stays light (v0.48). The slides load on a
-// session day too, for Today's links to the decks. A failed load is not kept, so the next visit tries again.
-const lazy = (load) => { let p = null; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+// Screens a leader opens now and then load when first opened, so Today stays light (v0.41, v0.42, v0.48). The slides
+// load on a session day too, for Today's links to the decks. A failed load is not kept, so the next visit tries again.
+// Every such screen loads the same way (v0.52, audit 49, F54). started() gives the load in hand without starting one.
+const lazy = (load) => {
+  let p = null;
+  const get = () => (p ||= load().catch((e) => { p = null; throw e; }));
+  get.started = () => p;
+  return get;
+};
+const toysModule = lazy(() => import('./toys.js'));
+const toys = (rest, ctx) => toysModule().then((m) => m.toys(rest, ctx));
+const diagramsModule = lazy(() => import('./diagrams.js'));
+const diagrams = (rest) => diagramsModule().then((m) => m.diagrams(rest));
 const slidesModule = lazy(() => import('./slides.js'));
 const journalModule = lazy(() => import('./journal.js'));
 const reviewModule = lazy(() => import('./review.js'));
@@ -70,9 +74,7 @@ const ctx = {
 const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
 
 // The live room loads only when one of its screens opens (v0.32, audit 28, F28), so Today does not wait for it.
-// A failed load is not kept, so the next visit tries again.
-let liveRoom = null;
-const liveModule = () => (liveRoom ||= import('./live.js').catch((e) => { liveRoom = null; throw e; }));
+const liveModule = lazy(() => import('./live.js'));
 const live = async (rest, c) => (await liveModule()).live(rest, c);
 const screen = async (rest, c) => (await liveModule()).screen(rest, c);
 const host = async (rest, c) => (await liveModule()).host(rest, c);
@@ -80,10 +82,12 @@ const routes = { today, schedule, group, menu, course, moves, read, examples, jo
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
-  const [, routeName, rest] = location.hash.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
+  const drawing = location.hash;
+  const [, routeName, rest] = drawing.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
   const name = routeName || 'today';
   const view = routes[name] || notFound;
-  if (!LIVE.has(name) && liveRoom) await liveRoom.then((m) => m.leaveLive(), () => {});   // a live room stays open only on its own screens
+  const room = liveModule.started();
+  if (!LIVE.has(name) && room) await room.then((m) => m.leaveLive(), () => {});   // a live room stays open only on its own screens
   document.documentElement.dataset.view = name;   // the screen view sets its own size of type
 
   main.setAttribute('aria-busy', 'true');
@@ -123,6 +127,8 @@ async function render() {
   }
   if (!firstRender) window.scrollTo(0, 0);
   firstRender = false;
+  // Marks main with the address it has drawn and wired, so the checks know the new screen is ready (v0.52, audit 49, F53).
+  main.dataset.drawn = drawing;
 }
 
 // ---------- screens ----------

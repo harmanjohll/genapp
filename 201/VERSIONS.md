@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.52 (14 Dec 2026): the checks wait for each screen to draw
+
+- Audit 49 found that two checks had failed because of the suite rather than the app (F53). Moving to a new screen by changing only the end of the address does not reload the page, so a check could read the old screen before the new one drew.
+- The app now marks each screen with the address it has drawn, once it is ready, and every one of the suite's 85 moves between screens waits for that mark. A new check fails if a move skips it.
+- The toy problems, the pictures and the live room now load the same way as the other screens that load when first opened, so a failed load is always tried again on the next visit (F54). The checks also make sure the content guide names every picture a slide may use.
+- Nothing a leader sees changes.
+
+Try it: #/diagrams
+
 ## v0.51 (14 Dec 2026): how a change goes live, written down
 
 - Audit 49 found that the steps that put a change live sat only in Claude's working folder, which goes when a session ends, and that Harman's own path, an edit on GitHub, was written nowhere (F52).

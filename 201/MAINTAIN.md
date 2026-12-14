@@ -28,7 +28,7 @@ What it skips: nothing in the app. It cannot judge whether the words say what Ha
 
 - `content/`: every word a leader reads, in Markdown, with its formats in `content/README.md`.
 - `assets/`: the app itself, in plain JavaScript modules and one style sheet. `app.js` routes each address to its screen.
-- `tools/check.mjs`: the checks. `tools/ship.sh`: the release script above.
+- `tools/check.mjs`: the checks. A flow moves between screens with its `openScreen` helper, which waits until the app has drawn the new screen. `tools/ship.sh`: the release script above.
 - `docs/decisions.md`: every decision since the brief, and why. It wins where the brief differs. Please add one for any change that touches data or security.
 - `audits/`: an audit after every seventh version, each led by a different reader of the course.
 - `VERSIONS.md`: what each version changed, newest first. `PORTABILITY.md`: what moves, and how, when the course leaves GitHub Pages for Cloudflare.
