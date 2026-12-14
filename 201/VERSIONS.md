@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.64 (14 Dec 2026): names out of published writing, and a Pages site open to anyone
+
+- Audit 63 found that the voice task treated writing we have already published as safe to paste, though a newsletter piece or a speech often names students and staff (F58). Move 2's slide 8, its picture, its toy problem and its knowledge check now ask us to take the names out first, or to pick pieces that have none.
+- It also found that the toy problem on fixing a tool could be read to mean a private repository keeps a page private (F59). That answer, and the last of the five steps to a live link, now say the page is open to anyone with the link even from a private repository on a paid account, as GitHub's own guide says.
+- A new check holds all six places to it, and decision 60 records the change. Both tighten the data line, and loosen nothing.
+
+Try it: #/slides/move2/8
+
 ## v0.63 (14 Dec 2026): a picture for what happens once a tool is live
 
 - How it fits together now holds nine pictures. The new one, What happens once it is live?, carries on where the five steps to a live link stop, with move 5's slides 7 to 10 in five steps: live with a link, one colleague tries it without us, whether it saved them time or added to their load, three lines of help for the next person, and our three minutes at day 90.

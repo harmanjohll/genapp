@@ -110,7 +110,7 @@ Time: 10 minutes
 
 Task: 10 minutes. Paste three things you have written and already published, such as a newsletter piece or a speech you have given. Ask the AI to work out the rules of your voice and write them down, then ask it to draft something new in that voice, and see whether it holds.
 
-Only writing that is already public, please, and nothing from a staff or student file. Official writing goes to Pair or AIBots.
+Only writing that is already public, please, with the names of students and staff taken out, and nothing from a staff or student file. Official writing goes to Pair or AIBots.
 
 Picture: voice
 

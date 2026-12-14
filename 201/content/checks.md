@@ -133,7 +133,7 @@ Taught in: #/slides/move2/5
 
 ### We want a general AI tool to learn our own voice. What do we give it?
 
-- Three pieces we have already published, such as a newsletter piece or a speech
+- Three pieces we have already published, with the names taken out, such as a newsletter piece or a speech
 - Last term's letters to named parents
   Why not: Letters to named parents carry personal data. They stay off general tools.
 - Our draft budget paper, to show our formal voice
@@ -141,7 +141,7 @@ Taught in: #/slides/move2/5
 - Nothing, since it already knows how principals write
   Why not: It knows how principals in general tend to write. Our voice is ours, and it needs to see it.
 Answer: 1
-Why: Writing that is already public is safe to share. We ask the tool to work out the rules of our voice, then to draft something new in it, and we see whether it holds.
+Why: Writing that is already public is open work once we take out the names of any students or staff in it. We ask the tool to work out the rules of our voice, then to draft something new in it, and we see whether it holds.
 Taught in: #/slides/move2/8
 
 ## Move 3
