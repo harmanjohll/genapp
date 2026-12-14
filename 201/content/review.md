@@ -140,6 +140,7 @@ Needed: move 1
 - The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
 - New in v0.54. A certificate of completion at #/record/certificate, made on the phone from the record: each move with the day its practice task was tried and its check first passed, and no scores. A leader types a name to print it, and the app never keeps the name. You had not yet chosen between completion only, completion with scores, or no certificate, so this is completion only, the easiest to undo (decision 57). Should a leader need all five moves for it, and does the wording read as you would want a certificate to read?
 - New in v0.55. One question in each move is now a case, asking us to use the move's idea on something the slides do not show: the 101's clear breach read (move 1), a brief made from a circular (move 2), an agent's survey summary that says most staff (move 3), a User stuck on a skill in the relay (move 4), and a class list for a tool on GitHub Pages (move 5). Each takes the place of a question that only asked us to recall a slide. Are these the cases you would set, and is each right answer the call you would make?
+- New in v0.64. Move 2's voice question now gives the three published pieces with the names taken out, and its why says so, since a newsletter piece or a speech often names students and staff (audit 63, F58). Is that the line you hold?
 
 ## diagrams.md
 
@@ -154,6 +155,7 @@ Needed: move 1
 - New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside move 1's slide 5?
 - New in v0.58. An eighth picture, How do we teach it our own voice?, draws move 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
 - New in v0.63. A ninth picture, What happens once it is live?, carries on from the five steps to a live link with the five that follow, from move 5's slides 7 to 10: live with a link, one colleague tries it, time saved or added, three lines of help, and three minutes at day 90. The captions are ours, from the slides. Shall it go on slide 9, under the three lines task?
+- New in v0.64. The voice picture's first step now takes the names out of published pieces (F58), and the last of the five steps to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
 
 ## toys.md
 
@@ -169,6 +171,7 @@ Needed: move 1
 - New in v0.59. A second problem for move 2, on slide 8's voice task: five rules the AI wrote down from a made up principal's published pieces, and a new piece for parents with five lines that break them (one person's credit in a we voice, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date). The rules and the piece are ours. Are these the slips you see when leaders try the task?
 - New in v0.61. A second problem for move 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
 - New in v0.62. A second problem for move 5, on slide 4's five steps: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to move 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
+- New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 
 ## sessions/index.md
 
@@ -197,6 +200,7 @@ Needed: move 2
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 4 now asks first (v0.29): how many principals were already using AI, before RAND's figure shows. Are the three wrong answers fair guesses?
 - New in v0.58. Slide 8, on teaching it our own voice, now draws the routine as a picture under the task, with a link to step through it. Is the slide still easy to read from the back of the room?
+- New in v0.64. Slide 8 now asks for the names of students and staff to come out of the published pieces before they are pasted (audit 63, F58). Is that how you would put it to the room?
 
 ## sessions/move3.md
 

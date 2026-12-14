@@ -348,6 +348,30 @@ const REVIEW = (() => {
   else pass('room     every session closes by pointing to the checks');
 }
 
+// ---------- published writing has its names taken out, and a Pages site is open whatever the repository (v0.64, audit 63, F58, F59) ----------
+
+{
+  const bad = [];
+  const read = (f) => readFileSync(join(APP, 'content', f), 'utf8').replace(/\r/g, '');
+  const part = (src, cut, title) => src.split(cut).find((s) => s.startsWith(title)) || '';
+  const NAMES = /names? (of [^.]*?)?taken out|take (the )?names out|names out/i;
+  const places = [
+    ['move 2, slide 8', read('sessions/move2.md').split(/^---[ \t]*$/m).find((s) => /^## Let's teach it our own voice$/m.test(s)) || ''],
+    ['the voice picture', part(read('diagrams.md'), /^## /m, 'How do we teach it our own voice?')],
+    ['the voice toy problem', part(read('toys.md'), /^## /m, 'Did the draft keep our voice?')],
+    ["move 2's voice question", part(read('checks.md'), /^### /m, 'We want a general AI tool to learn our own voice')],
+  ];
+  for (const [where, text] of places) {
+    if (!text) bad.push(`${where} is not there; if it moved, point this check at it`);
+    else if (!NAMES.test(text)) bad.push(`${where} asks for published writing without taking the names out first (audit 63, F58)`);
+  }
+  const priv = part(part(read('toys.md'), /^## /m, 'What would we fix before we share the link?'), /^### /m, 'The repository was set to Private');
+  if (!/open to anyone/.test(priv)) bad.push('the broken tool problem no longer says a Pages site is open to anyone whatever the repository (audit 63, F59)');
+  if (!/private repository/.test(part(read('diagrams.md'), /^## /m, 'How do we put a tool live?'))) bad.push('the five steps to a live link no longer say a private repository leaves the page open to anyone (audit 63, F59)');
+  if (bad.length) fail('data     published writing loses its names first, and a Pages site is open whatever the repository', bad);
+  else pass('data     published writing loses its names first, and a Pages site is open whatever the repository');
+}
+
 // ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
 
 {

@@ -113,11 +113,11 @@ Id: voice
 Move: 2
 Taught in: #/slides/move2/8
 
-The 101's routine for teaching a general AI tool how we write, from move 2. It takes about ten minutes. Only writing we have already published goes in, never anything from a staff or student file, and official writing goes to Pair or AIBots.
+The 101's routine for teaching a general AI tool how we write, from move 2. It takes about ten minutes. Only writing we have already published goes in, with the names of any students or staff taken out first, and never anything from a staff or student file. Official writing goes to Pair or AIBots.
 
 ### Three public pieces
-Tag: already published
-Three things we have written and already published, such as a newsletter piece or a speech we have given. Writing that is already public keeps us on the open side of the data line.
+Tag: published, names out
+Three things we have written and already published, such as a newsletter piece or a speech we have given. Pieces like these often name students and staff, so we take the names out first, or pick pieces that have none, and the writing stays on the open side of the data line.
 
 ### The rules of our voice
 Tag: the AI writes them down
@@ -185,7 +185,7 @@ In Settings, then Pages, we choose Deploy from a branch, pick main and the root,
 
 ### Open the link
 Tag: after a minute or two
-After a minute or two the tool is live at our own github.io address, and anyone with the link can open it. If the page comes up blank, we check its name, where it sits, and that the repository is public.
+After a minute or two the tool is live at our own github.io address, and anyone with the link can open it, even from a private repository on a paid account. If the page comes up blank, we check its name, where it sits, and that the repository is public.
 ## What happens once it is live?
 
 Id: spread

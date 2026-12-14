@@ -192,7 +192,7 @@ Lines: The draft
 Taught in: #/slides/move2/8
 Time: About 5 minutes
 
-A principal tried move 2's voice task. They pasted three newsletter pieces they had already published, and the AI wrote down five rules of their voice:
+A principal tried move 2's voice task. They pasted three newsletter pieces they had already published, with the names taken out, and the AI wrote down five rules of their voice:
 
 1. We and our, for the school speaking together.
 2. British spelling.
@@ -200,7 +200,7 @@ A principal tried move 2's voice task. They pasted three newsletter pieces they 
 4. No exclamation marks, and no slogans.
 5. Close with what happens next, and when.
 
-Then they asked for something new, a piece for parents on a reading period that starts next term. The principal, the school and the piece are made up. On the day, only writing we have already published goes in, and official writing goes to Pair or AIBots.
+Then they asked for something new, a piece for parents on a reading period that starts next term. The principal, the school and the piece are made up. On the day, only writing we have already published goes in, with the names of any students or staff taken out, and official writing goes to Pair or AIBots.
 
 Which lines would we change before it goes out? Let's hold each one up against the five rules, then check.
 
@@ -475,7 +475,7 @@ Why: It takes a minute or two to go live, and GitHub's guide allows up to ten. W
 
 ### The repository was set to Private, and the link never comes up
 Goes: 2
-Why: On a free account, Pages publishes from public repositories only, which is why the 101's steps set it to Public, and why it holds made up data.
+Why: On a free account, Pages publishes from public repositories only, which is why the 101's steps set it to Public. The page itself is open to anyone with the link either way, even from a private repository on a paid account, so it holds made up data.
 
 ### index.html sits inside a folder called quiz, not at the top
 Goes: 1
