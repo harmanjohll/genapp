@@ -326,14 +326,38 @@ const REVIEW = (() => {
   else pass(`toys     every toy problem reads, with its answers, why, its data, and where we learn it: ${toys.length} problems`);
 }
 
+// ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
+
+{
+  const bad = [];
+  const { problemsIn } = await import(pathToFileURL(join(APP, 'assets/lint.js')).href);
+  const read = (p) => readFileSync(join(APP, 'content', `${p}.md`), 'utf8');
+  const paths = ['checks', 'toys', 'diagrams', 'practice', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
+  for (const p of paths) for (const x of problemsIn(p, read(p))) bad.push(`content/${p}.md: ${x}`);
+  const broken = [
+    ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
+    ['toys', read('toys').replace(/^Id: draft$/m, 'Id: Draft'), /^"What would we change before it goes out\?" did not read/],
+    ['checks', read('checks').replace(/^Answer: \d$/m, 'Answer: 9'), /^Question 1 on move 1 did not read: its Answer line/],
+    ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 steps under ### headings, and this has 5/],
+    ['practice', read('practice').replace(/^Move: 1$/m, 'Mvoe: 1'), /^"Spar with a draft before it goes out" did not read/],
+    ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
+  ];
+  for (const [p, src, want] of broken) {
+    const got = problemsIn(p, src);
+    if (got.length !== 1 || !want.test(got[0])) bad.push(`a line broken on purpose in content/${p}.md reads as ${JSON.stringify(got)}`);
+  }
+  if (bad.length) fail('reads    every page reads, and a line that does not is named in plain words', bad);
+  else pass(`reads    every page reads, and a line that does not is named in plain words: ${paths.length} pages, ${broken.length} breaks found`);
+}
+
 // ---------- pictures: each drawing has its steps, and the schema names every key the code saves (v0.42) ----------
 
 {
   const bad = [];
-  const { parseDiagrams } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
+  const { parseDiagrams, SHAPES } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
   const src = readFileSync(join(APP, 'content/diagrams.md'), 'utf8').replace(/\r/g, '');
   const { list } = parseDiagrams(src);
-  const want = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };
+  const want = SHAPES;
   for (const [id, n] of Object.entries(want)) {
     const d = list.find((x) => x.id === id);
     if (!d) { bad.push(`content/diagrams.md has no picture with Id: ${id}, and ${n} steps under ### headings`); continue; }
@@ -1647,11 +1671,29 @@ async function reviewFlow() {
     }
     await p.click('.review-later >> nth=0 >> summary');
     if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
+    if (await p.$('.review-fix, .review-problems')) problems.push('the review list says something did not read, on content that reads');
     await p.goto(`${base}/201/?on=2027-02-01#/review`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.review-count');
     const f2 = await folds();
     const opened = f2.map((g) => g.open);
     if (opened.slice(0, 3).join() !== 'true,true,true' || opened.slice(3).some(Boolean)) problems.push(`on 1 Feb 2027 the open dates are ${opened.join(', ')}, want the two already needed and the next one`);
+
+    // A line that does not read is named beside its page, even on a folded date, and at the top (v0.50, F51).
+    const b = await ctx.newPage();
+    b.on('pageerror', (e) => errs.push(e.message));
+    const deck = readFileSync(join(APP, 'content/sessions/move5.md'), 'utf8').replace('Picture: ship', 'Picture: Ship');
+    await b.route('**/content/sessions/move5.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: deck }));
+    await b.goto(`${base}/201/#/review`, { waitUntil: 'networkidle' });
+    await b.waitForSelector('.review-count');
+    const top = (await b.textContent('.review-fix').catch(() => '')) || '';
+    if (!/One page has a line the app could not read/.test(top) || !/Move 5 slides/.test(top)) problems.push(`with a broken Picture line, the top of the list says "${top.trim().slice(0, 160)}"`);
+    const box = b.locator('.review-item[data-path="sessions/move5"] .review-problems');
+    if (!(await box.count()) || !(await box.isVisible())) problems.push('the broken page does not show what did not read, or its date stays folded');
+    else if (!/names no picture/.test(await box.textContent())) problems.push(`the broken page says "${(await box.textContent()).trim().slice(0, 160)}"`);
+    if ((await b.$$('.review-problems')).length !== 1) problems.push('a page that reads is marked as not reading');
+    const vb = await axeScan(b);
+    if (vb.length) problems.push(...vb.map((x) => `axe on a review list with a line that did not read: ${x}`));
+    await b.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
