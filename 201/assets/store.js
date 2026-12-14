@@ -16,7 +16,7 @@ try {
 // The first time a leader saves their own writing, ask the browser to keep this site's data rather than
 // clear it when space runs low or the site goes unvisited (audit 14, F16). Safari and Chrome decide
 // without asking anyone; Firefox may ask the leader once. Asked once per browser, whatever the answer.
-const WRITTEN = new Set(['journal', 'plans', 'showcase']);
+const WRITTEN = new Set(['journal', 'plans', 'showcase', 'checks']);
 function keepOnce() {
   try {
     const s = navigator.storage;

@@ -106,6 +106,7 @@ function taskPage(page, tasks, data, n) {
       <label class="choice"><input type="checkbox" data-tried="${n}"${tried()[n] ? ' checked' : ''}> <span class="choice-name">I have tried this</span></label>
       <p id="practice-status" class="status" role="status"></p>
       <p><a href="#/journal/log">Take two minutes for a learning log about it</a></p>
+      <p><a href="#/checks/move${n}">Then check yourself on this move, in five questions</a></p>
     </section>
     ${line('Pairs with:', t['pairs with'])}
     ${t.checked ? `<p class="checked">Checked ${esc(t.checked)}</p>` : ''}

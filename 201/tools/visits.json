@@ -69,6 +69,13 @@
     "201/#/read/runsheet",
     "201/?on=2027-03-02#/read/runsheet",
     "201/#/read/runsheet/day3",
+    "201/?group=days#/checks",
+    "201/#/checks/move1",
+    {
+      "url": "201/#/checks",
+      "state": "a check taken"
+    },
+    "201/#/checks/move9",
     "201/?group=chats&on=2027-01-28",
     {
       "url": "201/#/host",
@@ -626,6 +633,54 @@
             "aaaaaaa2": 3
           }
         }
+      }
+    },
+    "a check taken": {
+      "group": "days",
+      "checks": {
+        "move1": [
+          {
+            "at": "2027-02-23T09:00:00.000Z",
+            "score": 3,
+            "of": 5,
+            "picks": [
+              2,
+              0,
+              1,
+              0,
+              1
+            ],
+            "v": "old"
+          },
+          {
+            "at": "2027-02-24T01:30:00.000Z",
+            "score": 5,
+            "of": 5,
+            "picks": [
+              2,
+              2,
+              1,
+              2,
+              1
+            ],
+            "v": "old"
+          }
+        ],
+        "move3": [
+          {
+            "at": "2027-03-02T08:00:00.000Z",
+            "score": 2,
+            "of": 5,
+            "picks": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "v": "old"
+          }
+        ]
       }
     }
   }

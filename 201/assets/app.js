@@ -15,6 +15,7 @@ import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { review } from './review.js';
 import { runsheet } from './runsheet.js';
+import { checks, wireChecks } from './checks.js';
 import { reset, wireReset } from './reset.js';
 
 const main = document.getElementById('main');
@@ -34,7 +35,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -56,7 +57,7 @@ const liveModule = () => (liveRoom ||= import('./live.js').catch((e) => { liveRo
 const live = async (rest, c) => (await liveModule()).live(rest, c);
 const screen = async (rest, c) => (await liveModule()).screen(rest, c);
 const host = async (rest, c) => (await liveModule()).host(rest, c);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -83,6 +84,7 @@ async function render() {
   if (name === 'showcase' || name === 'show') await wireShowcase(main);
   if (name === 'keep') wireKeep(main, ctx);
   if (name === 'reset') wireReset(main);
+  if (name === 'checks') await wireChecks(main, ctx);
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -295,6 +297,7 @@ async function menu() {
         <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Join with the code on the screen</span></a></li>
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace</span></a></li>
         <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">A 15 minute task for each move</span></a></li>
+        <li><a href="#/checks"><span class="menu-name">Knowledge checks</span><span class="menu-meta">Five questions for each move, and every score</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}` : 'Pick the group you are in'}</span></a></li>
       </ul>
       <h2 class="menu-group">Yours, on this phone</h2>
@@ -346,6 +349,7 @@ async function moves() {
       <h2>${esc(m.question)}</h2>
       ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
       ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this move</a></p>` : ''}
+      <p><a href="#/checks/move${m.n}">Check yourself on this move<span class="visually-hidden">, move ${m.n}</span></a></p>
     </li>`).join('');
   return `
     ${draftTag(intro.fields)}
