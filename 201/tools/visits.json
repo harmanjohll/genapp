@@ -89,6 +89,16 @@
       "state": "toys tried"
     },
     "201/#/toys/nope",
+    "201/#/diagrams",
+    "201/#/diagrams/loop",
+    "201/#/diagrams/layers",
+    "201/#/diagrams/data",
+    "201/#/diagrams/keeps",
+    {
+      "url": "201/#/diagrams/keeps",
+      "state": "a record under way"
+    },
+    "201/#/diagrams/nope",
     "201/#/record",
     {
       "url": "201/#/record",

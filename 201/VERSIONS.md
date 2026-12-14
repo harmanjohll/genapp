@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.42 (14 Dec 2026): pictures that build a step at a time, and what this app keeps
+
+- Harman asked for schematics and animation. How it fits together now holds four pictures. Three build a step at a time, with Back and Next: an agent's loop, the five layers of an agent, and the data line. Each step lights its part of the picture, and the words come from the slides it links back to.
+- What does this app keep on our phone? lists every key the app saves, what it holds, whether any of it ever leaves, and how much this phone holds now. The checks keep that list true to the code (decision 54).
+- Start afresh now names our check tries, toy problems and practice tasks among what it clears, and a backup can be made when the phone holds only those.
+- The pictures are in the menu under About the course, on the cards for moves 1 and 3, and the keep screen links to the list of what the app keeps.
+
+Try it: #/diagrams/loop
+
 ## v0.41 (14 Dec 2026): three toy problems, scored and kept
 
 - Harman asked for toy problems. Three are in, each about five minutes on made up material, and each practises a call from the course.

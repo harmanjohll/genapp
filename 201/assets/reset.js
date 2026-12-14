@@ -9,7 +9,8 @@ import { holdings } from './keep.js';
 import { loadSchedule } from './schedule.js';
 
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const KNOWN = new Set(['group', 'journal', 'plans', 'showcase', 'polls', 'cards', 'seen', 'live', 'host']);
+const KNOWN = new Set(['group', 'journal', 'plans', 'showcase', 'polls', 'cards', 'seen', 'live', 'host', 'practice', 'checks', 'toys']);
+const triesIn = (key) => Object.values(store.get(key, {}) || {}).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0);
 const filled = (key) => Object.keys(store.get(key, {}) || {}).length > 0;
 
 // What this phone holds, in words, one line each.
@@ -25,6 +26,9 @@ async function what() {
     h.plans ? count(h.plans, 'plan', 'plans') : '',
     h.cards ? count(h.cards, 'showcase card', 'showcase cards') : '',
     filled('polls') || filled('cards') || filled('seen') ? 'Your answers in the session slides' : '',
+    triesIn('checks') ? count(triesIn('checks'), 'try at the knowledge checks', 'tries at the knowledge checks') : '',
+    triesIn('toys') ? count(triesIn('toys'), 'try at the toy problems', 'tries at the toy problems') : '',
+    filled('practice') ? count(Object.keys(store.get('practice', {})).length, 'practice task marked as tried', 'practice tasks marked as tried') : '',
     live && live.code ? `Your place in live room ${esc(String(live.code))}` : '',
     keys.some((k) => !KNOWN.has(k)) ? 'A few small settings this app keeps for you, such as your calendar and your last backup' : '',
   ].filter(Boolean);

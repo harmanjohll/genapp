@@ -319,6 +319,43 @@ const REVIEW = (() => {
   else pass(`toys     every toy problem reads, with its answers, why, its data, and where we learn it: ${toys.length} problems`);
 }
 
+// ---------- pictures: each drawing has its steps, and the schema names every key the code saves (v0.42) ----------
+
+{
+  const bad = [];
+  const { parseDiagrams } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
+  const src = readFileSync(join(APP, 'content/diagrams.md'), 'utf8').replace(/\r/g, '');
+  const { list } = parseDiagrams(src);
+  const want = { loop: 6, layers: 5, data: 4 };
+  for (const [id, n] of Object.entries(want)) {
+    const d = list.find((x) => x.id === id);
+    if (!d) { bad.push(`content/diagrams.md has no picture with Id: ${id}, and ${n} steps under ### headings`); continue; }
+    d.steps.forEach((st, i) => { if (!st.body) bad.push(`${d.title}, step ${i + 1}: no words under ${st.label}`); if (st.label.length > 22) bad.push(`${d.title}, step ${i + 1}: the label "${st.label}" is too long for the picture; keep it to 22 letters`); });
+    const slide = d.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+    const count = slide && existsSync(join(APP, 'content/sessions', `${slide[1]}.md`)) ? readFileSync(join(APP, 'content/sessions', `${slide[1]}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0;
+    if (!slide || !(Number(slide[2]) >= 1 && Number(slide[2]) <= count)) bad.push(`${d.title}: Taught in ${d.taught || 'nothing'}; name a slide that is there`);
+  }
+  for (const sec of src.split(/^## /m).slice(1)) if (!list.some((x) => x.title === sec.split('\n')[0].trim())) bad.push(`"## ${sec.split('\n')[0].trim()}" does not read as a picture; a drawing needs its Id and the right number of steps`);
+  // The schema: every key the code saves is named, and every key named is one the code saves.
+  const keeps = list.find((x) => x.id === 'keeps');
+  const code = new Set();
+  for (const f of readdirSync(join(APP, 'assets')).filter((x) => x.endsWith('.js'))) {
+    const js = readFileSync(join(APP, 'assets', f), 'utf8');
+    for (const m of js.matchAll(/store\.(?:get|set|remove)\('([a-z]+)'/g)) code.add(m[1]);
+    for (const m of js.matchAll(/makeTries\('([a-z]+)'/g)) code.add(m[1]);
+    for (const m of js.matchAll(/NS \+ '([a-z]+)'/g)) if (m[1] !== 'probe') code.add(m[1]);
+  }
+  if (!keeps) bad.push('content/diagrams.md has no list of what the app keeps, under Id: keeps');
+  else {
+    const named = new Set(keeps.keys.map((k) => k.key));
+    for (const k of code) if (!named.has(k)) bad.push(`the app saves 201:${k}, and What does this app keep? does not name it`);
+    for (const k of named) if (!code.has(k)) bad.push(`What does this app keep? names 201:${k}, which the app no longer saves`);
+    for (const k of keeps.keys) if (!k.leaves) bad.push(`201:${k.key}: no Leaves line, to say whether any of it leaves the phone`);
+  }
+  if (bad.length) fail('pictures every drawing has its steps and words, and the schema names every key the app saves', bad);
+  else pass(`pictures every drawing has its steps and words, and the schema names every key the app saves: ${code.size} keys`);
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');
@@ -649,6 +686,7 @@ try {
   await runsheetFlow();
   await checksFlow();
   await toysFlow();
+  await diagramsFlow();
   await recordFlow();
   await todayMenuFlow();
   await resetFlow();
@@ -1878,6 +1916,86 @@ async function toysFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     toy problems: sort, flag, see why, look back, and every try is kept', problems); else pass('flow     toy problems: sort, flag, see why, look back, and every try is kept');
+}
+
+// Pictures: each builds a step at a time, back and forward, and the schema counts what this phone holds (v0.42).
+async function diagramsFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
+  const at = () => p.evaluate(() => ({ count: document.querySelector('.dg-count')?.textContent.trim(), on: document.querySelectorAll('#dg .dg-on').length, later: document.querySelectorAll('#dg .dg-later').length, back: document.querySelector('[data-dg-back]')?.disabled, next: document.querySelector('[data-dg-next]')?.textContent.trim() }));
+  try {
+    await p.goto(`${base}/201/#/diagrams`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.dg-item');
+    if ((await p.$$('.dg-item')).length !== 4 || (await p.$$('.dg-thumb svg')).length !== 3) problems.push('the list does not show four pictures, three of them drawn small');
+    if ((await p.$$('.dg-thumb .dg-later')).length) problems.push('a small drawing on the list is not drawn whole');
+    const v0 = await axeScan(p);
+    if (v0.length) problems.push(...v0.map((v) => `axe on the pictures: ${v}`));
+    for (const [id, n] of [['loop', 6], ['layers', 5], ['data', 4]]) {
+      await p.goto(`${base}/201/#/diagrams/${id}`, { waitUntil: 'networkidle' });
+      await p.waitForSelector('#dg');
+      let a = await at();
+      if (a.count !== `Step 1 of ${n}` || !a.back || a.on < 1 || a.later < 1) problems.push(`${id} does not open at step 1 with the rest faint: ${JSON.stringify(a)}`);
+      await p.click('[data-dg-next]');
+      a = await at();
+      if (a.count !== `Step 2 of ${n}` || a.back) problems.push(`${id}: Next step does not move to step 2: ${JSON.stringify(a)}`);
+      await p.click('[data-dg-back]');
+      if ((await at()).count !== `Step 1 of ${n}`) problems.push(`${id}: Back does not return to step 1`);
+      for (let k = 1; k < n; k++) await p.click('[data-dg-next]');
+      a = await at();
+      if (a.count !== `Step ${n} of ${n}` || a.later !== 0 || a.next !== 'Start again') problems.push(`${id}: the last step does not show the whole picture with Start again: ${JSON.stringify(a)}`);
+      await p.click('[data-dg-next]');
+      if ((await at()).count !== `Step 1 of ${n}`) problems.push(`${id}: Start again does not go back to step 1`);
+      if ((await p.$$('.dg-words li')).length !== n) problems.push(`${id}: Every step in words does not list each step`);
+      if (!(await p.$('svg.dg-svg[role=img] title'))) problems.push(`${id}: the drawing has no words for a screen reader`);
+      const v = await axeScan(p);
+      if (v.length) problems.push(...v.map((x) => `axe on ${id}: ${x}`));
+    }
+
+    // The schema reads this phone: a count for each key held, and a word for any key it does not describe.
+    await p.evaluate(() => {
+      localStorage.setItem('201:group', JSON.stringify('days'));
+      localStorage.setItem('201:checks', JSON.stringify({ move1: [{ at: '2027-01-01T00:00:00.000Z', score: 4, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-01-02T00:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }));
+      localStorage.setItem('201:mystery', '1');
+    });
+    await p.goto(`${base}/201/#/diagrams/keeps`, { waitUntil: 'networkidle' });
+    await heading('What does this app keep on our phone?');
+    await p.waitForSelector('.keeps-list');
+    const held = await p.evaluate(() => document.querySelectorAll('.keeps-item.is-held').length);
+    if (held < 2 || !new RegExp(`This phone holds ${held} of these ${await p.evaluate(() => document.querySelectorAll('.keeps-item').length)},`).test(await p.textContent('.dg-total'))) problems.push(`the schema says "${(await p.textContent('.dg-total')).trim()}", with ${held} keys marked as held`);
+    if ((await p.textContent('.keeps-item[data-key="checks"] .pill')).trim() !== '2 items' || (await p.textContent('.keeps-item[data-key="journal"] .pill')).trim() !== 'Nothing here yet') problems.push('the schema does not count what each key holds');
+    if (!/201:mystery/.test((await p.textContent('.dg-unnamed').catch(() => '')) || '')) problems.push('the schema does not name a key it does not describe');
+    const vk = await axeScan(p);
+    if (vk.length) problems.push(...vk.map((x) => `axe on the schema: ${x}`));
+    await p.goto(`${base}/201/#/diagrams/nope`, { waitUntil: 'networkidle' });
+    if (!(await heading('That picture is not here'))) problems.push('a picture that is not there does not say so');
+
+    // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
+    await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.move-card');
+    for (const [n, id] of [[1, 'data'], [3, 'loop'], [3, 'layers']]) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
+    await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('[data-keep-backup]');
+    if (!(await p.$('main a[href="#/diagrams/keeps"]'))) problems.push('the keep screen does not link to what the app keeps');
+    if (await p.$('[data-keep-backup]:disabled')) problems.push('with only check tries on the phone, the backup cannot be made');
+
+    // On a phone that asks for less motion, only fades.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(`${base}/201/#/diagrams/loop`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#dg');
+    await p.click('[data-dg-next]');
+    const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
+    if (moving.some((k) => k !== 'opacity')) problems.push(`with less motion asked for, a picture animates ${moving.join(', ')}`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     pictures: each builds a step at a time, and the schema counts what this phone holds', problems); else pass('flow     pictures: each builds a step at a time, and the schema counts what this phone holds');
 }
 
 // Your record: what was done and when, from what the phone keeps, in a file with none of what was written;

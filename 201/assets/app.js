@@ -20,6 +20,9 @@ import { record, wireRecord } from './record.js';
 // The toy problems load when first opened, to keep the start light (v0.41).
 const toysModule = () => import('./toys.js');
 const toys = (rest, ctx) => toysModule().then((m) => m.toys(rest, ctx));
+// So do the pictures (v0.42).
+const diagramsModule = () => import('./diagrams.js');
+const diagrams = (rest) => diagramsModule().then((m) => m.diagrams(rest));
 import { reset, wireReset } from './reset.js';
 
 const main = document.getElementById('main');
@@ -39,7 +42,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems', diagrams: 'How it fits together' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -61,7 +64,7 @@ const liveModule = () => (liveRoom ||= import('./live.js').catch((e) => { liveRo
 const live = async (rest, c) => (await liveModule()).live(rest, c);
 const screen = async (rest, c) => (await liveModule()).screen(rest, c);
 const host = async (rest, c) => (await liveModule()).host(rest, c);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks, record, toys };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks, record, toys, diagrams };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -91,6 +94,7 @@ async function render() {
   if (name === 'checks') await wireChecks(main, ctx);
   if (name === 'record') wireRecord(main);
   if (name === 'toys') await toysModule().then((m) => m.wireToys(main, ctx));
+  if (name === 'diagrams') await diagramsModule().then((m) => m.wireDiagrams(main));
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
 
   const heading = main.querySelector('h1')?.textContent.trim();
@@ -321,6 +325,7 @@ async function menu() {
       <ul class="menu">
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What it is, and where your data goes</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
+        <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Four pictures, a step at a time</span></a></li>
       </ul>
     </nav>
     <details class="how">
@@ -348,7 +353,7 @@ async function course() {
 }
 
 async function moves() {
-  const [src, data, ex, play] = await Promise.all([text('content/moves.md'), loadSchedule(), loadExamples().catch(() => ({ list: [] })), toysModule().then((m) => m.loadToys()).catch(() => ({ toys: [] }))]);
+  const [src, data, ex, play, pics] = await Promise.all([text('content/moves.md'), loadSchedule(), loadExamples().catch(() => ({ list: [] })), toysModule().then((m) => m.loadToys()).catch(() => ({ toys: [] })), diagramsModule().then((m) => m.loadDiagrams()).catch(() => ({ list: [] }))]);
   const intro = renderMd(sections(src).intro, '');
   const exCount = (n) => ex.list.filter((x) => x.move === n).length;
   const cards = Object.values(data.moves).sort((a, b) => a.n - b.n).map((m) => `
@@ -359,6 +364,7 @@ async function moves() {
       ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this move</a></p>` : ''}
       <p><a href="#/checks/move${m.n}">Check yourself on this move<span class="visually-hidden">, move ${m.n}</span></a></p>
       ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
+      ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a step at a time.</p>`).join('')}
     </li>`).join('');
   return `
     ${draftTag(intro.fields)}
