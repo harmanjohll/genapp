@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.43 (14 Dec 2026): Today steps each move on, from the practice task to the check
+
+- Audit 42 found the knowledge checks two taps from Today, and only for a leader who did the practice task first (F47). After a session, Today still offers that move's practice task first. Once we mark it as tried, the same line offers the move's knowledge check; once we pass the check, a toy problem on the move; and once those are done, the line goes.
+- Today shows one line for each move, as before, so it never grows. The checks and the toys load only when a leader has got that far, so the start stays light.
+- To see it, tick I have tried this at the foot of a practice task, then open Today on a day after that move's session.
+
+Try it: #/practice/move1
+
 ## v0.42 (14 Dec 2026): pictures that build a step at a time, and what this app keeps
 
 - Harman asked for schematics and animation. How it fits together now holds four pictures. Three build a step at a time, with Back and Next: an agent's loop, the five layers of an agent, and the data line. Each step lights its part of the picture, and the words come from the slides it links back to.

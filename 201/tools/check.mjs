@@ -686,6 +686,7 @@ try {
   await runsheetFlow();
   await checksFlow();
   await toysFlow();
+  await ladderFlow();
   await diagramsFlow();
   await recordFlow();
   await todayMenuFlow();
@@ -1918,6 +1919,46 @@ async function toysFlow() {
   if (problems.length) fail('flow     toy problems: sort, flag, see why, look back, and every try is kept', problems); else pass('flow     toy problems: sort, flag, see why, look back, and every try is kept');
 }
 
+// Today's line for each move steps on: the practice task, then the check, then a toy problem, then nothing, in the
+// same place, so Today never grows; and the checks load only once a leader has got that far (v0.43, audit 42, F47).
+async function ladderFlow() {
+  const problems = [];
+  const at = (iso) => `2027-01-15T0${iso}:00:00.000Z`;
+  const steps = [
+    ['nothing tried', {}, /^Try the practice task for Move 1$/, false],
+    ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on Move 1, in five questions$/, true],
+    ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on Move 1 again, in five questions$/, true],
+    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Where does it go\? A toy problem on Move 1, about five minutes\.$/, true],
+    ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: { data: [{ at: at(2), score: 9, of: 10, picks: [], v: 'x' }], draft: [{ at: at(3), score: 9, of: 9, picks: [], v: 'x' }] } }, null, true],
+  ];
+  const errs = [];
+  for (const [name, state, want, loadsChecks] of steps) {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((s) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(`201:${k}`, JSON.stringify(v));
+    }, { group: 'chats', ...state });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errs.push(e.message));
+    const fetched = [];
+    p.on('request', (r) => fetched.push(r.url()));
+    try {
+      await p.goto(`${base}/201/?on=2027-01-15#/today`, { waitUntil: 'networkidle' });
+      await p.waitForSelector('main h1');
+      const lines = await p.$$eval('main p', (l) => l.map((x) => x.textContent.trim()).filter((t) => /practice task|knowledge check|Check yourself|toy problem/.test(t)));
+      if (want ? lines.length !== 1 || !want.test(lines[0]) : lines.length) problems.push(`with ${name}, Today offers ${JSON.stringify(lines)}`);
+      if (fetched.some((u) => /content\/checks\.md/.test(u)) !== loadsChecks) problems.push(`with ${name}, Today ${loadsChecks ? 'does not load' : 'loads'} the checks`);
+    } catch (e) {
+      problems.push(`with ${name}, stopped: ${e.message.split('\n')[0]}`);
+    }
+    await ctx.close();
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  if (problems.length) fail('flow     Today steps each move on: practice, then the check, then a toy problem, in one line', problems);
+  else pass('flow     Today steps each move on: practice, then the check, then a toy problem, in one line');
+}
+
 // Pictures: each builds a step at a time, back and forward, and the schema counts what this phone holds (v0.42).
 async function diagramsFlow() {
   const problems = [];
@@ -2045,6 +2086,7 @@ async function recordFlow() {
 
     // The backup carries the tries and the practice tasks, and a restore adds each once.
     await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('[data-keep-backup]');
     const [bk] = await Promise.all([p.waitForEvent('download'), p.click('[data-keep-backup]')]);
     const backup = readFileSync(await bk.path(), 'utf8');
     const data = JSON.parse(backup);
@@ -2057,6 +2099,7 @@ async function recordFlow() {
     if ((await q.textContent('#sum-h')).trim() !== '0 of 18 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
     await q.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
     const restore = async () => {
+      await q.waitForSelector('#keep-status');
       await q.$eval('#keep-status', (el) => { el.textContent = ''; });
       await q.setInputFiles('[data-keep-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
       await q.waitForFunction(() => /Restored/.test(document.querySelector('#keep-status')?.textContent || ''), null, { timeout: 5000 });
