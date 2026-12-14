@@ -1,4 +1,5 @@
 // Your record (v0.40): everything a leader has done in the course, on this phone, with dates, and a file to keep.
+// The toy problems joined it in v0.41.
 // Screen: #/record.
 //
 // It reads what the other screens already keep: practice tasks tried, knowledge check tries, the 30, 60 and 90 day
@@ -10,6 +11,7 @@ import { store } from './store.js';
 import { esc } from './md.js';
 import { loadSchedule, formatDate, showcaseDates } from './schedule.js';
 import { loadChecks, tries, best, passMark } from './checks.js';
+import { toyKept } from './tries.js';
 import { savedPlans } from './plans.js';
 import { savedShowcase } from './showcase.js';
 
@@ -28,7 +30,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // What the record holds, from what this phone keeps. Pure apart from reading the store, so the file and the
 // screen say the same.
-export function gather(data, share) {
+export function gather(data, share, toyList = []) {
   const group = data && data.groups[store.get('group')];
   const practice = store.get('practice', {}) || {};
   const all = tries();
@@ -49,6 +51,12 @@ export function gather(data, share) {
     };
   });
 
+  const toys = toyList.map((t) => {
+    const list = toyKept.of(t.id);
+    const b = best(list);
+    return { id: t.id, title: t.title, move: t.move, toy: b ? { best: b, tries: list.length, passed: b.score >= passMark(share, b.of) } : null, list };
+  });
+
   // The showcases a leader is due at: their group's, or every group's if they have not picked one.
   const sessions = group ? group.sessions : (data ? data.order.flatMap((c) => data.groups[c].sessions) : []);
   const shows = STAGES.filter((d) => showcaseDates(sessions)[d]);
@@ -58,6 +66,7 @@ export function gather(data, share) {
   const items = [
     ...moves.map((m) => !!m.practice),
     ...moves.map((m) => !!(m.check && m.check.passed)),
+    ...toys.map((t) => !!(t.toy && t.toy.passed)),
     ...plan.map((p) => !!(p.plan && p.plan.status === 'done')),
     ...showcase.map((s) => !!s.card),
   ];
@@ -68,17 +77,21 @@ export function gather(data, share) {
       ...(m.practice ? [{ at: m.practice, what: `Tried the practice task for move ${m.n}` }] : []),
       ...m.list.map((t) => ({ at: t.at, what: `Took the knowledge check on move ${m.n}: ${t.score} of ${t.of}, ${t.score >= passMark(share, t.of) ? 'passed' : 'not yet a pass'}` })),
     ]),
+    ...toys.flatMap((t) => t.list.map((x) => ({ at: x.at, what: `Tried the toy problem ‘${t.title}’: ${x.score} of ${x.of}, ${x.score >= passMark(share, x.of) ? 'passed' : 'not yet a pass'}` }))),
     ...logs.map((e) => ({ at: e.created || e.date, what: `Wrote a learning log${e.session ? `, for ${e.session}` : ''}` })),
     ...plan.filter((p) => p.plan && p.plan.updated).map((p) => ({ at: p.plan.updated, what: `Updated the day ${p.day} plan: ${PLAN_STATUS[p.plan.status]}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} steps done` })),
     ...showcase.filter((s) => s.card && s.card.updated).map((s) => ({ at: s.card.updated, what: `Wrote the day ${s.day} showcase card` })),
   ].filter((e) => localDay(e.at)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 
-  return { group: group ? group.name : '', moves, plan, showcase, logs: logs.length, lastLog: logs.map((e) => e.date).sort().pop() || '', done: items.filter(Boolean).length, of: items.length, events };
+  return { group: group ? group.name : '', moves, toys, plan, showcase, logs: logs.length, lastLog: logs.map((e) => e.date).sort().pop() || '', done: items.filter(Boolean).length, of: items.length, events };
 }
 
 const checkLine = (m, share) => (m.check
   ? `${m.check.passed ? 'Passed' : 'Not yet a pass'}, best ${m.check.best.score} of ${m.check.best.of} on ${day(m.check.best.at)}, ${plural(m.check.tries, 'try', 'tries')}`
   : 'Not taken yet');
+const toyLine = (t) => (t.toy
+  ? `${t.toy.passed ? 'Passed' : 'Not yet a pass'}, best ${t.toy.best.score} of ${t.toy.best.of} on ${day(t.toy.best.at)}, ${plural(t.toy.tries, 'try', 'tries')}`
+  : 'Not tried yet');
 const planLine = (p) => (p.plan ? `${PLAN_STATUS[p.plan.status][0].toUpperCase()}${PLAN_STATUS[p.plan.status].slice(1)}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} steps done` : 'Not set yet');
 const cardLine = (s) => (s.card ? `Written${s.card.updated ? `, last changed on ${day(s.card.updated)}` : ''}${s.card.link ? ', with a link to the build' : ''}` : 'Not written yet');
 
@@ -96,6 +109,7 @@ export function recordText(r, share, now = new Date()) {
       `  Knowledge check: ${checkLine(m, share).charAt(0).toLowerCase()}${checkLine(m, share).slice(1)}`,
       '',
     ]),
+    ...(r.toys.length ? ['Toy problems', ...r.toys.map((t) => `  ${t.title} ${toyLine(t)}`), ''] : []),
     'Plans',
     ...r.plan.map((p) => `  Day ${p.day}: ${planLine(p).charAt(0).toLowerCase()}${planLine(p).slice(1)}`),
     '',
@@ -112,18 +126,23 @@ export function recordText(r, share, now = new Date()) {
   return lines.join('\n') + '\n';
 }
 
+// The toy problems' titles come from content/toys.md, loaded with the toy screens only when the record needs them.
+async function load() {
+  const [{ share }, data, play] = await Promise.all([loadChecks(), loadSchedule().catch(() => null), import('./toys.js').then((m) => m.loadToys()).catch(() => ({ toys: [] }))]);
+  return { share, r: gather(data, share, play.toys) };
+}
+
 export async function record(rest, ctx) {
-  const [{ share }, data] = await Promise.all([loadChecks(), loadSchedule().catch(() => null)]);
-  const r = gather(data, share);
+  const { share, r } = await load();
   const row = (what, status, href, ok) => `<tr><th scope="row"><a href="${href}">${what}</a></th><td>${ok ? '<span class="pill now">Done</span> ' : ''}${esc(status)}</td></tr>`;
   return `
     <p class="eyebrow">Yours, on this phone</p>
     <h1>What have we done so far?</h1>
-    <p>Here is everything you have done in the course on this phone, with dates: the practice tasks, the knowledge checks, your plans, your showcase cards and your learning logs. It shows what you did and when, and none of what you wrote.</p>
+    <p>Here is everything you have done in the course on this phone, with dates: the practice tasks, the knowledge checks, the toy problems, your plans, your showcase cards and your learning logs. It shows what you did and when, and none of what you wrote.</p>
     <section class="card next record-sum" aria-labelledby="sum-h">
       <h2 id="sum-h">${r.done} of ${r.of} done</h2>
       <svg class="record-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="record-track" x="0" y="0" width="100" height="8" rx="4"></rect><rect class="record-fill" x="0" y="0" width="${r.of ? Math.round((100 * r.done) / r.of) : 0}" height="8" rx="4"></rect></svg>
-      <p>A practice task counts once tried, a check once passed, a plan once you mark it done, and a showcase card once written.</p>
+      <p>A practice task counts once tried, a check or a toy problem once passed, a plan once you mark it done, and a showcase card once written.</p>
       <p class="actions"><button class="button" type="button" data-record-download>Download your record</button></p>
       <p id="record-status" class="status" role="status"></p>
     </section>
@@ -137,6 +156,15 @@ export async function record(rest, ctx) {
         </tbody>
       </table>
     </section>`).join('')}
+    ${r.toys.length ? `
+    <section class="record-move" aria-labelledby="rt">
+      <h2 id="rt">Toy problems</h2>
+      <table class="record-table">
+        <tbody>
+          ${r.toys.map((t) => row(esc(t.title), toyLine(t), `#/toys/${t.id}`, !!(t.toy && t.toy.passed))).join('')}
+        </tbody>
+      </table>
+    </section>` : ''}
     <section class="record-move" aria-labelledby="rp">
       <h2 id="rp">Your plans and your showcase</h2>
       <table class="record-table">
@@ -155,14 +183,14 @@ export async function record(rest, ctx) {
     <details class="how">
       <summary>How your record works</summary>
       <p>It reads what this phone already keeps, so there is nothing to fill in. The download is a plain text file with the same lines, which you can keep, or send to anyone you choose, such as a fellow leader you are learning with. It stays apart from appraisal, as everything in this course does.</p>
-      <p>Anyone can edit a file, so the record proves nothing on its own; it is yours, to keep track. Nobody else sees it unless you send it. Your backup, under Keep your work safe, carries your check tries too, so a new phone gets your record back.</p>
+      <p>Anyone can edit a file, so the record proves nothing on its own; it is yours, to keep track. Nobody else sees it unless you send it. Your backup, under Keep your work safe, carries your tries at the checks and the toy problems too, so a new phone gets your record back.</p>
     </details>`;
 }
 
 export function wireRecord(main) {
   main.querySelector('[data-record-download]')?.addEventListener('click', async () => {
-    const [{ share }, data] = await Promise.all([loadChecks(), loadSchedule().catch(() => null)]);
-    const url = URL.createObjectURL(new Blob([recordText(gather(data, share), share)], { type: 'text/plain' }));
+    const { share, r } = await load();
+    const url = URL.createObjectURL(new Blob([recordText(r, share)], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = '201 my record.txt';

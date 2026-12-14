@@ -279,6 +279,46 @@ const REVIEW = (() => {
   else pass('checks   every question reads, with its answer, why, a why not for each wrong option, and where we learn it');
 }
 
+// ---------- toy problems: every item reads, with its answer and why, and every toy says where we learn it (v0.41) ----------
+
+{
+  const bad = [];
+  const { parseToys, toyScore } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
+  const src = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '');
+  const { toys } = parseToys(src);
+  if (!/^Pass mark:\s*\d+\s+of\s+\d+\s*$/m.test(src.split(/^## /m)[0])) bad.push('content/toys.md has no Pass mark line under its title, like "Pass mark: 4 of 5"');
+  const slidesIn = (deck) => (existsSync(join(APP, 'content/sessions', `${deck}.md`)) ? readFileSync(join(APP, 'content/sessions', `${deck}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0);
+  const ids = new Set();
+  for (const sec of src.split(/^## /m).slice(1)) {
+    const title = sec.split('\n')[0].trim();
+    const raw = (sec.match(/^### /gm) || []).length;
+    const t = toys.find((x) => x.title === title);
+    if (!t) { bad.push(`"## ${title}" does not read as a toy problem; it needs an Id line, Kind: sort or Kind: flag, Bins for a sort, and its items under ### headings`); continue; }
+    if (ids.has(t.id)) bad.push(`${title}: the Id ${t.id} is used twice`);
+    ids.add(t.id);
+    if (t.items.length !== raw) bad.push(`${title}: ${raw - t.items.length} of ${raw} items do not read; each sort item needs a Goes line naming a bin, counted from 1`);
+    if (raw < 5 || raw > 20) bad.push(`${title}: ${raw} items; give five to twenty`);
+    if (!(t.move >= 1 && t.move <= 5)) bad.push(`${title}: no Move line naming its move, 1 to 5`);
+    if (!/made up|public|Pair or AIBots/.test(t.lede)) bad.push(`${title}: its opening does not name the data it uses (made up or public) or where sensitive work goes (Pair or AIBots)`);
+    const slide = t.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+    if (!slide) bad.push(`${title}: no Taught in line naming the slide where we learn it, like #/slides/move1/5`);
+    else if (!(Number(slide[2]) >= 1 && Number(slide[2]) <= slidesIn(slide[1]))) bad.push(`${title}: Taught in ${t.taught}, a slide that is not there`);
+    t.items.forEach((it, i) => { if (!it.why) bad.push(`${title}, item ${i + 1}: no ${t.kind === 'flag' ? 'reason after Fine: or Change:' : 'Why line'}`); });
+    if (t.kind === 'sort') t.bins.forEach((b, j) => { if (!t.items.some((it) => it.answer === j)) bad.push(`${title}: nothing goes under ${b}`); });
+    if (t.kind === 'flag') {
+      const lines = sec.split(/^### /m).slice(1);
+      lines.forEach((l, i) => { if (!/^(Fine|Change):\s*\S/m.test(l)) bad.push(`${title}, line ${i + 1}: say Fine: or Change:, with why`); });
+      if (!t.items.some((it) => it.answer === 1) || !t.items.some((it) => it.answer === 0)) bad.push(`${title}: a flag needs some lines to change and some that are fine`);
+    }
+    const right = t.items.map((it) => it.answer);
+    if (toyScore(t, right) !== t.items.length) bad.push(`${title}: every right answer scores ${toyScore(t, right)}, want ${t.items.length}`);
+    if (toyScore(t, right.map((a, i) => (i ? a : (a + 1) % t.bins.length))) !== t.items.length - 1) bad.push(`${title}: one wrong answer does not cost one mark`);
+  }
+  if (!toys.length) bad.push('content/toys.md holds no toy problem');
+  if (bad.length) fail('toys     every toy problem reads, with its answers, why, its data, and where we learn it', bad);
+  else pass(`toys     every toy problem reads, with its answers, why, its data, and where we learn it: ${toys.length} problems`);
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');
@@ -536,10 +576,10 @@ try {
 
       const taps = await p.evaluate(() => {
         const small = [];
-        const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice');
+        const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice, .flag-line');
         for (const el of els) {
           if (el.classList.contains('skip') || el.classList.contains('visually-hidden')) continue;
-          if (el.matches('.choice input')) continue;  // the whole card is the target
+          if (el.matches('.choice input, .flag-line input')) continue;  // the whole card, or the whole line, is the target
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;
           if (r.height < 48 || r.width < 48) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)}`);
@@ -608,6 +648,7 @@ try {
   await reviewFlow();
   await runsheetFlow();
   await checksFlow();
+  await toysFlow();
   await recordFlow();
   await todayMenuFlow();
   await resetFlow();
@@ -1730,6 +1771,115 @@ async function checksFlow() {
   if (problems.length) fail('flow     knowledge checks: take one, see why, try again, and every try is kept', problems); else pass('flow     knowledge checks: take one, see why, try again, and every try is kept');
 }
 
+// Toy problems: sort where each task goes, flag what a draft got wrong, see why, and every try is kept (v0.41).
+async function toysFlow() {
+  const { parseToys } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
+  const { toys } = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8'));
+  const data = toys.find((t) => t.id === 'data');
+  const draft = toys.find((t) => t.id === 'draft');
+  const loop = toys.find((t) => t.id === 'loop');
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('201:toys') || '{}'));
+  const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
+  const sort = async (picks) => {
+    await p.waitForSelector('#toy-form button[type=submit]');
+    for (const [k, j] of picks.entries()) if (j >= 0) await p.check(`input[name="q${k}"][value="${j}"]`);
+    await p.click('#toy-form button[type=submit]');
+  };
+  try {
+    if (!data || !draft || !loop) throw new Error('content/toys.md lacks the data, draft or loop problem');
+    await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.toy-item');
+    if (!/0 of 3 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if ((await p.$$('.toy-item')).length !== toys.length) problems.push('the list does not show every toy problem');
+    const v0 = await axeScan(p);
+    if (v0.length) problems.push(...v0.map((v) => `axe on the toy problems: ${v}`));
+
+    // A sort with gaps asks for the first gap; then one wrong answer of ten is still a pass, and the board shows it.
+    await p.goto(`${base}/201/#/toys/data`, { waitUntil: 'networkidle' });
+    await sort(data.items.map((it, k) => (k < 2 ? it.answer : -1)));
+    const err = (await p.textContent('#check-error')).trim();
+    if (err !== `Please place number 3 before we check, and ${data.items.length - 3} more after it.`) problems.push(`a sort with gaps says "${err}"`);
+    if (Object.keys(await saved()).length) problems.push('a sort with gaps was saved');
+    const right = data.items.map((it) => it.answer);
+    const oneOff = right.map((a, k) => (k === right.length - 1 ? (a + 1) % data.bins.length : a));
+    for (const [k, j] of oneOff.entries()) await p.check(`input[name="q${k}"][value="${j}"]`);
+    await p.click('#toy-form button[type=submit]');
+    await p.waitForSelector('#check-result:not([hidden])');
+    const res = (await p.textContent('#check-result')).replace(/\s+/g, ' ');
+    if ((await p.textContent('#result-h')).trim() !== `${data.items.length - 1} of ${data.items.length}` || !/Passed/.test(res)) problems.push(`one wrong of ten reads "${res.slice(0, 120)}"`);
+    if ((await p.$$('.toy-bin')).length !== data.bins.length || (await p.$$('.toy-bin li')).length !== data.items.length || (await p.$$('.toy-bin li.is-wrong')).length !== 1) problems.push('the board does not place every item under its bin, with the one misplaced marked');
+    if (!/You put it under/.test(res)) problems.push('the board does not say where the misplaced item was put');
+    if ((await p.$$('.toy-q .check-feedback:not([hidden])')).length !== data.items.length) problems.push('not every item says why');
+    if (!(await p.$(`#check-result a[href="${data.taught}"]`))) problems.push('the result does not link back to where we learn it');
+    const s1 = await saved();
+    if (s1.data?.length !== 1 || s1.data[0].score !== data.items.length - 1 || JSON.stringify(s1.data[0].picks) !== JSON.stringify(oneOff)) problems.push(`the sort saved ${JSON.stringify(s1)}`);
+    const v1 = await axeScan(p);
+    if (v1.length) problems.push(...v1.map((v) => `axe on a marked sort: ${v}`));
+
+    // A flag: three of four found, and one fine line marked, is 7 of 9 and not yet a pass.
+    await p.goto(`${base}/201/#/toys/draft`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#toy-form [data-letter]');
+    const change = draft.items.map((it, k) => (it.answer === 1 ? k : -1)).filter((k) => k >= 0);
+    const fine = draft.items.map((it, k) => (it.answer === 0 ? k : -1)).filter((k) => k >= 0);
+    const marked = [...change.slice(0, -1), fine[fine.length - 1]];
+    for (const k of marked) await p.check(`input[name="q${k}"]`);
+    if ((await p.$$('.flag-row.flagged')).length !== marked.length) problems.push('a marked line does not show as marked before the check');
+    await p.click('#toy-form button[type=submit]');
+    await p.waitForSelector('#check-result:not([hidden])');
+    const want = draft.items.length - 2;
+    const fr = (await p.textContent('#check-result')).replace(/\s+/g, ' ');
+    if ((await p.textContent('#result-h')).trim() !== `${want} of ${draft.items.length}` || !/Not yet a pass/.test(fr)) problems.push(`the flag reads "${fr.slice(0, 120)}"`);
+    if (!fr.includes(`You found ${change.length - 1} of the ${change.length} lines to change, and marked 1 line that was fine.`)) problems.push(`the flag does not say what was found: "${fr.slice(0, 200)}"`);
+    if ((await p.$$('.flag-row .check-feedback:not([hidden])')).length !== change.length + 1) problems.push('the flag does not say why for each line to change and the fine line marked, and only those');
+    if (!(await p.$('[data-letter]:disabled'))) problems.push('the letter can still be changed after the check');
+    const v2 = await axeScan(p);
+    if (v2.length) problems.push(...v2.map((v) => `axe on a marked flag: ${v}`));
+
+    // Looking back marks the last try as it was, and saves nothing.
+    await p.click('#check-result a[href="#/toys/draft/review"]');
+    await p.waitForFunction(() => /You tried this/.test(document.querySelector('.lede')?.textContent || ''), null, { timeout: 5000 });
+    await p.waitForSelector('.flag-row.is-right, .flag-row.is-wrong');
+    if (!/scored 7 of 9, not yet a pass/.test(await p.textContent('.lede'))) problems.push(`looking back at the flag says "${(await p.textContent('.lede')).trim()}"`);
+    if ((await p.$$('.flag-row.flagged')).length !== marked.length || await p.$('#toy-form button[type=submit]')) problems.push('looking back does not show the lines as they were marked, or offers a check');
+    if ((await saved()).draft?.length !== 1) problems.push('looking back saved a try');
+
+    // The list counts the pass, and every try has a line.
+    await p.goto(`${base}/201/#/toys`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.toy-item');
+    if (!/1 of 3 toy problems passed/.test(await p.textContent('.checks-count'))) problems.push(`after a pass the list says "${(await p.textContent('.checks-count')).trim()}"`);
+    if ((await p.$$('table.tries tbody tr')).length !== 2) problems.push('the list does not show a line for each try');
+    if (!/Best 9 of 10, passed/.test(await p.textContent('.toy-item[data-toy="data"]'))) problems.push('the list does not show the best try');
+    await p.goto(`${base}/201/#/toys/loop/review`, { waitUntil: 'networkidle' });
+    if (!(await heading('Nothing to look back on yet'))) problems.push('looking back with no try does not say so');
+    await p.goto(`${base}/201/#/toys/nope`, { waitUntil: 'networkidle' });
+    if (!(await heading('That toy problem is not here'))) problems.push('a toy problem that is not there does not say so');
+
+    // Each move with a toy problem links to it.
+    await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.move-card');
+    for (const t of toys) if (!(await p.$(`.move-card:nth-child(${t.move}) a[href="#/toys/${t.id}"]`))) problems.push(`move ${t.move} does not link to ${t.title}`);
+
+    // On a phone that asks for less motion, only fades.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(`${base}/201/#/toys/loop`, { waitUntil: 'networkidle' });
+    await sort(loop.items.map((it) => it.answer));
+    await p.waitForSelector('#check-result:not([hidden])');
+    const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
+    if (moving.some((k) => k !== 'opacity')) problems.push(`with less motion asked for, a toy problem animates ${moving.join(', ')}`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     toy problems: sort, flag, see why, look back, and every try is kept', problems); else pass('flow     toy problems: sort, flag, see why, look back, and every try is kept');
+}
+
 // Your record: what was done and when, from what the phone keeps, in a file with none of what was written;
 // and the backup carries the check tries to a new phone (v0.40).
 async function recordFlow() {
@@ -1738,6 +1888,7 @@ async function recordFlow() {
     group: 'days',
     practice: { 1: '2027-02-23', 3: '2027-03-02' },
     checks: { move1: [{ at: '2027-02-23T09:00:00.000Z', score: 3, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-02-24T01:30:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] },
+    toys: { data: [{ at: '2027-02-25T02:00:00.000Z', score: 9, of: 10, picks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], v: 'x' }] },
     plans: { 30: { goal: 'SECRET GOAL', steps: [{ text: 'SECRET STEP', done: true }, { text: 'b', done: false }], status: 'going', updated: '2027-02-25T03:00:00.000Z' } },
     journal: [{ id: 't1', kind: 'log', date: '2027-02-23', session: 'Day 1', answers: [{ prompt: 'What did I try?', text: 'SECRET LOG' }], created: '2027-02-23T10:00:00.000Z', updated: '2027-02-23T10:00:00.000Z' }],
   };
@@ -1754,13 +1905,14 @@ async function recordFlow() {
     await p.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.record-sum');
     const sum = (await p.textContent('#sum-h')).trim();
-    if (sum !== '3 of 15 done') problems.push(`the record says "${sum}", want 3 of 15 done (two practice tasks, one check passed)`);
+    if (sum !== '4 of 18 done') problems.push(`the record says "${sum}", want 4 of 18 done (two practice tasks, one check and one toy problem passed)`);
     const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
     const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
-    if (!rows[5] || rows[5][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[5])}`);
+    if (!rows[5] || rows[5][0] !== 'Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
+    if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
     const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
-    if (events.length !== 6 || !/^Tue 2 Mar 2027 Tried the practice task for move 3$/.test(events[0]) || !/Tried the practice task for move 1$/.test(events[5])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
+    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for move 3$/.test(events[0]) || !/Tried the practice task for move 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
     if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
     const v = await axeScan(p);
     if (v.length) problems.push(...v.map((x) => `axe on the record: ${x}`));
@@ -1768,7 +1920,7 @@ async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes('Done so far: 3 of 15.') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes('Done so far: 4 of 18.') || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
@@ -1778,13 +1930,13 @@ async function recordFlow() {
     const [bk] = await Promise.all([p.waitForEvent('download'), p.click('[data-keep-backup]')]);
     const backup = readFileSync(await bk.path(), 'utf8');
     const data = JSON.parse(backup);
-    if (data.checks?.move1?.length !== 2 || data.practice?.['3'] !== '2027-03-02') problems.push(`the backup holds checks ${JSON.stringify(data.checks)} and practice ${JSON.stringify(data.practice)}`);
+    if (data.checks?.move1?.length !== 2 || data.practice?.['3'] !== '2027-03-02' || data.toys?.data?.length !== 1) problems.push(`the backup holds checks ${JSON.stringify(data.checks)}, practice ${JSON.stringify(data.practice)} and toys ${JSON.stringify(data.toys)}`);
     const c2 = await newContext({ viewport: { width: 390, height: 844 } });
     const q = await c2.newPage();
     q.on('pageerror', (e) => errs.push(e.message));
     await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '0 of 15 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
+    if ((await q.textContent('#sum-h')).trim() !== '0 of 18 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
     await q.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
     const restore = async () => {
       await q.$eval('#keep-status', (el) => { el.textContent = ''; });
@@ -1793,13 +1945,13 @@ async function recordFlow() {
       return (await q.textContent('#keep-status')).trim();
     };
     const said = await restore();
-    if (!/2 tries at the knowledge checks/.test(said) || !/2 practice tasks tried/.test(said)) problems.push(`the restore says "${said}"`);
+    if (!/2 tries at the knowledge checks/.test(said) || !/1 try at the toy problems/.test(said) || !/2 practice tasks tried/.test(said)) problems.push(`the restore says "${said}"`);
     await restore();
     const after = await q.evaluate(() => JSON.parse(localStorage.getItem('201:checks') || '{}'));
     if (after.move1?.length !== 2) problems.push(`restoring twice leaves ${after.move1?.length} tries, want 2`);
     await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
     await q.waitForSelector('.record-sum');
-    if ((await q.textContent('#sum-h')).trim() !== '3 of 15 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
+    if ((await q.textContent('#sum-h')).trim() !== '4 of 18 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
     await c2.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
