@@ -15,7 +15,8 @@ import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { review } from './review.js';
 import { runsheet } from './runsheet.js';
-import { checks, wireChecks } from './checks.js';
+import { checks, wireChecks, loadChecks, tries, best, passMark } from './checks.js';
+import { toyKept } from './tries.js';
 import { record, wireRecord } from './record.js';
 // The toy problems load when first opened, to keep the start light (v0.41).
 const toysModule = () => import('./toys.js');
@@ -154,8 +155,7 @@ async function today() {
 
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const practised = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
-  const practiceLinks = c.moves.filter((m) => practised.has(m.n))
-    .map((m) => `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`).join('');
+  const practiceLinks = (await Promise.all(c.moves.filter((m) => practised.has(m.n)).map(nextFor))).join('');
   const stage = showcaseStage(c);
   const hasCard = stage && (await loadShowcase().catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
   const cardLink = !hasCard ? ''
@@ -202,6 +202,26 @@ async function today() {
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
     ${afreshLine}
     ${howToday()}`;
+}
+
+// One line for each move of the session, and the next step on it (v0.43, audit 42, F47): the practice task, then
+// once it is tried the knowledge check, then once that is passed a toy problem, then nothing. The line changes in
+// place, so Today never grows. The checks and the toys load only when a leader has got that far.
+const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+async function nextFor(m) {
+  const tried = (store.get('practice', {}) || {})[m.n];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tried || '')) return `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`;
+  const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
+  const check = list.find((x) => x.move === m.n);
+  const mine = Array.isArray(tries()[`move${m.n}`]) ? tries()[`move${m.n}`] : [];
+  const b = best(mine);
+  if (check && !(b && b.score >= passMark(share, b.of))) {
+    const label = esc(moveLabel(m));
+    return `<p><a href="#/checks/move${m.n}">${mine.length ? `Try the knowledge check on ${label} again` : `Check yourself on ${label}`}, in ${NUMBER[check.questions.length] || check.questions.length} questions</a></p>`;
+  }
+  const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
+  const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
+  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.title)}</a> A toy problem on ${esc(moveLabel(m))}, about five minutes.</p>` : '';
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.
