@@ -1,0 +1,59 @@
+/* 201: styles for the pictures, on their own screens and on slides. They load with their screens, so Today carries none of them (v0.60, audit 56, F57).
+   app.css holds what every screen shares, and its colours and sizes; every colour pair here meets WCAG 2.1 AA. */
+
+/* ---------- v0.42: pictures that build a step at a time ---------- */
+
+.dg { margin: 1rem 0 0.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.dg-svg { display: block; width: 100%; height: auto; max-width: 30rem; margin: 0 auto; }
+.dg-svg text { font-size: 15px; font-weight: 600; fill: var(--ink); }
+.dg-svg .dg-tag { font-size: 13px; font-weight: 400; fill: var(--ink-soft); }
+.dg-ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 6; }
+.dg-node rect { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.dg-node.dg-on rect { fill: var(--accent); stroke: var(--accent); }
+.dg-node.dg-on text { fill: var(--accent-ink); }
+.dg-arrow { fill: none; stroke: var(--ink-soft); stroke-width: 2.5; }
+.dg-arrow.dg-on { stroke: var(--accent); stroke-width: 3.5; }
+.dg-head { fill: var(--ink-soft); }
+.dg-note { font-size: 14px; }
+.dg-note.dg-on { fill: var(--accent); }
+.dg-line path { stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 8 6; }
+.dg-line text { font-size: 14px; }
+.dg-line.dg-on path { stroke: var(--focus); stroke-width: 4; }
+.dg-line.dg-on text { fill: var(--focus); }
+.dg-later { opacity: 0.18; }
+/* v0.47: the Project's frame, and the numbered steps to a live link */
+.dg-frame rect { fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-dasharray: 8 6; }
+.dg-frame.dg-on rect { stroke: var(--accent); stroke-width: 3; }
+.dg-frame.dg-on text:not(.dg-tag) { fill: var(--accent); }
+.dg-hub rect { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
+.dg-node circle { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.5; }
+.dg-node.dg-on circle { fill: var(--accent); stroke: var(--accent); }
+.dg-label.dg-on text:not(.dg-tag) { fill: var(--accent); }
+.dg-caption { min-height: 9rem; margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-left: 4px solid var(--accent); background: var(--paper); border-radius: 0 var(--radius) var(--radius) 0; }
+.dg-count { margin: 0; color: var(--ink-soft); font-size: 1rem; font-weight: 600; }
+.dg-step-h { margin: 0.2rem 0 0.4rem; font-size: var(--step-1); }
+.dg-step-body { margin: 0; }
+.dg-words li { margin: 0 0 0.5rem; }
+.dg-thumb { max-width: 16rem; margin: 0.5rem 0 0.25rem; }
+.dg-thumb .dg-svg { margin: 0; }
+.dg-total { font-weight: 600; }
+.keeps-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.keeps-item { padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+.keeps-item p { margin: 0 0 0.35rem; }
+.keeps-item p:last-child { margin-bottom: 0; }
+.keeps-name code { font-weight: 700; }
+.dg-unnamed { color: #a1260d; }
+.dg [data-step] { transition: opacity 300ms ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  .dg-node rect, .dg-node circle, .dg-frame rect, .dg-label text, .dg-arrow, .dg-line path { transition: fill 300ms ease-out, stroke 300ms ease-out, opacity 300ms ease-out; }
+  .dg .dg-node.dg-on { transform-box: fill-box; transform-origin: center; animation: dg-pop 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .dg .dg-arrow.dg-on { stroke-dasharray: 100; animation: dg-draw 700ms ease-out both; }
+  .dg .dg-line.dg-on path, .dg .dg-frame.dg-on rect { animation: fade 500ms ease-out both; }
+}
+@keyframes dg-pop { 0% { transform: scale(0.92); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes dg-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+/* ---------- v0.44: pictures on slides ---------- */
+
+.slide-picture { max-width: 30rem; margin: 1.25rem auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.slide-picture figcaption { margin: 0.5rem 0 0; font-size: 1rem; text-align: center; }

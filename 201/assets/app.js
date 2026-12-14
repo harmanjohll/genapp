@@ -23,22 +23,38 @@ const lazy = (load) => {
   get.started = () => p;
   return get;
 };
+// Their styles load the same way (v0.60, audit 56, F57): a screen opened now and then draws once its own sheet has
+// loaded, so Today carries none of it. A sheet that fails to load is not kept either, and Try again loads it afresh.
+const sheets = new Map();
+const sheet = (name) => {
+  if (!sheets.has(name)) {
+    sheets.set(name, new Promise((done, failed) => {
+      const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `assets/${name}.css` });
+      link.addEventListener('load', () => done());
+      link.addEventListener('error', () => { link.remove(); sheets.delete(name); failed(new Error(`assets/${name}.css did not load`)); });
+      document.head.append(link);
+    }));
+  }
+  return sheets.get(name);
+};
+const styled = (name, view) => async (rest, c) => (await Promise.all([view(rest, c), sheet(name)]))[0];
 const toysModule = lazy(() => import('./toys.js'));
-const toys = (rest, ctx) => toysModule().then((m) => m.toys(rest, ctx));
+const toys = styled('scored', (rest, c) => toysModule().then((m) => m.toys(rest, c)));
 const diagramsModule = lazy(() => import('./diagrams.js'));
-const diagrams = (rest) => diagramsModule().then((m) => m.diagrams(rest));
+const diagrams = styled('pictures', (rest) => diagramsModule().then((m) => m.diagrams(rest)));
 const slidesModule = lazy(() => import('./slides.js'));
 const journalModule = lazy(() => import('./journal.js'));
 const reviewModule = lazy(() => import('./review.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 const resetModule = lazy(() => import('./reset.js'));
-const slides = async (rest, c) => (await slidesModule()).slides(rest, c);
+const slides = styled('pictures', async (rest, c) => (await slidesModule()).slides(rest, c));
 const decksFor = async (session) => (await slidesModule()).decksFor(session);
 const journal = async (rest, c) => (await journalModule()).journal(rest, c);
-const review = async (rest, c) => (await reviewModule()).review(rest, c);
+const review = styled('review', async (rest, c) => (await reviewModule()).review(rest, c));
 const runsheet = async (part, c) => (await runsheetModule()).runsheet(part, c);
-const record = async (rest, c) => (await recordModule()).record(rest, c);
+const record = styled('record', async (rest, c) => (await recordModule()).record(rest, c));
+const checksScreen = styled('scored', checks);
 const reset = async (rest) => (await resetModule()).reset(rest);
 
 const main = document.getElementById('main');
@@ -75,10 +91,11 @@ const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
 
 // The live room loads only when one of its screens opens (v0.32, audit 28, F28), so Today does not wait for it.
 const liveModule = lazy(() => import('./live.js'));
-const live = async (rest, c) => (await liveModule()).live(rest, c);
-const screen = async (rest, c) => (await liveModule()).screen(rest, c);
-const host = async (rest, c) => (await liveModule()).host(rest, c);
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks, record, toys, diagrams };
+// Slides in the live room can carry a picture, so its screens load the pictures' styles too.
+const live = styled('pictures', async (rest, c) => (await liveModule()).live(rest, c));
+const screen = styled('pictures', async (rest, c) => (await liveModule()).screen(rest, c));
+const host = styled('pictures', async (rest, c) => (await liveModule()).host(rest, c));
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
