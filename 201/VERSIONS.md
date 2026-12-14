@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.48 (14 Dec 2026): a lighter start, with room to grow
+
+- Today had crept to 248 KB before a tap, against our line of 250 KB, as the course grew. Six screens a leader opens now and then, the journal, the slides, the review list, the run sheet, the record and Start afresh, now load when first opened, as the live room, the toy problems and the pictures already do.
+- On a session day, its heaviest, Today now loads about 206 KB before a tap, down from 248 KB. Other days need no slides, so they load about 30 KB less. Nothing on any screen changes.
+- The checks now fail if Today loads any of those screens early.
+
+Try it: #/today
+
 ## v0.47 (14 Dec 2026): two more pictures, for moves 4 and 5
 
 - Harman asked for more schematics and animation. How it fits together now holds six pictures. What does the AI need from us? builds a skill, a connector and memory around the AI, with the 101's hawker pictures, then frames the skill and the AI as a Project, much like an AIBot. How do we put a tool live? walks the 101's five steps from one file to a link anyone can open.
