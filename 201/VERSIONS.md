@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.62 (14 Dec 2026): a toy problem on fixing a tool before we share it
+
+- Every move now has at least two toy problems. The new one, What would we fix before we share the link?, sorts nine things that went wrong as leaders put a tool live with move 5's five steps: a file with the wrong name or in a folder, a private repository, the Pages setting left at None or pointing at the wrong folder, a link opened before it had time to publish, and two tools that put a class list and a duty roster on a public page.
+- Each why names the step to fix, and the two public data cases send us to take the page down and follow move 1's breach read. GitHub's details were checked against its own guides on 14 Dec 2026, with links in the problem.
+- The suite is still under 3000 lines, so splitting it waits, as audit 56 planned.
+
+Try it: #/toys/fix
+
 ## v0.61 (14 Dec 2026): a toy problem on what the AI needs from us
 
 - Move 4 now has two toy problems. The new one, Skill, connector, memory or Project?, sorts eight things a leader might want from a general tool into the four from slide 4, two of each, such as a written routine for a one page brief, a line to the school's public calendar, the tool recalling that we like short paragraphs, and one place for sports day.
