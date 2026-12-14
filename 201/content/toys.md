@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Eight small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Nine small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -182,6 +182,54 @@ Change: The paragraph says nothing like this. It sounds kind, and it tells stude
 
 ### So remember: your MC goes to your form teacher within three school days, or the paper scores zero.
 Fine: It sums up the rule, and keeps the three school days.
+
+## Did the draft keep our voice?
+
+Id: voice
+Move: 2
+Kind: flag
+Lines: The draft
+Taught in: #/slides/move2/8
+Time: About 5 minutes
+
+A principal tried move 2's voice task. They pasted three newsletter pieces they had already published, and the AI wrote down five rules of their voice:
+
+1. We and our, for the school speaking together.
+2. British spelling.
+3. Plain words, and one idea to a sentence.
+4. No exclamation marks, and no slogans.
+5. Close with what happens next, and when.
+
+Then they asked for something new, a piece for parents on a reading period that starts next term. The principal, the school and the piece are made up. On the day, only writing we have already published goes in, and official writing goes to Pair or AIBots.
+
+Which lines would we change before it goes out? Let's hold each one up against the five rules, then check.
+
+### From next term, we will start each Tuesday with a reading period.
+Fine: We and our, plain words, and one idea. It sounds like the three pieces it learned from.
+
+### I have personally championed this initiative for many years.
+Change: The first rule is we and our, for the school speaking together, and this line makes it one person's credit. It is also the line a parent notices first, so it is the first slip to look for.
+
+### Every class will spend twenty minutes reading a book of the student's own choosing.
+Fine: Plain words, one idea, and the detail a parent wants first.
+
+### This will leverage synergies across our literacy ecosystem to optimise outcomes.
+Change: The third rule asks for plain words. A parent would read this twice and still not know what changes for their child, and the British spelling of optimise does not save it.
+
+### Our library team has organised a shelf of new titles for each level.
+Fine: Organised is already the British spelling, and the line keeps to we, plain words and one idea.
+
+### Thank you to our English teachers, who chose the books and color coded the shelves by level.
+Change: The second rule asks for British spelling, and color is the American one. It is an easy slip to miss on a phone, so we read for spelling as well as for sense.
+
+### Please ask your child what they are reading; a question over dinner tends to start a longer conversation.
+Fine: It asks something of parents in plain words, and keeps the warmth of the three pieces.
+
+### Reading is the gateway to every dream, and every dream begins with a single page!
+Change: The fourth rule rules out exclamation marks and slogans, and this line is both. None of the three pieces had one, so the AI brought it in from somewhere else.
+
+### We will share the reading list with you soon.
+Change: The fifth rule asks us to close with what happens next, and when. Soon gives a parent nothing to plan around, so we name the week, such as the first week of term.
 
 ## Goal, check or finish line?
 
