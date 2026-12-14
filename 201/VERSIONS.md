@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.39 (14 Dec 2026): a knowledge check for each move, and every try kept
+
+- Harman asked for assessment that can be traced. Each move now has a check of five questions, to take after its session. Four right is a pass, and we can try as often as we like.
+- Each answer comes with why it is right, why the option we picked misses, and a link back to the slide where we learn it. Four questions come from the 101's reads; the rest are drawn from the slides, PROVISIONAL.
+- The checks list shows each move's best score and when it was reached, and a line for every try, with its date, time and score, newest first. We can look back at our last try, marked as it was.
+- The tries stay on our phone, and nobody else sees them (decision 51). The checks are in the menu, on each move, and at the end of each practice task.
+
+Try it: #/checks/move1
+
 ## v0.38 (13 Dec 2026): the run sheet opens at the day in hand
 
 - The run sheet now opens at today's session, or the next one in the schedule, with a line saying which session and when. The other days and formats fold below it, one line each, so at 8.30am on Day 2 the day's table is on the first screen (audit 35, F45). On a phone, Day 2 now comes to 2218 pixels, against 5392 with every format open.

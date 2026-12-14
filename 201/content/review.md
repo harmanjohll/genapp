@@ -127,6 +127,16 @@ Needed: move 1
 - Could a leader new to AI finish each task in about 15 minutes?
 - Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.
 
+## checks.md
+
+Shows at: #/checks
+Needed: move 1
+
+- New in v0.39. Five questions for each move, to take after its session. Four of them come from your 101's reads: the cohort's exam records, agent or chatbot, and the house voice skill. The rest are ours, drawn from the slides each one links back to. Are they the questions you would ask?
+- Every wrong option has a Why not line. Is each one fair to a leader who picked it?
+- The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
+- The 101's clear breach read (named wellbeing notes pasted into a public chatbot) is not taught anywhere in the 201 yet, so it is not in a check. Shall we add it to move 1's slides, and then to its check?
+
 ## sessions/index.md
 
 Shows at: #/slides

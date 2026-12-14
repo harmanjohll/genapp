@@ -232,6 +232,53 @@ const REVIEW = (() => {
   else pass('runsheet every session in the schedule opens at its own part of the run sheet');
 }
 
+// ---------- knowledge checks: every question reads, with its answer, why, why not, and where we learn it (v0.39) ----------
+
+{
+  const bad = [];
+  const { parseChecks, passMark, scoreOf, best } = await import(pathToFileURL(join(APP, 'assets/checks.js')).href);
+  const src = readFileSync(join(APP, 'content/checks.md'), 'utf8').replace(/\r/g, '');
+  const { checks } = parseChecks(src);
+  if (!/^Pass mark:\s*\d+\s+of\s+\d+\s*$/m.test(src.split(/^## /m)[0])) bad.push('content/checks.md has no Pass mark line under its title, like "Pass mark: 4 of 5"');
+  for (const n of [1, 2, 3, 4, 5]) if (!checks.some((c) => c.move === n)) bad.push(`there is no check for move ${n}`);
+  const slidesIn = (deck) => (existsSync(join(APP, 'content/sessions', `${deck}.md`)) ? readFileSync(join(APP, 'content/sessions', `${deck}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0);
+  for (const sec of src.split(/^## /m).slice(1)) {
+    const title = sec.split('\n')[0].trim();
+    const raw = (sec.match(/^### /gm) || []).length;
+    const c = checks.find((x) => `Move ${x.move}` === title);
+    if (!c) { bad.push(`"## ${title}" is not a move's check; name it like "## Move 1", with its questions under ### headings`); continue; }
+    if (c.questions.length !== raw) bad.push(`${title}: ${raw - c.questions.length} of ${raw} questions do not read; each needs two to six options as bullets, and an Answer line naming one of them`);
+    if (raw < 4) bad.push(`${title}: ${raw} questions; give at least four`);
+    c.questions.forEach((q, i) => {
+      const at = `${title}, question ${i + 1}`;
+      if (q.options.length > 6) bad.push(`${at}: ${q.options.length} options; give two to six`);
+      if (!q.why) bad.push(`${at}: no Why line, to say why the answer is right`);
+      q.options.forEach((o, k) => {
+        if (k !== q.answer && !o.whyNot) bad.push(`${at}: option ${k + 1} has no Why not line under it`);
+        if (k === q.answer && o.whyNot) bad.push(`${at}: the answer, option ${k + 1}, has a Why not line`);
+      });
+      if (new Set(q.options.map((o) => o.text.toLowerCase())).size !== q.options.length) bad.push(`${at}: two options read the same`);
+      const slide = q.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+      const page = q.taught.match(/^#\/read\/([a-z0-9_/]+)$/);
+      if (!q.taught) bad.push(`${at}: no Taught in line naming where we learn it, like #/slides/move1/5`);
+      else if (slide && !(Number(slide[2]) >= 1 && Number(slide[2]) <= slidesIn(slide[1]))) bad.push(`${at}: Taught in ${q.taught}, a slide that is not there`);
+      else if (page && !existsSync(join(APP, 'content', `${page[1]}.md`))) bad.push(`${at}: Taught in ${q.taught}, a page that is not there`);
+      else if (!slide && !page && !/^#\/(examples|practice)\/move[1-5]$/.test(q.taught)) bad.push(`${at}: Taught in ${q.taught}; name a slide, a page, or a move's examples or practice`);
+    });
+    if (c.questions.length) {
+      const right = c.questions.map((q) => q.answer);
+      if (scoreOf(c, right) !== c.questions.length) bad.push(`${title}: every right answer scores ${scoreOf(c, right)}, want ${c.questions.length}`);
+      if (scoreOf(c, right.map((a, i) => (i ? a : (a + 1) % c.questions[0].options.length))) !== c.questions.length - 1) bad.push(`${title}: one wrong answer does not cost one mark`);
+    }
+  }
+  // Four fifths of five is four; of four, rounded up, it is four; three fifths of five is three.
+  if (passMark(0.8, 5) !== 4 || passMark(0.8, 4) !== 4 || passMark(0.6, 5) !== 3 || passMark(1, 5) !== 5) bad.push('the pass mark does not round up to a whole question');
+  const b = best([{ at: '1', score: 3, of: 5 }, { at: '2', score: 4, of: 5 }, { at: '3', score: 4, of: 5 }, { at: '4', score: 2, of: 5 }]);
+  if (!b || b.at !== '2') bad.push(`the best try is ${JSON.stringify(b)}, want the first 4 of 5`);
+  if (bad.length) fail('checks   every question reads, with its answer, why, a why not for each wrong option, and where we learn it', bad);
+  else pass('checks   every question reads, with its answer, why, a why not for each wrong option, and where we learn it');
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 const jsQR = require('jsqr');
@@ -560,6 +607,7 @@ try {
   await pptxFlow();
   await reviewFlow();
   await runsheetFlow();
+  await checksFlow();
   await todayMenuFlow();
   await resetFlow();
   await weightFlow();
@@ -1568,6 +1616,117 @@ async function runsheetFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     the run sheet opens at the session in hand', problems); else pass('flow     the run sheet opens at the session in hand');
+}
+
+// Knowledge checks: take one, see why, try again, and find every try on the list (v0.39).
+async function checksFlow() {
+  const { parseChecks } = await import(pathToFileURL(join(APP, 'assets/checks.js')).href);
+  const { checks } = parseChecks(readFileSync(join(APP, 'content/checks.md'), 'utf8'));
+  const c1 = checks.find((c) => c.move === 1);
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const saved = () => p.evaluate(() => JSON.parse(localStorage.getItem('201:checks') || '{}'));
+  const take = async (picks) => {
+    await p.waitForSelector('#check-form button[type=submit]');
+    for (const [k, v] of picks.entries()) await p.check(`input[name="q${k}"][value="${v}"]`);
+    await p.click('#check-form button[type=submit]');
+    await p.waitForSelector('#check-result:not([hidden])');
+  };
+  try {
+    await p.goto(`${base}/201/?group=days#/checks`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.checks-list');
+    const items = await p.$$eval('.check-item', (ls) => ls.map((l) => l.querySelector('.check-best').textContent.trim()));
+    if (items.length !== checks.length) problems.push(`the list shows ${items.length} checks, want ${checks.length}`);
+    if (items[0] !== 'Not tried yet. Best taken after Day 1, Tue 23 Feb 2027.') problems.push(`move 1 says "${items[0]}"`);
+    if ((await p.textContent('.checks-count')).trim() !== `0 of ${checks.length} checks passed. The pass mark is 4 of 5.`) problems.push(`the count says "${(await p.textContent('.checks-count')).trim()}"`);
+    if (await p.$('table.tries')) problems.push('a list with no tries shows a table of tries');
+
+    // Checking with gaps saves nothing, and says which question to answer.
+    await p.goto(`${base}/201/#/checks/move1`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('#check-form');
+    await p.check('input[name="q0"][value="0"]');
+    await p.click('#check-form button[type=submit]');
+    const gap = (await p.textContent('#check-error')).trim();
+    if (gap !== `Please answer question 2 before we check, and ${c1.questions.length - 2} more after it.`) problems.push(`with gaps, it says "${gap}"`);
+    if (!(await p.evaluate(() => document.activeElement?.name === 'q1'))) problems.push('with gaps, the first unanswered question does not take the focus');
+    if (Object.keys(await saved()).length) problems.push('checking with gaps saved a try');
+
+    // One wrong answer: four of five, a pass, and the why not for the option picked.
+    const right = c1.questions.map((q) => q.answer);
+    const wrong1 = (right[1] + 1) % c1.questions[1].options.length;
+    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
+    await p.goto(`${base}/201/#/checks/move1`, { waitUntil: 'networkidle' });
+    await take(right.map((a, i) => (i === 1 ? wrong1 : a)));
+    const h = (await p.textContent('#result-h')).trim();
+    if (h !== `${c1.questions.length - 1} of ${c1.questions.length}`) problems.push(`the score says "${h}"`);
+    if (!/Passed/.test(await p.textContent('#check-result'))) problems.push('four of five does not say Passed');
+    if (!(await p.evaluate(() => document.activeElement?.id === 'result-h'))) problems.push('the score does not take the focus');
+    const fb = await p.$$eval('.check-q', (fs) => fs.map((f) => ({ off: f.disabled, wrong: f.classList.contains('is-wrong'), text: f.querySelector('.check-feedback').textContent.replace(/\s+/g, ' ').trim(), href: f.querySelector('.check-feedback a')?.getAttribute('href') || '' })));
+    if (fb.some((f) => !f.off)) problems.push('a marked question can still be changed');
+    if (fb.filter((f) => f.wrong).length !== 1 || !fb[1].wrong) problems.push(`the wrong answers marked are ${fb.map((f, i) => (f.wrong ? i + 1 : '')).filter(Boolean).join(', ')}, want question 2`);
+    const missed = c1.questions[1].options[wrong1].whyNot;
+    if (!fb[1].text.includes(missed.replace(/\*\*/g, ''))) problems.push(`question 2 does not say why the option picked misses: "${fb[1].text}"`);
+    if (!fb[1].text.startsWith(`Not quite. The answer is ${String.fromCharCode(65 + right[1])}.`)) problems.push(`question 2 starts "${fb[1].text.slice(0, 40)}"`);
+    fb.forEach((f, i) => { if (f.href !== c1.questions[i].taught) problems.push(`question ${i + 1} links to "${f.href}", want ${c1.questions[i].taught}`); });
+    if (fb[0].text.indexOf('Right.') !== 0) problems.push('a right answer does not say Right');
+    const one = (await saved()).move1 || [];
+    if (one.length !== 1 || one[0].score !== c1.questions.length - 1 || one[0].picks.join() !== right.map((a, i) => (i === 1 ? wrong1 : a)).join()) problems.push(`the try saved is ${JSON.stringify(one)}`);
+    const v1 = await axeScan(p);
+    if (v1.length) problems.push(...v1.map((v) => `axe on a marked check: ${v}`));
+
+    // Try again, all wrong: the best stays, and the list shows both tries, newest first.
+    await p.click('[data-again]');
+    await p.waitForSelector('#check-form button[type=submit]');
+    if (!/^Your best so far is 4 of 5, passed, on /.test((await p.textContent('.check-best')).trim())) problems.push(`trying again says "${(await p.textContent('.check-best')).trim()}"`);
+    if (await p.$('.check-q[disabled]')) problems.push('trying again starts with questions already marked');
+    await take(right.map((a, i) => (a + 1) % c1.questions[i].options.length));
+    if (!/Not yet a pass/.test(await p.textContent('#check-result'))) problems.push('none right does not say Not yet a pass');
+    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.checks-list');
+    const m1 = (await p.textContent('.check-item[data-move="1"]')).replace(/\s+/g, ' ');
+    if (!/Passed/.test(m1) || !/Best 4 of 5, passed, on \w{3} \d{1,2} \w{3} \d{4}\. 2 tries in all\./.test(m1)) problems.push(`move 1 on the list says "${m1.trim()}"`);
+    const rows = await p.$$eval('table.tries tbody tr', (rs) => rs.map((r) => [...r.cells].map((c) => c.textContent.trim())));
+    if (rows.length !== 2 || rows[0][2] !== '0 of 5, not yet a pass' || rows[1][2] !== '4 of 5, passed') problems.push(`the tries read ${JSON.stringify(rows)}`);
+    if (rows[0] && !/^\w{3} \d{1,2} \w{3} \d{4}, \d{1,2}\.\d{2}(am|pm)$/.test(rows[0][0])) problems.push(`a try's time reads "${rows[0][0]}"`);
+    if ((await p.textContent('.checks-count')).trim() !== `1 of ${checks.length} checks passed. The pass mark is 4 of 5.`) problems.push(`after a pass the count says "${(await p.textContent('.checks-count')).trim()}"`);
+
+    // Looking back at the last try marks it as it was, and saves nothing.
+    await p.click('.check-item[data-move="1"] a[href="#/checks/move1/review"]');
+    await p.waitForSelector('.check-q.is-wrong');
+    if ((await p.$$('.check-q.is-wrong')).length !== c1.questions.length) problems.push('looking back does not mark every answer of the last try');
+    if (!/scored 0 of 5, not yet a pass/.test(await p.textContent('.lede'))) problems.push(`looking back says "${(await p.textContent('.lede')).trim()}"`);
+    if (((await saved()).move1 || []).length !== 2) problems.push('looking back saved a try');
+    const v2 = await axeScan(p);
+    if (v2.length) problems.push(...v2.map((v) => `axe on looking back: ${v}`));
+
+    // A try on questions since edited still counts, though it cannot be marked again.
+    await p.evaluate(() => localStorage.setItem('201:checks', JSON.stringify({ move2: [{ at: '2027-02-23T02:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'old' }] })));
+    await p.goto(`${base}/201/#/checks`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.checks-list');
+    const m2 = (await p.textContent('.check-item[data-move="2"]')).replace(/\s+/g, ' ');
+    if (!/Best 5 of 5, passed/.test(m2) || /Look back/.test(m2)) problems.push(`a try on edited questions shows as "${m2.trim()}"`);
+    const heading = (want) => p.waitForFunction((w) => document.querySelector('main h1')?.textContent.trim() === w, want, { timeout: 5000 }).then(() => true, () => false);
+    await p.goto(`${base}/201/#/checks/move2/review`, { waitUntil: 'networkidle' });
+    if (!(await heading('Nothing to look back on yet'))) problems.push('looking back at a try on edited questions does not say there is nothing to look back on');
+    await p.goto(`${base}/201/#/checks/move9`, { waitUntil: 'networkidle' });
+    if (!(await heading('That check is not here'))) problems.push('a check that is not there does not say so');
+
+    // On a phone that asks for less motion, only fades.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    await p.goto(`${base}/201/#/checks/move3`, { waitUntil: 'networkidle' });
+    await take(checks.find((c) => c.move === 3).questions.map((q) => q.answer));
+    const moving = await p.evaluate(() => [...new Set(document.getAnimations().flatMap((a) => (a.effect?.getKeyframes() || []).flatMap((k) => Object.keys(k))))].filter((k) => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)));
+    if (moving.some((k) => k !== 'opacity')) problems.push(`with less motion asked for, a check animates ${moving.join(', ')}`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     knowledge checks: take one, see why, try again, and every try is kept', problems); else pass('flow     knowledge checks: take one, see why, try again, and every try is kept');
 }
 
 async function pptxFlow() {
