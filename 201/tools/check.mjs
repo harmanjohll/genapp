@@ -1605,8 +1605,10 @@ async function weightFlow() {
     await p.waitForTimeout(300);
     kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
     if (!got.length) problems.push('no files were counted');
-    if (kb > 250) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 250 KB line`);
-    const early = got.map(([u]) => u).filter((u) => /^assets\/(live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js$/.test(u));
+    // The line came down from 250 KB to 230 KB once the screens opened now and then took their styles with them
+    // (v0.60, audit 56, F57), so the next creep shows sooner.
+    if (kb > 230) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 230 KB line`);
+    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js|(scored|record|pictures|review)\.css)$/.test(u));
     if (early.length) problems.push(`Today loads ${early.join(', ')}, which only their own screens use`);
     got.length = 0;
     await p.click('.card.next a[href="#/live"]');
@@ -1628,6 +1630,29 @@ async function weightFlow() {
     await q.unroute('**/assets/live.js');
     await q.click('[data-retry]');
     await q.waitForSelector('h1:has-text("Join the live session")', { timeout: 5000 }).catch(() => problems.push('Try again did not load the live room once the connection was back'));
+    // Each screen opened now and then loads its own styles, and draws only once they have loaded (v0.60, audit 56, F57).
+    const SHEETS = [['#/checks/move1', 'scored'], ['#/toys/data', 'scored'], ['#/record', 'record'], ['#/record/certificate', 'record'], ['#/diagrams/voice', 'pictures'], ['#/slides/move3/4', 'pictures'], ['#/live', 'pictures'], ['#/review', 'review']];
+    for (const [route, name] of SHEETS) {
+      const s = await ctx.newPage();
+      const asked = [];
+      s.on('request', (r) => asked.push(new URL(r.url()).pathname.replace(/^\/201\//, '')));
+      s.on('pageerror', (e) => errs.push(e.message));
+      await openScreen(s, `?on=2027-02-23${route}`);
+      if (!asked.includes(`assets/${name}.css`)) problems.push(`${route} did not load assets/${name}.css`);
+      const styled = await s.evaluate((n) => [...document.styleSheets].some((x) => (x.href || '').endsWith(`assets/${n}.css`) && x.cssRules.length > 0), name);
+      if (!styled) problems.push(`${route} drew before assets/${name}.css had loaded`);
+      await s.close();
+    }
+    // A sheet that fails to load says so, and Try again loads it once the connection is back.
+    const t = await ctx.newPage();
+    t.on('pageerror', (e) => errs.push(e.message));
+    await t.route('**/assets/record.css', (r) => r.abort());
+    await openScreen(t, `?on=2027-02-23#/record`);
+    await t.waitForSelector('h1:has-text("We could not load the course")');
+    await t.unroute('**/assets/record.css');
+    await t.click('[data-retry]');
+    await t.waitForSelector('h1:has-text("What have we done so far?")', { timeout: 5000 }).catch(() => problems.push('Try again did not load the record once its styles could load'));
+    await t.close();
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }

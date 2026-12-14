@@ -1,0 +1,76 @@
+/* 201: styles for the knowledge checks and the toy problems. They load with their screens, so Today carries none of them (v0.60, audit 56, F57).
+   app.css holds what every screen shares, and its colours and sizes; every colour pair here meets WCAG 2.1 AA. */
+
+/* ---------- v0.39: knowledge checks, and every try kept ---------- */
+
+.checks-count { font-weight: 600; }
+.check-item h2 { font-size: var(--step-1); }
+.check-best { margin: 0.2rem 0 0.4rem; color: var(--ink-soft); }
+.tries td:first-child { overflow-wrap: break-word; }
+.check-q { margin: 0 0 1.75rem; }
+.check-q legend { font-weight: 600; margin: 0 0 0.6rem; }
+.check-n { display: block; margin: 0 0 0.2rem; color: var(--ink-soft); font-size: 1rem; font-weight: 600; }
+.check-letter { display: inline-block; min-width: 1.4em; font-weight: 700; color: var(--accent); }
+.check-q[disabled] .choice { cursor: default; }
+.check-feedback { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-left: 4px solid var(--line); background: var(--card); border-radius: 0 var(--radius) var(--radius) 0; }
+.check-q.is-right .check-feedback { border-left-color: var(--accent); }
+.check-q.is-wrong .check-feedback { border-left-color: #a1260d; }
+.check-feedback p { margin: 0 0 0.5rem; }
+.check-feedback p:last-child { margin-bottom: 0; }
+.check-verdict { font-weight: 700; }
+.check-verdict.right { color: var(--accent); }
+.check-verdict.wrong { color: #a1260d; }
+.check-from { display: block; color: var(--ink-soft); font-size: 1rem; }
+.check-result h2 { margin-top: 0; font-size: var(--step-3); }
+.score { display: flex; align-items: center; gap: 1rem; }
+.score-ring { flex: none; width: 4rem; height: 4rem; }
+.score-track, .score-fill { fill: none; stroke-width: 7; }
+.score-track { stroke: var(--line); }
+.score-fill { stroke: var(--ink-soft); stroke-linecap: round; }
+.score-ring.pass .score-fill { stroke: var(--accent); }
+.score-words { margin: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .score-fill { animation: ring 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both; }
+  .check-result.arrive, .check-feedback.arrive { animation: arrive 450ms ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-ring { animation: fade 500ms ease-out both !important; }
+  .check-result.arrive, .check-feedback.arrive { animation: fade 400ms ease-out both !important; }
+}
+@keyframes ring { from { stroke-dasharray: 0 100; } }
+
+/* ---------- v0.41: toy problems ---------- */
+
+.toy-letter { margin: 0 0 1.5rem; padding: 0.5rem 1rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.toy-letter legend { padding: 0 0.3rem; font-weight: 600; }
+.flag-row { border-bottom: 1px dashed var(--line); }
+.flag-row:last-child { border-bottom: 0; }
+.flag-line { display: flex; gap: 0.75rem; align-items: flex-start; min-height: var(--tap); padding: 0.65rem 0.25rem; cursor: pointer; }
+.flag-line input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; accent-color: #a1260d; }
+.flag-text { font-family: Georgia, "Times New Roman", serif; font-size: var(--step-0); border-radius: 4px; background: linear-gradient(#f7ddd5, #f7ddd5) no-repeat left center / 0% 100%; }
+.flag-row.flagged .flag-text { background-size: 100% 100%; text-decoration: line-through; text-decoration-color: #a1260d; text-decoration-thickness: 2px; }
+.toy-letter:disabled .flag-line { cursor: default; }
+.flag-row .check-feedback { margin: 0 0 0.75rem 2.25rem; }
+.flag-row.is-right .check-feedback { border-left-color: var(--accent); }
+.flag-row.is-wrong .check-feedback { border-left-color: #a1260d; }
+.toy-found { font-weight: 600; }
+.check-result h3 { margin: 1.25rem 0 0.5rem; font-size: var(--step-1); }
+.toy-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }
+.toy-bin { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.toy-bin h4 { margin: 0 0 0.4rem; font-size: var(--step-0); }
+.toy-bin ul { margin: 0; padding: 0; list-style: none; }
+.toy-bin li { position: relative; padding: 0.45rem 0 0.45rem 1.6rem; border-top: 1px solid var(--line); }
+.toy-bin li::before { position: absolute; left: 0; font-weight: 700; color: var(--accent); content: '\2713'; content: '\2713' / ''; }
+.toy-bin li.is-wrong::before { color: #a1260d; content: '\2717'; content: '\2717' / ''; }
+.toy-yours { display: block; color: #a1260d; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .flag-text { transition: background-size 350ms ease-out; }
+  .toy-bin li { animation: arrive 420ms ease-out 200ms both; }
+  .toy-bin li:nth-child(2) { animation-delay: 280ms; }
+  .toy-bin li:nth-child(3) { animation-delay: 360ms; }
+  .toy-bin li:nth-child(4) { animation-delay: 440ms; }
+  .toy-bin li:nth-child(n+5) { animation-delay: 520ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toy-bin li { animation: fade 400ms ease-out both !important; }
+}

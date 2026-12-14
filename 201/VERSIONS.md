@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.60 (14 Dec 2026): styles that load with their screens
+
+- Audit 56 found Today had grown from 206 KB to 212 KB, carrying the styles of screens it never shows (F57). With 80 phones joining at 8.30am on the venue's wifi, that weight lands on everyone at once.
+- The styles of the knowledge checks and toy problems, your record and its certificate, the pictures and the review list now sit in four small sheets of their own, and each loads with its screen. A screen draws only once its sheet has loaded, so nothing shows unstyled, and if a sheet cannot load, the screen says so and Try again fetches it afresh.
+- The checks now hold Today to 230 KB, down from 250 KB, so the next creep shows sooner. They also fail if Today loads any of the four sheets, or if a screen draws without its own.
+
+Try it: #/record
+
 ## v0.59 (14 Dec 2026): a toy problem on whether the draft kept our voice
 
 - Move 2 now has two toy problems. The new one, Did the draft keep our voice?, picks up slide 8's task and the picture from v0.58: a made up principal's five rules of voice, as the AI wrote them down from three published pieces, and a new piece for parents on a reading period.
