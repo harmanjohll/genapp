@@ -116,11 +116,17 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
     if (/https?:/.test(field('Pairs with')) && !field('Checked')) bad.push(`"${title}" cites an outside source with no Checked date`);
     const file = field('File');
     if (file && !existsSync(join(APP, 'content', file))) bad.push(`"${title}" names a file that is not there: ${file}`);
+    const further = t.split(/^###\s+Go further\s*$/m)[1];
+    if (!further) bad.push(`"${title}" has no Go further part for a leader who finishes early (F27)`);
+    else {
+      if (!/^> \S/m.test(further)) bad.push(`"${title}": its Go further part has no prompt to copy`);
+      if (!/made up|public/.test(further) || !/Pair or AIBots|AIBots/.test(further)) bad.push(`"${title}": its Go further part does not name its safe data (made up or public) and where the real version goes (Pair or AIBots)`);
+    }
   }
   const moves = new Set(tasks.map((t) => (t.match(/^Move:\s+(\d)/m) || [])[1]));
   if (moves.size !== tasks.length) bad.push('two tasks share a move');
-  if (bad.length) fail('practice every task names its data, and where the real work goes', bad);
-  else pass('practice every task names its data, and where the real work goes');
+  if (bad.length) fail('practice every task names its data, and where the real work goes, and so does its Go further part', bad);
+  else pass('practice every task names its data, and where the real work goes, and so does its Go further part');
 }
 
 // ---------- session slides: every task names its safe data, and where sensitive work goes ----------
@@ -888,6 +894,13 @@ async function flows() {
     if (lines !== 101) pr.push(`the copied survey has ${lines} lines, want 101`);
     const [dl] = await Promise.all([s4.waitForEvent('download'), s4.click('a[download]')]);
     if (readFileSync(await dl.path(), 'utf8').trim().split('\n').length !== 101) pr.push('the downloaded survey is not whole');
+    // Go further (v0.46): folded after the finish line, and its prompt copies like the task's.
+    if (await s4.locator('details.further').evaluate((d) => d.open)) pr.push('Go further is open before anyone asks for it');
+    if (!(await s4.locator('.next ~ details.further').count())) pr.push('Go further does not come after When is it done?');
+    await s4.click('details.further summary');
+    await s4.click('details.further .copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    if (!/does not fit a theme/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the Go further prompt did not copy');
     await s4.click('.next .choice');
     if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
     await s4.goto(`${base}/201/#/practice`, { waitUntil: 'networkidle' });

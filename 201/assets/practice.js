@@ -3,6 +3,8 @@
 //
 // A task's fields sit at the top of its section (Move, Time, From, File, Safe data, Real work, Pairs with,
 // Checked, Done when, Answer); the rest is its steps. A quoted line ("> ") is text to paste, and gets a Copy button.
+// Steps may end with a "### Go further" part, for a leader who finishes early (v0.46); it shows folded, after the
+// task's finish line, so it never crowds the task itself.
 // Whether a leader has tried a task is kept on this phone only.
 
 import { store } from './store.js';
@@ -26,7 +28,8 @@ export async function loadPractice() {
       f[m[1].trim().toLowerCase()] = m[2].trim();
     }
     const file = /^practice\/[a-z0-9_]+\.(csv|txt)$/.test(f.file || '') ? f.file : '';
-    return { ...f, title: s.title, move: Number(f.move) || 0, file, html: renderMd(lines.slice(i).join('\n')).html };
+    const [steps, further = ''] = lines.slice(i).join('\n').split(/^###\s+Go further\s*$/m);
+    return { ...f, title: s.title, move: Number(f.move) || 0, file, html: renderMd(steps).html, further: further.trim() ? renderMd(further).html : '' };
   }).filter((t) => t.move);
   return { page, tasks };
 }
@@ -108,6 +111,11 @@ function taskPage(page, tasks, data, n) {
       <p><a href="#/journal/log">Take two minutes for a learning log about it</a></p>
       <p><a href="#/checks/move${n}">Then check yourself on this move, in five questions</a></p>
     </section>
+    ${t.further ? `
+      <details class="how further">
+        <summary>Want to go further?</summary>
+        <div class="prose task-steps">${t.further}</div>
+      </details>` : ''}
     ${line('Pairs with:', t['pairs with'])}
     ${t.checked ? `<p class="checked">Checked ${esc(t.checked)}</p>` : ''}
     ${line('From:', t.from)}
