@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.63 (14 Dec 2026): a picture for what happens once a tool is live
+
+- How it fits together now holds nine pictures. The new one, What happens once it is live?, carries on where the five steps to a live link stop, with move 5's slides 7 to 10 in five steps: live with a link, one colleague tries it without us, whether it saved them time or added to their load, three lines of help for the next person, and our three minutes at day 90.
+- It builds a step at a time like the others, and move 5's card on the course page links to it beside the first. Every step keeps to made up data and roles in place of names.
+
+Try it: #/diagrams/spread
+
 ## v0.62 (14 Dec 2026): a toy problem on fixing a tool before we share it
 
 - Every move now has at least two toy problems. The new one, What would we fix before we share the link?, sorts nine things that went wrong as leaders put a tool live with move 5's five steps: a file with the wrong name or in a folder, a private repository, the Pages setting left at None or pointing at the wrong folder, a link opened before it had time to publish, and two tools that put a class list and a duty roster on a public page.

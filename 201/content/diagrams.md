@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Eight pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Nine pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, the five that follow, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -186,6 +186,34 @@ In Settings, then Pages, we choose Deploy from a branch, pick main and the root,
 ### Open the link
 Tag: after a minute or two
 After a minute or two the tool is live at our own github.io address, and anyone with the link can open it. If the page comes up blank, we check its name, where it sits, and that the repository is public.
+## What happens once it is live?
+
+Id: spread
+Move: 5
+Taught in: #/slides/move5/8
+
+Five steps from move 5's slides 7 to 10, which take a live link to our turn at the day 90 showcase. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots.
+
+### Live, with a link
+Tag: made up names and numbers
+Our tool is live at its own link. Anyone with the link can open it, so it holds made up names and numbers only, and a tool that needs records from school is built on Pair or AIBots instead.
+
+### One colleague tries it
+Tag: without us, for a few days
+We hand the link to one colleague, who uses it without us beside them for a few days. When we talk about it, we describe them by role.
+
+### Time saved, or added?
+Tag: in their own words
+Then we ask whether it saved them time or added to their load, and write down what they say, in their own words. The principals in move 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
+
+### Three lines of help
+Tag: for the next person
+On the tool's page, or in the message with the link, three lines: what it is for, the first thing to tap, and what to do when it goes wrong. A tool spreads when the next person can start on their own.
+
+### Three minutes, day 90
+Tag: what broke, too
+At the showcase we have about three minutes: what we finished and who it is for, who tested it, what changed for them, the check on it now, and what broke along the way. The showcase card holds the questions.
+
 ## What does this app keep on our phone?
 
 Id: keeps
