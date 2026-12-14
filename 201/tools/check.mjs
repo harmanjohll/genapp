@@ -350,6 +350,44 @@ const REVIEW = (() => {
   else pass(`reads    every page reads, and a line that does not is named in plain words: ${paths.length} pages, ${broken.length} breaks found`);
 }
 
+// ---------- how a change goes live: MAINTAIN.md names every part of the app, and the release script reads (v0.51, audit 49, F52) ----------
+
+{
+  const bad = [];
+  const maintain = readFileSync(join(APP, 'MAINTAIN.md'), 'utf8');
+  for (const n of readdirSync(APP).filter((x) => !x.startsWith('.') && x !== 'MAINTAIN.md' && !SKIP_DIRS.has(x))) {
+    if (!maintain.includes('`' + n)) bad.push(`MAINTAIN.md does not say what ${n} holds`);
+  }
+  const shipPath = join(APP, 'tools/ship.sh');
+  const ship = existsSync(shipPath) ? readFileSync(shipPath, 'utf8') : '';
+  if (!ship) bad.push('tools/ship.sh is missing');
+  else {
+    if (!(statSync(shipPath).mode & 0o111)) bad.push('tools/ship.sh cannot be run: it is not marked executable');
+    const { spawnSync } = await import('node:child_process');
+    const syntax = spawnSync('bash', ['-n', shipPath], { encoding: 'utf8' });
+    if (syntax.status !== 0) bad.push(`tools/ship.sh does not parse: ${syntax.stderr.trim()}`);
+    const guard = (args, want) => {
+      const r = spawnSync('bash', [shipPath, ...args], { encoding: 'utf8', cwd: APP });
+      if (r.status === 0 || !want.test(r.stdout + r.stderr)) bad.push(`tools/ship.sh ${JSON.stringify(args)} should stop with ${want}, and said "${(r.stdout + r.stderr).trim()}"`);
+    };
+    guard([], /Please give a title for the pull request/);
+    guard(['A title'], /Please give a file that holds the pull request description/);
+    guard(['A title', join(APP, 'no such notes.md')], /There is no file at /);
+    // The script reads the footer and the last line of this suite; both must keep the shape it looks for.
+    const footer = readFileSync(join(APP, 'index.html'), 'utf8');
+    if (!/<span data-version>\d+\.\d+<\/span>/.test(footer)) bad.push('the footer in index.html no longer has the <span data-version> the release script looks for');
+    if (!ship.includes('<span data-version>$VER</span>') || !ship.includes('data-version>$VER<')) bad.push('tools/ship.sh no longer looks for the footer version');
+    if (!ship.includes('node 201/tools/check.mjs') || !ship.includes('"All "*" PASS"')) bad.push('tools/ship.sh no longer runs these checks, or reads their last line');
+    for (const w of ['CHECKED=1', 'RESET=1', '201/tools/ship.sh']) if (!maintain.includes(w)) bad.push(`MAINTAIN.md does not name ${w}`);
+    for (const w of ['CHECKED', 'RESET']) if (!ship.includes(`"\${${w}:-}"`)) bad.push(`tools/ship.sh does not read ${w}`);
+    // What the script says to a person follows the writing rules too.
+    const said = [...ship.matchAll(/(?:echo "|:\?)([^"}]*)/g)].map((m) => m[1].replace(/\$\{[^}]*\}|\$\w+/g, ''));
+    for (const x of writingProblems(said.join('\n'))) bad.push(`tools/ship.sh: ${x}`);
+  }
+  if (bad.length) fail('maintain how a change goes live is written down, and the release script reads', bad);
+  else pass('maintain how a change goes live is written down, and the release script reads');
+}
+
 // ---------- pictures: each drawing has its steps, and the schema names every key the code saves (v0.42) ----------
 
 {

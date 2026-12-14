@@ -1,0 +1,40 @@
+# How a change goes live
+
+The course is a set of plain files on GitHub, and GitHub Pages serves whatever is on `main` at `https://harmanjohll.github.io/genapp/201/`. There is no build step and no server, so a change is live once it reaches `main`. There are two ways to get it there, and each suits a different kind of change.
+
+## A small edit, from a phone
+
+This is for words: a typo, a sentence in our voice, or approving a page by deleting its `Status: PROVISIONAL` line.
+
+1. Open the file on GitHub. The course text lives in `201/content/`, and `content/README.md` says which file holds what.
+2. Tap the pencil, change the text, and tap Commit changes, straight to `main`.
+3. Wait a minute or two, then open the app. The page shows the new text.
+
+What it skips: the checks. GitHub Actions is off for this account (decision 50), so nothing reads the edit before it is live. Two things cover the gap. The review list at `#/review` reads every page the way its screen does and names any line it could not read, beside the page, within a minute of the edit. And the next pull request starts from what is live, so its checks read our edit too.
+
+## A change to the app, by pull request
+
+This is for anything beyond a few words: a new page, a new format, a change to how a screen works, or several files at once. It takes about fifteen minutes, eight of them the checks.
+
+1. Start a branch from the newest `main`.
+2. The first time only, in `201/tools`, run `npm ci`, then `npm install --no-save playwright@1.63.0` and `npx playwright install chromium`. The checks run on Node 22. `.github/workflows/201.yml` holds the same steps, should GitHub Actions ever come back.
+3. Make the change, then run `node 201/tools/check.mjs`. It takes about eight minutes, and every line must say PASS. It reads every Markdown file for our writing rules, opens every screen in a browser at phone and desktop sizes, walks each flow through end to end, and runs a live room with a hundred phones.
+4. Add the change to the top of `VERSIONS.md` with the next number, and put the same number in the footer of `index.html` (the checks hold the two together).
+5. Commit, then run `201/tools/ship.sh "201 v0.NN: what changed" notes.md 0.NN`, where `notes.md` holds a short description for the pull request. The script runs the checks again, opens the pull request, merges it once GitHub says it can, and waits until the live footer shows the new number. Set `CHECKED=1` in front of it when the checks have just passed on that very commit, and `RESET=1` to move the branch on to the new `main` once merged. It needs the GitHub command line tool (`gh`) signed in with write access.
+
+What it skips: nothing in the app. It cannot judge whether the words say what Harman means; that is what the review list and the Draft tags are for.
+
+## Where things live
+
+- `content/`: every word a leader reads, in Markdown, with its formats in `content/README.md`.
+- `assets/`: the app itself, in plain JavaScript modules and one style sheet. `app.js` routes each address to its screen.
+- `tools/check.mjs`: the checks. `tools/ship.sh`: the release script above.
+- `docs/decisions.md`: every decision since the brief, and why. It wins where the brief differs. Please add one for any change that touches data or security.
+- `audits/`: an audit after every seventh version, each led by a different reader of the course.
+- `VERSIONS.md`: what each version changed, newest first. `PORTABILITY.md`: what moves, and how, when the course leaves GitHub Pages for Cloudflare.
+- `index.html`: the one page every screen draws in, with the version in its footer. `manifest.webmanifest`: what a phone needs to keep the app on its Home Screen.
+- `HANDOFF.md`: the brief, kept as Harman wrote it. `CLAUDE.md`: the working rules.
+
+## If something goes wrong
+
+A change that breaks the site can be undone the same two ways. For a pull request, open it on GitHub and tap Revert, which opens a pull request that puts everything back. For a small edit, open the file and put the old text back; its History shows what it said before. Every version is in the history, so nothing we commit is lost. If the live footer does not move after ten minutes, the repository's Pages settings on GitHub show whether a publish failed.
