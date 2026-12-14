@@ -352,6 +352,12 @@ const REVIEW = (() => {
     for (const k of named) if (!code.has(k)) bad.push(`What does this app keep? names 201:${k}, which the app no longer saves`);
     for (const k of keeps.keys) if (!k.leaves) bad.push(`201:${k.key}: no Leaves line, to say whether any of it leaves the phone`);
   }
+  // A Picture line on a slide names a picture that has a drawing (v0.44).
+  for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md'))) {
+    for (const m of readFileSync(join(APP, 'content/sessions', f), 'utf8').matchAll(/^Picture:\s*(.*)$/gm)) {
+      if (!want[m[1].trim()]) bad.push(`${f}: Picture: ${m[1].trim()} names no drawing; use ${Object.keys(want).join(', ')}`);
+    }
+  }
   if (bad.length) fail('pictures every drawing has its steps and words, and the schema names every key the app saves', bad);
   else pass(`pictures every drawing has its steps and words, and the schema names every key the app saves: ${code.size} keys`);
 }
@@ -2015,6 +2021,20 @@ async function diagramsFlow() {
     await p.goto(`${base}/201/#/diagrams/nope`, { waitUntil: 'networkidle' });
     if (!(await heading('That picture is not here'))) problems.push('a picture that is not there does not say so');
 
+    // A Picture line draws the picture on its slide; below an Ask first question, it waits for the answer (v0.44).
+    await p.goto(`${base}/201/#/slides/move3/5`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.slide');
+    if (!(await p.$('.slide-picture[data-picture="layers"] svg[role=img] title')) || !(await p.$('.slide-picture a[href="#/diagrams/layers"]'))) problems.push('move 3, slide 5 does not draw the layers, with a link to step through them');
+    if (await p.$('.slide-picture .dg-later')) problems.push('a picture on a slide is not drawn whole');
+    const vs = await axeScan(p);
+    if (vs.length) problems.push(...vs.map((x) => `axe on a slide with a picture: ${x}`));
+    await p.goto(`${base}/201/#/slides/move3/4`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.slide');
+    if (!(await p.$('#ask-answer[hidden] .slide-picture[data-picture="loop"]'))) problems.push('move 3, slide 4 shows the loop before the answer, or not at all');
+    await p.check('input[name=poll][value="2"]');
+    await p.click('[data-reveal]');
+    await p.waitForSelector('#ask-answer:not([hidden]) .slide-picture[data-picture="loop"]', { timeout: 5000 }).catch(() => problems.push('the loop does not show with the answer'));
+
     // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
     await p.goto(`${base}/201/#/moves`, { waitUntil: 'networkidle' });
     await p.waitForSelector('.move-card');
@@ -2189,7 +2209,13 @@ async function pptxFlow() {
         const xml = text.get(`ppt/slides/slide${at}.xml`) || '';
         const words = texts(xml);
         if (words[0] !== titles[i]) say(`slide ${i + 1} is titled "${words[0]}", want "${titles[i]}"`);
-        if (words.some((w) => /\]\(|\*\*|^Notes:|^Time:|^Poll:|^Card:|^Ask first:|^Answer:/.test(w))) say(`slide ${i + 1} shows Markdown or a field line`);
+        if (words.some((w) => /\]\(|\*\*|^Notes:|^Time:|^Poll:|^Card:|^Ask first:|^Answer:|^Picture:/.test(w))) say(`slide ${i + 1} shows Markdown or a field line`);
+        const pic = (c.split(/^Notes:/m)[0].match(/^Picture:\s*([a-z]+)/m) || [])[1];
+        if (pic) {
+          const all = [...words, ...(asks[i] ? texts(text.get(`ppt/slides/slide${at + 1}.xml`) || '') : [])].join(' ');
+          if (!/A picture we can step through/.test(all)) say(`slide ${i + 1}'s picture has no link in the PowerPoint copy`);
+          if (/sit here|goal and judgement|Round again/.test(all)) say(`slide ${i + 1}'s picture spills the words of its drawing into the PowerPoint copy`);
+        }
         if (asks[i]) {
           if (!words.includes('Ask first, answered in the app')) say(`slide ${i + 1}'s question is missing`);
           const next = texts(text.get(`ppt/slides/slide${at + 1}.xml`) || '');

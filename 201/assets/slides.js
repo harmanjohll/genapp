@@ -6,6 +6,8 @@
 //   "Ask first:" then bullets asks the question before the content (v0.29): the title is the question, lines
 //   above it show with the question, and lines below it wait until the answer is shown. "Answer: 2" names
 //   the right option, counting from 1; leave it out for a question with no right answer.
+//   "Picture: loop" draws one of the pictures from content/diagrams.md on the slide, whole (v0.44); below an Ask
+//   first question, it waits with the rest for the answer.
 // Screens: #/slides (every deck), #/slides/<deck>/<n>.
 // Self paced here: polls are answered on this phone. assets/live.js shows the same slides in a live room.
 
@@ -29,6 +31,13 @@ export async function loadDeck(code) {
   const chunks = src.replace(/\r/g, '').split(/^---[ \t]*$/m);
   const head = renderMd(chunks[0], 'sessions');
   const slides = chunks.slice(1).map(parseSlide).filter(Boolean);
+  // Pictures are drawn once the deck has one, so a deck without them loads nothing more (v0.44).
+  if (slides.some((s) => s.pictures.length)) {
+    const { loadDiagrams, pictureFigure } = await import('./diagrams.js');
+    const { list } = await loadDiagrams().catch(() => ({ list: [] }));
+    const draw = (html) => html.replace(/<p>\u0002picture:([a-z]+)\u0002<\/p>/g, (m, id) => pictureFigure(list.find((d) => d.id === id)));
+    for (const s of slides) { s.html = draw(s.html); s.after = draw(s.after); }
+  }
   const deck = { code, title: head.title || code, fields: head.fields, slides };
   deckCache.set(code, deck);
   return deck;
@@ -48,6 +57,7 @@ function parseSlide(chunk) {
   let time = 0;
   let askAt = -1;     // where the content held back by an Ask first question begins
   let answer = -1;
+  const pictures = [];
   for (const line of body) {
     const tm = line.match(/^Time:\s*(.*)$/);
     if (tm) { time = slideMinutes(tm[1]); continue; }
@@ -55,6 +65,8 @@ function parseSlide(chunk) {
     if (an) { answer = Number(an[1]) - 1; block = null; continue; }
     const t = line.match(/^##\s+(.+)$/);
     if (t && !title) { title = t[1].trim(); continue; }
+    const pic = line.match(/^Picture:\s*([a-z]+)\s*$/);
+    if (pic) { pictures.push(pic[1]); rest.push('', `\u0002picture:${pic[1]}\u0002`, ''); block = null; continue; }
     if (/^Poll:\s*$/.test(line)) { block = 'poll'; continue; }
     if (/^Ask first:\s*$/.test(line)) { block = 'poll'; askAt = rest.length; continue; }
     if (/^Card:\s*$/.test(line)) { block = 'card'; continue; }
@@ -72,7 +84,7 @@ function parseSlide(chunk) {
   const after = held.join('').trim() ? prose(held) : '';
   // The title of the held back part, if it opens with one, for the PowerPoint copy's answer slide.
   const afterTitle = ((held.find((l) => l.trim()) || '').match(/^##\s+(.+)$/) || [])[1]?.trim() || '';
-  return { title, html: prose(lead), poll, card, notes, time, ask, answer, after, afterTitle };
+  return { title, html: prose(lead), poll, card, notes, time, ask, answer, after, afterTitle, pictures };
 }
 
 // Talk: and Task: lines become prompts; the rest is ordinary Markdown.

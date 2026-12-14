@@ -70,7 +70,8 @@ export function paragraphs(slide, base) {
   const add = (runs, list = '', head = false) => { const r = tidy(runs); if (r.length) paras.push({ runs: r, list, head }); };
   const walk = (el) => {
     const tag = el.tagName;
-    if (['DIV', 'SECTION', 'FIGURE', 'BLOCKQUOTE'].includes(tag) && el.querySelector('p, ul, ol, table, div')) {
+    if (tag.toLowerCase() === 'svg') return;   // a picture's drawing: its caption carries the link (v0.44)
+    if (tag === 'FIGURE' || (['DIV', 'SECTION', 'BLOCKQUOTE'].includes(tag) && el.querySelector('p, ul, ol, table, div'))) {
       for (const child of el.children) walk(child);
     } else if (tag === 'UL' || tag === 'OL') {
       for (const li of el.querySelectorAll(':scope > li')) add(inlineRuns(li, {}, [], base), tag === 'OL' ? 'number' : 'bullet');

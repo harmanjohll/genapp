@@ -143,6 +143,7 @@ Shows at: #/diagrams
 Needed: move 1
 
 - New in v0.42. Four pictures that build a step at a time: an agent's loop and its five layers from move 3, the data line from move 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
+- v0.44 puts the loop on move 3's slide 4, with the answer, and the layers on slide 5, so the room sees them on the big screen. Move 1 is yours as approved, so the data line is not on its slide 5. Shall we add it there?
 - The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
 - What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
 
