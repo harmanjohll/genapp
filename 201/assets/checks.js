@@ -63,6 +63,35 @@ export function tries() {
 }
 const triesFor = (n) => (Array.isArray(tries()[`move${n}`]) ? tries()[`move${n}`].filter((x) => x && Number.isFinite(x.score) && x.of > 0) : []);
 
+// Tries as saved, checked field by field, for a restore from a backup file (v0.40).
+export function cleanTries(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const n of [1, 2, 3, 4, 5]) {
+    const list = Array.isArray(raw[`move${n}`]) ? raw[`move${n}`] : [];
+    const ok = list.filter((t) => t && typeof t === 'object' && !Number.isNaN(Date.parse(t.at)) && String(t.at).length <= 40
+      && Number.isInteger(t.of) && t.of >= 1 && t.of <= 20 && Number.isInteger(t.score) && t.score >= 0 && t.score <= t.of)
+      .map((t) => ({ at: String(t.at), score: t.score, of: t.of, picks: (Array.isArray(t.picks) ? t.picks : []).slice(0, 20).map((x) => (Number.isInteger(x) && x >= -1 && x < 6 ? x : -1)), v: String(t.v || '').slice(0, 20) }));
+    if (ok.length) out[`move${n}`] = ok.slice(-MOST_TRIES);
+  }
+  return out;
+}
+
+// Adds the tries in another set that this phone lacks, by when they were taken. Returns how many it added.
+export function mergeTries(theirs) {
+  const mine = tries();
+  let added = 0;
+  for (const [k, list] of Object.entries(cleanTries(theirs))) {
+    const have = Array.isArray(mine[k]) ? mine[k] : [];
+    const at = new Set(have.map((t) => t && t.at));
+    const fresh = list.filter((t) => !at.has(t.at));
+    added += fresh.length;
+    if (fresh.length) mine[k] = have.concat(fresh).sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(-MOST_TRIES);
+  }
+  if (added) store.set('checks', mine);
+  return added;
+}
+
 export function saveTry(n, entry) {
   const all = tries();
   const list = triesFor(n).concat(entry).slice(-MOST_TRIES);
@@ -151,6 +180,7 @@ function listPage(page, list, share, data) {
       </table>` : '<p>No tries yet. The first is a tap away, and it takes about five minutes.</p>'}
       ${next ? `<p class="actions"><a class="button" href="#/checks/move${next.move}">${triesFor(next.move).length ? 'Try' : 'Take'} the check on move ${next.move}</a></p>` : ''}
     </section>
+    <p><a href="#/record">Your record: the checks, the practice tasks, your plans and your showcase, together</a></p>
     <details class="how">
       <summary>How the checks work</summary>
       <p>Each try is kept on this phone, with its date, time and score, and the list above shows every one. Your best score stands, so a later try can only add to it.</p>

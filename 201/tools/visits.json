@@ -76,6 +76,11 @@
       "state": "a check taken"
     },
     "201/#/checks/move9",
+    "201/#/record",
+    {
+      "url": "201/#/record",
+      "state": "a record under way"
+    },
     "201/?group=chats&on=2027-01-28",
     {
       "url": "201/#/host",
@@ -681,6 +686,55 @@
             "v": "old"
           }
         ]
+      }
+    },
+    "a record under way": {
+      "group": "chats",
+      "practice": {
+        "1": "2027-01-28",
+        "2": "2027-02-11"
+      },
+      "checks": {
+        "move1": [
+          {
+            "at": "2027-01-28T09:00:00.000Z",
+            "score": 4,
+            "of": 5,
+            "picks": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "v": "old"
+          }
+        ]
+      },
+      "plans": {
+        "30": {
+          "goal": "A parent reply skill, checked by my VP.",
+          "steps": [
+            {
+              "text": "Draft the skill",
+              "done": true
+            }
+          ],
+          "status": "done",
+          "updated": "2027-02-01T03:00:00.000Z"
+        }
+      },
+      "showcase": {
+        "30": {
+          "answers": [
+            {
+              "prompt": "What did you build?",
+              "text": "A parent reply skill."
+            }
+          ],
+          "link": "",
+          "updated": "2027-04-01T03:00:00.000Z"
+        }
       }
     }
   }

@@ -608,6 +608,7 @@ try {
   await reviewFlow();
   await runsheetFlow();
   await checksFlow();
+  await recordFlow();
   await todayMenuFlow();
   await resetFlow();
   await weightFlow();
@@ -1183,7 +1184,7 @@ async function todayMenuFlow() {
       let el = h && h.nextElementSibling; while (el && !el.matches('ul')) el = el.nextElementSibling;
       return el ? [...el.querySelectorAll('a')].map((a) => a.getAttribute('href')) : [];
     });
-    if (yours.join(' ') !== '#/journal #/plans #/showcase #/keep #/reset') problems.push(`Yours, on this phone holds ${yours.join(' ')}`);
+    if (yours.join(' ') !== '#/journal #/plans #/showcase #/record #/keep #/reset') problems.push(`Yours, on this phone holds ${yours.join(' ')}`);
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
@@ -1727,6 +1728,86 @@ async function checksFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     knowledge checks: take one, see why, try again, and every try is kept', problems); else pass('flow     knowledge checks: take one, see why, try again, and every try is kept');
+}
+
+// Your record: what was done and when, from what the phone keeps, in a file with none of what was written;
+// and the backup carries the check tries to a new phone (v0.40).
+async function recordFlow() {
+  const problems = [];
+  const seed = {
+    group: 'days',
+    practice: { 1: '2027-02-23', 3: '2027-03-02' },
+    checks: { move1: [{ at: '2027-02-23T09:00:00.000Z', score: 3, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-02-24T01:30:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] },
+    plans: { 30: { goal: 'SECRET GOAL', steps: [{ text: 'SECRET STEP', done: true }, { text: 'b', done: false }], status: 'going', updated: '2027-02-25T03:00:00.000Z' } },
+    journal: [{ id: 't1', kind: 'log', date: '2027-02-23', session: 'Day 1', answers: [{ prompt: 'What did I try?', text: 'SECRET LOG' }], created: '2027-02-23T10:00:00.000Z', updated: '2027-02-23T10:00:00.000Z' }],
+  };
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await ctx.addInitScript((s) => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    for (const [k, v] of Object.entries(s)) localStorage.setItem(`201:${k}`, JSON.stringify(v));
+  }, seed);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await p.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await p.waitForSelector('.record-sum');
+    const sum = (await p.textContent('#sum-h')).trim();
+    if (sum !== '3 of 15 done') problems.push(`the record says "${sum}", want 3 of 15 done (two practice tasks, one check passed)`);
+    const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
+    const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
+    if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
+    if (!rows[5] || rows[5][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[5])}`);
+    const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
+    if (events.length !== 6 || !/^Tue 2 Mar 2027 Tried the practice task for move 3$/.test(events[0]) || !/Tried the practice task for move 1$/.test(events[5])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
+    if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
+    const v = await axeScan(p);
+    if (v.length) problems.push(...v.map((x) => `axe on the record: ${x}`));
+
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
+    const file = readFileSync(await dl.path(), 'utf8');
+    if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
+    if (!file.includes('Done so far: 3 of 15.') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
+    const wp = writingProblems(file);
+    if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
+
+    // The backup carries the tries and the practice tasks, and a restore adds each once.
+    await p.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    const [bk] = await Promise.all([p.waitForEvent('download'), p.click('[data-keep-backup]')]);
+    const backup = readFileSync(await bk.path(), 'utf8');
+    const data = JSON.parse(backup);
+    if (data.checks?.move1?.length !== 2 || data.practice?.['3'] !== '2027-03-02') problems.push(`the backup holds checks ${JSON.stringify(data.checks)} and practice ${JSON.stringify(data.practice)}`);
+    const c2 = await newContext({ viewport: { width: 390, height: 844 } });
+    const q = await c2.newPage();
+    q.on('pageerror', (e) => errs.push(e.message));
+    await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await q.waitForSelector('.record-sum');
+    if ((await q.textContent('#sum-h')).trim() !== '0 of 15 done' || !(await q.$('.record-sum ~ section a[href="#/practice/move1"]'))) problems.push('an empty phone does not say nothing yet, with a first step');
+    await q.goto(`${base}/201/#/keep`, { waitUntil: 'networkidle' });
+    const restore = async () => {
+      await q.$eval('#keep-status', (el) => { el.textContent = ''; });
+      await q.setInputFiles('[data-keep-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
+      await q.waitForFunction(() => /Restored/.test(document.querySelector('#keep-status')?.textContent || ''), null, { timeout: 5000 });
+      return (await q.textContent('#keep-status')).trim();
+    };
+    const said = await restore();
+    if (!/2 tries at the knowledge checks/.test(said) || !/2 practice tasks tried/.test(said)) problems.push(`the restore says "${said}"`);
+    await restore();
+    const after = await q.evaluate(() => JSON.parse(localStorage.getItem('201:checks') || '{}'));
+    if (after.move1?.length !== 2) problems.push(`restoring twice leaves ${after.move1?.length} tries, want 2`);
+    await q.goto(`${base}/201/#/record`, { waitUntil: 'networkidle' });
+    await q.waitForSelector('.record-sum');
+    if ((await q.textContent('#sum-h')).trim() !== '3 of 15 done') problems.push(`after a restore the record says "${(await q.textContent('#sum-h')).trim()}"`);
+    await c2.close();
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     your record: what was done and when, a file with none of what was written, and a backup that carries it', problems);
+  else pass('flow     your record: what was done and when, a file with none of what was written, and a backup that carries it');
 }
 
 async function pptxFlow() {
