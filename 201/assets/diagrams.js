@@ -1,8 +1,8 @@
 // Diagrams (v0.42): pictures that build a step at a time, with their words in content/diagrams.md.
 // Screens: #/diagrams (every picture, drawn whole), #/diagrams/<id> (one, opened at its first step).
 //
-// Three are drawn here in SVG: the agent loop (six steps), the five layers of an agent, and the data line (four
-// steps). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
+// Five are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
+// what the AI needs from us (four, v0.47) and the five steps from one file to a live link (v0.47). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
 // "Tag:" line the small words under it, and the rest the caption. Every shape carries data-step, so a step lights
 // its own shapes, keeps earlier ones drawn, and holds later ones faint.
 //
@@ -15,7 +15,7 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
-const SHAPES = { loop: 6, layers: 5, data: 4 };   // how many steps each drawing has room for
+const SHAPES = { loop: 6, layers: 5, data: 4, needs: 4, ship: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -115,7 +115,45 @@ function dataSvg(steps, at) {
     </svg>`;
 }
 
-const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg };
+// What the AI needs from us (v0.47): a skill, a connector and memory each feed the AI, and a Project frames the skill
+// and the AI together. The AI itself has no step, so it stays drawn throughout.
+function needsSvg(steps, at) {
+  const [skill, conn, mem, proj] = steps;
+  const pill = (k, cx, cy, w, s) => `
+    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${cx - w / 2}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${cx}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${cx}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
+  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  return `
+    <svg class="dg-svg" viewBox="0 0 340 296" role="img" aria-labelledby="dg-t-needs" focusable="false">
+      <title id="dg-t-needs">What the AI needs from us: ${esc(skill.label)}, ${esc(conn.label)} and ${esc(mem.label)}, each feeding the AI, and ${esc(proj.label)} around the skill and the AI.</title>
+      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      <g class="dg-frame ${state(4, at)}" data-step="4"><rect x="12" y="8" width="172" height="188" rx="16"></rect><text x="198" y="40">${esc(proj.label)}</text>${proj.tag ? `<text class="dg-tag" x="198" y="60">${esc(proj.tag)}</text>` : ''}</g>
+      <g class="dg-node dg-hub"><rect x="43" y="140" width="110" height="40" rx="20"></rect><text x="98" y="166" text-anchor="middle">The AI</text></g>
+      ${arrow(1, 'M98 76V134')}
+      ${arrow(2, 'M194 160H159')}
+      ${arrow(3, 'M98 236V186')}
+      ${pill(1, 98, 50, 130, skill)}
+      ${pill(2, 262, 160, 136, conn)}
+      ${pill(3, 98, 262, 136, mem)}
+    </svg>`;
+}
+
+// From one file to a live link (v0.47): five numbered steps down the page, each joined to the last.
+function shipSvg(steps, at) {
+  const row = (s, i) => {
+    const k = i + 1;
+    const y = 8 + i * 58;
+    return `${i ? `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="M28 ${y - 20}V${y + 2}" pathLength="100"></path>` : ''}
+      <g class="dg-node dg-dot ${state(k, at)}" data-step="${k}"><circle cx="28" cy="${y + 20}" r="18"></circle><text x="28" y="${y + 26}" text-anchor="middle">${k}</text></g>
+      <g class="dg-label ${state(k, at)}" data-step="${k}"><text x="60" y="${y + 17}">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="60" y="${y + 37}">${esc(s.tag)}</text>` : ''}</g>`;
+  };
+  return `
+    <svg class="dg-svg" viewBox="0 0 340 290" role="img" aria-labelledby="dg-t-ship" focusable="false">
+      <title id="dg-t-ship">Five steps from one file to a live link: ${esc(steps.map((s) => s.label).join(', '))}.</title>
+      ${steps.map(row).join('')}
+    </svg>`;
+}
+
+const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, needs: needsSvg, ship: shipSvg };
 
 // A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
 // through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.

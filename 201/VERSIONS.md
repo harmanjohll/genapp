@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.47 (14 Dec 2026): two more pictures, for moves 4 and 5
+
+- Harman asked for more schematics and animation. How it fits together now holds six pictures. What does the AI need from us? builds a skill, a connector and memory around the AI, with the 101's hawker pictures, then frames the skill and the AI as a Project, much like an AIBot. How do we put a tool live? walks the 101's five steps from one file to a link anyone can open.
+- Both sit on their slides, drawn whole, with a link to step through them: move 4's slide 4 and move 5's slide 4. The PowerPoint copy carries the link.
+- The moves page links each picture from its move.
+
+Try it: #/diagrams/needs
+
 ## v0.46 (14 Dec 2026): a Go further part on every practice task
 
 - Audit 14 found that a keen leader could finish every practice task in about 75 minutes, with nothing after (F27). Each task now ends with a folded Go further part, after When is it done?, with a prompt to copy, its safe data, and where the real version goes.
