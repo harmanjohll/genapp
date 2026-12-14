@@ -76,6 +76,19 @@
       "state": "a check taken"
     },
     "201/#/checks/move9",
+    "201/#/toys",
+    "201/#/toys/data",
+    "201/#/toys/draft",
+    "201/#/toys/loop",
+    {
+      "url": "201/#/toys",
+      "state": "toys tried"
+    },
+    {
+      "url": "201/#/toys/draft/review",
+      "state": "toys tried"
+    },
+    "201/#/toys/nope",
     "201/#/record",
     {
       "url": "201/#/record",
@@ -735,6 +748,49 @@
           "link": "",
           "updated": "2027-04-01T03:00:00.000Z"
         }
+      }
+    },
+    "toys tried": {
+      "toys": {
+        "data": [
+          {
+            "at": "2027-01-28T09:00:00.000Z",
+            "score": 8,
+            "of": 10,
+            "picks": [
+              0,
+              1,
+              2,
+              0,
+              1,
+              1,
+              0,
+              1,
+              2,
+              1
+            ],
+            "v": "old"
+          }
+        ],
+        "draft": [
+          {
+            "at": "2027-01-28T09:10:00.000Z",
+            "score": 7,
+            "of": 9,
+            "picks": [
+              0,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            "v": "hwa2zd"
+          }
+        ]
       }
     }
   }

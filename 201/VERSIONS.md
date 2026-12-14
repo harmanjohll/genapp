@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.41 (14 Dec 2026): three toy problems, scored and kept
+
+- Harman asked for toy problems. Three are in, each about five minutes on made up material, and each practises a call from the course.
+- Where does it go? sorts ten tasks from our week into a general AI tool, Pair or AIBots, or not on any AI. A board then shows where each one belongs, with any we placed elsewhere marked.
+- What would we change before it goes out? shows an AI's letter to parents, line by line, and asks which lines we would change. Four slips are planted, including one line that should never have reached a general tool.
+- Goal, check or finish line? sorts nine lines of agent prompts into the three parts that keep an agent going.
+- Each answer says why, each problem links back to its slide, and every try is kept on our phone with its date and score (decision 53). The problems join Your record and the backup. They are in the menu beside the knowledge checks, and on the cards for moves 1 and 3.
+
+Try it: #/toys/draft
+
 ## v0.40 (14 Dec 2026): your record, everything we have done with its date
 
 - Your record gathers the course in one place, as Coursera does: each move's practice task and knowledge check, the 30, 60 and 90 day plans, the showcase cards and the learning logs, each with its date, and a count of how much is done.

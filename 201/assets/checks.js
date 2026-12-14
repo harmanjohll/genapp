@@ -13,8 +13,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text, formatDate } from './schedule.js';
-
-const MOST_TRIES = 50;   // kept for each check; the oldest go first
+import { makeTries, best, passMark, day, time, scoreText } from './tries.js';
 
 // A short mark for a block of text, so an edit to the questions shows.
 const mark = (s) => [...String(s)].reduce((h, c) => ((h * 33) ^ c.charCodeAt(0)) >>> 0, 5381).toString(36);
@@ -52,68 +51,19 @@ export function parseChecks(src) {
   return { page, checks, share: share > 0 && share <= 1 ? share : 0.8 };
 }
 
-export const passMark = (share, of) => Math.ceil(share * of - 1e-9);
 export const scoreOf = (check, picks) => check.questions.reduce((n, q, i) => n + (picks[i] === q.answer ? 1 : 0), 0);
 
 export const loadChecks = async () => parseChecks(await text('content/checks.md'));
 
-export function tries() {
-  const t = store.get('checks', {});
-  return t && typeof t === 'object' && !Array.isArray(t) ? t : {};
-}
-const triesFor = (n) => (Array.isArray(tries()[`move${n}`]) ? tries()[`move${n}`].filter((x) => x && Number.isFinite(x.score) && x.of > 0) : []);
+// Every try is kept as the toy problems keep theirs, in tries.js (v0.41).
+const kept = makeTries('checks', (k) => /^move[1-5]$/.test(k));
+export const tries = kept.all;
+const triesFor = (n) => kept.of(`move${n}`);
+export const cleanTries = kept.clean;     // for a restore from a backup file (v0.40)
+export const mergeTries = kept.merge;
+export const saveTry = (n, entry) => kept.save(`move${n}`, entry);
+export { best, passMark };
 
-// Tries as saved, checked field by field, for a restore from a backup file (v0.40).
-export function cleanTries(raw) {
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const n of [1, 2, 3, 4, 5]) {
-    const list = Array.isArray(raw[`move${n}`]) ? raw[`move${n}`] : [];
-    const ok = list.filter((t) => t && typeof t === 'object' && !Number.isNaN(Date.parse(t.at)) && String(t.at).length <= 40
-      && Number.isInteger(t.of) && t.of >= 1 && t.of <= 20 && Number.isInteger(t.score) && t.score >= 0 && t.score <= t.of)
-      .map((t) => ({ at: String(t.at), score: t.score, of: t.of, picks: (Array.isArray(t.picks) ? t.picks : []).slice(0, 20).map((x) => (Number.isInteger(x) && x >= -1 && x < 6 ? x : -1)), v: String(t.v || '').slice(0, 20) }));
-    if (ok.length) out[`move${n}`] = ok.slice(-MOST_TRIES);
-  }
-  return out;
-}
-
-// Adds the tries in another set that this phone lacks, by when they were taken. Returns how many it added.
-export function mergeTries(theirs) {
-  const mine = tries();
-  let added = 0;
-  for (const [k, list] of Object.entries(cleanTries(theirs))) {
-    const have = Array.isArray(mine[k]) ? mine[k] : [];
-    const at = new Set(have.map((t) => t && t.at));
-    const fresh = list.filter((t) => !at.has(t.at));
-    added += fresh.length;
-    if (fresh.length) mine[k] = have.concat(fresh).sort((a, b) => String(a.at).localeCompare(String(b.at))).slice(-MOST_TRIES);
-  }
-  if (added) store.set('checks', mine);
-  return added;
-}
-
-export function saveTry(n, entry) {
-  const all = tries();
-  const list = triesFor(n).concat(entry).slice(-MOST_TRIES);
-  store.set('checks', { ...all, [`move${n}`]: list });
-}
-
-// The best try: the highest score, and of equal scores the earliest, since that is when it was first reached.
-export function best(list) {
-  return list.reduce((b, t) => (!b || t.score / t.of > b.score / b.of ? t : b), null);
-}
-
-// Dates and times as the phone's own clock shows them, so a try at 7am in Singapore is not filed under yesterday.
-const pad = (x) => String(x).padStart(2, '0');
-const day = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : formatDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
-};
-const time = (iso) => {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : `${d.getHours() % 12 || 12}.${pad(d.getMinutes())}${d.getHours() < 12 ? 'am' : 'pm'}`;
-};
-const scoreText = (t, share) => `${t.score} of ${t.of}, ${t.score >= passMark(share, t.of) ? 'passed' : 'not yet a pass'}`;
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const letter = (k) => String.fromCharCode(65 + k);
@@ -225,7 +175,7 @@ function checkPage(page, list, share, data, check, review) {
 
 // The score as a ring that fills, with the words beside it; the ring is a picture of the words, and hidden from
 // screen readers.
-export function resultBody(t, share) {
+export function resultBody(t, share, hint = 'Each answer below links back to where we learn it, so let\'s read those and try again.') {
   const ok = t.score >= passMark(share, t.of);
   const pct = Math.round((100 * t.score) / t.of);
   return `
@@ -234,7 +184,7 @@ export function resultBody(t, share) {
         <circle class="score-track" cx="32" cy="32" r="26"></circle>
         <circle class="score-fill" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 32 32)"></circle>
       </svg>
-      <p class="score-words">${ok ? '<span class="pill now arrive">Passed</span>' : '<span class="pill arrive">Not yet a pass</span>'} ${ok ? 'Well done.' : `${passMark(share, t.of)} right is a pass. Each answer below links back to where we learn it, so let's read those and try again.`}</p>
+      <p class="score-words">${ok ? '<span class="pill now arrive">Passed</span>' : '<span class="pill arrive">Not yet a pass</span>'} ${ok ? 'Well done.' : `${passMark(share, t.of)} right is a pass. ${hint}`}</p>
     </div>`;
 }
 

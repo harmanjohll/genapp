@@ -714,3 +714,39 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 @media (prefers-reduced-motion: reduce) {
   .record-fill { animation: fade 500ms ease-out both !important; }
 }
+
+/* ---------- v0.41: toy problems ---------- */
+
+.toy-letter { margin: 0 0 1.5rem; padding: 0.5rem 1rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.toy-letter legend { padding: 0 0.3rem; font-weight: 600; }
+.flag-row { border-bottom: 1px dashed var(--line); }
+.flag-row:last-child { border-bottom: 0; }
+.flag-line { display: flex; gap: 0.75rem; align-items: flex-start; min-height: var(--tap); padding: 0.65rem 0.25rem; cursor: pointer; }
+.flag-line input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0.1rem 0 0; accent-color: #a1260d; }
+.flag-text { font-family: Georgia, "Times New Roman", serif; font-size: var(--step-0); border-radius: 4px; background: linear-gradient(#f7ddd5, #f7ddd5) no-repeat left center / 0% 100%; }
+.flag-row.flagged .flag-text { background-size: 100% 100%; text-decoration: line-through; text-decoration-color: #a1260d; text-decoration-thickness: 2px; }
+.toy-letter:disabled .flag-line { cursor: default; }
+.flag-row .check-feedback { margin: 0 0 0.75rem 2.25rem; }
+.flag-row.is-right .check-feedback { border-left-color: var(--accent); }
+.flag-row.is-wrong .check-feedback { border-left-color: #a1260d; }
+.toy-found { font-weight: 600; }
+.check-result h3 { margin: 1.25rem 0 0.5rem; font-size: var(--step-1); }
+.toy-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; margin: 0 0 1rem; }
+.toy-bin { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.toy-bin h4 { margin: 0 0 0.4rem; font-size: var(--step-0); }
+.toy-bin ul { margin: 0; padding: 0; list-style: none; }
+.toy-bin li { position: relative; padding: 0.45rem 0 0.45rem 1.6rem; border-top: 1px solid var(--line); }
+.toy-bin li::before { position: absolute; left: 0; font-weight: 700; color: var(--accent); content: '\2713'; content: '\2713' / ''; }
+.toy-bin li.is-wrong::before { color: #a1260d; content: '\2717'; content: '\2717' / ''; }
+.toy-yours { display: block; color: #a1260d; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .flag-text { transition: background-size 350ms ease-out; }
+  .toy-bin li { animation: arrive 420ms ease-out 200ms both; }
+  .toy-bin li:nth-child(2) { animation-delay: 280ms; }
+  .toy-bin li:nth-child(3) { animation-delay: 360ms; }
+  .toy-bin li:nth-child(4) { animation-delay: 440ms; }
+  .toy-bin li:nth-child(n+5) { animation-delay: 520ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toy-bin li { animation: fade 400ms ease-out both !important; }
+}

@@ -137,6 +137,15 @@ Needed: move 1
 - The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
 - The 101's clear breach read (named wellbeing notes pasted into a public chatbot) is not taught anywhere in the 201 yet, so it is not in a check. Shall we add it to move 1's slides, and then to its check?
 
+## toys.md
+
+Shows at: #/toys
+Needed: move 1
+
+- New in v0.41. Three toy problems, each about five minutes on made up material: where ten tasks from our week should go, what to change in an AI's letter to parents, and which line of an agent's prompt is its goal, its check or its finish line. Are these the calls you would want leaders to practise?
+- Where does it go? puts our own staff survey, with the names taken out, on Pair or AIBots, and ranking teachers for performance grades under Not on any AI. Do both match how you hold the line at school?
+- The letter reuses the Science Fair notes from move 1's practice task, with four planted slips: a wrong date, the 2E allergy line, refreshments the notes never mention, and a lost reply date. Too easy, or about right for a first try?
+
 ## sessions/index.md
 
 Shows at: #/slides
