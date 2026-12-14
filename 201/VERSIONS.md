@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.51 (14 Dec 2026): how a change goes live, written down
+
+- Audit 49 found that the steps that put a change live sat only in Claude's working folder, which goes when a session ends, and that Harman's own path, an edit on GitHub, was written nowhere (F52).
+- `MAINTAIN.md` now gives both: the small edit from a phone, live in a minute or two with no check, and the pull request, about fifteen minutes with the full checks. It says what each skips, how to undo a change, and what each file and folder holds.
+- The release script sits beside the checks, in `tools/ship.sh`. It runs the checks, opens the pull request, merges it once GitHub allows, and waits for the new version in the live footer. The checks now hold it to the footer, to their own last line, and to our writing rules.
+- Nothing a leader sees changes.
+
+Try it: #/review
+
 ## v0.50 (14 Dec 2026): the review list names any line that did not read
 
 - Audit 49 found that a wrong line in a content file made things vanish without a word (F51). An edit on GitHub goes live with no check run, and the screens left out what they could not read.
