@@ -12,12 +12,9 @@
 
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
-import { toyKept as kept, best, passMark, day, time, scoreText } from './tries.js';
-import { resultBody } from './checks.js';
+import { toyKept as kept, passMark } from './tries.js';
+import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
 
-const mark = (s) => [...String(s)].reduce((h, c) => ((h * 33) ^ c.charCodeAt(0)) >>> 0, 5381).toString(36);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const HEAD = /^(Id|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
 function parseToy(sec) {
@@ -67,10 +64,7 @@ export const toyTriesFor = (id) => kept.of(id);
 export const mergeToyTries = kept.merge;
 
 // The last try, if it was on the toy as it stands, so it can be marked again.
-function lastTry(toy) {
-  const t = toyTriesFor(toy.id).slice(-1)[0];
-  return t && t.v === toy.v && Array.isArray(t.picks) && t.picks.length === toy.items.length ? t : null;
-}
+const lastTry = (toy) => lastTryOn(toyTriesFor(toy.id), toy.v, toy.items.length);
 
 const kindLine = (toy) => (toy.kind === 'flag' ? `${plural(toy.items.length, 'line', 'lines')} to read` : `${plural(toy.items.length, 'item', 'items')} to sort`);
 
@@ -88,39 +82,27 @@ export async function toys(rest) {
 }
 
 function listPage(page, list, share, data) {
-  const passed = list.filter((t) => { const b = best(toyTriesFor(t.id)); return b && b.score >= passMark(share, b.of); }).length;
-  const rows = list.flatMap((t) => toyTriesFor(t.id).map((x) => ({ ...x, title: t.title }))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const done = list.filter((t) => passed(toyTriesFor(t.id), share)).length;
+  const rows = list.flatMap((t) => toyTriesFor(t.id).map((x) => ({ ...x, what: t.title })));
   const items = list.map((t) => {
     const mv = data && data.moves[t.move];
     const mine = toyTriesFor(t.id);
-    const b = best(mine);
-    const ok = b && b.score >= passMark(share, b.of);
     return `
       <li class="example toy-item" data-toy="${t.id}">
-        <p class="example-tags">${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Move ${t.move}`)}</span> ` : ''}${kindLine(t)}${ok ? ' <span class="pill now">Passed</span>' : b ? ' <span class="pill">Not yet</span>' : ''}</p>
+        <p class="example-tags">${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Move ${t.move}`)}</span> ` : ''}${kindLine(t)}${standPill(mine, share)}</p>
         <h2><a href="#/toys/${t.id}">${esc(t.title)}</a></h2>
-        <p class="check-best">${b ? `Best ${scoreText(b, share)}, on ${day(b.at)}. ${plural(mine.length, 'try', 'tries')} in all.` : `Not tried yet. ${esc(t.time || 'About 5 minutes')}.`}</p>
-        ${b && lastTry(t) ? `<p><a href="#/toys/${t.id}/review">Look back at your last try<span class="visually-hidden"> at ${esc(t.title)}</span></a></p>` : ''}
+        ${bestLine(mine, share, `Not tried yet. ${esc(t.time || 'About 5 minutes')}.`)}
+        ${lastTry(t) ? `<p><a href="#/toys/${t.id}/review">Look back at your last try<span class="visually-hidden"> at ${esc(t.title)}</span></a></p>` : ''}
       </li>`;
   }).join('');
-  const next = list.find((t) => !toyTriesFor(t.id).length) || list.find((t) => { const b = best(toyTriesFor(t.id)); return !(b && b.score >= passMark(share, b.of)); });
+  const next = list.find((t) => !toyTriesFor(t.id).length) || list.find((t) => !passed(toyTriesFor(t.id), share));
   return `
     ${draftTag(page.fields)}
     <h1>${inline(page.title || 'Shall we try a few toy problems?')}</h1>
     <div class="prose">${page.html}</div>
-    <p class="checks-count">${passed === list.length && list.length ? `All ${list.length} toy problems passed. Well done.` : `${passed} of ${list.length} toy problems passed.`}</p>
+    <p class="checks-count">${countLine(done, list.length, 'toy problems')}</p>
     <ol class="examples checks-list">${items}</ol>
-    <section aria-labelledby="tries-h">
-      <h2 id="tries-h">Every try, newest first</h2>
-      ${rows.length ? `
-      <table class="tries">
-        <thead><tr><th scope="col">When</th><th scope="col">Problem</th><th scope="col">Score</th></tr></thead>
-        <tbody>${rows.map((t) => `
-          <tr><td>${day(t.at)}${time(t.at) ? `, ${time(t.at)}` : ''}</td><td>${esc(t.title)}</td><td>${scoreText(t, share)}</td></tr>`).join('')}
-        </tbody>
-      </table>` : '<p>No tries yet. The first is a tap away, and it takes about five minutes.</p>'}
-      ${next ? `<p class="actions"><a class="button" href="#/toys/${next.id}">${toyTriesFor(next.id).length ? 'Try this one again' : rows.length ? 'Try the next one' : 'Start with the first one'}<span class="visually-hidden">: ${esc(next.title)}</span></a></p>` : ''}
-    </section>
+    ${triesSection(rows, share, 'Problem', next ? `<p class="actions"><a class="button" href="#/toys/${next.id}">${toyTriesFor(next.id).length ? 'Try this one again' : rows.length ? 'Try the next one' : 'Start with the first one'}<span class="visually-hidden">: ${esc(next.title)}</span></a></p>` : '')}
     <p><a href="#/checks">The knowledge checks, five questions for each move</a></p>
     <p><a href="#/record">Your record: the checks, the toy problems, the practice tasks, your plans and your showcase, together</a></p>
     <details class="how">
@@ -156,7 +138,6 @@ function flagItems(toy) {
 function toyPage(page, list, share, data, toy, review) {
   const mv = data && data.moves[toy.move];
   const mine = toyTriesFor(toy.id);
-  const b = best(mine);
   const last = review ? lastTry(toy) : null;
   const of = toy.items.length;
   const next = list[list.indexOf(toy) + 1];
@@ -165,10 +146,8 @@ function toyPage(page, list, share, data, toy, review) {
     <p class="eyebrow">${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on ${esc(mv ? moveLabel(mv) : `move ${toy.move}`)}` : ''}</p>
     <h1>${esc(toy.title)}</h1>
     <div class="prose">${toy.lede}</div>
-    <p class="lede">${review && last
-      ? `You tried this on ${day(last.at)}${time(last.at) ? `, at ${time(last.at)}` : ''}, and scored ${scoreText(last, share)}. Here is each one, with why.`
-      : `${esc(toy.time || 'About 5 minutes')}. ${passMark(share, of)} of ${of} right is a pass, and we can try again as often as we like.`}</p>
-    ${!review && b ? `<p class="check-best">Your best so far is ${scoreText(b, share)}, on ${day(b.at)}.</p>` : ''}
+    <p class="lede">${ledeLine(last, share, 'tried this', `${esc(toy.time || 'About 5 minutes')}. ${passMark(share, of)} of ${of} right is a pass, and we can try again as often as we like.`)}</p>
+    ${review ? '' : bestSoFar(mine, share)}
     <form id="toy-form" novalidate data-toy="${toy.id}" data-kind="${toy.kind}"${last ? ` data-review="${esc(JSON.stringify(last.picks))}"` : ''}>
       ${toy.kind === 'flag' ? flagItems(toy) : sortItems(toy)}
       <p id="check-error" class="error" role="alert"></p>
@@ -252,8 +231,7 @@ export async function wireToys(main, ctx) {
 
   // Looking back at the last try: mark it as it was, and save nothing.
   if (form.dataset.review) {
-    let picks = [];
-    try { picks = JSON.parse(form.dataset.review); } catch { picks = []; }
+    const picks = reviewPicks(form);
     toy.items.forEach((_, k) => {
       const input = toy.kind === 'flag' ? (picks[k] === 1 ? form.querySelector(`input[name="q${k}"]`) : null) : form.querySelector(`input[name="q${k}"][value="${picks[k]}"]`);
       if (input) input.checked = true;
@@ -267,8 +245,7 @@ export async function wireToys(main, ctx) {
     const input = e.target.closest('input');
     if (!input) return;
     if (input.type === 'radio') {
-      for (const c of input.closest('fieldset').querySelectorAll('.choice')) c.classList.remove('chose');
-      input.closest('.choice').classList.add('chose');
+      choose(input);
     } else {
       input.closest('.flag-row').classList.toggle('flagged', input.checked);
     }
@@ -282,24 +259,10 @@ export async function wireToys(main, ctx) {
       const c = form.querySelector(`input[name="q${k}"]:checked`);
       return c ? Number(c.value) : -1;
     });
-    const gap = picks.indexOf(-1);
-    if (gap >= 0) {
-      const left = picks.filter((p) => p < 0).length;
-      main.querySelector('#check-error').textContent = `Please place number ${gap + 1} before we check${left > 1 ? `, and ${left - 1} more after it` : ''}.`;
-      form.querySelector(`[data-q="${gap}"] input`)?.focus();
-      return;
-    }
+    if (!allPicked(main, form, picks, 'place number')) return;
     const entry = { at: new Date().toISOString(), score: toyScore(toy, picks), of: toy.items.length, picks, v: toy.v };
     kept.save(toy.id, entry);
     markAll(form, toy, picks);
-    form.querySelector('button[type=submit]')?.remove();
-    const result = main.querySelector('#check-result');
-    result.querySelector('#result-h').textContent = `${entry.score} of ${entry.of}`;
-    result.querySelector('.check-result-body').innerHTML = `${resultFor(toy, entry, share)}<p class="status" role="status">Saved on this phone, with today's date.</p><p class="actions"><button class="button quiet" type="button" data-again>Try it again</button></p>`;
-    result.querySelector('[data-again]').addEventListener('click', () => ctx && ctx.rerender());
-    result.hidden = false;
-    result.classList.add('arrive');
-    result.querySelector('p.actions').insertAdjacentHTML('afterbegin', `<a class="button" href="#/toys/${toy.id}/review">Look back at this try</a> `);
-    result.querySelector('#result-h').focus();
+    showResult(main, form, ctx, entry, resultFor(toy, entry, share), `#/toys/${toy.id}/review`);
   });
 }

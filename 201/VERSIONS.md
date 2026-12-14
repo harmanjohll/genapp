@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.49 (14 Dec 2026): one module for the scored screens
+
+- Audit 42 found that the knowledge checks and the toy problems repeated each other: the list, every try, the result and the look back (F50). Those parts now live in one module, so a third kind of scored work brings only its own questions and its own marking.
+- Nothing a leader sees changes. The checks walk both kinds through as before, and every line passes.
+- The toy problems no longer load the knowledge checks to draw their result.
+
+Try it: #/toys
+
 ## v0.48 (14 Dec 2026): a lighter start, with room to grow
 
 - Today had crept to 248 KB before a tap, against our line of 250 KB, as the course grew. Six screens a leader opens now and then, the journal, the slides, the review list, the run sheet, the record and Start afresh, now load when first opened, as the live room, the toy problems and the pictures already do.

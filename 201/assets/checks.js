@@ -8,15 +8,16 @@
 //
 // Every try is kept on this phone only, under 201:checks: { move<n>: [{ at, score, of, picks, v }] }, where v marks
 // the version of the questions, so a try on questions since edited still counts, though it is no longer marked.
-// Nothing here leaves the phone, and nobody else sees it (decision 51).
+// Nothing here leaves the phone, and nobody else sees it (decision 51). The list, the tries, the result and the look
+// back are shared with the toy problems, in scored.js (v0.49).
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text, formatDate } from './schedule.js';
-import { makeTries, best, passMark, day, time, scoreText } from './tries.js';
+import { makeTries, best, passMark } from './tries.js';
+import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
 
-// A short mark for a block of text, so an edit to the questions shows.
-const mark = (s) => [...String(s)].reduce((h, c) => ((h * 33) ^ c.charCodeAt(0)) >>> 0, 5381).toString(36);
+export { resultBody };
 
 function parseQuestion(block) {
   const lines = block.replace(/\r/g, '').split('\n');
@@ -64,8 +65,6 @@ export const mergeTries = kept.merge;
 export const saveTry = (n, entry) => kept.save(`move${n}`, entry);
 export { best, passMark };
 
-const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const letter = (k) => String.fromCharCode(65 + k);
 
 // When a check is best taken: after the session in our group that works on its move.
@@ -90,46 +89,31 @@ export async function checks(rest) {
 }
 
 // The last try, if it was on the questions as they stand, so it can be marked again.
-function lastTry(check) {
-  const t = triesFor(check.move).slice(-1)[0];
-  return t && t.v === check.v && Array.isArray(t.picks) && t.picks.length === check.questions.length ? t : null;
-}
+const lastTry = (check) => lastTryOn(triesFor(check.move), check.v, check.questions.length);
 
 function listPage(page, list, share, data) {
-  const passed = list.filter((c) => { const b = best(triesFor(c.move)); return b && b.score >= passMark(share, b.of); }).length;
-  const rows = list.flatMap((c) => triesFor(c.move).map((t) => ({ ...t, move: c.move }))).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const done = list.filter((c) => passed(triesFor(c.move), share)).length;
+  const rows = list.flatMap((c) => triesFor(c.move).map((t) => ({ ...t, what: `Move ${c.move}` })));
   const items = list.map((c) => {
     const mv = data && data.moves[c.move];
     const mine = triesFor(c.move);
-    const b = best(mine);
-    const ok = b && b.score >= passMark(share, b.of);
     const when = sessionFor(data, c.move);
     return `
       <li class="example check-item" data-move="${c.move}">
-        <p class="example-tags"><span class="move">${esc(mv ? moveLabel(mv) : `Move ${c.move}`)}</span> ${plural(c.questions.length, 'question', 'questions')}${ok ? ' <span class="pill now">Passed</span>' : b ? ' <span class="pill">Not yet</span>' : ''}</p>
+        <p class="example-tags"><span class="move">${esc(mv ? moveLabel(mv) : `Move ${c.move}`)}</span> ${plural(c.questions.length, 'question', 'questions')}${standPill(mine, share)}</p>
         <h2><a href="#/checks/move${c.move}">${esc(mv ? mv.question : `Move ${c.move}`)}</a></h2>
-        <p class="check-best">${b ? `Best ${scoreText(b, share)}, on ${day(b.at)}. ${plural(mine.length, 'try', 'tries')} in all.` : `Not tried yet${when ? `. Best taken ${when}` : ''}.`}</p>
-        ${b && lastTry(c) ? `<p><a href="#/checks/move${c.move}/review">Look back at your last try<span class="visually-hidden"> on move ${c.move}</span></a></p>` : ''}
+        ${bestLine(mine, share, `Not tried yet${when ? `. Best taken ${when}` : ''}.`)}
+        ${lastTry(c) ? `<p><a href="#/checks/move${c.move}/review">Look back at your last try<span class="visually-hidden"> on move ${c.move}</span></a></p>` : ''}
       </li>`;
   }).join('');
-  const next = list.find((c) => !triesFor(c.move).length) || list.find((c) => { const b = best(triesFor(c.move)); return !(b && b.score >= passMark(share, b.of)); });
+  const next = list.find((c) => !triesFor(c.move).length) || list.find((c) => !passed(triesFor(c.move), share));
   return `
     ${draftTag(page.fields)}
     <h1>${inline(page.title || 'How sure are we of each move?')}</h1>
     <div class="prose">${page.html}</div>
-    <p class="checks-count">${passed === list.length && list.length ? `All ${list.length} checks passed. Well done.` : `${passed} of ${list.length} checks passed.`} The pass mark is ${passMark(share, 5)} of 5.</p>
+    <p class="checks-count">${countLine(done, list.length, 'checks')} The pass mark is ${passMark(share, 5)} of 5.</p>
     <ol class="examples checks-list">${items}</ol>
-    <section aria-labelledby="tries-h">
-      <h2 id="tries-h">Every try, newest first</h2>
-      ${rows.length ? `
-      <table class="tries">
-        <thead><tr><th scope="col">When</th><th scope="col">Check</th><th scope="col">Score</th></tr></thead>
-        <tbody>${rows.map((t) => `
-          <tr><td>${day(t.at)}${time(t.at) ? `, ${time(t.at)}` : ''}</td><td>Move ${t.move}</td><td>${scoreText(t, share)}</td></tr>`).join('')}
-        </tbody>
-      </table>` : '<p>No tries yet. The first is a tap away, and it takes about five minutes.</p>'}
-      ${next ? `<p class="actions"><a class="button" href="#/checks/move${next.move}">${triesFor(next.move).length ? 'Try' : 'Take'} the check on move ${next.move}</a></p>` : ''}
-    </section>
+    ${triesSection(rows, share, 'Check', next ? `<p class="actions"><a class="button" href="#/checks/move${next.move}">${triesFor(next.move).length ? 'Try' : 'Take'} the check on move ${next.move}</a></p>` : '')}
     <p><a href="#/record">Your record: the checks, the practice tasks, your plans and your showcase, together</a></p>
     <details class="how">
       <summary>How the checks work</summary>
@@ -142,7 +126,6 @@ function listPage(page, list, share, data) {
 function checkPage(page, list, share, data, check, review) {
   const mv = data && data.moves[check.move];
   const mine = triesFor(check.move);
-  const b = best(mine);
   const last = review ? lastTry(check) : null;
   const of = check.questions.length;
   const i = list.indexOf(check);
@@ -151,10 +134,8 @@ function checkPage(page, list, share, data, check, review) {
     ${draftTag(page.fields)}
     <p class="eyebrow">${review ? 'Your last try' : 'Knowledge check'} on ${esc(mv ? moveLabel(mv) : `move ${check.move}`)}</p>
     <h1>${esc(mv ? mv.question : `Move ${check.move}`)}</h1>
-    <p class="lede">${review && last
-      ? `You took this on ${day(last.at)}${time(last.at) ? `, at ${time(last.at)}` : ''}, and scored ${scoreText(last, share)}. Here is each answer, with why.`
-      : `${plural(of, 'question', 'questions')}, about ${Math.max(3, of)} minutes. ${passMark(share, of)} right is a pass, and we can try again as often as we like.`}</p>
-    ${!review && b ? `<p class="check-best">Your best so far is ${scoreText(b, share)}, on ${day(b.at)}.</p>` : ''}
+    <p class="lede">${ledeLine(last, share, 'took this', `${plural(of, 'question', 'questions')}, about ${Math.max(3, of)} minutes. ${passMark(share, of)} right is a pass, and we can try again as often as we like.`, 'answer')}</p>
+    ${review ? '' : bestSoFar(mine, share)}
     <form id="check-form" novalidate data-move="${check.move}"${last ? ` data-review="${esc(JSON.stringify(last.picks))}"` : ''}>
       ${check.questions.map((q, k) => `
       <fieldset class="poll check-q" data-q="${k}" id="q${k + 1}">
@@ -171,21 +152,6 @@ function checkPage(page, list, share, data, check, review) {
       <div class="check-result-body">${last ? resultBody(last, share) : ''}</div>
     </section>
     <p class="actions">${review ? `<a class="button" href="#/checks/move${check.move}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/checks/move${next.move}">Next: move ${next.move}</a> ` : ''}<a class="button quiet" href="#/checks">All checks, and every try</a></p>`;
-}
-
-// The score as a ring that fills, with the words beside it; the ring is a picture of the words, and hidden from
-// screen readers.
-export function resultBody(t, share, hint = 'Each answer below links back to where we learn it, so let\'s read those and try again.') {
-  const ok = t.score >= passMark(share, t.of);
-  const pct = Math.round((100 * t.score) / t.of);
-  return `
-    <div class="score">
-      <svg class="score-ring${ok ? ' pass' : ''}" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
-        <circle class="score-track" cx="32" cy="32" r="26"></circle>
-        <circle class="score-fill" cx="32" cy="32" r="26" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 32 32)"></circle>
-      </svg>
-      <p class="score-words">${ok ? '<span class="pill now arrive">Passed</span>' : '<span class="pill arrive">Not yet a pass</span>'} ${ok ? 'Well done.' : `${passMark(share, t.of)} right is a pass. ${hint}`}</p>
-    </div>`;
 }
 
 // ---------- behaviour ----------
@@ -220,8 +186,7 @@ export async function wireChecks(main, ctx) {
 
   // Looking back at the last try: mark it as it was, and save nothing.
   if (form.dataset.review) {
-    let picks = [];
-    try { picks = JSON.parse(form.dataset.review); } catch { picks = []; }
+    const picks = reviewPicks(form);
     check.questions.forEach((q, k) => {
       const fs = form.querySelector(`[data-q="${k}"]`);
       const input = fs.querySelector(`input[value="${picks[k]}"]`);
@@ -235,8 +200,7 @@ export async function wireChecks(main, ctx) {
   form.addEventListener('change', (e) => {
     const input = e.target.closest('input[type=radio]');
     if (!input) return;
-    for (const c of input.closest('fieldset').querySelectorAll('.choice')) c.classList.remove('chose');
-    input.closest('.choice').classList.add('chose');
+    choose(input);
     main.querySelector('#check-error').textContent = '';
   });
 
@@ -246,25 +210,10 @@ export async function wireChecks(main, ctx) {
       const c = form.querySelector(`input[name="q${k}"]:checked`);
       return c ? Number(c.value) : -1;
     });
-    const gap = picks.indexOf(-1);
-    if (gap >= 0) {
-      const left = picks.filter((p) => p < 0).length;
-      main.querySelector('#check-error').textContent = `Please answer question ${gap + 1} before we check${left > 1 ? `, and ${left - 1} more after it` : ''}.`;
-      form.querySelector(`[data-q="${gap}"] input`)?.focus();
-      return;
-    }
+    if (!allPicked(main, form, picks, 'answer question')) return;
     const entry = { at: new Date().toISOString(), score: scoreOf(check, picks), of: check.questions.length, picks, v: check.v };
     saveTry(n, entry);
     check.questions.forEach((q, k) => markQuestion(form.querySelector(`[data-q="${k}"]`), q, picks[k]));
-    form.querySelector('button[type=submit]')?.remove();
-    const result = main.querySelector('#check-result');
-    result.querySelector('#result-h').textContent = `${entry.score} of ${entry.of}`;
-    result.querySelector('.check-result-body').innerHTML = `${resultBody(entry, share)}<p class="status" role="status">Saved on this phone, with today's date.</p><p class="actions"><button class="button quiet" type="button" data-again>Try it again</button></p>`;
-    result.querySelector('[data-again]').addEventListener('click', () => ctx && ctx.rerender());
-    result.hidden = false;
-    result.classList.add('arrive');
-    const actions = main.querySelector('p.actions');
-    actions?.insertAdjacentHTML('afterbegin', `<a class="button" href="#/checks/move${n}/review">Look back at this try</a> `);
-    result.querySelector('#result-h').focus();
+    showResult(main, form, ctx, entry, resultBody(entry, share), `#/checks/move${n}/review`);
   });
 }
