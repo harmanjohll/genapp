@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.61 (14 Dec 2026): a toy problem on what the AI needs from us
+
+- Move 4 now has two toy problems. The new one, Skill, connector, memory or Project?, sorts eight things a leader might want from a general tool into the four from slide 4, two of each, such as a written routine for a one page brief, a line to the school's public calendar, the tool recalling that we like short paragraphs, and one place for sports day.
+- Every why keeps the 101's hawker pictures (the recipe card, the line to the suppliers, the auntie who knows our usual), and the two Project items carry the bridge to AIBots for official work.
+- The Cloudflare move planned for this slot waits on Harman's setup, so this version takes its place.
+
+Try it: #/toys/needs
+
 ## v0.60 (14 Dec 2026): styles that load with their screens
 
 - Audit 56 found Today had grown from 206 KB to 212 KB, carrying the styles of screens it never shows (F57). With 80 phones joining at 8.30am on the venue's wifi, that weight lands on everyone at once.
