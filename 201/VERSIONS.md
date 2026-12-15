@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.126 (15 Dec 2026): a next thing for a table that finishes early
+
+- For the facilitator, with one fast table and nine still typing (audit 123, F113). Only step 2's slides said what to give leaders who finish early.
+- Now a main task on each of steps 1, 3, 4 and 5 says it in its notes: the step's Go further, in the app, with its time. Step 2 keeps its own, turning our voice rules into a skill.
+- The notes show on the host's screen during a live session, and under each slide in the PowerPoint copy. A check holds every step to it, and each note to its own step's Go further and time.
+
+Try it: #/slides/move3/7
+
 ## v0.125 (15 Dec 2026): two ways to keep going, once everything is done
 
 - For a leader already ahead (audit 123, F111). With every step done, every toy problem passed and every Go further opened, Today offered the certificate and the plans, and nothing deeper.

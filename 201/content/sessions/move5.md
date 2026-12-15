@@ -76,7 +76,7 @@ Made up names and numbers only, please, since a public page holds nothing real. 
 
 [The practice task, with the prompt and the five actions](#/practice/move5)
 
-Notes: Card B and the five actions to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public. Then give it a few minutes.
+Notes: Card B and the five actions to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public. Then give it a few minutes. Leaders who finish early can open Go further on the step 5 practice task: a one screen page that helps students past a common mistake, in about twenty minutes.
 
 ---
 

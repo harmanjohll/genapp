@@ -127,7 +127,7 @@ Task: 15 minutes. Take three tasks from your own week, and for each one, decide 
 
 Use public or made up data only. Nothing about a student or a member of staff.
 
-Notes: Walk the room. Nudge leaders who pick only safe tasks to try one closer to the line, on paper.
+Notes: Walk the room. Nudge leaders who pick only safe tasks to try one closer to the line, on paper. Leaders who finish early can open Go further on the step 1 practice task, in the app: a made up hard message to a parent, in about five minutes.
 
 ---
 
