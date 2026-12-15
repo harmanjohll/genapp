@@ -666,3 +666,52 @@ export async function passFlow() {
   const name = 'flow     pass a task or a toy problem on: the share sheet, or a copied link, with its address only; and someone new is told where it comes from';
   if (pr.length) fail(name, pr); else pass(name);
 }
+
+// ---------- the examples sit on their steps (v0.124, audit 123, F110) ----------
+// From v0.69 to v0.123 every case lost its step: each step's filter said 0, its page said it had none, and the steps
+// page stopped linking them. Here each filter counts what examples.md puts on its step, each step's page shows those
+// cases tagged with the step, and the steps page links them.
+
+export async function examplesFlow() {
+  const problems = [];
+  const errs = [];
+  const src = readFileSync(join(APP, 'content/examples.md'), 'utf8').replace(/\r/g, '');
+  const cases = src.split(/^## /m).slice(1).map((s) => ({ title: s.split('\n')[0].trim(), step: Number((s.match(/^Step:\s*(\d)\s*$/m) || [])[1]) || 0 }));
+  const on = (n) => cases.filter((c) => c.step === n);
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    if (cases.some((c) => !c.step)) problems.push(`examples.md has a case with no step: ${cases.filter((c) => !c.step).map((c) => c.title).join('; ')}`);
+    await openScreen(p, '#/examples');
+    const chips = await p.$$eval('a.chip', (cs) => cs.map((c) => ({ href: c.getAttribute('href'), n: Number(c.querySelector('.count')?.textContent) })));
+    if (chips.length !== 6) problems.push(`the examples page has ${chips.length} filters, want All and the five steps`);
+    for (const c of chips) {
+      const n = Number((c.href.match(/move(\d)$/) || [])[1]) || 0;
+      const want = n ? on(n).length : cases.length;
+      if (c.n !== want) problems.push(`the ${n ? `step ${n}` : 'All'} filter counts ${c.n}, want ${want}`);
+    }
+    for (const n of [1, 2, 3, 4, 5]) {
+      if (!on(n).length) continue;
+      await openScreen(p, `#/examples/move${n}`);
+      const got = await p.$$eval('li.example', (ls) => ls.map((l) => ({ title: l.querySelector('h2')?.textContent.trim(), tag: l.querySelector('.example-tags .move')?.textContent.trim() || '' })));
+      if (got.map((g) => g.title).join(' | ') !== on(n).map((c) => c.title).join(' | ')) problems.push(`step ${n}'s examples show "${got.map((g) => g.title).join(' | ')}", want "${on(n).map((c) => c.title).join(' | ')}"`);
+      if (got.some((g) => !g.tag.startsWith(`Step ${n},`))) problems.push(`a case on step ${n} is tagged "${got.map((g) => g.tag).join(', ')}"`);
+    }
+    await openScreen(p, '#/moves');
+    for (const n of [1, 2, 3, 4, 5]) {
+      const k = on(n).length;
+      const link = await p.$(`main a[href="#/examples/move${n}"]`);
+      const said = link ? (await link.textContent()).trim() : '';
+      const want = `See ${k} example${k > 1 ? 's' : ''} for this step`;
+      if (k && said !== want) problems.push(`the steps page says "${said}" for step ${n}, want "${want}"`);
+      if (!k && link) problems.push(`the steps page links examples for step ${n}, which has none`);
+    }
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     each example sits on its step, counted, tagged and linked';
+  if (problems.length) fail(name, problems); else pass(name);
+}

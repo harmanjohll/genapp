@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.124 (15 Dec 2026): each example back on its step
+
+- For a keen leader looking for more (audit 123, F110). Since v0.69, when moves became steps, every case on the examples page had lost its step. Each step's filter said 0, and the steps page stopped linking the cases.
+- Now each case sits on its step again: one on step 1, two on step 3, and one each on steps 4 and 5. The steps page links them, and the review list names a case whose Step line does not read.
+- The examples now read their lines the way every other content file does, and a check fails any reader of its own. A new flow counts the cases on each step.
+- Audit 123 ships with this version, led by the keen early adopter. It plans v0.124 to v0.128.
+
+Try it: #/examples/move3
+
 ## v0.123 (15 Dec 2026): the review list opens on Harman's questions
 
 - For Harman, between meetings (audit 118, F108). The first screen gave two paragraphs on how to use the list, then What is new. The first question started 1.66 phone screens down.

@@ -40,7 +40,7 @@ if (process.argv.includes('--content')) report(`The content checks: all ${result
 
 const { pages } = await import('./check/pages.mjs');
 const { close } = await import('./check/env.mjs');
-const { flows, termsFlow, passFlow } = await import('./check/flows/leader.mjs');
+const { flows, termsFlow, passFlow, examplesFlow } = await import('./check/flows/leader.mjs');
 const { pptxFlow, focusBarFlow } = await import('./check/flows/slides.mjs');
 const { reviewFlow, runsheetFlow } = await import('./check/flows/review.mjs');
 const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow, halfwayFlow } = await import('./check/flows/scored.mjs');
@@ -85,6 +85,7 @@ try {
   await listenFlow();
   await termsFlow();
   await passFlow();
+  await examplesFlow();
 } finally {
   await close();
 }
