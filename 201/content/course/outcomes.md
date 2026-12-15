@@ -6,8 +6,8 @@ You set your own goals for each stage and track them on this app, in [your plans
 
 | By day | Steps | What you will have |
 |---|---|---|
-| 30 | 1, 2, 3 | An agent running a usual task for you, with checks that come back to you |
-| 60 | 4 | A demonstration for teachers of what learning could look like, and one changed teacher or admin workflow |
+| 30 | 1, 2, 3 | An agent (an AI that works through a task in steps) running a usual task for you, with checks that come back to you |
+| 60 | 4 | A demonstration for teachers of what learning could look like, and one changed teacher or admin routine |
 | 90 | 5 | A finished product, tested with someone else, shown at the showcase with its impact |
 
 ## How we will know it worked

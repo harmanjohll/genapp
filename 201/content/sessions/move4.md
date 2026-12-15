@@ -150,7 +150,7 @@ Task: 10 minutes. Sketch your day 60 demonstration, on paper or in your journal.
 
 - The learning moment: what a student does that they could not do before.
 - The thinking it protects: what the student still does for themselves.
-- The workflow it changes: one teacher or admin task that gets lighter.
+- The routine it changes: one teacher or admin task that gets lighter.
 
 Use public or made up material only. Anything with student or staff data goes to Pair or AIBots.
 
@@ -175,6 +175,7 @@ Card:
 - The skill I will build, and the colleagues it is for, by role
 - What it may reach, and what it may not
 - The teachers I will bring with me, by role
-- My day 60 demonstration, and the workflow it changes
+- What I will take off their plate in return
+- My day 60 demonstration, and the routine it changes
 
 Notes: Leaders keep this card in their journal, and it feeds their day 60 plan. Ask them to bring the skill's second draft to the next session, with what the User and the Governor found.

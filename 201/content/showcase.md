@@ -24,7 +24,7 @@ Link: Where can we try it? Paste a link, if it has one. Everyone in the room can
 
 - What did you finish, and who is it for?
 - Who tested it with you, and how did they use it? A role is enough, such as a Head of Department; please leave out names.
-- What changed for them? Their own words are best.
+- What changed for them? Their own words are best, shared with their OK.
 - Did it save them time, or add to their load? A rough guess is fine, such as an hour saved each week, or ten minutes added.
 - What check is on it now, and who does it come back to?
 - What broke along the way, and what did you learn from it?

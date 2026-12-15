@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-The content is the same in both; only the rhythm differs. Both groups can run at the same time, and both come back for a showcase.
+Both cover the same ground; only the timing differs. Both groups can run at the same time, and both come back for a showcase.
 
 ## Three full days
 

@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.71 (15 Dec 2026): a tester can say no, and plainer first pages
+
+- For the teacher on the receiving end (audit 68). Step 5's testing slide now says a request from us is hard to turn down, so we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. The day 90 card and the picture of what happens once a tool is live say the same (F66).
+- The day 60 card now asks what we will take off our teachers' plate in return for bringing them with us (F67).
+- Plainer words on the pages a leader opens first (F62). The overview, the data page, the two formats and the outcomes lose their fancier phrases, and workflow becomes routine. Words we use gains prompt, model, the data line and repository, and an everyday picture for the agent (briefing a relief teacher), the loop (checking against the answer key) and the data line (the bus stop test). These are ours, for Harman to keep or change.
+
+Try it: #/read/words
+
 ## v0.70 (15 Dec 2026): the toy problems, indexed and named
 
 - Harman asked for the toy problems to be indexed and named (audit 68, F65). Each now has a label, its step's letter in REACH and its place in that step, by the slide where we learn it: R1, R2 and R3 for Root, E1 and E2 for Experiment, and on to H2 for Help. Each has a short name too, such as R1 The data line.

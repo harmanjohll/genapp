@@ -6,7 +6,7 @@ This is a course for school leaders on leading with AI. We call it a 201 because
 
 ## We are expected to know it all. Here, we need not.
 
-As school leaders, we are often expected to have the answers. In this course, let's take the opposite stance: we learn and create, alone and together, in the open. Your facilitator will show you failures and dead ends as they happen (a few of them will not be planned).
+As school leaders, we are often expected to have the answers. In this course, let's do the opposite. We learn and make things, alone and together, in the open. Your facilitator will show you failures and dead ends as they happen (a few of them will not be planned).
 
 ## We learn by building
 
@@ -18,13 +18,13 @@ Five steps carry us through the ninety days, one word each: Root, Experiment, As
 
 ## Why build, rather than just learn about it?
 
-Most AI courses for school leaders cover awareness, policy and productivity, and these matter. Few ask leaders to build something and put it live. That is the gap this course tends to. By day 90, each of us will have a working product, tested with someone else.
+Most AI courses for school leaders cover what AI is, the rules for using it, and how it saves time, and these matter. Few ask leaders to build something and put it live, so that is what we do here. By day 90, each of us will have a working product, tested with someone else.
 
 > Build one thing. Ship it. You stay in command. (From the 101)
 
 ## This app is part of the lesson
 
-The app in your hand remembers your choices on your phone; we call that saved state. It reads its dates and pages from text files on GitHub, which we can edit without writing any code, and GitHub Pages hosts it for free. Each of these ideas will turn up again in what you build.
+The app in your hand remembers your choices on your phone, the way a bookmark keeps our place in a book; we call that saved state. It reads its dates and pages from text files on GitHub, a site that stores files and keeps every change. We can edit them without writing any code, and GitHub Pages puts the app online for free. Each of these ideas will turn up again in what you build.
 
 ## Who it is for
 

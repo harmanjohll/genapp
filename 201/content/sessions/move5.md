@@ -108,6 +108,8 @@ A 2026 study interviewed nine principals in the United States who had won the NA
 
 So let's test our builds with the people who use them: one colleague, without us beside them, for a few days. Then we ask whether it saved them time or added to their load, and write down what they say, in their own words.
 
+A request from us is hard to turn down, so let's ask in a way that makes no a fine answer. Their test stays out of any appraisal, and we share their words only with their OK, by role.
+
 Talk: Who will test yours? Describe them to your table by role, and say what you will ask them.
 
 [The study, in Frontiers in Education](https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full)
@@ -161,4 +163,4 @@ Card:
 - What I will ask them
 - Who I will teach it to next, by role
 
-Notes: Leaders keep this card in their journal, and it feeds their day 90 plan. Ask them to bring what their tester said, in the tester's own words, to the showcase.
+Notes: Leaders keep this card in their journal, and it feeds their day 90 plan. Ask them to bring what their tester said, in the tester's own words and with the tester's OK, to the showcase.
