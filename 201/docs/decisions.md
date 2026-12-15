@@ -869,7 +869,7 @@ Under wide spacing, some drawn words on the course at a glance still run into ea
 
 ## 106. Audit 113, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.114 to v0.116 are done.
+Now: A plan for its round, under way; v0.114 to v0.117 are done.
 
 Audit 113 led with the future maintainer. Moving every session a week later, as Harman will once dates are set, failed eleven checks that have nothing to do with the edit (F102). Three only said something timed out; the rest blamed the app. `MAINTAIN.md` had drifted on times, and said nothing about adding a picture (F103). The drawing code repeats its boxes and arrows (F104), and the checks creep past five minutes (F105).
 
