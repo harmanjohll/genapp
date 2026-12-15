@@ -440,3 +440,61 @@ export async function slowLineFlow() {
   }
   if (problems.length) fail('flow     the map and the mind maps on slow wifi', problems);
 }
+
+// ---------- wider text spacing cuts nothing off (v0.111, audit 108, F100) ----------
+// WCAG 1.4.12 lets a reader set line height to 1.5, paragraphs two text sizes apart, letters 0.12 and words 0.16 of
+// the text size. With those on, no text on these screens may be cut off or scroll sideways, and no drawn word may run
+// past what shows of its drawing. Under such spacing some drawn words on the map run into each other; each drawing
+// has its parts in words below it, which reflow, so that is where such a reader reads them.
+export async function spacingFlow() {
+  const problems = [];
+  const SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+  const ids = [...readFileSync(join(APP, 'content/diagrams.md'), 'utf8').matchAll(/^Id: (\w+)$/gm)].map((m) => m[1]);
+  const screens = ['#/today', '#/slides/move5/9', '#/slides/build/4', '#/practice/move5', '#/toys/data', '#/checks/move1', '#/review', '#/host', '#/plans', '#/journal', '#/showcase', '#/keep', '#/schedule', '#/course',
+    '#/map', '#/minds', ...[1, 2, 3, 4, 5].map((n) => `#/minds/move${n}`), '#/diagrams', ...ids.map((id) => `#/diagrams/${id}`)];
+  // The test's own style is inline, which the page's policy blocks, as it should; this context alone lets it through.
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('201:group', JSON.stringify('chats')); } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  let words = 0;
+  for (const at of screens) {
+    try {
+      await openScreen(p, at);
+      await p.addStyleTag({ content: SPACING });
+      await p.waitForTimeout(100);
+      const r = await p.evaluate(() => {
+        const cut = [];
+        const hid = (v) => v === 'hidden' || v === 'clip';
+        for (const el of document.querySelectorAll('main *, header *')) {
+          if (el.closest('svg') || el.closest('.visually-hidden')) continue;
+          const cs = getComputedStyle(el);
+          if ((hid(cs.overflowX) && el.scrollWidth > el.clientWidth + 1) || (hid(cs.overflowY) && el.scrollHeight > el.clientHeight + 1)) cut.push(`"${(el.textContent || '').trim().slice(0, 24)}" is cut off`);
+        }
+        let n = 0;
+        for (const svg of document.querySelectorAll('main svg')) {
+          if (!svg.getClientRects().length) continue;
+          const shows = (getComputedStyle(svg).overflow === 'visible' ? svg.closest('.card, section, figure, main') : svg).getBoundingClientRect();
+          for (const t of svg.querySelectorAll('text')) {
+            const a = t.getBoundingClientRect();
+            if (!a.width || !t.textContent.trim()) continue;
+            n++;
+            const past = Math.max(shows.left - a.left, a.right - shows.right);
+            if (past > 0.5) cut.push(`drawn "${t.textContent.trim().slice(0, 24)}" runs ${Math.round(past)}px past what shows`);
+          }
+        }
+        return { cut, n, sideways: document.documentElement.scrollWidth - innerWidth };
+      });
+      words += r.n;
+      if (r.sideways > 0) problems.push(`${at} scrolls ${r.sideways}px sideways`);
+      if (r.cut.length) problems.push(`${at}: ${r.cut.slice(0, 3).join('; ')}${r.cut.length > 3 ? `, and ${r.cut.length - 3} more` : ''}`);
+    } catch (e) {
+      problems.push(`${at}: ${e.message.split('\n')[0]}`);
+    }
+  }
+  if (words < 200) problems.push(`only ${words} drawn words were measured; the screens may not have drawn`);
+  await ctx.close();
+  const name = `flow     wider text spacing cuts nothing off: ${screens.length} screens, ${words} drawn words`;
+  if (problems.length) fail(name, problems);
+  else pass(name);
+}
