@@ -6,10 +6,11 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
 
 // One key for a format, from a run sheet heading or a session's name: Day 1: moves 1 and 2 and Day 1 are day1,
-// A coffee chat and Chat 3 are chat, and any showcase is showcase.
+// A coffee chat and Chat 3 are chat, any showcase is showcase, and Chat 1, the opening, is opening (v0.97).
 export function formatKey(name) {
   const s = String(name || '');
   if (/showcase/i.test(s)) return 'showcase';
+  if (/opening/i.test(s)) return 'opening';
   if (/\bchat\b/i.test(s)) return 'chat';
   return s.split(/[:,]/)[0].toLowerCase().replace(/[^a-z0-9]/g, '');
 }

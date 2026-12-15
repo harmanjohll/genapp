@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.97 (15 Dec 2026): a plan for Chat 1's two hours
+
+- For the facilitator (audit 93, F88). The run sheet gave Chat 1 the opening slides, about 75 minutes, and nothing for the rest of its two hours.
+- Now Chat 1 has its own part: the opening, then 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so now we start something.
+- It is a draft for Harman, with a question on the review list.
+
+Try it: #/read/runsheet/opening
+
 ## v0.96 (15 Dec 2026): the task's name, heard at Go further
 
 - For a leader with a screen reader (audit 93, F91). Today's Go further link opens a task at that part, so a screen reader started there, with no word of which task it was.

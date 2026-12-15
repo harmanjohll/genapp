@@ -39,7 +39,7 @@ The course
 - Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, newest first (7, 9, 37, 77).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
-- Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
+- Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
@@ -684,7 +684,7 @@ From v0.93, a step a leader started on their own, with its check not yet passed,
 
 ## 84. Audit 93, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.94 to v0.96 are done.
+Now: A plan for its round, under way; v0.94 to v0.97 are done.
 
 Audit 93 led with the facilitator running the room, a month before Chat 1. The live check proves 100 phones, a drop and a reload on a local relay, and the console names what to do when the relay fails. Four gaps remain. Chat 1 runs the opening slides, about 75 minutes, in a two hour slot with no plan for the rest (F88). After a drop, every phone tries again within the same half second, at a public broker that limits how fast connections arrive (F89). A facilitator cannot test a network without opening a room and joining it from a phone (F90). And a screen reader arriving at Go further hears no task name (F91).
 
@@ -713,3 +713,12 @@ Now: Holds.
 Audit 93 found that a screen reader arriving at a task's Go further, from Today, hears Want to go further and its time, with no word of which task it belongs to (F91). A sighted leader sees the task's heading at the top of the screen; a screen reader user starts at the part itself.
 
 From v0.96, when an address opens a task at Go further, its summary ends with More on the task, then the task's name, out of sight. The summary still starts with the words on screen, so a leader who speaks to their phone can still say Want to go further. WCAG 2.5.3, Label in Name, asks for the words on screen in a control's name, and W3C's technique G208 puts them first, with the added words after ([Understanding 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html), [G208](https://www.w3.org/WAI/WCAG21/Techniques/general/G208), read through a search summary on 15 Dec 2026). On the task's own address we start at the heading, so the summary does not say the name twice. The screen reader guide gains a screen for it, and its check now listens there too. Security: no change.
+
+## 88. Chat 1 starts a build (15 Dec 2026, Claude)
+
+Now: Holds, until Harman answers on the review list.
+
+Audit 93 found that the run sheet gave Chat 1 the opening slides and nothing else (F88). On Day 1 those slides have 75 minutes, so about 45 minutes of a two hour chat had no plan. Chat 2's line in the schedule asks us to try at school what we started in Chat 1, so Chat 1 should start something.
+
+From v0.97, Chat 1 has its own part of the run sheet, and runs as a coffee chat does: the opening from 2.35pm, then build block one for 30 minutes on the part of the hour each of us brought, then the learning log. Build block one already asks for that part of the hour, so no slide changes. The run sheet opens at Chat 1's part on and before its day, and the course at a glance draws it as its own column. This is PROVISIONAL, and a question on the review list asks Harman whether it is how he wants Chat 1 to run. Security: no change; the build uses public information or made up data, as every build does.
+

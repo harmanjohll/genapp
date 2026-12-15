@@ -188,7 +188,7 @@ export async function runsheetFlow() {
     if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
     if (d2 && !(d2.top < 844)) problems.push(`Day 2's heading starts ${Math.round(d2.top)}px down, below the first screen`);
     if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
-    if (day2.folded.length !== 4 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
+    if (day2.folded.length !== 5 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
     if (!day2.others) problems.push('the folds have no heading to say what they are');
     await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = true; }));
     const whole = await p.evaluate(() => document.documentElement.scrollHeight);
@@ -202,15 +202,16 @@ export async function runsheetFlow() {
       ['?on=2027-02-24#/read/runsheet', 'chat', 'For Chat 4, on Thu 25 Feb 2027, tomorrow.'],
       ['?on=2027-04-01#/read/runsheet', 'showcase', 'For Showcase, day 30, in both groups, on Thu 8 Apr 2027, in 7 days.'],
       ['?on=2026-12-13#/read/runsheet/day3', 'day3', 'For Day 3, on Tue 9 Mar 2027, in about 12 weeks.'],
-      ['?on=2026-12-13#/read/runsheet/nope', 'chat', 'For Chat 1: opening, on Thu 14 Jan 2027, in 32 days.'],
+      ['?on=2026-12-13#/read/runsheet/nope', 'opening', 'For Chat 1: opening, on Thu 14 Jan 2027, in 32 days.'],
+      ['?on=2027-01-27#/read/runsheet', 'chat', 'For Chat 2, on Thu 28 Jan 2027, tomorrow.'],
     ];
     for (const [url, part, says] of cases) {
       const r = await look(url);
       if (r.open.length !== 1 || r.open[0].part !== part || r.open[0].says !== says) problems.push(`${url} opens ${JSON.stringify(r.open.map((o) => [o.part, o.says]))}, want ${part}, "${says}"`);
-      if (r.folded.length !== 4) problems.push(`${url} folds ${r.folded.length} formats, want 4`);
+      if (r.folded.length !== 5) problems.push(`${url} folds ${r.folded.length} formats, want 5`);
     }
     const after = await look('?on=2027-08-01#/read/runsheet');
-    if (after.open.length || after.folded.length !== 5 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
+    if (after.open.length || after.folded.length !== 6 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
