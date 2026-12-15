@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.117 (15 Dec 2026): one way to draw an arrow and a box
+
+- For whoever adds the next picture (audit 113, F104). Five drawings each wrote out their own arrow and arrowhead, and four their own box, so a change to one could miss the others.
+- Now every drawing takes them from one place. All 67 drawings, at every part and on the slides, come out exactly as before, character for character.
+- Nothing a leader sees changes.
+
+Try it: #/diagrams
+
 ## v0.116 (15 Dec 2026): the follow through checks in a third of the time
 
 - For whoever keeps the course, who waits on the checks before every change (audit 113, F105). The check that Today follows through opened 38 screens one after another, and took 25 seconds.

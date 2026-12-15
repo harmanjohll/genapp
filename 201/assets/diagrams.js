@@ -1,14 +1,15 @@
 // Diagrams (v0.42): pictures that build a part at a time (a step until v0.72), with their words in content/diagrams.md.
 // Screens: #/diagrams (every picture, drawn whole), #/diagrams/<id> (one, opened at its first step).
 //
-// Nine are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
+// Ten are drawn here in SVG: the agent loop (six parts), the five layers of an agent, the data line (four parts),
 // the first moves once the line is crossed (four, v0.56), teaching the AI our voice (five, v0.58), what the AI needs
-// from us (four, v0.47), the five steps from one file to a live link (v0.47), the five after it (v0.63), and how a
-// try is traced to a certificate (five, v0.66). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
-// "Tag:" line the small words under it, and the rest the caption. Every shape carries data-step, so a step lights
-// its own shapes, keeps earlier ones drawn, and holds later ones faint.
+// from us (four, v0.47), the relay in threes (four, v0.112), the five actions from one file to a live link (v0.47),
+// the five after it (v0.63), and how a try is traced to a certificate (five, v0.66). Each "### " heading in the content
+// file is a part: its heading is the label in the picture, an optional "Tag:" line the small words under it, and the
+// rest the caption. Every shape carries data-step, so a part lights its own shapes, keeps earlier ones drawn, and holds
+// later ones faint. Arrows and pills come from pen (v0.117), so every drawing draws them the same way.
 //
-// The fourth, what this app keeps, is the app's own schema: one "### " heading for each key it saves, with Holds and
+// One more, what this app keeps, is the app's own schema: one "### " heading for each key it saves, with Holds and
 // Leaves lines, and a count read from this phone as the page opens. The checks hold the list to the keys the code
 // uses, so a new key cannot go unnamed (decision 54).
 
@@ -17,7 +18,7 @@ import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Step|Move|Taught in):\s*(.+)$/;
-export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, relay: 4, ship: 5, spread: 5, trace: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, relay: 4, ship: 5, spread: 5, trace: 5 };   // how many parts each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -62,6 +63,16 @@ export const loadDiagrams = async () => parseDiagrams(await text('content/diagra
 
 const state = (k, at) => (k < at ? 'dg-done' : k === at ? 'dg-on' : 'dg-later');
 
+// What the drawings share (v0.117, audit 113, F104): one arrowhead, defined once in each drawing that points; an arrow
+// that lights with its part; and a pill, from its left edge x, its middle cy and its width w, holding a label and, if
+// there is one, a tag below it. Anything drawn behind the pill, such as a pile of pages, goes in behind.
+const ARROWHEAD = '<defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>';
+const pen = (at) => ({
+  arrow: (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`,
+  pill: (k, x, cy, w, s, behind = '') => `
+    <g class="dg-node ${state(k, at)}" data-step="${k}">${behind}<rect x="${x}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${x + w / 2}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${x + w / 2}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`,
+});
+
 // A short label on two lines, for the narrow space beside the ring.
 function twoLines(label, x) {
   const w = String(label).split(/\s+/);
@@ -73,11 +84,11 @@ function twoLines(label, x) {
 function loopSvg(steps, at) {
   const node = (k, cx, cy, w) => `
     <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${cx - w / 2}" y="${cy - 19}" width="${w}" height="38" rx="19"></rect><text x="${cx}" y="${cy + 6}" text-anchor="middle">${esc(steps[k - 1].label)}</text></g>`;
-  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  const { arrow } = pen(at);
   return `
     <svg class="dg-svg" viewBox="0 0 340 340" role="img" aria-labelledby="dg-t-loop" focusable="false">
       <title id="dg-t-loop">An agent's loop: ${esc(steps.map((s) => s.label).join(', '))}.</title>
-      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${ARROWHEAD}
       <circle class="dg-ring" cx="170" cy="185" r="95"></circle>
       ${arrow(1, 'M100 50C112 70 116 86 124 88')}
       ${arrow(2, 'M217.5 102.7A95 95 0 0 1 263.6 201.5')}
@@ -123,21 +134,19 @@ function dataSvg(steps, at) {
 // and the AI together. The AI itself has no step, so it stays drawn throughout.
 function needsSvg(steps, at) {
   const [skill, conn, mem, proj] = steps;
-  const pill = (k, cx, cy, w, s) => `
-    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${cx - w / 2}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${cx}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${cx}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
-  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  const { arrow, pill } = pen(at);
   return `
     <svg class="dg-svg" viewBox="0 0 340 296" role="img" aria-labelledby="dg-t-needs" focusable="false">
       <title id="dg-t-needs">What the AI needs from us: ${esc(skill.label)}, ${esc(conn.label)} and ${esc(mem.label)}, each feeding the AI, and ${esc(proj.label)} around the skill and the AI.</title>
-      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${ARROWHEAD}
       <g class="dg-frame ${state(4, at)}" data-step="4"><rect x="12" y="8" width="172" height="188" rx="16"></rect><text x="198" y="40">${esc(proj.label)}</text>${proj.tag ? `<text class="dg-tag" x="198" y="60">${esc(proj.tag)}</text>` : ''}</g>
       <g class="dg-node dg-hub"><rect x="43" y="140" width="110" height="40" rx="20"></rect><text x="98" y="166" text-anchor="middle">The AI</text></g>
       ${arrow(1, 'M98 76V134')}
       ${arrow(2, 'M194 160H159')}
       ${arrow(3, 'M98 236V186')}
-      ${pill(1, 98, 50, 130, skill)}
-      ${pill(2, 262, 160, 136, conn)}
-      ${pill(3, 98, 262, 136, mem)}
+      ${pill(1, 33, 50, 130, skill)}
+      ${pill(2, 194, 160, 136, conn)}
+      ${pill(3, 30, 262, 136, mem)}
     </svg>`;
 }
 
@@ -167,9 +176,7 @@ const spreadSvg = stepsSvg('spread', 'Five stages from a live link to the showca
 // place on the phone, then Your record, which offers a certificate on one side and a backup file on the other.
 function traceSvg(steps, at) {
   const [tried, kept, record, cert, backup] = steps;
-  const pill = (k, x, cy, w, s) => `
-    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${x}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${x + w / 2}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${x + w / 2}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
-  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  const { arrow, pill } = pen(at);
   const parts = tried.tag.split(/,\s*/).map((p) => p.trim()).filter(Boolean).slice(0, 3);
   const names = (parts.length ? parts : [tried.label]).map((p) => p[0].toUpperCase() + p.slice(1));
   const w = (328 - (names.length - 1) * 8) / names.length;
@@ -177,7 +184,7 @@ function traceSvg(steps, at) {
   return `
     <svg class="dg-svg" viewBox="0 0 340 344" role="img" aria-labelledby="dg-t-trace" focusable="false">
       <title id="dg-t-trace">How a try is traced: ${esc(steps.map((s) => s.label).join(', '))}.</title>
-      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${ARROWHEAD}
       <g class="dg-label ${state(1, at)}" data-step="1"><text x="170" y="18" text-anchor="middle">${esc(tried.label)}</text></g>
       <g class="dg-node ${state(1, at)}" data-step="1">${names.map((p, i) => `<rect x="${xs[i]}" y="30" width="${w}" height="36" rx="18"></rect><text class="dg-small" x="${xs[i] + w / 2}" y="53" text-anchor="middle">${esc(p)}</text>`).join('')}</g>
       ${xs.map((x) => arrow(2, `M${x + w / 2} 68L${170 + (x + w / 2 - 170) * 0.35} 96`)).join('')}
@@ -197,14 +204,12 @@ function voiceSvg(steps, at) {
   const [pieces, rules, draft, holds, skill] = steps;
   const x = 22;
   const w = 216;
-  const pill = (k, cy, s, behind = '') => `
-    <g class="dg-node ${state(k, at)}" data-step="${k}">${behind}<rect x="${x}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${x + w / 2}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${x + w / 2}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
+  const { arrow, pill } = pen(at);
   const pile = [12, 6].map((d) => `<rect x="${x + d}" y="${18 - d}" width="${w}" height="52" rx="16"></rect>`).join('');
-  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
   return `
     <svg class="dg-svg" viewBox="0 0 340 422" role="img" aria-labelledby="dg-t-voice" focusable="false">
       <title id="dg-t-voice">Teaching the AI our voice: ${esc(steps.map((s) => s.label).join(', '))}, and back to the rules until it holds.</title>
-      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${ARROWHEAD}
       ${arrow(2, 'M130 70V98')}
       ${arrow(3, 'M130 156V184')}
       ${arrow(4, 'M130 242V270')}
@@ -212,11 +217,11 @@ function voiceSvg(steps, at) {
       <text class="dg-note ${state(4, at)}" data-step="4" x="312" y="216" text-anchor="middle" transform="rotate(-90 312 216)">not yet, so fix a rule</text>
       ${arrow(5, 'M130 328V356')}
       <text class="dg-note ${state(5, at)}" data-step="5" x="148" y="347">it holds</text>
-      ${pill(1, 44, pieces, pile)}
-      ${pill(2, 130, rules)}
-      ${pill(3, 216, draft)}
-      ${pill(4, 302, holds)}
-      ${pill(5, 388, skill)}
+      ${pill(1, x, 44, w, pieces, pile)}
+      ${pill(2, x, 130, w, rules)}
+      ${pill(3, x, 216, w, draft)}
+      ${pill(4, x, 302, w, holds)}
+      ${pill(5, x, 388, w, skill)}
     </svg>`;
 }
 
@@ -224,21 +229,19 @@ function voiceSvg(steps, at) {
 // what they found going back to the Maker for the next draft, named in the middle of the ring.
 function relaySvg(steps, at) {
   const [maker, user, governor, next] = steps;
-  const pill = (k, cx, cy, w, s) => `
-    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${cx - w / 2}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${cx}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${cx}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
-  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  const { arrow, pill } = pen(at);
   return `
     <svg class="dg-svg" viewBox="0 30 340 262" role="img" aria-labelledby="dg-t-relay" focusable="false">
       <title id="dg-t-relay">A skill passed round three of us: ${esc([maker, user, governor].map((s) => s.label).join(', '))}, then ${esc(next.label.toLowerCase())}, ${esc(next.tag || '')}.</title>
-      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      ${ARROWHEAD}
       <circle class="dg-ring" cx="170" cy="175" r="110"></circle>
       ${arrow(2, 'M254.3 104.3A110 110 0 0 1 278.3 194.1')}
       ${arrow(3, 'M225 270.3A110 110 0 0 1 115 270.3')}
       ${arrow(4, 'M61.7 194.1A110 110 0 0 1 85.7 104.3')}
       <g class="dg-label ${state(4, at)}" data-step="4"><text x="170" y="160" text-anchor="middle">${esc(next.label)}</text>${next.tag ? `<text class="dg-tag" x="170" y="180" text-anchor="middle">${esc(next.tag)}</text>` : ''}</g>
-      ${pill(1, 170, 65, 190, maker)}
-      ${pill(2, 262, 230, 148, user)}
-      ${pill(3, 78, 230, 148, governor)}
+      ${pill(1, 75, 65, 190, maker)}
+      ${pill(2, 188, 230, 148, user)}
+      ${pill(3, 4, 230, 148, governor)}
     </svg>`;
 }
 
