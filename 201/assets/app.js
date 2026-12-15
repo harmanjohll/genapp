@@ -308,16 +308,18 @@ async function nextFor(m) {
 
 // Before the first session, a first thing to try that needs no account: the first toy problem not yet passed
 // (v0.85, audit 83, F81). It used to offer nothing, on the first look most leaders get, weeks before we meet.
-async function warmUp() {
+// The toy problems not yet passed, in the order of the steps. The first is the warm up; the rest fill a place
+// Today has left, for a leader who is ahead (v0.93).
+async function toysLeft() {
   const { toys: play, share } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [], share: 0.8 }));
-  const toy = play.find((t) => !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return toy ? { n: toy.move, open: false, line: toyLine(toy) } : null;
+  return play.filter((t) => !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of))).map((t) => ({ n: t.move, open: false, line: toyLine(t) }));
 }
 
 // What Today offers to try (v0.84, audit 83, F79). The steps our sessions have met come first, the last session's
 // before older ones, each with its next thing, until its practice task is tried and its check passed. Only then
-// does Today offer the coming session's steps, and then the rest in the order of the steps (v0.90, F85). Before the
-// first session, a toy problem leads as a warm up, on a phone with nothing tried yet (v0.90, F83). Two lines at
+// does Today offer the coming session's steps, and then the rest in the order of the steps (v0.90, F85). A step a
+// leader started on their own comes before all of those (v0.93). Before the first session, a toy problem leads as a
+// warm up, on a phone with nothing tried yet (v0.90, F83). Two lines at
 // most, for a leader with ten minutes between meetings; the rest wait on the certificate screen, which lists what
 // is left on every step.
 const OFFERS = 2;
@@ -340,13 +342,24 @@ async function followThrough(g, day, s) {
   }
   const coming = s.state === 'before' ? s.current.moves.filter((m) => tasks.has(m.n) && !met.some((y) => y.n === m.n)) : [];
   const first = s.state === 'before' && !g.sessions.some((y) => y.date && y.date <= day);
-  const fresh = first && ![...tasks].some(triedOn) && !Object.values(tries()).some((x) => Array.isArray(x) && x.length);
-  const warm = first ? await warmUp() : null;
+  const busy = [...tasks].some(triedOn) || Object.values(tries()).some((x) => Array.isArray(x) && x.length);
+  const fresh = first && !busy;
+  const left = await toysLeft();
+  const warm = first ? left[0] : null;
+  // A step a leader started on their own, ahead of our sessions, comes first until it is done: before Chat 1, which
+  // teaches no step, a leader who tried the step 1 task was never offered its check (v0.93).
+  const started = [...tasks].filter((n) => triedOn(n) && !met.some((y) => y.n === n) && !coming.some((y) => y.n === n)).sort((a, b) => a - b);
+  const own = (await Promise.all(started.map(async (n) => ({ n, ...(await nextFor({ n })) })))).filter((x) => x.open);
   const items = [...(await Promise.all(coming.map(async (m) => ({ n: m.n, ...(await nextFor(m)) })))), ...met.map((m, i) => ({ n: m.n, ...now[i] }))];
-  const order = fresh ? [warm, ...items] : [...items, warm].filter(Boolean).sort((a, b) => b.open - a.open || a.n - b.n);
-  const lines = [...new Set(order.filter(Boolean).map((x) => x.line).filter(Boolean))].slice(0, OFFERS).join('');
+  const order = fresh ? [warm, ...items] : [...own, ...items.sort((a, b) => b.open - a.open || a.n - b.n)];
+  // Before the first session, a leader who has started gets both places: the first toy problem left on each step
+  // not offered yet, so each step still has one line (v0.93).
+  const shown = new Set(order.filter((x) => x && x.line).map((x) => x.n));
+  const spare = first && busy ? left.filter((t, i) => !shown.has(t.n) && left.findIndex((u) => u.n === t.n) === i) : [];
+  const lines = [...new Set([...order, ...spare].filter(Boolean).map((x) => x.line).filter(Boolean))].slice(0, OFFERS).join('');
   const all = tasks.size && [...tasks].every(triedOn) && (await Promise.all([...tasks].map((n) => nextFor({ n })))).every((x) => !x.open);
-  const lead = fresh && warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>" : '';
+  const lead = fresh && warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>"
+    : own.length ? `<p class="follow">Let's finish what we started on ${stepsWords(own.slice(0, OFFERS))}.</p>` : '';
   return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lead}${lines}`;
 }
 
