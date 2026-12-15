@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.127 (15 Dec 2026): the checks take three and a half minutes, and say where the time goes
+
+- For whoever keeps the app, who waits on the checks before every change (audit 123). The full run had crept past five minutes, to 312 seconds at its slowest.
+- Now it prints how long each area took, slowest first, just above its last line. The page sweep was a third of the time: it waited half a second of quiet after each of its 532 page loads.
+- It now waits 150 milliseconds of quiet, and still waits for every request to finish. Errors on a page are judged last, so a fault put in on purpose, 400 milliseconds late, still fails every page. The full run takes 211 seconds.
+- Nothing a leader sees changes.
+
+Try it: #/review
+
 ## v0.126 (15 Dec 2026): a next thing for a table that finishes early
 
 - For the facilitator, with one fast table and nine still typing (audit 123, F113). Only step 2's slides said what to give leaders who finish early.

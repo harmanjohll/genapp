@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, dateOf, EARLIER, LATER, AT_ONCE } from '../lib.mjs';
-import { newContext, browser, axeScan, openScreen } from '../env.mjs';
+import { newContext, browser, axeScan, openScreen, arrive } from '../env.mjs';
 
 // ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
 
@@ -256,7 +256,7 @@ export async function resetFlow() {
       put('calendar', { group: 'days', on: added, reminder: 'none', sessions: [] });
       localStorage.setItem('other:keep', 'x');   // another app at this address
     }, { on: resetOn, added: dayAfter(DATES.days[0], -3) });
-    await p.reload({ waitUntil: 'networkidle' });
+    await arrive(p, null);
     await ready();
     const items = await p.$$eval('#reset-holds ~ ul li', (lis) => lis.map((l) => l.textContent.trim()));
     const want = ['Your group (the three day group)', '1 journal entry', 'Your answers in the session slides', 'Your place in live room K7Q2'];
@@ -448,7 +448,7 @@ export async function askFlow() {
     if (await animB(q, '.choice.is-answer') !== 'sweep') problems.push('the answer\'s option does not fill with colour');
     if (await anim(q, '.pill.answer-pill') !== 'pop') problems.push('the answer\'s pill does not pop in');
     problems.push(...(await axeScan(q)).map((x) => `axe with the answer shown: ${x}`));
-    await q.reload({ waitUntil: 'networkidle' });
+    await arrive(q, null);
     await q.waitForSelector('#ask-answer');
     if (!(await q.isVisible('#ask-answer')) || await q.isVisible('[data-reveal]')) problems.push('the answer is hidden again after a reload');
     if (await anim(q, '#ask-answer') !== 'none') problems.push('the answer moves again on a later visit');

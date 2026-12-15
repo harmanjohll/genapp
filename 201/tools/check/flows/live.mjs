@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail, clip, writingProblems, DATES } from '../lib.mjs';
 import { decodeQr } from '../content.mjs';
-import { base, wss, relay, newContext, axeScan, openScreen } from '../env.mjs';
+import { base, wss, relay, newContext, axeScan, openScreen, arrive } from '../env.mjs';
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------
 
@@ -173,7 +173,7 @@ export async function liveFlow() {
     if (back.length !== SIMS || herd > 20) problems.push(`after a drop, ${back.length} of ${SIMS} phones came back, ${herd} in the busiest tenth of a second; want all, and 20 at most`);
 
     // The facilitator reloads: same room, same slide, answers kept, phones counted again.
-    await hp.reload({ waitUntil: 'networkidle' });
+    await arrive(hp, null);
     await hp.waitForSelector('[data-go]');
     if ((await hp.textContent('.slide-count')).trim() !== '5 of 12') problems.push('a reload lost the console\'s place');
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after a reload, the console did not count the phones again');
@@ -208,7 +208,7 @@ export async function liveFlow() {
     if (!(await hp.locator('[data-timer-face]').count())) problems.push('a running timer stopped when the slide changed');
     // Time is up: the console and the screen say so, and count the time over.
     await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 65000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
-    await hp.reload({ waitUntil: 'networkidle' });
+    await arrive(hp, null);
     await hp.waitForSelector('[data-go]');
     if (!/Time is up/.test(await face(hp, '.timer-box'))) problems.push('the console does not say time is up');
     await until(async () => /Time is up/.test(await face(sp, '#screen-timer')), 8000, 'the screen does not say time is up');
@@ -220,7 +220,7 @@ export async function liveFlow() {
     // A finished timer goes by itself when the facilitator moves on.
     await hp.click('[data-timer-start]');
     await hp.evaluate(() => { const h = JSON.parse(localStorage.getItem('201:host')); h.timer = { end: Date.now() - 1000 }; localStorage.setItem('201:host', JSON.stringify(h)); });
-    await hp.reload({ waitUntil: 'networkidle' });
+    await arrive(hp, null);
     await hp.waitForSelector('[data-go]');
     await next(10);
     if (await hp.locator('.timer-box').count()) problems.push('a finished timer stayed after moving on');

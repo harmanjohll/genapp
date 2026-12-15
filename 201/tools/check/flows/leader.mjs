@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP, pass, fail, writingProblems, clip, DATES, dayAfter, shown, cell, dateOf, EARLIER } from '../lib.mjs';
 import { decodeQr, readIcs, icsLineProblems } from '../content.mjs';
-import { newContext, openScreen, axeScan, base } from '../env.mjs';
+import { newContext, openScreen, axeScan, base, arrive } from '../env.mjs';
 
 // Dates come from the schedule, so these flows still pass when Harman moves a session (v0.115, audit 113, F102).
 const DAY1 = DATES.days[0];
@@ -93,7 +93,7 @@ export async function flows() {
     await q.keyboard.press('ArrowRight');
     await q.waitForSelector('[data-poll]');
     await q.click('.poll .choice >> nth=1');
-    await q.reload({ waitUntil: 'networkidle' });
+    await arrive(q, null);
     if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
     await openScreen(q, `?on=${DAY1}#/slides/move1/12`);
     await q.click('#card-form button[type=submit]');
@@ -140,7 +140,7 @@ export async function flows() {
     await r.click('.steps .choice >> nth=0');
     if (!/1 of 2 done/.test(await r.textContent('[data-count="30"]'))) pl.push('ticking a step did not update the count');
     if (!/Saved/.test(await r.textContent('#plans-status'))) pl.push('ticking a step gave no message');
-    await r.reload({ waitUntil: 'networkidle' });
+    await arrive(r, null);
     if (!(await r.isChecked('[data-step="30/0"]'))) pl.push('a ticked step did not survive a reload');
 
     await openScreen(r, `#/journal`);
@@ -150,7 +150,7 @@ export async function flows() {
     const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
     if (backup.plans?.['30']?.steps?.[0]?.done !== true) pl.push('the backup does not hold the plan');
     await r.evaluate(() => localStorage.removeItem('201:plans'));
-    await r.reload({ waitUntil: 'networkidle' });
+    await arrive(r, null);
     await r.click('summary:has-text("Keep or move")');
     await r.setInputFiles('[data-restore]', backupPath);
     await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('main [role=status]').textContent));
