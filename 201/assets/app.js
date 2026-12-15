@@ -252,6 +252,8 @@ async function today() {
   const weekBefore = s.state === 'before' && n <= 7;
   const calLink = cal.added || s.state === 'today' ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
   const backup = backupLine();
+  // On the day itself, what the session asked us to bring stays under the buttons, for a leader who opens the app at
+  // lunch before a 2.30pm chat (v0.138); the day before, it is the whole of What to do now.
   const doNow = s.state === 'today'
     ? 'When we start, join the live session using the room code on the screen. If there is no code, open the slides and follow along.'
     : c.before || 'Nothing to prepare; come as you are.';
@@ -270,6 +272,7 @@ async function today() {
       <h2 id="now">What to do now</h2>
       <p>${esc(doNow)}</p>
       ${s.state === 'today' ? `<p class="actions"><a class="button" href="#/live">Join the live session</a> ${todaysDecks.map((d) => `<a class="button quiet" href="#/slides/${esc(d.code)}/1">Open the slides${todaysDecks.length > 1 ? `: ${esc(d.meta || d.title)}` : ''}</a>`).join(' ')}</p>` : ''}
+      ${s.state === 'today' && c.before ? `<p class="before-today">Before we start today: ${esc(c.before)}</p>` : ''}
       ${s.state === 'today' ? '<p class="after-actions"><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
       ${cardLink}
       ${calNow}
