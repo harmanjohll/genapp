@@ -559,3 +559,50 @@ export async function weeksAskFlow() {
   const name = 'flow     the weeks between sessions, in minutes, where a leader picks a group and on Every session';
   if (problems.length) fail(name, problems); else pass(name);
 }
+
+// ---------- Today asks for its files together (v0.122, audit 118, F109) ----------
+// The schedule is held back until the files Today needs next are asked for, or three seconds pass. Those must be asked
+// for while it waits: the practice tasks always, and the toy problems on a fresh phone. Before the first session Today
+// needs the dates to know a toy problem is due, so it asks for one as soon as it has them. Where it shows none, the
+// toy problems must not load at all.
+
+export async function earlyFlow() {
+  const problems = [];
+  const errs = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  try {
+    const toys = ['content/toys.md', 'assets/toys.js'];
+    for (const [label, path, early, loads, never] of [
+      ['a fresh phone, where we pick a group', '#/today', ['content/practice.md', ...toys], [], []],
+      ['before the first session', `?group=days&on=${EARLIER}#/today`, ['content/practice.md'], toys, []],
+      ['the day after Day 1, with nothing tried', `?group=days&on=${dayAfter(DATES.days[0])}#/today`, ['content/practice.md'], [], toys],
+    ]) {
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => errs.push(e.message));
+      const asked = [];
+      p.on('request', (r) => asked.push(new URL(r.url()).pathname));
+      const seen = (f) => asked.some((u) => u.endsWith(`/201/${f}`));
+      let late = null;
+      await p.route('**/content/schedule.md', async (r) => {
+        const until = Date.now() + 3000;
+        while (Date.now() < until && !early.every(seen)) await new Promise((ok) => setTimeout(ok, 50));
+        late = early.filter((f) => !seen(f));
+        await r.continue();
+      });
+      await openScreen(p, path);
+      if (late === null) problems.push(`${label}: Today did not ask for the schedule`);
+      else if (late.length) problems.push(`${label}: Today waited for the schedule before asking for ${late.join(', ')}`);
+      const missed = loads.filter((f) => !seen(f));
+      if (missed.length) problems.push(`${label}: Today did not load ${missed.join(', ')}`);
+      const extra = never.filter(seen);
+      if (extra.length) problems.push(`${label}: Today loaded ${extra.join(', ')}, which it does not show`);
+      await p.close();
+    }
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     Today asks for its files together, and only for those it shows';
+  if (problems.length) fail(name, problems); else pass(name);
+}

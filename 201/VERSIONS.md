@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.122 (15 Dec 2026): Today asks once on a slow connection
+
+- For a leader on school wifi at the end of the day (audit 118, F109). On slow 3G, Today asked for its files in about seven turns, each waiting for the one before.
+- Now the page names every module at once, and Today asks for the practice tasks with the schedule. The toy problems come as soon as Today knows it shows one, and not at all on a day it shows none.
+- On slow 3G, with files compressed as GitHub Pages sends them, Today before the first session draws in 3.7 seconds, down from 5.2. On a day with no toy problem it takes 3.1 seconds.
+
+Try it: #/today
+
 ## v0.121 (15 Dec 2026): What is new keeps to what we can try
 
 - For Harman, between meetings (audit 118, F108). What is new, at the top of the review list, showed the three newest versions. Three of the five before v0.118 changed only the checks or the drawing code, so there was nothing to try.

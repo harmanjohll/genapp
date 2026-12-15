@@ -727,6 +727,26 @@ export function icsLineProblems(body) {
   if (bad.length) fail('home screen manifest and icons', bad); else pass('home screen manifest and icons');
 }
 
+// Every module app.js imports, and every one they import, is named in index.html, so a slow connection asks for
+// them together (v0.122, audit 118, F109). A screen's own module, loaded with import(), is left out on purpose.
+{
+  const bad = [];
+  const needs = new Set();
+  const walk = (f) => {
+    for (const m of readFileSync(join(APP, 'assets', f), 'utf8').matchAll(/^\s*import\s+(?:[^'"]*?\s+from\s+)?['"]\.\/([^'"]+)['"]/gm)) {
+      if (!needs.has(m[1])) { needs.add(m[1]); walk(m[1]); }
+    }
+  };
+  walk('app.js');
+  const page = readFileSync(join(APP, 'index.html'), 'utf8');
+  const named = [...page.matchAll(/<link rel="modulepreload" href="assets\/([^"]+)">/g)].map((m) => m[1]);
+  for (const f of needs) if (!named.includes(f)) bad.push(`app.js needs ${f}, and index.html does not ask for it with <link rel="modulepreload" href="assets/${f}">`);
+  for (const f of named) if (!needs.has(f)) bad.push(`index.html asks early for assets/${f}, which app.js does not import${existsSync(join(APP, 'assets', f)) ? '' : ', and it is missing'}`);
+  if (new Set(named).size !== named.length) bad.push('index.html names a module twice');
+  if (needs.size < 10) bad.push(`only ${needs.size} modules found under app.js; the reading of import lines has broken`);
+  if (bad.length) fail('index.html asks for every module Today needs, at once', bad); else pass('index.html asks for every module Today needs, at once');
+}
+
 // ---------- version ----------
 
 export const versionsMd = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');

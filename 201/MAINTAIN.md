@@ -34,7 +34,7 @@ What it skips: nothing in the app. It cannot judge whether the words say what Ha
 - `docs/screen_reader.md`: a guide for a tester who listens with VoiceOver or TalkBack, screen by screen. A check opens each screen it names and fails if the app no longer says what the guide says we hear. `docs/decisions.md`: every decision since the brief, and why. It wins where the brief differs. Please add one for any change that touches data or security. What holds now, at its top, says what is true today. Each decision has a Now line under its heading: it holds, was replaced by a later decision, or was a plan for its round. A new decision gets its Now line, and a line in What holds now if it holds; if it replaces one, change that one's Now line too. A check fails the log if the two disagree.
 - `audits/`: an audit after every fifth version (every seventh up to audit 63), each led by a different reader of the course.
 - `VERSIONS.md`: what each version changed, newest first. `PORTABILITY.md`: what moves, and how, when the course leaves GitHub Pages for Cloudflare.
-- `index.html`: the one page every screen draws in, with the version in its footer. `manifest.webmanifest`: what a phone needs to keep the app on its Home Screen.
+- `index.html`: the one page every screen draws in, with the version in its footer. It names every module `app.js` imports with `<link rel="modulepreload">`, so a slow connection asks for them together; a new import line needs a line there too, and the checks name any that is missing. `manifest.webmanifest`: what a phone needs to keep the app on its Home Screen.
 - `HANDOFF.md`: the brief, kept as Harman wrote it. `CLAUDE.md`: the working rules.
 
 ## If something goes wrong
