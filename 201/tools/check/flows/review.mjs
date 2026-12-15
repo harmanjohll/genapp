@@ -92,9 +92,11 @@ export async function reviewFlow() {
     const firstWant = `${first.n === 1 ? 'One page' : `${first.n} pages`}, about ${first.mins} minute${first.mins === 1 ? '' : 's'} to read${first.n === 1 ? '' : ' in all'}.`;
     if (firstSays !== firstWant) problems.push(`the first date says "${firstSays}", want "${firstWant}"`);
     // What is new: the three newest versions, each with a Try it link that opens a screen (v0.37, F43).
-    const wantNew = newest(readFileSync(join(APP, 'VERSIONS.md'), 'utf8'));
+    const wantNew = newest(readFileSync(join(APP, 'VERSIONS.md'), 'utf8')).list;
     const gotNew = await p.$$eval('.review-new li', (ls) => ls.map((l) => ({ v: l.querySelector('.pill')?.textContent.trim(), href: l.querySelector('a')?.getAttribute('href') || '' })));
     if (wantNew.length !== 3 || gotNew.length !== 3) problems.push(`what is new shows ${gotNew.length} versions, want the 3 newest`);
+    const liveBehind = newest(readFileSync(join(APP, 'VERSIONS.md'), 'utf8')).behind;
+    if (Boolean(await p.$('.review-new .review-behind')) !== liveBehind > 0) problems.push(`What is new ${liveBehind ? 'does not count' : 'counts'} changes behind the scenes, and ${liveBehind} fall between the three shown`);
     wantNew.forEach((w, i) => {
       if (gotNew[i]?.v !== `v${w.version}`) problems.push(`what is new, line ${i + 1}, shows ${gotNew[i]?.v}, want v${w.version}`);
       if (!w.tryAt || gotNew[i]?.href !== w.tryAt) problems.push(`v${w.version}: Try it is "${gotNew[i]?.href}", want the Try it line in VERSIONS.md ("${w.tryAt}")`);
@@ -233,6 +235,21 @@ export async function reviewFlow() {
     const said = (await sbox.count()) && (await sbox.isVisible()) ? await sbox.textContent() : '';
     if (!said.includes(`has the date "${slip}", which did not read, so leaders see Date to be set`)) problems.push(`with Day 2's date written as ${slip}, the schedule on the review list says "${said.trim().slice(0, 200)}"`);
     await c.close();
+    // A version behind the scenes on top (v0.121, audit 118, F108): left out of What is new, and counted in one line.
+    const vsrc = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');
+    const tidy = vsrc.replace(/^## v/m, '## v9.9 (today): a tidy behind the scenes\n\n- Nothing a leader sees changes.\n\n## v');
+    const seen = newest(tidy);
+    if (seen.behind !== 1 || seen.list.map((v) => v.version).join() !== wantNew.map((v) => v.version).join()) problems.push(`with a version behind the scenes on top, newest() lists ${seen.list.map((v) => v.version).join(', ')} and counts ${seen.behind}`);
+    const t = await ctx.newPage();
+    t.on('pageerror', (e) => errs.push(e.message));
+    await t.route('**/VERSIONS.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: tidy }));
+    await openScreen(t, `#/review`);
+    await t.waitForSelector('.review-new li');
+    const tv = await t.$$eval('.review-new li .pill', (ls) => ls.map((l) => l.textContent.trim()));
+    if (tv.join() !== wantNew.map((v) => `v${v.version}`).join()) problems.push(`with a version behind the scenes on top, What is new shows ${tv.join(', ')}`);
+    const tb = (await t.textContent('.review-new .review-behind').catch(() => '')) || '';
+    if (!tb.includes('We also made one change behind the scenes that leaders will not see.')) problems.push(`What is new does not count the change behind the scenes: "${tb.trim()}"`);
+    await t.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);

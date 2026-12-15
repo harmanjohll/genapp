@@ -35,14 +35,20 @@ const answersSaved = () => {
 };
 
 // What is new (v0.37, audit 35, F43): the newest versions in VERSIONS.md, each with its Try it line,
-// so a sitting can start by trying what changed.
+// so a sitting can start by trying what changed. Since v0.121 (audit 118, F108), a version with the bullet
+// "Nothing a leader sees changes." on a line of its own is behind the scenes: it is counted in one line, among the
+// versions shown, rather than listed above Harman's questions.
+const BEHIND = /^- Nothing a leader sees changes\.$/m;
 export function newest(src, n = 3) {
-  return sections(src).list.map((sec) => {
+  const all = sections(src).list.map((sec) => {
     const m = sec.title.match(/^v(\d+\.\d+)\s*\(([^)]+)\):\s*(.+)$/);
     if (!m) return null;
     const tryAt = fields(sec.body)['try it'] || '';
-    return { version: m[1], date: m[2], what: m[3].trim(), tryAt: SHOWS.test(tryAt) ? tryAt : '' };
-  }).filter(Boolean).slice(0, n);
+    return { version: m[1], date: m[2], what: m[3].trim(), tryAt: SHOWS.test(tryAt) ? tryAt : '', behind: BEHIND.test(sec.body) };
+  }).filter(Boolean);
+  const list = all.filter((v) => !v.behind).slice(0, n);
+  const upTo = list.length ? all.indexOf(list[list.length - 1]) + 1 : 0;
+  return { list, behind: all.slice(0, upTo).filter((v) => v.behind).length };
 }
 
 // A question for Harman on the review list: "New in v0.84. ... Is that the order you want?"
@@ -123,7 +129,7 @@ function firstNeeded(needed, data, from = '') {
 }
 
 export async function review(rest, ctx) {
-  const [list, data, versions] = await Promise.all([loadReview(), loadSchedule(), text('VERSIONS.md').then((src) => newest(src), () => [])]);
+  const [list, data, versions] = await Promise.all([loadReview(), loadSchedule(), text('VERSIONS.md').then((src) => newest(src), () => ({ list: [], behind: 0 }))]);
   const today = todayISO(ctx && ctx.previewDate);
   const read = await Promise.all(list.pages.map((p) => text(`content/${p.path}.md`).then((src) => ({ src }), () => ({ src: null }))));
   const pages = list.pages.map((p, i) => {
@@ -236,12 +242,13 @@ export async function review(rest, ctx) {
     <h1>${inline(list.title || 'Which page shall we review next?')}</h1>
     <p>Every page we drafted carries a Draft tag until you approve it. Here they are in the order leaders first need them, by the dates in the schedule, with what to check in each. The pages needed next are open; later dates wait, folded, until we get to them.</p>
     <p>To approve a page, please read it in the app, then open it on GitHub, tap the pencil and delete its Status line.</p>
-    ${versions.length ? `
+    ${versions.list.length ? `
     <section class="card review-new" aria-labelledby="new-h">
       <h2 id="new-h">What is new</h2>
-      <ul class="review-new-list">${versions.map((v) => `
+      <ul class="review-new-list">${versions.list.map((v) => `
         <li><span class="pill">v${esc(v.version)}</span> ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
       </ul>
+      ${versions.behind ? `<p class="review-behind">We also made ${counted(versions.behind, 'change', 'changes').toLowerCase()} behind the scenes that leaders will not see. <code>VERSIONS.md</code> lists ${versions.behind === 1 ? 'it' : 'them'}.</p>` : ''}
     </section>` : ''}
     ${calls}
     ${broken.length ? `
@@ -266,7 +273,7 @@ export async function review(rest, ctx) {
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. They come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
       <p>Your answers stay on this phone as you type them, and leave only when you copy them. Answer yes, on a question that a yes can answer, writes Yes. in the box, or puts it before what you wrote, and saves it. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>
-      <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
+      <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself. A version that changes nothing a leader sees is counted there, not listed.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
       <p>Where a page says a fact was checked on a date, the list names it once that date will be more than ${FRESH_DAYS} days old by the next session that needs the page, so we can check it again in time.</p>
       <p>What to check, and when each page is needed, comes from <code>content/review.md</code>. When we draft a new page, we add it there as well, and the checks make sure no page is left off.</p>
