@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.83 (15 Dec 2026): a plain meaning beside each special word
+
+- For a leader who meets a word for the first time (audit 68's open rule, decision 63). On every screen of course content, the first use of each word from Words we use has a dotted line under it. Tap it, and its plain meaning shows in brackets right beside it; tap again to hide it.
+- The meaning is the first sentence under that word in Words we use, so the two never drift apart. A word already explained in brackets is left alone.
+- Headings, quoted prompts to copy, answer options, folded parts and a leader's own writing are left as they are. Slides are not marked yet; audit 83 asks whether they should be.
+- A check taps a word on the step 3 practice task, by finger and by keyboard, and fails if the meaning is missing, wrong, shows before a tap, or sits where it should not.
+
+Try it: #/practice/move3
+
 ## v0.82 (15 Dec 2026): what holds now, and no code left unused
 
 - For a maintainer new to the course (audit 78, F76). The decisions log now opens with What holds now: what is true today, each line with the decisions behind it. Each of the 69 decisions has a Now line: 54 hold, 2 were replaced, and 13 were plans for their round. Decision 19, which read as if GitHub runs the checks, now says decision 50 replaced it.

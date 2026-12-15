@@ -116,6 +116,7 @@ async function visit(page, seed, name) {
         for (const el of els) {
           if (el.classList.contains('skip') || el.classList.contains('visually-hidden')) continue;
           if (el.matches('.choice input, .flag-line input')) continue;  // the whole card, or the whole line, is the target
+          if (el.matches('.term')) continue;  // a word in a sentence that shows its meaning (v0.83), which WCAG exempts as a link in a sentence
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;
           if (r.height < 48 || r.width < 48) small.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)}${el.tagName === 'A' && !(el instanceof SVGElement) ? '; a link alone on its line belongs in a p, li, h2, h3, th or figcaption of its own, which app.js marks .solo' : ''}`);

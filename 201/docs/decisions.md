@@ -33,6 +33,7 @@ The course
 - One app serves both formats. A leader picks a group, and a link or a preview date can set it (4, 8).
 - The backbone is five steps, REACH: Root, Experiment, Assign, Connect, Help. A step is one of the five and nothing else (63, 65).
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
+- The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap (71).
 - Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands (7, 9, 37).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
@@ -567,4 +568,12 @@ Security: nothing new is stored or sent. A safety step a leader could miss now s
 Now: Holds.
 
 Audit 78 found that the log told history and left a maintainer to work out what holds (F76), and that code nothing used was still exported (F78). v0.82 opens the log with What holds now and gives each decision a Now line; a check keeps the two in step. Three unused exports are gone, 33 used only in their own file are no longer exported, and a check fails any export no other file uses. Two style classes the audit thought unused colour the table map's seventh and eighth helpers, so they stay. Security: no change; nothing new is stored or sent.
+
+## 71. A plain meaning beside each special word, on a tap (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Decision 63 asks for a plain meaning beside any special word the first time a page uses it. Written by hand, that would add 82 brackets across the content files, and each would drift from Words we use. So the app does it. On each screen of course content, the first use of each word in `content/words.md` is a quiet button with a dotted line under it; a tap shows the first sentence under that word, in brackets, beside it. This follows WCAG's Unusual Words (3.1.3), which names an inline definition at a word's first use on a page as one way to meet it ([W3C](https://www.w3.org/WAI/WCAG21/Understanding/unusual-words), read through a search summary on 15 Dec 2026, since this environment cannot open that site).
+
+Headings, links, answer options, quoted prompts to copy, folded or hidden parts, and labels are left alone. So are the journal, the plans and the showcase cards, which hold a leader's own writing, the live room, and the slides, which wait for audit 83 and Harman. A marked word sits in a sentence, so the tap size check passes over it, as WCAG does for a link in a sentence. Security: nothing is stored or sent; the meanings come from a file the app already reads.
 

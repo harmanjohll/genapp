@@ -55,7 +55,7 @@ Every word a leader reads is in Harman's voice. His guides are `knowledge/style.
 ## Experience
 
 - Phone first. WCAG 2.1 AA. Base type 18px; tap targets at least 48px.
-- Plain language a teenager could follow (decision 63). Action first, one idea to a sentence, and no sentence past 30 words. Any special word gets a plain meaning beside it the first time a page uses it. Keep a fancy word only where nothing plainer says it.
+- Plain language a teenager could follow (decision 63). Action first, one idea to a sentence, and no sentence past 30 words. Any special word gets a plain meaning beside it the first time a page uses it. For a word in `content/words.md`, the app does this on a tap (v0.83), from the first sentence under it; a new special word goes there. Keep a fancy word only where nothing plainer says it.
 - Analogies and metaphors are welcome where they help an idea land: from a school week or the hawker centre, one to an idea, never stacked, and marked PROVISIONAL until Harman approves them.
 - Show more only when needed. Never end a screen on a blank state; always show the next step.
 
