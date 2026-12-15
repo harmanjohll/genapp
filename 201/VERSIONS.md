@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.118 (15 Dec 2026): a slipped date, named
+
+- For Harman, who may set the session dates himself on GitHub, where no check runs. A day the month does not have, such as 31 Feb, showed as 3 Mar. A short year, a wrong month or a step 6 slipped by without a word.
+- Now the review list names each slip beside the schedule, with what leaders see and how to write it. A day the month does not have shows as Date to be set, never as another day.
+- Nothing a leader sees changes, unless a date is mistyped.
+
+Try it: #/review
+
 ## v0.117 (15 Dec 2026): one way to draw an arrow and a box
 
 - For whoever adds the next picture (audit 113, F104). Five drawings each wrote out their own arrow and arrowhead, and four their own box, so a change to one could miss the others.

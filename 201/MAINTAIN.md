@@ -10,7 +10,7 @@ This is for words: a typo, a sentence in our voice, or approving a page by delet
 2. Tap the pencil, change the text, and tap Commit changes, straight to `main`.
 3. Wait a minute or two, then open the app. The page shows the new text.
 
-What it skips: the checks. GitHub Actions is off for this account (decision 50), so nothing reads the edit before it is live. Two things cover the gap. The review list at `#/review` reads every page the way its screen does and names any line it could not read, beside the page, within a minute of the edit. And the next pull request starts from what is live, so its checks read our edit too.
+What it skips: the checks. GitHub Actions is off for this account (decision 50), so nothing reads the edit before it is live. Two things cover the gap. The review list at `#/review` reads every page the way its screen does and names any line it could not read, beside the page, within a minute of the edit. That includes a session date, time or step in the schedule (v0.118). And the next pull request starts from what is live, so its checks read our edit too.
 
 ## A change to the app, by pull request
 

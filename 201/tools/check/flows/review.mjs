@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, SCHEDULE, DATES, dayAfter, shown, dateOf, LATER } from '../lib.mjs';
+import { APP, pass, fail, SCHEDULE, DATES, dayAfter, shown, cell, dateOf, LATER } from '../lib.mjs';
 import { REVIEW } from '../content.mjs';
 import { newContext, axeScan, openScreen } from '../env.mjs';
 
@@ -219,6 +219,20 @@ export async function reviewFlow() {
     const vb = await axeScan(b);
     if (vb.length) problems.push(...vb.map((x) => `axe on a review list with a line that did not read: ${x}`));
     await b.close();
+    // A session date slipped on a phone, the edit Harman is most likely to make (v0.118): named beside the schedule.
+    const c = await ctx.newPage();
+    c.on('pageerror', (e) => errs.push(e.message));
+    const d2 = cell(DATES.days[1]);
+    const slip = d2.replace(/ 20(\d\d)$/, ' $1');
+    const sched = readFileSync(join(APP, 'content/schedule.md'), 'utf8').replace(`| Day 2 | ${d2} |`, `| Day 2 | ${slip} |`);
+    if (sched === readFileSync(join(APP, 'content/schedule.md'), 'utf8')) problems.push('could not slip Day 2\'s date to test the review list');
+    await c.route('**/content/schedule.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: sched }));
+    await openScreen(c, `#/review`);
+    await c.waitForSelector('.review-count');
+    const sbox = c.locator('.review-item[data-path="schedule"] .review-problems');
+    const said = (await sbox.count()) && (await sbox.isVisible()) ? await sbox.textContent() : '';
+    if (!said.includes(`has the date "${slip}", which did not read, so leaders see Date to be set`)) problems.push(`with Day 2's date written as ${slip}, the schedule on the review list says "${said.trim().slice(0, 200)}"`);
+    await c.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);

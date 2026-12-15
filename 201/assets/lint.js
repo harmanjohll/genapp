@@ -1,10 +1,13 @@
 // Does each page read? (v0.50, audit 49, F51). An edit on GitHub goes live with no check run, and the screens leave
 // out what they cannot read without a word. This names it, in plain words, with the same parsers the screens use:
-// the knowledge checks, the toy problems, the pictures, the practice tasks, and a Picture line on a slide. The review
+// the knowledge checks, the toy problems, the pictures, the practice tasks, a Picture line on a slide, and the schedule
+// (v0.118). The review
 // list shows it beside the page. The checks prove it finds nothing on the content as it stands, and finds a line
 // broken on purpose in each format.
 
-import { sections } from './md.js';
+import { sections, fields, table } from './md.js';
+import { parseDate, formatDate } from './schedule.js';
+import { parseTimes } from './ics.js';
 import { parseChecks } from './checks.js';
 import { parseToys } from './toys.js';
 import { parseDiagrams, SHAPES } from './diagrams.js';
@@ -77,6 +80,37 @@ function practiceProblems(src) {
   return out;
 }
 
+// The schedule (v0.118): the page Harman is most likely to edit on his phone, once the dates are set. A date that does
+// not read shows as Date to be set; a slip of the month moves a session ahead of the one above it; a step past 5 is
+// dropped; and a time a calendar cannot read makes the session all day. Each is named here. A blank date, or a time
+// with no number in it (such as all afternoon), is taken as meant.
+function scheduleProblems(src) {
+  const out = [];
+  for (const sec of sections(src).list) {
+    const rows = table(sec.body);
+    if (!rows.length) continue;
+    const where = `under "${sec.title}"`;
+    if (!(fields(sec.body).code || '').replace(/[^A-Za-z0-9]/g, '')) out.push(`"${sec.title}" has no Code line, so leaders cannot choose this group. Please add one, such as Code: days.`);
+    let latest = null;
+    const names = new Set();
+    for (const r of rows) {
+      const name = r.session || 'A session';
+      if (names.has(name)) out.push(`Two sessions ${where} are called ${name}. Calendars know each session by its name, so please name them apart.`);
+      names.add(name);
+      const raw = String(r.date || '').trim();
+      const iso = parseDate(raw);
+      if (raw && !iso) out.push(`${name}, ${where}, has the date "${raw}", which did not read, so leaders see Date to be set. Please write it like 9 Mar 2027.`);
+      if (iso && latest && iso < latest.iso) out.push(`${name}, ${where}, falls on ${formatDate(iso)}, before ${latest.name} above it. Leaders see sessions by date, so please check the month.`);
+      if (iso && (!latest || iso > latest.iso)) latest = { iso, name };
+      const late = String(r.moves || '').split(/[,\s]+/).filter(Boolean).filter((n) => !/^[1-5]$/.test(n));
+      if (late.length) out.push(`${name}, ${where}, names step ${late.join(' and ')} in its Steps column, so leaders do not see it there. Please use 1 to 5.`);
+      const time = String(r.time || '').trim();
+      if (/\d/.test(time) && !parseTimes(time)) out.push(`${name}, ${where}, has the time "${time}", which a calendar cannot read, so it shows the session as all day. Please write it like 8.30am to 4.30pm.`);
+    }
+  }
+  return out;
+}
+
 // On a slide, a Picture line that names no drawing would show as plain words.
 function deckProblems(src) {
   return [...String(src).matchAll(/^Picture:(.*)$/gm)]
@@ -84,7 +118,7 @@ function deckProblems(src) {
     .map((m) => `The line "Picture:${m[1]}" names no picture, so it shows as words on the slide. Please use one of ${Object.keys(SHAPES).join(', ')}, in lower case.`);
 }
 
-const BY = { checks: checksProblems, toys: toysProblems, diagrams: diagramsProblems, practice: practiceProblems };
+const BY = { checks: checksProblems, toys: toysProblems, diagrams: diagramsProblems, practice: practiceProblems, schedule: scheduleProblems };
 
 // What in this page did not read, in plain words; an empty list when it all reads. The path is as the review list
 // names it, such as toys or sessions/move3.

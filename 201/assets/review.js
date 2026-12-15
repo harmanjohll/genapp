@@ -157,7 +157,7 @@ export async function review(rest, ctx) {
   // What did not read in a page, with how to put it right.
   const unread = (p) => (p.problems.length ? `
           <div class="review-problems">
-            <p>${p.problems.length === 1 ? 'One line here did not read' : `${p.problems.length} lines here did not read`}, so the screen leaves ${p.problems.length === 1 ? 'it' : 'them'} out. Please fix ${p.problems.length === 1 ? 'it' : 'them'} on GitHub; the rest of the page shows as it is.</p>
+            <p>${p.problems.length === 1 ? 'One line here did not read as written, and it says' : `${p.problems.length} lines here did not read as written, and each says`} what leaders see instead. Please fix ${p.problems.length === 1 ? 'it' : 'them'} on GitHub; the rest of the page shows as it is.</p>
             <ul>${p.problems.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
           </div>` : '');
   // Facts checked long enough ago to go stale before the page is next used (v0.65, audit 63, F60).
