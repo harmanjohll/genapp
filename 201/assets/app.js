@@ -47,6 +47,10 @@ const journalModule = lazy(() => import('./journal.js'));
 const reviewModule = lazy(() => import('./review.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
+// A plain meaning beside each special word, on the screens of course content (v0.83). Never on a leader's own
+// writing (journal, plans, showcase cards), the live room, or Words we use itself.
+const termsModule = lazy(() => import('./terms.js'));
+const TERMS = new Set(['course', 'moves', 'read', 'examples', 'practice', 'checks', 'toys', 'diagrams']);
 const resetModule = lazy(() => import('./reset.js'));
 // The map and the mind maps need each other's modules, so they ask for them all at once, not one after another (v0.75, F72).
 const MAP_KIN = () => [import('./slides.js'), import('./toys.js'), import('./diagrams.js'), import('./checks.js'), import('./practice.js'), import('./runsheet.js')];
@@ -154,6 +158,9 @@ async function render() {
   if (name === 'toys') await toysModule().then((m) => m.wireToys(main, ctx));
   if (name === 'diagrams') await diagramsModule().then((m) => m.wireDiagrams(main));
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
+  if (TERMS.has(name) && !(name === 'read' && /^words\b/.test(rest || '')) && location.hash === drawing) {
+    await termsModule().then((m) => { m.wireTerms(main); return m.markTerms(main); }).catch((e) => console.warn(e));
+  }
 
   const heading = main.querySelector('h1')?.textContent.trim();
   const title = name === 'record' && rest === 'certificate' ? 'Your certificate' : TITLES[name];

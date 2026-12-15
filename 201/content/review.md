@@ -106,6 +106,7 @@ Needed: first session
 - Would a leader new to AI follow each plain meaning without help?
 - New in v0.71. Four new words (prompt, model, the data line, repository), and three everyday pictures: briefing a relief teacher for an agent, checking against the answer key for the loop, and the bus stop test for the data line. Harman asked for analogies; are these ones you would use in the room?
 - New in v0.79. An agent is now an AI that works through a task by itself, one action after another, since a step is one of the five. Does that say it the way you would?
+- New in v0.83. The first sentence under each word now shows beside that word across the course, the first time a screen uses it, on a tap. So each first sentence has to stand alone. Do they?
 
 ## course/further.md
 

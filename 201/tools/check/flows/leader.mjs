@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP, pass, fail, writingProblems, clip } from '../lib.mjs';
 import { decodeQr, readIcs, icsLineProblems } from '../content.mjs';
-import { newContext, openScreen } from '../env.mjs';
+import { newContext, openScreen, axeScan } from '../env.mjs';
 
 // ---------- flows: what a leader does, end to end ----------
 
@@ -505,3 +505,50 @@ export async function flows() {
   if (kerr.length) kp.push(...kerr.map((e) => `page error: ${e}`));
   if (kp.length) fail('flow     keep your work safe', kp); else pass('flow     keep your work safe');
 }
+
+// ---------- a plain meaning beside each special word (v0.83) ----------
+
+export async function termsFlow() {
+  // The first use of each word from Words we use, on a screen of course content, shows its plain meaning on a tap,
+  // right beside it, in the words of words.md. Headings, quoted prompts, folded parts and a leader's own writing
+  // are left alone, and each word is marked once a screen.
+  const pr = [];
+  const words = readFileSync(join(APP, 'content/words.md'), 'utf8');
+  const agent = (words.match(/^## Agent\n\n(.+?\.)(?=\s)/m) || [])[1] || '';
+  const c = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await c.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await openScreen(p, '?group=days#/practice/move3');
+    const first = p.locator('main .term').first();
+    if ((await first.textContent()) !== 'agent' || !(await first.evaluate((b) => !!b.closest('.lede')))) pr.push(`the first marked word on the step 3 task is "${await first.textContent()}", want agent in the question under the heading`);
+    const meaning = p.locator(`#${await first.getAttribute('aria-controls')}`);
+    if (await meaning.isVisible()) pr.push('a meaning shows before anyone taps the word');
+    await first.click();
+    const want = ` (${agent[0].toLowerCase()}${agent.slice(1, -1)})`;
+    if (!(await meaning.isVisible()) || (await meaning.textContent()) !== want || (await first.getAttribute('aria-expanded')) !== 'true') pr.push(`a tap on agent shows "${await meaning.textContent()}", want "${want}" beside it, with aria-expanded true`);
+    const axe = await axeScan(p);
+    if (axe.length) pr.push(...axe.map((a) => `axe with a meaning open: ${a}`));
+    await first.focus();
+    await p.keyboard.press('Enter');
+    if (await meaning.isVisible()) pr.push('Enter on an open word does not hide its meaning');
+    const marked = await p.$$eval('main .term', (l) => l.map((b) => b.textContent.toLowerCase().replace(/s$/, '')));
+    if (new Set(marked).size !== marked.length) pr.push(`a word is marked twice on one screen: ${marked.join(', ')}`);
+    const wrong = await p.$$eval('main .term', (l) => l.filter((b) => b.parentElement.closest('details, blockquote, h1, h2, h3, a, label, legend, .example-tags')).length);
+    if (wrong) pr.push(`${wrong} marked words sit in a heading, a quoted prompt, a link, an answer or a folded part`);
+    // Words we use is the list itself; the outcomes explain agent in brackets already; a leader's own writing is theirs.
+    for (const [at, why] of [['#/read/words', 'Words we use'], ['#/journal/log', 'a learning log'], ['#/plans', 'the plans']]) {
+      await openScreen(p, at);
+      if (await p.locator('main .term').count()) pr.push(`${why} marks words`);
+    }
+    await openScreen(p, '#/read/course/outcomes');
+    if (await p.locator('main .term', { hasText: /^agents?$/i }).count()) pr.push('the outcomes mark agent, though they explain it in brackets already');
+  } catch (e) {
+    pr.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) pr.push(...errs.map((e) => `page error: ${e}`));
+  await c.close();
+  if (pr.length) fail('flow     a plain meaning beside each special word', pr); else pass('flow     a plain meaning beside each special word');
+}
+

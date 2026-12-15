@@ -4,6 +4,8 @@ Status: PROVISIONAL
 
 Plain meanings for the words we use, with the hawker stall pictures from the 101.
 
+Across the course, a word with a dotted line under it is one of these. Tap it, and its plain meaning shows beside it; tap again to hide it.
+
 ## Agent
 
 An AI that works through a task by itself, one action after another. It sets a goal, acts, checks its own work, and tries again until the work is done. A tool answers once; an agent keeps going. It is like briefing a relief teacher. We leave the goal, the plan and what we will check when we are back, and they carry the lesson through.
