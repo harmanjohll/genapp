@@ -155,6 +155,7 @@ Needed: step 1
 - New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
 - New in v0.90. Each Go further part now opens with its time, our estimate: 5 minutes for step 1, 10 for steps 2 to 4, and 20 for step 5. Today offers it once a step's toy problems are passed. Do the times look right to you?
 - New in v0.91. Each task now ends with Know a colleague who would like to try this?, and a button that passes the task on by the phone's share sheet. Is that how you would invite a leader to pass it on?
+- New in v0.92. A colleague who opens a passed on task, with no group on their phone, first reads New here? This task comes from our course for school leaders on AI, and anyone is welcome to try it. Are you happy for the tasks to be open to anyone in this way?
 
 ## checks.md
 

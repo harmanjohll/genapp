@@ -616,6 +616,7 @@ export async function passFlow() {
         const b = p.locator('main .pass-on button');
         const label = (await b.textContent()).trim();
         if (label !== `Pass this ${what} on`) pr.push(`${from}: the button reads "${label}"`);
+        if (await p.locator('main .new-here').count()) pr.push(`${from}: a phone with a group is told it is new here`);
         await p.evaluate(() => navigator.clipboard.writeText('nothing yet'));
         await b.click();
         await p.waitForTimeout(300);
@@ -628,10 +629,28 @@ export async function passFlow() {
         await c.close();
       }
     }
+    // The other end (v0.92): a colleague with no group is told where the task comes from, and Today's question
+    // offers the tasks and toy problems without a group.
+    const c = await newContext({ viewport: { width: 390, height: 844 } });
+    const p = await c.newPage();
+    p.on('pageerror', (e) => errs.push(e.message));
+    for (const at of ['#/practice/move1', toy]) {
+      await openScreen(p, at);
+      const line = await p.evaluate(() => {
+        const x = document.querySelector('main > .new-here');
+        return x && { first: x === document.querySelector('main').firstElementChild, text: x.innerText, course: !!x.querySelector('a[href="#/course"]') };
+      });
+      if (!line || !line.first || !line.course || !/^New here\?/.test(line.text)) pr.push(`${at} on a phone with no group: ${JSON.stringify(line)}; want New here? first, with a link to the course`);
+      else pr.push(...writingProblems(line.text).map((w) => `${at}, New here: ${w}`));
+    }
+    await openScreen(p, '#/today');
+    const way = await p.$$eval('main .actions a', (as) => as.map((a) => a.getAttribute('href')));
+    if (!(await p.locator('#group-form').count()) || JSON.stringify(way) !== '["#/practice","#/toys"]') pr.push(`Today on a phone with no group offers ${JSON.stringify(way)}; want the group question, then the practice tasks and toy problems`);
+    await c.close();
   } catch (e) {
     pr.push(`stopped: ${e.message.split('\n')[0]}`);
   }
   if (errs.length) pr.push(...errs.map((e) => `page error: ${e}`));
-  const name = 'flow     pass a task or a toy problem on: the share sheet, or a copied link, with its address only';
+  const name = 'flow     pass a task or a toy problem on: the share sheet, or a copied link, with its address only; and someone new is told where it comes from';
   if (pr.length) fail(name, pr); else pass(name);
 }

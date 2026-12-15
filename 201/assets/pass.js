@@ -4,6 +4,11 @@
 // own, so a colleague opens the same public page, and picks their own group.
 
 import { esc } from './md.js';
+import { store } from './store.js';
+
+// The other end (v0.92): a colleague who opens a passed on link has no group, so the screen says where it comes
+// from, and Today's group question offers a way to try things without one.
+export const newHere = (what) => (store.get('group') ? '' : `<p class="new-here">New here? This ${what} comes from our course for school leaders on AI, and anyone is welcome to try it. <a href="#/course">About the course</a></p>`);
 
 export const passOn = (what, hash) => `
     <p class="pass-on" data-pass="${esc(hash)}">Know a colleague who would like to try this? <button class="button quiet" type="button">Pass this ${what} on</button></p>

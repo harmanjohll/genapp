@@ -423,6 +423,7 @@ function pickGroup(data, first) {
       </label>`;
   }).join('');
 
+  // Someone who is not on the course, such as a colleague a leader passed a task to, gets a way in (v0.92).
   return `
     <h1>${first ? 'Which group are you in?' : 'Change your group'}</h1>
     <p>Your facilitator will let you know, and you can change it later from the menu.</p>
@@ -434,6 +435,9 @@ function pickGroup(data, first) {
       <p id="group-error" class="error" role="alert"></p>
       <button class="button" type="submit">Save my group</button>
     </form>
+    ${first ? `
+      <p class="aside">Not on the course? You are welcome to try our practice tasks and toy problems all the same.</p>
+      <p class="actions"><a class="button quiet" href="#/practice">Practice tasks</a> <a class="button quiet" href="#/toys">Toy problems</a></p>` : ''}
     <details class="how">
       <summary>How this screen works</summary>
       <p>Your choice is saved in this phone's browser rather than on a server. We call this saved state: the page remembers your group without knowing who you are, and if you clear the browser, it forgets.</p>

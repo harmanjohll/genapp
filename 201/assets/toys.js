@@ -17,7 +17,7 @@ import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text, parseMoves } from './schedule.js';
 import { toyKept as kept, passMark } from './tries.js';
 import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
-import { passOn, wirePass } from './pass.js';
+import { passOn, wirePass, newHere } from './pass.js';
 
 const HEAD = /^(Id|Name|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
@@ -181,6 +181,7 @@ function toyPage(page, list, share, data, toy, review) {
   const of = toy.items.length;
   const next = list[list.indexOf(toy) + 1];
   return `
+    ${newHere('toy problem')}
     ${draftTag(page.fields)}
     <p class="eyebrow">${toy.label ? `<span class="toy-label">${esc(toy.label)}</span> ` : ''}${toy.name ? `${esc(toy.name)}, ${review ? 'your last try' : `a toy problem${toy.move ? ` on step ${toy.move}` : ''}`}` : `${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on step ${toy.move}` : ''}`}</p>
     <h1>${esc(toy.title)}</h1>
