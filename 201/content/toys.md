@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Eleven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something we have not seen before, such as a note after a breach, a plainer version of a rule, a draft in our own voice, an agent's summary or a skill a colleague wrote, and ask what we would change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Eleven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -18,7 +18,7 @@ Bins: A general AI tool | Pair or AIBots | Not on any AI
 Taught in: #/slides/move1/5
 Time: About 5 minutes
 
-Ten tasks from a school leader's week. For each one, where should the work go? Let's hold the line from step 1: open work on a general tool, official and sensitive work on Pair or AIBots, and nothing on appraisal, ever.
+Ten tasks from a school leader's week. For each one, where should the work go? Let's hold the line from step 1: open work on a general tool, official and sensitive work on Pair or AIBots, and nothing on appraisal, ever. Not sure? If we would not hand it to a stranger at a bus stop, it stays off a general tool.
 
 ### Turn a public MOE press release into a one page brief for staff
 Goes: 1
@@ -205,7 +205,7 @@ A principal tried step 2's voice task. They pasted three newsletter pieces they 
 4. No exclamation marks, and no slogans.
 5. Close with what happens next, and when.
 
-Then they asked for something new, a piece for parents on a reading period that starts next term. The principal, the school and the piece are made up. On the day, only writing we have already published goes in, with the names of any students or staff taken out, and official writing goes to Pair or AIBots.
+Then they asked for something new, a piece for parents on a reading period that starts next term. The principal, the school and the piece are made up. On the day, only writing we have already published goes in, with any student or staff names taken out. Official writing goes to Pair or AIBots.
 
 Which lines would we change before it goes out? Let's hold each one up against the five rules, then check.
 
@@ -246,7 +246,7 @@ Bins: The goal | The check | The finish line
 Taught in: #/slides/move3/4
 Time: About 5 minutes
 
-A goal, a check and a finish line keep an agent going. Here are nine lines from three prompts for an agent, all on public or made up material. Which part of the prompt is each line?
+A goal, a check and a finish line keep an agent going. The check is like an answer key we write before the test, so we know what counts before the work comes in. Here are nine lines from three prompts for an agent, all on public or made up material. Which part of the prompt is each line?
 
 ### Check every figure in each brief against the report.
 Goes: 2
@@ -294,9 +294,9 @@ Lines: The agent's summary
 Taught in: #/slides/move3/8
 Time: About 5 minutes
 
-We gave the made up staff survey from step 3's practice task to an agent, with the whole loop: find the themes, keep those with three or more replies, check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.
+We gave the made up staff survey from step 3's practice task to an agent, with the whole loop. It had to find the themes, and keep those with three or more replies. Then it had to check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.
 
-We know what we planted in that survey: meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, photocopier queues 3, the car park 2, three ideas that came up once each, and 8 blank or nil. Which lines would we fix before the summary goes to school leaders? Tap each one, then check.
+We know what we planted in that survey. The big themes were meetings 26, marking and admin 21, relief and duties 16, and messages from parents after hours 12. Below those came CCA load 9 and photocopier queues 3. The car park had 2, three ideas came up once each, and 8 replies were blank or nil. Which lines would we fix before the summary goes to school leaders? Tap each one, then check.
 
 ### I read all 100 replies, and sorted them into themes.
 Fine: It says what it did, and the survey does hold 100 replies.
@@ -338,7 +338,7 @@ Lines: The skill
 Taught in: #/slides/move4/7
 Time: About 5 minutes
 
-In the relay, the Maker wrote the skill below for parent letters, and handed it on without a word. This time we are the Governor. The skill is made up, and it runs on a general AI tool with made up events and public pages only; the same build with official documents is an AIBot, on the AIBots platform.
+In the relay, the Maker wrote the skill below for parent letters, and handed it on without a word. This time we are the Governor. The skill is made up. It runs on a general AI tool, with made up events and public pages only. The same build with official documents is an AIBot, on the AIBots platform.
 
 Which lines of the skill would we change before the User runs it? Tap each one, then check.
 
@@ -379,7 +379,7 @@ Bins: A skill | A connector | Memory | A Project
 Taught in: #/slides/move4/4
 Time: About 5 minutes
 
-Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from step 4 gives each one? Let's picture the stall from the 101: the recipe card, the line to the suppliers, the auntie who knows our usual, and a Project that bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here.
+Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from step 4 gives each one? Let's picture the stall from the 101. A skill is the recipe card, a connector is the line to the suppliers, and memory is the auntie who knows our usual. A Project bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here.
 
 ### A written routine for turning any long report into a one page brief, in our order of what matters
 Goes: 1
@@ -411,7 +411,7 @@ Why: A connector reaches whatever we point it at, so we point it at public mater
 
 ### A space for open house that holds the brief, last year's public flyers and the tone we want
 Goes: 4
-Why: Another bundle for one piece of work. In concept it is much like an AIBot with a knowledge base and a system prompt, so the same pattern can be rebuilt on AIBots once the work is official.
+Why: Another bundle for one piece of work. It works much like an AIBot, with its own documents and standing instructions. So the same pattern can be rebuilt on AIBots once the work is official.
 
 ## Is this showcase turn ready?
 
@@ -464,7 +464,7 @@ Bins: The file's name or place | The repository | The Pages setting | Wait, then
 Taught in: #/slides/move5/4
 Time: About 5 minutes
 
-Nine things that went wrong as leaders put a tool live, with the five steps from the 101 on step 5's slide 4. Every case is made up. For each one, what would we fix first? A public page holds made up names and numbers only, and anything official goes to Pair or AIBots.
+Nine things that went wrong as leaders put a tool live, with the 101's five actions on step 5's slide 4. Every case is made up. For each one, what would we fix first? A public page is like a notice pinned on the school gate, which anyone walking past can read. So it holds made up names and numbers only, and anything official goes to Pair or AIBots.
 
 The GitHub details were checked on 14 Dec 2026 against GitHub's guides to [creating a Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) and [choosing what it publishes](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
@@ -474,7 +474,7 @@ Why: The link opens the file named index.html at the top of the repository. With
 
 ### The quiz is live, and its questions use the names on a class list from school
 Goes: 5
-Why: Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down and follow the clear breach read from step 1: report it, log it, and call in our HOD ICT and the data protection officer.
+Why: Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down. Then we follow the clear breach read from step 1: report it, log it, and call in our HOD ICT and the data protection officer.
 
 ### In Settings, then Pages, the branch is still set to None
 Goes: 3
@@ -502,4 +502,4 @@ Why: Every change takes a few minutes to publish too, so we wait, then reload.
 
 ### The duty roster tool is live, with this term's duties and staff names
 Goes: 5
-Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down, treat it as a breach as step 1 sets out, and rebuild it with made up names, keeping the roster itself on Pair or AIBots.
+Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down and treat it as a breach, as step 1 sets out. Then we rebuild it with made up names, and keep the roster itself on Pair or AIBots.

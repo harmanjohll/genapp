@@ -21,7 +21,7 @@ The course for school leaders on leading with AI, and the app that hosts it. `HA
 - Do not create content from thin air. Use Harman's material. Anything Claude writes is marked PROVISIONAL until he approves it.
 - Every external example is verified by web search, with a source link and the date checked.
 - Lead with leader jobs, never with tool lists. Every example must be recognisable from a Singapore school leader's week.
-- One backbone of five steps, REACH: Root, Experiment, Assign, Connect, Help (decision 63). The words live in `content/moves.md` only. REACH is the backbone, never the course's name. Ids, addresses and saved keys keep move; every word a leader reads says step.
+- One backbone of five steps, REACH: Root, Experiment, Assign, Connect, Help (decision 63). The words live in `content/moves.md` only. REACH is the backbone, never the course's name. Ids, addresses and saved keys keep move; every word a leader reads says step. A step is one of the five and nothing else (decision 65): the 101's five actions put a tool live, a picture builds part by part, a plan has actions.
 - Do not carry over earlier frameworks (PILOT, VOICE through HEART, the four moves, FAR) unless Harman asks. Never brand anything with his school, and never mix in his school's own REACH words.
 
 ## Safety (fixed)

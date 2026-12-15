@@ -103,7 +103,7 @@ Answer: 1
 Why: Quick wins use public material from our own week: a report, a policy page, a circular. Anything official or sensitive goes to Pair or AIBots instead.
 Taught in: #/slides/move2/5
 
-### Nearly six in ten principals in RAND's survey already used AI in their work, while fewer than one in ten schools and universities in UNESCO's survey had formal guidance. What gap does that show?
+### Nearly six in ten principals in RAND's survey already used AI in their work. Fewer than one in ten schools and universities in UNESCO's survey had formal guidance. What gap does that show?
 
 - We use it before we have learned to govern it
 - Principals use it more than teachers do
@@ -193,7 +193,7 @@ Taught in: #/slides/move3/5
 - A second summary, from a different tool
   Why not: A second tool may make the same slip. We check the claim against the replies themselves.
 Answer: 2
-Why: "Most" hides a number we can check. A count, with a few replies quoted, lets us test the claim in a minute, as a goal, a check and a finish line ask of every agent's work.
+Why: "Most" hides a number we can check. A count, with a few replies quoted, lets us test the claim in a minute. That is the check we write into every agent's task.
 Taught in: #/slides/move3/8
 
 ### When the Consult tool was first tested, two human reviewers agreed on the themes only 62% of the time. Before we check an agent's themes, we
@@ -300,15 +300,15 @@ Taught in: #/slides/move5/5
 - On a shared drive, as a file anyone can open
   Why not: A file anyone can open is no safer than a public page.
 Answer: 2
-Why: When a tool needs real names, records or official figures, it belongs on AIBots, the government's own platform, where public officers had built more than 20,000 bots for their own jobs by the time of the Ministry's reply in Parliament.
+Why: When a tool needs real names, records or official figures, it belongs on AIBots, the government's own platform. Public officers had built more than 20,000 bots there for their own jobs, by the time of the Ministry's reply in Parliament.
 Taught in: #/slides/move5/5
 
-### Putting a tool live takes five steps and a few minutes. Which part takes longest?
+### Putting a tool live takes five actions and a few minutes. Which part takes longest?
 
 - Writing the prompt
   Why not: A prompt takes minutes, and we can try again.
 - Putting it live
-  Why not: Putting it live is the five steps, a few minutes in all.
+  Why not: Putting it live is the five actions, a few minutes in all.
 - Finding out whether it helps someone
 - Choosing its name
   Why not: A name takes a moment, and we can change it later.

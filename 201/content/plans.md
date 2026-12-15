@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Let's set our own goals for each stage, and come back to them between sessions. Small steps count, and so do the ones that go wrong; they are often where we learn the most.
+Let's set our own goals for each stage, and come back to them between sessions. Small wins count, and so do the tries that go wrong; they are often where we learn the most.
 
 ## By day 30
 

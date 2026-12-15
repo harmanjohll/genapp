@@ -80,7 +80,7 @@ export function gather(data, share, toyList = []) {
     ]),
     ...toys.flatMap((t) => t.list.map((x) => ({ at: x.at, what: `Tried the toy problem ‘${t.title}’: ${x.score} of ${x.of}, ${x.score >= passMark(share, x.of) ? 'passed' : 'not yet a pass'}` }))),
     ...logs.map((e) => ({ at: e.created || e.date, what: `Wrote a learning log${e.session ? `, for ${e.session}` : ''}` })),
-    ...plan.filter((p) => p.plan && p.plan.updated).map((p) => ({ at: p.plan.updated, what: `Updated the day ${p.day} plan: ${PLAN_STATUS[p.plan.status]}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} steps done` })),
+    ...plan.filter((p) => p.plan && p.plan.updated).map((p) => ({ at: p.plan.updated, what: `Updated the day ${p.day} plan: ${PLAN_STATUS[p.plan.status]}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} actions done` })),
     ...showcase.filter((s) => s.card && s.card.updated).map((s) => ({ at: s.card.updated, what: `Wrote the day ${s.day} showcase card` })),
   ].filter((e) => localDay(e.at)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
 
@@ -93,7 +93,7 @@ const checkLine = (m, share) => (m.check
 const toyLine = (t) => (t.toy
   ? `${t.toy.passed ? 'Passed' : 'Not yet a pass'}, best ${t.toy.best.score} of ${t.toy.best.of} on ${day(t.toy.best.at)}, ${plural(t.toy.tries, 'try', 'tries')}`
   : 'Not tried yet');
-const planLine = (p) => (p.plan ? `${PLAN_STATUS[p.plan.status][0].toUpperCase()}${PLAN_STATUS[p.plan.status].slice(1)}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} steps done` : 'Not set yet');
+const planLine = (p) => (p.plan ? `${PLAN_STATUS[p.plan.status][0].toUpperCase()}${PLAN_STATUS[p.plan.status].slice(1)}, ${p.plan.steps.filter((s) => s.done).length} of ${p.plan.steps.length} actions done` : 'Not set yet');
 const cardLine = (s) => (s.card ? `Written${s.card.updated ? `, last changed on ${day(s.card.updated)}` : ''}${s.card.link ? ', with a link to the build' : ''}` : 'Not written yet');
 
 // ---------- the certificate (v0.54, decision 57) ----------

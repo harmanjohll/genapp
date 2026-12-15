@@ -9,7 +9,7 @@ Status: PROVISIONAL
 - No student data, no staff personal data, and nothing on appraisal. Ever.
 - Open work can go on general AI tools such as Claude: drafts from public information, practice tasks, made up data.
 - Official and sensitive work goes on Pair and AIBots, the government's own AI tools for public officers.
-- Not sure? Try the bus stop test. If we would not hand the page to a stranger at a bus stop, it does not go into a free public chatbot, which may keep what we give it.
+- Not sure? Try the bus stop test. If we would not hand the page to a stranger at a bus stop, it stays out of a free public chatbot. The chatbot may keep what we give it, much as the stranger may keep the page.
 - Let's know where the line is before we build.
 
 ## Why appraisal stays out
