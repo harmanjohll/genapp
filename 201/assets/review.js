@@ -46,7 +46,9 @@ export function newest(src, n = 3) {
 }
 
 // A question for Harman on the review list: "New in v0.84. ... Is that the order you want?"
-const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
+// A question for Harman opens with its version and a full stop, as in "New in v0.104. ...?" (v0.107: a line written
+// otherwise never showed, so the content checks hold every New in line that asks to this).
+export const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
 const CALLS = 5;
 const CALLS_MOST = 10;   // a sitting's worth of questions, when more than five are needed by the next session (v0.98)
 

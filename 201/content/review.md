@@ -134,7 +134,7 @@ Shows at: #/plans
 Needed: first session
 
 - Do the goals by day 30, 60 and 90 match the outcomes page?
-- New in v0.105 (audit 103, F96). The day 60 prompt asked only which routine we would change. It now asks which teacher or admin routine will get lighter, as step 4's sketch and card do. Is that the question you want leaders to carry between sessions?
+- New in v0.105. The day 60 prompt asked only which routine we would change (audit 103, F96). It now asks which teacher or admin routine will get lighter, as step 4's sketch and card do. Is that the question you want leaders to carry between sessions?
 
 ## examples.md
 
@@ -272,7 +272,7 @@ Needed: step 4
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 9 now asks first (v0.29): what happens to a student's gains when the tool is taken away, before the OECD's finding. Are the three wrong answers fair guesses?
 - New in v0.71. The day 60 card asks what we will take off our teachers' plate in return for bringing them with us.
-- New in v0.106 (audit 103, F98). The notes on lead teachers now give the evidence of a full week: about 47 hours in TALIS 2024, against an OECD average of 41, and MOE's reply that schools may pace new initiatives. Please open both once. Shall a leader hear the figure on the slide, or only from us?
+- New in v0.106. The notes on lead teachers now give the evidence of a full week (audit 103, F98). They cite about 47 hours in TALIS 2024, against an OECD average of 41, and MOE's reply that schools may pace new initiatives. Please open both once. Shall a leader hear the figure on the slide, or only from us?
 
 ## sessions/move5.md
 
@@ -286,15 +286,15 @@ Needed: step 5
 - Slide 8 now asks first (v0.29): where the award winning principals saw AI's main value, before the study shows. Are the three wrong answers fair guesses?
 - New in v0.71. The testing slide now says we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. Is that how you want leaders to ask?
 - New in v0.73. Shorter sentences, and an everyday picture on slide 5, marked PROVISIONAL: a page on GitHub Pages is like a notice pinned on the school gate. Does it make the point that anyone can read it?
-- New in v0.104 (audit 103, F95). The colleague who tests a tool never saw our data line. So the tool now says on its own screen that it takes made up data only, and the help gains a fourth line, what never goes in. Two of the three jobs we suggest, a CCA points tally and a duty roster gap checker, only help with real names. Shall we lead with a job that needs none, such as the budget splitter?
-- New in v0.105 (audit 103, F97). The slide on help for a colleague now cites the EEF's trial in England: science teachers given ChatGPT with a short guide spent about a third less time planning. Please open the report once. Does a trial on lesson planning carry over to a leader's tool?
+- New in v0.104. The colleague who tests a tool never saw our data line (audit 103, F95). So the tool now says on its own screen that it takes made up data only, and the help gains a fourth line, what never goes in. Two of the three jobs we suggest, a CCA points tally and a duty roster gap checker, only help with real names. Shall we lead with a job that needs none, such as the budget splitter?
+- New in v0.105. The slide on help for a colleague now cites the EEF's trial in England (audit 103, F97). Science teachers given ChatGPT with a short guide spent about a third less time planning. Please open the report once. Does a trial on lesson planning carry over to a leader's tool?
 
 ## sessions/build.md
 
 Shows at: #/slides/build/1
 Needed: step 1
 
-- New in v0.31, from your call that a full day builds in the afternoon. Two blocks of 45 minutes, with a check in between: is that the shape you want?
+- New in v0.31. From your call that a full day builds in the afternoon, we gave it two blocks of 45 minutes, with a check in between. Is that the shape you want?
 - Is 20 minutes enough for someone at another table to try each build?
 - The walking in and walking out polls ask how ready our build is to try at school. Are these the four answers you would offer?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?

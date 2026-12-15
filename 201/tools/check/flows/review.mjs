@@ -9,7 +9,7 @@ import { newContext, axeScan, openScreen } from '../env.mjs';
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
 
 export async function reviewFlow() {
-  const { readingMinutes, newest } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+  const { readingMinutes, newest, ASKED } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage();
@@ -99,7 +99,7 @@ export async function reviewFlow() {
     const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
       const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
       const date = items.find((i) => i.path === path)?.date || '9999';
-      return drafted.has(path) ? [...sec.matchAll(/^- New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/gm)].map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order, date })) : [];
+      return drafted.has(path) ? sec.split('\n').map((l) => l.replace(/^- /, '').match(ASKED)).filter(Boolean).map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order, date })) : [];
     }).sort((a, b) => a.date.localeCompare(b.date) || b.rank - a.rank || a.order - b.order);
     const nextDate = items.map((i) => i.date).filter((d) => d && d >= '2026-12-13').sort()[0];
     const soon = asks.filter((a) => a.date <= nextDate).length;
