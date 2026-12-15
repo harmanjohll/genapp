@@ -562,6 +562,11 @@ export const REVIEW = (() => {
     for (const k of code) if (!named.has(k)) bad.push(`the app saves 201:${k}, and What does this app keep? does not name it`);
     for (const k of named) if (!code.has(k)) bad.push(`What does this app keep? names 201:${k}, which the app no longer saves`);
     for (const k of keeps.keys) if (!k.leaves) bad.push(`201:${k.key}: no Leaves line, to say whether any of it leaves the phone`);
+    // Beyond the phone: the host and the relay see a phone's internet address, and the page says so, with its source
+    // (v0.135, audit 133, F120). The relay is the public one, never ours (F121).
+    const lede = src.split(/^## What does this app keep on our phone\?/m)[1]?.split(/^### /m)[0] || '';
+    if (!/internet address/.test(lede) || !/GitHub/.test(lede) || !/relay/.test(lede) || !/\(https:\/\/docs\.github\.com\/[^)]+\), checked by web search on \d/.test(lede)) bad.push('What does this app keep? does not say, with its source and date, that GitHub and the relay see a phone\'s internet address');
+    for (const k of keeps.keys) if (/its own relay|our relay/i.test(k.leaves)) bad.push(`201:${k.key}: says "${k.leaves}"; the relay is a public one, not ours`);
   }
   // A Picture line on a slide names a picture that has a drawing (v0.44).
   for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md'))) {

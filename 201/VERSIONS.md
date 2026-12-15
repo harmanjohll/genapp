@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.135 (15 Dec 2026): what is seen beyond the phone
+
+- For a leader who asks where their data goes, and the data and security officer (audit 133, F120). What does this app keep on our phone? spoke only of the phone.
+- Now it says what is seen beyond it. GitHub, which hosts these pages, logs each visit's internet address, as its own docs say; in a live room, the relay sees it too, until we leave. Neither gets a name, or anything we write.
+- The relay's line said the live site "always uses its own relay", which read as if we run one (F121). It now says the app always uses the public relay.
+- A content check holds both: the page names GitHub and the relay, with its source and date, and no line calls the relay ours.
+
+Try it: #/diagrams/keeps
+
 ## v0.134 (15 Dec 2026): the run sheet draws at once
 
 - For the facilitator, opening the run sheet on a venue's wifi (audit 133, F122). v0.131's list before a session made the sheet wait for three decks before it drew a word.

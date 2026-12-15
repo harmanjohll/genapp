@@ -272,6 +272,8 @@ Id: keeps
 
 Everything below stays in this browser, on this phone. Each line says what it holds, and when, if ever, any of it leaves. The counts beside each one are read from this phone as the page opens.
 
+Beyond this phone, two services see our phone's internet address, the number that lets a reply find it, as any website does. GitHub, which hosts these pages, logs each visit to keep its service safe ([GitHub Docs](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), checked by web search on 15 Dec 2026). In a live room, the relay sees it too, until we leave. Neither gets our name, or anything we write.
+
 ### group
 Holds: The group you are in, such as the full days or the coffee chats.
 Leaves: Never.
@@ -350,4 +352,4 @@ Leaves: Never.
 
 ### relay
 Holds: A relay address for testing, used only when the app runs on a test computer.
-Leaves: Never. The live site always uses its own relay.
+Leaves: Never. On the live site, the app always uses the public relay, whatever this holds.
