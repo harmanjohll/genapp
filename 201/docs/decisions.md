@@ -41,7 +41,7 @@ The course
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
-- The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between (92).
+- The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between. Its timer runs for the minutes we set, starting at the slide's time, so a coffee chat's shorter build block runs as the run sheet plans (92, 94).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
@@ -734,7 +734,7 @@ From v0.98, the questions come in the order their pages are needed, newest first
 
 ## 90. Audit 98, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.99 to v0.101 are done.
+Now: A plan for its round, under way; v0.99 to v0.102 are done.
 
 Audit 98 led with the data and security officer, a month before Chat 1. Nothing a leader writes reaches the relay, and the live check proves with forged messages that a phone shows no stranger's words. Three gaps remain. The console counts any answer with a well formed id, and gives no sign when strangers add some (F92). The public schedule will soon name each venue (F93). And the relay check tests the laptop's network, which may not be the leaders' wifi (F94).
 
@@ -764,3 +764,10 @@ Harman's review is the bottleneck: 48 questions wait on the review list, twelve 
 
 From v0.101, each question waiting has Answer this, folded, with a box under it. An answer saves as it is typed, and an emptied one is forgotten. Copy my answers gathers every answer written, in the order the questions show, each with its question and its page, ready to paste into one message. Security: the answers are a facilitator's notes on the course, kept on that phone under one key, listed in what this app keeps; they leave only when copied, and Start afresh clears them.
 
+## 94. The timer takes the run sheet's minutes (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Walking Chat 1 for v0.100, we found the run sheet gives build block one 30 minutes in a coffee chat, while its slide says 45. The console's timer could start only at the slide's time, so a facilitator had to stop it by hand, and the big screen counted the wrong minutes for the room.
+
+From v0.102, the console's timer box has a Minutes box, set to the slide's time. A facilitator can change it before starting, from one minute to sixty, and the button says how long the timer will run. The run sheet's build rows say to set 30 minutes, and the Chat 1 check reads that number from the run sheet, sets it, and checks the relay carries that many minutes. Security: no change; the relay carries the same minutes left.

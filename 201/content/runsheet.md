@@ -67,7 +67,7 @@ Chat 1 runs the opening slides, then starts a build on the hour each of us broug
 |---|---|---|
 | 2.30pm | Arrive, and join the room on our phones | Opening, slide 1 |
 | 2.35pm | The opening | Opening slides |
-| 3.50pm | Build time, one block: a first try on the part of our hour that AI could take | Build time slide 4, for 30 minutes; stop the timer early |
+| 3.50pm | Build time, one block: a first try on the part of our hour that AI could take | Build time slide 4, with its timer set to 30 minutes |
 | 4.20pm | A learning log, step 1's knowledge check waiting on Today, and close | Build time slide 10 |
 
 ## A coffee chat
@@ -76,7 +76,7 @@ Chat 1 runs the opening slides, then starts a build on the hour each of us broug
 |---|---|---|
 | 2.30pm | Arrive, and join the room | The chat's slides, slide 1 |
 | 2.35pm | The chat's step, opening with what happened at school | The step's slides |
-| 3.50pm | Build time, one block | Build time slide 4, for 30 minutes; stop the timer early |
+| 3.50pm | Build time, one block | Build time slide 4, with its timer set to 30 minutes |
 | 4.20pm | A learning log, the step's knowledge check waiting on Today, and close | Build time slide 10 |
 
 The day 30 chat runs the showcase slides.

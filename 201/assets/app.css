@@ -584,6 +584,9 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .timer-box { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--card); }
 .timer-box p { margin: 0 0 0.75rem; }
 .timer-box p:last-child, .timer-box .actions { margin-bottom: 0; }
+/* v0.102: the minutes, set before the timer starts. */
+.timer-set { display: flex; align-items: center; gap: 0.75rem; }
+.timer-set input { width: 6rem; }
 .timer-face { font-variant-numeric: tabular-nums; }
 .timer-left, .timer-up { font-size: var(--step-3); font-weight: 700; }
 .timer-up { color: var(--focus); }

@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.102 (15 Dec 2026): the timer runs for the run sheet's minutes
+
+- For the facilitator at a coffee chat. The run sheet gives build block one 30 minutes, but the timer could start only at the slide's 45, so the big screen counted the wrong time.
+- Now the console's timer box has a Minutes box, set to the slide's time. Change it before starting, and the button says how long the timer will run.
+
+Try it: #/host
+
 ## v0.101 (15 Dec 2026): answer the questions where they are asked
 
 - For Harman, with 48 questions waiting. Answering meant writing back somewhere else, copying each question by hand.
