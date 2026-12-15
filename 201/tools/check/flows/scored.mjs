@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, RECORD_OF, pass, fail, writingProblems, moveWords, otherSteps } from '../lib.mjs';
+import { APP, RECORD_OF, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, shown, LATER } from '../lib.mjs';
 import { newContext, axeScan, openScreen } from '../env.mjs';
 
 // Knowledge checks: take one, see why, try again, and find every try on the list (v0.39).
@@ -28,7 +28,7 @@ export async function checksFlow() {
     await p.waitForSelector('.checks-list');
     const items = await p.$$eval('.check-item', (ls) => ls.map((l) => l.querySelector('.check-best').textContent.trim()));
     if (items.length !== checks.length) problems.push(`the list shows ${items.length} checks, want ${checks.length}`);
-    if (items[0] !== 'Not tried yet. Best taken after Day 1, Tue 23 Feb 2027.') problems.push(`move 1 says "${items[0]}"`);
+    if (items[0] !== `Not tried yet. Best taken after Day 1, ${shown(DATES.days[0])}.`) problems.push(`move 1 says "${items[0]}"`);
     if ((await p.textContent('.checks-count')).trim() !== `0 of ${checks.length} checks passed. The pass mark is 4 of 5.`) problems.push(`the count says "${(await p.textContent('.checks-count')).trim()}"`);
     if (await p.$('table.tries')) problems.push('a list with no tries shows a table of tries');
 
@@ -91,7 +91,7 @@ export async function checksFlow() {
     if (v2.length) problems.push(...v2.map((v) => `axe on looking back: ${v}`));
 
     // A try on questions since edited still counts, though it cannot be marked again.
-    await p.evaluate(() => localStorage.setItem('201:checks', JSON.stringify({ move2: [{ at: '2027-02-23T02:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'old' }] })));
+    await p.evaluate((at) => localStorage.setItem('201:checks', JSON.stringify({ move2: [{ at, score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'old' }] })), `${DATES.days[0]}T02:00:00.000Z`);
     await openScreen(p, `#/checks`);
     await p.waitForSelector('.checks-list');
     const m2 = (await p.textContent('.check-item[data-move="2"]')).replace(/\s+/g, ' ');
@@ -253,17 +253,18 @@ export async function toysFlow() {
 // same place, so Today never grows; and the checks load only once a leader has got that far (v0.43, audit 42, F47).
 export async function ladderFlow() {
   const problems = [];
-  const at = (iso) => `2027-01-15T0${iso}:00:00.000Z`;
+  const after = dayAfter(DATES.chats[0]);   // the day after Chat 1
+  const at = (iso) => `${after}T0${iso}:00:00.000Z`;
   // Every toy problem on move 1, passed, read from the content so a new one joins the test (v0.53).
   const { parseToys } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
   const move1 = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8')).toys.filter((t) => Number(t.move) === 1);
   const allPassed = Object.fromEntries(move1.map((t, i) => [t.id, [{ at: at(2 + i), score: t.items.length, of: t.items.length, picks: [], v: 'x' }]]));
   const steps = [
     ['nothing tried', {}, /^Try the practice task for step 1 About 15 minutes\. It needs a free AI account\.$/, false],
-    ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on step 1, in five questions$/, true],
-    ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on step 1 again, in five questions$/, true],
-    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^R1 Where does it go\? A toy problem on step 1, about 5 minutes\.$/, true],
-    ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: allPassed }, null, true],
+    ['the practice task tried', { practice: { 1: DATES.chats[0] } }, /^Check yourself on step 1, in five questions$/, true],
+    ['a check not yet passed', { practice: { 1: DATES.chats[0] }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on step 1 again, in five questions$/, true],
+    ['the check passed', { practice: { 1: DATES.chats[0] }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^R1 Where does it go\? A toy problem on step 1, about 5 minutes\.$/, true],
+    ['every toy on the move passed', { practice: { 1: DATES.chats[0] }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: allPassed }, null, true],
   ];
   const errs = [];
   for (const [name, state, want, loadsChecks] of steps) {
@@ -278,7 +279,7 @@ export async function ladderFlow() {
     const fetched = [];
     p.on('request', (r) => fetched.push(r.url()));
     try {
-      await openScreen(p, `?on=2027-01-15#/today`);
+      await openScreen(p, `?on=${after}#/today`);
       await p.waitForSelector('main h1');
       const lines = await p.$$eval('main p', (l) => l.map((x) => x.textContent.trim()).filter((t) => /practice task|knowledge check|Check yourself|toy problem/.test(t)));
       if (want ? lines.length !== 1 || !want.test(lines[0]) : lines.length) problems.push(`with ${name}, Today offers ${JSON.stringify(lines)}`);
@@ -295,14 +296,17 @@ export async function ladderFlow() {
 
 export async function recordFlow() {
   const problems = [];
+  // A week of work on days of its own, after the course, so no session date moves it (v0.115).
+  const d = [0, 1, 2, 7].map((k) => dayAfter(LATER, k));
   const seed = {
     group: 'days',
-    practice: { 1: '2027-02-23', 3: '2027-03-02' },
-    checks: { move1: [{ at: '2027-02-23T09:00:00.000Z', score: 3, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-02-24T01:30:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] },
-    toys: { data: [{ at: '2027-02-25T02:00:00.000Z', score: 9, of: 10, picks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], v: 'x' }] },
-    plans: { 30: { goal: 'SECRET GOAL', steps: [{ text: 'SECRET STEP', done: true }, { text: 'b', done: false }], status: 'going', updated: '2027-02-25T03:00:00.000Z' } },
-    journal: [{ id: 't1', kind: 'log', date: '2027-02-23', session: 'Day 1', answers: [{ prompt: 'What did I try?', text: 'SECRET LOG' }], created: '2027-02-23T10:00:00.000Z', updated: '2027-02-23T10:00:00.000Z' }],
+    practice: { 1: d[0], 3: d[3] },
+    checks: { move1: [{ at: `${d[0]}T09:00:00.000Z`, score: 3, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: `${d[1]}T01:30:00.000Z`, score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] },
+    toys: { data: [{ at: `${d[2]}T02:00:00.000Z`, score: 9, of: 10, picks: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], v: 'x' }] },
+    plans: { 30: { goal: 'SECRET GOAL', steps: [{ text: 'SECRET STEP', done: true }, { text: 'b', done: false }], status: 'going', updated: `${d[2]}T03:00:00.000Z` } },
+    journal: [{ id: 't1', kind: 'log', date: d[0], session: 'Day 1', answers: [{ prompt: 'What did I try?', text: 'SECRET LOG' }], created: `${d[0]}T10:00:00.000Z`, updated: `${d[0]}T10:00:00.000Z` }],
   };
+  const [s0, s1, s2, s7] = d.map(shown);
   const ctx = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
   await ctx.addInitScript((s) => {
     if (sessionStorage.getItem('seeded')) return;
@@ -318,12 +322,12 @@ export async function recordFlow() {
     const sum = (await p.textContent('#sum-h')).trim();
     if (sum !== `4 of ${RECORD_OF} done`) problems.push(`the record says "${sum}", want 4 of ${RECORD_OF} done (two practice tasks, one check and one toy problem passed)`);
     const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
-    const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
+    const want1 = [`Practice task Done Tried on ${s0}`, `Knowledge check Done Passed, best 5 of 5 on ${s1}, 2 tries`];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
-    if (!rows[5] || rows[5][0] !== 'R1 Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
+    if (!rows[5] || rows[5][0] !== `R1 Where does it go? Done Passed, best 9 of 10 on ${s2}, 1 try`) problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
     if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 actions done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
     const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
-    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘R1 Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for step 3$/.test(events[0]) || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
+    if (events.length !== 7 || !events.includes(`${s2} Tried the toy problem ‘R1 Where does it go?’: 9 of 10, passed`) || events[0] !== `${s7} Tried the practice task for step 3` || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
     if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
     const v = await axeScan(p);
     if (v.length) problems.push(...v.map((x) => `axe on the record: ${x}`));
@@ -331,7 +335,7 @@ export async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  R1 Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on step 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes(`  R1 Where does it go? Passed, best 9 of 10 on ${s2}, 1 try`) || !file.includes(`  Knowledge check: passed, best 5 of 5 on ${s1}, 2 tries`) || !file.includes(`  ${s0}: Took the knowledge check on step 1: 3 of 5, not yet a pass`)) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
@@ -342,7 +346,7 @@ export async function recordFlow() {
     const [bk] = await Promise.all([p.waitForEvent('download'), p.click('[data-keep-backup]')]);
     const backup = readFileSync(await bk.path(), 'utf8');
     const data = JSON.parse(backup);
-    if (data.checks?.move1?.length !== 2 || data.practice?.['3'] !== '2027-03-02' || data.toys?.data?.length !== 1) problems.push(`the backup holds checks ${JSON.stringify(data.checks)}, practice ${JSON.stringify(data.practice)} and toys ${JSON.stringify(data.toys)}`);
+    if (data.checks?.move1?.length !== 2 || data.practice?.['3'] !== d[3] || data.toys?.data?.length !== 1) problems.push(`the backup holds checks ${JSON.stringify(data.checks)}, practice ${JSON.stringify(data.practice)} and toys ${JSON.stringify(data.toys)}`);
     const c2 = await newContext({ viewport: { width: 390, height: 844 } });
     const q = await c2.newPage();
     q.on('pageerror', (e) => errs.push(e.message));
@@ -397,7 +401,9 @@ export async function certificateFlow() {
   try {
     // Part way: move 1 done, and move 3's practice task tried.
     let p;
-    [ctx, p] = await seeded({ practice: { 1: '2027-02-23', 3: '2027-03-02' }, checks: { move1: [tri('2027-02-24T01:30:00.000Z', 5)] } });
+    // Days of its own, after the course, so no session date moves them (v0.115).
+    const day = (k) => dayAfter(LATER, k);
+    [ctx, p] = await seeded({ practice: { 1: day(0), 3: day(7) }, checks: { move1: [tri(`${day(1)}T01:30:00.000Z`, 5)] } });
     await openScreen(p, '#/record');
     if (!(await p.$('.record-sum a[href="#/record/certificate"]'))) problems.push('the record does not link to the certificate');
     await openScreen(p, '#/record/certificate');
@@ -419,8 +425,8 @@ export async function certificateFlow() {
     const practice = {};
     const checks = {};
     for (let n = 1; n <= 5; n++) {
-      practice[n] = `2027-03-0${n}`;
-      checks[`move${n}`] = [tri(`2027-03-0${n}T02:00:00.000Z`, 2), tri(`2027-03-0${n + 1}T02:00:00.000Z`, 4), tri(`2027-04-0${n}T02:00:00.000Z`, 5)];
+      practice[n] = day(5 + n);
+      checks[`move${n}`] = [tri(`${day(5 + n)}T02:00:00.000Z`, 2), tri(`${day(6 + n)}T02:00:00.000Z`, 4), tri(`${day(36 + n)}T02:00:00.000Z`, 5)];
     }
     [ctx, p] = await seeded({ practice, checks });
     await openScreen(p, '#/record');
@@ -429,9 +435,9 @@ export async function certificateFlow() {
     await p.waitForSelector('.certificate');
     if ((await p.$$('.cert-dot.is-done')).length !== 5) problems.push('all five done, the dots do not all fill');
     const rows = await p.$$eval('.cert-moves tr', (rs) => rs.map((r) => [...r.querySelectorAll('th, .cert-q, .cert-when')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).join(' | ')));
-    if (rows.length !== 5 || !/^Step 1, Root \| .+ \| Practice task tried on Mon 1 Mar 2027; knowledge check passed on Tue 2 Mar 2027$/.test(rows[0]) || !/knowledge check passed on Sat 6 Mar 2027$/.test(rows[4])) problems.push(`the certificate's moves read ${JSON.stringify(rows)}`);
+    if (rows.length !== 5 || !new RegExp(`^Step 1, Root \\| .+ \\| Practice task tried on ${shown(day(6))}; knowledge check passed on ${shown(day(7))}$`).test(rows[0]) || !rows[4].endsWith(`knowledge check passed on ${shown(day(11))}`)) problems.push(`the certificate's moves read ${JSON.stringify(rows)}`);
     const cert = (await p.textContent('.certificate')).replace(/\s+/g, ' ');
-    if (!cert.includes('Completed on Sat 6 Mar 2027')) problems.push(`the certificate does not date the last move: "${cert.slice(0, 160)}"`);
+    if (!cert.includes(`Completed on ${shown(day(11))}`)) problems.push(`the certificate does not date the last move: "${cert.slice(0, 160)}"`);
     if (/\b\d+ of \d+\b/.test(cert) || /\bbest\b/i.test(cert)) problems.push('the certificate shows a score');
     // The whole screen keeps the writing rules, the step rule included: the crawl only sees it part way (v0.84).
     const all = await p.innerText('main');
@@ -453,8 +459,8 @@ export async function certificateFlow() {
 
     // Printed, the certificate stands alone on the page.
     await p.emulateMedia({ media: 'print' });
-    const shown = await p.evaluate(() => ['.certificate', 'header.bar', 'footer', '#cert-name', 'main > h1', 'main > details.how'].map((sel) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; }));
-    if (JSON.stringify(shown) !== '[true,false,false,false,false,false]') problems.push(`printed, the page shows ${JSON.stringify(shown)} for the certificate, the bar, the footer, the name box, the heading and the how it works; want the certificate alone`);
+    const printed = await p.evaluate(() => ['.certificate', 'header.bar', 'footer', '#cert-name', 'main > h1', 'main > details.how'].map((sel) => { const el = document.querySelector(sel); return !!el && el.getClientRects().length > 0; }));
+    if (JSON.stringify(printed) !== '[true,false,false,false,false,false]') problems.push(`printed, the page shows ${JSON.stringify(printed)} for the certificate, the bar, the footer, the name box, the heading and the how it works; want the certificate alone`);
     await p.emulateMedia({ media: 'screen' });
 
     // Opened afresh, the name has gone.

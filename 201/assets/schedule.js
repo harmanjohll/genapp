@@ -62,7 +62,12 @@ let cached = null;
 export async function loadSchedule() {
   if (cached) return cached;
   const [schedSrc, movesSrc] = await Promise.all([text('content/schedule.md'), text('content/moves.md')]);
+  cached = parseSchedule(schedSrc, movesSrc);
+  return cached;
+}
 
+// The schedule from its file, with no fetch, so the checks read the dates exactly as the app does (v0.115, audit 113, F102).
+export function parseSchedule(schedSrc, movesSrc) {
   const moves = parseMoves(movesSrc);
 
   const doc = sections(schedSrc);
@@ -85,9 +90,7 @@ export async function loadSchedule() {
     groups[code] = { code, name: sec.title, format: f.format || '', sessions };
     order.push(code);
   }
-
-  cached = { provisional, moves, groups, order };
-  return cached;
+  return { provisional, moves, groups, order };
 }
 
 // Where a leader stands on a given day:

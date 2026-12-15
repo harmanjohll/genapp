@@ -50,7 +50,7 @@ export async function diagramsFlow() {
     // The schema reads this phone: a count for each key held, and a word for any key it does not describe.
     await p.evaluate(() => {
       localStorage.setItem('201:group', JSON.stringify('days'));
-      localStorage.setItem('201:checks', JSON.stringify({ move1: [{ at: '2027-01-01T00:00:00.000Z', score: 4, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-01-02T00:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }));
+      localStorage.setItem('201:checks', JSON.stringify({ move1: [{ at: '2027-01-01T00:00:00.000Z', score: 4, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }, { at: '2027-01-02T00:00:00.000Z', score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }));   // not a session date
       localStorage.setItem('201:mystery', '1');
     });
     await openScreen(p, `#/diagrams/keeps`);

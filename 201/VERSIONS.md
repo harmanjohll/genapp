@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.115 (15 Dec 2026): the checks follow the schedule
+
+- For Harman, the day he sets the real dates, and for whoever keeps the course after us. Moving every session a week used to fail eleven checks, with nothing wrong in the app (audit 113, F102).
+- Now the checks read each session date from the schedule, as the app does, and fail any date written into them by hand. With every session a week later, and again 36 days later, every check passes.
+- Nothing a leader sees changes.
+
+Try it: #/schedule
+
 ## v0.114 (15 Dec 2026): the maintainer's guide as it is
 
 - For whoever keeps the course after us (audit 113, F103). `MAINTAIN.md` said the checks take four minutes, and in another place eight; they take five. It said nothing about adding a picture, which touches four files.

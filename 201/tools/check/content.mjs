@@ -522,6 +522,12 @@ export const REVIEW = (() => {
   }
   if (gaps.length) fail('suite    every flow in tools/check/flows runs once', gaps);
   else pass(`suite    every flow in tools/check/flows runs once: ${flows} flows`);
+  // The suite reads session dates from content/schedule.md, so Harman can move a session and every check still runs
+  // (v0.115, audit 113, F102). A date written into the suite is test data only, and says so at the end of its line.
+  const DATE = /\b20\d\d-\d\d-\d\d\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d\b/;
+  const fixed = own.filter(([, l]) => DATE.test(l) && !l.startsWith('//') && !l.endsWith('// not a session date'));
+  if (fixed.length) fail('suite    session dates come from the schedule', fixed.map(([n, l]) => `${n} writes a date by hand; take it from DATES in lib.mjs, or end the line with "// not a session date": ${l.slice(0, 80)}`));
+  else pass('suite    session dates come from the schedule, so a moved session moves every check with it');
 }
 
 // ---------- the decisions log says what holds now (v0.82, audit 78, F76) ----------
@@ -645,9 +651,9 @@ export function icsLineProblems(body) {
 
   const long = 'Pick one task, from your week; it takes an hour or more. Bring it, caf\u00e9 \u201cquotes\u201d and all, with a backslash \\ and a line long enough to fold several times across the octet limit.';
   const g = { code: 'days', sessions: [
-    { name: 'Day 1', date: '2027-02-23', time: '8.30am to 4.30pm', place: 'To be confirmed', moves: [{ n: 1, name: '' }, { n: 2, name: '' }], before: long },
-    { name: 'Showcase, day 90', date: '2027-07-06', time: 'all afternoon', place: 'Hall; level 2, block B', moves: [], before: '' },
-    { name: 'Late', date: '2027-03-01', time: '7am to 9am', place: '', moves: [], before: '' },
+    { name: 'Day 1', date: '2027-02-23', time: '8.30am to 4.30pm', place: 'To be confirmed', moves: [{ n: 1, name: '' }, { n: 2, name: '' }], before: long },   // not a session date
+    { name: 'Showcase, day 90', date: '2027-07-06', time: 'all afternoon', place: 'Hall; level 2, block B', moves: [], before: '' },   // not a session date
+    { name: 'Late', date: '2027-03-01', time: '7am to 9am', place: '', moves: [], before: '' },   // not a session date
     { name: 'No date yet', date: null, time: '', place: '', moves: [], before: '' },
   ] };
   const opts = { code: 'days', provisional: true, appUrl: 'https://example.test/201/?group=days#/today', host: 'example.test' };
@@ -658,9 +664,9 @@ export function icsLineProblems(body) {
     try { ev = readIcs(body); } catch (e) { bad.push(`${reminder}: the reader refused the file: ${e.message}`); continue; }
     if (ev.length !== 3) { bad.push(`${reminder}: ${ev.length} events, want 3 (a session with no date is left out)`); continue; }
     const [d1, show, late] = ev;
-    if (d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') bad.push(`Day 1 runs ${d1.start} to ${d1.end}, want 8.30am to 4.30pm Singapore time`);
-    if (late.start !== '2027-02-28T23:00:00Z') bad.push(`a 7am start reads as ${late.start}, want the evening before in UTC`);
-    if (!show.allDay || show.start !== '2027-07-06' || show.end !== '2027-07-07') bad.push('a session with no readable time is not an all day event on its date');
+    if (d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') bad.push(`Day 1 runs ${d1.start} to ${d1.end}, want 8.30am to 4.30pm Singapore time`);   // not a session date
+    if (late.start !== '2027-02-28T23:00:00Z') bad.push(`a 7am start reads as ${late.start}, want the evening before in UTC`);   // not a session date
+    if (!show.allDay || show.start !== '2027-07-06' || show.end !== '2027-07-07') bad.push('a session with no readable time is not an all day event on its date');   // not a session date
     if (!d1.description.includes(`Before it: ${long}`)) bad.push('the Before task does not read back whole');
     if (!/Works on steps 1 and 2(, Root and Experiment)?\./.test(d1.description)) bad.push(`the steps are not in the description: ${d1.description}`);
     if (!d1.description.includes('still to be confirmed')) bad.push('a provisional date does not say so');
@@ -670,8 +676,8 @@ export function icsLineProblems(body) {
     if (ev.some((e) => e.trigger !== REMINDERS[reminder].trigger)) bad.push(`${reminder}: the reminder reads back as ${ev.map((e) => e.trigger || 'none').join(', ')}`);
     if (new Set(ev.map((e) => e.uid)).size !== 3) bad.push('two events share an id');
   }
-  const a = readIcs(buildIcs(g, { ...opts, now: new Date('2026-12-01T00:00:00Z') }));
-  const b = readIcs(buildIcs(g, { ...opts, now: new Date('2027-01-05T09:00:00Z') }));
+  const a = readIcs(buildIcs(g, { ...opts, now: new Date('2026-12-01T00:00:00Z') }));   // not a session date
+  const b = readIcs(buildIcs(g, { ...opts, now: new Date('2027-01-05T09:00:00Z') }));   // not a session date
   if (a.map((e) => e.uid).join() !== b.map((e) => e.uid).join()) bad.push('an event id changes from one file to the next');
   const only = readIcs(buildIcs(g, { ...opts, only: new Set(['late']) }));
   if (only.length !== 1 || only[0].summary !== 'AI and Leadership 201: Late') bad.push('a file of changed sessions holds more than the changed ones');
