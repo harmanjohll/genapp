@@ -8,9 +8,9 @@ Newest first. The footer of every page shows the version at the top of this list
 - Now that preparation sits in a Before line on the slide. The console folds it under the notes, shut, as Before you present, and the PowerPoint copy keeps it at the end of the notes.
 - The run sheet lists it before each session, with a link to each slide: five things before Day 1, five before Day 2 and four before Day 3. The notes now average 36 words, from 40, and the longest is 104, from 122.
 - A Before line above Notes would show on the slide, so the review list flags it. The checks hold the fold on every slide, the run sheet's list on Day 2 and the line in each PowerPoint copy.
-- Preview Day 2's list with a date in the address: `?on=2027-03-02#/read/runsheet`.
+- Preview Day 2's list with a date in the address, `?on=2027-03-02#/read/runsheet`, and see a fold on the console at #/host.
 
-Try it: #/read/runsheet or #/host
+Try it: #/read/runsheet
 
 ## v0.130 (15 Dec 2026): the console names the next slide
 
