@@ -12,7 +12,7 @@ Prompt: Which usual task will your agent take on, and what check will come back 
 ## By day 60
 
 Aim: A demonstration for teachers of what learning could look like, and one changed teacher or admin routine.
-Prompt: What will you show your teachers, and which routine will you change?
+Prompt: What will you show your teachers, and which teacher or admin routine will get lighter?
 
 ## By day 90
 

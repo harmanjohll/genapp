@@ -122,11 +122,15 @@ Notes: Ask first. Let the room answer, show the results, then show the answer, a
 
 A tool spreads when the next person can start on their own, so let's write the help they need, short enough to read on a phone. They never sat through step 1 with us, so the help carries our data line too.
 
+How much does a short guide matter? In a trial in England, 259 science teachers who used ChatGPT with a guide spent about a third less time planning lessons, and the quality held.
+
+[The trial, from the Education Endowment Foundation](https://educationendowmentfoundation.org.uk/news/teachers-using-chatgpt-alongside-a-guide-to-support-them-to-use-it-effectively-can-cut-lesson-planning-time-by-over-30-per-cent)
+
 Time: 5 minutes
 
 Task: 5 minutes. Write four lines for a colleague: what the tool is for, the first thing to tap, what to do when it goes wrong, and what never goes in. Use made up examples only, and keep anything official on Pair or AIBots.
 
-Notes: This is the teaching part of step 5. The four lines go on the tool's own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.
+Notes: This is the teaching part of step 5. The trial was checked by web search on 15 Dec 2026, through the EEF's release and NFER's evaluation page; please open the report once before presenting. The four lines go on the tool's own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.
 
 ---
 
