@@ -46,6 +46,7 @@ The course
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
+- Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card (98).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
@@ -783,7 +784,7 @@ From v0.103, the slide's task names both lengths, 45 minutes on a full day or 30
 
 ## 96. Audit 103, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.104 is done.
+Now: A plan for its round, under way; v0.104 and v0.105 are done.
 
 Audit 103 led with the teacher on the receiving end. The course asks about a teacher's load at four points, and asks what comes off their plate as well as what goes on. Two gaps remain. A tool reaches its first colleague with no data line, though two of step 5's example jobs help only with real names (F95). And the plans page asks only what we add at day 60 (F96). Two slides also state what research could back: the worth of a guide (F97), and how full a teacher's week is (F98).
 
@@ -796,3 +797,11 @@ Now: Holds.
 Step 5 asks each of us to put a small tool live on a public page, then send the link to one colleague, who uses it without us for a few days. The leader learnt the data line in step 1; the colleague never did, and the link may travel further. Two of the jobs we suggest, a CCA points tally and a duty roster gap checker, help only with real names (audit 103, F95).
 
 From v0.104, the build prompt asks for a first line on the tool's own screen, saying it takes made up data only, with no real names, marks or official figures. The message with the link says so too. The help for a colleague gains a fourth line, what never goes in, and the picture of what happens once a tool is live shows both. A check fails if any of these goes missing. Whether step 5 should lead with a job that needs no names is a question for Harman. Security: the data line now reaches the person most likely to type real names, on a page anyone can open.
+
+## 98. Ask what gets lighter, and why a guide matters (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 103 found the plans page asked only which routine we would change at day 60 (F96). Step 4's sketch and card ask what gets lighter, and what we take off a teacher's plate in return, but a leader meets the plans page between sessions. People tend to miss changes that take something away unless asked (Adams and others, Nature, 2021). Step 5's slide on help for a colleague also gave no evidence that help matters (F97).
+
+From v0.105, the day 60 prompt asks which teacher or admin routine will get lighter. Step 5's slide cites the Education Endowment Foundation's trial in England: 259 science teachers given ChatGPT with a guide spent about a third less time planning, with the quality held. It was checked by web search on 15 Dec 2026, and Harman is asked to open the report once. Security: no change.

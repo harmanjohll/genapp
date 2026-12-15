@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.105 (15 Dec 2026): ask what gets lighter
+
+- For a leader planning day 60 between sessions (audit 103, F96). The plans page asked only which routine we would change; the slides also ask what gets lighter.
+- Now the day 60 prompt asks which teacher or admin routine will get lighter.
+- Step 5's slide on help for a colleague cites a trial in England: teachers given ChatGPT with a guide spent about a third less time planning, with the quality held (F97).
+
+Try it: #/plans
+
 ## v0.104 (15 Dec 2026): the data line goes where the tool goes
 
 - For the teacher who gets a link from a leader (audit 103, F95). Step 5 sends one colleague a link to a tool on a public page, and they never sat through step 1, so nothing told them to keep real names out.

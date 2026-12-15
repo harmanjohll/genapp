@@ -134,6 +134,7 @@ Shows at: #/plans
 Needed: first session
 
 - Do the goals by day 30, 60 and 90 match the outcomes page?
+- New in v0.105 (audit 103, F96). The day 60 prompt asked only which routine we would change. It now asks which teacher or admin routine will get lighter, as step 4's sketch and card do. Is that the question you want leaders to carry between sessions?
 
 ## examples.md
 
@@ -285,6 +286,7 @@ Needed: step 5
 - New in v0.71. The testing slide now says we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. Is that how you want leaders to ask?
 - New in v0.73. Shorter sentences, and an everyday picture on slide 5, marked PROVISIONAL: a page on GitHub Pages is like a notice pinned on the school gate. Does it make the point that anyone can read it?
 - New in v0.104 (audit 103, F95). The colleague who tests a tool never saw our data line. So the tool now says on its own screen that it takes made up data only, and the help gains a fourth line, what never goes in. Two of the three jobs we suggest, a CCA points tally and a duty roster gap checker, only help with real names. Shall we lead with a job that needs none, such as the budget splitter?
+- New in v0.105 (audit 103, F97). The slide on help for a colleague now cites the EEF's trial in England: science teachers given ChatGPT with a short guide spent about a third less time planning. Please open the report once. Does a trial on lesson planning carry over to a leader's tool?
 
 ## sessions/build.md
 
