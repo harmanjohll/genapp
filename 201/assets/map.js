@@ -199,7 +199,7 @@ function hoursDrawing({ sheet, data }) {
   const t0 = Math.min(...parts.flatMap((p) => p.blocks.map((b) => b.at)));
   const t1 = Math.max(...parts.flatMap((p) => p.blocks.map((b) => b.end)));
   const scale = 420 / Math.max(60, t1 - t0);
-  const top = 40;
+  const top = 56;   // under the day headings, each 52 tall to tap (v0.76, audit 73, F70)
   const yOf = (m) => top + (m - t0) * scale;
   const hours = [];
   for (let h = Math.ceil(t0 / 60) * 60; h <= t1; h += 60) hours.push(h);
@@ -215,7 +215,7 @@ function hoursDrawing({ sheet, data }) {
     }).join('');
     return `
       <g class="cm-day" data-title="${esc(p.title)}">
-        <a class="cm-day-head" href="#/read/runsheet/${esc(p.key)}"><rect class="cm-hit" x="${x}" y="0" width="${colW}" height="36" rx="6"></rect><text class="cm-bold" x="${x + colW / 2}" y="${head.length > 1 ? 14 : 28}" text-anchor="middle">${lines(head.slice(0, 2), x + colW / 2, 15)}</text></a>
+        <a class="cm-day-head" href="#/read/runsheet/${esc(p.key)}"><rect class="cm-hit" x="${x}" y="0" width="${colW}" height="52" rx="6"></rect><text class="cm-bold" x="${x + colW / 2}" y="${head.length > 1 ? 21 : 31}" text-anchor="middle">${lines(head.slice(0, 2), x + colW / 2, 15)}</text></a>
         ${blocks}
       </g>`;
   }).join('');

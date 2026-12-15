@@ -799,13 +799,19 @@ try {
 
       const taps = await p.evaluate(() => {
         const small = [];
-        const els = document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice, .flag-line');
+        const els = new Set(document.querySelectorAll('button, .button, input:not([type=hidden]), select, textarea, [role=button], nav a, summary, .tap, .bar a, .choice, .flag-line'));
+        // Every link that stands alone too, drawn ones included (v0.76, audit 73, F70). A link inside a sentence is
+        // exempt, as WCAG exempts it: its holder has words of its own. app.js marks the rest .solo for app.css.
+        for (const a of document.querySelectorAll('main a[href]')) {
+          const h = a.closest('p, li, td, th, dd, dt, figcaption, h1, h2, h3, h4, label, blockquote');
+          if (a instanceof SVGElement || !h || h.textContent.trim() === a.textContent.trim()) els.add(a);
+        }
         for (const el of els) {
           if (el.classList.contains('skip') || el.classList.contains('visually-hidden')) continue;
           if (el.matches('.choice input, .flag-line input')) continue;  // the whole card, or the whole line, is the target
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;
-          if (r.height < 48 || r.width < 48) small.push(`${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)}`);
+          if (r.height < 48 || r.width < 48) small.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30)}" is ${Math.round(r.width)}x${Math.round(r.height)}${el.tagName === 'A' && !(el instanceof SVGElement) ? '; a link alone on its line belongs in a p, li, h2, h3, th or figcaption of its own, which app.js marks .solo' : ''}`);
         }
         return small;
       });
