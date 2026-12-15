@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.128 (15 Dec 2026): the day's table first, and a next thing in build time
+
+- For the facilitator, on the day (what the round found after v0.126). Each step's slides said what to give a table that finishes early. Build time, two blocks of 45 minutes, did not.
+- Now block one's notes say that a table whose first version works can start block two, or help someone stuck at their table. Block two's notes say the same of helping. The course overview already asks this of those further along.
+- The run sheet says where these notes are. Saying so pushed the day's table below the first phone screen, and a check caught it: the guidance above it had grown to most of a screen.
+- Now the run sheet opens on the session in hand, its first row 342 pixels down rather than 1057. What applies to every session follows it, then the other days, folded.
+
+Try it: #/read/runsheet
+
 ## v0.127 (15 Dec 2026): the checks take three and a half minutes, and say where the time goes
 
 - For whoever keeps the app, who waits on the checks before every change (audit 123). The full run had crept past five minutes, to 312 seconds at its slowest.

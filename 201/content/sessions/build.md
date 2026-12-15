@@ -41,7 +41,7 @@ Time: 45 minutes
 
 Task: 45 minutes on a full day, or 30 in a coffee chat. Pick the part of your hour you will build for, and get a first version working from start to finish, however rough. Use public information or made up data only; anything official or sensitive goes to Pair or AIBots. When something breaks, write down what broke and what you tried.
 
-Notes: In a coffee chat, set the timer to 30 minutes first. Start it, and say the time aloud as it starts and again with a minute to go. Walk the room, and look for anyone who has not typed for five minutes.
+Notes: In a coffee chat, set the timer to 30 minutes first. Start it, and say the time aloud as it starts and again with a minute to go. Walk the room, and look for anyone who has not typed for five minutes. Leaders who finish early, with a first version working from start to finish, can start block two now and choose the check they will put on it. Or they can help someone stuck at their table, as the course overview asks of those further along.
 
 ---
 
@@ -82,7 +82,7 @@ Task: 45 minutes. Add one check to your build, the way today's steps showed us: 
 
 [Read the case](#/examples/move3)
 
-Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under step 3. The figure is the UK Government's Incubator for AI's own early trial result. It was checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School. Open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
+Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under step 3. The figure is the UK Government's Incubator for AI's own early trial result. It was checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School. Open the source once before presenting. The three wrong answers are ours, for Harman's review. Leaders who finish early, with their check in place, can help someone stuck at their table. A break follows this block.
 
 ---
 

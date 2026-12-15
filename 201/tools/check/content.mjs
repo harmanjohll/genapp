@@ -288,7 +288,7 @@ export const REVIEW = (() => {
   else pass('room     every session closes by pointing to the checks');
 }
 
-// ---------- every step's deck says what to give a table that finishes early (v0.126, audit 123, F113) ----------
+// ---------- every step's deck, and build time, says what to give a table that finishes early (v0.126, audit 123, F113) ----------
 // In a facilitator's note on one of its tasks. A note that names Go further names its own step's, whose practice task
 // has one, with the time that part gives.
 
@@ -312,8 +312,14 @@ export const REVIEW = (() => {
       else if (!l.includes(`about ${WORD[further(n)] || further(n)} minutes`)) bad.push(`the step ${n} note on Go further does not give its time, about ${WORD[further(n)] || further(n)} minutes, as practice.md does`);
     }
   }
-  if (bad.length) fail('room     every step gives a table that finishes early its next thing', bad);
-  else pass('room     every step gives a table that finishes early its next thing');
+  // Build time too (v0.128): each build block's notes say what a table that finishes early does, and the run sheet
+  // tells the facilitator, before the day, where these notes are.
+  const blocks = readFileSync(join(APP, 'content/sessions/build.md'), 'utf8').split(/^---[ \t]*$/m).filter((x) => /^## Build block /m.test(x));
+  if (blocks.length !== 2) bad.push(`build time has ${blocks.length} build blocks, and this check looks for two; if that changed on purpose, change it`);
+  for (const b of blocks) if (!/^Notes: .*\bfinish early\b/m.test(b)) bad.push(`build time's "${(b.match(/^## (Build block .+)$/m) || [])[1]}" says nowhere in its notes what a table that finishes early does`);
+  if (!/finishes a task early, the slide's notes say what comes next/.test(readFileSync(join(APP, 'content/runsheet.md'), 'utf8'))) bad.push("the run sheet no longer tells the facilitator that the slide's notes say what comes next for a table that finishes early");
+  if (bad.length) fail('room     every step and build block gives a table that finishes early its next thing', bad);
+  else pass(`room     every step and build block gives a table that finishes early its next thing: 5 steps, ${blocks.length} blocks`);
 }
 
 // ---------- a timer the run sheet sets is the time the slide's task names (v0.103) ----------

@@ -283,6 +283,10 @@ export async function runsheetFlow() {
       open: [...document.querySelectorAll('.runsheet-now')].map((x) => ({ part: x.dataset.part, h: x.querySelector('h2')?.textContent.trim(), says: x.querySelector('.example-tags')?.textContent.trim() || '', top: x.querySelector('h2')?.getBoundingClientRect().top, rows: x.querySelectorAll('tbody tr').length })),
       folded: [...document.querySelectorAll('details.runsheet-later')].map((d) => ({ part: d.dataset.part, open: d.open, seen: [...d.querySelectorAll('tr, p')].filter((e) => e.checkVisibility()).length })),
       others: !!document.querySelector('.runsheet-rest h2'),
+      // What applies to every session: under the session in hand, or under the title when none is (v0.128).
+      order: [...document.querySelectorAll('main h1, .runsheet-now, .runsheet-all, main > .prose, .runsheet-rest')].map((x) => x.className || x.tagName.toLowerCase()).join(' '),
+      aloud: /say each timer's time aloud/.test(document.querySelector('.runsheet-all, main > .prose')?.textContent || ''),
+      table: document.querySelector('.runsheet-now tbody tr')?.getBoundingClientRect().top ?? -1,
       height: document.documentElement.scrollHeight,
     }));
   };
@@ -296,6 +300,8 @@ export async function runsheetFlow() {
     if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: steps 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
     if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
     if (d2 && !(d2.top < 844)) problems.push(`Day 2's heading starts ${Math.round(d2.top)}px down, below the first screen`);
+    if (!(day2.table > 0 && day2.table < 844)) problems.push(`Day 2's first row starts ${Math.round(day2.table)}px down; want it on the first screen`);
+    if (day2.order !== 'h1 runsheet-now runsheet-all runsheet-rest' || !day2.aloud) problems.push(`on Day 2 the run sheet reads in the order "${day2.order}"${day2.aloud ? '' : ', with no word on saying timers aloud'}; want the title, the day, what applies to every session, then the rest`);
     if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
     if (day2.folded.length !== 5 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
     if (!day2.others) problems.push('the folds have no heading to say what they are');
@@ -320,6 +326,7 @@ export async function runsheetFlow() {
       if (r.folded.length !== 5) problems.push(`${url} folds ${r.folded.length} formats, want 5`);
     }
     const after = await look(`?on=${LATER}#/read/runsheet`);
+    if (after.order !== 'h1 prose runsheet-rest' || !after.aloud) problems.push(`after the last session the run sheet reads in the order "${after.order}"; want what applies to every session under the title, then the folds`);
     if (after.open.length || after.folded.length !== 6 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {
