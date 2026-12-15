@@ -499,7 +499,8 @@ html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes glow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 .result-total { margin: 0; color: var(--ink-soft); }
-.host-slide .notes { margin: 0.75rem 0 1.5rem; }
+.host-slide .notes { margin: 0.75rem 0 1rem; }
+.next-up { margin: 0 0 1.25rem; color: var(--ink-soft); }
 .join-fold { margin: 0 0 0.75rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }
 #join-form { margin-bottom: 1.5rem; }

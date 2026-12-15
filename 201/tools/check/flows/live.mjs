@@ -503,7 +503,8 @@ export async function chat1Flow() {
 
 // Every slide of every deck, on a phone and a laptop. The notes sat below the first screen on every slide on a phone,
 // under a join box half a screen tall, and Next left the view where it was. Now the notes come under the slide's title,
-// the join box folds after each deck's first slide, and Next brings the new slide's title to the top.
+// the join box folds after each deck's first slide, and Next brings the new slide's title to the top. Under the notes,
+// a line names the next slide, as PowerPoint's Presenter View shows it (v0.130, F117).
 export async function consoleFlow() {
   const problems = [];
   const errs = [];
@@ -524,6 +525,8 @@ export async function consoleFlow() {
         await p.check(`#host-form input[name=deck][value=${deck}]`);
         await p.click('#host-form button[type=submit]');
         await p.waitForSelector('[data-go]');
+        // The deck's titles, from Go to another slide, for the line that names the next one (v0.130, F117).
+        const titles = await p.$$eval('.jump-list button', (bs) => bs.map((b) => b.textContent.trim().replace(/^\d+\. /, '').replace(/ \(showing now\)$/, '')));
         for (;;) {
           const r = await p.evaluate(() => {
             const at = (el) => (el ? el.getBoundingClientRect() : null);
@@ -538,12 +541,16 @@ export async function consoleFlow() {
               full: !!document.querySelector('.join-box:not(details .join-box)'),
               order: [...document.querySelectorAll('.host-slide > h1, .host-slide > .notes, .host-slide > .timer-box, .host-slide > .slide-body')].map((e) => e.tagName === 'H1' ? 'title' : e.classList[e.classList.length - 1].replace('slide-body', 'body').replace('timer-box', 'timer').replace('running', 'timer')).join(' '),
               last: document.querySelector('[data-go="1"]').disabled,
+              next: document.querySelector('.host-slide .next-up')?.textContent.trim() ?? null,
               y: scrollY,
             };
           });
           slides++;
           const where = `${label}, ${deck} slide ${r.count}`;
           const firstSlide = r.count.startsWith('1 of');
+          const at = Number(r.count.split(' ')[0]);
+          const wantNext = r.last ? null : `Next slide: ${titles[at]}`;
+          if (r.next !== wantNext) problems.push(`${where}: ${wantNext ? `says "${r.next}", want "${wantNext}"` : `names a next slide, "${r.next}", on the last slide`}`);
           if (firstSlide && (!r.full || r.folded)) problems.push(`${where}: the first slide does not show in full how leaders join`);
           if (!firstSlide && (!r.folded || r.full)) problems.push(`${where}: how leaders join is not folded to one line`);
           if (r.notes) {
@@ -568,6 +575,6 @@ export async function consoleFlow() {
     }
   }
   problems.push(...errs);
-  if (problems.length) fail('flow     the console shows the notes at a glance', problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
-  else pass(`flow     the console shows the notes at a glance: ${slides} slides, on a phone and a laptop`);
+  if (problems.length) fail('flow     the console shows the notes at a glance, and names the next slide', problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
+  else pass(`flow     the console shows the notes at a glance, and names the next slide: ${slides} slides, on a phone and a laptop`);
 }
