@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.93 (15 Dec 2026): Today picks up what we started on our own
+
+- For the leader who starts ahead of the sessions. Chat 1 is our opening and teaches no step, so a leader who tried the step 1 task before it was never offered its check.
+- Now a step we started on our own comes first, under Let's finish what we started on step 1, until its check is passed.
+- Before the first session, a leader who has started gets both places on Today: the first toy problem left on each step not yet offered.
+- Preview: `?group=chats&on=2027-01-13#/today`, after ticking the step 1 task as tried.
+
+Try it: #/today
+
 ## v0.92 (15 Dec 2026): a welcome for the colleague we pass it to
 
 - For the colleague who opens a task a leader passed on. They landed with no word of where it came from, and Today asked for a group they are not in.

@@ -41,7 +41,7 @@ The course
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
-- Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first (73, 74, 80).
+- Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
@@ -631,7 +631,7 @@ From v0.88, the review list opens with Questions waiting for you: every line on 
 
 ## 78. Audit 88, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.89 to v0.92 are done. No answers had come from Harman, so v0.92 took the other end of v0.91 (decision 82).
+Now: A plan for its round, and done: v0.89 to v0.93 are live. No answers had come from Harman, so v0.92 took the other end of v0.91 (decision 82), and v0.93 what the round found (decision 83).
 
 Audit 88 led with the keen early adopter. No step is locked, and Today never offers more than two things. Four gaps remain. A leader already ahead is told to warm up (F83). Go further sits at the foot of each task, and Today never offers it (F84). For a leader ahead, Today's toy problems jump about (F85). Our AI tools are one tap from every task, while Pair and AIBots, where the real work goes, have no link (F86). And a leader cannot pass a task on to a colleague (F87).
 
@@ -672,3 +672,11 @@ Now: Holds.
 v0.91 lets a leader pass a task on. Reading it from the other end, a colleague who opens the link lands on a task with no word of where it comes from. If they then tap Today, the first screen asks which group they are in, and offers nothing for someone who is not on the course.
 
 v0.92 was kept for Harman's answers; none had come, so it takes this. From v0.92, a phone with no group sees one line at the top of a task or toy problem: New here? This task comes from our course for school leaders on AI, and anyone is welcome to try it, with a link to About the course. Today's group question adds a line for someone not on the course, with buttons to the practice tasks and toy problems. Security: no change; nothing is stored, and the tasks were already public.
+
+## 83. Today picks up what a leader started on their own (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Two gaps turned up while building v0.90 to v0.92. Chat 1 is our opening, and teaches no step. So a leader who tried the step 1 task before Chat 1, on their own, was never offered its check: Today offers the steps our sessions have met, then the coming session's, and before Chat 1 there are neither. And a leader with everything done before the first chat saw one toy problem where Today had room for two, since the warm up and the session's own toy problem were the same.
+
+From v0.93, a step a leader started on their own, with its check not yet passed, comes first in What comes next, under Let's finish what we started on step 1. Before the first session, a leader who has started gets both places, with the first toy problem left on each step not yet offered, so each step still has one line. After the first session, Today keeps to one line on each step, as the check on that holds. Security: no change; Today reads only what this phone already keeps.
