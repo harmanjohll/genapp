@@ -22,7 +22,7 @@ Data and safety
 - The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
-- Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address (75).
+- Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
 - Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
@@ -627,3 +627,20 @@ Now: Holds.
 Audit 83 kept v0.88 for Harman's review. His review list holds 29 pages in the order leaders need them, and 39 questions spread among them, each added as a version changed what a leader meets. A principal with ten minutes would have to read every page's list to find what needs his answer.
 
 From v0.88, the review list opens with Questions waiting for you: every line on it that starts New in and asks something, on a page still in draft, newest first. Five show, the rest fold, and each links to its page. A question leaves once its page is approved. Security: no change; the list reads files that are already public.
+
+## 78. Audit 88, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.89 is done.
+
+Audit 88 led with the keen early adopter. No step is locked, and Today never offers more than two things. Four gaps remain. A leader already ahead is told to warm up (F83). Go further sits at the foot of each task, and Today never offers it (F84). For a leader ahead, Today's toy problems jump about (F85). Our AI tools are one tap from every task, while Pair and AIBots, where the real work goes, have no link (F86). And a leader cannot pass a task on to a colleague (F87).
+
+The order: v0.89 links Pair and AIBots on every task, on a government device; v0.90 fits Today to a leader who is ahead; v0.91 copies a link to a task or a toy problem; v0.92 is kept for Harman's answers; v0.93 for what the others find. Then audit 93, led by the facilitator, a month before Chat 1. Security: v0.89 makes the safe route as easy as the open one; v0.91's link carries a screen's address only.
+
+## 79. Pair and AIBots, one tap from every task (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 88 found that v0.86 put ChatGPT and the other open tools one tap from every task, while Pair and AIBots, where the real work goes, had no link (F86). A nudge should make the safe path the easy one, not the other way round.
+
+From v0.89, each task's real version line links Pair to pair.gov.sg and AIBots to aibots.gov.sg, each in a new tab, and says they open on a government device. AIBots opens only on the government network, so a tap on a personal phone may not reach it; the line says so where AIBots is the only route. The addresses come from GovTech's own pages ([Pair](https://pair.gov.sg/), [GovTech, AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/)), read through search summaries on 15 Dec 2026. A content check fails a real version line that names either with no link, or links the wrong address. The buttons under a copied prompt stay the open tools, since the practice uses made up material. Security: the safe route is now as easy to reach as the open one; nothing is stored or sent.
+

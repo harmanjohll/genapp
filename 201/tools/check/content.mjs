@@ -29,6 +29,13 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
     if (!/^[1-5]$/.test(field('Step'))) bad.push(`"${title}" has no step from 1 to 5`);
     if (!field('Safe data')) bad.push(`"${title}" does not name its safe data`);
     if (!/Pair or AIBots|AIBots/.test(field('Real work'))) bad.push(`"${title}" does not say the real work goes to Pair or AIBots`);
+    // One tap to the safe route (v0.89, audit 88, F86): each name in the line links to its own address, on a
+    // government device, as GovTech's pages give them.
+    const HOME = { Pair: 'https://pair.gov.sg/', AIBots: 'https://aibots.gov.sg/' };
+    const real = field('Real work');
+    const wrong = [...real.matchAll(/\[(Pair|AIBots)\]\(([^)]*)\)/g)].filter((m) => m[2] !== HOME[m[1]]).map((m) => `${m[1]} at ${m[2]}`);
+    const bare = real.replace(/\[(Pair|AIBots)\]\([^)]*\)/g, '').match(/\b(?:Pair|AIBots)\b/g) || [];
+    if (wrong.length || bare.length || !/government (?:device|network)/.test(real)) bad.push(`"${title}": its real version line should link Pair and AIBots to ${Object.values(HOME).join(' and ')}, and say they open on a government device${wrong.length ? `; it links ${wrong.join(', ')}` : ''}${bare.length ? `; ${bare.join(', ')} with no link` : ''}`);
     if (/https?:/.test(field('Pairs with')) && !field('Checked')) bad.push(`"${title}" cites an outside source with no Checked date`);
     const file = field('File');
     if (file && !existsSync(join(APP, 'content', file))) bad.push(`"${title}" names a file that is not there: ${file}`);
@@ -41,8 +48,8 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   }
   const moves = new Set(tasks.map((t) => (t.match(/^Step:\s+(\d)/m) || [])[1]));
   if (moves.size !== tasks.length) bad.push('two tasks share a move');
-  if (bad.length) fail('practice every task names its data, and where the real work goes, and so does its Go further part', bad);
-  else pass('practice every task names its data, and where the real work goes, and so does its Go further part');
+  if (bad.length) fail('practice every task names its data, and where the real work goes, one tap away, and so does its Go further part', bad);
+  else pass('practice every task names its data, and where the real work goes, one tap away, and so does its Go further part');
 }
 
 // ---------- session slides: every task names its safe data, and where sensitive work goes ----------

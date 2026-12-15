@@ -152,6 +152,7 @@ Needed: step 1
 - New in v0.72. Shorter sentences, and one everyday picture on the agent task: handing work to an agent is like briefing a relief teacher. The 101's way of putting a tool live is now called its five actions, since a step is one of the five REACH steps. Is that a word you would use?
 - New in v0.81. The training switch is now its own part, shown on every task, with each tool's setting as a list. Do the four paths still match what you see in each tool?
 - New in v0.86. Beside the training switch, our four tools open in a new tab, and once we copy a prompt they sit under it as buttons. Are these the four tools our leaders use?
+- New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
 
 ## checks.md
 
