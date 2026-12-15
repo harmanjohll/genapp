@@ -93,10 +93,10 @@ export async function liveFlow() {
     const expected = [0, 1, 0];
     for (let i = 0; i < SIMS; i++) {
       const v = newId();
-      const sim = { v, states: [] };
+      const sim = { v, states: [], opens: [] };
       sim.conn = joinRoom({
         code, role: 'phone', url: relay,
-        onStatus(st) { if (st === 'open') sim.conn.send({ t: 'hi', v }); },
+        onStatus(st) { if (st === 'open') { sim.opens.push(Date.now()); sim.conn.send({ t: 'hi', v }); } },
         onMessage(m) { sim.states.push({ at: Date.now(), m }); if (m.roll) sim.conn.send({ t: 'hi', v }); },
       });
       sims.push(sim);
@@ -152,7 +152,8 @@ export async function liveFlow() {
     if (await pp.locator('.results').count()) problems.push('a stray message showed results');
     stray.close();
 
-    // The relay drops everyone: all reconnect, and the room carries on.
+    // The relay drops everyone: all reconnect, spread out (v0.95, F89), and the room carries on.
+    const dropAt = Date.now();
     for (const c of wss.clients) c.terminate();
     await until(async () => /Connected/.test(await hostStatus()), 10000, 'the console did not reconnect');
     await until(async () => /Following room/.test(await phoneStatus()), 10000, 'the phone did not reconnect');
@@ -161,6 +162,11 @@ export async function liveFlow() {
     await hp.click('[data-go="1"]');
     await until(() => sims.every((x) => x.states.some((s) => s.m.n === 5 && s.at >= t0)), 10000, 'after the drop, not every phone reached slide 5');
     const dropLag = sims.map((x) => (x.states.find((s) => s.m.n === 5 && s.at >= t0)?.at || Infinity) - t0);
+    // The busiest tenth of a second as the phones come back. Bunched as before v0.95, it held 23 or more of 100.
+    const back = sims.map((x) => x.opens.find((t) => t >= dropAt)).filter(Number.isFinite).sort((a, b) => a - b);
+    let herd = 0;
+    for (let i = 0, j = 0; i < back.length; i++) { while (back[i] - back[j] > 100) j++; herd = Math.max(herd, i - j + 1); }
+    if (back.length !== SIMS || herd > 20) problems.push(`after a drop, ${back.length} of ${SIMS} phones came back, ${herd} in the busiest tenth of a second; want all, and 20 at most`);
 
     // The facilitator reloads: same room, same slide, answers kept, phones counted again.
     await hp.reload({ waitUntil: 'networkidle' });
@@ -313,7 +319,7 @@ export async function liveFlow() {
     if (await sp.locator('svg.qr').count()) problems.push('the screen still invites people to join a closed room');
     await until(() => sims.every((x) => x.states.some((s) => s.m.end === true)), 5000, 'not every simulated phone heard the room close');
 
-    load = { showLag, moveLag, dropLag };
+    load = { showLag, moveLag, dropLag, herd };
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
@@ -326,7 +332,7 @@ export async function liveFlow() {
 
   if (load) {
     const line = (label, lag) => `${label} p95 ${pct(lag, 95)}ms, slowest ${Math.max(...lag)}ms`;
-    const name = `load     ${SIMS + 1} phones: ${line('results', load.showLag)}; ${line('next slide', load.moveLag)}; ${line('after a drop', load.dropLag)}`;
+    const name = `load     ${SIMS + 1} phones: ${line('results', load.showLag)}; ${line('next slide', load.moveLag)}; ${line('after a drop', load.dropLag)}, with ${load.herd} back in the busiest tenth of a second`;
     const slow = [load.showLag, load.moveLag, load.dropLag].some((lag) => pct(lag, 95) > 2000 || !Number.isFinite(Math.max(...lag)));
     if (slow) fail(name, ['want every phone within 2 seconds at p95']); else pass(name);
   } else fail('load     live room', ['the live flow stopped before the load test']);
