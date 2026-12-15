@@ -48,8 +48,10 @@ const reviewModule = lazy(() => import('./review.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 const resetModule = lazy(() => import('./reset.js'));
-const mapModule = lazy(() => import('./map.js'));
-const mindsModule = lazy(() => import('./minds.js'));
+// The map and the mind maps need each other's modules, so they ask for them all at once, not one after another (v0.75, F72).
+const MAP_KIN = () => [import('./slides.js'), import('./toys.js'), import('./diagrams.js'), import('./checks.js'), import('./practice.js'), import('./runsheet.js')];
+const mapModule = lazy(() => Promise.all([import('./map.js'), import('./minds.js'), ...MAP_KIN()]).then(([m]) => m));
+const mindsModule = lazy(() => Promise.all([import('./minds.js'), import('./map.js'), ...MAP_KIN()]).then(([m]) => m));
 const slides = styled('pictures', async (rest, c) => (await slidesModule()).slides(rest, c));
 const decksFor = async (session) => (await slidesModule()).decksFor(session);
 const journal = async (rest, c) => (await journalModule()).journal(rest, c);
@@ -58,7 +60,7 @@ const runsheet = async (part, c) => (await runsheetModule()).runsheet(part, c);
 const record = styled('record', async (rest, c) => (await recordModule()).record(rest, c));
 const checksScreen = styled('scored', checks);
 // The course at a glance (v0.66) is drawn like the pictures, and takes its place among the course pages.
-const map = styled('pictures', async (rest, c) => `${await (await mapModule()).map(rest, c)}${await hubNav('#/map')}`);
+const map = styled('pictures', async (rest, c) => (await Promise.all([mapModule().then((m) => m.map(rest, c)), hubNav('#/map')])).join(''));
 // The mind maps (v0.67): the course, and each move around its question.
 const minds = styled('pictures', async (rest, c) => (await mindsModule()).minds(rest, c));
 const reset = async (rest) => (await resetModule()).reset(rest);

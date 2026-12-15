@@ -305,13 +305,15 @@ const draftTag = (f) => (/provisional/i.test(f.status || '') ? '<p class="tag">D
 const none = (v) => () => v;
 
 export async function map() {
-  const [src, data, sheet, { decks }, toys, pics, checks, practice] = await Promise.all([
+  // Everything at once (v0.75, F72): each step's deck as soon as the list of decks arrives, and the course's mind map
+  // beside the rest, rather than one wave after another.
+  const mind = import('./minds.js').then(async (m) => ({ m, all: await m.loadAll() })).catch(() => null);
+  const withDecks = (r) => Promise.all(r.decks.filter((d) => /^move\d+$/.test(d.code)).map((d) => loadDeck(d.code).catch(() => null))).then((loaded) => ({ ...r, loaded }));
+  const [src, data, sheet, { decks, loaded }, toys, pics, checks, practice] = await Promise.all([
     text('content/map.md'), loadSchedule(), text('content/runsheet.md').catch(none('')),
-    loadDecks().catch(none({ decks: [] })), loadToys().catch(none({ toys: [] })), loadDiagrams().catch(none({ list: [] })),
+    loadDecks().then(withDecks).catch(none({ decks: [], loaded: [] })), loadToys().catch(none({ toys: [] })), loadDiagrams().catch(none({ list: [] })),
     loadChecks().catch(none({ checks: [] })), loadPractice().catch(none({ tasks: [] })),
   ]);
-  const moveDecks = decks.filter((d) => /^move\d+$/.test(d.code));
-  const loaded = await Promise.all(moveDecks.map((d) => loadDeck(d.code).catch(() => null)));
   const slides = Object.fromEntries(loaded.filter(Boolean).map((d) => [Number(d.code.slice(4)), d.slides.length]));
   const all = { data, decks, sheet, slides, toys: toys.toys, pics: pics.list, checks: checks.checks, practice: practice.tasks };
 
@@ -322,8 +324,9 @@ export async function map() {
     hours: () => hoursDrawing(all),
     moves: () => movesDrawing(all),
     minds: async () => {
-      const m = await import('./minds.js');
-      const { svg } = m.courseMind(await m.loadAll());
+      const got = await mind;
+      if (!got) return null;
+      const { svg } = got.m.courseMind(got.all);
       return { svg, after: '<p><a class="button quiet" href="#/minds">Every step as a mind map</a></p>' };
     },
     trace: () => {

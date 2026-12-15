@@ -880,6 +880,7 @@ try {
   await mindsFlow();
   await drawnTextFlow();
   await openingFlow();
+  await slowLineFlow();
   await recordFlow();
   await certificateFlow();
   await todayMenuFlow();
@@ -2755,6 +2756,39 @@ async function openingFlow() {
   await ctx.close();
   if (problems.length) fail('flow     a slow screen says it is opening, read out; a quick one says nothing', problems);
   else pass('flow     a slow screen says it is opening, read out; a quick one says nothing');
+}
+
+// The map and the mind maps on slow wifi (audit 73, F72): from Today, on a line of 400 kilobits a second with a
+// 0.3 second round trip and nothing cached, each draws within 8 seconds and asks for no file twice. It took 9.8 before v0.75.
+async function slowLineFlow() {
+  const problems = [];
+  for (const at of ['#/map', '#/minds/move3']) {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('201:group', JSON.stringify('chats')); } });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push(`${at}, page error: ${e.message}`));
+    try {
+      await openScreen(p, '#/today');
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 300, downloadThroughput: 400 * 1024 / 8, uploadThroughput: 400 * 1024 / 8 });
+      const asked = [];
+      cdp.on('Network.requestWillBeSent', (e) => asked.push(new URL(e.request.url).pathname));
+      const t0 = Date.now();
+      await p.evaluate((h) => { location.hash = h; }, at);
+      await p.waitForSelector(`main[data-drawn="${at}"] svg`, { timeout: 30000 });
+      const took = Date.now() - t0;
+      const twice = [...new Set(asked.filter((u, i) => asked.indexOf(u) !== i))];
+      if (twice.length) problems.push(`${at} asks for ${twice.map((u) => u.split('/').pop()).join(', ')} more than once`);
+      if (took > 8000) problems.push(`${at} took ${(took / 1000).toFixed(1)} s on a slow line, want 8 at most`);
+      if (!problems.length) pass(`flow     ${at} on slow wifi: ${(took / 1000).toFixed(1)} s, ${asked.length} files, none twice`);
+    } catch (e) {
+      problems.push(`${at}: ${e.message.split('\n')[0]}`);
+    }
+    await ctx.close();
+  }
+  if (problems.length) fail('flow     the map and the mind maps on slow wifi', problems);
 }
 
 async function recordFlow() {
