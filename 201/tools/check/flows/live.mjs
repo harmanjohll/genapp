@@ -114,6 +114,9 @@ export async function liveFlow() {
     await until(async () => new RegExp(`^${total} answers`).test((await hp.textContent('.result-total')).trim()), 10000, `the console did not count ${total} answers`);
     const counts = await hp.$$eval('.result-count', (els) => els.map((e) => Number(e.textContent.split(',')[0])));
     if (counts.join() !== expected.join()) problems.push(`the console counts ${counts.join()}, want ${expected.join()}`);
+    // The bar beside Show results keeps count as the answers come in (v0.132).
+    const barCount = (await hp.textContent('.host-bar [data-answers]'))?.trim();
+    if (barCount !== `${total} answers`) problems.push(`the bar beside Show results says "${barCount}", want "${total} answers"`);
     // One answer from each phone in the room raises no alarm (v0.99, audit 98, F92).
     if ((await hp.textContent('#host-warn')).trim()) problems.push(`with one answer a phone, the console warns: ${await hp.textContent('#host-warn')}`);
 
@@ -509,6 +512,9 @@ export async function consoleFlow() {
   const problems = [];
   const errs = [];
   let slides = 0;
+  let polls = 0;
+  let asks = 0;
+  let tabbed = 0;
   // Which slides of each deck have a Before line, read from the files.
   const befores = {};
   let beforesSeen = 0;
@@ -552,6 +558,16 @@ export async function consoleFlow() {
               next: document.querySelector('.host-slide .next-up')?.textContent.trim() ?? null,
               before: [...document.querySelectorAll('.host-slide .notes details.before-fold')].map((d) => ({ open: d.open, says: d.querySelector('summary')?.textContent.trim(), chars: d.querySelector('.prose')?.textContent.trim().length || 0 })),
               y: scrollY,
+              // On a poll, Show results sits in the bar at the foot, beside the count (v0.132).
+              poll: (() => {
+                const show = document.querySelector('[data-show]');
+                if (!show) return null;
+                const b = show.getBoundingClientRect();
+                return { inBar: !!show.closest('.host-bar'), seen: b.top >= 0 && b.bottom <= innerHeight + 1, count: document.querySelector('.host-bar [data-answers]')?.textContent.trim() };
+              })(),
+              polled: !!document.querySelector('#host-results'),
+              // On an Ask first slide, Show the answer comes straight under the answer, ahead of the why.
+              ask: [...(document.querySelector('.ask-host')?.children || [])].map((e) => (e.querySelector('[data-reveal]') ? 'button' : e.tagName === 'H2' ? 'heading' : e.className || e.tagName.toLowerCase())).join(' '),
             };
           });
           slides++;
@@ -562,6 +578,33 @@ export async function consoleFlow() {
           const wantBefore = befores[deck]?.has(at) ? 1 : 0;
           if (r.before.length !== wantBefore || r.before.some((b) => b.open || b.says !== 'Before you present' || !b.chars)) problems.push(`${where}: shows ${r.before.length} Before folds ${JSON.stringify(r.before)}; want ${wantBefore}, shut, under Your notes`);
           if (label === 'phone') beforesSeen += r.before.length;
+          if (r.polled !== !!r.poll) problems.push(`${where}: ${r.polled ? 'shows results with no Show results button' : 'offers Show results with no results'}`);
+          if (r.poll) {
+            polls++;
+            if (!r.poll.inBar || !r.poll.seen || r.poll.count !== '0 answers') problems.push(`${where}: Show results is ${r.poll.inBar ? '' : 'not '}in the bar and ${r.poll.seen ? 'in view' : 'out of view'}, beside "${r.poll.count}"; want it in view in the bar, beside "0 answers"`);
+          }
+          if (r.ask) {
+            asks++;
+            if (!/^heading ask-right button( prose)?$/.test(r.ask)) problems.push(`${where}: the answer card reads "${r.ask}"; want Show the answer straight under the answer`);
+            // The bar is taller on a poll, so on a phone, Tab through the slide: nothing it reaches may sit under the bar.
+            if (label === 'phone') {
+              await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+              for (let t = 0; t < 40; t++) {
+                await p.keyboard.press('Tab');
+                tabbed++;
+                const k = await p.evaluate(() => {
+                  const el = document.activeElement;
+                  const bar = document.querySelector('.host-bar');
+                  if (!el || el === document.body || !bar || bar.contains(el)) return { done: true };
+                  const a = el.getBoundingClientRect();
+                  const b = bar.getBoundingClientRect();
+                  return { covered: Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)), what: (el.textContent || el.tagName).trim().slice(0, 40) };
+                });
+                if (k.done) break;
+                if (k.covered > 0.5) problems.push(`${where}: "${k.what}" has ${Math.round(k.covered)}px under the bar once Tab reaches it`);
+              }
+            }
+          }
           const wantNext = r.last ? null : `Next slide: ${titles[at]}`;
           if (r.next !== wantNext) problems.push(`${where}: ${wantNext ? `says "${r.next}", want "${wantNext}"` : `names a next slide, "${r.next}", on the last slide`}`);
           if (firstSlide && (!r.full || r.folded)) problems.push(`${where}: the first slide does not show in full how leaders join`);
@@ -587,8 +630,10 @@ export async function consoleFlow() {
       await ctx.close();
     }
   }
+  if (!polls || !asks || !tabbed) problems.push(`the console met ${polls} polls and ${asks} Ask first slides, and Tab went ${tabbed} times; want some of each`);
   if (beforesSeen !== allBefores) problems.push(`on a phone the console folded ${beforesSeen} Before lines; the decks hold ${allBefores}`);
   problems.push(...errs);
-  if (problems.length) fail('flow     the console shows the notes at a glance, and names the next slide', problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
-  else pass(`flow     the console shows the notes at a glance, and names the next slide: ${slides} slides, on a phone and a laptop`);
+  const name = 'flow     the console shows the notes at a glance, names the next slide, and keeps Show results in reach';
+  if (problems.length) fail(name, problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
+  else pass(`${name}: ${slides} slides, ${polls} of them polls, on a phone and a laptop`);
 }
