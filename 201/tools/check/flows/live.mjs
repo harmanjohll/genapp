@@ -468,6 +468,15 @@ export async function chat1Flow() {
     if (!/^Build block one/.test(four.text)) problems.push(`build time slide 4 is "${four.text}"; Chat 1's run sheet means build block one`);
     if (!(await hp.locator('[data-goto="4"][aria-current="step"]').count())) problems.push('the list does not mark slide 4 as the one showing');
     await until(() => heard.some((m) => m.deck === 'build' && m.n === 4), 5000, 'the phone did not follow to build time slide 4');
+    // Its timer, set to the minutes the run sheet gives (v0.102), not the slide's 45.
+    const mins = Number((part.match(/Build time slide 4, with its timer set to (\d+) minutes/) || [])[1]);
+    if (!mins) problems.push('Chat 1 on the run sheet does not say how many minutes build time slide 4 runs');
+    else {
+      await hp.fill('#timer-mins', String(mins));
+      if ((await hp.textContent('[data-timer-start]')).trim() !== `Start the ${mins} minute timer`) problems.push(`after setting ${mins} minutes, the button reads "${(await hp.textContent('[data-timer-start]')).trim()}"`);
+      await hp.click('[data-timer-start]');
+      await until(() => heard.some((m) => m.deck === 'build' && m.n === 4 && m.timer && m.timer.left > (mins - 0.5) * 60000 && m.timer.left <= mins * 60000), 5000, `the phone did not hear a ${mins} minute timer`);
+    }
 
     // Then the learning log and close.
     await jump(10);

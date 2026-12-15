@@ -11,7 +11,7 @@ We each brought an hour from our week. Now we build something that takes part of
 
 We build with public information and made up data only. Anything official or sensitive waits for Pair or AIBots.
 
-Notes: Say which steps we covered today, and what that means for the build. Day 1: a first build on open work, inside the data line from step 1, starting from one of the quick wins in step 2. Day 2: an agent with a goal, a check and a finish line, and the handover plan from steps 3 and 4. Day 3: one small tool put live, as step 5 showed, ready for a colleague to test. In a coffee chat, run build block one only, for 30 minutes, and stop the timer early.
+Notes: Say which steps we covered today, and what that means for the build. Day 1: a first build on open work, inside the data line from step 1, starting from one of the quick wins in step 2. Day 2: an agent with a goal, a check and a finish line, and the handover plan from steps 3 and 4. Day 3: one small tool put live, as step 5 showed, ready for a colleague to test. In a coffee chat, run build block one only, with its timer set to 30 minutes on the console.
 
 ---
 

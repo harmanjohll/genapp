@@ -584,7 +584,8 @@ function timerBox(h, s) {
   if (!h.timer) {
     return `
     <section class="timer-box" aria-label="Task timer">
-      <p>This slide's task takes ${plural(s.time, 'minute', 'minutes')}.</p>
+      <p>This slide's task takes ${plural(s.time, 'minute', 'minutes')}. Where the run sheet gives it less, such as in a coffee chat, change the minutes first.</p>
+      <p class="timer-set"><label for="timer-mins">Minutes</label> <input id="timer-mins" type="number" inputmode="numeric" min="1" max="${TIMER_MOST / 60000}" value="${s.time}" data-timer-mins></p>
       <p><button class="button" type="button" data-timer-start>Start the ${s.time} minute timer</button></p>
       <p class="timer-say">Phones do not show the timer, so please say the time aloud as it starts, and again with a minute to go.</p>
     </section>`;
@@ -872,11 +873,24 @@ async function runHost(main, ctx, h) {
       paint('[data-reveal]');
     });
     main.querySelector('[data-close]')?.addEventListener('click', closeRoom);
+    // The minutes start at the slide's time, and can change before the timer starts (v0.102): a coffee chat runs
+    // build block one for 30 minutes of its 45.
+    const mins = main.querySelector('[data-timer-mins]');
+    const minutesSet = () => {
+      const s = deck.slides[h.n - 1];
+      const m = Math.round(Number(mins?.value));
+      return Number.isFinite(m) && m >= 1 ? Math.min(m, TIMER_MOST / 60000) : s.time;
+    };
+    mins?.addEventListener('input', () => {
+      const b = main.querySelector('[data-timer-start]');
+      if (b) b.textContent = `Start the ${minutesSet()} minute timer`;
+    });
     main.querySelector('[data-timer-start]')?.addEventListener('click', () => {
       const s = deck.slides[h.n - 1];
       if (!s.time) return;
-      h.timer = { end: Date.now() + s.time * 60000 };
-      timed('[data-timer-stop]', `Timer started: ${plural(s.time, 'minute', 'minutes')}.`);
+      const m = minutesSet();
+      h.timer = { end: Date.now() + m * 60000 };
+      timed('[data-timer-stop]', `Timer started: ${plural(m, 'minute', 'minutes')}.`);
     });
     main.querySelector('[data-timer-add]')?.addEventListener('click', () => {
       if (!h.timer) return;
