@@ -834,7 +834,7 @@ From v0.108, a question that a yes can answer has Answer yes beside its fold. On
 
 ## 102. Audit 108, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.109 to v0.112 are done. With no answers from Harman yet, v0.112 drew step 4's relay in threes, for the visuals he asked for.
+Now: A plan for its round, and done: v0.109 to v0.113. With no answers from Harman yet, v0.112 drew step 4's relay in threes, for the visuals he asked for, and v0.113 put the pictures from step 1 to step 5, which a walk through them found.
 
 Audit 108 led with the accessibility user, with their own settings on. Wider text spacing cuts nothing off, and a focused control is never hidden entirely. Three gaps remain. The slide bar can cover most of a focused control (F99). Under wider spacing, ten drawn labels on the course at a glance run past their drawing's edge (F100). And the course asks leaders to build tools for colleagues, and pages for students, without asking that they be easy to read (F101).
 

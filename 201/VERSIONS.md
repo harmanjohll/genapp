@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.113 (15 Dec 2026): pictures from step 1 to step 5
+
+- For a leader who opens How it fits together, now with eleven pictures. They came in the order they were drawn, so the list opened on step 3, then went back to steps 1 and 2.
+- Now the list, and Next picture, go from step 1 to step 5, with the trace and what this app keeps at the end, as the toy problems and checks do. A check holds the order.
+
+Try it: #/diagrams
+
 ## v0.112 (15 Dec 2026): the relay in threes, drawn
 
 - For the room on step 4, where three of us pass a skill round in three roles, and for Harman, who asked for more visuals. Steps 2 and 4 had one picture each, and the relay's roles lived only in a long task line.

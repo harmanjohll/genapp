@@ -465,6 +465,9 @@ export const REVIEW = (() => {
     const count = slide && existsSync(join(APP, 'content/sessions', `${slide[1]}.md`)) ? readFileSync(join(APP, 'content/sessions', `${slide[1]}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0;
     if (!slide || !(Number(slide[2]) >= 1 && Number(slide[2]) <= count)) bad.push(`${d.title}: Taught in ${d.taught || 'nothing'}; name a slide that is there`);
   }
+  // In the order of the steps, the ones with no step last (v0.113).
+  const steps = list.map((x) => x.move || 9);
+  if (steps.some((s, i) => i && s < steps[i - 1])) bad.push(`the pictures show out of step order: ${list.map((x) => `${x.id} (${x.move || 'no step'})`).join(', ')}`);
   for (const sec of src.split(/^## /m).slice(1)) if (!list.some((x) => x.title === sec.split('\n')[0].trim())) bad.push(`"## ${sec.split('\n')[0].trim()}" does not read as a picture; a drawing needs its Id and the right number of steps`);
   // The schema: every key the code saves is named, and every key named is one the code saves.
   const keeps = list.find((x) => x.id === 'keeps');

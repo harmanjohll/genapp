@@ -49,9 +49,11 @@ function parseDiagram(sec) {
   return { id, title: sec.title, move: Number(f.move) || 0, taught, lede: renderMd(lede.join('\n')).html, steps, keys };
 }
 
+// In the order of the steps, as the toy problems and checks are, so a leader meets step 1's pictures first; the two
+// with no step, the trace and what the app keeps, come last (v0.113). Within a step, the file's order holds.
 export function parseDiagrams(src) {
   const { intro, list } = sections(src);
-  return { page: renderMd(intro), list: list.map(parseDiagram).filter(Boolean) };
+  return { page: renderMd(intro), list: list.map(parseDiagram).filter(Boolean).sort((a, b) => (a.move || 9) - (b.move || 9)) };
 }
 
 export const loadDiagrams = async () => parseDiagrams(await text('content/diagrams.md'));

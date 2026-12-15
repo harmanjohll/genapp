@@ -2,61 +2,7 @@
 
 Status: PROVISIONAL
 
-Eleven pictures of the big ideas in the course, from an agent's loop to what this app keeps on our phone. Each one builds a part at a time, so let's tap through at our own pace, and go back whenever we like.
-
-## What keeps an agent going?
-
-Id: loop
-Step: 3
-Taught in: #/slides/move3/4
-
-A tool answers once, whereas an agent keeps going until the work is done. It is like a student who checks each answer against the answer key, and tries again until it matches. Our part sits at both ends of its loop.
-
-### The goal
-We write the goal before it starts: what we want made, and for whom, with the check and the finish line written in.
-
-### Plan
-The agent plans the actions it will take.
-
-### Act
-It does the work, such as drafting, searching or counting.
-
-### Check
-It checks the work against the goal, with the check we wrote into the task.
-
-### Round again
-If the check does not hold yet, it goes round again, planning, acting and checking, without waiting for us.
-
-### Finish line
-When the check holds, it stops at the finish line and hands the work back to us, and we bring our own judgement to it.
-
-## What is an agent made of?
-
-Id: layers
-Step: 3
-Taught in: #/slides/move3/5
-
-Five layers, from the 101, with us on top. Each layer is a place where we can check, from the goal we set to what we let it reach.
-
-### You
-Tag: goal and judgement
-We set the goal, judge the result, and stay in command.
-
-### The harness
-Tag: runs the loop
-It runs the loop, so the agent plans, acts, checks and repeats.
-
-### Capabilities
-Tag: skills sit here
-What it can do, such as write, search and code. A skill sits here, like a stall's recipe card that anyone at the stall can cook from.
-
-### Connections
-Tag: connectors sit here
-What it can reach, such as our files, mail, calendar and the web. A connector is the stall's direct line to its suppliers, and this is where step 4 begins.
-
-### The model
-Tag: the engine
-The engine that reasons. Most of us know this layer and little else, and naming the other four turns the magic into parts we can govern.
+Eleven pictures of the big ideas in the course, in the order of the five steps, from where our data goes to what this app keeps on our phone. Each one builds a part at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## Where does our data go?
 
@@ -135,6 +81,60 @@ We read the draft as our reader would. Where it slips, we fix the rule that let 
 Tag: where step 4 begins
 Once the voice holds, the rules are worth keeping. Saved as a skill, they come with us to the next piece of writing, and step 4 picks up from there.
 
+## What keeps an agent going?
+
+Id: loop
+Step: 3
+Taught in: #/slides/move3/4
+
+A tool answers once, whereas an agent keeps going until the work is done. It is like a student who checks each answer against the answer key, and tries again until it matches. Our part sits at both ends of its loop.
+
+### The goal
+We write the goal before it starts: what we want made, and for whom, with the check and the finish line written in.
+
+### Plan
+The agent plans the actions it will take.
+
+### Act
+It does the work, such as drafting, searching or counting.
+
+### Check
+It checks the work against the goal, with the check we wrote into the task.
+
+### Round again
+If the check does not hold yet, it goes round again, planning, acting and checking, without waiting for us.
+
+### Finish line
+When the check holds, it stops at the finish line and hands the work back to us, and we bring our own judgement to it.
+
+## What is an agent made of?
+
+Id: layers
+Step: 3
+Taught in: #/slides/move3/5
+
+Five layers, from the 101, with us on top. Each layer is a place where we can check, from the goal we set to what we let it reach.
+
+### You
+Tag: goal and judgement
+We set the goal, judge the result, and stay in command.
+
+### The harness
+Tag: runs the loop
+It runs the loop, so the agent plans, acts, checks and repeats.
+
+### Capabilities
+Tag: skills sit here
+What it can do, such as write, search and code. A skill sits here, like a stall's recipe card that anyone at the stall can cook from.
+
+### Connections
+Tag: connectors sit here
+What it can reach, such as our files, mail, calendar and the web. A connector is the stall's direct line to its suppliers, and this is where step 4 begins.
+
+### The model
+Tag: the engine
+The engine that reasons. Most of us know this layer and little else, and naming the other four turns the magic into parts we can govern.
+
 ## What does the AI need from us?
 
 Id: needs
@@ -210,6 +210,7 @@ In Settings, then Pages, we choose Deploy from a branch, pick main and the root,
 ### Open the link
 Tag: after a minute or two
 After a minute or two the tool is live at our own github.io address. Anyone with the link can open it, even from a private repository on a paid account. If the page comes up blank, we check its name, where it sits, and that the repository is public.
+
 ## What happens once it is live?
 
 Id: spread
