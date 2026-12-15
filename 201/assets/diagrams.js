@@ -277,7 +277,7 @@ function stepCaption(d, at) {
   const s = d.steps[at - 1];
   return `
         <p class="dg-count">Part ${at} of ${d.steps.length}</p>
-        <h3 class="dg-step-h">${esc(s.label)}</h3>
+        <h2 class="dg-step-h">${esc(s.label)}</h2>
         <p class="dg-step-body">${inline(s.body)}</p>`;
 }
 

@@ -879,6 +879,7 @@ try {
   await mapFlow();
   await mindsFlow();
   await drawnTextFlow();
+  await openingFlow();
   await recordFlow();
   await certificateFlow();
   await todayMenuFlow();
@@ -968,10 +969,10 @@ async function flows() {
     await p.setInputFiles('[data-restore]', backupPath);
     await p.waitForSelector('.entry');
     if ((await count()) !== 1) problems.push('restore did not bring the entry back');
-    if (!/Restored 1 entry/.test(await p.textContent('[role=status]'))) problems.push('restore gave no message');
+    if (!/Restored 1 entry/.test(await p.textContent('main [role=status]'))) problems.push('restore gave no message');
 
     await p.setInputFiles('[data-restore]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') });
-    await p.waitForFunction(() => /not a journal backup/.test(document.querySelector('[role=status]').textContent));
+    await p.waitForFunction(() => /not a journal backup/.test(document.querySelector('main [role=status]').textContent));
     if ((await count()) !== 1) problems.push('a bad file changed the journal');
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
@@ -1054,7 +1055,7 @@ async function flows() {
     await r.reload({ waitUntil: 'networkidle' });
     await r.click('summary:has-text("Keep or move")');
     await r.setInputFiles('[data-restore]', backupPath);
-    await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('[role=status]').textContent));
+    await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('main [role=status]').textContent));
     await openScreen(r, `#/plans/30`);
     if ((await r.inputValue('#p-s1')) !== 'Write the skill') pl.push('the restored plan lost its steps');
 
@@ -1273,8 +1274,8 @@ async function flows() {
     if (backup) {
       await openScreen(s7, `#/journal`);
       await s7.setInputFiles('[data-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
-      await s7.waitForFunction(() => /Restored/.test(document.querySelector('[role=status]')?.textContent || ''));
-      if (!/1 showcase card/.test(await s7.textContent('[role=status]'))) sc.push('the restore does not mention the showcase card');
+      await s7.waitForFunction(() => /Restored/.test(document.querySelector('main [role=status]')?.textContent || ''));   // main's own; the opening line is a status too (v0.74)
+      if (!/1 showcase card/.test(await s7.textContent('main [role=status]'))) sc.push('the restore does not mention the showcase card');
       await openScreen(s7, `#/showcase`);
       if (!/Ready to show/.test(await s7.textContent('.plan >> nth=0'))) sc.push('the restored card is not on the new phone');
     }
@@ -2718,6 +2719,42 @@ async function drawnTextFlow() {
   await ctx.close();
   if (problems.length) fail('flow     drawn words: 12px at the least on a phone, in every picture, map and mind map', problems);
   else pass(`flow     drawn words: 12px at the least on a phone, in every picture, map and mind map (${measured} measured)`);
+}
+
+// A slow screen says it is opening, in a line a screen reader reads out, and a quick one says nothing (audit 73, F71).
+async function openingFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('201:group', JSON.stringify('chats')); } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  try {
+    await openScreen(p, '#/menu');
+    const line = () => p.evaluate(() => { const o = document.getElementById('opening'); return { text: o.textContent, shown: !!o.getClientRects().length, role: o.getAttribute('role'), outside: !o.closest('main') }; });
+    let o = await line();
+    if (o.role !== 'status' || !o.outside) problems.push(`the opening line is not a status outside the screen: ${JSON.stringify(o)}`);
+    if (o.text || o.shown) problems.push(`a quick screen shows the opening line: ${JSON.stringify(o)}`);
+    const cdp = await ctx.newCDPSession(p);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 300, downloadThroughput: 200 * 1024, uploadThroughput: 200 * 1024 });
+    await p.evaluate(() => { location.hash = '#/map'; });
+    await p.waitForTimeout(1200);
+    o = await line();
+    if (!/^Opening the course at a glance\. On slow wifi, this can take a few seconds\.$/.test(o.text) || !o.shown) problems.push(`a slow screen does not say it is opening: ${JSON.stringify(o)}`);
+    await p.waitForSelector('main[data-drawn="#/map"]', { timeout: 60000 });
+    o = await line();
+    if (o.text || o.shown) problems.push(`the opening line stays once the screen is drawn: ${JSON.stringify(o)}`);
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await openScreen(p, '#/diagrams/voice');
+    const hs = await p.$$eval('main h1, main h2, main h3', (l) => l.map((h) => h.tagName));
+    if (hs[0] !== 'H1' || hs.includes('H3') && !hs.includes('H2')) problems.push(`a picture's headings skip a level: ${hs.join(' ')}`);
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     a slow screen says it is opening, read out; a quick one says nothing', problems);
+  else pass('flow     a slow screen says it is opening, read out; a quick one says nothing');
 }
 
 async function recordFlow() {

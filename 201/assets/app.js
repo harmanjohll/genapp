@@ -64,6 +64,10 @@ const minds = styled('pictures', async (rest, c) => (await mindsModule()).minds(
 const reset = async (rest) => (await resetModule()).reset(rest);
 
 const main = document.getElementById('main');
+// A screen that takes more than half a second says so, in words a screen reader reads out (v0.74, audit 73, F71).
+const opening = document.getElementById('opening');
+const OPENING = { map: 'the course at a glance', minds: 'the mind map', diagrams: 'the picture', toys: 'the toy problem', checks: 'the knowledge check', slides: 'the slides', record: 'your record', review: 'the review list', practice: 'the practice task', examples: 'the example', schedule: 'every session', read: 'the page', moves: 'the five steps', runsheet: 'the run sheet' };
+const SLOW_MS = 500;
 const menuLink = document.getElementById('menu-link');
 const params = new URLSearchParams(location.search);
 const PREVIEW_DATE = params.get('on');   // ?on=2027-03-09 shows the app as it will look that day
@@ -114,12 +118,15 @@ async function render() {
   document.documentElement.dataset.view = name;   // the screen view sets its own size of type
 
   main.setAttribute('aria-busy', 'true');
+  const slow = setTimeout(() => { if (location.hash === drawing) opening.textContent = `Opening ${OPENING[name] || 'the next screen'}. On slow wifi, this can take a few seconds.`; }, SLOW_MS);
   try {
     main.innerHTML = await view(rest, ctx);
   } catch (err) {
     console.warn(err);
     main.innerHTML = failed();
   }
+  clearTimeout(slow);
+  if (location.hash === drawing) opening.textContent = '';
   main.removeAttribute('aria-busy');
   wire(name);
   if (name === 'journal') await journalModule().then((m) => m.wireJournal(main, ctx));

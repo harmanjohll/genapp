@@ -44,6 +44,9 @@ body {
 .skip:focus { top: var(--space); }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* A screen still opening says so (v0.74, F71); empty, it takes no room. */
+.opening { position: sticky; top: 0; z-index: 5; margin: 0; padding: 0.75rem 1rem; background: var(--accent); color: var(--accent-ink); font-weight: 600; text-align: center; }
+.opening:empty { display: none; }
 
 .bar {
   display: flex;
