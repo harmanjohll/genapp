@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP, pass, fail, writingProblems, clip } from '../lib.mjs';
 import { decodeQr, readIcs, icsLineProblems } from '../content.mjs';
-import { newContext, openScreen, axeScan } from '../env.mjs';
+import { newContext, openScreen, axeScan, base } from '../env.mjs';
 
 // ---------- flows: what a leader does, end to end ----------
 
@@ -586,3 +586,52 @@ export async function termsFlow() {
   if (pr.length) fail('flow     a plain meaning beside each special word', pr); else pass('flow     a plain meaning beside each special word');
 }
 
+
+// ---------- Pass it on (v0.91, audit 88, F87): the share sheet, or a copied link, with the address only ----------
+export async function passFlow() {
+  // A practice task and a toy problem each pass on their own address, from whatever address we opened them at:
+  // no preview date, no group, no Go further part. With a share sheet it opens the sheet; with none, or
+  // when the sheet refuses, it copies the link; when we close the sheet, it does nothing.
+  const pr = [];
+  const errs = [];
+  const sheet = {
+    none: () => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; },
+    yes: () => { Navigator.prototype.share = async function (d) { window.shared = d; }; Navigator.prototype.canShare = () => true; },
+    shut: () => { Navigator.prototype.share = async function () { throw new DOMException('closed', 'AbortError'); }; },
+  };
+  try {
+    const c0 = await newContext();
+    const p0 = await c0.newPage();
+    await openScreen(p0, '#/toys');
+    const toy = (await p0.getAttribute('main a[href^="#/toys/"]', 'href')) || '';
+    await c0.close();
+    for (const [from, want, what] of [['?group=days&on=2027-02-24#/practice/move3/further', '#/practice/move3', 'task'], [`?group=chats&on=2027-02-24${toy}`, toy, 'toy problem']]) {
+      const url = `${base}/201/${want}`;
+      for (const [kind, init] of Object.entries(sheet)) {
+        const c = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+        await c.addInitScript(init);
+        const p = await c.newPage();
+        p.on('pageerror', (e) => errs.push(e.message));
+        await openScreen(p, from);
+        const b = p.locator('main .pass-on button');
+        const label = (await b.textContent()).trim();
+        if (label !== `Pass this ${what} on`) pr.push(`${from}: the button reads "${label}"`);
+        await p.evaluate(() => navigator.clipboard.writeText('nothing yet'));
+        await b.click();
+        await p.waitForTimeout(300);
+        const got = await p.evaluate(async () => ({ shared: window.shared || null, copied: await navigator.clipboard.readText(), said: document.querySelector('main .pass-note').textContent, h1: document.querySelector('main h1').textContent.trim() }));
+        const where = `${from}, ${kind === 'none' ? 'with no share sheet' : kind === 'yes' ? 'with a share sheet' : 'closing the sheet'}`;
+        if (kind === 'none' && (got.copied !== url || !/^Copied the link\./.test(got.said) || (await b.textContent()) !== 'Link copied')) pr.push(`${where}: copied "${got.copied}" and said "${got.said}"; want ${url}, and to say so`);
+        if (kind === 'yes' && (!got.shared || got.shared.url !== url || got.shared.title !== got.h1 || got.copied !== 'nothing yet' || !/^Passed on/.test(got.said))) pr.push(`${where}: shared ${JSON.stringify(got.shared)} and said "${got.said}"; want ${url} with the title "${got.h1}", and nothing copied`);
+        if (kind === 'shut' && (got.copied !== 'nothing yet' || got.said)) pr.push(`${where}: copied "${got.copied}" and said "${got.said}"; want nothing`);
+        if (kind === 'none') pr.push(...writingProblems(got.said).map((w) => `${where}: ${w}`));
+        await c.close();
+      }
+    }
+  } catch (e) {
+    pr.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) pr.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     pass a task or a toy problem on: the share sheet, or a copied link, with its address only';
+  if (pr.length) fail(name, pr); else pass(name);
+}

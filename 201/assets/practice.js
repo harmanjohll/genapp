@@ -11,6 +11,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
+import { passOn, wirePass } from './pass.js';
 
 const KEYS = new Set(['move', 'step', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
 const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
@@ -151,6 +152,7 @@ function taskPage(page, tasks, data, n, further) {
     ${t.checked ? `<p class="checked">Checked ${esc(t.checked)}</p>` : ''}
     ${line('From:', t.from)}
     <p class="visually-hidden" id="copy-note" role="status"></p>
+    ${passOn('task', `#/practice/move${n}`)}
     <p class="actions">${next ? `<a class="button" href="#/practice/move${next.move}">Next: ${inline(next.title)}</a> ` : ''}<a class="button${next ? ' quiet' : ''}" href="#/practice">All practice tasks</a></p>`;
 }
 
@@ -161,6 +163,7 @@ async function copy(text) {
 }
 
 export function wirePractice(main) {
+  wirePass(main);
   const note = main.querySelector('#copy-note');
   const say = (msg) => { if (note) note.textContent = msg; };
 
