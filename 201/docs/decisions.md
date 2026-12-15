@@ -41,7 +41,7 @@ The course
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
-- The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between. Its timer runs for the minutes we set, starting at the slide's time, so a coffee chat's shorter build block runs as the run sheet plans (92, 94).
+- The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between. Its timer runs for the minutes we set, starting at the slide's time, so a coffee chat's shorter build block runs as the run sheet plans, and its slide names both lengths (92, 94, 95).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
@@ -734,7 +734,7 @@ From v0.98, the questions come in the order their pages are needed, newest first
 
 ## 90. Audit 98, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.99 to v0.102 are done.
+Now: A plan for its round, and done: v0.99 to v0.103. No answers had come from Harman, so v0.100 took the Chat 1 walk and its jumps (decision 92), v0.101 made answering easy (decision 93), and v0.102 and v0.103 took what the walk found (decisions 94, 95).
 
 Audit 98 led with the data and security officer, a month before Chat 1. Nothing a leader writes reaches the relay, and the live check proves with forged messages that a phone shows no stranger's words. Three gaps remain. The console counts any answer with a well formed id, and gives no sign when strangers add some (F92). The public schedule will soon name each venue (F93). And the relay check tests the laptop's network, which may not be the leaders' wifi (F94).
 
@@ -771,3 +771,11 @@ Now: Holds.
 Walking Chat 1 for v0.100, we found the run sheet gives build block one 30 minutes in a coffee chat, while its slide says 45. The console's timer could start only at the slide's time, so a facilitator had to stop it by hand, and the big screen counted the wrong minutes for the room.
 
 From v0.102, the console's timer box has a Minutes box, set to the slide's time. A facilitator can change it before starting, from one minute to sixty, and the button says how long the timer will run. The run sheet's build rows say to set 30 minutes, and the Chat 1 check reads that number from the run sheet, sets it, and checks the relay carries that many minutes. Security: no change; the relay carries the same minutes left.
+
+## 95. The slide names the coffee chat's minutes (15 Dec 2026, Claude)
+
+Now: Holds.
+
+v0.102 let the console's timer run for the run sheet's 30 minutes in a coffee chat. Build time slide 4 still said 45 minutes, on every phone and on the big screen, beside a timer counting down from 30.
+
+From v0.103, the slide's task names both lengths, 45 minutes on a full day or 30 in a coffee chat, and its notes ask the facilitator to set 30 first. A new check reads every timer the run sheet sets and fails if its slide's task or notes name other minutes. Security: no change.

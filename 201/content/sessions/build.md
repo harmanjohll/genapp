@@ -39,9 +39,9 @@ Notes: Show the table map from the console now, if you have set it up, and leave
 
 Time: 45 minutes
 
-Task: 45 minutes. Pick the part of your hour you will build for, and get a first version working from start to finish, however rough. Use public information or made up data only; anything official or sensitive goes to Pair or AIBots. When something breaks, write down what broke and what you tried.
+Task: 45 minutes on a full day, or 30 in a coffee chat. Pick the part of your hour you will build for, and get a first version working from start to finish, however rough. Use public information or made up data only; anything official or sensitive goes to Pair or AIBots. When something breaks, write down what broke and what you tried.
 
-Notes: Start the timer, and say the time aloud as it starts and again with a minute to go. Walk the room, and look for anyone who has not typed for five minutes.
+Notes: In a coffee chat, set the timer to 30 minutes first. Start it, and say the time aloud as it starts and again with a minute to go. Walk the room, and look for anyone who has not typed for five minutes.
 
 ---
 
