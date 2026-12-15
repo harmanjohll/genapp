@@ -11,6 +11,7 @@ Like the knowledge checks, each try is kept on this phone with its date and scor
 ## Where does it go?
 
 Id: data
+Name: The data line
 Step: 1
 Kind: sort
 Bins: A general AI tool | Pair or AIBots | Not on any AI
@@ -62,6 +63,7 @@ Why: A public page is open work, and a plainer version of it is a quick win.
 ## What would we change before it goes out?
 
 Id: draft
+Name: The parent letter
 Step: 1
 Kind: flag
 Lines: The letter
@@ -104,6 +106,7 @@ Fine: It signs off as the notes ask.
 ## What would we change in the note after a breach?
 
 Id: breach
+Name: The breach note
 Step: 1
 Kind: flag
 Lines: The note
@@ -144,6 +147,7 @@ Change: A breach is not ours to absorb. Policy is to escalate and bring in the r
 ## Did the plainer version keep every fact?
 
 Id: plain
+Name: The plainer version
 Step: 2
 Kind: flag
 Lines: The plainer version
@@ -186,6 +190,7 @@ Fine: It sums up the rule, and keeps the three school days.
 ## Did the draft keep our voice?
 
 Id: voice
+Name: Our voice
 Step: 2
 Kind: flag
 Lines: The draft
@@ -234,6 +239,7 @@ Change: The fifth rule asks us to close with what happens next, and when. Soon g
 ## Goal, check or finish line?
 
 Id: loop
+Name: Goal, check, finish line
 Step: 3
 Kind: sort
 Bins: The goal | The check | The finish line
@@ -281,6 +287,7 @@ Why: It tests the agent's own work, a few replies at a time, so it is the check.
 ## What would we fix in the agent's summary?
 
 Id: survey
+Name: The survey summary
 Step: 3
 Kind: flag
 Lines: The agent's summary
@@ -324,6 +331,7 @@ Fine: It points one theme to one action, as the prompt asked, and it goes back t
 ## What would the Governor change in this skill?
 
 Id: skill
+Name: The Governor's skill
 Step: 4
 Kind: flag
 Lines: The skill
@@ -364,6 +372,7 @@ Fine: The Governor's question, what should never go into a general AI tool, is a
 ## Skill, connector, memory or Project?
 
 Id: needs
+Name: What the AI needs
 Step: 4
 Kind: sort
 Bins: A skill | A connector | Memory | A Project
@@ -407,6 +416,7 @@ Why: Another bundle for one piece of work. In concept it is much like an AIBot w
 ## Is this showcase turn ready?
 
 Id: turn
+Name: The showcase turn
 Step: 5
 Kind: flag
 Lines: The showcase turn
@@ -447,6 +457,7 @@ Change: Class lists are student data, so they stay off a public page and off gen
 ## What would we fix before we share the link?
 
 Id: fix
+Name: Before we share the link
 Step: 5
 Kind: sort
 Bins: The file's name or place | The repository | The Pages setting | Wait, then reload | Take it down

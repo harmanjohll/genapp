@@ -262,7 +262,7 @@ async function nextFor(m) {
   }
   const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
   const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '';
+  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy.label} ${toy.title}` : toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '';
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.
@@ -427,7 +427,7 @@ async function moves() {
       ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this step</a></p>` : ''}
       <p><a href="#/checks/move${m.n}">Check yourself on this step<span class="visually-hidden">, step ${m.n}</span></a></p>
       <p><a href="#/minds/move${m.n}">See this step as a mind map<span class="visually-hidden">, step ${m.n}</span></a></p>
-      ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
+      ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.label ? `${t.label} ${t.title}` : t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
       ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a step at a time.</p>`).join('')}
     </li>`).join('');
   return `

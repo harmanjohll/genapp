@@ -55,7 +55,7 @@ export function gather(data, share, toyList = []) {
   const toys = toyList.map((t) => {
     const list = toyKept.of(t.id);
     const b = best(list);
-    return { id: t.id, title: t.title, move: t.move, toy: b ? { best: b, tries: list.length, passed: b.score >= passMark(share, b.of) } : null, list };
+    return { id: t.id, title: t.label ? `${t.label} ${t.title}` : t.title, move: t.move, toy: b ? { best: b, tries: list.length, passed: b.score >= passMark(share, b.of) } : null, list };
   });
 
   // The showcases a leader is due at: their group's, or every group's if they have not picked one.

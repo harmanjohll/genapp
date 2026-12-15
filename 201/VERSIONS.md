@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.70 (15 Dec 2026): the toy problems, indexed and named
+
+- Harman asked for the toy problems to be indexed and named (audit 68, F65). Each now has a label, its step's letter in REACH and its place in that step, by the slide where we learn it: R1, R2 and R3 for Root, E1 and E2 for Experiment, and on to H2 for Help. Each has a short name too, such as R1 The data line.
+- The list opens with an index of all eleven, under their steps, and says which are passed. The label shows on each problem, in Your record, on Today, on the five steps and on the mind maps, so a leader can say "I did R2" at their table.
+- The labels come from the content: a new toy problem, or a slide moved, numbers itself. The checks fail a toy problem with no name, a label used twice, or a letter that does not match its step.
+
+Try it: #/toys
+
 ## v0.69 (15 Dec 2026): five steps, named REACH
 
 - Harman chose new names for the course's backbone (decision 63). The five moves are now five steps, one word each: Root, Experiment, Assign, Connect and Help. Their first letters spell REACH. Only Connect is shared with his school's own REACH, and the course keeps its name, AI and Leadership 201.

@@ -190,6 +190,7 @@ Needed: step 1
 - New in v0.62. A second problem for step 5, on slide 4's five steps: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to step 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
 - New in v0.68. The breach problem now links to step 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
+- New in v0.70. Every problem has a label, from its step's letter and its slide (R1, R2, E1 and on), and a short name in the index, such as The data line and The breach note. The names are ours. Would you call any of them something else?
 
 ## sessions/index.md
 

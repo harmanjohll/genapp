@@ -332,8 +332,28 @@ const REVIEW = (() => {
     if (toyScore(t, right.map((a, i) => (i ? a : (a + 1) % t.bins.length))) !== t.items.length - 1) bad.push(`${title}: one wrong answer does not cost one mark`);
   }
   if (!toys.length) bad.push('content/toys.md holds no toy problem');
+  {
+    const { parseMoves } = await import(pathToFileURL(join(APP, 'assets/schedule.js')).href);
+    const moves = parseMoves(readFileSync(join(APP, 'content/moves.md'), 'utf8'));
+    const labelled = (await import(pathToFileURL(join(APP, 'assets/toys.js')).href)).parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8'), moves).toys;
+    const seen = new Set();
+    for (const t of labelled) {
+      if (!t.name) bad.push(`${t.id} has no Name line, the short name in the index`);
+      else if (t.name.length > 28) bad.push(`${t.id}: its name, "${t.name}", runs past 28 characters`);
+      if (!/^[A-Z][1-9]$|^[1-5]\.[1-9]$/.test(t.label || '')) bad.push(`${t.id} is labelled "${t.label}", want a letter and a number, such as R1`);
+      if (seen.has(t.label)) bad.push(`two toy problems are labelled ${t.label}`);
+      seen.add(t.label);
+      const word = moves[t.move] && moves[t.move].name;
+      if (word && (t.label || '')[0] !== word[0].toUpperCase()) bad.push(`${t.id} is labelled ${t.label}, but its step is ${word}`);
+    }
+    for (const n of Object.keys(moves)) {
+      const mine = labelled.filter((t) => t.move === Number(n));
+      const at = mine.map((t) => Number((t.taught.match(/\/(\d+)$/) || [])[1]) || 99);
+      if (mine.some((t, k) => !t.label.endsWith(String(k + 1))) || at.some((x, i) => i && x < at[i - 1])) bad.push(`step ${n}'s toy problems run ${mine.map((x) => x.label).join(', ')}, not in the order of its slides`);
+    }
+  }
   if (bad.length) fail('toys     every toy problem reads, with its answers, why, its data, and where we learn it', bad);
-  else pass(`toys     every toy problem reads, with its answers, why, its data, and where we learn it: ${toys.length} problems`);
+  else pass(`toys     every toy problem reads, with its answers, why, its data, where we learn it, a label and a name: ${toys.length} problems`);
 }
 
 // ---------- the room points to the checks (v0.57, audit 56, F55) ----------
@@ -2156,6 +2176,15 @@ async function toysFlow() {
     await p.waitForSelector('.toy-item');
     if (!new RegExp(`0 of ${toys.length} toy problems passed`).test(await p.textContent('.checks-count'))) problems.push(`a fresh list says "${(await p.textContent('.checks-count')).trim()}"`);
     if ((await p.$$('.toy-item')).length !== toys.length) problems.push('the list does not show every toy problem');
+    {
+      const { parseMoves } = await import(pathToFileURL(join(APP, 'assets/schedule.js')).href);
+      const labelled = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8'), parseMoves(readFileSync(join(APP, 'content/moves.md'), 'utf8'))).toys;
+      const index = await p.$$eval('.toy-index-list a', (as) => as.map((a) => [a.getAttribute('href'), a.textContent.replace(/\s+/g, ' ').trim()]));
+      const want = labelled.map((t) => [`#/toys/${t.id}`, `${t.label} ${t.name}`]);
+      if (JSON.stringify(index) !== JSON.stringify(want)) problems.push(`the index reads ${JSON.stringify(index)}, want ${JSON.stringify(want)}`);
+      const cards = await p.$$eval('.toy-item .toy-label', (ls) => ls.map((l) => l.textContent.trim()));
+      if (cards.join() !== labelled.map((t) => t.label).join()) problems.push(`the cards are labelled ${cards.join(', ')}, want ${labelled.map((t) => t.label).join(', ')}`);
+    }
     const v0 = await axeScan(p);
     if (v0.length) problems.push(...v0.map((v) => `axe on the toy problems: ${v}`));
 
@@ -2267,7 +2296,7 @@ async function ladderFlow() {
     ['nothing tried', {}, /^Try the practice task for step 1$/, false],
     ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on step 1, in five questions$/, true],
     ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on step 1 again, in five questions$/, true],
-    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Where does it go\? A toy problem on step 1, about five minutes\.$/, true],
+    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^R1 Where does it go\? A toy problem on step 1, about five minutes\.$/, true],
     ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: allPassed }, null, true],
   ];
   const errs = [];
@@ -2649,10 +2678,10 @@ async function recordFlow() {
     const rows = await p.$$eval('.record-move', (ss) => ss.map((x) => [...x.querySelectorAll('tr')].map((r) => [...r.cells].map((c) => c.textContent.trim()).join(' ').replace(/\s+/g, ' '))));
     const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
-    if (!rows[5] || rows[5][0] !== 'Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
+    if (!rows[5] || rows[5][0] !== 'R1 Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
     if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
     const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
-    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for step 3$/.test(events[0]) || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
+    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘R1 Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for step 3$/.test(events[0]) || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
     if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
     const v = await axeScan(p);
     if (v.length) problems.push(...v.map((x) => `axe on the record: ${x}`));
@@ -2660,7 +2689,7 @@ async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on step 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  R1 Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on step 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
