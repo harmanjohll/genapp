@@ -19,7 +19,7 @@ Data and safety
 
 - While there is no server, nothing personal leaves the phone (5).
 - The journal is private and shares by copy only (12). Plans, showcase cards, checks, toy problems and practice ticks stay on the phone and travel in the backup (18, 22, 24, 29, 51, 52, 53).
-- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45).
+- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept (85).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
@@ -680,3 +680,19 @@ Now: Holds.
 Two gaps turned up while building v0.90 to v0.92. Chat 1 is our opening, and teaches no step. So a leader who tried the step 1 task before Chat 1, on their own, was never offered its check: Today offers the steps our sessions have met, then the coming session's, and before Chat 1 there are neither. And a leader with everything done before the first chat saw one toy problem where Today had room for two, since the warm up and the session's own toy problem were the same.
 
 From v0.93, a step a leader started on their own, with its check not yet passed, comes first in What comes next, under Let's finish what we started on step 1. Before the first session, a leader who has started gets both places, with the first toy problem left on each step not yet offered, so each step still has one line. After the first session, Today keeps to one line on each step, as the check on that holds. Security: no change; Today reads only what this phone already keeps.
+
+## 84. Audit 93, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.94 is done.
+
+Audit 93 led with the facilitator running the room, a month before Chat 1. The live check proves 100 phones, a drop and a reload on a local relay, and the console names what to do when the relay fails. Four gaps remain. Chat 1 runs the opening slides, about 75 minutes, in a two hour slot with no plan for the rest (F88). After a drop, every phone tries again within the same half second, at a public broker that limits how fast connections arrive (F89). A facilitator cannot test a network without opening a room and joining it from a phone (F90). And a screen reader arriving at Go further hears no task name (F91).
+
+The order: v0.94 adds a relay check to the console; v0.95 spreads the phones' retries; v0.96 names the task at Go further; v0.97 is kept for Harman's answers, with Chat 1's plan first; v0.98 for what the others find. Then audit 98, led by the data and security officer. Security: v0.94's check sends one random word, and v0.95 lowers the load on the public relay.
+
+## 85. Check the relay from here (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 93 found that the only way to test the live room on a network was to open a room, join it from a phone and answer a poll (F90). A facilitator a month out, at school or at a venue, should be able to find out in seconds.
+
+From v0.94, the console's wifi card has Check the relay from here. It connects to the relay, sends one random word to a topic of its own, and waits to hear it back. It then says how many seconds that took, or, after two failed tries or ten seconds, that this network may block the relay, with the fallback. Security: the word is random, the topic is random, nothing else travels, and nothing is kept on the laptop; a check holds that last part.

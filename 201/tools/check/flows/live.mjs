@@ -1,7 +1,7 @@
 // The live room: a facilitator, one phone and a hundred simulated ones, and what shows with no relay.
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, clip } from '../lib.mjs';
+import { APP, pass, fail, clip, writingProblems } from '../lib.mjs';
 import { decodeQr } from '../content.mjs';
 import { base, wss, relay, newContext, axeScan, openScreen } from '../env.mjs';
 
@@ -365,4 +365,35 @@ export async function fallbackFlow() {
   await ctx.close();
   problems.push(...errs);
   if (problems.length) fail('flow     no relay: the fallback is named', problems); else pass('flow     no relay: the fallback is named');
+}
+
+// ---------- Check the relay from here (v0.94, audit 93, F90): a working relay answers, a closed one is named ----------
+export async function relayCheckFlow() {
+  const problems = [];
+  const errs = [];
+  for (const [kind, url, want] of [['a working relay', null, /^The relay answered in \d+\.\d seconds, so the live room can work on this network\.$/], ['a closed relay', 'ws://127.0.0.1:9/mqtt', /^Nothing came back, so this network may block the relay\./]]) {
+    const ctx = await newContext({ viewport: { width: 1280, height: 800 } });
+    if (url) await ctx.addInitScript((u) => localStorage.setItem('201:relay', JSON.stringify(u)), url);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errs.push(`${kind}: ${e.message}`));
+    try {
+      await openScreen(p, '#/host');
+      const before = await p.evaluate(() => Object.keys(localStorage).sort().join());
+      const t0 = Date.now();
+      await p.click('[data-relay-check]');
+      if (!/^Checking/.test(await p.textContent('#relay-said'))) problems.push(`with ${kind}, the check does not say it is checking`);
+      await p.waitForFunction(() => !/^Checking/.test(document.querySelector('#relay-said').textContent), null, { timeout: 12000 });
+      const said = (await p.textContent('#relay-said')).trim();
+      if (!want.test(said)) problems.push(`with ${kind}, the check says "${said}"`);
+      if (url && Date.now() - t0 > 11000) problems.push(`with ${kind}, the check took ${Date.now() - t0} ms; want ten seconds at most`);
+      problems.push(...writingProblems(said).map((w) => `with ${kind}: ${w}`));
+      if (await p.evaluate(() => Object.keys(localStorage).sort().join()) !== before) problems.push(`with ${kind}, the check kept something on this laptop`);
+    } catch (e) {
+      problems.push(`with ${kind}, stopped: ${e.message.split('\n')[0]}`);
+    }
+    await ctx.close();
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     check the relay from here: a working relay answers in seconds, a closed one is named, and nothing is kept';
+  if (problems.length) fail(name, problems); else pass(name);
 }

@@ -223,3 +223,35 @@ export function joinRoom({ code, role, url, onMessage = () => {}, onStatus }) {
     get ready() { return conn.ready; },
   };
 }
+
+// ---------- a check: can this network reach the relay? (v0.94, audit 93, F90) ----------
+// A facilitator can test a network in a few seconds without opening a room. It sends one random word to a topic of
+// its own, and waits to hear it back. Nothing else travels, and nothing is kept.
+
+export function checkRelay({ url = RELAY, wait = 10000, giveUp = 2 } = {}) {
+  return new Promise((resolve) => {
+    const topic = `${NS}/check/${newId()}`;
+    const word = newId();
+    const t0 = Date.now();
+    let timer = null;
+    let conn = null;
+    let done = false;
+    const finish = (ok) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      conn?.close();
+      resolve({ ok, ms: Date.now() - t0 });
+    };
+    timer = setTimeout(() => finish(false), wait);
+    conn = connect({
+      url,
+      topics: [topic],
+      onStatus(s, tries) {
+        if (s === 'open') conn.publish(topic, word);
+        else if (s === 'retrying' && tries >= giveUp) finish(false);
+      },
+      onMessage(t, raw) { if (t === topic && raw === word) finish(true); },
+    });
+  });
+}
