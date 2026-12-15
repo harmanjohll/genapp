@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.88 (15 Dec 2026): the questions waiting for Harman, in one place
+
+- For Harman, with ten minutes between meetings. Audit 83 kept this version for his review. The review list holds 29 pages and 39 questions among them, so finding what needs his answer meant reading every page's list.
+- Now the review list opens with Questions waiting for you: every question added as a version changed what a leader meets, newest first. Five show, the rest fold, and each links to its page. A question leaves once its page is approved.
+- A check reads the review list's file and fails if the questions are missing, out of order, or show more than five before a tap.
+
+Try it: #/review
+
 ## v0.87 (15 Dec 2026): a marked word, said aloud as it opens
 
 - For a leader who listens with VoiceOver or TalkBack (audit 83, F82). A marked word is a button that shows its meaning beside it. WebKit reports say VoiceOver on recent iPhones stopped saying when a button opens, so a tap might bring silence.

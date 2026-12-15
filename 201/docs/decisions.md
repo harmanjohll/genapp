@@ -34,7 +34,7 @@ The course
 - The backbone is five steps, REACH: Root, Experiment, Assign, Connect, Help. A step is one of the five and nothing else (63, 65).
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
 - The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
-- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands (7, 9, 37).
+- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, newest first (7, 9, 37, 77).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
@@ -580,7 +580,7 @@ Headings, links, answer options, quoted prompts to copy, folded or hidden parts,
 
 ## 72. Audit 83, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.84 to v0.87 are done.
+Now: A plan for its round, now done.
 
 Audit 83 led with the time poor sceptic, with Harman's lens of ease of use and a clear flow. Today is short, and every screen opens in under 7 seconds on slow wifi. Three gaps remain on Today. The day after a session, it moves on to the coming session's steps and drops the ones just taught (F79). It names no time on what it offers, and a practice task takes about 15 minutes (F80). Before the first session, it has nothing to try (F81). Nobody has heard a marked word on a screen reader yet (F82).
 
@@ -619,3 +619,11 @@ Now: Holds.
 Audit 83 found that nobody has heard a marked word on a screen reader (F82). Looking into it, we found WebKit reports that VoiceOver on iPhones from iOS 18.1 stopped saying when a button opens or closes ([WebKit bug 284804](https://bugs.webkit.org/show_bug.cgi?id=284804), read through a search summary on 15 Dec 2026). A VoiceOver user who taps a marked word might then hear nothing, and not know a meaning had appeared.
 
 From v0.87, each screen with marked words has one quiet status line, hidden from sight. When a meaning opens, the line says the word and its meaning; when it closes, the line goes quiet. The screen reader guide now asks a tester to listen to the word agent on the step 3 practice task. Security: no change; nothing is stored or sent.
+
+## 77. The questions waiting for Harman, at the top of the review list (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 83 kept v0.88 for Harman's review. His review list holds 29 pages in the order leaders need them, and 39 questions spread among them, each added as a version changed what a leader meets. A principal with ten minutes would have to read every page's list to find what needs his answer.
+
+From v0.88, the review list opens with Questions waiting for you: every line on it that starts New in and asks something, on a page still in draft, newest first. Five show, the rest fold, and each links to its page. A question leaves once its page is approved. Security: no change; the list reads files that are already public.
