@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. The shortfalls make a good bridge into this hour, since each one is a check waiting to be written.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed. The shortfalls make a good bridge into this hour, since each one is a check waiting to be written.
 
 ---
 
@@ -55,7 +55,7 @@ Answer: 3
 
 ## A goal, a check and a finish line keep it going
 
-A quick ask gets one pass, a question in and an answer out. Give the AI a goal, a check and a finish line, and it plans, drafts, checks the draft against the goal, and goes round again until the check holds.
+A quick ask gets one pass, a question in and an answer out. Give the AI a goal, a check and a finish line, and it plans, drafts and checks, round again, until the check holds. It is like briefing a relief teacher, who needs the goal, the plan and what we will check when we are back.
 
 So the check we write into the task matters as much as the task itself.
 
@@ -85,11 +85,11 @@ Notes: From the 101's five layer agent stack. Most of us know the model and litt
 
 ## Let's set one task cooking, and lift the lid at the end
 
-Before we start our own work, let's hand one longer task to an agent, with its goal, its check and its finish line written in, and leave it to cook while we work. It runs on public material only, so nothing official goes in.
+Before we start our own work, let's hand one longer task to an agent, with its goal, its check and its finish line written in. Then we leave it to cook while we work. It runs on public material only, so nothing official goes in.
 
 We lift the lid before we leave.
 
-Notes: The slow cook pot, from the 101's demonstration shape. Run it on the paid account, and put the prompt on the screen so the room can see its goal, its check and its finish line. One dish that works: give it a long public report, such as an MOE press release with its annex, and ask for a one page brief for each of three readers (school leaders, teachers and parents), with every figure checked against the report, stopping when each brief fits one page and every figure is found. Keep a finished run ready in case the wifi lets us down.
+Notes: The slow cook pot, from the 101's demonstration shape. Run it on the paid account, and put the prompt on the screen so the room can see its goal, its check and its finish line. One dish that works: give it a long public report, such as an MOE press release with its annex. Ask for a one page brief for each of three readers: school leaders, teachers and parents. Every figure must be checked against the report, and it stops when each brief fits one page and every figure is found. Keep a finished run ready in case the wifi lets us down.
 
 ---
 
@@ -103,7 +103,7 @@ Only the made up survey on the practice page, please. Our own staff or parent su
 
 [The practice task, with the survey and the prompt](#/practice/move3)
 
-Notes: From the 101's survey themes task: keep the themes with three or more mentions, check, and run it again. Table helpers, please watch for the photocopier theme, which has exactly three replies, and the car park, which has two; they show whether the agent kept to its own rule.
+Notes: From the 101's survey themes task: keep the themes with three or more mentions, check, and run it again. Table helpers, please watch for the photocopier theme, which has exactly three replies, and the car park, which has two. They show whether the agent kept to its own rule.
 
 ---
 

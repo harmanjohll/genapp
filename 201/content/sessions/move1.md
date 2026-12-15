@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Added in v0.30 at Harman's call; the rest of this deck is as he approved it. Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 the three day group comes straight from the opening, so skip this slide there; in the coffee chats, keep it for Chat 2.
+Notes: Added in v0.30 at Harman's call; the rest of this deck is as he approved it. Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 the three day group comes straight from the opening, so skip this slide there; in the coffee chats, keep it for Chat 2.
 
 ---
 
@@ -74,7 +74,7 @@ Picture: breach
 
 Talk: Who would we call first at our school, and do we have their number to hand?
 
-Notes: Added at Harman's word (decision 61), and marked for his review: the case and the four things to do come from the 101's clear breach read, in its own words where we could keep them (log the breach, bring in our HOD ICT or EdTech and the data protection officer, work with the GovTech or DXD partner, and never delete quietly or wait). Thank the colleague who came to us first; telling us quickly is what we want. The toy problem on the note after a breach, the picture and step 1's knowledge check all practise this slide.
+Notes: Added at Harman's word (decision 61), and marked for his review. The case and the four things to do come from the 101's clear breach read. We kept its own words where we could: log the breach, and bring in our HOD ICT or EdTech and the data protection officer. Work with the GovTech or DXD partner, and never delete quietly or wait. Thank the colleague who came to us first; telling us quickly is what we want. The toy problem on the note after a breach, the picture and step 1's knowledge check all practise this slide.
 
 ---
 

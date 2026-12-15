@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.73 (15 Dec 2026): plain words on every deck, and drawn words a phone can read
+
+- For the room, and for older eyes (audit 68, F61, F63, F68). Every sentence over 28 words on the decks for steps 2 to 5, the opening, build time and the showcases is now split, the facilitator's notes included. The opening loses "the opposite stance", as the overview did. Step 3's agent slide adds the relief teacher, and step 5's public page slide the notice on the school gate, both marked PROVISIONAL.
+- Harman's step 1 deck stays as he approved it. Five plainer lines for it wait on the review list, for him to take or leave, and only the notes we added there are split.
+- The sentence check now covers every deck, so no sentence a leader or facilitator reads runs past 30 words.
+- Drawn words are 12px at the least on a 390px phone. The picture thumbnails are larger, and the map's clock and the mind maps' small tags grow to 12px. A new check measures every picture, the course at a glance and the mind maps as a phone draws them.
+
+Try it: #/minds/move3
+
 ## v0.72 (15 Dec 2026): plain words on the toy problems, the checks, the practice tasks and the pictures
 
 - For a leader practising between sessions (audit 68, F61 to F63). Every sentence over 28 words on the toy problems, the checks, the practice tasks, the pictures and the other pages outside the session decks is now split, one idea to a sentence. "In concept" is gone, and a system prompt and a knowledge base get plain meanings where they are first used.

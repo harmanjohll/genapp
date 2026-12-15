@@ -69,7 +69,7 @@ function moveSvg(move, belief, list) {
     // right on the right.
     const rows = [];
     for (const t of b.twigs) {
-      const w = Math.round(t.label.length * 6.6 + 16);
+      const w = Math.round(t.label.length * 6.9 + 16);   // 12px words, the least a phone draws (v0.73, F68)
       const row = rows[rows.length - 1];
       if (row && row.width + 6 + w <= bw) { row.items.push({ t, w }); row.width += 6 + w; } else rows.push({ items: [{ t, w }], width: w });
     }

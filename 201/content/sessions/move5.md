@@ -7,7 +7,7 @@ Step: 5
 
 ## We put it where someone else can use it
 
-This hour, we take what we have built and put it live, then plan who will test it before day 90, and who we will teach it to next. A build that stays on our own laptop helps one person; once it is live, others can try it, tell us what broke, and pass it on.
+This hour, we take what we have built and put it live. Then we plan who will test it before day 90, and who we will teach it to next. A build that stays on our own laptop helps one person; once it is live, others can try it, tell us what broke, and pass it on.
 
 Notes: Open with something you shipped that someone used in a way you did not expect, or something that broke the day it went live. Keep it under two minutes.
 
@@ -27,7 +27,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed.
 
 ---
 
@@ -44,7 +44,7 @@ Notes: Leave the result up. We ask the same question at the end, and compare.
 
 ## How far is a prompt from a live link?
 
-CoCher and SgSL, two tools from the 101, were built in a browser on a free account and put live on GitHub Pages, where anyone with the link can open them.
+CoCher and SgSL, two tools from the 101, were built in a browser on a free account. They were put live on GitHub Pages, where anyone with the link can open them.
 
 Putting a tool live takes five actions and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for.
 
@@ -58,7 +58,7 @@ Notes: Wow to show, from the 101. Open one on the screen and the other on a phon
 
 ## We keep public tools to made up data
 
-A page on GitHub Pages is public, so anyone with the link can open it, and it holds made up names and numbers only. When a tool needs real names, records or official figures, it belongs on AIBots, where public officers had built more than 20,000 bots for their own jobs by the time of the Ministry of Digital Development and Information's reply in Parliament.
+A page on GitHub Pages is public, like a notice pinned on the school gate. Anyone with the link can open it, so it holds made up names and numbers only. When a tool needs real names, records or official figures, it belongs on AIBots. Public officers had built more than 20,000 bots there for their own jobs, by the time of the Ministry of Digital Development and Information's reply in Parliament.
 
 [The Ministry's reply in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/)
 
@@ -70,13 +70,13 @@ Notes: The figure was checked by web search on 12 Dec 2026, with the step 5 prac
 
 Time: 20 minutes
 
-Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker, and build it as one file with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five actions.
+Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker. Build it as one file, with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five actions.
 
 Made up names and numbers only, please, since a public page holds nothing real. A tool that needs real records is built on Pair or AIBots instead.
 
 [The practice task, with the prompt and the five actions](#/practice/move5)
 
-Notes: Card B and the five actions to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public; then give it a few minutes.
+Notes: Card B and the five actions to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public. Then give it a few minutes.
 
 ---
 
@@ -104,7 +104,7 @@ Answer: 2
 
 ## Did it save them time, or add to their load?
 
-A 2026 study interviewed nine principals in the United States who had won the NASSP's Digital Principals Award. They saw AI's main value in taking tasks off educators, so that the time goes to teaching, and they warned that leaning on it too much could weaken students' thinking.
+A 2026 study interviewed nine principals in the United States who had won the NASSP's Digital Principals Award. They saw AI's main value in taking tasks off educators, so that the time goes to teaching. They also warned that leaning on it too much could weaken students' thinking.
 
 So let's test our builds with the people who use them: one colleague, without us beside them, for a few days. Then we ask whether it saved them time or added to their load, and write down what they say, in their own words.
 
@@ -134,7 +134,7 @@ Notes: This is the teaching part of step 5. The three lines go on the tool's own
 
 Time: 10 minutes
 
-Task: 10 minutes. Open your day 90 showcase card, and draft your three minutes: what you finished and who it is for, who tested it, what changed for them, the check on it now, and what broke along the way.
+Task: 10 minutes. Open your day 90 showcase card, and draft your three minutes. Say what you finished and who it is for, who tested it, and what changed for them. Then show the check on it now, and what broke along the way.
 
 Keep to public or made up material, with roles in place of names. Anything official stays on Pair or AIBots, and out of the room.
 

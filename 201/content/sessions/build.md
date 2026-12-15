@@ -82,7 +82,7 @@ Task: 45 minutes. Add one check to your build, the way today's steps showed us: 
 
 [Read the case](#/examples/move3)
 
-Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under step 3. The figure is the UK Government's Incubator for AI's own early trial result, checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School; open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
+Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under step 3. The figure is the UK Government's Incubator for AI's own early trial result. It was checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School. Open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
 
 ---
 

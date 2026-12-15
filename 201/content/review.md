@@ -212,6 +212,13 @@ Needed: step 1
 - Only slides 2, 6 and 7 are new. Slide 2 (v0.30) hears back from the opening chat, as you asked. Slide 6 (v0.68) is the 101's clear breach read, which you agreed to add: the case, the four things to do first drawn as a picture, and a question for each table about who they would call. Slide 7 (v0.36) asks first what made the doctors' risky drafts risky; are the three wrong answers fair guesses? The rest is as you approved it, so a read of those three slides is enough.
 - The breach slide adds a few minutes to step 1's hour. Would you rather take them from the data line on slide 9?
 - Is ten minutes the right time for the room's stories at Chat 2?
+- Plainer lines for you to take or leave (v0.73). Nothing on your slides has changed; each line below is only a suggestion.
+- Slide 1: "one guardrail we take back to school" could read "one safety rule we take back to school".
+- Slide 4: "So what we govern is a process, one that carries on when we are not watching" could read "So we are looking after a process that keeps going when we are not watching".
+- Slide 5: the bus stop test could sit under the line, as it does on the data page: "Not sure? If we would not hand the page to a stranger at a bus stop, it stays off a general tool."
+- Slide 7, after the answer: "A fluent draft can still miss what matters most" could read "A draft that reads well can still miss what matters most".
+- Slide 8: "we leave appraisal out deliberately" could read "we leave appraisal out on purpose", as the data page now says.
+- New in v0.73. The facilitator's notes on slides 3 and 6, which we added, now run one idea to a sentence.
 
 ## sessions/move2.md
 
@@ -236,6 +243,7 @@ Needed: step 3
 - The handover plan, built on the four habits of AI Fluency.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 4 now asks first (v0.29): what makes an agent keep going, before the answer from the 101. Are the three wrong answers what most of us would try first?
+- New in v0.73. Shorter sentences on the slides and in the notes, and an everyday picture on slide 4, marked PROVISIONAL: handing work to an agent is like briefing a relief teacher. Would you say it in the room?
 
 ## sessions/move4.md
 
@@ -260,6 +268,7 @@ Needed: step 5
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 8 now asks first (v0.29): where the award winning principals saw AI's main value, before the study shows. Are the three wrong answers fair guesses?
 - New in v0.71. The testing slide now says we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. Is that how you want leaders to ask?
+- New in v0.73. Shorter sentences, and an everyday picture on slide 5, marked PROVISIONAL: a page on GitHub Pages is like a notice pinned on the school gate. Does it make the point that anyone can read it?
 
 ## sessions/build.md
 

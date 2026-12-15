@@ -58,7 +58,7 @@ Notes: Ask first. Show the answer, then start the timer. Each wrong answer cross
 - Then each table brings one build to the whole room.
 - We close with what we will borrow, and what we will change.
 
-Notes: With 80 of us, three minutes and a question each would take over five hours in one room, so the circles are where everyone shows, and the room hears a few. Ask each table to name a timekeeper, and to go clockwise from them.
+Notes: With 80 of us, three minutes and a question each would take over five hours in one room. So the circles are where everyone shows, and the room hears a few. Ask each table to name a timekeeper, and to go clockwise from them.
 
 ---
 

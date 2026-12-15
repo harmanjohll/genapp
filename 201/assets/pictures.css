@@ -34,7 +34,7 @@
 .dg-step-h { margin: 0.2rem 0 0.4rem; font-size: var(--step-1); }
 .dg-step-body { margin: 0; }
 .dg-words li { margin: 0 0 0.5rem; }
-.dg-thumb { max-width: 16rem; margin: 0.5rem 0 0.25rem; }
+.dg-thumb { max-width: 22rem; margin: 0.5rem 0 0.25rem; }
 .dg-thumb .dg-svg { margin: 0; }
 .dg-total { font-weight: 600; }
 .keeps-list { list-style: none; margin: 0 0 1rem; padding: 0; }
@@ -66,7 +66,7 @@
 .cm-svg text { font-size: 13px; fill: var(--ink); }
 .cm-svg .cm-soft { font-size: 12px; fill: var(--ink-soft); }
 .cm-svg .cm-bold { font-weight: 700; }
-.cm-svg .cm-clock { font-size: 11px; }
+.cm-svg .cm-clock { font-size: 12px; }
 .cm-row rect, .cm-lane rect { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.25; }
 .cm-row.is-move rect { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
 .cm-spine { stroke: var(--line); stroke-width: 4; }
@@ -109,7 +109,7 @@
 .mm-svg .mm-q { font-size: 15px; font-weight: 700; }
 .mm-svg .mm-idea text { font-size: 13px; font-weight: 600; }
 .mm-twig rect { fill: var(--card); stroke: var(--hue); stroke-width: 1.5; }
-.mm-svg .mm-twig text { font-size: 11.5px; }
+.mm-svg .mm-twig text { font-size: 12px; }
 .mm-move rect { fill: var(--card); stroke: var(--hue); stroke-width: 2.5; }
 .mm-svg a:hover .mm-twig rect, .mm-svg a.mm-twig:hover rect, .mm-svg a.mm-twig:focus rect { fill: var(--paper); }
 .mm-list { list-style: none; margin: 0.75rem 0 1rem; padding: 0; }
