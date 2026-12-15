@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.101 (15 Dec 2026): answer the questions where they are asked
+
+- For Harman, with 48 questions waiting. Answering meant writing back somewhere else, copying each question by hand.
+- Now each question has Answer this, with a box that saves as we type, on this phone only. Copy my answers gathers them all, each with its question, ready to paste into one message.
+
+Try it: #/review
+
 ## v0.100 (15 Dec 2026): go straight to any slide
 
 - For the facilitator at every coffee chat. The run sheet runs build time slide 4, then slide 10, and the console moved one slide at a time, so the room saw every slide between.

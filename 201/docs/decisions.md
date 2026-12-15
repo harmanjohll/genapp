@@ -25,6 +25,7 @@ Data and safety
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
+- Answers to the questions waiting on the review list stay on the phone they are typed on, and leave only when copied (93).
 - A task or a toy problem passes on to a colleague by its address only, through the phone's share sheet or a copied link. Someone with no group is told where it comes from, and can try every task without one (81, 82).
 - Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
 - Once there is a server, scores leave a phone only as cohort totals: no names, nothing for a group under five, and never for appraisal (51, 61).
@@ -733,7 +734,7 @@ From v0.98, the questions come in the order their pages are needed, newest first
 
 ## 90. Audit 98, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.99 and v0.100 are done.
+Now: A plan for its round, under way; v0.99 to v0.101 are done.
 
 Audit 98 led with the data and security officer, a month before Chat 1. Nothing a leader writes reaches the relay, and the live check proves with forged messages that a phone shows no stranger's words. Three gaps remain. The console counts any answer with a well formed id, and gives no sign when strangers add some (F92). The public schedule will soon name each venue (F93). And the relay check tests the laptop's network, which may not be the leaders' wifi (F94).
 
@@ -754,4 +755,12 @@ Now: Holds.
 Walking Chat 1 through the console, as audit 98 planned, we found that six of our seven chats run build time slide 4, then slide 10. The console moved one slide at a time, so a facilitator tapped Next nine times, and every phone and the big screen showed each slide between, its polls included. Day 1 and Day 2 also skip slide 2 of three step decks.
 
 From v0.100, the console has Go to another slide, folded under Back and Next. It lists every slide of the deck by number and title, one tap each, with the one showing marked. A jump sends only the slide we land on, so phones never see the ones between, and the focus moves to the slide's heading. The run sheet says how to use it. A new check walks Chat 1 on the console, from the opening to build time slides 4 and 10, and fails if a phone hears any slide between. Security: no change; the relay carries the same slide numbers.
+
+## 93. Answer the questions where they are asked (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Harman's review is the bottleneck: 48 questions wait on the review list, twelve of them for Chat 1. Each one could be answered only by writing back to us somewhere else, with the question copied by hand, one at a time. We had planned v0.101 for his answers; the lateral move is to make answering the easy part.
+
+From v0.101, each question waiting has Answer this, folded, with a box under it. An answer saves as it is typed, and an emptied one is forgotten. Copy my answers gathers every answer written, in the order the questions show, each with its question and its page, ready to paste into one message. Security: the answers are a facilitator's notes on the course, kept on that phone under one key, listed in what this app keeps; they leave only when copied, and Start afresh clears them.
 

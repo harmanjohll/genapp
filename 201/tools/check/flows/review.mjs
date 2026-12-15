@@ -11,7 +11,7 @@ import { newContext, axeScan, openScreen } from '../env.mjs';
 export async function reviewFlow() {
   const { readingMinutes, newest } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
-  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -112,6 +112,30 @@ export async function reviewFlow() {
     if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks.map((a) => a.at))) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} by the date needed, then newest: ${JSON.stringify(asks.slice(0, 6).map((a) => a.at))}...`);
     if (calls.filter((c) => c.seen).length !== callsShown || calls.slice(0, callsShown).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the first ${callsShown}, the ${soon} needed by ${nextDate} up to ten`);
     if (calls.some((c) => !c.link)) problems.push('a question waiting has no link to its page');
+
+    // Answers (v0.101): typed under a question, kept on this phone as they are typed, and copied together, each with
+    // its question and its page; an emptied answer is forgotten.
+    await p.click('[data-copy-answers]');
+    if (!/^Write an answer first/.test(await p.textContent('#answers-status'))) problems.push('copying with no answers gave no message');
+    const answerBox = (i) => p.locator('.review-calls > ul [data-answer]').nth(i);
+    for (const [i, said] of [[0, 'Yes, as drafted.'], [2, 'Please drop it.']]) {
+      await p.click(`.review-calls > ul > li:nth-child(${i + 1}) details.answer > summary`);
+      await answerBox(i).fill(said);
+    }
+    const about = async (i) => ({ asked: await answerBox(i).getAttribute('data-asked'), about: await answerBox(i).getAttribute('data-about') });
+    const [a0, a2] = [await about(0), await about(2)];
+    await p.reload();
+    await p.waitForSelector('.review-count');
+    const kept = await p.$$eval('.review-calls > ul [data-answer]', (bs) => bs.map((b) => [b.value, b.closest('details').open]));
+    if (kept[0]?.join() !== 'Yes, as drafted.,true' || kept[2]?.join() !== 'Please drop it.,true' || kept[1]?.[0] || kept[1]?.[1]) problems.push(`after a reload, the answers read ${JSON.stringify(kept.slice(0, 3))}; want the first and third kept, and open`);
+    await p.click('[data-copy-answers]');
+    const sent = await p.evaluate(() => navigator.clipboard.readText());
+    const wantSent = [`1. ${a0.about}\nQuestion: ${a0.asked}\nAnswer: Yes, as drafted.`, `2. ${a2.about}\nQuestion: ${a2.asked}\nAnswer: Please drop it.`];
+    if (!/^Answers from the review list, \d{1,2} \w{3} \d{4}\n\n/.test(sent) || wantSent.some((w) => !sent.includes(w)) || /\n3\. /.test(sent)) problems.push(`Copy my answers gave ${JSON.stringify(sent.slice(0, 400))}`);
+    if (!/^Copied your 2 answers, each with its question/.test(await p.textContent('#answers-status'))) problems.push(`copying the answers said "${await p.textContent('#answers-status')}"`);
+    await answerBox(2).fill('');
+    const left = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:answers')) || {}));
+    if (left.length !== 1) problems.push(`after emptying an answer, ${left.length} answers are kept; want 1`);
     for (const w of wantNew.filter((x) => x.tryAt)) {
       const q = await ctx.newPage();
       await openScreen(q, `${w.tryAt}`);
