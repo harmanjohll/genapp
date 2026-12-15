@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.100 (15 Dec 2026): go straight to any slide
+
+- For the facilitator at every coffee chat. The run sheet runs build time slide 4, then slide 10, and the console moved one slide at a time, so the room saw every slide between.
+- Now Go to another slide, under Back and Next, lists every slide by number and title. One tap goes straight there, and phones follow without seeing the ones between.
+- A new check walks Chat 1 on the console as the run sheet plans it.
+
+Try it: #/host
+
 ## v0.99 (15 Dec 2026): a stranger in the room, named on the console
 
 - For the facilitator (audit 98, F92). The relay is public, so a stranger who reads our code could add answers to a poll, and nothing on the console would say so.
