@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.68 (15 Dec 2026): the breach read on move 1's slides
+
+- Harman agreed to one new slide in move 1 for the 101's clear breach read (decision 61, audit 56's F56). Slide 6, What do we do once the line is crossed?, follows the data line with the 101's own case: a class list with named wellbeing notes pasted into a free public chatbot. It draws the four things to do first (report it now, log the breach, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner) and asks each table who they would call first.
+- The toy problem on the note after a breach, the picture and the check's breach case now link to this slide, so each one points back to something the room saw. Move 1's later slides each move one along, and every link to them moved too.
+- The slide is ours, marked for Harman's review, and his other slides are as he approved them.
+
+Try it: #/slides/move1/6
+
 ## v0.67 (15 Dec 2026): mind maps
 
 - Harman asked for mind maps. Mind maps, at #/minds, draws the course with its five moves around it, clockwise from the top, and each move opens a map of its own.
