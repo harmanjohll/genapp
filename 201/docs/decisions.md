@@ -358,3 +358,8 @@ Once the moves became steps (decision 63), the word step meant four other things
 ## 66. Audit 73, and the order after it (15 Dec 2026, Claude)
 
 Audit 73 led with the accessibility user: older eyes, a screen reader, slow wifi. The pages reflow at 320 pixels, axe finds nothing, and drawn words are now 12 pixels at the least. Three gaps remain. Links that stand alone are 20 to 36 pixels tall on five screens, against our 48 (F70). On slow wifi the map takes 11 seconds, with no sign the tap worked (F71), because it waits on 49 files in turn (F72). The picture pages skip a heading level (F73), and the suite is still one file of 3324 lines (F74). The order: v0.74 a line that says a screen is opening, read out, and the heading level; v0.75 the map and mind maps on slow wifi; v0.76 tap targets at 48 pixels; v0.77 the suite split; v0.78 a short guide for a tester with VoiceOver or TalkBack (F12). Then audit 78, led by the future maintainer. No security impact: the opening line holds only a screen's name.
+
+## 67. A guide for a tester with a screen reader (15 Dec 2026, Claude)
+
+No script can tell us how the course sounds on a real phone (F12, open since audit 07). `docs/screen_reader.md` asks a tester to open twelve screens with VoiceOver or TalkBack, and says what they should hear first and what to try. A check keeps it true: each screen must open at the heading the guide names, and each line it quotes must be one the app says. The guide is PROVISIONAL until Harman approves it. Security: the tester types made up words only, and what they type stays on their phone. They report to Harman by role, never by name, and nothing about them is kept in the repo.
+
