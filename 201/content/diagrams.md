@@ -7,7 +7,7 @@ Ten pictures of what the course asks us to hold in mind: an agent's loop, the la
 ## What keeps an agent going?
 
 Id: loop
-Move: 3
+Step: 3
 Taught in: #/slides/move3/4
 
 A tool answers once, whereas an agent keeps going until the work is done. Our part sits at both ends of its loop.
@@ -33,7 +33,7 @@ When the check holds, it stops at the finish line and hands the work back to us,
 ## What is an agent made of?
 
 Id: layers
-Move: 3
+Step: 3
 Taught in: #/slides/move3/5
 
 Five layers, from the 101, with us on top. Each layer is a place where we can check, from the goal we set to what we let it reach.
@@ -52,7 +52,7 @@ What it can do, such as write, search and code. A skill sits here, like a stall'
 
 ### Connections
 Tag: connectors sit here
-What it can reach, such as our files, mail, calendar and the web. A connector is the stall's direct line to its suppliers, and this is where move 4 begins.
+What it can reach, such as our files, mail, calendar and the web. A connector is the stall's direct line to its suppliers, and this is where step 4 begins.
 
 ### The model
 Tag: the engine
@@ -61,7 +61,7 @@ The engine that reasons. Most of us know this layer and little else, and naming 
 ## Where does our data go?
 
 Id: data
-Move: 1
+Step: 1
 Taught in: #/slides/move1/5
 
 We govern by deciding what data goes where. Let's know where the line is before we build.
@@ -86,10 +86,10 @@ Nothing on appraisal, ever, on any platform. Some school systems overseas alread
 ## What do we do once the line is crossed?
 
 Id: breach
-Move: 1
+Step: 1
 Taught in: #/slides/move1/6
 
-Four first moves from the 101's clear breach read, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
+Four things to do first, from the 101's clear breach read, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
 
 ### Report it now
 Tag: never delete quietly
@@ -110,10 +110,10 @@ With our GovTech or DXD partner, we close the exposure, and the work moves to Pa
 ## How do we teach it our own voice?
 
 Id: voice
-Move: 2
+Step: 2
 Taught in: #/slides/move2/8
 
-The 101's routine for teaching a general AI tool how we write, from move 2. It takes about ten minutes. Only writing we have already published goes in, with the names of any students or staff taken out first, and never anything from a staff or student file. Official writing goes to Pair or AIBots.
+The 101's routine for teaching a general AI tool how we write, from step 2. It takes about ten minutes. Only writing we have already published goes in, with the names of any students or staff taken out first, and never anything from a staff or student file. Official writing goes to Pair or AIBots.
 
 ### Three public pieces
 Tag: published, names out
@@ -132,13 +132,13 @@ Tag: we read it as our reader would
 We read the draft as our reader would. Where it slips, we fix the rule that let it slip and ask again, which is the loop at the side of the picture.
 
 ### Keep it as a skill
-Tag: where move 4 begins
-Once the voice holds, the rules are worth keeping. Saved as a skill, they come with us to the next piece of writing, and move 4 picks up from there.
+Tag: where step 4 begins
+Once the voice holds, the rules are worth keeping. Saved as a skill, they come with us to the next piece of writing, and step 4 picks up from there.
 
 ## What does the AI need from us?
 
 Id: needs
-Move: 4
+Step: 4
 Taught in: #/slides/move4/4
 
 Three things, with the hawker stall pictures from the 101, and a fourth that bundles them for one piece of work.
@@ -162,7 +162,7 @@ A Project bundles instructions, skills and documents for one piece of work. In c
 ## How do we put a tool live?
 
 Id: ship
-Move: 5
+Step: 5
 Taught in: #/slides/move5/4
 
 Five steps from the 101 take one file to a link anyone can open. Putting it live takes a few minutes; finding out whether it helps someone takes longer.
@@ -189,10 +189,10 @@ After a minute or two the tool is live at our own github.io address, and anyone 
 ## What happens once it is live?
 
 Id: spread
-Move: 5
+Step: 5
 Taught in: #/slides/move5/8
 
-Five steps from move 5's slides 7 to 10, which take a live link to our turn at the day 90 showcase. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots.
+Five steps from step 5's slides 7 to 10, which take a live link to our turn at the day 90 showcase. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots.
 
 ### Live, with a link
 Tag: made up names and numbers
@@ -204,7 +204,7 @@ We hand the link to one colleague, who uses it without us beside them for a few 
 
 ### Time saved, or added?
 Tag: in their own words
-Then we ask whether it saved them time or added to their load, and write down what they say, in their own words. The principals in move 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
+Then we ask whether it saved them time or added to their load, and write down what they say, in their own words. The principals in step 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
 
 ### Three lines of help
 Tag: for the next person
@@ -230,12 +230,12 @@ Tag: on this phone, nowhere else
 The app keeps each try with the day and time, the score where there is one, and the answers we picked. It stays on this phone, and nothing is sent anywhere.
 
 ### Your record
-Tag: every try, move by move
-Your record gathers every try in one place, move by move, with the best score of each. It shows what we did and when, and none of what we wrote, and we can save it as a file.
+Tag: every try, step by step
+Your record gathers every try in one place, step by step, with the best score of each. It shows what we did and when, and none of what we wrote, and we can save it as a file.
 
 ### A certificate
 Tag: once five checks pass
-Once each move's knowledge check is passed, Your record offers a certificate of completion, with the dates and no scores. We type our name to print it, and the app never keeps the name.
+Once each step's knowledge check is passed, Your record offers a certificate of completion, with the dates and no scores. We type our name to print it, and the app never keeps the name.
 
 ### A backup we keep
 Tag: only where we save it

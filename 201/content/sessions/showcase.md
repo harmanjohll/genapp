@@ -47,7 +47,7 @@ Task: 5 minutes. Open your showcase card and read it once more for names. Then o
 
 [Your showcase card](#/showcase)
 
-Notes: Ask first. Show the answer, then start the timer. Each wrong answer crosses the line we drew in move 1. A parent's words are not public, appraisal stays out, and a class list is student data even without surnames. Everyone in the room can open a link that goes on a screen. If a build only makes sense with official data, ask the leader to show how it works with made up data instead.
+Notes: Ask first. Show the answer, then start the timer. Each wrong answer crosses the line we drew in step 1. A parent's words are not public, appraisal stays out, and a class list is student data even without surnames. Everyone in the room can open a link that goes on a screen. If a build only makes sense with official data, ask the leader to show how it works with made up data instead.
 
 ---
 
@@ -88,7 +88,7 @@ Poll:
 - In the check, or the lack of one
 - With the people who had to use it
 
-Notes: Read the result aloud. The last answer is often the surprise, and it is where moves 4 and 5 earn their place.
+Notes: Read the result aloud. The last answer is often the surprise, and it is where steps 4 and 5 earn their place.
 
 ---
 

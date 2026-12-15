@@ -13,10 +13,10 @@
 // uses, so a new key cannot go unnamed (decision 54).
 
 import { store } from './store.js';
-import { esc, inline, render as renderMd, sections } from './md.js';
+import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
-const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
+const HEAD = /^(Id|Step|Move|Taught in):\s*(.+)$/;
 export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, ship: 5, spread: 5, trace: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
@@ -25,7 +25,7 @@ function parseDiagram(sec) {
   const lede = [];
   for (const line of head.replace(/\r/g, '').split('\n')) {
     const m = line.match(HEAD);
-    if (m) f[m[1].toLowerCase()] = m[2].trim();
+    if (m) f[key(m[1])] = m[2].trim();
     else lede.push(line);
   }
   const id = /^[a-z]+$/.test(f.id || '') ? f.id : '';
@@ -158,7 +158,7 @@ const stepsSvg = (id, says) => (steps, at) => {
     </svg>`;
 };
 const shipSvg = stepsSvg('ship', 'Five steps from one file to a live link');
-const breachSvg = stepsSvg('breach', 'Four first moves once the data line is crossed');
+const breachSvg = stepsSvg('breach', 'Four things to do first once the data line is crossed');
 const spreadSvg = stepsSvg('spread', 'Five steps from a live link to the showcase');
 
 // How a try is traced (v0.66): what we try, in up to three small pills from the first step's tag, gathers into one
@@ -270,7 +270,7 @@ function keepsBody(d) {
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const tags = (d, data) => {
   const mv = data && d.move && data.moves[d.move];
-  return `<p class="example-tags">${d.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Move ${d.move}`)}</span> ` : ''}${d.steps.length ? `${d.steps.length} steps` : `${d.keys.length} kinds of saved work`}</p>`;
+  return `<p class="example-tags">${d.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${d.move}`)}</span> ` : ''}${d.steps.length ? `${d.steps.length} steps` : `${d.keys.length} kinds of saved work`}</p>`;
 };
 
 function stepCaption(d, at) {

@@ -107,8 +107,10 @@ export function buildIcs(group, opts) {
     if (only && !only.has(key)) continue;
     const times = parseTimes(s.time);
     const place = known(s.place);
-    const labels = s.moves.map((m) => (m.name ? m.name : `Move ${m.n}`));
-    const moves = labels.length < 3 ? labels.join(' and ') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+    // Steps by number, then by word: "steps 1 and 2, Root and Experiment" (v0.69).
+    const and = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+    const words = s.moves.every((m) => m.name) ? `, ${and(s.moves.map((m) => m.name))}` : '';
+    const moves = s.moves.length ? `${s.moves.length > 1 ? 'steps' : 'step'} ${and(s.moves.map((m) => m.n))}${words}` : '';
     const about = [
       moves ? `Works on ${moves}.` : '',
       s.before ? `Before it: ${s.before}` : '',

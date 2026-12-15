@@ -50,9 +50,9 @@ Notes: Keep this brief. Leaders write their own first line for day 30 near the e
 
 Each session works on one or two of them, in this order, and our 30, 60 and 90 day goals follow them too.
 
-[The five moves](#/moves)
+[The five steps](#/moves)
 
-Notes: The moves go by number and question for now; their names will come later.
+Notes: Each step has a number, a word and a question. Their first letters spell REACH: Root, Experiment, Assign, Connect, Help.
 
 ---
 
@@ -81,11 +81,11 @@ Notes: Ask first. Let the room answer, show the results, then show the answer. F
 - Open work can go on general AI tools: drafts from public information, practice tasks, made up data.
 - Official and sensitive work goes on Pair and AIBots, the government's own AI tools for public officers.
 
-Move 1 takes this further. For today, this is enough to start safely.
+Step 1 takes this further. For today, this is enough to start safely.
 
 [Know where your data goes](#/read/course/data)
 
-Notes: Pause on appraisal. Some school systems overseas already use AI to help evaluate staff; we leave it out on purpose, and move 1 says why.
+Notes: Pause on appraisal. Some school systems overseas already use AI to help evaluate staff; we leave it out on purpose, and step 1 says why.
 
 ---
 

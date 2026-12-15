@@ -1,13 +1,13 @@
 # What will I hand to an agent, and what will I check?
 
 Status: PROVISIONAL
-Move: 3
+Step: 3
 
 ---
 
 ## We hand over the work, and we keep the check
 
-In Move 2, we asked for one thing at a time. This hour, we hand a whole task to an agent, which plans the steps, does the work, checks itself, and goes round again until the work is done.
+In step 2, we asked for one thing at a time. This hour, we hand a whole task to an agent, which plans the steps, does the work, checks itself, and goes round again until the work is done.
 
 Our part sits at both ends. We write the goal and the check before it starts, and we bring our own judgement when the work comes back to us.
 
@@ -17,7 +17,7 @@ Notes: Open with a task you handed over this term, and the check that caught som
 
 ## What happened when we tried it at school?
 
-We each left Move 2 with a quick win to use, and a place where it fell short. What happened when we used it at school?
+We each left step 2 with a quick win to use, and a place where it fell short. What happened when we used it at school?
 
 Talk: 10 minutes, at your table. Which quick win did you use, what came back, and what did the colleague who received it do with it? Roles only, please, such as a form teacher, and no names.
 
@@ -61,7 +61,7 @@ So the check we write into the task matters as much as the task itself.
 
 Picture: loop
 
-Notes: Ask first. Let the room answer, show the results, then show the answer; the other three are what most of us try first. From the 101: a goal, a check and a stop rule are what make it loop. The room watched a loop build a small tool in Move 2; ask a leader to name the goal, the check and the finish line in that build.
+Notes: Ask first. Let the room answer, show the results, then show the answer; the other three are what most of us try first. From the 101: a goal, a check and a stop rule are what make it loop. The room watched a loop build a small tool in step 2; ask a leader to name the goal, the check and the finish line in that build.
 
 ---
 
@@ -79,7 +79,7 @@ Each layer is a place where we can check, from the goal we set to what we let it
 
 Picture: layers
 
-Notes: From the 101's five layer agent stack. Most of us know the model and little else; naming the layers turns the magic into parts we can govern. Connections are where Move 4 begins.
+Notes: From the 101's five layer agent stack. Most of us know the model and little else; naming the layers turns the magic into parts we can govern. Connections are where step 4 begins.
 
 ---
 

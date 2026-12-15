@@ -8,10 +8,10 @@
 // Whether a leader has tried a task is kept on this phone only.
 
 import { store } from './store.js';
-import { esc, inline, render as renderMd, sections } from './md.js';
+import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
-const KEYS = new Set(['move', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
+const KEYS = new Set(['move', 'step', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
 const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
 
 export const loadPractice = async () => parsePractice(await text('content/practice.md'));
@@ -27,7 +27,7 @@ export function parsePractice(src) {
       if (!lines[i].trim()) continue;
       const m = lines[i].match(FIELD);
       if (!m || !KEYS.has(m[1].trim().toLowerCase())) break;
-      f[m[1].trim().toLowerCase()] = m[2].trim();
+      f[key(m[1])] = m[2].trim();
     }
     const file = /^practice\/[a-z0-9_]+\.(csv|txt)$/.test(f.file || '') ? f.file : '';
     const [steps, further = ''] = lines.slice(i).join('\n').split(/^###\s+Go further\s*$/m);
@@ -83,7 +83,7 @@ function taskPage(page, tasks, data, n) {
   const name = t.file ? t.file.split('/').pop() : '';
   return `
     ${draftTag(page.fields)}
-    <p class="eyebrow">Practice for ${esc(mv ? moveLabel(mv) : `move ${n}`)}${t.time ? `, ${esc(t.time.charAt(0).toLowerCase() + t.time.slice(1))}` : ''}</p>
+    <p class="eyebrow">Practice for ${esc(mv ? moveLabel(mv) : `step ${n}`)}${t.time ? `, ${esc(t.time.charAt(0).toLowerCase() + t.time.slice(1))}` : ''}</p>
     <h1>${inline(t.title)}</h1>
     ${mv ? `<p class="lede">${esc(mv.question)}</p>` : ''}
     <section class="card data-line" aria-labelledby="data-h">
@@ -111,7 +111,7 @@ function taskPage(page, tasks, data, n) {
       <label class="choice"><input type="checkbox" data-tried="${n}"${tried()[n] ? ' checked' : ''}> <span class="choice-name">I have tried this</span></label>
       <p id="practice-status" class="status" role="status"></p>
       <p><a href="#/journal/log">Take two minutes for a learning log about it</a></p>
-      <p><a href="#/checks/move${n}">Then check yourself on this move, in five questions</a></p>
+      <p><a href="#/checks/move${n}">Then check yourself on this step, in five questions</a></p>
     </section>
     ${t.further ? `
       <details class="how further">

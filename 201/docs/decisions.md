@@ -335,3 +335,18 @@ Harman answered the four questions left open. Move 1 gets one slide for the 101'
 ## 62. Audits every five versions, a full schematic, and mind maps (15 Dec 2026, Harman asked)
 
 Harman asked us to keep building for the next day, to audit every five versions, to make sure there is a full schematic he can view of what the course will be like, and to make sure there are mind maps. Audits now follow every fifth version, counted from audit 63, so the next is audit 68, then 73 and on; this replaces the brief's seven. v0.66 adds the course at a glance (`#/map`), drawn from the files the rest of the app reads, and v0.67 the mind maps. Security: no change; both only read what the app already shows.
+
+## 63. Five steps, named REACH, and plain words with analogies (15 Dec 2026, Harman decided)
+
+Harman asked to rename the moves, to use REACH with new words, to index and name the toy problems, and to audit the language: plain, action first, easy for a teenager to follow, with fancy words kept for when they count, and analogies and metaphors that help an idea land. Asked to choose, he picked:
+
+- the words Root, Experiment, Assign, Connect and Help. Root is the brief's own; the other four replace Explore, Assemble, Connect and Hand over, so that only Connect is shared with his school's 2027 REACH (Root, Explore, Aspire, Connect, Hope) and none with its other frameworks;
+- Steps in place of Moves, since the four moves are one of the old frameworks the brief says not to carry over;
+- REACH as the backbone only: the course keeps its name, AI and Leadership 201, and REACH shows where the five steps are listed;
+- his approved move 1 deck left as it is, with plainer lines suggested on the review list for him to take or leave.
+
+This replaces decision 3. Ids, addresses, file names and saved keys keep move, so a leader's saved work carries over, and the content files say Step, which the app reads as move. The voice rules change too: invented metaphors are no longer limited to the 101's hawker set. An analogy from a school week or the hawker centre is welcome where it helps an idea land, one to an idea, marked PROVISIONAL for Harman. Security: nothing new is stored or sent.
+
+## 64. Audit 68, and the order after it (15 Dec 2026, Claude)
+
+Audit 68 led with the teacher on the receiving end, and answered Harman's two questions first. The course reads at about a grade 4 level on average, but 50 sentences run past 28 words, special words are explained on a page of their own, and the hardest ideas have no analogy (F61 to F63). Move was read about 180 times (F64), and the toy problems had no index (F65). For teachers, the colleague asked to test a build cannot easily say no, and nothing keeps the test out of appraisal or their words private without their OK (F66), and the day 60 card does not say what we take off their plate (F67). Drawn text is as small as 9.8 pixels on a phone (F68), and the code will say move where the reader sees step (F69). The order: v0.69 the steps; v0.70 the toy problems indexed and named; v0.71 the tester's right to say no, the day 60 card, and plain words on the pages a leader opens first; v0.72 plain words and analogies on the toy problems, checks, practice tasks and pictures, with a check on sentence length; v0.73 plain words on the decks, suggestions for Harman's step 1 deck, and drawn text no smaller than 12 pixels. Then audit 73, led by the accessibility user.

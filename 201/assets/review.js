@@ -12,7 +12,7 @@ import { problemsIn } from './lint.js';
 
 const SHOWS = /^#\/[a-z0-9/]*$/;
 const EDIT_AT = /^https:\/\/[^\s"'<>]+\/$/;
-const NEEDED = /^(first session|move [1-5]|day (30|60|90) showcase)$/;
+const NEEDED = /^(first session|(?:step|move) [1-5]|day (30|60|90) showcase)$/;
 
 const isDraft = (src) => /provisional/i.test(fields(sections(src).intro).status || '');
 const titleOf = (src) => (String(src).match(/^#\s+(.+?)\s*$/m) || [])[1] || '';
@@ -82,7 +82,7 @@ export function factChecks(src) {
 
 // The first dated session, across every group, that needs this page; from a date, the first on or after it.
 export function firstNeeded(needed, data, from = '') {
-  const move = Number((needed.match(/^move (\d)$/) || [])[1]) || 0;
+  const move = Number((needed.match(/^(?:step|move) (\d)$/) || [])[1]) || 0;
   const day = (needed.match(/^day (30|60|90) showcase$/) || [])[1];
   let best = null;
   for (const code of data.order) {
@@ -111,7 +111,7 @@ export async function review(rest, ctx) {
     const title = src === null ? p.path : titleOf(src) || p.path;
     const next = p.needed ? firstNeeded(p.needed, data, today) : null;
     const due = next ? factChecks(src).filter((f) => daysBetween(f.date, next.date) > FRESH_DAYS) : [];
-    return { ...p, order: i, title: move ? `Move ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src), problems: problemsIn(p.path, src), next, due };
+    return { ...p, order: i, title: move ? `Step ${move} slides: ${title}` : title, draft: src === null || isDraft(src), missing: src === null, when, mins: src === null ? 0 : readingMinutes(src), problems: problemsIn(p.path, src), next, due };
   });
   const key = (p) => (p.when ? p.when.date : '9999');
   const drafts = pages.filter((p) => p.draft).sort((a, b) => key(a).localeCompare(key(b)) || a.order - b.order);

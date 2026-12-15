@@ -108,7 +108,8 @@ export function parseMoves(src) {
   return moves;
 }
 
-export const moveLabel = (m) => (m.name ? m.name : `Move ${m.n}`);
+// The five steps of REACH: a step's number and its word, such as Step 1, Root (v0.69).
+export const moveLabel = (m) => (m.name ? `Step ${m.n}, ${m.name}` : `Step ${m.n}`);
 
 // A showcase session named "day 30", "day 60" or "day 90" gives that stage a date: { '30': '2027-04-08', ... }.
 export function showcaseDates(sessions) {

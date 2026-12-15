@@ -56,6 +56,12 @@ function writingProblems(text) {
 }
 const clip = (s) => (s.trim().length > 90 ? s.trim().slice(0, 87) + '...' : s.trim());
 
+// The five steps were called moves until v0.69. Ids, addresses and file names keep move; words a leader reads never do.
+const MOVE_WORD = /\b[Mm]oves? \d|\b[Mm]ove's\b|\bmove by move\b|\b(?:[Ff]ive|[Tt]he|[Tt]oday's|[Oo]ther|[Ee]ach|[Tt]his|[Ee]very|[Ii]ts|[Ww]hich|[Oo]ur|[Ff]irst|[Tt]hat|[Ww]hole|[Aa]) moves?\b(?! (?:on|in|into|to|from|along|over|up|out)\b)/;
+function moveWords(text) {
+  return text.split('\n').filter((line) => MOVE_WORD.test(line.replace(/#\/\S*|\bmoves\.md\b|\bmove\d\b|\bId: moves?\b/g, ''))).map((line) => `a step called a move: "${clip(line)}"`);
+}
+
 // Markdown to the words a reader sees: drop code, link targets, syntax.
 function markdownText(src) {
   const lines = src.replace(/\r/g, '').split('\n');
@@ -99,6 +105,7 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   if (EXEMPT_MD.has(rel)) continue;
   const raw = readFileSync(file, 'utf8');
   const problems = writingProblems(file.endsWith('.csv') ? raw : markdownText(raw));
+  if (rel.startsWith('content/') && rel.endsWith('.md')) problems.push(...moveWords(markdownText(raw)));
   if (problems.length) fail(`writing  ${rel}`, problems);
   else pass(`writing  ${rel}`);
 }
@@ -109,11 +116,11 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   const bad = [];
   const src = readFileSync(join(APP, 'content/practice.md'), 'utf8');
   const tasks = src.split(/^## /m).slice(1);
-  if (tasks.length < 5) bad.push(`${tasks.length} tasks, want one for each of the five moves`);
+  if (tasks.length < 5) bad.push(`${tasks.length} tasks, want one for each of the five steps`);
   for (const t of tasks) {
     const title = t.split('\n')[0].trim();
     const field = (k) => (t.match(new RegExp(`^${k}:\\s+(.+)$`, 'm')) || [])[1] || '';
-    if (!/^[1-5]$/.test(field('Move'))) bad.push(`"${title}" has no move from 1 to 5`);
+    if (!/^[1-5]$/.test(field('Step'))) bad.push(`"${title}" has no step from 1 to 5`);
     if (!field('Safe data')) bad.push(`"${title}" does not name its safe data`);
     if (!/Pair or AIBots|AIBots/.test(field('Real work'))) bad.push(`"${title}" does not say the real work goes to Pair or AIBots`);
     if (/https?:/.test(field('Pairs with')) && !field('Checked')) bad.push(`"${title}" cites an outside source with no Checked date`);
@@ -126,7 +133,7 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
       if (!/made up|public/.test(further) || !/Pair or AIBots|AIBots/.test(further)) bad.push(`"${title}": its Go further part does not name its safe data (made up or public) and where the real version goes (Pair or AIBots)`);
     }
   }
-  const moves = new Set(tasks.map((t) => (t.match(/^Move:\s+(\d)/m) || [])[1]));
+  const moves = new Set(tasks.map((t) => (t.match(/^Step:\s+(\d)/m) || [])[1]));
   if (moves.size !== tasks.length) bad.push('two tasks share a move');
   if (bad.length) fail('practice every task names its data, and where the real work goes, and so does its Go further part', bad);
   else pass('practice every task names its data, and where the real work goes, and so does its Go further part');
@@ -213,7 +220,7 @@ const REVIEW = (() => {
     if (listed.has(e.path)) bad.push(`${e.path} is listed twice`);
     listed.add(e.path);
     if (!e.exists) bad.push(`${e.path} is listed, but there is no such page`);
-    if (!/^(first session|move [1-5]|day (30|60|90) showcase)$/i.test(e.needed)) bad.push(`${e.path}: Needed should be first session, move 1 to move 5, or day 30, 60 or 90 showcase`);
+    if (!/^(first session|step [1-5]|day (30|60|90) showcase)$/i.test(e.needed)) bad.push(`${e.path}: Needed should be first session, step 1 to step 5, or day 30, 60 or 90 showcase`);
     if (!/^#\/[a-z0-9/]*$/.test(e.shows)) bad.push(`${e.path}: Shows at should be a screen in the app, like #/schedule`);
   }
   for (const file of walk(join(APP, 'content'), '.md')) {
@@ -230,7 +237,7 @@ const REVIEW = (() => {
 {
   const bad = [];
   const { formatKey } = await import(pathToFileURL(join(APP, 'assets/runsheet.js')).href);
-  const cases = [['Day 1: moves 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: move 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'chat'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
+  const cases = [['Day 1: steps 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: step 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'chat'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
   for (const [name, want] of cases) if (formatKey(name) !== want) bad.push(`"${name}" reads as ${formatKey(name)}, want ${want}`);
   const keys = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').replace(/\r/g, '').matchAll(/^## (.+)$/gm)].map((m) => formatKey(m[1]));
   if (new Set(keys).size !== keys.length) bad.push(`two run sheet sections read as the same format: ${keys.join(', ')}`);
@@ -249,13 +256,13 @@ const REVIEW = (() => {
   const src = readFileSync(join(APP, 'content/checks.md'), 'utf8').replace(/\r/g, '');
   const { checks } = parseChecks(src);
   if (!/^Pass mark:\s*\d+\s+of\s+\d+\s*$/m.test(src.split(/^## /m)[0])) bad.push('content/checks.md has no Pass mark line under its title, like "Pass mark: 4 of 5"');
-  for (const n of [1, 2, 3, 4, 5]) if (!checks.some((c) => c.move === n)) bad.push(`there is no check for move ${n}`);
+  for (const n of [1, 2, 3, 4, 5]) if (!checks.some((c) => c.move === n)) bad.push(`there is no check for step ${n}`);
   const slidesIn = (deck) => (existsSync(join(APP, 'content/sessions', `${deck}.md`)) ? readFileSync(join(APP, 'content/sessions', `${deck}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0);
   for (const sec of src.split(/^## /m).slice(1)) {
     const title = sec.split('\n')[0].trim();
     const raw = (sec.match(/^### /gm) || []).length;
-    const c = checks.find((x) => `Move ${x.move}` === title);
-    if (!c) { bad.push(`"## ${title}" is not a move's check; name it like "## Move 1", with its questions under ### headings`); continue; }
+    const c = checks.find((x) => `Step ${x.move}` === title);
+    if (!c) { bad.push(`"## ${title}" is not a step's check; name it like "## Step 1", with its questions under ### headings`); continue; }
     if (c.questions.length !== raw) bad.push(`${title}: ${raw - c.questions.length} of ${raw} questions do not read; each needs two to six options as bullets, and an Answer line naming one of them`);
     if (raw < 4) bad.push(`${title}: ${raw} questions; give at least four`);
     c.questions.forEach((q, i) => {
@@ -272,7 +279,7 @@ const REVIEW = (() => {
       if (!q.taught) bad.push(`${at}: no Taught in line naming where we learn it, like #/slides/move1/5`);
       else if (slide && !(Number(slide[2]) >= 1 && Number(slide[2]) <= slidesIn(slide[1]))) bad.push(`${at}: Taught in ${q.taught}, a slide that is not there`);
       else if (page && !existsSync(join(APP, 'content', `${page[1]}.md`))) bad.push(`${at}: Taught in ${q.taught}, a page that is not there`);
-      else if (!slide && !page && !/^#\/(examples|practice)\/move[1-5]$/.test(q.taught)) bad.push(`${at}: Taught in ${q.taught}; name a slide, a page, or a move's examples or practice`);
+      else if (!slide && !page && !/^#\/(examples|practice)\/move[1-5]$/.test(q.taught)) bad.push(`${at}: Taught in ${q.taught}; name a slide, a page, or a step's examples or practice`);
     });
     if (c.questions.length) {
       const right = c.questions.map((q) => q.answer);
@@ -383,9 +390,9 @@ const REVIEW = (() => {
   const broken = [
     ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
     ['toys', read('toys').replace(/^Id: draft$/m, 'Id: Draft'), /^"What would we change before it goes out\?" did not read/],
-    ['checks', read('checks').replace(/^Answer: \d$/m, 'Answer: 9'), /^Question 1 on move 1 did not read: its Answer line/],
+    ['checks', read('checks').replace(/^Answer: \d$/m, 'Answer: 9'), /^Question 1 on step 1 did not read: its Answer line/],
     ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 steps under ### headings, and this has 5/],
-    ['practice', read('practice').replace(/^Move: 1$/m, 'Mvoe: 1'), /^"Spar with a draft before it goes out" did not read/],
+    ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
     ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
   ];
   for (const [p, src, want] of broken) {
@@ -581,7 +588,7 @@ function icsLineProblems(body) {
     if (late.start !== '2027-02-28T23:00:00Z') bad.push(`a 7am start reads as ${late.start}, want the evening before in UTC`);
     if (!show.allDay || show.start !== '2027-07-06' || show.end !== '2027-07-07') bad.push('a session with no readable time is not an all day event on its date');
     if (!d1.description.includes(`Before it: ${long}`)) bad.push('the Before task does not read back whole');
-    if (!d1.description.includes('Works on Move 1 and Move 2.')) bad.push('the moves are not in the description');
+    if (!/Works on steps 1 and 2(, Root and Experiment)?\./.test(d1.description)) bad.push(`the steps are not in the description: ${d1.description}`);
     if (!d1.description.includes('still to be confirmed')) bad.push('a provisional date does not say so');
     if (d1.location) bad.push('a place to be confirmed is written as a place');
     if (show.location !== 'Hall; level 2, block B') bad.push(`the place reads back as "${show.location}"`);
@@ -763,12 +770,13 @@ try {
         // Everything a person reads: rendered text plus the labels screen readers speak.
         const text = await p.evaluate(() => {
           const bits = [document.title, document.body.innerText];
+          for (const el of document.querySelectorAll('svg title, svg desc')) bits.push(el.textContent);
           for (const el of document.querySelectorAll('[alt], [aria-label], [title], [placeholder], meta[name=description]')) {
             for (const a of ['alt', 'aria-label', 'title', 'placeholder', 'content']) if (el.getAttribute(a)) bits.push(el.getAttribute(a));
           }
           return bits.join('\n');
         });
-        const words = writingProblems(text);
+        const words = [...writingProblems(text), ...moveWords(text)];
         if (words.length) fail(`writing  ${name}`, words); else pass(`writing  ${name}`);
 
         const structure = await p.evaluate(() => {
@@ -1414,7 +1422,7 @@ async function todayMenuFlow() {
     await openScreen(p, `?group=days&on=2027-02-23#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     const day1 = await p.$$eval('.card.next a[href^="#/slides/"]', (as) => as.map((a) => a.textContent.trim()));
-    if (day1.join(' | ') !== 'Open the slides: Move 1 | Open the slides: Move 2 | Open the slides: Build time') problems.push(`Today on Day 1 offers ${day1.join(' | ')}`);
+    if (day1.join(' | ') !== 'Open the slides: Step 1, Root | Open the slides: Step 2, Experiment | Open the slides: Build time') problems.push(`Today on Day 1 offers ${day1.join(' | ')}`);
 
     await at('', '#/menu');
     const groups = await p.$$eval('nav .menu-group', (hs) => hs.map((h) => h.textContent.trim()));
@@ -1461,12 +1469,12 @@ async function certificateFlow() {
     if (!(await p.$('.record-sum a[href="#/record/certificate"]'))) problems.push('the record does not link to the certificate');
     await openScreen(p, '#/record/certificate');
     const h1 = (await p.textContent('main h1')).trim();
-    if (h1 !== 'Your certificate, once the five moves are done') problems.push(`part way, the certificate screen is headed "${h1}"`);
+    if (h1 !== 'Your certificate, once the five steps are done') problems.push(`part way, the certificate screen is headed "${h1}"`);
     if (await p.$('.certificate')) problems.push('part way, a certificate shows');
-    if ((await p.$$('.cert-dot.is-done')).length !== 1 || (await p.getAttribute('.cert-dots', 'aria-label')) !== '1 of 5 moves done' || !/One of the five is done so far\./.test(await p.textContent('main'))) problems.push('part way, the dots or the words do not show one move done');
+    if ((await p.$$('.cert-dot.is-done')).length !== 1 || (await p.getAttribute('.cert-dots', 'aria-label')) !== '1 of 5 steps done' || !/One of the five is done so far\./.test(await p.textContent('main'))) problems.push('part way, the dots or the words do not show one move done');
     const left = await p.$$eval('.cert-left li', (ls) => ls.map((l) => [l.textContent.replace(/\s+/g, ' ').trim(), [...l.querySelectorAll('a')].map((a) => a.getAttribute('href'))]));
-    const l2 = left.find(([t]) => /^Move 2/.test(t));
-    const l3 = left.find(([t]) => /^Move 3/.test(t));
+    const l2 = left.find(([t]) => /^Step 2, Experiment\./.test(t));
+    const l3 = left.find(([t]) => /^Step 3, Assign\./.test(t));
     if (left.length !== 4 || !l2 || JSON.stringify(l2[1]) !== '["#/practice/move2","#/checks/move2"]' || !/To finish it, try the practice task, then pass the knowledge check\.$/.test(l2[0]) || !l3 || JSON.stringify(l3[1]) !== '["#/checks/move3"]') problems.push(`what is left reads ${JSON.stringify(left)}`);
     if ((await p.title()) !== 'Your certificate: AI and Leadership 201') problems.push(`the tab reads "${await p.title()}"`);
     const v0 = await axeScan(p);
@@ -1488,7 +1496,7 @@ async function certificateFlow() {
     await p.waitForSelector('.certificate');
     if ((await p.$$('.cert-dot.is-done')).length !== 5) problems.push('all five done, the dots do not all fill');
     const rows = await p.$$eval('.cert-moves tr', (rs) => rs.map((r) => [...r.querySelectorAll('th, .cert-q, .cert-when')].map((x) => x.textContent.replace(/\s+/g, ' ').trim()).join(' | ')));
-    if (rows.length !== 5 || !/^Move 1 \| .+ \| Practice task tried on Mon 1 Mar 2027; knowledge check passed on Tue 2 Mar 2027$/.test(rows[0]) || !/knowledge check passed on Sat 6 Mar 2027$/.test(rows[4])) problems.push(`the certificate's moves read ${JSON.stringify(rows)}`);
+    if (rows.length !== 5 || !/^Step 1, Root \| .+ \| Practice task tried on Mon 1 Mar 2027; knowledge check passed on Tue 2 Mar 2027$/.test(rows[0]) || !/knowledge check passed on Sat 6 Mar 2027$/.test(rows[4])) problems.push(`the certificate's moves read ${JSON.stringify(rows)}`);
     const cert = (await p.textContent('.certificate')).replace(/\s+/g, ' ');
     if (!cert.includes('Completed on Sat 6 Mar 2027')) problems.push(`the certificate does not date the last move: "${cert.slice(0, 160)}"`);
     if (/\b\d+ of \d+\b/.test(cert) || /\bbest\b/i.test(cert)) problems.push('the certificate shows a score');
@@ -1936,7 +1944,7 @@ async function reviewFlow() {
     await openScreen(b, `#/review`);
     await b.waitForSelector('.review-count');
     const top = (await b.textContent('.review-fix').catch(() => '')) || '';
-    if (!/One page has a line the app could not read/.test(top) || !/Move 5 slides/.test(top)) problems.push(`with a broken Picture line, the top of the list says "${top.trim().slice(0, 160)}"`);
+    if (!/One page has a line the app could not read/.test(top) || !/Step 5 slides/.test(top)) problems.push(`with a broken Picture line, the top of the list says "${top.trim().slice(0, 160)}"`);
     const box = b.locator('.review-item[data-path="sessions/move5"] .review-problems');
     if (!(await box.count()) || !(await box.isVisible())) problems.push('the broken page does not show what did not read, or its date stays folded');
     else if (!/names no picture/.test(await box.textContent())) problems.push(`the broken page says "${(await box.textContent()).trim().slice(0, 160)}"`);
@@ -1976,7 +1984,7 @@ async function runsheetFlow() {
     // 8.30am on Day 2: the day's table is on the first screen, and the rest fold.
     const day2 = await look('?on=2027-03-02#/read/runsheet');
     const d2 = day2.open[0];
-    if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: moves 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
+    if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: steps 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
     if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
     if (d2 && !(d2.top < 844)) problems.push(`Day 2's heading starts ${Math.round(d2.top)}px down, below the first screen`);
     if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
@@ -2256,10 +2264,10 @@ async function ladderFlow() {
   const move1 = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8')).toys.filter((t) => Number(t.move) === 1);
   const allPassed = Object.fromEntries(move1.map((t, i) => [t.id, [{ at: at(2 + i), score: t.items.length, of: t.items.length, picks: [], v: 'x' }]]));
   const steps = [
-    ['nothing tried', {}, /^Try the practice task for Move 1$/, false],
-    ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on Move 1, in five questions$/, true],
-    ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on Move 1 again, in five questions$/, true],
-    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Where does it go\? A toy problem on Move 1, about five minutes\.$/, true],
+    ['nothing tried', {}, /^Try the practice task for step 1$/, false],
+    ['the practice task tried', { practice: { 1: '2027-01-14' } }, /^Check yourself on step 1, in five questions$/, true],
+    ['a check not yet passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on step 1 again, in five questions$/, true],
+    ['the check passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Where does it go\? A toy problem on step 1, about five minutes\.$/, true],
     ['every toy on the move passed', { practice: { 1: '2027-01-14' }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] }, toys: allPassed }, null, true],
   ];
   const errs = [];
@@ -2455,7 +2463,7 @@ async function mapFlow() {
     const toyList = parseToys(read('toys.md')).toys;
     const picList = parseDiagrams(read('diagrams.md')).list;
     const checkList = parseChecks(read('checks.md')).checks;
-    const tasks = read('practice.md').split(/^## /m).slice(1).map((t) => Number((t.match(/^Move:\s*(\d)/m) || [])[1]));
+    const tasks = read('practice.md').split(/^## /m).slice(1).map((t) => Number((t.match(/^Step:\s*(\d)/m) || [])[1]));
     const cells = await p.$$eval('.cm-cell', (els) => els.map((e) => ({ n: Number(e.querySelector('text').textContent), href: e.getAttribute('href') || '' })));
     const names = ['slides', 'pictures', 'toy problems', 'practice tasks', 'check questions'];
     for (let n = 1; n <= 5; n++) {
@@ -2644,7 +2652,7 @@ async function recordFlow() {
     if (!rows[5] || rows[5][0] !== 'Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
     if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
     const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
-    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for move 3$/.test(events[0]) || !/Tried the practice task for move 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
+    if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for step 3$/.test(events[0]) || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
     if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
     const v = await axeScan(p);
     if (v.length) problems.push(...v.map((x) => `axe on the record: ${x}`));
@@ -2652,7 +2660,7 @@ async function recordFlow() {
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-record-download]')]);
     const file = readFileSync(await dl.path(), 'utf8');
     if (dl.suggestedFilename() !== '201 my record.txt') problems.push(`the record file is named "${dl.suggestedFilename()}"`);
-    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on move 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
+    if (!file.includes(`Done so far: 4 of ${RECORD_OF}.`) || !file.includes('  Where does it go? Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') || !file.includes('  Knowledge check: passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries') || !file.includes('  Tue 23 Feb 2027: Took the knowledge check on step 1: 3 of 5, not yet a pass')) problems.push(`the record file does not say what the screen says:\n${file.slice(0, 400)}`);
     if (/SECRET/.test(file)) problems.push('the record file holds something the leader wrote');
     const wp = writingProblems(file);
     if (wp.length) problems.push(...wp.map((w) => `the record file: ${w}`));
@@ -2722,7 +2730,7 @@ async function pptxFlow() {
       const say = (what) => problems.push(`${code}: ${what}`);
       await p.selectOption('#pptx-deck', code);
       const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#pptx-form button[type=submit]')]);
-      if (!/^AI and Leadership 201, (move \d|the opening|the showcase|build time)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
+      if (!/^AI and Leadership 201, (step \d|the opening|the showcase|build time)\.pptx$/.test(dl.suggestedFilename())) say(`the file is named "${dl.suggestedFilename()}"`);
       const { parts, listed, first } = unzipStored(readFileSync(await dl.path()));
       await p.waitForFunction(() => /in your downloads/.test(document.querySelector('#pptx-status')?.textContent || ''), null, { timeout: 5000 });
       if (!new RegExp(`Your copy of ${want} slides`).test(await p.textContent('#pptx-status'))) say('the message does not count the slides');

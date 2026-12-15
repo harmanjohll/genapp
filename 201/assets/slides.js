@@ -263,7 +263,7 @@ async function deckList() {
     <h1>${inline(page.title || 'Session slides')}</h1>
     <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
     <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}${drafts.has(d.code) ? ' <span class="pill">Draft</span>' : ''}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
-    ${decks.length < 5 ? '<p>We are still writing the slides for the other moves.</p>' : ''}
+    ${decks.length < 5 ? '<p>We are still writing the slides for the other steps.</p>' : ''}
     <section class="pptx-box" aria-labelledby="pptx-title">
       <h2 id="pptx-title">Would you rather present from PowerPoint?</h2>
       <p>Take any deck with you as a PowerPoint file, with the facilitator's notes under each slide. Polls and take home cards come across as plain lists, so leaders still answer them in the app. A question we ask before the content comes across as two slides, the question and then its answer. Anything you change in the file stays in that file.</p>

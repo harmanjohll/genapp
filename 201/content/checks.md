@@ -1,15 +1,14 @@
-# How sure are we of each move?
+# How sure are we of each step?
 
 Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Five questions for each move, to take after its session. Four right is a pass. We can take each check as often as we like, and the app keeps our best score and the date of every try, on this phone only. Each answer comes with why it is right, why the others miss, and a link back to where we learn it.
+Five questions for each step, to take after its session. Four right is a pass. We can take each check as often as we like, and the app keeps our best score and the date of every try, on this phone only. Each answer comes with why it is right, why the others miss, and a link back to where we learn it.
 
 Nobody else sees these scores, and nothing here is appraisal. The checks are for us, to find what we are not yet sure of.
 
-## Move 1
-
+## Step 1
 ### A head of department wants to paste the whole cohort's exam records into a free general AI tool, to find the weak topics. The right call is
 
 - Approve once the names are stripped out
@@ -63,7 +62,7 @@ Answer: 3
 Why: No student data, no staff personal data, and nothing on appraisal. Ever. Some systems overseas already use AI to help evaluate staff, and we leave it out deliberately.
 Taught in: #/slides/move1/8
 
-### A teacher tells us that last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans. It is done. Our strongest first move is
+### A teacher tells us that last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans. It is done. The best thing to do first is
 
 - Delete the chat, and remind the teacher quietly
   Why not: Quietly deleting hides a breach that must be logged and reported.
@@ -77,8 +76,7 @@ Why: Sensitive student data went to a tool that is not cleared for it, so this c
 Taught in: #/slides/move1/6
 From: The 101's clear breach read.
 
-## Move 2
-
+## Step 2
 ### Before we paste anything into a free AI account, what should we switch off?
 
 - Spell check
@@ -144,8 +142,7 @@ Answer: 1
 Why: Writing that is already public is open work once we take out the names of any students or staff in it. We ask the tool to work out the rules of our voice, then to draft something new in it, and we see whether it holds.
 Taught in: #/slides/move2/8
 
-## Move 3
-
+## Step 3
 ### An agent differs from a chatbot because it
 
 - Uses a bigger model and more training data
@@ -212,8 +209,7 @@ Answer: 2
 Why: The check needs care as well. Before we hand over a survey of our own, let's agree what counts as a theme, and check a few replies together.
 Taught in: #/slides/move3/9
 
-## Move 4
-
+## Step 4
 ### We ask one strong head of department to build the school's house voice skill for all staff communications. The main risk is
 
 - The skill will quickly fall out of date
@@ -280,8 +276,7 @@ Answer: 2
 Why: A Project bundles instructions, skills and documents for one piece of work. So what we learn on one carries over to an AIBot, where official work belongs.
 Taught in: #/slides/move4/4
 
-## Move 5
-
+## Step 5
 ### Our quiz tool on GitHub Pages works well. A teacher asks us to add their class list, so the tool can greet each student by name. What do we say?
 
 - Yes, if the link goes only to the class
