@@ -248,7 +248,9 @@ export async function reviewFlow() {
     const vsrc = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');
     const tidy = vsrc.replace(/^## v/m, '## v9.9 (today): a tidy behind the scenes\n\n- Nothing a leader sees changes.\n\n## v');
     const seen = newest(tidy);
-    if (seen.behind !== 1 || seen.list.map((v) => v.version).join() !== wantNew.map((v) => v.version).join()) problems.push(`with a version behind the scenes on top, newest() lists ${seen.list.map((v) => v.version).join(', ')} and counts ${seen.behind}`);
+    // One more than the real list counts, which may hold its own versions behind the scenes (v0.127).
+    const wantBehind = liveBehind + 1;
+    if (seen.behind !== wantBehind || seen.list.map((v) => v.version).join() !== wantNew.map((v) => v.version).join()) problems.push(`with a version behind the scenes on top, newest() lists ${seen.list.map((v) => v.version).join(', ')} and counts ${seen.behind}`);
     const t = await ctx.newPage();
     t.on('pageerror', (e) => errs.push(e.message));
     await t.route('**/VERSIONS.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: tidy }));
@@ -257,7 +259,7 @@ export async function reviewFlow() {
     const tv = await t.$$eval('.review-new li .pill', (ls) => ls.map((l) => l.textContent.trim()));
     if (tv.join() !== wantNew.map((v) => `v${v.version}`).join()) problems.push(`with a version behind the scenes on top, What is new shows ${tv.join(', ')}`);
     const tb = (await t.textContent('.review-new .review-behind').catch(() => '')) || '';
-    if (!tb.includes('We also made one change behind the scenes that leaders will not see.')) problems.push(`What is new does not count the change behind the scenes: "${tb.trim()}"`);
+    if (!tb.includes(`We also made ${counted(wantBehind, 'change', 'changes').toLowerCase()} behind the scenes that leaders will not see.`)) problems.push(`What is new does not count the change behind the scenes: "${tb.trim()}"`);
     await t.close();
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {

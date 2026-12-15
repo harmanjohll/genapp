@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { HERE, APP, REPO, results, pass, fail, writingProblems, moveWords, otherSteps, walk, AT_ONCE } from './lib.mjs';
 import { topVersion } from './content.mjs';
-import { base, newContext, axeUrl } from './env.mjs';
+import { base, newContext, axeUrl, arrive } from './env.mjs';
 
 export const VISITS = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8'));
 // A visit names its saved state once, under "states" (audit 14, F14).
@@ -87,12 +87,10 @@ async function visit(page, seed, name) {
       p.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
       p.on('requestfailed', (r) => errors.push(`request failed: ${r.url()}`));
       p.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()}: ${r.url()}`); });
-      await p.goto(url, { waitUntil: 'networkidle' });
+      await arrive(p, url);
       await p.waitForFunction(() => !document.querySelector('main[aria-busy]'), null, { timeout: 5000 }).catch(() => {});
 
       const tag = `${size.label.padEnd(7)} ${name}`;
-
-      if (errors.length) fail(`errors   ${tag}`, errors); else pass(`errors   ${tag}`);
 
       await p.addScriptTag({ url: base + axeUrl });
       const axe = await p.evaluate(async () => {
@@ -178,6 +176,8 @@ async function visit(page, seed, name) {
         const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         if (overflow > 0) fail(`reflow   ${name}`, [`${overflow}px sideways scroll at 320px wide`]); else pass(`reflow   ${name}`);
       }
+      // Errors are judged last, so one that comes a moment after the page settles is still caught (v0.127).
+      if (errors.length) fail(`errors   ${tag}`, errors); else pass(`errors   ${tag}`);
       await ctx.close();
     }
   }

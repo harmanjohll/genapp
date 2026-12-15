@@ -551,9 +551,11 @@ export const REVIEW = (() => {
   // The suite is in files (v0.77, audit 73, F74): this file, and those in tools/check/.
   const files = [join(HERE, 'check.mjs'), ...walk(join(HERE, 'check'), '.mjs')];
   const own = files.flatMap((f) => readFileSync(f, 'utf8').split('\n').map((l, i) => [`${relative(HERE, f)}:${i + 1}`, l.trim()]));
-  const strays = own.filter(([, l]) => /\.goto\(/.test(l) && !/\.goto\(url, \{ waitUntil: 'networkidle' \}\);$/.test(l) && !/waitUntil: 'domcontentloaded'/.test(l));
+  // A page loads one way, in arrive() in env.mjs, which waits a short quiet; no line waits Playwright's 500 ms one (v0.127).
+  const ARRIVE = ['else await pg', "goto(url, { waitUntil: 'load' });"].join('.');
+  const strays = own.filter(([n, l]) => !l.startsWith('//') && ((/\.goto\(/.test(l) && !(n.startsWith('check/env.mjs:') && l === ARRIVE) && !/waitUntil: 'domcontentloaded'/.test(l)) || /waitUntil: 'n[e]tworkidle'/.test(l)));
   const moves = own.filter(([, l]) => /\bopenScreen\(\w+, /.test(l) && !/function openScreen/.test(l)).length;
-  if (strays.length) fail('suite    every move between screens waits for the new screen to draw', strays.map(([n, l]) => `${n} moves with goto; use openScreen, which waits for the app to draw: ${l.slice(0, 80)}`));
+  if (strays.length) fail('suite    every move between screens waits for the new screen to draw', strays.map(([n, l]) => `${n} moves with goto, or waits for network idle; use openScreen, which waits for the app to draw, or arrive() for a reload: ${l.slice(0, 80)}`));
   else pass(`suite    every move between screens waits for the new screen to draw: ${moves} moves`);
   // Every flow in tools/check/flows/ is run, once, by check.mjs, so a flow written is never a flow skipped.
   const entry = readFileSync(join(HERE, 'check.mjs'), 'utf8');
@@ -569,6 +571,13 @@ export const REVIEW = (() => {
   }
   if (gaps.length) fail('suite    every flow in tools/check/flows runs once', gaps);
   else pass(`suite    every flow in tools/check/flows runs once: ${flows} flows`);
+  // Each area is timed, so the time table above the last line misses none (v0.127, audit 123).
+  const loads = [...entry.matchAll(/^const \{[^}]*\} = (.*)\.\/check\/(pages|flows\/\w+)\.mjs'\)+;$/gm)];
+  const untimed = loads.filter((m) => !m[1].startsWith('timed(await import(')).map((m) => `check.mjs loads ${m[2]}.mjs without timed(...), so its flows are missing from the time table`);
+  const areas = walk(join(HERE, 'check/flows'), '.mjs').length + 1;
+  if (loads.length !== areas) untimed.push(`check.mjs loads ${loads.length} areas; tools/check holds ${areas} (pages.mjs and each file in flows/)`);
+  if (untimed.length) fail('suite    every area is timed', untimed);
+  else pass(`suite    every area is timed, and the times print slowest first: ${loads.length} areas`);
   // The suite reads session dates from content/schedule.md, so Harman can move a session and every check still runs
   // (v0.115, audit 113, F102). A date written into the suite is test data only, and says so at the end of its line.
   const DATE = /\b20\d\d-\d\d-\d\d\b|\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d\b/;
