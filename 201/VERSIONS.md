@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.98 (15 Dec 2026): the questions needed soonest come first
+
+- For Harman, with 46 questions waiting on the review list. Ten are on pages needed for Chat 1; the newest came first, so those ten were mixed in with the rest.
+- Now the questions come in the order their pages are needed, newest first within a date. The card says how many are needed for Chat 1, and shows all ten.
+
+Try it: #/review
+
 ## v0.97 (15 Dec 2026): a plan for Chat 1's two hours
 
 - For the facilitator (audit 93, F88). The run sheet gave Chat 1 the opening slides, about 75 minutes, and nothing for the rest of its two hours.
