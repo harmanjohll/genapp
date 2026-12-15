@@ -2,9 +2,16 @@
 // the showcase, and keeping work safe.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { APP, pass, fail, writingProblems, clip } from '../lib.mjs';
+import { APP, pass, fail, writingProblems, clip, DATES, dayAfter, shown, cell, dateOf, EARLIER } from '../lib.mjs';
 import { decodeQr, readIcs, icsLineProblems } from '../content.mjs';
 import { newContext, openScreen, axeScan, base } from '../env.mjs';
+
+// Dates come from the schedule, so these flows still pass when Harman moves a session (v0.115, audit 113, F102).
+const DAY1 = DATES.days[0];
+const DAY2 = DATES.days[1];
+const DAY2_MOVED = dayAfter(DAY2);
+const SHOW30 = dateOf('days', /day 30/);
+const SHOW90 = dateOf('days', /day 90/);
 
 // ---------- flows: what a leader does, end to end ----------
 
@@ -15,10 +22,10 @@ export async function flows() {
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  const go = async (hash) => { await openScreen(p, `?on=2027-02-23${hash}`); };
+  const go = async (hash) => { await openScreen(p, `?on=${DAY1}${hash}`); };
   const count = () => p.locator('.entry').count();
   try {
-    await openScreen(p, `?group=days&on=2027-02-23#/journal/log`);
+    await openScreen(p, `?group=days&on=${DAY1}#/journal/log`);
     await p.click('button[type=submit]');
     if (!(await p.textContent('#journal-error')).trim()) problems.push('an empty entry saved without a message');
     const boxes = p.locator('textarea');
@@ -79,7 +86,7 @@ export async function flows() {
   const qerr = [];
   q.on('pageerror', (e) => qerr.push(e.message));
   try {
-    await openScreen(q, `?group=days&on=2027-02-23`);
+    await openScreen(q, `?group=days&on=${DAY1}`);
     await q.click('a:has-text("Open the slides")');
     await q.waitForSelector('.slide-count');
     if ((await q.textContent('.slide-count')).trim() !== '1 of 12') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
@@ -88,7 +95,7 @@ export async function flows() {
     await q.click('.poll .choice >> nth=1');
     await q.reload({ waitUntil: 'networkidle' });
     if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
-    await openScreen(q, `?on=2027-02-23#/slides/move1/12`);
+    await openScreen(q, `?on=${DAY1}#/slides/move1/12`);
     await q.click('#card-form button[type=submit]');
     if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
     await q.fill('#c-0', 'Drafting a newsletter from public dates');
@@ -168,7 +175,7 @@ export async function flows() {
   const serr = [];
   s4.on('pageerror', (e) => serr.push(e.message));
   try {
-    await openScreen(s4, `?group=days&on=2027-02-23#/today`);
+    await openScreen(s4, `?group=days&on=${DAY1}#/today`);
     if (!(await s4.locator('a[href="#/practice/move1"]').count())) pr.push('Today on a move 1 day does not point to its practice task');
     // Today links to a task, not the list, so the training switch shows on the task, with the safe data (v0.81).
     await s4.click('a[href="#/practice/move1"]');
@@ -254,9 +261,9 @@ export async function flows() {
   await c5.route('**/content/schedule.md', (route) => {
     let body = realSchedule;
     if (variant >= 1) {
-      body = body.replace('| Day 2 | 2 Mar 2027 |', '| Day 2 | 3 Mar 2027 |')
-        .replace(/^(\| Day 3 \|.*)$/m, '$1\n| Day 4 | 16 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 5 | Bring your build. |')
-        .replace(/^\| Showcase, day 90 \| 6 Jul 2027 \|.*\n/m, '');
+      body = body.replace(`| Day 2 | ${cell(DAY2)} |`, `| Day 2 | ${cell(DAY2_MOVED)} |`)
+        .replace(/^(\| Day 3 \|.*)$/m, `$1\n| Day 4 | ${cell(dayAfter(DATES.days[2], 7))} | 8.30am to 4.30pm | To be confirmed | 5 | Bring your build. |`)
+        .replace(new RegExp(`^\\| Showcase, day 90 \\| ${cell(SHOW90)} \\|.*\\n`, 'm'), '');
     }
     if (variant >= 2) body = body.replace(/^\| Day 3 \|.*\n/m, '');
     route.fulfill({ status: 200, contentType: 'text/markdown; charset=utf-8', body });
@@ -265,7 +272,7 @@ export async function flows() {
   const cerr = [];
   s5.on('pageerror', (e) => cerr.push(e.message));
   const open = async (hash) => {
-    await openScreen(s5, `?group=days&on=2026-12-12${hash}`);
+    await openScreen(s5, `?group=days&on=${EARLIER}${hash}`);
     await s5.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   };
   const take = async (selector) => {
@@ -286,7 +293,7 @@ export async function flows() {
     const ev = first.events;
     if (ev.length !== 5) ca.push(`${ev.length} sessions in the file, want 5`);
     const d1 = ev.find((e) => e.summary === 'AI and Leadership 201: Day 1');
-    if (!d1 || d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') ca.push(`Day 1 runs ${d1 && d1.start} to ${d1 && d1.end}, want 8.30am to 4.30pm Singapore time`);
+    if (!d1 || d1.start !== `${DAY1}T00:30:00Z` || d1.end !== `${DAY1}T08:30:00Z`) ca.push(`Day 1 runs ${d1 && d1.start} to ${d1 && d1.end}, want 8.30am to 4.30pm Singapore time`);
     if (ev.some((e) => e.trigger !== '-P2D')) ca.push('the reminder chosen is not the one in the file');
     if (!d1 || !d1.description.includes('Before it: Pick one task from your week')) ca.push('the Before task is not in the file');
     if (!d1 || !d1.description.includes('?group=days#/today')) ca.push('the file does not link back to the app with the group');
@@ -307,7 +314,7 @@ export async function flows() {
     await open('#/calendar');
     const items = await s5.locator('.changes li').allTextContents();
     if (items.length !== 3) ca.push(`${items.length} changes listed, want 3`);
-    if (!items.some((t) => /Day 2 was Tue 2 Mar 2027.*now Wed 3 Mar 2027/.test(t))) ca.push('the moved date does not say what it was and what it is now');
+    if (!items.some((t) => new RegExp(`Day 2 was ${shown(DAY2)}.*now ${shown(DAY2_MOVED)}`).test(t))) ca.push('the moved date does not say what it was and what it is now');
     if (!items.some((t) => /Showcase, day 90.*no longer/.test(t))) ca.push('the dropped session is not named');
     if (!(await s5.locator('input[name=reminder][value=two]:checked').count())) ca.push('the reminder chosen before is not kept');
     const second = await take('#cal-form button[type=submit]');
@@ -317,7 +324,7 @@ export async function flows() {
     const d2a = ev.find((e) => /Day 2$/.test(e.summary));
     const d2b = second.events.find((e) => /Day 2$/.test(e.summary));
     if (!d2a || !d2b || d2a.uid !== d2b.uid) ca.push('Day 2 has a new id, so a calendar cannot tell it is the same session');
-    if (!d2b || d2b.start !== '2027-03-03T00:30:00Z') ca.push('Day 2 is not on its new date in the file');
+    if (!d2b || d2b.start !== `${DAY2_MOVED}T00:30:00Z`) ca.push('Day 2 is not on its new date in the file');
     if (!/Is every session in your calendar/.test(await s5.textContent('h1'))) ca.push('after the changes file, the screen still shows changes');
 
     variant = 2;
@@ -349,7 +356,7 @@ export async function flows() {
   const link = 'https://example.github.io/ccatally/';
   let backup = '';
   try {
-    await at('?group=days&on=2027-04-07', '#/today');
+    await at(`?group=days&on=${dayAfter(SHOW30, -1)}`, '#/today');
     if (!(await s6.locator('a[href="#/showcase/30"]', { hasText: 'Get your showcase card ready' }).count())) sc.push('Today before the day 30 showcase does not point to the card');
     await at('', '#/showcase/30');
     await s6.click('#showcase-form button[type=submit]');
@@ -386,7 +393,7 @@ export async function flows() {
     if (!copied.includes('It counted a late form twice') || !copied.includes(`Link: ${link}`)) sc.push('the copied card is not whole');
     const [dl] = await Promise.all([s6.waitForEvent('download'), s6.click('[data-show-download]')]);
     if (dl.suggestedFilename() !== '201 showcase day 30.txt' || readFileSync(await dl.path(), 'utf8') !== copied) sc.push('the downloaded card is not the same as the copy');
-    await at('?group=days&on=2027-04-08', '#/today');
+    await at(`?group=days&on=${SHOW30}`, '#/today');
     if (!(await s6.locator('a[href="#/show/30"]').count())) sc.push('Today on the showcase does not point to the show screen');
     await at('', '#/plans');
     if (!(await s6.locator('a[href="#/showcase/30"]').count())) sc.push('the day 30 plan does not point to the card');
@@ -464,7 +471,7 @@ export async function flows() {
   };
   let keepBackup = '';
   try {
-    await kat('?group=days&on=2027-02-16', '#/today');
+    await kat(`?group=days&on=${dayAfter(DAY1, -7)}`, '#/today');
     if (await nudge()) kp.push('Today asks for a backup before anything is written');
     await note('Tried the quick wins on the school website.');
     if ((await asked(k)) !== 1) kp.push(`the browser was asked ${await asked(k)} times to keep our data after the first save, want once`);
@@ -502,7 +509,7 @@ export async function flows() {
     });
     await kat('', '#/today');
     if (await nudge()) kp.push('Today asks again within a week of the last backup');
-    await kat('?group=days&on=2027-07-20', '#/today');
+    await kat(`?group=days&on=${dayAfter(SHOW90, 14)}`, '#/today');
     const after = await k.textContent('main');
     if (/for as long as you need it/.test(after)) kp.push('Today still says the work stays for as long as you need it');
     if (!(await k.locator('main a[href="#/keep"]').count())) kp.push('Today after the course does not point to keeping your work safe');
@@ -610,7 +617,7 @@ export async function passFlow() {
     await openScreen(p0, '#/toys');
     const toy = (await p0.getAttribute('main a[href^="#/toys/"]', 'href')) || '';
     await c0.close();
-    for (const [from, want, what] of [['?group=days&on=2027-02-24#/practice/move3/further', '#/practice/move3', 'task'], [`?group=chats&on=2027-02-24${toy}`, toy, 'toy problem']]) {
+    for (const [from, want, what] of [[`?group=days&on=${dayAfter(DAY1)}#/practice/move3/further`, '#/practice/move3', 'task'], [`?group=chats&on=${dayAfter(DAY1)}${toy}`, toy, 'toy problem']]) {
       const url = `${base}/201/${want}`;
       for (const [kind, init] of Object.entries(sheet)) {
         const c = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });

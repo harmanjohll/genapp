@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, clip, writingProblems } from '../lib.mjs';
+import { APP, pass, fail, clip, writingProblems, DATES } from '../lib.mjs';
 import { decodeQr } from '../content.mjs';
 import { base, wss, relay, newContext, axeScan, openScreen } from '../env.mjs';
 
@@ -447,7 +447,7 @@ export async function chat1Flow() {
     await hp.waitForFunction((k) => document.querySelector('.slide-count')?.textContent.trim().startsWith(`${k} of`), n, { timeout: 5000 });
   };
   try {
-    await openScreen(hp, '?group=chats&on=2027-01-14#/host');
+    await openScreen(hp, `?group=chats&on=${DATES.chats[0]}#/host`);
     await hp.check('#host-form input[name=deck][value=opening]');
     await hp.click('#host-form button[type=submit]');
     await hp.waitForSelector('[data-go]');

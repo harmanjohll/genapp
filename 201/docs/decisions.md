@@ -14,6 +14,7 @@ The way we work
 - The page carries a security policy: nothing runs or loads from another site, and the QR code and the PowerPoint copy are made on the device (20, 21, 35).
 - The checks open every screen, with a cap worked out from the size of the course (40).
 - What holds now opens this log, each decision has a Now line, and a module exports only what another file uses (70).
+- The checks read every session date from the schedule, so moving a session moves every check with it (107).
 
 Data and safety
 
@@ -868,8 +869,18 @@ Under wide spacing, some drawn words on the course at a glance still run into ea
 
 ## 106. Audit 113, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.114 is done.
+Now: A plan for its round, under way; v0.114 and v0.115 are done.
 
 Audit 113 led with the future maintainer. Moving every session a week later, as Harman will once dates are set, failed eleven checks that have nothing to do with the edit (F102). Three only said something timed out; the rest blamed the app. `MAINTAIN.md` had drifted on times, and said nothing about adding a picture (F103). The drawing code repeats its boxes and arrows (F104), and the checks creep past five minutes (F105).
 
 The order: v0.114 brings `MAINTAIN.md` up to date, with this audit; v0.115 has the checks read the dates from the schedule, and fail on any written by hand; v0.116 follows Today across dates four at a time; v0.117 shares one box, arrow and arrowhead across every drawing; v0.118 is kept for Harman's answers, or what the round finds. Then audit 118, led by the time poor sceptic. Security: no change.
+
+## 107. The checks read session dates from the schedule (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 113 moved every session a week later, as Harman will once the dates are set, and eleven checks failed with nothing wrong in the app (F102). Each had a date written into it by hand.
+
+From v0.115, the checks read each session date from `content/schedule.md`, through the same reader the app uses. Every other date in them is worked out from those, such as the day before a showcase. A check fails any date written into the checks by hand, unless its line ends `// not a session date`. That marks test data, such as a made up calendar file.
+
+With every session a week later, all 2779 checks passed. With every session 36 days later, which changes the weekdays and crosses months, they passed again. Security: no change.

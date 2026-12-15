@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, writingProblems, moveWords, otherSteps } from '../lib.mjs';
+import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, dateOf, EARLIER, LATER } from '../lib.mjs';
 import { newContext, browser, axeScan, openScreen } from '../env.mjs';
 
 // ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
@@ -17,7 +17,7 @@ export async function todayMenuFlow() {
   };
   const has = (sel, text) => p.locator(sel, { hasText: text }).count();
   try {
-    await at('&on=2027-02-23', '#/today');
+    await at(`&on=${DATES.days[0]}`, '#/today');
     if (await has('main a[href="#/calendar"]', 'Put every session')) problems.push('on a session day, Today still offers the calendar');
     if (await has('main a[href="#/plans"]', 'plans')) problems.push('on a session day, Today still offers the plans');
     if (!(await has('.card.next a[href="#/journal/log"]', 'learning log'))) problems.push('on a session day, Today does not offer the learning log');
@@ -28,25 +28,25 @@ export async function todayMenuFlow() {
     });
     if (gap < 20) problems.push(`the learning log link sits ${gap}px under the buttons, want at least 20`);
 
-    await at('&on=2027-02-16', '#/today');
+    await at(`&on=${dayAfter(DATES.days[0], -7)}`, '#/today');
     if (!(await has('.card.next a[href="#/calendar"]', 'Put every session'))) problems.push('in the week before a session, the calendar is not under What to do now');
     if (!(await has('main a[href="#/plans"]', 'plans'))) problems.push('before a session, Today does not offer the plans');
-    await at('&on=2027-02-09', '#/today');
+    await at(`&on=${dayAfter(DATES.days[0], -14)}`, '#/today');
     if (await has('.card.next a[href="#/calendar"]', 'Put every session')) problems.push('two weeks before a session, the calendar is under What to do now');
     if (!(await has('.card:not(.next) a[href="#/calendar"]', 'Put every session'))) problems.push('two weeks before a session, the calendar is not under What comes next');
 
     // The opening chat has its own slides (v0.26).
-    await openScreen(p, `?group=chats&on=2027-01-14#/today`);
+    await openScreen(p, `?group=chats&on=${DATES.chats[0]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/opening/1"]').count())) problems.push('Today on the opening chat does not open its slides');
-    await openScreen(p, `?group=chats&on=2027-01-28#/today`);
+    await openScreen(p, `?group=chats&on=${DATES.chats[1]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (await p.locator('a[href="#/slides/opening/1"]').count()) problems.push('Today on Chat 2 offers the opening slides');
-    await openScreen(p, `?group=chats&on=2027-04-08#/today`);
+    await openScreen(p, `?group=chats&on=${dateOf('chats', /day 30/)}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/showcase/1"]').count())) problems.push('Today on the day 30 showcase does not open its slides');
     if (await p.locator('a[href="#/slides/build/1"]').count()) problems.push('Today on the day 30 showcase offers the build time slides');
-    await openScreen(p, `?group=days&on=2027-02-23#/today`);
+    await openScreen(p, `?group=days&on=${DATES.days[0]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     const day1 = await p.$$eval('.card.next a[href^="#/slides/"]', (as) => as.map((a) => a.textContent.trim()));
     if (day1.join(' | ') !== 'Open the slides: Step 1, Root | Open the slides: Step 2, Experiment | Open the slides: Build time') problems.push(`Today on Day 1 offers ${day1.join(' | ')}`);
@@ -74,11 +74,10 @@ export async function todayMenuFlow() {
 // it offers the coming session's; before the first session, a toy problem that needs no account leads (v0.85). Every
 // offer names its time. With progress, it moves on: the met steps done, the coming session's step and a toy problem;
 // all five done, the certificate. Every screen keeps the writing rules, the step rule included.
-const dayAfter = (iso, n = 1) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 export async function followFlow() {
   const problems = [];
   const errs = [];
-  const tri = (n) => ({ at: `2027-03-0${n}T02:00:00.000Z`, score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' });
+  const tri = (n) => ({ at: `${dayAfter(EARLIER, n)}T02:00:00.000Z`, score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' });
   const visit = async (state, q) => {
     const ctx = await newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript((st) => {
@@ -157,14 +156,14 @@ export async function followFlow() {
     }
 
     // With progress. After Day 2, steps 3 and 4 done: Today goes back for steps 1 and 2, with nothing more to point to.
-    const done = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, `2027-03-0${n}`])), checks: Object.fromEntries(ns.map((n) => [`move${n}`, [tri(n)]])) });
-    let got = await visit({ group: 'days', ...done([3, 4]) }, '?on=2027-03-03');
+    const done = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, dayAfter(EARLIER, n)])), checks: Object.fromEntries(ns.map((n) => [`move${n}`, [tri(n)]])) });
+    let got = await visit({ group: 'days', ...done([3, 4]) }, `?on=${dayAfter(DATES.days[1])}`);
     if (JSON.stringify(got.practice) !== '[1,2]' || got.lead.trim() !== "Let's follow through on steps 1 and 2." || got.more) problems.push(`after Day 2 with steps 3 and 4 done, Today offers ${JSON.stringify(got)}`);
     // After Chat 2, step 1 done: no step is left open, so Today offers the coming chat's step 2, then a toy problem on step 1.
-    got = await visit({ group: 'chats', ...done([1]) }, '?on=2027-01-29');
+    got = await visit({ group: 'chats', ...done([1]) }, `?on=${dayAfter(DATES.chats[1])}`);
     if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
     // After Day 3, all five done: the certificate, and two toy problems at most.
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, '?on=2027-03-10');
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(DATES.days[2])}`);
     if (!got.done || got.more !== 1 || got.practice.length || got.checks || JSON.stringify(got.toySteps) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want toy problems on steps 1 and 2`);
     // A leader ahead (v0.90, audit 88). After Day 1 with all five done, the toy problems go in the order of the steps (F85).
     got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.days[0].date)}`);
@@ -175,21 +174,21 @@ export async function followFlow() {
     if (!got.done || got.lead || JSON.stringify(got.toySteps) !== '[1,2]' || /warm up/.test(got.text) || got.untimed.length) problems.push(`before the first chat with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the certificate and toy problems on steps 1 and 2, with no warm up`);
     // A step started on our own comes first until it is done (v0.93). Before Chat 1, which teaches no step, the step 1
     // task tried: its check, then a toy problem.
-    const tried = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, '2026-12-14'])) });
+    const tried = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, EARLIER])) });
     got = await visit({ group: 'chats', ...tried([1]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
     if (got.checks !== 1 || JSON.stringify(got.toySteps) !== '[2]' || got.lead.trim() !== "Let's finish what we started on step 1." || got.untimed.length) problems.push(`before the first chat with the step 1 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want its check first, then a toy problem on step 2`);
     // Before Day 1, the step 4 task tried: its check first, then the coming day's step 1 task.
     got = await visit({ group: 'days', ...tried([4]) }, `?on=${dayAfter(groups.days[0].date, -1)}`);
     if (got.checks !== 1 || JSON.stringify(got.practice) !== '[1]' || got.lead.trim() !== "Let's finish what we started on step 4." || got.untimed.length) problems.push(`before Day 1 with the step 4 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the step 4 check, then the step 1 task`);
     // Every toy problem passed too: Go further is the last thing on a step, timed, until it has been opened (F84).
-    const passed = { toys: Object.fromEntries(toys.map((t) => [t.id, [{ at: '2027-03-09T02:00:00.000Z', score: t.of, of: t.of, picks: [], v: 'x' }]])) };
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed }, '?on=2027-03-10');
+    const passed = { toys: Object.fromEntries(toys.map((t) => [t.id, [{ at: `${DATES.days[2]}T02:00:00.000Z`, score: t.of, of: t.of, picks: [], v: 'x' }]])) };
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed }, `?on=${dayAfter(DATES.days[2])}`);
     if (!got.done || got.toys || JSON.stringify(got.further) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with everything passed, Today offers ${JSON.stringify({ ...got, text: undefined })}; want Go further on steps 1 and 2`);
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: '2027-03-09', 2: '2027-03-09' } }, '?on=2027-03-10');
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: DATES.days[2], 2: DATES.days[2] } }, `?on=${dayAfter(DATES.days[2])}`);
     if (JSON.stringify(got.further) !== '[3,4]') problems.push(`with Go further opened on steps 1 and 2, Today offers it on ${JSON.stringify(got.further)}; want [3,4]`);
     // Before the first session, with the first toy problem passed: the next one leads instead.
     const [t1, t2] = toys;
-    got = await visit({ group: 'chats', toys: { [t1.id]: [{ at: '2026-12-15T02:00:00.000Z', score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
+    got = await visit({ group: 'chats', toys: { [t1.id]: [{ at: `${dayAfter(DATES.chats[0], -2)}T02:00:00.000Z`, score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
     if (got.toys !== 1 || !got.text.includes(t2.title) || got.text.includes(t1.title)) problems.push(`before the first chat, with the first toy problem passed, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
@@ -211,20 +210,21 @@ export async function resetFlow() {
   const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   const text = async () => (await p.textContent('main')).replace(/\s+/g, ' ');
   try {
-    await openScreen(p, `?on=2027-02-24#/reset`);
+    const resetOn = dayAfter(DATES.days[0]);
+    await openScreen(p, `?on=${resetOn}#/reset`);
     await ready();
     if (!/holds nothing from this app yet/.test(await text())) problems.push('an empty phone is not told it holds nothing');
     if (await p.locator('[data-reset-ask]').count()) problems.push('an empty phone is offered the clear button');
 
-    await p.evaluate(() => {
+    await p.evaluate(({ on, added }) => {
       const put = (k, v) => localStorage.setItem(`201:${k}`, JSON.stringify(v));
       put('group', 'days');
-      put('journal', [{ id: 'r1', kind: 'note', date: '2027-02-24', session: '', answers: [{ prompt: 'Note', text: 'Ask for sources.' }], created: '2027-02-24T10:00:00.000Z', updated: '2027-02-24T10:00:00.000Z' }]);
+      put('journal', [{ id: 'r1', kind: 'note', date: on, session: '', answers: [{ prompt: 'Note', text: 'Ask for sources.' }], created: `${on}T10:00:00.000Z`, updated: `${on}T10:00:00.000Z` }]);
       put('polls', { 'move1/2': 1 });
       put('live', { code: 'K7Q2', voter: 'aaaaaaa9' });
-      put('calendar', { group: 'days', on: '2027-02-20', reminder: 'none', sessions: [] });
+      put('calendar', { group: 'days', on: added, reminder: 'none', sessions: [] });
       localStorage.setItem('other:keep', 'x');   // another app at this address
-    });
+    }, { on: resetOn, added: dayAfter(DATES.days[0], -3) });
     await p.reload({ waitUntil: 'networkidle' });
     await ready();
     const items = await p.$$eval('#reset-holds ~ ul li', (lis) => lis.map((l) => l.textContent.trim()));
@@ -247,7 +247,7 @@ export async function resetFlow() {
     await p.waitForTimeout(500);
     await Promise.all([p.waitForEvent('load'), p.click('[data-reset-go]')]);
     await ready();
-    if (!p.url().endsWith('?on=2027-02-24#/reset/done')) problems.push(`after clearing, the address is ${p.url()}`);
+    if (!p.url().endsWith(`?on=${resetOn}#/reset/done`)) problems.push(`after clearing, the address is ${p.url()}`);
     if ((await ours()).length) problems.push(`keys left after clearing: ${(await ours()).join(', ')}`);
     if (await p.evaluate(() => localStorage.getItem('other:keep')) !== 'x') problems.push('clearing touched another app\'s key');
     if (!/This phone is clear/.test(await text())) problems.push('the screen after clearing does not say the phone is clear');
@@ -267,7 +267,7 @@ export async function resetFlow() {
     if (await p.isVisible('footer a[href="#/reset"]')) problems.push('the footer offers Start afresh on its own screen');
 
     // Start afresh is a tap away on Today, on a session day and after the last one, and in the footer of every other screen (v0.34).
-    for (const [on, what] of [['2027-02-23', 'a session day'], ['2027-12-31', 'after the last session']]) {
+    for (const [on, what] of [[DATES.days[0], 'a session day'], [LATER, 'after the last session']]) {
       await openScreen(p, `?group=days&on=${on}#/today`);
       await ready();
       if (!(await p.locator('main .afresh a[href="#/reset"]').count())) problems.push(`Today on ${what} has no Start afresh link`);
@@ -300,7 +300,7 @@ export async function weightFlow() {
   const ready = () => p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
   let kb = 0;
   try {
-    await openScreen(p, `?group=days&on=2027-02-23`);
+    await openScreen(p, `?group=days&on=${DATES.days[0]}`);
     await ready();
     await p.waitForTimeout(300);
     kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
@@ -317,7 +317,7 @@ export async function weightFlow() {
     if (!got.some(([u]) => u === 'assets/live.js')) problems.push('the live room did not load when its screen opened');
     await p.click('#menu-link');
     await p.waitForSelector('#menu-link:has-text("Close")');
-    await openScreen(p, `?on=2027-02-23#/host`);
+    await openScreen(p, `?on=${DATES.days[0]}#/host`);
     await p.waitForSelector('#host-form');
     await p.click('#menu-link');
     await p.waitForSelector('#menu-link:has-text("Close")');
@@ -325,7 +325,7 @@ export async function weightFlow() {
     const q = await ctx.newPage();
     q.on('pageerror', (e) => errs.push(e.message));
     await q.route('**/assets/live.js', (r) => r.abort());
-    await openScreen(q, `?on=2027-02-23#/live`);
+    await openScreen(q, `?on=${DATES.days[0]}#/live`);
     await q.waitForSelector('h1:has-text("We could not load the course")');
     await q.unroute('**/assets/live.js');
     await q.click('[data-retry]');
@@ -337,7 +337,7 @@ export async function weightFlow() {
       const asked = [];
       s.on('request', (r) => asked.push(new URL(r.url()).pathname.replace(/^\/201\//, '')));
       s.on('pageerror', (e) => errs.push(e.message));
-      await openScreen(s, `?on=2027-02-23${route}`);
+      await openScreen(s, `?on=${DATES.days[0]}${route}`);
       if (!asked.includes(`assets/${name}.css`)) problems.push(`${route} did not load assets/${name}.css`);
       const styled = await s.evaluate((n) => [...document.styleSheets].some((x) => (x.href || '').endsWith(`assets/${n}.css`) && x.cssRules.length > 0), name);
       if (!styled) problems.push(`${route} drew before assets/${name}.css had loaded`);
@@ -347,7 +347,7 @@ export async function weightFlow() {
     const t = await ctx.newPage();
     t.on('pageerror', (e) => errs.push(e.message));
     await t.route('**/assets/record.css', (r) => r.abort());
-    await openScreen(t, `?on=2027-02-23#/record`);
+    await openScreen(t, `?on=${DATES.days[0]}#/record`);
     await t.waitForSelector('h1:has-text("We could not load the course")');
     await t.unroute('**/assets/record.css');
     await t.click('[data-retry]');

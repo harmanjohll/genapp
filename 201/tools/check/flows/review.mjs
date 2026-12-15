@@ -2,9 +2,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail } from '../lib.mjs';
+import { APP, pass, fail, SCHEDULE, DATES, dayAfter, shown, dateOf, LATER } from '../lib.mjs';
 import { REVIEW } from '../content.mjs';
 import { newContext, axeScan, openScreen } from '../env.mjs';
+
+// When each page is first needed, from the schedule (v0.115, audit 113, F102): the first session of all, the first to
+// teach a step, and the day 30 showcase. The list is previewed 32 days before the first session.
+const SESSIONS = Object.values(SCHEDULE.groups).flatMap((g) => g.sessions).filter((s) => s.date);
+const FIRST = SESSIONS.map((s) => s.date).sort()[0];
+const teaches = (n) => SESSIONS.filter((s) => s.moves.some((m) => m.n === n)).map((s) => s.date).sort()[0];
+const BEFORE = dayAfter(FIRST, -32);
 
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
 
@@ -20,7 +27,7 @@ export async function reviewFlow() {
     if (!(await p.$('main a[href="#/review"]'))) problems.push('the console does not link to the review list');
     if (!/PowerPoint copy of the day's slides/.test(await p.textContent('main'))) problems.push('the rehearsal card does not mention the PowerPoint copy');
 
-    await openScreen(p, `?on=2026-12-13#/review`);
+    await openScreen(p, `?on=${BEFORE}#/review`);
     await p.waitForSelector('.review-count');
     const items = await p.$$eval('.review-item', (els) => els.map((e) => ({
       path: e.dataset.path,
@@ -34,8 +41,8 @@ export async function reviewFlow() {
     for (let i = 1; i < items.length; i++) {
       if (items[i].date < items[i - 1].date) problems.push(`${items[i].path} (${items[i].date}) comes after ${items[i - 1].path} (${items[i - 1].date})`);
     }
-    // When each is first needed, by the schedule's placeholder dates, across both groups.
-    const dates = { schedule: '2027-01-14', practice: '2027-01-28', 'sessions/move2': '2027-02-11', 'sessions/move3': '2027-02-25', 'sessions/move4': '2027-03-02', 'sessions/move5': '2027-03-09', showcase: '2027-04-08', 'sessions/build': '2027-01-28', runsheet: '2027-01-14' };
+    // When each is first needed, by the schedule, across both groups.
+    const dates = { schedule: FIRST, practice: teaches(1), 'sessions/move2': teaches(2), 'sessions/move3': teaches(3), 'sessions/move4': teaches(4), 'sessions/move5': teaches(5), showcase: dateOf('days', /day 30/), 'sessions/build': teaches(1), runsheet: FIRST };
     for (const [path, date] of Object.entries(dates)) {
       const it = items.find((i) => i.path === path);
       if (it && it.date !== date) problems.push(`${path} is first needed on ${it.date}, want ${date}`);
@@ -46,7 +53,7 @@ export async function reviewFlow() {
       if (entry && it.read !== entry.shows) problems.push(`${it.path}: read link is "${it.read}", want "${entry.shows}"`);
     }
     const heads = await p.$$eval('.review-when h2', (hs) => hs.map((h) => h.textContent.trim()));
-    if (heads[0] !== 'Needed by Thu 14 Jan 2027, in 32 days') problems.push(`the first heading is "${heads[0]}"`);
+    if (heads[0] !== `Needed by ${shown(FIRST)}, in 32 days`) problems.push(`the first heading is "${heads[0]}"`);
     const subs = await p.$$eval('.review-when .example-tags', (ps) => ps.map((x) => x.textContent.trim()));
     if (!subs.includes('For Showcase, day 30, in both groups.')) problems.push(`no heading says the day 30 showcase is in both groups: ${subs.join(' | ')}`);
     const approved = REVIEW.entries.filter((e) => e.exists && !e.draft).length;
@@ -55,7 +62,7 @@ export async function reviewFlow() {
     const done = await p.$$eval('.review-done a', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
     if (done.length !== approved) problems.push(`the approved list holds ${done.length} pages, want ${approved}: ${JSON.stringify(done)}`);
     const m1 = items.find((i) => i.path === 'sessions/move1');
-    if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== '2027-01-28') problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
+    if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== teaches(1)) problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
 
     // The pages needed next show in full, and later dates fold to one line each (v0.33, audit 28, F41).
     const folds = () => p.$$eval('.review-when', (ss) => ss.map((x) => ({
@@ -101,13 +108,13 @@ export async function reviewFlow() {
       const date = items.find((i) => i.path === path)?.date || '9999';
       return drafted.has(path) ? sec.split('\n').map((l) => l.replace(/^- /, '').match(ASKED)).filter(Boolean).map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order, date })) : [];
     }).sort((a, b) => a.date.localeCompare(b.date) || b.rank - a.rank || a.order - b.order);
-    const nextDate = items.map((i) => i.date).filter((d) => d && d >= '2026-12-13').sort()[0];
+    const nextDate = items.map((i) => i.date).filter((d) => d && d >= BEFORE).sort()[0];
     const soon = asks.filter((a) => a.date <= nextDate).length;
     const callsShown = Math.min(asks.length, 10, Math.max(5, soon));
     if (soon < 6) problems.push(`only ${soon} questions are on pages needed by ${nextDate}; the check wants more than five, to prove they all show`);
     const lead = await p.textContent('.review-calls-lead');
     if (soon > callsShown && !lead.includes(`so they come first. The first ten show here.`)) problems.push(`${soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
-    if (!lead.includes(`${soon} are on pages needed by Thu 14 Jan 2027, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
+    if (!lead.includes(`${soon} are on pages needed by ${shown(FIRST)}, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
     const calls = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ at: `${l.dataset.path} ${l.querySelector('.pill')?.textContent.trim()}`, seen: l.checkVisibility(), link: !!l.querySelector('a[href^="#/"]') })));
     if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks.map((a) => a.at))) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} by the date needed, then newest: ${JSON.stringify(asks.slice(0, 6).map((a) => a.at))}...`);
     if (calls.filter((c) => c.seen).length !== callsShown || calls.slice(0, callsShown).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the first ${callsShown}, the ${soon} needed by ${nextDate} up to ten`);
@@ -171,28 +178,30 @@ export async function reviewFlow() {
     // Facts to check again (v0.65, audit 63, F60): every page names the facts that will be more than 60 days old by the
     // session that next needs it, worked out here from the content and the dates the list shows, and nothing else.
     const { factChecks, FRESH_DAYS, counted } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
-    const sample = factChecks('Notes: Checked by web search on 12 Dec 2026, and again on 3 Jan 2027. A figure from 2026.\n- The switches were [checked](https://x.test/) on 9 Feb 2027.');
-    if (JSON.stringify(sample.map((f) => f.date)) !== '["2027-01-03","2027-02-09"]' || !/^Checked by web search/.test(sample[0]?.said || '')) problems.push(`the list reads checked dates as ${JSON.stringify(sample)}`);
+    const sample = factChecks('Notes: Checked by web search on 12 Dec 2026, and again on 3 Jan 2027. A figure from 2026.\n- The switches were [checked](https://x.test/) on 9 Feb 2027.');   // not a session date
+    if (JSON.stringify(sample.map((f) => f.date)) !== '["2027-01-03","2027-02-09"]' || !/^Checked by web search/.test(sample[0]?.said || '')) problems.push(`the list reads checked dates as ${JSON.stringify(sample)}`);   // not a session date
     const ageAt = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
-    const shown = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.dataset.date, e.querySelectorAll('.review-due li').length, e.querySelector('.review-due p')?.textContent.trim() || '']));
+    const listed = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.dataset.date, e.querySelectorAll('.review-due li').length, e.querySelector('.review-due p')?.textContent.trim() || '']));
     let flagged = 0;
-    for (const [path, date, n, says] of shown) {
+    for (const [path, date, n, says] of listed) {
       const due = factChecks(readFileSync(join(APP, 'content', `${path}.md`), 'utf8')).filter((f) => ageAt(f.date, date) > FRESH_DAYS);
       flagged += due.length;
       if (n !== due.length) problems.push(`${path} names ${n} facts to check again, want ${due.length} (${due.map((f) => f.date).join(', ')})`);
       if (due.length === 1 && !says.includes(`will be ${ageAt(due[0].date, date)} days old`)) problems.push(`${path} says "${says}"`);
     }
-    if (!flagged) problems.push('no fact is named to check again; on 13 Dec 2026, the move 2 slides checked on 12 Dec 2026 are 61 days old by Thu 11 Feb 2027');
+    if (!flagged) problems.push('no fact is named to check again, though the step 2 slides were checked over 60 days before the session that needs them');
     const dueTop = (await p.textContent('.review-due-all').catch(() => '')) || '';
     if (flagged && !dueTop.includes(`${counted(flagged, 'fact', 'facts')} on`)) problems.push(`the top of the list says "${dueTop.trim().slice(0, 160)}", want ${flagged} facts`);
     await p.click('.review-later >> nth=0 >> summary');
     if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
     if (await p.$('.review-fix, .review-problems')) problems.push('the review list says something did not read, on content that reads');
-    await openScreen(p, `?on=2027-02-01#/review`);
+    const needs = [...new Set(items.map((i) => i.date).filter(Boolean))].sort();
+    const between = dayAfter(needs[1]);   // after the second date a page is needed, before the third
+    await openScreen(p, `?on=${between}#/review`);
     await p.waitForSelector('.review-count');
     const f2 = await folds();
     const opened = f2.map((g) => g.open);
-    if (opened.slice(0, 3).join() !== 'true,true,true' || opened.slice(3).some(Boolean)) problems.push(`on 1 Feb 2027 the open dates are ${opened.join(', ')}, want the two already needed and the next one`);
+    if (opened.slice(0, 3).join() !== 'true,true,true' || opened.slice(3).some(Boolean)) problems.push(`on ${shown(between)} the open dates are ${opened.join(', ')}, want the two already needed and the next one`);
 
     // A line that does not read is named beside its page, even on a folded date, and at the top (v0.50, F51).
     const b = await ctx.newPage();
@@ -240,7 +249,7 @@ export async function runsheetFlow() {
     if (!(await p.$('main a[href="#/read/runsheet"]'))) problems.push('the console does not link to the run sheet');
 
     // 8.30am on Day 2: the day's table is on the first screen, and the rest fold.
-    const day2 = await look('?on=2027-03-02#/read/runsheet');
+    const day2 = await look(`?on=${DATES.days[1]}#/read/runsheet`);
     const d2 = day2.open[0];
     if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: steps 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
     if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
@@ -257,18 +266,18 @@ export async function runsheetFlow() {
 
     // The day before a coffee chat, a week before the showcase, and after the last session.
     const cases = [
-      ['?on=2027-02-24#/read/runsheet', 'chat', 'For Chat 4, on Thu 25 Feb 2027, tomorrow.'],
-      ['?on=2027-04-01#/read/runsheet', 'showcase', 'For Showcase, day 30, in both groups, on Thu 8 Apr 2027, in 7 days.'],
-      ['?on=2026-12-13#/read/runsheet/day3', 'day3', 'For Day 3, on Tue 9 Mar 2027, in about 12 weeks.'],
-      ['?on=2026-12-13#/read/runsheet/nope', 'opening', 'For Chat 1: opening, on Thu 14 Jan 2027, in 32 days.'],
-      ['?on=2027-01-27#/read/runsheet', 'chat', 'For Chat 2, on Thu 28 Jan 2027, tomorrow.'],
+      [`?on=${dayAfter(DATES.chats[3], -1)}#/read/runsheet`, 'chat', `For Chat 4, on ${shown(DATES.chats[3])}, tomorrow.`],
+      [`?on=${dayAfter(dateOf('days', /day 30/), -7)}#/read/runsheet`, 'showcase', `For Showcase, day 30, in both groups, on ${shown(dateOf('days', /day 30/))}, in 7 days.`],
+      [`?on=${dayAfter(DATES.days[2], -86)}#/read/runsheet/day3`, 'day3', `For Day 3, on ${shown(DATES.days[2])}, in about 12 weeks.`],
+      [`?on=${BEFORE}#/read/runsheet/nope`, 'opening', `For Chat 1: opening, on ${shown(FIRST)}, in 32 days.`],
+      [`?on=${dayAfter(DATES.chats[1], -1)}#/read/runsheet`, 'chat', `For Chat 2, on ${shown(DATES.chats[1])}, tomorrow.`],
     ];
     for (const [url, part, says] of cases) {
       const r = await look(url);
       if (r.open.length !== 1 || r.open[0].part !== part || r.open[0].says !== says) problems.push(`${url} opens ${JSON.stringify(r.open.map((o) => [o.part, o.says]))}, want ${part}, "${says}"`);
       if (r.folded.length !== 5) problems.push(`${url} folds ${r.folded.length} formats, want 5`);
     }
-    const after = await look('?on=2027-08-01#/read/runsheet');
+    const after = await look(`?on=${LATER}#/read/runsheet`);
     if (after.open.length || after.folded.length !== 6 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
     if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   } catch (e) {

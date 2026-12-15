@@ -1,7 +1,7 @@
 // What every file of the suite shares: where things are, pass and fail, the writing rules, and walk.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 export const require = createRequire(import.meta.url);
@@ -13,6 +13,23 @@ export const EXEMPT_MD = new Set(['HANDOFF.md']);
 // The record counts five practice tasks, five checks, every toy problem, three plans and two showcase cards (v0.40).
 export const RECORD_OF = 5 + 5 + (readFileSync(join(APP, 'content/toys.md'), 'utf8').match(/^Kind: /gm) || []).length + 3 + 2;
 
+
+// ---------- the session dates (v0.115, audit 113, F102) ----------
+// Every date a flow opens the app on, or saves as work done, comes from content/schedule.md, read by the app's own
+// parser. So when Harman sets the real dates, the checks move with them. DATES.days[0] is Day 1 and DATES.chats[0] is
+// Chat 1, as ISO dates. dayAfter counts on from a date, or back with a negative number. shown writes a date as the app
+// does (Tue 23 Feb 2027), and cell as the schedule's table does (23 Feb 2027).
+const { parseSchedule, formatDate } = await import(pathToFileURL(join(APP, 'assets/schedule.js')).href);
+export const SCHEDULE = parseSchedule(readFileSync(join(APP, 'content/schedule.md'), 'utf8'), readFileSync(join(APP, 'content/moves.md'), 'utf8'));
+export const DATES = Object.fromEntries(Object.entries(SCHEDULE.groups).map(([code, g]) => [code, g.sessions.filter((s) => s.date).map((s) => s.date)]));
+export const dayAfter = (iso, n = 1) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+export const shown = (iso) => formatDate(iso);
+export const cell = (iso) => formatDate(iso).replace(/^\w+ /, '');
+// The date of a group's session found by its name, such as dateOf('chats', /day 30/); a quiet day before any session,
+// for work saved as done earlier; and a day well after the last, when the course is over.
+export const dateOf = (code, re) => (SCHEDULE.groups[code].sessions.find((s) => s.date && re.test(s.name)) || {}).date;
+export const EARLIER = dayAfter([...Object.values(DATES).flat()].sort()[0], -20);
+export const LATER = dayAfter([...Object.values(DATES).flat()].sort().pop(), 60);
 
 export const results = [];
 export const pass = (name) => results.push({ ok: true, name });
