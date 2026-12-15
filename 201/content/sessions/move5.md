@@ -62,7 +62,8 @@ A page on GitHub Pages is public, like a notice pinned on the school gate. Anyon
 
 [The Ministry's reply in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/)
 
-Notes: The figure was checked by web search on 12 Dec 2026, with the step 5 practice task; open the reply once before presenting. The line we drew in step 1 holds at the last step too.
+Notes: The line we drew in step 1 holds at the last step too.
+Before: The figure was checked by web search on 12 Dec 2026, with the step 5 practice task; open the reply once before presenting.
 
 ---
 
@@ -114,7 +115,8 @@ Talk: Who will test yours? Describe them to your table by role, and say what you
 
 [The study, in Frontiers in Education](https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer, and then the talk. Checked by web search on 13 Dec 2026, through the article's abstract and Baylor University's release about it; open the article once before presenting. The questions match the day 90 card on the showcase page.
+Notes: Ask first. Let the room answer, show the results, then show the answer, and then the talk. The questions match the day 90 card on the showcase page.
+Before: Checked by web search on 13 Dec 2026, through the article's abstract and Baylor University's release about it; open the article once before presenting.
 
 ---
 
@@ -130,7 +132,8 @@ Time: 5 minutes
 
 Task: 5 minutes. Write four lines for a colleague: what the tool is for, the first thing to tap, what to do when it goes wrong, and what never goes in. Use made up examples only, and keep anything official on Pair or AIBots.
 
-Notes: This is the teaching part of step 5. The trial was checked by web search on 15 Dec 2026, through the EEF's release and NFER's evaluation page; please open the report once before presenting. The four lines go on the tool's own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.
+Notes: This is the teaching part of step 5. The four lines go on the tool's own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.
+Before: The trial was checked by web search on 15 Dec 2026, through the EEF's release and NFER's evaluation page; please open the report once before presenting.
 
 ---
 

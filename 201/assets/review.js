@@ -102,7 +102,7 @@ export function factChecks(src) {
     for (const said of line.replace(/\.\s+/g, '.\u0000').split('\u0000')) {
       if (!/\bchecked\b/i.test(said)) continue;
       const dates = [...said.matchAll(DATED)].map((m) => `${m[3]}-${String(MONTHS.indexOf(m[2]) + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`);
-      if (dates.length) out.push({ date: dates.sort().pop(), said: said.replace(/^\s*(?:[-*]\s+)?(?:Notes|Why|Why not):\s*/, '').trim() });
+      if (dates.length) out.push({ date: dates.sort().pop(), said: said.replace(/^\s*(?:[-*]\s+)?(?:Notes|Before|Why|Why not):\s*/, '').trim() });
     }
   }
   return out;

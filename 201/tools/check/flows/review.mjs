@@ -287,6 +287,7 @@ export async function runsheetFlow() {
       order: [...document.querySelectorAll('main h1, .runsheet-now, .runsheet-all, main > .prose, .runsheet-rest')].map((x) => x.className || x.tagName.toLowerCase()).join(' '),
       aloud: /say each timer's time aloud/.test(document.querySelector('.runsheet-all, main > .prose')?.textContent || ''),
       table: document.querySelector('.runsheet-now tbody tr')?.getBoundingClientRect().top ?? -1,
+      before: (() => { const d = document.querySelector('.runsheet-now details.runsheet-before'); return d && { open: d.open, says: d.querySelector('summary').textContent.trim(), links: [...d.querySelectorAll('li > a')].map((a) => a.getAttribute('href')) }; })(),
       height: document.documentElement.scrollHeight,
     }));
   };
@@ -303,6 +304,11 @@ export async function runsheetFlow() {
     if (!(day2.table > 0 && day2.table < 844)) problems.push(`Day 2's first row starts ${Math.round(day2.table)}px down; want it on the first screen`);
     if (day2.order !== 'h1 runsheet-now runsheet-all runsheet-rest' || !day2.aloud) problems.push(`on Day 2 the run sheet reads in the order "${day2.order}"${day2.aloud ? '' : ', with no word on saying timers aloud'}; want the title, the day, what applies to every session, then the rest`);
     if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
+    // What to open the night before: every Before line in the decks Day 2 uses, steps 3 and 4 and build time (v0.131).
+    const want = ['move3', 'move4', 'build'].flatMap((d) => readFileSync(join(APP, `content/sessions/${d}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim())
+      .map((c, i) => (/^Before: /m.test(c) ? `#/slides/${d}/${i + 1}` : '')).filter(Boolean));
+    const b2 = day2.before;
+    if (!b2 || b2.open || b2.says !== `Before Day 2: ${want.length} things to open or set up` || b2.links.join() !== want.join()) problems.push(`on Day 2 the list of what to open reads ${JSON.stringify(b2)}; want ${want.length} things, folded, linking ${want.join(', ')}`);
     if (day2.folded.length !== 5 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
     if (!day2.others) problems.push('the folds have no heading to say what they are');
     await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = true; }));

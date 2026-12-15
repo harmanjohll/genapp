@@ -114,9 +114,14 @@ function scheduleProblems(src) {
 
 // On a slide, a Picture line that names no drawing would show as plain words.
 function deckProblems(src) {
-  return [...String(src).matchAll(/^Picture:(.*)$/gm)]
+  const pictures = [...String(src).matchAll(/^Picture:(.*)$/gm)]
     .filter((m) => !SHAPES[m[1].trim()])
     .map((m) => `The line "Picture:${m[1]}" names no picture, so it shows as words on the slide. Please use one of ${Object.keys(SHAPES).join(', ')}, in lower case.`);
+  // A Before line belongs below its slide's Notes line (v0.131); above it, leaders would read it on the slide.
+  const before = String(src).replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1)
+    .filter((sl) => /^Before:/m.test(sl) && !/^Notes:[\s\S]*^Before:/m.test(sl))
+    .map((sl) => `The slide "${((sl.match(/^##\s+(.+)$/m) || [])[1] || 'with no title').trim()}" has a Before line above its Notes line, so leaders see it on the slide. Please move it below Notes.`);
+  return [...pictures, ...before];
 }
 
 // The examples (v0.124, audit 123, F110): each case on a step, with its sources linked and the date we checked them,

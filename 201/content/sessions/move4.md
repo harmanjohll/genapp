@@ -78,7 +78,8 @@ Before an agent gets edit rights to the school calendar or a shared drive, let's
 
 [Read the case](#/examples/move4)
 
-Notes: Checked by web search on 12 Dec 2026. Both reports rest on the founder's posts and Replit's statements, so open them once before presenting. This is the connections layer from step 3: what we let it reach.
+Notes: This is the connections layer from step 3: what we let it reach.
+Before: Checked by web search on 12 Dec 2026. Both reports rest on the founder's posts and Replit's statements, so open them once before presenting.
 
 ---
 
@@ -128,7 +129,8 @@ So when we show our teachers what learning could look like, let's look past the 
 
 [The OECD's Digital Education Outlook 2026](https://www.oecd.org/en/publications/2026/01/oecd-digital-education-outlook-2026_940e0dd8.html)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer before we read the rest. Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it. Open the report once before presenting. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
+Notes: Ask first. Let the room answer, show the results, then show the answer before we read the rest. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
+Before: Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it. Open the report once before presenting.
 
 ---
 
@@ -140,7 +142,8 @@ Talk: At your table, describe one or two teachers you would bring with you, and 
 
 [GovInsider on AI Leap](https://govinsider.asia/intl-en/article/estonia-exercises-sovereignty-in-its-moe-led-ai-movement-for-schools)
 
-Notes: Checked by web search on 13 Dec 2026. The two lead teachers rest on one report, GovInsider's, so open it once before presenting. Leadership is spread across people, and the lead teachers are how day 60 and day 90 reach the staffroom. The load question matters, since a new role lands on teachers whose weeks are already full. In TALIS 2024, our lower secondary teachers reported about 47 hours a week, against an OECD average of 41 ([MOE's release](https://www.moe.gov.sg/news/press-releases/20251007-singapore-teachers-embrace-digital-technologies-and-benefit-from-strong-professional-development-oecd-talis-2024-study)). MOE has also told Parliament that schools may pace new system wide initiatives, and defer them if needed ([MOE's reply](https://www.moe.gov.sg/news/parliamentary-replies/20251104-improving-work-life-balance-and-mental-well-being-of-educators-in-view-of-oecd-teaching-and-learning-international-survey-2024-findings)). So we may start a lead teacher's role small. Both were checked by web search on 15 Dec 2026; please open them once.
+Notes: Leadership is spread across people, and the lead teachers are how day 60 and day 90 reach the staffroom. The load question matters, since a new role lands on teachers whose weeks are already full. In TALIS 2024, our lower secondary teachers reported about 47 hours a week, against an OECD average of 41 ([MOE's release](https://www.moe.gov.sg/news/press-releases/20251007-singapore-teachers-embrace-digital-technologies-and-benefit-from-strong-professional-development-oecd-talis-2024-study)). MOE has also told Parliament that schools may pace new system wide initiatives, and defer them if needed ([MOE's reply](https://www.moe.gov.sg/news/parliamentary-replies/20251104-improving-work-life-balance-and-mental-well-being-of-educators-in-view-of-oecd-teaching-and-learning-international-survey-2024-findings)). So we may start a lead teacher's role small.
+Before: Checked by web search on 13 Dec 2026. The two lead teachers rest on one report, GovInsider's, so open it once before presenting. Both were checked by web search on 15 Dec 2026; please open them once.
 
 ---
 

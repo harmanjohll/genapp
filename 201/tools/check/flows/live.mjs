@@ -1,5 +1,5 @@
 // The live room: a facilitator, one phone and a hundred simulated ones, and what shows with no relay.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail, clip, writingProblems, DATES } from '../lib.mjs';
@@ -509,6 +509,14 @@ export async function consoleFlow() {
   const problems = [];
   const errs = [];
   let slides = 0;
+  // Which slides of each deck have a Before line, read from the files.
+  const befores = {};
+  let beforesSeen = 0;
+  for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md') && x !== 'index.md')) {
+    const chunks = readFileSync(join(APP, 'content/sessions', f), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+    befores[f.replace(/\.md$/, '')] = new Set(chunks.map((c, i) => (/^Before: /m.test(c) ? i + 1 : 0)).filter(Boolean));
+  }
+  const allBefores = Object.values(befores).reduce((n, x) => n + x.size, 0);
   for (const [label, width, height] of [['phone', 390, 844], ['laptop', 1280, 800]]) {
     const pick = await newContext({ viewport: { width, height } });
     const first = await pick.newPage();
@@ -542,6 +550,7 @@ export async function consoleFlow() {
               order: [...document.querySelectorAll('.host-slide > h1, .host-slide > .notes, .host-slide > .timer-box, .host-slide > .slide-body')].map((e) => e.tagName === 'H1' ? 'title' : e.classList[e.classList.length - 1].replace('slide-body', 'body').replace('timer-box', 'timer').replace('running', 'timer')).join(' '),
               last: document.querySelector('[data-go="1"]').disabled,
               next: document.querySelector('.host-slide .next-up')?.textContent.trim() ?? null,
+              before: [...document.querySelectorAll('.host-slide .notes details.before-fold')].map((d) => ({ open: d.open, says: d.querySelector('summary')?.textContent.trim(), chars: d.querySelector('.prose')?.textContent.trim().length || 0 })),
               y: scrollY,
             };
           });
@@ -549,6 +558,10 @@ export async function consoleFlow() {
           const where = `${label}, ${deck} slide ${r.count}`;
           const firstSlide = r.count.startsWith('1 of');
           const at = Number(r.count.split(' ')[0]);
+          // A Before line folds under the notes, shut, so the cues come first (v0.131, F116).
+          const wantBefore = befores[deck]?.has(at) ? 1 : 0;
+          if (r.before.length !== wantBefore || r.before.some((b) => b.open || b.says !== 'Before you present' || !b.chars)) problems.push(`${where}: shows ${r.before.length} Before folds ${JSON.stringify(r.before)}; want ${wantBefore}, shut, under Your notes`);
+          if (label === 'phone') beforesSeen += r.before.length;
           const wantNext = r.last ? null : `Next slide: ${titles[at]}`;
           if (r.next !== wantNext) problems.push(`${where}: ${wantNext ? `says "${r.next}", want "${wantNext}"` : `names a next slide, "${r.next}", on the last slide`}`);
           if (firstSlide && (!r.full || r.folded)) problems.push(`${where}: the first slide does not show in full how leaders join`);
@@ -574,6 +587,7 @@ export async function consoleFlow() {
       await ctx.close();
     }
   }
+  if (beforesSeen !== allBefores) problems.push(`on a phone the console folded ${beforesSeen} Before lines; the decks hold ${allBefores}`);
   problems.push(...errs);
   if (problems.length) fail('flow     the console shows the notes at a glance, and names the next slide', problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
   else pass(`flow     the console shows the notes at a glance, and names the next slide: ${slides} slides, on a phone and a laptop`);

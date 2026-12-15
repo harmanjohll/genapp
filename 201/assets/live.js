@@ -579,7 +579,7 @@ function howHost() {
       <p>Since the relay is public, anyone watching it could see our code and add answers of their own. If a poll ever shows far more answers than phones in the room, please close the room and open another, with a new code.</p>
       <p>The room lives on this device, with its code, where you are, and the answers. Close the room at the end to clear them, after you copy the results.</p>
       <p>For the projector, open the screen view on the computer that drives it. It shows each slide in big type, the join code, and the results when you share them, and never your notes.</p>
-      <p>Here, your notes sit under each slide's title, with the next slide's title and the timer below them. How leaders join shows in full on each deck's first slide, then folds to one line, and Next brings each new slide to the top.</p>
+      <p>Here, your notes sit under each slide's title, with the next slide's title and the timer below them. How leaders join shows in full on each deck's first slide, then folds to one line, and Next brings each new slide to the top. What to open or set up ahead, such as a source to read once, folds under the notes as Before you present, and the run sheet lists it before each session.</p>
     </details>`;
 }
 
@@ -651,7 +651,8 @@ async function hostConsole(h) {
     <p class="live-bar"><span class="live-dot" aria-hidden="true"></span><span id="host-status" role="status">Connecting</span></p>
     <article class="slide host-slide" aria-roledescription="slide" aria-label="Slide ${n} of ${total}">
       <h1 tabindex="-1">${inline(s.title || deck.title)}</h1>
-      ${s.notes ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div></section>` : ''}
+      ${s.notes || s.before ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div>${s.before ? `
+        <details class="how before-fold"><summary>Before you present</summary><div class="prose">${renderMd(s.before, 'sessions').html}</div></details>` : ''}</section>` : ''}
       ${n < total ? `<p class="next-up">Next slide: ${esc(plainTitle(deck.slides[n].title || deck.title))}</p>` : ''}
       ${timerBox(h, s)}
       <div class="prose slide-body">${s.html}</div>

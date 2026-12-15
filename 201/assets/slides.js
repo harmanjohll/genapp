@@ -1,7 +1,8 @@
 // Session slides, written in Markdown: content/sessions/<deck>.md.
 // A line with only --- starts a new slide. In a slide:
 //   "## " is its title, "Poll:" then bullets is a poll, "Card:" then bullets is the take home card,
-//   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only.
+//   "Talk:" and "Task:" lines are prompts, and everything after "Notes:" is for the facilitator only. A "Before:" line
+//   below it holds what to open or set up ahead, such as a source to read (v0.131); the run sheet gathers these.
 //   "Time: 5 minutes" sets the task timer the facilitator can start from the console; it is not shown on the slide.
 //   "Ask first:" then bullets asks the question before the content (v0.29): the title is the question, lines
 //   above it show with the question, and lines below it wait until the answer is shown. "Answer: 2" names
@@ -46,7 +47,11 @@ export async function loadDeck(code) {
 function parseSlide(chunk) {
   const lines = chunk.split('\n');
   const notesAt = lines.findIndex((l) => /^Notes:/.test(l));
-  const notes = notesAt >= 0 ? lines.slice(notesAt).join('\n').replace(/^Notes:\s*/, '').trim() : '';
+  const tail = notesAt >= 0 ? lines.slice(notesAt) : [];
+  // A Before line, below Notes, is what to open or set up ahead, kept apart from the cues (v0.131, audit 128, F116).
+  const isBefore = (l) => /^Before:/.test(l);
+  const before = tail.filter(isBefore).map((l) => l.replace(/^Before:\s*/, '').trim()).join(' ');
+  const notes = tail.filter((l) => !isBefore(l)).join('\n').replace(/^Notes:\s*/, '').trim();
   const body = notesAt >= 0 ? lines.slice(0, notesAt) : lines;
 
   let title = '';
@@ -84,7 +89,7 @@ function parseSlide(chunk) {
   const after = held.join('').trim() ? prose(held) : '';
   // The title of the held back part, if it opens with one, for the PowerPoint copy's answer slide.
   const afterTitle = ((held.find((l) => l.trim()) || '').match(/^##\s+(.+)$/) || [])[1]?.trim() || '';
-  return { title, html: prose(lead), poll, card, notes, time, ask, answer, after, afterTitle, pictures };
+  return { title, html: prose(lead), poll, card, notes, before, time, ask, answer, after, afterTitle, pictures };
 }
 
 // Talk: and Task: lines become prompts; the rest is ordinary Markdown.
