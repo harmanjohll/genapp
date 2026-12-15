@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.79 (15 Dec 2026): the check on the word step lists what it allows, and audit 78
+
+- For a teacher meeting the word agent for the first time (audit 78, F77). The check on the word step used to list wrong uses, and missed what it had not seen. It now lists the uses it allows, such as Step 3, the five steps and each step, and any other use fails until someone reads it.
+- It found eleven lines at once. An agent is now an AI that works through a task by itself, one action after another. The 101's actions set up a Pages site, and the review notes and the content guide say actions and parts where they meant them.
+- Audit 78, led by the future maintainer, is in `audits/audit_78.md`, with the next five versions (decision 68).
+
+Try it: #/read/words
+
 ## v0.78 (15 Dec 2026): a guide for a tester with a screen reader
 
 - For the person who listens on a real phone (audit 73, F12). `docs/screen_reader.md` says how to turn on VoiceOver or TalkBack, then walks twelve screens. Each says where to go, what we hear first, what to try and what to listen for. It is marked PROVISIONAL for Harman.

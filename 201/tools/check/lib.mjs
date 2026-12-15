@@ -50,11 +50,29 @@ export function moveWords(text) {
   return text.split('\n').filter((line) => MOVE_WORD.test(line.replace(/#\/\S*|\bmoves\.md\b|\bmove\d\b|\bId: moves?\b/g, ''))).map((line) => `a step called a move: "${clip(line)}"`);
 }
 
-// Step means one of the five, and nothing else (v0.72): the 101's five actions put a tool live, a picture builds
-// part by part, a plan has actions, and Today shows what to do next.
-export const OTHER_STEP = /\bstep by step\b|\ba step at a time\b|\bnext steps?\b|\bone step further\b|\bsteps (?:to ship|to get there|from the 101|from one file|from a live link|from step|under)\b|\b(?:[Ff]irst|[Ss]econd|[Tt]hird) step\b|\bstep through\b|\b[Ss]mall steps\b|\bYour steps\b|\b(?:[Ff]ive|[Ff]our|[Ss]ix) steps and\b|\bplans (?:the|its) steps\b|\bthe goal, the steps\b|\bthe steps and the finish line\b|\bfour steps you\b/;
+// Step means one of the five, and nothing else (decision 65): the 101's five actions put a tool live, a picture
+// builds part by part, a plan has actions. We list the uses we allow, never the wrong ones (v0.79, audit 78, F77):
+// any other step fails until someone reads it, then rewords it or adds its use here, with a reason.
+export const STEP_OK = [
+  /\b[Ss]teps? \d/, /\b\d of 5 steps\b/,                                   // Step 3, steps 1 and 2, 2 of 5 steps
+  /\bStep(?=[:,]| \(a number\)| and Taught in\b)/, /\b[Ss]teps (?:file|are numbers)\b/, /(?:^|\t|\| )Steps(?=\t| \||$)/,   // the files' own keys, a table's heading
+  /(?<!101's |slide \d's )\b(?:[Tt]he )?(?:[Ff]ive|[Aa]ll five|REACH|five REACH) steps\b(?! (?:that put|to (?:a live|put|ship))\b)/,
+  /\b(?:[Ee]ach|[Ee]very|[Tt]his|[Aa]nother|[Tt]he chat's|[Tt]he last) step(?:'s)?\b/, /\b(?:[Aa]|[Tt]he|[Ii]ts) step's\b/, /\bper step\b/, /\bpart of the step\b/,
+  /\bthe steps (?:they|it|we) works? on\b/, /\bthe steps (?:sit )?in the middle\b/, /\b(?:its|five) steps around it\b/,
+  /\b[Tt]oday's steps\b/, /\bwhich steps we covered\b/, /(?<!step )\bby step\b(?! by)/, /\bday and step\b/,
+  /\b(?:[Tt]ap|rename|open or close) a step\b/, /\ba whole step in one look\b/, /\ba step \(Step\b/, /\ba step is one of the five\b/, /\bthe word step\b/,
+  /^The step$/,                                                             // the map's label for a chat's own step
+];
+const stepAllowed = (line, i) => STEP_OK.some((re) => [...line.matchAll(new RegExp(re.source, 'gm'))].some((m) => m.index <= i && i < m.index + m[0].length));
 export function otherSteps(text) {
-  return text.split('\n').filter((line) => OTHER_STEP.test(line.replace(/#\/\S*/g, ''))).map((line) => `a step that is not one of the five: "${clip(line)}"`);
+  const out = [];
+  for (const line of text.split('\n')) {
+    const l = line.replace(/#\/\S*/g, '');
+    for (const m of l.matchAll(/\b[Ss]teps?\b/g)) {
+      if (!stepAllowed(l, m.index)) out.push(`a step that is not one of the five, or a use of step not yet allowed in STEP_OK: "${clip(l.slice(Math.max(0, m.index - 60)))}"`);
+    }
+  }
+  return out;
 }
 
 // One idea to a sentence (decision 63, audit 68, F61): no sentence a leader reads runs past 30 words.

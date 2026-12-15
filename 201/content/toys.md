@@ -486,15 +486,15 @@ Why: It takes a minute or two to go live, and GitHub's guide allows up to ten. W
 
 ### The repository was set to Private, and the link never comes up
 Goes: 2
-Why: On a free account, Pages publishes from public repositories only, which is why the 101's steps set it to Public. The page itself is open to anyone with the link either way, even from a private repository on a paid account, so it holds made up data.
+Why: On a free account, Pages publishes from public repositories only, which is why the 101's actions set it to Public. The page itself is open to anyone with the link either way, even from a private repository on a paid account, so it holds made up data.
 
 ### index.html sits inside a folder called quiz, not at the top
 Goes: 1
-Why: The 101's steps publish from the root, so the file sits at the top of the repository, not in a folder.
+Why: The 101's actions publish from the root, so the file sits at the top of the repository, not in a folder.
 
 ### Pages is set to publish from the docs folder, but index.html sits at the top
 Goes: 3
-Why: The setting and the file have to agree. The 101's steps pick main and the root, which is where the file is.
+Why: The setting and the file have to agree. The 101's actions pick main and the root, which is where the file is.
 
 ### We uploaded a fix a moment ago, and the old version still shows
 Goes: 4
