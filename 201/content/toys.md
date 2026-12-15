@@ -11,13 +11,13 @@ Like the knowledge checks, each try is kept on this phone with its date and scor
 ## Where does it go?
 
 Id: data
-Move: 1
+Step: 1
 Kind: sort
 Bins: A general AI tool | Pair or AIBots | Not on any AI
 Taught in: #/slides/move1/5
 Time: About 5 minutes
 
-Ten tasks from a school leader's week. For each one, where should the work go? Let's hold the line from move 1: open work on a general tool, official and sensitive work on Pair or AIBots, and nothing on appraisal, ever.
+Ten tasks from a school leader's week. For each one, where should the work go? Let's hold the line from step 1: open work on a general tool, official and sensitive work on Pair or AIBots, and nothing on appraisal, ever.
 
 ### Turn a public MOE press release into a one page brief for staff
 Goes: 1
@@ -62,7 +62,7 @@ Why: A public page is open work, and a plainer version of it is a quick win.
 ## What would we change before it goes out?
 
 Id: draft
-Move: 1
+Step: 1
 Kind: flag
 Lines: The letter
 Taught in: #/slides/move1/7
@@ -93,7 +93,7 @@ Change: This points to one student in one class, with a health need, and parents
 Change: The notes say nothing about refreshments. The draft made this up, and parents would plan around it.
 
 ### Kindly reply whenever it suits you.
-Change: The notes ask for a reply by 7 March, and the draft lost the deadline. Like the doctors' risky drafts in move 1, it misjudged how urgent something was.
+Change: The notes ask for a reply by 7 March, and the draft lost the deadline. Like the doctors' risky drafts in step 1, it misjudged how urgent something was.
 
 ### We look forward to seeing you there.
 Fine: A warm close, and nothing in it to check.
@@ -104,7 +104,7 @@ Fine: It signs off as the notes ask.
 ## What would we change in the note after a breach?
 
 Id: breach
-Move: 1
+Step: 1
 Kind: flag
 Lines: The note
 Taught in: #/slides/move1/6
@@ -121,7 +121,7 @@ Fine: We want every colleague to come forward as fast as this, so we thank them 
 Change: Deleting the chat does not undo the exposure, since a public tool may already have logged it. Quietly deleting it also hides a breach that must be logged and reported.
 
 ### I have logged what happened, and asked our HOD ICT and the data protection officer to join us this afternoon.
-Fine: This is the first move the 101 named: log the breach, and bring in our HOD ICT or EdTech and the data protection officer.
+Fine: This is the first thing the 101 says to do: log the breach, and bring in our HOD ICT or EdTech and the data protection officer.
 
 ### As it was only one class, we can treat it as a small slip.
 Change: A smaller breach is still a breach. How many students it touches does not change where their data belongs.
@@ -136,7 +136,7 @@ Fine: The 101's read asks us to work with the GovTech or DXD partner, so the peo
 Change: Wellbeing notes are sensitive student data. Taking the names out does not make them open work, since a class's notes can be traced back to its students. They stay off general AI tools altogether.
 
 ### When we draft the support plans again, we will do them on Pair or AIBots.
-Fine: Sensitive work goes on Pair or AIBots, the government's own tools, as move 1 sets out.
+Fine: Sensitive work goes on Pair or AIBots, the government's own tools, as step 1 sets out.
 
 ### I will keep this between the two of us, so there is no need to tell anyone else.
 Change: A breach is not ours to absorb. Policy is to escalate and bring in the right people, which the note had already begun to do.
@@ -144,13 +144,13 @@ Change: A breach is not ours to absorb. Policy is to escalate and bring in the r
 ## Did the plainer version keep every fact?
 
 Id: plain
-Move: 2
+Step: 2
 Kind: flag
 Lines: The plainer version
 Taught in: #/slides/move2/5
 Time: About 5 minutes
 
-A colleague tried one of the quick wins from move 2 on the made up paragraph below. They asked a general AI tool for a version a Secondary 1 student would understand, keeping every fact.
+A colleague tried one of the quick wins from step 2 on the made up paragraph below. They asked a general AI tool for a version a Secondary 1 student would understand, keeping every fact.
 
 > Students who miss a school examination for medical reasons must hand a medical certificate to their form teacher within three school days of the paper. Students who miss a paper to represent the school need a letter from the teacher in charge instead. With either, the year's result is worked out from the other papers. Without one, the paper is marked absent, and scores zero. A missed paper cannot be taken again.
 
@@ -186,13 +186,13 @@ Fine: It sums up the rule, and keeps the three school days.
 ## Did the draft keep our voice?
 
 Id: voice
-Move: 2
+Step: 2
 Kind: flag
 Lines: The draft
 Taught in: #/slides/move2/8
 Time: About 5 minutes
 
-A principal tried move 2's voice task. They pasted three newsletter pieces they had already published, with the names taken out, and the AI wrote down five rules of their voice:
+A principal tried step 2's voice task. They pasted three newsletter pieces they had already published, with the names taken out, and the AI wrote down five rules of their voice:
 
 1. We and our, for the school speaking together.
 2. British spelling.
@@ -234,7 +234,7 @@ Change: The fifth rule asks us to close with what happens next, and when. Soon g
 ## Goal, check or finish line?
 
 Id: loop
-Move: 3
+Step: 3
 Kind: sort
 Bins: The goal | The check | The finish line
 Taught in: #/slides/move3/4
@@ -281,13 +281,13 @@ Why: It tests the agent's own work, a few replies at a time, so it is the check.
 ## What would we fix in the agent's summary?
 
 Id: survey
-Move: 3
+Step: 3
 Kind: flag
 Lines: The agent's summary
 Taught in: #/slides/move3/8
 Time: About 5 minutes
 
-We gave the made up staff survey from move 3's practice task to an agent, with the whole loop: find the themes, keep those with three or more replies, check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.
+We gave the made up staff survey from step 3's practice task to an agent, with the whole loop: find the themes, keep those with three or more replies, check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.
 
 We know what we planted in that survey: meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, photocopier queues 3, the car park 2, three ideas that came up once each, and 8 blank or nil. Which lines would we fix before the summary goes to school leaders? Tap each one, then check.
 
@@ -324,7 +324,7 @@ Fine: It points one theme to one action, as the prompt asked, and it goes back t
 ## What would the Governor change in this skill?
 
 Id: skill
-Move: 4
+Step: 4
 Kind: flag
 Lines: The skill
 Taught in: #/slides/move4/7
@@ -364,13 +364,13 @@ Fine: The Governor's question, what should never go into a general AI tool, is a
 ## Skill, connector, memory or Project?
 
 Id: needs
-Move: 4
+Step: 4
 Kind: sort
 Bins: A skill | A connector | Memory | A Project
 Taught in: #/slides/move4/4
 Time: About 5 minutes
 
-Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from move 4 gives each one? Let's picture the stall from the 101: the recipe card, the line to the suppliers, the auntie who knows our usual, and a Project that bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here.
+Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from step 4 gives each one? Let's picture the stall from the 101: the recipe card, the line to the suppliers, the auntie who knows our usual, and a Project that bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here.
 
 ### A written routine for turning any long report into a one page brief, in our order of what matters
 Goes: 1
@@ -394,7 +394,7 @@ Why: A checklist we follow every time is a recipe card too, so it is a skill, an
 
 ### Recalling that we asked about reading periods last month
 Goes: 3
-Why: This is memory too. It is worth asking, as move 4 does, what we would not want the auntie to remember.
+Why: This is memory too. It is worth asking, as step 4 does, what we would not want the auntie to remember.
 
 ### Searching a shared folder of public circulars, without our pasting each one in
 Goes: 2
@@ -407,7 +407,7 @@ Why: Another bundle for one piece of work. In concept it is much like an AIBot w
 ## Is this showcase turn ready?
 
 Id: turn
-Move: 5
+Step: 5
 Kind: flag
 Lines: The showcase turn
 Taught in: #/slides/move5/10
@@ -424,7 +424,7 @@ Fine: It says what the tool is and who it is for, by role.
 Change: Anyone with the link can open a public page, so it holds made up names and numbers only. A checker that needs this term's roster is built on Pair or AIBots.
 
 ### Our tester, the colleague who plans relief, used it alone for five school days.
-Fine: A tester named by role, using the tool without us beside them, which is the test move 5 asks for.
+Fine: A tester named by role, using the tool without us beside them, which is the test step 5 asks for.
 
 ### In their words: it saved me about ten minutes most mornings, and twice it caught a gap I had missed.
 Fine: The tester's own words, with a number they can stand behind.
@@ -447,13 +447,13 @@ Change: Class lists are student data, so they stay off a public page and off gen
 ## What would we fix before we share the link?
 
 Id: fix
-Move: 5
+Step: 5
 Kind: sort
 Bins: The file's name or place | The repository | The Pages setting | Wait, then reload | Take it down
 Taught in: #/slides/move5/4
 Time: About 5 minutes
 
-Nine things that went wrong as leaders put a tool live, with the five steps from the 101 on move 5's slide 4. Every case is made up. For each one, what would we fix first? A public page holds made up names and numbers only, and anything official goes to Pair or AIBots.
+Nine things that went wrong as leaders put a tool live, with the five steps from the 101 on step 5's slide 4. Every case is made up. For each one, what would we fix first? A public page holds made up names and numbers only, and anything official goes to Pair or AIBots.
 
 The GitHub details were checked on 14 Dec 2026 against GitHub's guides to [creating a Pages site](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) and [choosing what it publishes](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
@@ -463,7 +463,7 @@ Why: The link opens the file named index.html at the top of the repository. With
 
 ### The quiz is live, and its questions use the names on a class list from school
 Goes: 5
-Why: Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down and follow the clear breach read from move 1: report it, log it, and call in our HOD ICT and the data protection officer.
+Why: Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down and follow the clear breach read from step 1: report it, log it, and call in our HOD ICT and the data protection officer.
 
 ### In Settings, then Pages, the branch is still set to None
 Goes: 3
@@ -491,4 +491,4 @@ Why: Every change takes a few minutes to publish too, so we wait, then reload.
 
 ### The duty roster tool is live, with this term's duties and staff names
 Goes: 5
-Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down, treat it as a breach as move 1 sets out, and rebuild it with made up names, keeping the roster itself on Pair or AIBots.
+Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down, treat it as a breach as step 1 sets out, and rebuild it with made up names, keeping the roster itself on Pair or AIBots.

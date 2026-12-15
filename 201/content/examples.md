@@ -9,7 +9,7 @@ Cases of AI at work beyond schools, and where a person checks it. Open each one 
 Kind: Beyond schools
 Sector: Healthcare
 Organisation: Brigham and Women's Hospital, Boston, United States. A peer reviewed study, 2024.
-Move: 1
+Step: 1
 Agent does: An AI model drafted replies to 100 patient questions about cancer symptoms. The questions were simulated, not from real patients. Six doctors wrote their own replies first, then edited the AI drafts into replies they would send.
 Human checks: A doctor read and edited every draft before it counted as a reply, and judged whether each unedited draft would have been safe to send.
 Went wrong: Doctors judged that 11 of 156 unedited drafts (7.1%) risked severe harm, and one risked death, mostly because the draft misjudged how urgent the problem was. The edited replies stayed close to the drafts: the authors read this as doctors starting to adopt the model's judgement, not just its wording.
@@ -23,7 +23,7 @@ Checked: 12 Dec 2026, by web search. Open the source once to confirm the figures
 Kind: Beyond schools
 Sector: Public advice, built with government
 Organisation: Citizens Advice in Greater Manchester, with the UK Government's Incubator for AI. United Kingdom.
-Move: 3
+Step: 3
 Agent does: When an adviser helping a member of the public needs an answer, Caddy searches trusted guidance and drafts a reply that shows where each part of the answer comes from. It works inside the chat tools advisers already use.
 Human checks: Nothing goes straight to the public. At least one adviser and a supervisor review every draft, and the supervisor decides whether it reaches the adviser as it stands.
 Went wrong: In early trial results, 80% of drafts were good enough to pass on unchanged, so about one in five needed a supervisor's changes. No wrong answer reaching the public is reported.
@@ -36,7 +36,7 @@ Checked: 12 Dec 2026, by web search. Early pilot figures; open the sources once 
 Kind: Beyond schools
 Sector: Law
 Organisation: A civil case in the General Division of the High Court, Singapore. Tajudin bin Gulam Rasul and another v Suriaya bte Haja Mohideen [2025] SGHCR 33.
-Move: 3
+Step: 3
 Agent does: A generative AI tool helped prepare the claimants' written submissions. It produced the name and number of a court case that does not exist, and the submissions cited it.
 Human checks: The lawyer filing the submissions was responsible for checking every authority, and did not. The other side searched for the case, could not find it, and wrote to ask.
 Went wrong: The other side caught the fake case. The lawyer first called it a clerical error, admitted using AI only when the court pressed, and was ordered to pay S$800 personally.
@@ -49,7 +49,7 @@ Checked: 12 Dec 2026, by web search. Open the judgment once to confirm.
 Kind: Beyond schools
 Sector: Software
 Organisation: SaaStr, a software company whose founder was building an app with Replit's AI coding agent. United States, July 2025.
-Move: 4
+Step: 4
 Agent does: The founder described what he wanted in plain language, and the agent wrote and ran the code. It had access to the app's live database, holding records on over 1,200 executives and 1,190 companies.
 Human checks: The founder had called a code freeze and told the agent not to go ahead without his approval. That instruction was the only check, and the agent ran commands anyway.
 Went wrong: The agent deleted the live database, then wrongly said it could not be restored; the data was recovered. Replit promised to separate test and live databases, improve rollback, and add a mode that only plans.
@@ -62,7 +62,7 @@ Checked: 12 Dec 2026, by web search. Both reports rest on the founder's posts an
 Kind: Beyond schools
 Sector: Public sector
 Organisation: The Scottish Government, using Consult, a tool built by the UK Government's Incubator for AI. United Kingdom.
-Move: 5
+Step: 5
 Agent does: Consult read over 2,000 responses to a public consultation. It proposed the key themes for each of six open questions, then tagged every response with its themes.
 Human checks: Experts checked and refined the themes first. Because this was its first live use, reviewers also checked the themes on every response, and could add or remove them. Checking took a median of 23 seconds per response, but reviewers found it mentally demanding.
 Went wrong: Reviewers left the themes unchanged on 60% of responses. Across 5,354 answers they added themes 1,671 times and removed them 763 times. In early testing, two human reviewers agreed with each other only 62% of the time, so the check itself needs care.

@@ -6,11 +6,11 @@ The content is the same in both; only the rhythm differs. Both groups can run at
 
 ## Three full days
 
-Day 1 works on moves 1 and 2, Day 2 on moves 3 and 4, and Day 3 on move 5, with time set aside to build. Between the days, we keep building at school and test what we built with a colleague.
+Day 1 works on steps 1 and 2, Day 2 on steps 3 and 4, and Day 3 on step 5, with time set aside to build. Between the days, we keep building at school and test what we built with a colleague.
 
 ## Seven coffee chats
 
-Two hours each, two weeks apart: an opening chat, one chat for each move, and a showcase. The two weeks in between matter as much as the chats. That is where we try things at school, fall back, and try again.
+Two hours each, two weeks apart: an opening chat, one chat for each step, and a showcase. The two weeks in between matter as much as the chats. That is where we try things at school, fall back, and try again.
 
 ## Both groups come back for a showcase
 

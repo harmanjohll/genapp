@@ -2,7 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
-## v0.68 (15 Dec 2026): the breach read on move 1's slides
+## v0.69 (15 Dec 2026): five steps, named REACH
+
+- Harman chose new names for the course's backbone (decision 63). The five moves are now five steps, one word each: Root, Experiment, Assign, Connect and Help. Their first letters spell REACH. Only Connect is shared with his school's own REACH, and the course keeps its name, AI and Leadership 201.
+- Every screen says step, with its number and its word, such as Step 3, Assign. Sentences say step 3. The overview, the five steps, the map and the mind maps spell out REACH.
+- The content files say Step too, so Harman never meets the old word when he edits from his phone. The app reads Step and Move alike, and the addresses and saved work keep move, so nothing a leader has saved is lost.
+- A new check fails any line a leader reads that calls a step a move.
+- Audit 68 is in `audits/`, led by the teacher on the receiving end, with Harman's two questions on plain language and naming first.
+
+Try it: #/moves
+
+## v0.68 (15 Dec 2026): the breach read on step 1's slides
 
 - Harman agreed to one new slide in move 1 for the 101's clear breach read (decision 61, audit 56's F56). Slide 6, What do we do once the line is crossed?, follows the data line with the 101's own case: a class list with named wellbeing notes pasted into a free public chatbot. It draws the four things to do first (report it now, log the breach, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner) and asks each table who they would call first.
 - The toy problem on the note after a breach, the picture and the check's breach case now link to this slide, so each one points back to something the room saw. Move 1's later slides each move one along, and every link to them moved too.

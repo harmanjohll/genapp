@@ -251,18 +251,18 @@ async function today() {
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 async function nextFor(m) {
   const tried = (store.get('practice', {}) || {})[m.n];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tried || '')) return `<p><a href="#/practice/move${m.n}">Try the practice task for ${esc(moveLabel(m))}</a></p>`;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(tried || '')) return `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a></p>`;
   const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
   const check = list.find((x) => x.move === m.n);
   const mine = Array.isArray(tries()[`move${m.n}`]) ? tries()[`move${m.n}`] : [];
   const b = best(mine);
   if (check && !(b && b.score >= passMark(share, b.of))) {
-    const label = esc(moveLabel(m));
+    const label = `step ${m.n}`;
     return `<p><a href="#/checks/move${m.n}">${mine.length ? `Try the knowledge check on ${label} again` : `Check yourself on ${label}`}, in ${NUMBER[check.questions.length] || check.questions.length} questions</a></p>`;
   }
   const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
   const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.title)}</a> A toy problem on ${esc(moveLabel(m))}, about five minutes.</p>` : '';
+  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '';
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.
@@ -367,8 +367,8 @@ async function menu() {
         <li><a href="#/schedule"><span class="menu-name">Every session</span><span class="menu-meta">All the dates, and a calendar file</span></a></li>
         <li><a href="#/live"><span class="menu-name">Live session</span><span class="menu-meta">Join with the code on the screen</span></a></li>
         <li><a href="#/slides"><span class="menu-name">Session slides</span><span class="menu-meta">Follow along at your own pace</span></a></li>
-        <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">A 15 minute task for each move</span></a></li>
-        <li><a href="#/checks"><span class="menu-name">Knowledge checks</span><span class="menu-meta">Five questions for each move, and every score</span></a></li>
+        <li><a href="#/practice"><span class="menu-name">Practice tasks</span><span class="menu-meta">A 15 minute task for each step</span></a></li>
+        <li><a href="#/checks"><span class="menu-name">Knowledge checks</span><span class="menu-meta">Five questions for each step, and every score</span></a></li>
         <li><a href="#/toys"><span class="menu-name">Toy problems</span><span class="menu-meta">Sort, spot and score, on made up material</span></a></li>
         <li><a href="#/group"><span class="menu-name">Your group</span><span class="menu-meta">${g ? `You are in the ${esc(g.name.toLowerCase())}` : 'Pick the group you are in'}</span></a></li>
       </ul>
@@ -379,14 +379,14 @@ async function menu() {
         <li><a href="#/plans"><span class="menu-name">Your plans</span><span class="menu-meta">Your 30, 60 and 90 day goals</span></a></li>
         <li><a href="#/showcase"><span class="menu-name">Your showcase</span><span class="menu-meta">Your card for day 30 and day 90</span></a></li>
         <li><a href="#/record"><span class="menu-name">Your record</span><span class="menu-meta">Everything you have done, with dates</span></a></li>
-        <li><a href="#/keep"><span class="menu-name">Keep your work safe</span><span class="menu-meta">A backup, or a move to a new phone</span></a></li>
+        <li><a href="#/keep"><span class="menu-name">Keep your work safe</span><span class="menu-meta">A backup, or a switch to a new phone</span></a></li>
         <li><a href="#/reset"><span class="menu-name">Start afresh</span><span class="menu-meta">Clear this phone and begin again</span></a></li>
       </ul>
       <h2 class="menu-group">About the course</h2>
       <ul class="menu">
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What it is, and where your data goes</span></a></li>
-        <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and move, drawn on one page</span></a></li>
-        <li><a href="#/minds"><span class="menu-name">Mind maps</span><span class="menu-meta">Each move's ideas, drawn around its question</span></a></li>
+        <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and step, drawn on one page</span></a></li>
+        <li><a href="#/minds"><span class="menu-name">Mind maps</span><span class="menu-meta">Each step's ideas, drawn around its question</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
         <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we step through, one at a time</span></a></li>
       </ul>
@@ -394,7 +394,7 @@ async function menu() {
     <details class="how">
       <summary>Coming to this app</summary>
       <ul class="soon">
-        <li><span class="menu-name">Notes</span> Worked examples from school, sorted by move and by the job they help with</li>
+        <li><span class="menu-name">Notes</span> Worked examples from school, sorted by step and by the job they help with</li>
         <li><span class="menu-name">Exchange</span> Builds, prompts and questions from your cohort</li>
         <li><span class="menu-name">Showcase gallery</span> Finished builds from across the cohort, once we can share them</li>
         <li><span class="menu-name">Sign up</span> Forms for sessions, kept on government systems</li>
@@ -424,15 +424,15 @@ async function moves() {
       <p class="move-label"><span class="move">${esc(moveLabel(m))}</span>${m.byDay ? ` <span class="by-day">Goal by day ${esc(m.byDay)}</span>` : ''}</p>
       <h2>${esc(m.question)}</h2>
       ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
-      ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this move</a></p>` : ''}
-      <p><a href="#/checks/move${m.n}">Check yourself on this move<span class="visually-hidden">, move ${m.n}</span></a></p>
-      <p><a href="#/minds/move${m.n}">See this move as a mind map<span class="visually-hidden">, move ${m.n}</span></a></p>
+      ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this step</a></p>` : ''}
+      <p><a href="#/checks/move${m.n}">Check yourself on this step<span class="visually-hidden">, step ${m.n}</span></a></p>
+      <p><a href="#/minds/move${m.n}">See this step as a mind map<span class="visually-hidden">, step ${m.n}</span></a></p>
       ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
       ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a step at a time.</p>`).join('')}
     </li>`).join('');
   return `
     ${draftTag(intro.fields)}
-    <h1>${inline(intro.title || 'The five moves')}</h1>
+    <h1>${inline(intro.title || 'The five steps')}</h1>
     <div class="prose">${intro.html}</div>
     <ol class="moves">${cards}</ol>
     ${await hubNav('#/moves')}`;
@@ -504,9 +504,9 @@ async function examples(rest) {
     ${draftTag(intro.fields)}
     <h1>${only && m ? `Examples for ${esc(moveLabel(m))}` : inline(intro.title || 'Examples')}</h1>
     ${only && m ? `<p class="lede">${esc(m.question)}</p>` : `<div class="prose">${intro.html}</div>`}
-    <nav aria-label="Filter by move"><ul class="chips">${filters}</ul></nav>
-    ${shown.length ? `<ol class="examples">${cards}</ol>` : '<p>We have no examples for this move yet. Try another move, or see them all.</p>'}
-    <p class="actions"><a class="button quiet" href="#/moves">The five moves</a> <a class="button" href="#/today">Back to today</a></p>`;
+    <nav aria-label="Filter by step"><ul class="chips">${filters}</ul></nav>
+    ${shown.length ? `<ol class="examples">${cards}</ol>` : '<p>We have no examples for this step yet. Try another step, or see them all.</p>'}
+    <p class="actions"><a class="button quiet" href="#/moves">The five steps</a> <a class="button" href="#/today">Back to today</a></p>`;
 }
 
 // The next page in the course list, and the way back: every page ends on a next step.

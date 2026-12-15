@@ -130,7 +130,7 @@ function daysDrawing({ data, decks }) {
   return {
     svg: `
     <svg class="cm-svg" viewBox="0 0 ${W} ${height}" role="group" aria-labelledby="cm-t-days" focusable="false">
-      <title id="cm-t-days">The sessions of each group, beside the moves they work on</title>
+      <title id="cm-t-days">The sessions of each group, beside the steps they work on</title>
       ${lanes}
       ${middle}
     </svg>`,
@@ -153,13 +153,13 @@ export function blockLabel(what) {
   const k = kindOf(what);
   if (k === 'build') return 'Build';
   if (k === 'rest') return what.split(/[\s,]/)[0];
-  const move = what.match(/^Move \d+/i);
-  if (move) return move[0];
+  const move = what.match(/^(?:Step|Move) (\d+)/i);
+  if (move) return `Step ${move[1]}`;
   if (/^the opening/i.test(what)) return 'Opening';
   if (/\bplans?\b/i.test(what)) return 'Plans';
   if (/showcase/i.test(what)) return 'Showcase';
   if (/learning log|walking out/i.test(what)) return 'Log';
-  if (/\bmove\b/i.test(what)) return 'The move';
+  if (/\b(?:step|move)\b/i.test(what)) return 'The step';
   const first = what.split(/[,:;]/)[0].trim();
   return first.length <= 9 ? first : first.split(/\s+/)[0];
 }
@@ -277,7 +277,7 @@ function movesDrawing(all) {
     const y = top + k * rowH;
     return `
       <path class="cm-hour" d="M2 ${y}H${W - 2}"></path>
-      <text class="cm-bold" x="4" y="${y + 22}">${esc(`Move ${r.move.n}`)}</text>
+      <text class="cm-bold" x="4" y="${y + 22}">${esc(`Step ${r.move.n}`)}</text>
       ${r.move.byDay ? `<text class="cm-soft" x="4" y="${y + 39}">${esc(`by day ${r.move.byDay}`)}</text>` : ''}
       ${r.cells.map((c, i) => cell(c, i, y, r.move)).join('')}`;
   }).join('');
@@ -286,7 +286,7 @@ function movesDrawing(all) {
   return {
     svg: `
     <svg class="cm-svg" viewBox="0 0 ${W} ${yT + 40}" role="group" aria-labelledby="cm-t-moves" focusable="false">
-      <title id="cm-t-moves">What each move holds, counted</title>
+      <title id="cm-t-moves">What each step holds, counted</title>
       ${head}
       ${body}
       <path class="cm-hour" d="M2 ${yT}H${W - 2}"></path>
@@ -324,7 +324,7 @@ export async function map() {
     minds: async () => {
       const m = await import('./minds.js');
       const { svg } = m.courseMind(await m.loadAll());
-      return { svg, after: '<p><a class="button quiet" href="#/minds">Every move as a mind map</a></p>' };
+      return { svg, after: '<p><a class="button quiet" href="#/minds">Every step as a mind map</a></p>' };
     },
     trace: () => {
       const d = all.pics.find((x) => x.id === 'trace');

@@ -12,6 +12,10 @@ As school leaders, we are often expected to have the answers. In this course, le
 
 In every session, we build something from our own week: a reply to parents, a timetable check, a paper for the SMC. Most tasks take about 15 minutes. A few run longer on purpose, so that we see what deeper work looks like. No coding is needed.
 
+## What are the five steps?
+
+Five steps carry us through the ninety days, one word each: Root, Experiment, Assign, Connect and Help. Their first letters spell REACH. Each step answers one human question, and [the five steps](#/moves) shows them all.
+
 ## Why build, rather than just learn about it?
 
 Most AI courses for school leaders cover awareness, policy and productivity, and these matter. Few ask leaders to build something and put it live. That is the gap this course tends to. By day 90, each of us will have a working product, tested with someone else.

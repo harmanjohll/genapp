@@ -1,7 +1,7 @@
 # Who used it, and did it help them?
 
 Status: PROVISIONAL
-Move: 5
+Step: 5
 
 ---
 
@@ -15,7 +15,7 @@ Notes: Open with something you shipped that someone used in a way you did not ex
 
 ## What happened when we tried it at school?
 
-We each left Move 4 with a skill to redraft, and a plan for day 60. Who used it without us, and what did they find?
+We each left step 4 with a skill to redraft, and a plan for day 60. Who used it without us, and what did they find?
 
 Talk: 10 minutes, at your table. Who tried your skill without you in the room, where did they get stuck, and what did you change? Roles only, please, such as a Head of Department, and no names.
 
@@ -62,7 +62,7 @@ A page on GitHub Pages is public, so anyone with the link can open it, and it ho
 
 [The Ministry's reply in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/)
 
-Notes: The figure was checked by web search on 12 Dec 2026, with the move 5 practice task; open the reply once before presenting. The line we drew in Move 1 holds at the last step too.
+Notes: The figure was checked by web search on 12 Dec 2026, with the step 5 practice task; open the reply once before presenting. The line we drew in step 1 holds at the last step too.
 
 ---
 
@@ -124,7 +124,7 @@ Time: 5 minutes
 
 Task: 5 minutes. Write three lines for a colleague: what the tool is for, the first thing to tap, and what to do when it goes wrong. Use made up examples only, and keep anything official on Pair or AIBots.
 
-Notes: This is the teaching part of Move 5. The three lines go on the tool's own page, or into the message that sends the link. The lead teachers from Move 4 are the first people to teach it to.
+Notes: This is the teaching part of step 5. The three lines go on the tool's own page, or into the message that sends the link. The lead teachers from step 4 are the first people to teach it to.
 
 ---
 

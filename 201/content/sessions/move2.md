@@ -1,7 +1,7 @@
 # What could this do for me?
 
 Status: PROVISIONAL
-Move: 2
+Step: 2
 
 ---
 
@@ -17,7 +17,7 @@ Notes: Before we start, set the room in pods, one table for each skill group, wi
 
 ## What happened when we tried it at school?
 
-We each left Move 1 with a data line, and some open work to try on a general AI tool. What happened when we tried it?
+We each left step 1 with a data line, and some open work to try on a general AI tool. What happened when we tried it?
 
 Talk: 10 minutes, at your table. What did you try, where did your data line hold or get tested, and what did the colleague on the other end make of it? Roles only, please, such as a Head of Department, and no names.
 
@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 this deck follows Move 1 on the same day, so skip this slide there; in the coffee chats, keep it.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 this deck follows step 1 on the same day, so skip this slide there; in the coffee chats, keep it.
 
 ---
 
@@ -63,7 +63,7 @@ So we are already using something we have not yet learned to govern. That gap is
 
 [RAND's report](https://www.rand.org/pubs/research_reports/RRA134-25.html)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Move 1 drew our line, and this hour plays inside it.
+Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Step 1 drew our line, and this hour plays inside it.
 
 ---
 
@@ -100,7 +100,7 @@ Notes: A quick read of the room. Ask a leader who picked the top answer what the
 
 Let's watch it build a small working tool from a prompt, in front of us. It writes, runs, checks its own work, fixes what broke, and finishes.
 
-Notes: Wow to show, from the 101. Run it on the paid account, and keep a recording ready in case the wifi lets us down; the phases of the moon explainer works well. Name the loop as it happens, since Move 3 builds on it.
+Notes: Wow to show, from the 101. Run it on the paid account, and keep a recording ready in case the wifi lets us down; the phases of the moon explainer works well. Name the loop as it happens, since step 3 builds on it.
 
 ---
 
@@ -114,7 +114,7 @@ Only writing that is already public, please, with the names of students and staf
 
 Picture: voice
 
-Notes: From the 101's wow they can do. Leaders who finish early can turn their rules into a skill, which is where Move 4 begins.
+Notes: From the 101's wow they can do. Leaders who finish early can turn their rules into a skill, which is where step 4 begins.
 
 ---
 
@@ -122,7 +122,7 @@ Notes: From the 101's wow they can do. Leaders who finish early can turn their r
 
 Talk: At your table, each of us names one surprise and one shortfall. Table helpers, please gather the shortfalls, because they tell us what to check.
 
-Notes: Collect two or three shortfalls aloud. They lead straight into Move 3, where every handover comes with a check.
+Notes: Collect two or three shortfalls aloud. They lead straight into step 3, where every handover comes with a check.
 
 ---
 
@@ -137,7 +137,7 @@ On a free account, what we type may help train the provider's models unless we s
 - Gemini: Activity, where Google is splitting history and training into two switches.
 - Copilot: your profile, then Privacy, then model training.
 
-Whatever the account, the line from Move 1 holds: open work on general tools, and official or sensitive work on Pair and AIBots.
+Whatever the account, the line from step 1 holds: open work on general tools, and official or sensitive work on Pair and AIBots.
 
 Notes: From the 101's note on free and paid. The question tends to come up in the first five minutes, so bring this slide forward if it does. The switches were checked on 12 Dec 2026, by web search: [OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq), [Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings), [Google](https://support.google.com/gemini/answer/13594961) and [9to5Google on the new split](https://9to5google.com/2026/11/24/gemini-history-ai-training/), and [Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls). Even with training off, each provider keeps our chats for a while, which is one more reason to keep to public or made up material.
 

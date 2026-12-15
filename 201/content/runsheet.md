@@ -6,15 +6,15 @@ A full day runs its decks in the morning and builds in the afternoon. A coffee c
 
 The console carries on from one deck to the next in the same room, with the same code. On the last slide of every other deck it also offers the build time slides. Please say each timer's time aloud as it starts, and again with a minute to go, since phones do not show it.
 
-## Day 1: moves 1 and 2
+## Day 1: steps 1 and 2
 
 | Time | What | Slides |
 |---|---|---|
 | 8.30am | Arrive, and join the room on our phones | Opening, slide 1 |
 | 8.45am | The opening | Opening slides |
 | 10.00am | Break | |
-| 10.15am | Move 1 | Move 1 slides, skipping slide 2, since we come straight from the opening |
-| 11.15am | Move 2 | Move 2 slides, skipping slide 2 |
+| 10.15am | Step 1 | Step 1 slides, skipping slide 2, since we come straight from the opening |
+| 11.15am | Step 2 | Step 2 slides, skipping slide 2 |
 | 12.15pm | Lunch | |
 | 1.15pm | Build time: a first version, then a check in | Build time slides 1 to 5 |
 | 2.20pm | Build time: the check on it | Build time slide 6 |
@@ -23,14 +23,14 @@ The console carries on from one deck to the next in the same room, with the same
 | 4.10pm | Walking out, a learning log, and the knowledge checks waiting on Today | Build time slides 9 and 10 |
 | 4.30pm | Close | |
 
-## Day 2: moves 3 and 4
+## Day 2: steps 3 and 4
 
 | Time | What | Slides |
 |---|---|---|
-| 8.30am | Arrive, and join the room | Move 3, slide 1 |
-| 8.45am | Move 3, opening with what happened at school | Move 3 slides |
+| 8.30am | Arrive, and join the room | Step 3, slide 1 |
+| 8.45am | Step 3, opening with what happened at school | Step 3 slides |
 | 10.15am | Break | |
-| 10.30am | Move 4 | Move 4 slides, skipping slide 2 |
+| 10.30am | Step 4 | Step 4 slides, skipping slide 2 |
 | 12.00pm | Lunch | |
 | 1.00pm | Build time: a first version, then a check in | Build time slides 1 to 5 |
 | 2.05pm | Build time: the check on it | Build time slide 6 |
@@ -40,14 +40,14 @@ The console carries on from one deck to the next in the same room, with the same
 | 4.05pm | Our 30, 60 and 90 day plans | Your plans, in the app |
 | 4.30pm | Close | |
 
-## Day 3: move 5
+## Day 3: step 5
 
 Day 3 has one deck, so the build starts before lunch.
 
 | Time | What | Slides |
 |---|---|---|
-| 8.30am | Arrive, and join the room | Move 5, slide 1 |
-| 8.45am | Move 5, opening with what happened at school | Move 5 slides |
+| 8.30am | Arrive, and join the room | Step 5, slide 1 |
+| 8.45am | Step 5, opening with what happened at school | Step 5 slides |
 | 10.30am | Break | |
 | 10.45am | Build time: a first version, then a check in | Build time slides 1 to 5 |
 | 12.00pm | Lunch | |
@@ -64,9 +64,9 @@ Day 3 has one deck, so the build starts before lunch.
 | Time | What | Slides |
 |---|---|---|
 | 2.30pm | Arrive, and join the room | The chat's slides, slide 1 |
-| 2.35pm | The chat's move, opening with what happened at school | The move's slides |
+| 2.35pm | The chat's step, opening with what happened at school | The step's slides |
 | 3.50pm | Build time, one block | Build time slide 4, for 30 minutes; stop the timer early |
-| 4.20pm | A learning log, the move's knowledge check waiting on Today, and close | Build time slide 10 |
+| 4.20pm | A learning log, the step's knowledge check waiting on Today, and close | Build time slide 10 |
 
 The opening chat runs the opening slides from start to finish, and the day 30 chat runs the showcase slides.
 

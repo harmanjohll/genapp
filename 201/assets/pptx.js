@@ -180,7 +180,7 @@ function notesXml(lines) {
 const rels = (list) => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([id, type, target, external]) => `<Relationship Id="${id}" Type="${type.startsWith('http') ? type : REL + type}" Target="${x(target)}"${external ? ' TargetMode="External"' : ''}/>`).join('')}</Relationships>`;
 
 // "move 3", or a deck's Part line ("the opening"), for the title slide and the file's name.
-const deckLabel = (deck) => ((deck.fields.move || '').trim() ? `move ${deck.fields.move.trim()}` : (deck.fields.part || deck.code).trim());
+const deckLabel = (deck) => ((deck.fields.move || '').trim() ? `step ${deck.fields.move.trim()}` : (deck.fields.part || deck.code).trim());
 
 // Every part of the package, as text, in the order it is zipped.
 export function pptxParts(deck, { base, now = new Date(), fixed }) {

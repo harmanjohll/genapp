@@ -43,7 +43,7 @@ export function parseChecks(src) {
   const passLine = intro.match(/^Pass mark:\s*(\d+)\s+of\s+(\d+)\s*$/m);
   const page = renderMd(intro.replace(/^Pass mark:.*$/m, ''));
   const checks = list.map((sec) => {
-    const move = Number((sec.title.match(/^Move\s+(\d)\s*$/) || [])[1]) || 0;
+    const move = Number((sec.title.match(/^(?:Step|Move)\s+(\d)\s*$/) || [])[1]) || 0;
     const questions = sec.body.split(/^###\s+/m).slice(1).map(parseQuestion).filter(Boolean);
     return { move, questions, v: mark(sec.body) };
   }).filter((c) => c.move && c.questions.length);
@@ -83,7 +83,7 @@ export async function checks(rest) {
     return `
       <h1>${check ? 'Nothing to look back on yet' : 'That check is not here'}</h1>
       <p>${check ? 'There is no try on these questions to look back on yet. Let\'s take the check first.' : 'It may not be written yet. Every check we have is on the list.'}</p>
-      <p><a class="button" href="${check ? `#/checks/move${n}` : '#/checks'}">${check ? `Take the check on move ${n}` : 'All checks'}</a></p>`;
+      <p><a class="button" href="${check ? `#/checks/move${n}` : '#/checks'}">${check ? `Take the check on step ${n}` : 'All checks'}</a></p>`;
   }
   return check ? checkPage(page, list, share, data, check, sub === 'review') : listPage(page, list, share, data);
 }
@@ -93,27 +93,27 @@ const lastTry = (check) => lastTryOn(triesFor(check.move), check.v, check.questi
 
 function listPage(page, list, share, data) {
   const done = list.filter((c) => passed(triesFor(c.move), share)).length;
-  const rows = list.flatMap((c) => triesFor(c.move).map((t) => ({ ...t, what: `Move ${c.move}` })));
+  const rows = list.flatMap((c) => triesFor(c.move).map((t) => ({ ...t, what: `Step ${c.move}` })));
   const items = list.map((c) => {
     const mv = data && data.moves[c.move];
     const mine = triesFor(c.move);
     const when = sessionFor(data, c.move);
     return `
       <li class="example check-item" data-move="${c.move}">
-        <p class="example-tags"><span class="move">${esc(mv ? moveLabel(mv) : `Move ${c.move}`)}</span> ${plural(c.questions.length, 'question', 'questions')}${standPill(mine, share)}</p>
-        <h2><a href="#/checks/move${c.move}">${esc(mv ? mv.question : `Move ${c.move}`)}</a></h2>
+        <p class="example-tags"><span class="move">${esc(mv ? moveLabel(mv) : `Step ${c.move}`)}</span> ${plural(c.questions.length, 'question', 'questions')}${standPill(mine, share)}</p>
+        <h2><a href="#/checks/move${c.move}">${esc(mv ? mv.question : `Step ${c.move}`)}</a></h2>
         ${bestLine(mine, share, `Not tried yet${when ? `. Best taken ${when}` : ''}.`)}
-        ${lastTry(c) ? `<p><a href="#/checks/move${c.move}/review">Look back at your last try<span class="visually-hidden"> on move ${c.move}</span></a></p>` : ''}
+        ${lastTry(c) ? `<p><a href="#/checks/move${c.move}/review">Look back at your last try<span class="visually-hidden"> on step ${c.move}</span></a></p>` : ''}
       </li>`;
   }).join('');
   const next = list.find((c) => !triesFor(c.move).length) || list.find((c) => !passed(triesFor(c.move), share));
   return `
     ${draftTag(page.fields)}
-    <h1>${inline(page.title || 'How sure are we of each move?')}</h1>
+    <h1>${inline(page.title || 'How sure are we of each step?')}</h1>
     <div class="prose">${page.html}</div>
     <p class="checks-count">${countLine(done, list.length, 'checks')} The pass mark is ${passMark(share, 5)} of 5.</p>
     <ol class="examples checks-list">${items}</ol>
-    ${triesSection(rows, share, 'Check', next ? `<p class="actions"><a class="button" href="#/checks/move${next.move}">${triesFor(next.move).length ? 'Try' : 'Take'} the check on move ${next.move}</a></p>` : '')}
+    ${triesSection(rows, share, 'Check', next ? `<p class="actions"><a class="button" href="#/checks/move${next.move}">${triesFor(next.move).length ? 'Try' : 'Take'} the check on step ${next.move}</a></p>` : '')}
     <p><a href="#/record">Your record: the checks, the practice tasks, your plans and your showcase, together</a></p>
     <details class="how">
       <summary>How the checks work</summary>
@@ -132,8 +132,8 @@ function checkPage(page, list, share, data, check, review) {
   const next = list[i + 1];
   return `
     ${draftTag(page.fields)}
-    <p class="eyebrow">${review ? 'Your last try' : 'Knowledge check'} on ${esc(mv ? moveLabel(mv) : `move ${check.move}`)}</p>
-    <h1>${esc(mv ? mv.question : `Move ${check.move}`)}</h1>
+    <p class="eyebrow">${review ? 'Your last try' : 'Knowledge check'} on ${esc(mv ? moveLabel(mv) : `step ${check.move}`)}</p>
+    <h1>${esc(mv ? mv.question : `Step ${check.move}`)}</h1>
     <p class="lede">${ledeLine(last, share, 'took this', `${plural(of, 'question', 'questions')}, about ${Math.max(3, of)} minutes. ${passMark(share, of)} right is a pass, and we can try again as often as we like.`, 'answer')}</p>
     ${review ? '' : bestSoFar(mine, share)}
     <form id="check-form" novalidate data-move="${check.move}"${last ? ` data-review="${esc(JSON.stringify(last.picks))}"` : ''}>
@@ -151,7 +151,7 @@ function checkPage(page, list, share, data, check, review) {
       <h2 id="result-h" tabindex="-1">${last ? `${last.score} of ${last.of}` : ''}</h2>
       <div class="check-result-body">${last ? resultBody(last, share) : ''}</div>
     </section>
-    <p class="actions">${review ? `<a class="button" href="#/checks/move${check.move}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/checks/move${next.move}">Next: move ${next.move}</a> ` : ''}<a class="button quiet" href="#/checks">All checks, and every try</a></p>`;
+    <p class="actions">${review ? `<a class="button" href="#/checks/move${check.move}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/checks/move${next.move}">Next: step ${next.move}</a> ` : ''}<a class="button quiet" href="#/checks">All checks, and every try</a></p>`;
 }
 
 // ---------- behaviour ----------

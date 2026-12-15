@@ -27,6 +27,7 @@ What it skips: nothing in the app. It cannot judge whether the words say what Ha
 ## Where things live
 
 - `content/`: every word a leader reads, in Markdown, with its formats in `content/README.md`.
+- Steps and moves: the five steps were called moves until v0.69 (decision 63). Ids, addresses, file names and saved keys still say move, such as `#/slides/move3` and `content/moves.md`, so saved work carries over. Every word a leader reads says step, and the content files say Step, which the app reads as move. The checks fail any line a leader reads that calls a step a move.
 - `assets/`: the app itself, in plain JavaScript modules and style sheets. `app.js` routes each address to its screen. `app.css` holds the styles every screen shares; the screens opened now and then keep theirs in sheets of their own (`scored.css`, `record.css`, `pictures.css` and `review.css`), which load with their screens, so a style for one of them goes in its sheet.
 - `tools/check.mjs`: the checks. A flow moves between screens with its `openScreen` helper, which waits until the app has drawn the new screen. `tools/ship.sh`: the release script above.
 - `docs/decisions.md`: every decision since the brief, and why. It wins where the brief differs. Please add one for any change that touches data or security.

@@ -17,16 +17,16 @@ function checksProblems(src) {
   const out = [];
   const { checks } = parseChecks(src);
   for (const sec of sections(src).list) {
-    const move = Number((sec.title.match(/^Move\s+(\d)\s*$/) || [])[1]) || 0;
-    if (!move) { out.push(`"${sec.title}" did not read, so leaders do not see it. A check's heading is Move and its number, such as Move 2.`); continue; }
+    const move = Number((sec.title.match(/^(?:Step|Move)\s+(\d)\s*$/) || [])[1]) || 0;
+    if (!move) { out.push(`"${sec.title}" did not read, so leaders do not see it. A check's heading is Step and its number, such as Step 2.`); continue; }
     const c = checks.find((x) => x.move === move);
     steps(sec.body).forEach((b, i) => {
       const options = b.split('\n').filter((l) => /^[-*]\s+\S/.test(l)).length;
       const answer = Number((b.match(/^Answer:\s*(.+)$/m) || [])[1]);
-      if (options < 2) out.push(`Question ${i + 1} on move ${move} did not read: it needs at least two options, each a line starting with a dash.`);
-      else if (!(answer >= 1 && answer <= options)) out.push(`Question ${i + 1} on move ${move} did not read: its Answer line needs a number from 1 to ${options}.`);
+      if (options < 2) out.push(`Question ${i + 1} on step ${move} did not read: it needs at least two options, each a line starting with a dash.`);
+      else if (!(answer >= 1 && answer <= options)) out.push(`Question ${i + 1} on step ${move} did not read: its Answer line needs a number from 1 to ${options}.`);
     });
-    if (!c && !out.length) out.push(`The check on move ${move} did not read: it needs its questions under ### headings.`);
+    if (!c && !out.length) out.push(`The check on step ${move} did not read: it needs its questions under ### headings.`);
   }
   return out;
 }
@@ -71,7 +71,7 @@ function practiceProblems(src) {
   const { tasks } = parsePractice(src);
   for (const sec of sections(src).list) {
     const t = tasks.find((x) => x.title === sec.title);
-    if (!t) { out.push(`"${sec.title}" did not read, so leaders do not see it: its first lines need Move and a number from 1 to 5.`); continue; }
+    if (!t) { out.push(`"${sec.title}" did not read, so leaders do not see it: its first lines need Step and a number from 1 to 5.`); continue; }
     if (!t['safe data'] || !t['real work']) out.push(`"${sec.title}" does not name its safe data and where the real work goes, in its Safe data and Real work lines.`);
   }
   return out;

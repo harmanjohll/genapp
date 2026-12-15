@@ -9,7 +9,7 @@
 
 import { store } from './store.js';
 import { esc } from './md.js';
-import { loadSchedule, formatDate, showcaseDates } from './schedule.js';
+import { loadSchedule, formatDate, showcaseDates, moveLabel } from './schedule.js';
 import { loadChecks, tries, best, passMark } from './checks.js';
 import { toyKept } from './tries.js';
 import { savedPlans } from './plans.js';
@@ -45,6 +45,7 @@ export function gather(data, share, toyList = []) {
     return {
       n,
       question: (data && data.moves[n] && data.moves[n].question) || '',
+      name: (data && data.moves[n] && data.moves[n].name) || '',
       practice: tried,
       check: b ? { best: b, tries: list.length, passed: b.score >= passMark(share, b.of) } : null,
       list,
@@ -74,8 +75,8 @@ export function gather(data, share, toyList = []) {
   // Everything, by date, newest first.
   const events = [
     ...moves.flatMap((m) => [
-      ...(m.practice ? [{ at: m.practice, what: `Tried the practice task for move ${m.n}` }] : []),
-      ...m.list.map((t) => ({ at: t.at, what: `Took the knowledge check on move ${m.n}: ${t.score} of ${t.of}, ${t.score >= passMark(share, t.of) ? 'passed' : 'not yet a pass'}` })),
+      ...(m.practice ? [{ at: m.practice, what: `Tried the practice task for step ${m.n}` }] : []),
+      ...m.list.map((t) => ({ at: t.at, what: `Took the knowledge check on step ${m.n}: ${t.score} of ${t.of}, ${t.score >= passMark(share, t.of) ? 'passed' : 'not yet a pass'}` })),
     ]),
     ...toys.flatMap((t) => t.list.map((x) => ({ at: x.at, what: `Tried the toy problem ‘${t.title}’: ${x.score} of ${x.of}, ${x.score >= passMark(share, x.of) ? 'passed' : 'not yet a pass'}` }))),
     ...logs.map((e) => ({ at: e.created || e.date, what: `Wrote a learning log${e.session ? `, for ${e.session}` : ''}` })),
@@ -106,7 +107,7 @@ const firstPass = (m, share) => m.list.filter((t) => t.score >= passMark(share, 
 export function completion(r, share) {
   const moves = r.moves.map((m) => {
     const passed = firstPass(m, share);
-    return { n: m.n, question: m.question, practice: m.practice, passed, done: !!(m.practice && passed) };
+    return { n: m.n, name: m.name, question: m.question, practice: m.practice, passed, done: !!(m.practice && passed) };
   });
   const count = moves.filter((m) => m.done).length;
   const done = count === moves.length;
@@ -116,16 +117,16 @@ export function completion(r, share) {
 
 const WORDS = ['None', 'One', 'Two', 'Three', 'Four', 'Five'];
 
-// Five dots, one for each move, filled once it is done.
+// Five dots, one for each step, filled once it is done.
 const dots = (c) => `
-    <svg class="cert-dots" viewBox="0 0 250 50" role="img" aria-label="${c.count} of ${c.moves.length} moves done">
+    <svg class="cert-dots" viewBox="0 0 250 50" role="img" aria-label="${c.count} of ${c.moves.length} steps done">
       ${c.moves.map((m, i) => `<g class="cert-dot${m.done ? ' is-done' : ''}"><circle cx="${25 + i * 50}" cy="25" r="19"></circle><text x="${25 + i * 50}" y="31" text-anchor="middle">${m.n}</text></g>`).join('')}
     </svg>`;
 
 const certHow = `
     <details class="how">
       <summary>How the certificate works</summary>
-      <p>It reads the same record as Your record, so there is nothing to fill in. A move counts once its practice task is tried and its knowledge check is passed, and the certificate gives the day each was done. The toy problems, the plans and the showcase cards are there to practise and reflect with, and do not count towards it.</p>
+      <p>It reads the same record as Your record, so there is nothing to fill in. A step counts once its practice task is tried and its knowledge check is passed, and the certificate gives the day each was done. The toy problems, the plans and the showcase cards are there to practise and reflect with, and do not count towards it.</p>
       <p>It never shows a score, and it stays apart from appraisal, as everything in this course does. We do not keep the name you type; it stays on the screen until you leave.</p>
       <p>The certificate is made on this phone, so, like the record file, it proves nothing on its own. Until the course has a server, nobody else checks it, and the printout says so.</p>
     </details>`;
@@ -140,12 +141,12 @@ function certificate(r, share) {
     ].filter(Boolean).join(', then ');
     return `
     ${head}
-    <h1>Your certificate, once the five moves are done</h1>
-    <p>The certificate records that we have finished the course, with the practice task tried and the knowledge check passed for each of the five moves. ${c.count ? `${WORDS[c.count]} of the five ${c.count === 1 ? 'is' : 'are'} done so far.` : "None is done yet, so let's start with move 1."}</p>
+    <h1>Your certificate, once the five steps are done</h1>
+    <p>The certificate records that we have finished the course, with the practice task tried and the knowledge check passed for each of the five steps. ${c.count ? `${WORDS[c.count]} of the five ${c.count === 1 ? 'is' : 'are'} done so far.` : "None is done yet, so let's start with step 1."}</p>
     ${dots(c)}
     <h2>What is left?</h2>
     <ul class="cert-left">
-      ${c.moves.filter((m) => !m.done).map((m) => `<li><span class="field">Move ${m.n}${m.question ? `: ${esc(m.question)}` : ''}</span> To finish it, ${todo(m)}.</li>`).join('')}
+      ${c.moves.filter((m) => !m.done).map((m) => `<li><span class="field">${esc(moveLabel(m))}${m.question ? `. ${esc(m.question)}` : ''}</span> To finish it, ${todo(m)}.</li>`).join('')}
     </ul>
     <p class="actions"><a class="button" href="#/record">Back to your record</a></p>
     ${certHow}`;
@@ -168,7 +169,7 @@ function certificate(r, share) {
       ${dots(c)}
       <table class="cert-moves">
         <tbody>
-          ${c.moves.map((m) => `<tr><th scope="row">Move ${m.n}</th><td>${m.question ? `<span class="cert-q">${esc(m.question)}</span>` : ''}<span class="cert-when">Practice task tried on ${day(m.practice)}; knowledge check passed on ${day(m.passed)}</span></td></tr>`).join('')}
+          ${c.moves.map((m) => `<tr><th scope="row">${esc(moveLabel(m))}</th><td>${m.question ? `<span class="cert-q">${esc(m.question)}</span>` : ''}<span class="cert-when">Practice task tried on ${day(m.practice)}; knowledge check passed on ${day(m.passed)}</span></td></tr>`).join('')}
         </tbody>
       </table>
       <p class="cert-on">Completed on ${day(c.on)}</p>
@@ -187,7 +188,7 @@ export function recordText(r, share, now = new Date()) {
     `Done so far: ${r.done} of ${r.of}.`,
     '',
     ...r.moves.flatMap((m) => [
-      `Move ${m.n}${m.question ? `: ${m.question}` : ''}`,
+      `${moveLabel(m)}${m.question ? `. ${m.question}` : ''}`,
       `  Practice task: ${m.practice ? `tried on ${day(m.practice)}` : 'not tried yet'}`,
       `  Knowledge check: ${checkLine(m, share).charAt(0).toLowerCase()}${checkLine(m, share).slice(1)}`,
       '',
@@ -231,11 +232,11 @@ export async function record(rest, ctx) {
       <p class="actions"><button class="button" type="button" data-record-download>Download your record</button></p>
       <p id="record-status" class="status" role="status"></p>
       ${cert.done ? '<p><a href="#/record/certificate">Your certificate is ready to print</a></p>'
-        : `<p>A certificate comes once the five moves are done, and ${WORDS[cert.count].toLowerCase()} of the five ${cert.count === 1 ? 'is' : 'are'} done so far. <a href="#/record/certificate">See what is left</a></p>`}
+        : `<p>A certificate comes once the five steps are done, and ${WORDS[cert.count].toLowerCase()} of the five ${cert.count === 1 ? 'is' : 'are'} done so far. <a href="#/record/certificate">See what is left</a></p>`}
     </section>
     ${r.moves.map((m) => `
     <section class="record-move" aria-labelledby="rm${m.n}">
-      <h2 id="rm${m.n}">Move ${m.n}${m.question ? `: ${esc(m.question)}` : ''}</h2>
+      <h2 id="rm${m.n}">${esc(moveLabel(m))}${m.question ? `. ${esc(m.question)}` : ''}</h2>
       <table class="record-table">
         <tbody>
           ${row('Practice task', m.practice ? `Tried on ${day(m.practice)}` : 'Not tried yet', `#/practice/move${m.n}`, !!m.practice)}
@@ -265,7 +266,7 @@ export async function record(rest, ctx) {
     <section aria-labelledby="re">
       <h2 id="re">Everything, by date</h2>
       ${r.events.length ? `<ol class="record-events">${r.events.map((e) => `<li><span class="record-day">${day(e.at)}</span> ${esc(e.what)}</li>`).join('')}</ol>`
-        : '<p>Nothing yet. A practice task is a good place to start, and it takes about 15 minutes.</p><p class="actions"><a class="button" href="#/practice/move1">The practice task for move 1</a></p>'}
+        : '<p>Nothing yet. A practice task is a good place to start, and it takes about 15 minutes.</p><p class="actions"><a class="button" href="#/practice/move1">The practice task for step 1</a></p>'}
     </section>
     <details class="how">
       <summary>How your record works</summary>

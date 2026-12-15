@@ -21,8 +21,8 @@ The course for school leaders on leading with AI, and the app that hosts it. `HA
 - Do not create content from thin air. Use Harman's material. Anything Claude writes is marked PROVISIONAL until he approves it.
 - Every external example is verified by web search, with a source link and the date checked.
 - Lead with leader jobs, never with tool lists. Every example must be recognisable from a Singapore school leader's week.
-- One backbone of five moves. Its name is under review (see `docs/decisions.md`). The name and its words live in one file only.
-- Do not carry over earlier frameworks (PILOT, VOICE through HEART, the four moves, FAR) unless Harman asks. Never brand anything with his school.
+- One backbone of five steps, REACH: Root, Experiment, Assign, Connect, Help (decision 63). The words live in `content/moves.md` only. REACH is the backbone, never the course's name. Ids, addresses and saved keys keep move; every word a leader reads says step.
+- Do not carry over earlier frameworks (PILOT, VOICE through HEART, the four moves, FAR) unless Harman asks. Never brand anything with his school, and never mix in his school's own REACH words.
 
 ## Safety (fixed)
 
@@ -50,12 +50,13 @@ Every word a leader reads is in Harman's voice. His guides are `knowledge/style.
 - Questions as pivots, in headings and on slides. Acknowledge the difficulty, then reframe it.
 - A light aside in brackets, now and then. Courtesy where it is due: please, thank you.
 - His words where they fit: tend to, spar, try, fall back, try again.
-- Claude tells to avoid: colon reveals ("that is saved state", "a learning log: two minutes"); reflex contrasts ("not X, but Y"); aphorisms to close a point ("An instruction is not a lock"); "real" as filler; "the one thing"; invented metaphors (use only the 101's hawker set); stock labels such as "Do this now".
+- Claude tells to avoid: colon reveals ("that is saved state", "a learning log: two minutes"); reflex contrasts ("not X, but Y"); aphorisms to close a point ("An instruction is not a lock"); "real" as filler; "the one thing"; stock labels such as "Do this now".
 
 ## Experience
 
 - Phone first. WCAG 2.1 AA. Base type 18px; tap targets at least 48px.
-- Plain language. Any jargon gets a one line plain meaning beside it.
+- Plain language a teenager could follow (decision 63). Action first, one idea to a sentence, and no sentence past 30 words. Any special word gets a plain meaning beside it the first time a page uses it. Keep a fancy word only where nothing plainer says it.
+- Analogies and metaphors are welcome where they help an idea land: from a school week or the hawker centre, one to an idea, never stacked, and marked PROVISIONAL until Harman approves them.
 - Show more only when needed. Never end a screen on a blank state; always show the next step.
 
 ## Loop
@@ -63,5 +64,5 @@ Every word a leader reads is in Harman's voice. His guides are `knowledge/style.
 - One iteration, one pull request: plan, build, check, open the PR, merge, then the next. Claude merges once every check passes (decision 6).
 - `MAINTAIN.md` says how a change goes live, by either path. Ship with `201/tools/ship.sh`.
 - Before every push: `node 201/tools/check.mjs` (first time: the steps in `MAINTAIN.md`). Every line must say PASS. GitHub Actions is off for Harman's account, so these runs are the only ones; `.github/workflows/201.yml` would run the same checks if it came back (decision 50).
-- After every fifth iteration, stop and audit, written to `audits/audit_NN.md` (decision 62; every seventh up to audit 63, so the next is audit 68). The archetypes are in `HANDOFF.md`, section 13.
+- After every fifth iteration, stop and audit, written to `audits/audit_NN.md` (decision 62; every seventh up to audit 63, then 68, 73 and on). The archetypes are in `HANDOFF.md`, section 13.
 - Stop and ask Harman when a choice cannot be undone, touches data or security, or changes what the course means.

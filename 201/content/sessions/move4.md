@@ -1,13 +1,13 @@
 # What does it need, and who does it serve?
 
 Status: PROVISIONAL
-Move: 4
+Step: 4
 
 ---
 
 ## We connect it to what it needs, and to the people it serves
 
-In Move 3, we handed a task to an agent and kept the check. This hour has two halves. First, we give the AI what it needs for our kind of work: our voice, our context, and a line to the right data, with care over what it may reach.
+In step 3, we handed a task to an agent and kept the check. This hour has two halves. First, we give the AI what it needs for our kind of work: our voice, our context, and a line to the right data, with care over what it may reach.
 
 Then we turn to the people it serves, our teachers and one another, and hand on what we have built.
 
@@ -17,7 +17,7 @@ Notes: Open with something you built that a colleague now uses without you, or o
 
 ## What happened when we tried it at school?
 
-We each left Move 3 with a handover plan, and a first run to try. What came back, and what broke?
+We each left step 3 with a handover plan, and a first run to try. What came back, and what broke?
 
 Talk: 10 minutes, at your table. What did you hand over, what came back, and where did your check catch something, or miss it? Roles only, please, and no names.
 
@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 2 this deck follows Move 3 on the same day, so skip this slide there; in the coffee chats, keep it.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 2 this deck follows step 3 on the same day, so skip this slide there; in the coffee chats, keep it.
 
 ---
 
@@ -78,7 +78,7 @@ Before an agent gets edit rights to the school calendar or a shared drive, let's
 
 [Read the case](#/examples/move4)
 
-Notes: Checked by web search on 12 Dec 2026. Both reports rest on the founder's posts and Replit's statements, so open them once before presenting. This is the connections layer from Move 3: what we let it reach.
+Notes: Checked by web search on 12 Dec 2026. Both reports rest on the founder's posts and Replit's statements, so open them once before presenting. This is the connections layer from step 3: what we let it reach.
 
 ---
 

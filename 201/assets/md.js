@@ -23,13 +23,17 @@ export function sections(src) {
   return out;
 }
 
+// A key, lowercased. The five steps were once called moves, and the code still says move,
+// so a Step line in a content file is read as move (v0.69).
+export const key = (k) => { const x = k.trim().toLowerCase(); return x === 'step' ? 'move' : x === 'steps' ? 'moves' : x; };
+
 // "Key: value" lines that come before any table. Keys are lowercased.
 export function fields(body) {
   const f = {};
   for (const line of String(body).split('\n')) {
     if (line.trim().startsWith('|')) break;
     const m = line.match(/^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/);
-    if (m) f[m[1].trim().toLowerCase()] = m[2].trim();
+    if (m) f[key(m[1])] = m[2].trim();
   }
   return f;
 }
@@ -39,7 +43,7 @@ export function table(body) {
   const lines = String(body).split('\n').filter((l) => l.trim().startsWith('|'));
   if (lines.length < 2) return [];
   const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-  const head = cells(lines[0]).map((h) => h.toLowerCase());
+  const head = cells(lines[0]).map(key);
   return lines.slice(2).map((l) => {
     const c = cells(l);
     const row = {};
@@ -95,7 +99,7 @@ export function inline(text, dir = '') {
 }
 
 // Only these keys are read as fields at the top of a page; any other "Word: text" line is text.
-const FIELD_KEYS = new Set(['status', 'move', 'moves', 'part', 'job', 'jobs', 'sector', 'organisation', 'source', 'sources',
+const FIELD_KEYS = new Set(['status', 'move', 'moves', 'step', 'steps', 'part', 'job', 'jobs', 'sector', 'organisation', 'source', 'sources',
   'checked', 'confidence', 'name', 'question', 'covers', 'by day', 'code', 'format', 'time', 'place']);
 
 const LINK_ITEM = /^\[([^\]]+)\]\(([^)\s]+)\)(?:\s*[:,]\s*(.*))?$/;
@@ -114,7 +118,7 @@ export function render(src, dir = '') {
     if (!lines[i].trim()) { i++; continue; }
     const f = lines[i].match(/^([A-Z][A-Za-z ]{0,30}):\s*(.*)$/);
     if (!f || !FIELD_KEYS.has(f[1].trim().toLowerCase())) break;
-    fieldsOut[f[1].trim().toLowerCase()] = f[2].trim();
+    fieldsOut[key(f[1])] = f[2].trim();
     i++;
   }
 

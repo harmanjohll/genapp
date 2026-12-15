@@ -102,7 +102,7 @@ function moveSvg(move, belief, list) {
   const trunk = list.length ? `<path class="mm-trunk" d="M170 ${ch + 4}V${prev + 30}"></path>` : '';
   return `
     <svg class="cm-svg mm-svg" viewBox="0 0 ${W} ${Math.ceil(height)}" role="group" aria-labelledby="mm-t" focusable="false">
-      <title id="mm-t">${esc(`${moveLabel(move)} as a mind map: ${move.question}`)}</title>
+      <title id="mm-t">${esc(`${moveLabel(move)}, as a mind map. ${move.question}`)}</title>
       ${trunk}
       ${drawn.join('')}
       ${centre}
@@ -129,7 +129,7 @@ export function courseSvg(centre, moves, beliefs) {
         <path class="mm-link mm-thick" pathLength="100" d="M${cx} ${cy}Q${(cx + bx) / 2 + (by - cy) * 0.15} ${(cy + by) / 2 - (bx - cx) * 0.15} ${bx} ${by}"></path>
         <a class="mm-move" href="#/minds/move${m.n}">
           <rect x="${x}" y="${y}" width="144" height="100" rx="14"></rect>
-          <text class="cm-soft" x="${x + 72}" y="${y + 18}" text-anchor="middle">${esc(moveLabel(m))}: </text>
+          <text class="cm-soft" x="${x + 72}" y="${y + 18}" text-anchor="middle">${esc(moveLabel(m))}. </text>
           <text class="cm-bold" x="${x + 72}" y="${y + 37}" text-anchor="middle">${lines(q, x + 72, 16)} </text>
           ${m.byDay ? `<text class="cm-soft" x="${x + 72}" y="${y + 41 + q.length * 16}" text-anchor="middle">${esc(`by day ${m.byDay}`)}</text>` : ''}
         </a>
@@ -138,7 +138,7 @@ export function courseSvg(centre, moves, beliefs) {
   const c = wrap(centre, 14).slice(0, 3);
   return `
     <svg class="cm-svg mm-svg" viewBox="0 0 ${W} 410" role="group" aria-labelledby="mm-t-course" focusable="false">
-      <title id="mm-t-course">${esc(`${centre} as a mind map, with its moves around it`)}</title>
+      <title id="mm-t-course">${esc(`${centre} as a mind map, with its steps around it`)}</title>
       ${boxes}
       <g class="mm-hub"><ellipse cx="${cx}" cy="${cy}" rx="66" ry="40"></ellipse><text class="cm-bold mm-q" x="${cx}" y="${cy + 6 - (c.length - 1) * 9}" text-anchor="middle">${lines(c, cx, 18)}</text></g>
     </svg>`;
@@ -178,14 +178,14 @@ export async function minds(rest) {
   if (rest && !moves.some((m) => m.n === n)) {
     return `
       <h1>That mind map is not here</h1>
-      <p>Each move has one, and the course has one for all five.</p>
+      <p>Each step has one, and the course has one for all five.</p>
       <p><a class="button" href="#/minds">All the mind maps</a></p>`;
   }
   if (n) {
     const i = moves.findIndex((m) => m.n === n);
     const m = moves[i];
     const deck = decks[i];
-    if (!deck) throw new Error(`the slides for move ${n} did not load`);
+    if (!deck) throw new Error(`the slides for step ${n} did not load`);
     const list = branches(deck, n, practise);
     const each = caption('move');
     const next = moves[i + 1];
@@ -208,12 +208,12 @@ export async function minds(rest) {
   const c = caption('course');
   return `
     ${draftTag(intro.fields)}
-    <h1>${inline(intro.title || 'How do the ideas of each move connect?')}</h1>
+    <h1>${inline(intro.title || 'How do the ideas of each step connect?')}</h1>
     <div class="prose">${intro.html}</div>
     <h2>${inline(c.title || centre)}</h2>
     <div class="prose">${c.html}</div>
     <figure class="cm-fig mm-fig" data-mind="course">${svg}</figure>
     <ul class="mm-list">${moves.map((m) => `
-      <li><a class="button quiet" href="#/minds/move${m.n}">${esc(moveLabel(m))}: ${esc(m.question)}</a>${beliefs[m.n] ? `<span class="mm-belief">${esc(beliefs[m.n])}</span>` : ''}</li>`).join('')}
+      <li><a class="button quiet" href="#/minds/move${m.n}">${esc(moveLabel(m))}. ${esc(m.question)}</a>${beliefs[m.n] ? `<span class="mm-belief">${esc(beliefs[m.n])}</span>` : ''}</li>`).join('')}
     </ul>`;
 }

@@ -5,13 +5,13 @@ Part: build time
 
 ---
 
-## Now we build, with today's moves in hand
+## Now we build, with today's steps in hand
 
-We each brought an hour from our week. Now we build something that takes part of it, with what today's moves gave us, and we let someone else try it before we go.
+We each brought an hour from our week. Now we build something that takes part of it, with what today's steps gave us, and we let someone else try it before we go.
 
 We build with public information and made up data only. Anything official or sensitive waits for Pair or AIBots.
 
-Notes: Say which moves we covered today, and what that means for the build. Day 1: a first build on open work, inside the data line from move 1, starting from one of the quick wins in move 2. Day 2: an agent with a goal, a check and a finish line, and the handover plan from moves 3 and 4. Day 3: one small tool put live, as move 5 showed, ready for a colleague to test. In a coffee chat, run build block one only, for 30 minutes, and stop the timer early.
+Notes: Say which steps we covered today, and what that means for the build. Day 1: a first build on open work, inside the data line from step 1, starting from one of the quick wins in step 2. Day 2: an agent with a goal, a check and a finish line, and the handover plan from steps 3 and 4. Day 3: one small tool put live, as step 5 showed, ready for a colleague to test. In a coffee chat, run build block one only, for 30 minutes, and stop the timer early.
 
 ---
 
@@ -78,11 +78,11 @@ In early trial results, about eight in ten drafts were good enough to pass on un
 
 Time: 45 minutes
 
-Task: 45 minutes. Add one check to your build, the way today's moves showed us: a second look, a test with a wrong entry, or a line it must not cross. Then fix what broke in block one. Public information or made up data only; anything official goes to Pair or AIBots.
+Task: 45 minutes. Add one check to your build, the way today's steps showed us: a second look, a test with a wrong entry, or a line it must not cross. Then fix what broke in block one. Public information or made up data only; anything official goes to Pair or AIBots.
 
 [Read the case](#/examples/move3)
 
-Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under move 3. The figure is the UK Government's Incubator for AI's own early trial result, checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School; open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
+Notes: Ask first. Show the answer, then start the timer, and say the time aloud. From the examples page, where the case sits under step 3. The figure is the UK Government's Incubator for AI's own early trial result, checked by web search on 12 Dec 2026 and again on 13 Dec 2026, through its tool page and an account from Stanford Law School; open the source once before presenting. The three wrong answers are ours, for Harman's review. A break follows this block.
 
 ---
 
@@ -122,7 +122,7 @@ Notes: Show both sets of results side by side, and name the shift you see.
 
 Please take two minutes in the app for a learning log: what you built, what broke, and what you will try at school. Then think of one colleague you will show it to this week; a role is enough if you tell your table.
 
-Before the next session, Today offers each move's next step, its practice task and then its knowledge check. Once all five checks are passed, Your record offers a certificate.
+Before the next session, Today offers each step's next step, its practice task and then its knowledge check. Once all five checks are passed, Your record offers a certificate.
 
 [Write a learning log](#/journal/log)
 

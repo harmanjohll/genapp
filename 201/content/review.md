@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-How to use: the review list in the app (`#/review`, linked from the live room console) reads this file. Each `## ` heading is a page in this folder, in the order leaders meet it. Shows at is where leaders meet it in the app. Needed is when they first need it: the first session, a move (move 1 to move 5), or the day 30 or day 90 showcase; the app works out the date from the schedule. Each bullet is something to check. A page leaves the list once you delete its Status line.
+How to use: the review list in the app (`#/review`, linked from the live room console) reads this file. Each `## ` heading is a page in this folder, in the order leaders meet it. Shows at is where leaders meet it in the app. Needed is when they first need it: the first session, a step (Step 1 to step 5), or the day 30 or day 90 showcase; the app works out the date from the schedule. Each bullet is something to check. A page leaves the list once you delete its Status line.
 
 Edit at: https://github.com/harmanjohll/genapp/edit/main/201/content/
 
@@ -33,7 +33,7 @@ Needed: first session
 - New in v0.31. Every time is a guide, built from the schedule's hours and the slides' timers. Are the breaks and lunch where you want them?
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
-- New in v0.57. Each day and each move's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The opening chat and the showcases close on their own slides, so they do not. Is that how you would close?
+- New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The opening chat and the showcases close on their own slides, so they do not. Is that how you would close?
 
 ## course/index.md
 
@@ -55,15 +55,15 @@ Needed: first session
 Shows at: #/map
 Needed: first session
 
-- New in v0.66. The whole course on one page, as you asked: the ninety days with each group down its own side and the moves in the middle, the shape of each day from the run sheet, what each move holds, counted, and how a try is traced to a certificate. The drawings come from the other files, so only the captions are ours. Do they say what the course is, as you would show it to a colleague?
-- The three day group's Day 1 sits beside the opening as well as moves 1 and 2, since it runs the opening slides first. Is that how you see Day 1?
+- New in v0.66. The whole course on one page, as you asked: the ninety days with each group down its own side and the steps in the middle, the shape of each day from the run sheet, what each step holds, counted, and how a try is traced to a certificate. The drawings come from the other files, so only the captions are ours. Do they say what the course is, as you would show it to a colleague?
+- The three day group's Day 1 sits beside the opening as well as steps 1 and 2, since it runs the opening slides first. Is that how you see Day 1?
 
 ## minds.md
 
 Shows at: #/minds
-Needed: move 1
+Needed: step 1
 
-- New in v0.67. Mind maps, as you asked: the course with its five moves around it, and one for each move, with the move's question in the middle and each of its slides as a branch, by its title, in order. The tags under a branch open the toy problems, pictures and check questions on that slide. Only the captions and the words in the middle of the course map are ours. Would you use them to open or close a move in the room?
+- New in v0.67. Mind maps, as you asked: the course with its five steps around it, and one for each step, with the step's question in the middle and each of its slides as a branch, by its title, in order. The tags under a branch open the toy problems, pictures and check questions on that slide. Only the captions and the words in the middle of the course map are ours. Would you use them to open or close a step in the room?
 - The slides that open and close every session are left out. Is anything left out that you would keep, or kept that you would leave out?
 
 ## course/outcomes.md
@@ -95,8 +95,8 @@ Needed: first session
 Shows at: #/moves
 Needed: first session
 
-- Is each move's question the one you want leaders to carry away?
-- The names wait for you (decision 17). Type one after Name: when you are ready.
+- Is each step's question the one you want leaders to carry away?
+- New in v0.69. The five words you chose: Root, Experiment, Assign, Connect and Help, spelling REACH. To change one, change the word after Name:. Do they read the way you want when a leader sees Step 3, Assign?
 
 ## words.md
 
@@ -133,85 +133,85 @@ Shows at: #/examples
 Needed: first session
 
 - Each case was checked at its source. Please open the sources once.
-- The Consult case is tagged move 5, and the move 3 slides use it for checking themes. Shall we tag it move 3?
+- The Consult case is tagged step 5, and the step 3 slides use it for checking themes. Shall we tag it step 3?
 
 ## practice.md
 
 Shows at: #/practice
-Needed: move 1
+Needed: step 1
 
 - Are the Safe data and Real work lines on each task the lines you would draw?
 - Could a leader new to AI finish each task in about 15 minutes?
 - Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.
-- New in v0.46. Each task now ends with a folded Go further part, for the leader who finishes early (audit 14, F27). Each comes from a part of your 101 pack the course had not used: the awkward email with three openings (move 1), the decision table and the parent notice (move 2), whatever does not fit from Card C (move 3), the Governor's questions turned on our own skill, and the skill rebuilt as an AIBot (move 4), and Card B's lesson page for students (move 5). Are these the stretches you would give a keen leader?
-- The move 2 decision table keeps the 101's words, Do not pick for me. The move 4 Governor prompt is new, built from the relay's two questions. Does it ask what you would ask?
+- New in v0.46. Each task now ends with a folded Go further part, for the leader who finishes early (audit 14, F27). Each comes from a part of your 101 pack the course had not used: the awkward email with three openings (Step 1), the decision table and the parent notice (Step 2), whatever does not fit from Card C (Step 3), the Governor's questions turned on our own skill, and the skill rebuilt as an AIBot (Step 4), and Card B's lesson page for students (Step 5). Are these the stretches you would give a keen leader?
+- The step 2 decision table keeps the 101's words, Do not pick for me. The step 4 Governor prompt is new, built from the relay's two questions. Does it ask what you would ask?
 
 ## checks.md
 
 Shows at: #/checks
-Needed: move 1
+Needed: step 1
 
-- New in v0.39. Five questions for each move, to take after its session. Four of them come from your 101's reads: the cohort's exam records, agent or chatbot, and the house voice skill. The rest are ours, drawn from the slides each one links back to. Are they the questions you would ask?
+- New in v0.39. Five questions for each step, to take after its session. Four of them come from your 101's reads: the cohort's exam records, agent or chatbot, and the house voice skill. The rest are ours, drawn from the slides each one links back to. Are they the questions you would ask?
 - Every wrong option has a Why not line. Is each one fair to a leader who picked it?
 - The pass mark is 4 of 5, and a leader can try as often as they like. Too high, or too low, for leaders who are new to this?
-- New in v0.54. A certificate of completion at #/record/certificate, made on the phone from the record: each move with the day its practice task was tried and its check first passed, and no scores. A leader types a name to print it, and the app never keeps the name. You had not yet chosen between completion only, completion with scores, or no certificate, so this is completion only, the easiest to undo (decision 57). Should a leader need all five moves for it, and does the wording read as you would want a certificate to read?
-- New in v0.55. One question in each move is now a case, asking us to use the move's idea on something the slides do not show: the 101's clear breach read (move 1), a brief made from a circular (move 2), an agent's survey summary that says most staff (move 3), a User stuck on a skill in the relay (move 4), and a class list for a tool on GitHub Pages (move 5). Each takes the place of a question that only asked us to recall a slide. Are these the cases you would set, and is each right answer the call you would make?
-- New in v0.64. Move 2's voice question now gives the three published pieces with the names taken out, and its why says so, since a newsletter piece or a speech often names students and staff (audit 63, F58). Is that the line you hold?
+- New in v0.54. A certificate of completion at #/record/certificate, made on the phone from the record: each step with the day its practice task was tried and its check first passed, and no scores. A leader types a name to print it, and the app never keeps the name. You had not yet chosen between completion only, completion with scores, or no certificate, so this is completion only, the easiest to undo (decision 57). Should a leader need all five steps for it, and does the wording read as you would want a certificate to read?
+- New in v0.55. One question in each step is now a case, asking us to use the step's idea on something the slides do not show: the 101's clear breach read (Step 1), a brief made from a circular (Step 2), an agent's survey summary that says most staff (Step 3), a User stuck on a skill in the relay (Step 4), and a class list for a tool on GitHub Pages (Step 5). Each takes the place of a question that only asked us to recall a slide. Are these the cases you would set, and is each right answer the call you would make?
+- New in v0.64. Step 2's voice question now gives the three published pieces with the names taken out, and its why says so, since a newsletter piece or a speech often names students and staff (audit 63, F58). Is that the line you hold?
 
 ## diagrams.md
 
 Shows at: #/diagrams
-Needed: move 1
+Needed: step 1
 
-- New in v0.42. Four pictures that build a step at a time: an agent's loop and its five layers from move 3, the data line from move 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
-- v0.44 puts the loop on move 3's slide 4, with the answer, and the layers on slide 5, so the room sees them on the big screen. Move 1 is yours as approved, so the data line is not on its slide 5. Shall we add it there?
-- New in v0.47. Two more pictures: what the AI needs from us (a skill, a connector and memory, with the 101's hawker pictures, and a Project framing the skill and the AI) on move 4's slide 4, and the five steps that put a tool live, from the 101's Segment 6, on move 5's slide 4. Do they say what the slides say, and is the Project frame fair to how you explain it?
+- New in v0.42. Four pictures that build a step at a time: an agent's loop and its five layers from step 3, the data line from step 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
+- v0.44 puts the loop on step 3's slide 4, with the answer, and the layers on slide 5, so the room sees them on the big screen. Step 1 is yours as approved, so the data line is not on its slide 5. Shall we add it there?
+- New in v0.47. Two more pictures: what the AI needs from us (a skill, a connector and memory, with the 101's hawker pictures, and a Project framing the skill and the AI) on step 4's slide 4, and the five steps that put a tool live, from the 101's Segment 6, on step 5's slide 4. Do they say what the slides say, and is the Project frame fair to how you explain it?
 - The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
 - What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
-- New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside move 1's slide 5?
-- New in v0.58. An eighth picture, How do we teach it our own voice?, draws move 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
-- New in v0.63. A ninth picture, What happens once it is live?, carries on from the five steps to a live link with the five that follow, from move 5's slides 7 to 10: live with a link, one colleague tries it, time saved or added, three lines of help, and three minutes at day 90. The captions are ours, from the slides. Shall it go on slide 9, under the three lines task?
+- New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four things to do: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside step 1's slide 5?
+- New in v0.58. An eighth picture, How do we teach it our own voice?, draws step 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
+- New in v0.63. A ninth picture, What happens once it is live?, carries on from the five steps to a live link with the five that follow, from step 5's slides 7 to 10: live with a link, one colleague tries it, time saved or added, three lines of help, and three minutes at day 90. The captions are ours, from the slides. Shall it go on slide 9, under the three lines task?
 - New in v0.66. A tenth picture, How is what we do traced?, steps from what we try to a dated try on the phone, Your record, a certificate and a backup file, from build time's last slide and the record's own words. Is it how you would explain the trace to a leader who asks what the app keeps?
 - New in v0.64. The voice picture's first step now takes the names out of published pieces (F58), and the last of the five steps to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
 
 ## toys.md
 
 Shows at: #/toys
-Needed: move 1
+Needed: step 1
 
 - New in v0.41. Three toy problems, each about five minutes on made up material: where ten tasks from our week should go, what to change in an AI's letter to parents, and which line of an agent's prompt is its goal, its check or its finish line. Are these the calls you would want leaders to practise?
 - Where does it go? puts our own staff survey, with the names taken out, on Pair or AIBots, and ranking teachers for performance grades under Not on any AI. Do both match how you hold the line at school?
-- The letter reuses the Science Fair notes from move 1's practice task, with four planted slips: a wrong date, the 2E allergy line, refreshments the notes never mention, and a lost reply date. Too easy, or about right for a first try?
-- New in v0.45. Four harder problems ask leaders to use the course on something new, after audit 42 found the checks testing recall: a plainer version of a made up exam rule that loses a number, turns a rule round and softens it (move 2); an agent's summary of the move 3 survey that keeps the car park, drops the photocopier, says most staff and invents a Head of Department (move 3); a parent letter skill that guesses missing dates, asks for names and health needs, and signs as the Principal (move 4); and a showcase turn that puts the duty roster on a public page, stretches one tester's ten minutes to every teacher, and skips what broke (move 5). Do these match the calls you want leaders to make on their own, and is any of them a stretch?
-- The exam rule in the move 2 problem is made up. Is it close enough to how our schools run medical certificates to ring true, without reading as any one school's policy?
-- New in v0.53. A toy problem on the 101's clear breach read, the named wellbeing notes pasted into a public chatbot: a Vice Principal's kind note back to the teacher, with five lines to change. Its whys keep the 101's own words (log it, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner, never delete quietly, never wait). It links to move 1's slide 5, since the breach is not on a slide yet. Is the note fair to how you would handle it, and shall the read join move 1's slides?
-- New in v0.59. A second problem for move 2, on slide 8's voice task: five rules the AI wrote down from a made up principal's published pieces, and a new piece for parents with five lines that break them (one person's credit in a we voice, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date). The rules and the piece are ours. Are these the slips you see when leaders try the task?
-- New in v0.61. A second problem for move 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
-- New in v0.62. A second problem for move 5, on slide 4's five steps: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to move 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
-- New in v0.68. The breach problem now links to move 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
+- The letter reuses the Science Fair notes from step 1's practice task, with four planted slips: a wrong date, the 2E allergy line, refreshments the notes never mention, and a lost reply date. Too easy, or about right for a first try?
+- New in v0.45. Four harder problems ask leaders to use the course on something new, after audit 42 found the checks testing recall: a plainer version of a made up exam rule that loses a number, turns a rule round and softens it (Step 2); an agent's summary of the step 3 survey that keeps the car park, drops the photocopier, says most staff and invents a Head of Department (Step 3); a parent letter skill that guesses missing dates, asks for names and health needs, and signs as the Principal (Step 4); and a showcase turn that puts the duty roster on a public page, stretches one tester's ten minutes to every teacher, and skips what broke (Step 5). Do these match the calls you want leaders to make on their own, and is any of them a stretch?
+- The exam rule in the step 2 problem is made up. Is it close enough to how our schools run medical certificates to ring true, without reading as any one school's policy?
+- New in v0.53. A toy problem on the 101's clear breach read, the named wellbeing notes pasted into a public chatbot: a Vice Principal's kind note back to the teacher, with five lines to change. Its whys keep the 101's own words (log it, bring in our HOD ICT and the data protection officer, work with the GovTech or DXD partner, never delete quietly, never wait). It links to step 1's slide 5, since the breach is not on a slide yet. Is the note fair to how you would handle it, and shall the read join step 1's slides?
+- New in v0.59. A second problem for step 2, on slide 8's voice task: five rules the AI wrote down from a made up principal's published pieces, and a new piece for parents with five lines that break them (one person's credit in a we voice, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date). The rules and the piece are ours. Are these the slips you see when leaders try the task?
+- New in v0.61. A second problem for step 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
+- New in v0.62. A second problem for step 5, on slide 4's five steps: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to step 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
+- New in v0.68. The breach problem now links to step 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 
 ## sessions/index.md
 
 Shows at: #/slides
-Needed: move 1
+Needed: step 1
 
 - Is this the order of the decks? Each deck carries on into the next in this order, in the same room.
-- Build time sits after move 5 (v0.31), and the console offers it from the last slide of every other deck.
+- Build time sits after step 5 (v0.31), and the console offers it from the last slide of every other deck.
 
 ## sessions/move1.md
 
 Shows at: #/slides/move1/2
-Needed: move 1
+Needed: step 1
 
 - Only slides 2, 6 and 7 are new. Slide 2 (v0.30) hears back from the opening chat, as you asked. Slide 6 (v0.68) is the 101's clear breach read, which you agreed to add: the case, the four things to do first drawn as a picture, and a question for each table about who they would call. Slide 7 (v0.36) asks first what made the doctors' risky drafts risky; are the three wrong answers fair guesses? The rest is as you approved it, so a read of those three slides is enough.
-- The breach slide adds a few minutes to move 1's hour. Would you rather take them from the data line on slide 9?
+- The breach slide adds a few minutes to step 1's hour. Would you rather take them from the data line on slide 9?
 - Is ten minutes the right time for the room's stories at Chat 2?
 
 ## sessions/move2.md
 
 Shows at: #/slides/move2/1
-Needed: move 2
+Needed: step 2
 
 - Are the three quick wins tasks from a leader's week?
 - RAND's figure and UNESCO's survey were checked on 12 Dec 2026. Please open both once.
@@ -224,7 +224,7 @@ Needed: move 2
 ## sessions/move3.md
 
 Shows at: #/slides/move3/1
-Needed: move 3
+Needed: step 3
 
 - The slow cook dish in the notes is a one page brief for three readers from a public MOE report. Shall we keep it, or would you rather cook something else?
 - The five layers of an agent, with the hawker stall pictures from the 101.
@@ -235,7 +235,7 @@ Needed: move 3
 ## sessions/move4.md
 
 Shows at: #/slides/move4/1
-Needed: move 4
+Needed: step 4
 
 - The live data demonstration runs on an account with made up entries. Which account will we use?
 - Estonia's two lead teachers rest on one report, from GovInsider. Please open it once.
@@ -246,7 +246,7 @@ Needed: move 4
 ## sessions/move5.md
 
 Shows at: #/slides/move5/1
-Needed: move 5
+Needed: step 5
 
 - The study of nine award winning principals, in Frontiers in Education (2026). Please open it once.
 - The 101's line that leaders create safety by going first stays out until you can point us to its source.
@@ -257,14 +257,14 @@ Needed: move 5
 ## sessions/build.md
 
 Shows at: #/slides/build/1
-Needed: move 1
+Needed: step 1
 
 - New in v0.31, from your call that a full day builds in the afternoon. Two blocks of 45 minutes, with a check in between: is that the shape you want?
 - Is 20 minutes enough for someone at another table to try each build?
 - The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
 - Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
-- New in v0.57. The last slide now tells the room that Today offers each move's next step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
+- New in v0.57. The last slide now tells the room that Today offers each step's next step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
 
 ## sessions/showcase.md
 

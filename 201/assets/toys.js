@@ -10,12 +10,12 @@
 // checks keep theirs. For a sort, picks holds the bin chosen for each item; for a flag, 1 for a line marked to change.
 // Nothing here leaves the phone, and nobody else sees it (decision 53).
 
-import { esc, inline, render as renderMd, sections } from './md.js';
+import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 import { toyKept as kept, passMark } from './tries.js';
 import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
 
-const HEAD = /^(Id|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
+const HEAD = /^(Id|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
 function parseToy(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -23,7 +23,7 @@ function parseToy(sec) {
   const lede = [];
   for (const line of head.replace(/\r/g, '').split('\n')) {
     const m = line.match(HEAD);
-    if (m) f[m[1].toLowerCase()] = m[2].trim();
+    if (m) f[key(m[1])] = m[2].trim();
     else lede.push(line);
   }
   const kind = ['sort', 'flag'].includes(f.kind) ? f.kind : '';
@@ -89,7 +89,7 @@ function listPage(page, list, share, data) {
     const mine = toyTriesFor(t.id);
     return `
       <li class="example toy-item" data-toy="${t.id}">
-        <p class="example-tags">${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Move ${t.move}`)}</span> ` : ''}${kindLine(t)}${standPill(mine, share)}</p>
+        <p class="example-tags">${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${t.move}`)}</span> ` : ''}${kindLine(t)}${standPill(mine, share)}</p>
         <h2><a href="#/toys/${t.id}">${esc(t.title)}</a></h2>
         ${bestLine(mine, share, `Not tried yet. ${esc(t.time || 'About 5 minutes')}.`)}
         ${lastTry(t) ? `<p><a href="#/toys/${t.id}/review">Look back at your last try<span class="visually-hidden"> at ${esc(t.title)}</span></a></p>` : ''}
@@ -103,7 +103,7 @@ function listPage(page, list, share, data) {
     <p class="checks-count">${countLine(done, list.length, 'toy problems')}</p>
     <ol class="examples checks-list">${items}</ol>
     ${triesSection(rows, share, 'Problem', next ? `<p class="actions"><a class="button" href="#/toys/${next.id}">${toyTriesFor(next.id).length ? 'Try this one again' : rows.length ? 'Try the next one' : 'Start with the first one'}<span class="visually-hidden">: ${esc(next.title)}</span></a></p>` : '')}
-    <p><a href="#/checks">The knowledge checks, five questions for each move</a></p>
+    <p><a href="#/checks">The knowledge checks, five questions for each step</a></p>
     <p><a href="#/record">Your record: the checks, the toy problems, the practice tasks, your plans and your showcase, together</a></p>
     <details class="how">
       <summary>How the toy problems work</summary>
@@ -143,7 +143,7 @@ function toyPage(page, list, share, data, toy, review) {
   const next = list[list.indexOf(toy) + 1];
   return `
     ${draftTag(page.fields)}
-    <p class="eyebrow">${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on ${esc(mv ? moveLabel(mv) : `move ${toy.move}`)}` : ''}</p>
+    <p class="eyebrow">${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on ${esc(mv ? moveLabel(mv) : `step ${toy.move}`)}` : ''}</p>
     <h1>${esc(toy.title)}</h1>
     <div class="prose">${toy.lede}</div>
     <p class="lede">${ledeLine(last, share, 'tried this', `${esc(toy.time || 'About 5 minutes')}. ${passMark(share, of)} of ${of} right is a pass, and we can try again as often as we like.`)}</p>

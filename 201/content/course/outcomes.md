@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 You set your own goals for each stage and track them on this app, in [your plans](#/plans). The showcase is how we will know it worked.
 
-| By day | Moves | What you will have |
+| By day | Steps | What you will have |
 |---|---|---|
 | 30 | 1, 2, 3 | An agent running a usual task for you, with checks that come back to you |
 | 60 | 4 | A demonstration for teachers of what learning could look like, and one changed teacher or admin workflow |

@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-One small task for each move, drawn from the 101. Each takes about 15 minutes on a free account, and uses only made up or public material, so we can try things freely and get a few of them wrong along the way.
+One small task for each step, drawn from the 101. Each takes about 15 minutes on a free account, and uses only made up or public material, so we can try things freely and get a few of them wrong along the way.
 
 Every task names the data that is safe for it, and where the real version of the work should go. Please keep to both, even when the real thing is close at hand.
 
@@ -10,7 +10,7 @@ On a free account, what we type may help train the provider's models unless we s
 
 ## Spar with a draft before it goes out
 
-Move: 1
+Step: 1
 Time: About 15 minutes
 From: The Governor's part in the 101 relay.
 Safe data: The made up letter on this page. It names no one.
@@ -42,11 +42,11 @@ Which would you send, and what would you change in it first? When the message is
 
 ## Try three quick wins from our own week
 
-Move: 2
+Step: 2
 Time: About 15 minutes
 From: The quick wins in the 101.
 Safe data: Public documents only, such as a report or press release on moe.gov.sg, or a page from our school's own website. For the agenda, the topic is enough.
-Real work: The same moves on an internal minute, a staff email thread or anything official go to Pair or AIBots.
+Real work: The same work on an internal minute, a staff email thread or anything official goes to Pair or AIBots.
 Pairs with: [RAND's survey of school leaders in the United States, 2023 to 2024](https://www.rand.org/pubs/research_reports/RRA134-25.html), where nearly 60 percent of principals said they already used AI tools in their work.
 Checked: 12 Dec 2026, by web search. Open the report once to confirm the figure.
 Done when: One of the three gives you something you would use this week, and you have noted which in a learning log.
@@ -75,11 +75,11 @@ Then jot three or four points for a notice, and let it draft them.
 
 > Draft a short parent notice from these points. Warm, clear, under one screen. No filler.
 
-Keep both to options and points we could say in public. The same moves on an internal minute, or on a case with names in it, go to Pair or AIBots.
+Keep both to options and points we could say in public. The same work on an internal minute, or on a case with names in it, goes to Pair or AIBots.
 
 ## Hand a survey to an agent, and check its themes
 
-Move: 3
+Step: 3
 Time: About 15 minutes
 From: The survey themes task in the 101: keep the themes with three or more mentions, check, and run it again.
 File: practice/survey.csv
@@ -105,7 +105,7 @@ Did it find the car park, and the three ideas that came up only once? Now add th
 
 ## Give a skill our context, and hand it to a colleague
 
-Move: 4
+Step: 4
 Time: About 15 minutes, and a colleague's 10
 From: Card A in the 101, the parent letter skill, and the 101's point that a Project with a skill is, in concept, an AIBot with a knowledge base.
 Safe data: How you like to write, and public pages from our school's website. No letter that names a parent, a student or a member of staff.
@@ -136,7 +136,7 @@ Then take it one step further. A Project with a skill is, in concept, an AIBot w
 
 ## Ship a small tool, and test it with one person
 
-Move: 5
+Step: 5
 Time: About 15 minutes to build, and a few days for the test
 From: Card B and the five steps to ship in the 101. [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/), two tools from the 101, were built in a browser and shipped the same way.
 Safe data: Made up names and numbers only. A page on GitHub Pages is public, and anyone with the link can open it, so it holds nothing real.

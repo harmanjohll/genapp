@@ -13,7 +13,7 @@ Status: PROVISIONAL
 
 ## Why appraisal stays out
 
-Some school systems overseas already use AI to help evaluate staff. We leave appraisal out of this course deliberately, and we will talk about why in move 1.
+Some school systems overseas already use AI to help evaluate staff. We leave appraisal out of this course deliberately, and we will talk about why in step 1.
 
 ## What this app keeps
 

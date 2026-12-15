@@ -1,7 +1,7 @@
 # What must stay human, and what is safe?
 
 Status: PROVISIONAL
-Move: 1
+Step: 1
 
 ---
 
@@ -74,7 +74,7 @@ Picture: breach
 
 Talk: Who would we call first at our school, and do we have their number to hand?
 
-Notes: Added at Harman's word (decision 61), and marked for his review: the case and the four things to do come from the 101's clear breach read, in its own words where we could keep them (log the breach, bring in our HOD ICT or EdTech and the data protection officer, work with the GovTech or DXD partner, and never delete quietly or wait). Thank the colleague who came to us first; telling us quickly is what we want. The toy problem on the note after a breach, the picture and move 1's knowledge check all practise this slide.
+Notes: Added at Harman's word (decision 61), and marked for his review: the case and the four things to do come from the 101's clear breach read, in its own words where we could keep them (log the breach, bring in our HOD ICT or EdTech and the data protection officer, work with the GovTech or DXD partner, and never delete quietly or wait). Thank the colleague who came to us first; telling us quickly is what we want. The toy problem on the note after a breach, the picture and step 1's knowledge check all practise this slide.
 
 ---
 

@@ -1,40 +1,42 @@
-# The five moves
+# The five steps
 
-Status: PROVISIONAL. Names to be decided. Until then, the app shows each move by number and by its question. To name a move, type the name after "Name:".
+Status: PROVISIONAL. Harman chose the five words on 15 Dec 2026. To rename a step, change the word after "Name:".
 
-Each move answers one human question. Every session works on one or two of them, and your 30, 60 and 90 day goals follow them in order.
+Five steps, one word each: Root, Experiment, Assign, Connect and Help. Their first letters spell REACH, like a hand reaching out, one finger for each step.
 
-## Move 1
+Each step answers one human question. Every session works on one or two of them, and your 30, 60 and 90 day goals follow them in order.
 
-Name:
+## Step 1
+
+Name: Root
 Question: What must stay human, and what is safe?
 Covers: Our values, the data line, and guardrails. Where AI stops and our judgement starts. National context: MOE's 4 Learns.
 By day: 30
 
-## Move 2
+## Step 2
 
-Name:
+Name: Experiment
 Question: What could this do for me?
 Covers: Play, through small practice tasks and playgrounds that use open data and come from a typical week.
 By day: 30
 
-## Move 3
+## Step 3
 
-Name:
+Name: Assign
 Question: What will I hand to an agent, and what will I check?
 Covers: Agents, skills and workflows, and the check that comes back to you. A tool answers once, whereas an agent keeps going until the work is done.
 By day: 30
 
-## Move 4
+## Step 4
 
-Name:
+Name: Connect
 Question: What does it need, and who does it serve?
 Covers: Connecting the AI to the data and tools it needs, and connecting leaders to teachers and to each other.
 By day: 60
 
-## Move 5
+## Step 5
 
-Name:
+Name: Help
 Question: Who used it, and did it help them?
 Covers: Shipping: putting it live, testing it with a real person, and teaching others to use it.
 By day: 90

@@ -6,7 +6,7 @@ These are optional, before or after the course. They cover ideas we draw on, so 
 
 ## Before: AI Fluency
 
-[AI Fluency: Framework and foundations](https://academy.claude.com/courses/ai-fluency-framework-foundations), on Anthropic's Claude Academy. Fourteen short lessons, about four hours. It names four habits we use as our checks in move 3: Delegation (what to hand over), Description (how to ask), Discernment (how to judge the result) and Diligence (how to stay responsible for it).
+[AI Fluency: Framework and foundations](https://academy.claude.com/courses/ai-fluency-framework-foundations), on Anthropic's Claude Academy. Fourteen short lessons, about four hours. It names four habits we use as our checks in step 3: Delegation (what to hand over), Description (how to ask), Discernment (how to judge the result) and Diligence (how to stay responsible for it).
 
 ## After: agent skills
 
