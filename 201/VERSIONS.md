@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.91 (15 Dec 2026): pass a task on to a colleague
+
+- For the leader who wants a colleague to try what they just tried (audit 88, F87). Step 5 is Help, and passing a task on meant copying its address by hand.
+- Each practice task and toy problem now ends with Know a colleague who would like to try this?, and a button to pass it on. On a phone, it opens the phone's share sheet. Elsewhere, it copies the link and says so.
+- The link carries the screen's address only, never a preview date, a group, a score or anything we wrote. A check holds that, with a share sheet, without one, and when we close the sheet.
+
+Try it: #/practice/move1
+
 ## v0.90 (15 Dec 2026): Today, for a leader who is ahead
 
 - For the keen leader who has done more than the sessions have covered (audit 88, F83, F84, F85).

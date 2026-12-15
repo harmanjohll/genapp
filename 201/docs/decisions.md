@@ -25,6 +25,7 @@ Data and safety
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
+- A task or a toy problem passes on to a colleague by its address only, through the phone's share sheet or a copied link (81).
 - Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
 - Once there is a server, scores leave a phone only as cohort totals: no names, nothing for a group under five, and never for appraisal (51, 61).
 
@@ -630,7 +631,7 @@ From v0.88, the review list opens with Questions waiting for you: every line on 
 
 ## 78. Audit 88, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.89 and v0.90 are done.
+Now: A plan for its round, under way; v0.89 to v0.91 are done.
 
 Audit 88 led with the keen early adopter. No step is locked, and Today never offers more than two things. Four gaps remain. A leader already ahead is told to warm up (F83). Go further sits at the foot of each task, and Today never offers it (F84). For a leader ahead, Today's toy problems jump about (F85). Our AI tools are one tap from every task, while Pair and AIBots, where the real work goes, have no link (F86). And a leader cannot pass a task on to a colleague (F87).
 
@@ -653,3 +654,13 @@ Audit 88 read Today as a keen leader would. With all five steps done before the 
 From v0.90, the warm up leads only on a phone where nothing has been tried yet; a leader ahead gets the toy problem as an offer like any other. Once nothing on our steps is left open, Today offers the rest in the order of the steps. And once a step's toy problems are passed, Today offers its Go further part, with its time; the link opens the task at that part, unfolded, with the focus on it. Each Go further part now gives its time on its first line (PROVISIONAL, our estimate, for Harman to check).
 
 Opening a Go further part notes the day on this phone, under 201:further, so Today moves on to the next step's. Security: one date per step, kept on the phone and never sent; it is not in the backup, and What does this app keep? names it.
+
+## 81. Pass a task on, by its address only (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 88 found that a keen leader who wants to hand a toy problem or a practice task to a colleague has to copy its address by hand (F87). Step 5 is Help: we build, then we help someone else try it. The app should make that a tap.
+
+From v0.91, each practice task and toy problem ends with a question, Know a colleague who would like to try this?, and a button to pass it on. On a phone it opens the phone's own share sheet, so the leader can send it by WhatsApp, Telegram or email. Where there is no sheet, such as Firefox on a laptop, it copies the link, and says so. Support for the sheet was read on caniuse and web.dev through search summaries on 15 Dec 2026 ([caniuse](https://caniuse.com/web-share), [web.dev](https://web.dev/articles/web-share)); the app asks the browser before it uses one.
+
+Security: the link is the site's own address for that screen, and nothing else. It never carries a preview date, a group, a score, or anything we wrote, and a check holds that. Nothing is stored or sent by the app; the leader chooses where the link goes.

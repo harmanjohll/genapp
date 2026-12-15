@@ -17,6 +17,7 @@ import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text, parseMoves } from './schedule.js';
 import { toyKept as kept, passMark } from './tries.js';
 import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
+import { passOn, wirePass } from './pass.js';
 
 const HEAD = /^(Id|Name|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
@@ -195,7 +196,8 @@ function toyPage(page, list, share, data, toy, review) {
       <h2 id="result-h" tabindex="-1">${last ? `${last.score} of ${last.of}` : ''}</h2>
       <div class="check-result-body">${last ? resultFor(toy, last, share) : ''}</div>
     </section>
-    <p class="actions">${review ? `<a class="button" href="#/toys/${toy.id}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/toys/${next.id}">Next: ${esc(toyTitle(next))}</a> ` : ''}<a class="button quiet" href="#/toys">All toy problems, and every try</a></p>`;
+    <p class="actions">${review ? `<a class="button" href="#/toys/${toy.id}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/toys/${next.id}">Next: ${esc(toyTitle(next))}</a> ` : ''}<a class="button quiet" href="#/toys">All toy problems, and every try</a></p>
+    ${passOn('toy problem', `#/toys/${toy.id}`)}`;
 }
 
 // The result: the ring and the words, then for a flag what was found, and for a sort a board of where each one goes.
@@ -261,6 +263,7 @@ function markAll(form, toy, picks) {
 }
 
 export async function wireToys(main, ctx) {
+  wirePass(main);
   const form = main.querySelector('#toy-form');
   if (!form) return;
   const { toys: list, share } = await loadToys();

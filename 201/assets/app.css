@@ -665,3 +665,6 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 
 /* An address that names Go further arrives there, with a little room above it (v0.90). */
 details.further { scroll-margin-top: 1rem; }
+/* Pass a task on (v0.91): set apart from the buttons above it, its question first, then the button on a line of its own. */
+.pass-on { margin-top: 2rem; }
+.pass-on .button { display: flex; width: fit-content; margin-top: 0.6rem; }

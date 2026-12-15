@@ -154,6 +154,7 @@ Needed: step 1
 - New in v0.86. Beside the training switch, our four tools open in a new tab, and once we copy a prompt they sit under it as buttons. Are these the four tools our leaders use?
 - New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
 - New in v0.90. Each Go further part now opens with its time, our estimate: 5 minutes for step 1, 10 for steps 2 to 4, and 20 for step 5. Today offers it once a step's toy problems are passed. Do the times look right to you?
+- New in v0.91. Each task now ends with Know a colleague who would like to try this?, and a button that passes the task on by the phone's share sheet. Is that how you would invite a leader to pass it on?
 
 ## checks.md
 
@@ -199,6 +200,7 @@ Needed: step 1
 - New in v0.61. A second problem for step 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
 - New in v0.62. A second problem for step 5, on slide 4's five actions: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to step 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
 - New in v0.68. The breach problem now links to step 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
+- New in v0.91. Each toy problem now ends with a button to pass it on to a colleague, by the phone's share sheet or a copied link. Shall the knowledge checks stay without one, since a check is about our own progress?
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 - New in v0.70. Every problem has a label, from its step's letter and its slide (R1, R2, E1 and on), and a short name in the index, such as The data line and The breach note. The names are ours. Would you call any of them something else?
 - New in v0.72. Shorter sentences, and three everyday pictures, marked PROVISIONAL: the bus stop test on where data goes (R1), the answer key we write before the test for a check (A1), and a notice pinned on the school gate for a public page (H1). The stall problem (C1) now says which part of the stall is which. Would you use these pictures in the room?
