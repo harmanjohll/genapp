@@ -223,6 +223,7 @@ Needed: step 1
 
 - Is this the order of the decks? Each deck carries on into the next in this order, in the same room.
 - Build time sits after step 5 (v0.31), and the console offers it from the last slide of every other deck.
+- New in v0.126. Each step's slides now tell us what to give a table that finishes early: in the notes on a main task, the step's Go further, in the app, with its time. Is that the stretch you want at the tables?
 
 ## sessions/move1.md
 

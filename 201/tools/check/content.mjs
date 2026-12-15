@@ -288,6 +288,34 @@ export const REVIEW = (() => {
   else pass('room     every session closes by pointing to the checks');
 }
 
+// ---------- every step's deck says what to give a table that finishes early (v0.126, audit 123, F113) ----------
+// In a facilitator's note on one of its tasks. A note that names Go further names its own step's, whose practice task
+// has one, with the time that part gives.
+
+{
+  const bad = [];
+  const prac = readFileSync(join(APP, 'content/practice.md'), 'utf8').split(/^## /m).slice(1);
+  const further = (n) => {
+    const t = prac.find((x) => new RegExp(`^Step:\\s*${n}\\s*$`, 'm').test(x)) || '';
+    const part = t.split(/^###\s+Go further\s*$/m)[1];
+    return part ? ((part.match(/^\s*Time:\s+About (\w+) minutes/) || [])[1] || '?') : '';
+  };
+  const WORD = { 5: 'five', 10: 'ten', 15: 'fifteen', 20: 'twenty' };
+  for (const n of [1, 2, 3, 4, 5]) {
+    const slides = readFileSync(join(APP, `content/sessions/move${n}.md`), 'utf8').split(/^---[ \t]*$/m);
+    const notes = slides.filter((x) => /^Task:/m.test(x)).map((x) => (x.match(/^Notes: .*$/m) || [''])[0]).filter((l) => /\bfinish early\b/.test(l));
+    if (!notes.length) { bad.push(`the step ${n} slides say nowhere, in a task's notes, what to give leaders who finish early`); continue; }
+    for (const l of notes.filter((x) => /Go further/.test(x))) {
+      const m = l.match(/Go further on the step (\d) practice task/);
+      if (!m || Number(m[1]) !== n) bad.push(`the step ${n} slides point early finishers to Go further, but not on the step ${n} practice task`);
+      else if (!further(n)) bad.push(`the step ${n} slides point to Go further, and the step ${n} practice task has none`);
+      else if (!l.includes(`about ${WORD[further(n)] || further(n)} minutes`)) bad.push(`the step ${n} note on Go further does not give its time, about ${WORD[further(n)] || further(n)} minutes, as practice.md does`);
+    }
+  }
+  if (bad.length) fail('room     every step gives a table that finishes early its next thing', bad);
+  else pass('room     every step gives a table that finishes early its next thing');
+}
+
 // ---------- a timer the run sheet sets is the time the slide's task names (v0.103) ----------
 
 {

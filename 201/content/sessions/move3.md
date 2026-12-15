@@ -103,7 +103,7 @@ Only the made up survey on the practice page, please. Our own staff or parent su
 
 [The practice task, with the survey and the prompt](#/practice/move3)
 
-Notes: From the 101's survey themes task: keep the themes with three or more mentions, check, and run it again. Table helpers, please watch for the photocopier theme, which has exactly three replies, and the car park, which has two. They show whether the agent kept to its own rule.
+Notes: From the 101's survey themes task: keep the themes with three or more mentions, check, and run it again. Table helpers, please watch for the photocopier theme, which has exactly three replies, and the car park, which has two. They show whether the agent kept to its own rule. Leaders who finish early can open Go further on the step 3 practice task: the same loop again, asking for whatever does not fit, in about ten minutes.
 
 ---
 
