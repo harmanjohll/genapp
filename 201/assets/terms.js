@@ -56,6 +56,12 @@ export async function markTerms(root) {
     }
     if (!left.size) break;
   }
+  // One quiet line that says a meaning aloud when it opens (v0.87, audit 83, F82). VoiceOver on recent iPhones has
+  // been reported to stay silent when a button opens, so a tap could otherwise bring no word at all.
+  if (root.querySelector('button.term') && !root.querySelector('.term-say')) {
+    root.append(Object.assign(document.createElement('p'), { className: 'visually-hidden term-say' }));
+    root.lastChild.setAttribute('role', 'status');
+  }
 }
 
 // One listener for every screen: a tap shows the meaning, another hides it.
@@ -69,5 +75,7 @@ export function wireTerms(main) {
     b.setAttribute('aria-expanded', String(open));
     const m = document.getElementById(b.getAttribute('aria-controls'));
     if (m) m.hidden = !open;
+    const say = main.querySelector('.term-say');
+    if (say) say.textContent = open && m ? `${b.textContent}: ${m.textContent.trim().replace(/^\(|\)$/g, '')}` : '';
   });
 }

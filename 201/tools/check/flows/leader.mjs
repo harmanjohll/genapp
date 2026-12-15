@@ -541,11 +541,15 @@ export async function termsFlow() {
     await first.click();
     const want = ` (${agent[0].toLowerCase()}${agent.slice(1, -1)})`;
     if (!(await meaning.isVisible()) || (await meaning.textContent()) !== want || (await first.getAttribute('aria-expanded')) !== 'true') pr.push(`a tap on agent shows "${await meaning.textContent()}", want "${want}" beside it, with aria-expanded true`);
+    // Said aloud as it opens, in one quiet line, since VoiceOver may not say that a button opened (v0.87, F82).
+    const say = await p.$$eval('main .term-say', (l) => l.map((x) => [x.getAttribute('role'), x.textContent]));
+    if (say.length !== 1 || say[0][0] !== 'status' || say[0][1] !== `agent: ${want.slice(2, -1)}`) pr.push(`the line read aloud as agent opens is ${JSON.stringify(say)}; want one status line saying "agent: ${want.slice(2, -1)}"`);
     const axe = await axeScan(p);
     if (axe.length) pr.push(...axe.map((a) => `axe with a meaning open: ${a}`));
     await first.focus();
     await p.keyboard.press('Enter');
     if (await meaning.isVisible()) pr.push('Enter on an open word does not hide its meaning');
+    if (await p.textContent('main .term-say')) pr.push('the line read aloud keeps a meaning once it is hidden');
     const marked = await p.$$eval('main .term', (l) => l.map((b) => b.textContent.toLowerCase().replace(/s$/, '')));
     if (new Set(marked).size !== marked.length) pr.push(`a word is marked twice on one screen: ${marked.join(', ')}`);
     const wrong = await p.$$eval('main .term', (l) => l.filter((b) => b.parentElement.closest('details, blockquote, h1, h2, h3, a, label, legend, .example-tags')).length);

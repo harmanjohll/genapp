@@ -108,7 +108,15 @@ You hear first: "What have we done so far?"
 Try: swipe through the table, row by row.
 Listen for: what each row is, and how far you have got.
 
-### 12. On slow wifi, if you can
+### 12. A word with a dotted line
+
+Open: `#/practice/move3`
+You hear first: "Hand a survey to an agent, and check its themes"
+Try: swipe right to the question under the heading. When you reach agent, said as a button, double tap it.
+Then you hear: "works through a task by itself, one action after another"
+Listen for: does the question still make sense with a button in the middle of it? After the double tap, you may hear expanded before the meaning; some iPhones say only the meaning. Double tap again to hide it.
+
+### 13. On slow wifi, if you can
 
 Open: `#/map`, on a slow connection
 Then you hear: "On slow wifi, this can take a few seconds."
