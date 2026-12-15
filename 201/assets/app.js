@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, practice, calendar, showcase (and show), and live sessions (live for leaders, screen for the projector, host for the facilitator).
+// examples, journal, slides, plans, practice, calendar, showcase (and show), map (the course at a glance), and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -48,6 +48,7 @@ const reviewModule = lazy(() => import('./review.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 const resetModule = lazy(() => import('./reset.js'));
+const mapModule = lazy(() => import('./map.js'));
 const slides = styled('pictures', async (rest, c) => (await slidesModule()).slides(rest, c));
 const decksFor = async (session) => (await slidesModule()).decksFor(session);
 const journal = async (rest, c) => (await journalModule()).journal(rest, c);
@@ -55,6 +56,8 @@ const review = styled('review', async (rest, c) => (await reviewModule()).review
 const runsheet = async (part, c) => (await runsheetModule()).runsheet(part, c);
 const record = styled('record', async (rest, c) => (await recordModule()).record(rest, c));
 const checksScreen = styled('scored', checks);
+// The course at a glance (v0.66) is drawn like the pictures, and takes its place among the course pages.
+const map = styled('pictures', async (rest, c) => `${await (await mapModule()).map(rest, c)}${await hubNav('#/map')}`);
 const reset = async (rest) => (await resetModule()).reset(rest);
 
 const main = document.getElementById('main');
@@ -74,7 +77,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems', diagrams: 'How it fits together' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems', diagrams: 'How it fits together', map: 'The course at a glance' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -95,7 +98,7 @@ const liveModule = lazy(() => import('./live.js'));
 const live = styled('pictures', async (rest, c) => (await liveModule()).live(rest, c));
 const screen = styled('pictures', async (rest, c) => (await liveModule()).screen(rest, c));
 const host = styled('pictures', async (rest, c) => (await liveModule()).host(rest, c));
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -379,8 +382,9 @@ async function menu() {
       <h2 class="menu-group">About the course</h2>
       <ul class="menu">
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What it is, and where your data goes</span></a></li>
+        <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and move, drawn on one page</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
-        <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Four pictures, a step at a time</span></a></li>
+        <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we step through, one at a time</span></a></li>
       </ul>
     </nav>
     <details class="how">

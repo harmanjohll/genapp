@@ -1,9 +1,10 @@
 // Diagrams (v0.42): pictures that build a step at a time, with their words in content/diagrams.md.
 // Screens: #/diagrams (every picture, drawn whole), #/diagrams/<id> (one, opened at its first step).
 //
-// Seven are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
+// Nine are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
 // the first moves once the line is crossed (four, v0.56), teaching the AI our voice (five, v0.58), what the AI needs
-// from us (four, v0.47), the five steps from one file to a live link (v0.47) and the five after it (v0.63). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
+// from us (four, v0.47), the five steps from one file to a live link (v0.47), the five after it (v0.63), and how a
+// try is traced to a certificate (five, v0.66). Each "### " heading in the content file is a step: its heading is the label in the picture, an optional
 // "Tag:" line the small words under it, and the rest the caption. Every shape carries data-step, so a step lights
 // its own shapes, keeps earlier ones drawn, and holds later ones faint.
 //
@@ -16,7 +17,7 @@ import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Move|Taught in):\s*(.+)$/;
-export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, ship: 5, spread: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, ship: 5, spread: 5, trace: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -160,6 +161,34 @@ const shipSvg = stepsSvg('ship', 'Five steps from one file to a live link');
 const breachSvg = stepsSvg('breach', 'Four first moves once the data line is crossed');
 const spreadSvg = stepsSvg('spread', 'Five steps from a live link to the showcase');
 
+// How a try is traced (v0.66): what we try, in up to three small pills from the first step's tag, gathers into one
+// place on the phone, then Your record, which offers a certificate on one side and a backup file on the other.
+function traceSvg(steps, at) {
+  const [tried, kept, record, cert, backup] = steps;
+  const pill = (k, x, cy, w, s) => `
+    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${x}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${x + w / 2}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${x + w / 2}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
+  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  const parts = tried.tag.split(/,\s*/).map((p) => p.trim()).filter(Boolean).slice(0, 3);
+  const names = (parts.length ? parts : [tried.label]).map((p) => p[0].toUpperCase() + p.slice(1));
+  const w = (328 - (names.length - 1) * 8) / names.length;
+  const xs = names.map((p, i) => 6 + i * (w + 8));
+  return `
+    <svg class="dg-svg" viewBox="0 0 340 344" role="img" aria-labelledby="dg-t-trace" focusable="false">
+      <title id="dg-t-trace">How a try is traced: ${esc(steps.map((s) => s.label).join(', '))}.</title>
+      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      <g class="dg-label ${state(1, at)}" data-step="1"><text x="170" y="18" text-anchor="middle">${esc(tried.label)}</text></g>
+      <g class="dg-node ${state(1, at)}" data-step="1">${names.map((p, i) => `<rect x="${xs[i]}" y="30" width="${w}" height="36" rx="18"></rect><text class="dg-small" x="${xs[i] + w / 2}" y="53" text-anchor="middle">${esc(p)}</text>`).join('')}</g>
+      ${xs.map((x) => arrow(2, `M${x + w / 2} 68L${170 + (x + w / 2 - 170) * 0.35} 96`)).join('')}
+      ${pill(2, 60, 126, 220, kept)}
+      ${arrow(3, 'M170 154V182')}
+      ${pill(3, 60, 212, 220, record)}
+      ${arrow(4, 'M140 240L96 280')}
+      ${arrow(5, 'M200 240L244 280')}
+      ${pill(4, 6, 310, 160, cert)}
+      ${pill(5, 174, 310, 160, backup)}
+    </svg>`;
+}
+
 // Teaching the AI our voice (v0.58): three published pieces, the rules the AI draws from them, a new draft, and the
 // question of whether it holds. Not yet loops back to the rules; once it holds, the rules are kept as a skill.
 function voiceSvg(steps, at) {
@@ -189,7 +218,7 @@ function voiceSvg(steps, at) {
     </svg>`;
 }
 
-const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, voice: voiceSvg, needs: needsSvg, ship: shipSvg, spread: spreadSvg };
+const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, voice: voiceSvg, needs: needsSvg, ship: shipSvg, spread: spreadSvg, trace: traceSvg };
 
 // A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
 // through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.

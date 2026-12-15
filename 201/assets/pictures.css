@@ -57,3 +57,37 @@
 
 .slide-picture { max-width: 30rem; margin: 1.25rem auto; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .slide-picture figcaption { margin: 0.5rem 0 0; font-size: 1rem; text-align: center; }
+
+/* ---------- v0.66: the course at a glance ---------- */
+
+.cm-part { margin: 2rem 0 0; }
+.cm-fig { margin: 0.75rem 0; padding: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.cm-svg { display: block; width: 100%; height: auto; max-width: 44rem; margin: 0 auto; }
+.cm-svg text { font-size: 13px; fill: var(--ink); }
+.cm-svg .cm-soft { font-size: 12px; fill: var(--ink-soft); }
+.cm-svg .cm-bold { font-weight: 700; }
+.cm-svg .cm-clock { font-size: 11px; }
+.cm-row rect, .cm-lane rect { fill: var(--paper); stroke: var(--ink-soft); stroke-width: 1.25; }
+.cm-row.is-move rect { fill: var(--card); stroke: var(--accent); stroke-width: 1.5; }
+.cm-spine { stroke: var(--line); stroke-width: 4; }
+.cm-hour { stroke: var(--line); stroke-width: 1; }
+.cm-b { stroke: var(--card); stroke-width: 1.5; }
+.cm-room { fill: #dcebe7; }
+.cm-build { fill: var(--accent); }
+.cm-rest { fill: var(--paper); }
+.cm-b.cm-rest { stroke: var(--line); }
+.cm-svg .cm-b-t { font-size: 12px; font-weight: 600; }
+.cm-svg .cm-b-t.on-build { fill: var(--accent-ink); }
+.cm-hit { fill: transparent; }
+.cm-cell circle { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
+.cm-zero circle { stroke: var(--ink-soft); stroke-dasharray: 3 4; }
+.cm-svg a:hover rect:not(.cm-b), .cm-svg a:focus rect:not(.cm-b) { stroke: var(--focus); stroke-width: 2.5; }
+.cm-svg a:hover .cm-b, .cm-svg a:focus .cm-b { stroke: var(--focus); }
+.cm-key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; margin: 0 0 0.75rem; padding: 0; font-size: 1rem; }
+.cm-key li { display: flex; align-items: center; gap: 0.5rem; }
+.cm-swatch { display: inline-block; width: 1.1rem; height: 1.1rem; border-radius: 3px; border: 1px solid var(--ink-soft); }
+.cm-swatch.cm-room { background: #dcebe7; }
+.cm-swatch.cm-build { background: var(--accent); }
+.cm-swatch.cm-rest { background: var(--paper); }
+.cm-words li { margin: 0 0 0.5rem; }
+.dg-svg .dg-small { font-size: 14px; }
