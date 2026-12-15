@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.116 (15 Dec 2026): the follow through checks in a third of the time
+
+- For whoever keeps the course, who waits on the checks before every change (audit 113, F105). The check that Today follows through opened 38 screens one after another, and took 25 seconds.
+- Now it opens them four at a time, as the crawl does, and still reads each one in order. It takes 8 seconds, and a fault put in on purpose still fails it.
+- Nothing a leader sees changes.
+
+Try it: #/today
+
 ## v0.115 (15 Dec 2026): the checks follow the schedule
 
 - For Harman, the day he sets the real dates, and for whoever keeps the course after us. Moving every session a week used to fail eleven checks, with nothing wrong in the app (audit 113, F102).

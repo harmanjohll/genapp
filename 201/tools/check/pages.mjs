@@ -2,7 +2,7 @@
 // linked from a screen the crawl opens.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { HERE, APP, REPO, results, pass, fail, writingProblems, moveWords, otherSteps, walk } from './lib.mjs';
+import { HERE, APP, REPO, results, pass, fail, writingProblems, moveWords, otherSteps, walk, AT_ONCE } from './lib.mjs';
 import { topVersion } from './content.mjs';
 import { base, newContext, axeUrl } from './env.mjs';
 
@@ -31,7 +31,6 @@ export const SIZES = [
 // Every page, opened at phone and desktop sizes: errors, axe, tap targets, the writing rules, structure, links and reflow.
 // Four pages open at a time (v0.80, audit 78, F75). Each page's results, and the links it finds, wait until every page
 // taken before it is done, then join in turn. So the results, the queue and the cap come out as they did one at a time.
-const AT_ONCE = 4;
 export async function pages() {
   const open = [];   // the pages opening now, oldest first
   let at = 0;        // the next place in the queue

@@ -11,6 +11,8 @@ export const REPO = resolve(APP, '..');          // genapp/
 export const SKIP_DIRS = new Set(['node_modules', 'out', '.git']);
 export const EXEMPT_MD = new Set(['HANDOFF.md']);
 // The record counts five practice tasks, five checks, every toy problem, three plans and two showcase cards (v0.40).
+// How many screens the crawl, and the follow flow's dates, open at once (v0.80 and v0.116). More than four gained little here.
+export const AT_ONCE = 4;
 export const RECORD_OF = 5 + 5 + (readFileSync(join(APP, 'content/toys.md'), 'utf8').match(/^Kind: /gm) || []).length + 3 + 2;
 
 
