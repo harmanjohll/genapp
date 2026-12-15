@@ -2,7 +2,7 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
-## v0.124 (15 Dec 2026): each example back on its step
+## v0.124 (15 Dec 2026): each step's examples are back
 
 - For a keen leader looking for more (audit 123, F110). Since v0.69, when moves became steps, every case on the examples page had lost its step. Each step's filter said 0, and the steps page stopped linking the cases.
 - Now each case sits on its step again: one on step 1, two on step 3, and one each on steps 4 and 5. The steps page links them, and the review list names a case whose Step line does not read.
