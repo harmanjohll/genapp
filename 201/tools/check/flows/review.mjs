@@ -136,6 +136,31 @@ export async function reviewFlow() {
     await answerBox(2).fill('');
     const left = await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:answers')) || {}));
     if (left.length !== 1) problems.push(`after emptying an answer, ${left.length} answers are kept; want 1`);
+    // Answer yes (v0.108): one tap writes Yes. into an empty box, saves it, opens its fold and says so, with the focus
+    // left on the button; a box that says something else keeps it after the yes, and one that says yes is left alone.
+    const yesAt = (i) => `.review-calls > ul > li:nth-child(${i + 1}) [data-answer-yes]`;
+    const yesShown = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ yes: !!l.querySelector('[data-answer-yes]'), said: l.querySelector('p').textContent, empty: !l.querySelector('[data-answer]').value })));
+    if (yesShown.filter((y) => y.yes).length < 40) problems.push(`only ${yesShown.filter((y) => y.yes).length} questions have Answer yes; most ask is this right, so most should`);
+    const either = yesShown.find((y) => /shall it name them, or say In your invitation\?/.test(y.said));
+    if (!either || either.yes) problems.push('the question on venues asks this or that, and has Answer yes, or is not there to check');
+    const topShown = await p.$$eval('.review-calls > ul > li', (ls) => ls.length);
+    const [e1, e2] = yesShown.slice(1, topShown).map((y, i) => (y.yes && y.empty ? i + 1 : -1)).filter((i) => i > 0);
+    if (!yesShown[0]?.yes || !e2) problems.push('the check needs Answer yes on the first question and two empty ones among those showing');
+    const yesName = await p.textContent(yesAt(e1));
+    if (!/^Answer yes, on .+, v\d+\.\d+$/.test(yesName.trim())) problems.push(`an Answer yes button is named "${yesName.trim()}"; want it to name its page and version, out of sight`);
+    await p.click(yesAt(e1));
+    const yes1 = await answerBox(e1).evaluate((b) => [b.value, b.closest('details').open, b.closest('details').querySelector('summary').textContent.trim()].join('|'));
+    if (yes1 !== 'Yes.|true|Your answer') problems.push(`Answer yes on an empty box left "${yes1}"; want "Yes.|true|Your answer"`);
+    if (!(await p.evaluate(() => document.activeElement?.hasAttribute('data-answer-yes')))) problems.push('Answer yes moved the focus off the button, which brings up a phone\'s keyboard');
+    if (!/^Saved your yes, on .+, v\d+\.\d+\.$/.test(await p.textContent('#answers-status'))) problems.push(`Answer yes said "${await p.textContent('#answers-status')}"`);
+    await p.click(`.review-calls > ul > li:nth-child(${e2 + 1}) details.answer > summary`);
+    await answerBox(e2).fill('Shorter, please.');
+    await p.click(yesAt(e2));
+    await p.click(yesAt(0));
+    const yesAll = await Promise.all([0, e1, e2].map((i) => answerBox(i).inputValue()));
+    if (JSON.stringify(yesAll) !== JSON.stringify(['Yes, as drafted.', 'Yes.', 'Yes. Shorter, please.'])) problems.push(`after Answer yes on three boxes, they read ${JSON.stringify(yesAll)}`);
+    const yesKept = await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem('201:answers')) || {}));
+    if (yesKept.length !== 3 || !yesKept.includes('Yes.')) problems.push(`after Answer yes, the phone keeps ${JSON.stringify(yesKept)}`);
     for (const w of wantNew.filter((x) => x.tryAt)) {
       const q = await ctx.newPage();
       await openScreen(q, `${w.tryAt}`);

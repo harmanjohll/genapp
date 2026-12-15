@@ -32,6 +32,8 @@
 
 /* v0.101: an answer under each question waiting, kept on this phone, and copied together. */
 .review-calls details.answer { margin: 0.4rem 0 0.9rem; }
+/* v0.108: a yes in one tap, beside the fold. */
+.review-calls .answer-yes { margin: 0.4rem 0 0; }
 .review-calls details.answer > summary { min-height: var(--tap); display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
 .review-calls details.answer textarea { width: 100%; margin-top: 0.3rem; }
 .review-calls details.answer > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

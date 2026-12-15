@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.108 (15 Dec 2026): answer yes in one tap
+
+- For Harman, with 53 questions waiting. Most ask whether something is right, yet each yes meant opening a box and typing on a phone.
+- Now a question a yes can answer has Answer yes, beside Answer this. One tap saves it, and Copy my answers sends it with the rest. A question that asks which, or this or that, still gets the box.
+
+Try it: #/review
+
 ## v0.107 (15 Dec 2026): every question reaches the list
 
 - For Harman. Five questions never showed on the review list: four from v0.104 to v0.106, and one from v0.31, because each opened in a form the list does not read. One of them is needed for Chat 1.
