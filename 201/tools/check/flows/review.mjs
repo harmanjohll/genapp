@@ -117,6 +117,12 @@ export async function reviewFlow() {
     const lead = await p.textContent('.review-calls-lead');
     if (soon > callsShown && !lead.includes(`so they come first. The first ten show here.`)) problems.push(`${soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
     if (!lead.includes(`${soon} are on pages needed by ${shown(FIRST)}, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
+    // Harman's first screen opens on his questions (v0.123, audit 118, F108): the first starts on the first phone screen,
+    // with room to read it, and What is new waits below them.
+    const firstAt = await p.$eval('.review-calls li', (l) => l.getBoundingClientRect().top + scrollY).catch(() => null);
+    if (firstAt === null || firstAt > 844 - 120) problems.push(`the first question waiting starts ${firstAt === null ? 'nowhere' : `${(firstAt / 844).toFixed(2)} phone screens`} down; want it on the first screen`);
+    const cards = await p.$$eval('main > section.card', (ss) => ss.map((s) => s.classList[1]));
+    if (!(cards.indexOf('review-calls') >= 0 && cards.indexOf('review-calls') < cards.indexOf('review-new'))) problems.push(`the review list's cards come ${cards.join(', ')}; want the questions before What is new`);
     const calls = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ at: `${l.dataset.path} ${l.querySelector('.pill')?.textContent.trim()}`, seen: l.checkVisibility(), link: !!l.querySelector('a[href^="#/"]') })));
     if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks.map((a) => a.at))) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} by the date needed, then newest: ${JSON.stringify(asks.slice(0, 6).map((a) => a.at))}...`);
     if (calls.filter((c) => c.seen).length !== callsShown || calls.slice(0, callsShown).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the first ${callsShown}, the ${soon} needed by ${nextDate} up to ten`);
@@ -218,6 +224,8 @@ export async function reviewFlow() {
     if (!(await box.count()) || !(await box.isVisible())) problems.push('the broken page does not show what did not read, or its date stays folded');
     else if (!/names no picture/.test(await box.textContent())) problems.push(`the broken page says "${(await box.textContent()).trim().slice(0, 160)}"`);
     if ((await b.$$('.review-problems')).length !== 1) problems.push('a page that reads is marked as not reading');
+    const bcards = await b.$$eval('main > section.card', (ss) => ss.map((s) => s.classList[1]));
+    if (bcards[0] !== 'review-fix') problems.push(`with a line that did not read, the review list opens with ${bcards[0]}; want Something did not read first`);
     const vb = await axeScan(b);
     if (vb.length) problems.push(...vb.map((x) => `axe on a review list with a line that did not read: ${x}`));
     await b.close();

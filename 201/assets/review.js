@@ -223,8 +223,7 @@ export async function review(rest, ctx) {
   const calls = asked.length ? `
     <section class="card review-calls" aria-labelledby="calls-h">
       <h2 id="calls-h">Questions waiting for you</h2>
-      <p class="review-calls-lead">Each one changed what a leader meets, so each is your call. ${soon ? `${soon === 1 ? 'One is on a page' : `${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : ''}${!soon ? 'They come by the date their page is needed, newest first, and each' : soon < asked.length ? 'The rest follow by the date their page is needed, newest first, and each' : 'Each'} also sits with its page below.</p>
-      <p>Please answer here as you go. Where yes is all you need to say, Answer yes says it in one tap. Each answer stays on this phone until you copy them all, each with its question, ready to paste into one message.</p>
+      <p class="review-calls-lead">${soon ? `${soon === 1 ? 'Of these, one is on a page' : `Of these, ${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : 'They come by the date their page is needed. '}Each also sits with its page below.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
       ${asked.length > shown ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - shown}</summary><ul class="review-new-list">${asked.slice(shown).map(call).join('')}</ul></details>` : ''}
@@ -240,8 +239,13 @@ export async function review(rest, ctx) {
     ${list.draft ? '<p class="tag">Draft</p>' : ''}
     <p class="eyebrow">For facilitators</p>
     <h1>${inline(list.title || 'Which page shall we review next?')}</h1>
-    <p>Every page we drafted carries a Draft tag until you approve it. Here they are in the order leaders first need them, by the dates in the schedule, with what to check in each. The pages needed next are open; later dates wait, folded, until we get to them.</p>
-    <p>To approve a page, please read it in the app, then open it on GitHub, tap the pencil and delete its Status line.</p>
+    <p>Here are the pages we drafted, in the order leaders first need them. To approve one, please read it, then tap Edit it on GitHub, tap the pencil and delete its Status line.</p>
+    ${broken.length ? `
+    <section class="card review-fix" aria-labelledby="fix-h">
+      <h2 id="fix-h">Something did not read</h2>
+      <p>${broken.length === 1 ? 'One page has' : `${broken.length} pages have`} a line the app could not read, so leaders do not see ${broken.reduce((a, p) => a + p.problems.length, 0) === 1 ? 'it' : 'them'}: ${broken.map((p) => esc(p.title)).join(', ')}. Each is marked below, with what to fix.</p>
+    </section>` : ''}
+    ${calls}
     ${versions.list.length ? `
     <section class="card review-new" aria-labelledby="new-h">
       <h2 id="new-h">What is new</h2>
@@ -249,12 +253,6 @@ export async function review(rest, ctx) {
         <li><span class="pill">v${esc(v.version)}</span> ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
       </ul>
       ${versions.behind ? `<p class="review-behind">We also made ${counted(versions.behind, 'change', 'changes').toLowerCase()} behind the scenes that leaders will not see. <code>VERSIONS.md</code> lists ${versions.behind === 1 ? 'it' : 'them'}.</p>` : ''}
-    </section>` : ''}
-    ${calls}
-    ${broken.length ? `
-    <section class="card review-fix" aria-labelledby="fix-h">
-      <h2 id="fix-h">Something did not read</h2>
-      <p>${broken.length === 1 ? 'One page has' : `${broken.length} pages have`} a line the app could not read, so leaders do not see ${broken.reduce((a, p) => a + p.problems.length, 0) === 1 ? 'it' : 'them'}: ${broken.map((p) => esc(p.title)).join(', ')}. Each is marked below, with what to fix.</p>
     </section>` : ''}
     ${dueAll.length ? `
     <section class="card review-due-all" aria-labelledby="due-h">
@@ -270,6 +268,8 @@ export async function review(rest, ctx) {
     <p class="aside">To see the app as a new leader would, please <a href="#/reset">start afresh on this phone</a>. It offers a backup of your own writing first.</p>
     <details class="how">
       <summary>How this screen works</summary>
+      <p>Every page we drafted carries a Draft tag until you approve it. The list puts them in order by the dates in the schedule, with what to check in each. The pages needed next are open; later dates wait, folded, until we get to them.</p>
+      <p>It opens with any line the app could not read, then your questions, then what is new, so a few minutes between meetings go first to what only you can answer.</p>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. They come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
       <p>Your answers stay on this phone as you type them, and leave only when you copy them. Answer yes, on a question that a yes can answer, writes Yes. in the box, or puts it before what you wrote, and saves it. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>

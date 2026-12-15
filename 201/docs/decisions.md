@@ -899,7 +899,7 @@ The checks break the schedule each of those seven ways and want each named once.
 
 ## 109. Audit 118, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.119 to v0.122 are done.
+Now: A plan for its round, and done: v0.119 to v0.123. With no answers from Harman yet, v0.123 took the rest of F108: his review list now opens on his questions, the first on the first phone screen.
 
 Audit 118 led with the time poor sceptic. The certificate asks about 100 minutes across ninety days, and nothing a leader reads first says so (F106). A try cut short by a bell loses every pick (F107). Harman's review list opens on versions only a maintainer needs (F108). On slow 3G, Today waits about five turns for its files (F109).
 
