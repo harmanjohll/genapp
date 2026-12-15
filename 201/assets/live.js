@@ -10,7 +10,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
 import { loadDecks, loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill, carryOn } from './slides.js';
-import { joinRoom, RELAY, newCode, newId, isId, normCode } from './sync.js';
+import { joinRoom, RELAY, newCode, newId, isId, normCode, checkRelay } from './sync.js';
 import { qrSvg } from './qr.js';
 import { savedMap, saveMap, relayMap, validMap, namesFor, mapHtml, MOST_TABLES, MOST_HELPERS } from './tablemap.js';
 
@@ -529,9 +529,30 @@ function rehearse() {
     <section class="card" aria-labelledby="rehearse-h">
       <h2 id="rehearse-h">Have we tried the venue's wifi?</h2>
       <p>The day before, please open a room on the venue's wifi, join it from your phone, and answer a poll. Some school networks block the relay, and it is far better to find out then than in front of the room.</p>
+      <p>Weeks before, on any network, we can check the relay in a few seconds, without opening a room.</p>
+      <p class="actions"><button class="button quiet" type="button" data-relay-check>Check the relay from here</button></p>
+      <p class="status" id="relay-said" role="status"></p>
       <p>If the room cannot connect on the day, we carry on regardless. Present from the console, and leaders tap Go at my own pace to follow the slides on their phones.</p>
       <p>Please keep a PowerPoint copy of the day's slides on this laptop as well, from <a href="#/slides">Session slides</a>, so the big screen still has them if the venue's network lets nothing through.</p>
     </section>`;
+}
+
+// Check the relay from here (v0.94, audit 93, F90): one word sent to itself, and how long it took to come back.
+function wireRelayCheck(main) {
+  const b = main.querySelector('[data-relay-check]');
+  const said = main.querySelector('#relay-said');
+  if (!b || !said) return;
+  let busy = false;
+  b.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    said.textContent = 'Checking, for up to ten seconds.';
+    const r = await checkRelay({ url: relayUrl() });
+    busy = false;
+    said.textContent = r.ok
+      ? `The relay answered in ${(r.ms / 1000).toFixed(1)} seconds, so the live room can work on this network.`
+      : 'Nothing came back, so this network may block the relay. Please try another network, or plan to present from the console, with leaders at their own pace.';
+  });
 }
 
 function howHost() {
@@ -957,6 +978,7 @@ export async function wireLive(main, ctx, name, rest) {
   ctxRerender = () => ctx.rerender();
   if (name === 'host') {
     main.querySelector('#host-form')?.addEventListener('submit', (e) => { e.preventDefault(); startRoom(main); });
+    wireRelayCheck(main);
     const h = store.get('host');
     const code = normCode(rest);
     if (code && h && h.code === code && main.querySelector('[data-go]')) await runHost(main, ctx, h);

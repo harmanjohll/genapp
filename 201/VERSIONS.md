@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.94 (15 Dec 2026): check the relay from here
+
+- For the facilitator, a month before Chat 1 (audit 93, F90). Testing the live room on a network meant opening a room, joining from a phone and answering a poll.
+- The console's wifi card now has Check the relay from here. In a few seconds it says how long the relay took to answer, or that this network may block it, with what to do instead.
+- It sends one random word to itself, and keeps nothing.
+- Audit 93 ships with this version: it plans v0.94 to v0.98.
+
+Try it: #/host
+
 ## v0.93 (15 Dec 2026): Today picks up what we started on our own
 
 - For the leader who starts ahead of the sessions. Chat 1 is our opening and teaches no step, so a leader who tried the step 1 task before it was never offered its check.

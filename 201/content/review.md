@@ -35,6 +35,7 @@ Needed: first session
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
 - New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The opening chat and the showcases close on their own slides, so they do not. Is that how you would close?
+- New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
 
 ## course/index.md
 
