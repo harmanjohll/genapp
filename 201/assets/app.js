@@ -70,6 +70,16 @@ const main = document.getElementById('main');
 const opening = document.getElementById('opening');
 const OPENING = { map: 'the course at a glance', minds: 'the mind map', diagrams: 'the picture', toys: 'the toy problem', checks: 'the knowledge check', slides: 'the slides', record: 'your record', review: 'the review list', practice: 'the practice task', examples: 'the example', schedule: 'every session', read: 'the page', moves: 'the five steps', runsheet: 'the run sheet' };
 const SLOW_MS = 500;
+// A link alone on its line is a tap target, so it is 48 pixels tall, as a button is (v0.76, audit 73, F70).
+// Whatever a screen draws, now or later, its holder gets .solo; a link inside a sentence keeps its line.
+const SOLO = 'p, li, h2, h3, th, figcaption';
+function markSolo() {
+  for (const a of main.querySelectorAll('a[href]')) {
+    const h = a.parentElement;
+    if (h && h.matches(SOLO) && !h.classList.contains('solo') && h.textContent.trim() === a.textContent.trim()) h.classList.add('solo');
+  }
+}
+new MutationObserver(markSolo).observe(main, { childList: true, subtree: true });
 const menuLink = document.getElementById('menu-link');
 const params = new URLSearchParams(location.search);
 const PREVIEW_DATE = params.get('on');   // ?on=2027-03-09 shows the app as it will look that day

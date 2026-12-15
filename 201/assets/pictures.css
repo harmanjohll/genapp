@@ -108,10 +108,11 @@
 .mm-svg .mm-centre text, .mm-svg .mm-hub text { fill: var(--accent-ink); }
 .mm-svg .mm-q { font-size: 15px; font-weight: 700; }
 .mm-svg .mm-idea text { font-size: 13px; font-weight: 600; }
-.mm-twig rect { fill: var(--card); stroke: var(--hue); stroke-width: 1.5; }
+.mm-twig .mm-chip { fill: var(--card); stroke: var(--hue); stroke-width: 1.5; }
 .mm-svg .mm-twig text { font-size: 12px; }
 .mm-move rect { fill: var(--card); stroke: var(--hue); stroke-width: 2.5; }
-.mm-svg a:hover .mm-twig rect, .mm-svg a.mm-twig:hover rect, .mm-svg a.mm-twig:focus rect { fill: var(--paper); }
+.mm-svg a.mm-twig:hover .mm-chip, .mm-svg a.mm-twig:focus .mm-chip { fill: var(--paper); }
+.cm-svg a.mm-twig:hover .cm-hit, .cm-svg a.mm-twig:focus .cm-hit { stroke: none; }
 .mm-list { list-style: none; margin: 0.75rem 0 1rem; padding: 0; }
 .mm-list li { margin: 0 0 0.75rem; }
 .mm-list .button { display: block; text-align: left; }

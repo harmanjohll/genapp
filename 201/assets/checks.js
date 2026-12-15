@@ -169,7 +169,7 @@ function markQuestion(fs, q, pick) {
     <p class="check-verdict ${ok ? 'right' : 'wrong'}">${ok ? 'Right.' : `Not quite. The answer is ${letter(q.answer)}.`}</p>
     ${q.why ? `<p>${inline(q.why)}</p>` : ''}
     ${missed ? `<p><span class="field">Why ${letter(pick)} misses:</span> ${inline(missed)}</p>` : ''}
-    ${q.taught ? `<p><a href="${q.taught}">Where we learn this</a>${q.from ? ` <span class="check-from">${inline(q.from)}</span>` : ''}</p>` : ''}`;
+    ${q.taught ? `<p><a href="${q.taught}">Where we learn this</a></p>${q.from ? `<p class="check-from">${inline(q.from)}</p>` : ''}` : ''}`;
   box.hidden = false;
   box.classList.add('arrive');
   fs.disabled = true;

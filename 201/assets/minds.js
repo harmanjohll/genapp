@@ -17,6 +17,8 @@ import { loadChecks } from './checks.js';
 import { wrap, lines } from './map.js';
 
 const W = 340;
+// A tap area 52 units tall is 48 pixels at the least on a phone 360 pixels wide (v0.76, audit 73, F70).
+const TAP = 52;
 const HUES = 6;   // branch colours, in turn: cm-h0 to cm-h5 in pictures.css
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -64,7 +66,10 @@ function moveSvg(move, belief, list) {
     const inner = left ? x + bw : x;
     const y = Math.max(side[i % 2], prev + 30);
     const tl = wrap(b.title, 18);
-    const lineY = y + tl.length * 16 + 4;
+    // The idea's tap area runs from y to just under its line, its words sitting on the line.
+    const ideaH = Math.max(TAP, tl.length * 16 + 12);
+    const lineY = y + ideaH - 4;
+    const textY = lineY - 8 - (tl.length - 1) * 16;
     // Twigs in rows that fit the branch's width, lined up with its words: from the left on the left, and from the
     // right on the right.
     const rows = [];
@@ -73,17 +78,18 @@ function moveSvg(move, belief, list) {
       const row = rows[rows.length - 1];
       if (row && row.width + 6 + w <= bw) { row.items.push({ t, w }); row.width += 6 + w; } else rows.push({ items: [{ t, w }], width: w });
     }
-    const cy = (r) => lineY + 8 + r * 32;
+    // Each row of twigs is a band TAP tall, with the chip drawn 30 tall in its middle.
+    const rowY = (r) => lineY + 4 + r * TAP;
     const chips = rows.map((row, r) => {
       let cx = left ? x : x + bw - row.width;
       return row.items.map(({ t, w }) => {
-        const chip = `<a class="mm-twig" href="${t.href}" aria-label="${esc(t.full)}"><rect x="${cx}" y="${cy(r)}" width="${w}" height="26" rx="13"></rect><text x="${cx + w / 2}" y="${cy(r) + 17.5}" text-anchor="middle">${esc(t.label)}</text></a>`;
+        const chip = `<a class="mm-twig" href="${t.href}" aria-label="${esc(t.full)}"><rect class="cm-hit" x="${cx}" y="${rowY(r)}" width="${w}" height="${TAP}"></rect><rect class="mm-chip" x="${cx}" y="${rowY(r) + 11}" width="${w}" height="30" rx="15"></rect><text x="${cx + w / 2}" y="${rowY(r) + 30.5}" text-anchor="middle">${esc(t.label)}</text></a>`;
         cx += w + 6;
         return chip;
       }).join('');
     }).join('');
-    const h = (rows.length ? cy(rows.length - 1) + 26 : lineY) - y;
-    side[i % 2] = y + h + 16;
+    const h = (rows.length ? rowY(rows.length) : lineY + 4) - y;
+    side[i % 2] = y + h + 12;
     prev = y;
     const joinY = Math.max(ch + 10, lineY - 18);
     const hue = `cm-h${i % HUES}`;
@@ -91,8 +97,8 @@ function moveSvg(move, belief, list) {
       <g class="mm-branch ${hue}" data-branch="${i + 1}">
         <path class="mm-link" pathLength="100" d="M170 ${joinY}C${left ? 160 : 180} ${joinY} ${left ? inner + 12 : inner - 12} ${lineY} ${inner} ${lineY}"></path>
         <a class="mm-idea" href="${b.href}" aria-label="${esc(`Slide ${b.k}: ${b.title}`)}">
-          <rect class="cm-hit" x="${x}" y="${y - 4}" width="${bw}" height="${lineY - y + 8}" rx="6"></rect>
-          <text x="${left ? x + 2 : x + bw - 2}" y="${y + 12}" text-anchor="${left ? 'start' : 'end'}">${lines(tl, left ? x + 2 : x + bw - 2, 16)}</text>
+          <rect class="cm-hit" x="${x}" y="${y}" width="${bw}" height="${ideaH}" rx="6"></rect>
+          <text x="${left ? x + 2 : x + bw - 2}" y="${textY}" text-anchor="${left ? 'start' : 'end'}">${lines(tl, left ? x + 2 : x + bw - 2, 16)}</text>
         </a>
         <path class="mm-line" d="M${x} ${lineY}H${x + bw}"></path>
         ${chips}

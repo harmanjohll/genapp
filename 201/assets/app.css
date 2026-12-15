@@ -133,6 +133,9 @@ footer {
 /* v0.34: Start afresh from the footer of every screen, except its own. */
 footer p { margin: 0 0 0.5rem; }
 .footer-reset a { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* v0.76: a link alone on its line is 48px to tap (audit 73, F70). app.js marks its holder .solo. */
+:where(.solo) > a { display: inline-flex; align-items: center; min-height: var(--tap); }
 html[data-view="reset"] .footer-reset { display: none; }
 
 @media (prefers-reduced-motion: reduce) {

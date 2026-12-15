@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.76 (15 Dec 2026): every tap target at 48 pixels
+
+- For shaky hands and older eyes (audit 73, F70). A link alone on its line is now 48 pixels tall, like a button. That covers the step links, the card titles, Your record and the links on the slides.
+- The map's day headings and the mind maps' tags are 48 pixels to tap. Each tag sits in a band of its own, so a thumb lands on one tag and never two.
+- Where we learn this, under a check question, now has a line of its own, with its source under it.
+- The tap check now measures every link that stands alone, drawn ones included, on every screen at phone and desktop sizes. A link inside a sentence is left as it is, as WCAG allows.
+
+Try it: #/minds/move3
+
 ## v0.75 (15 Dec 2026): the map and the mind maps on slow wifi
 
 - For a leader on slow venue wifi (audit 73, F72). The course map and the mind maps now fetch their files side by side, the way a hawker stall cooks several orders at once.
