@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.107 (15 Dec 2026): every question reaches the list
+
+- For Harman. Five questions never showed on the review list: four from v0.104 to v0.106, and one from v0.31, because each opened in a form the list does not read. One of them is needed for Chat 1.
+- Now all five show, and a check fails any question written in a form the list would miss. The list holds 53 questions, 13 of them for Chat 1.
+
+Try it: #/review
+
 ## v0.106 (15 Dec 2026): the evidence of a full week
 
 - For the facilitator on step 4 (audit 103, F98). The notes on lead teachers said their weeks are already full, with nothing to show it.

@@ -355,6 +355,22 @@ export const REVIEW = (() => {
   else pass('data     a tool we pass on carries our data line to whoever gets it');
 }
 
+// ---------- every question for Harman reaches the questions waiting (v0.107) ----------
+// v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
+// never showed those four questions; nothing failed, since the review check read them the same way.
+
+{
+  const bad = [];
+  const { ASKED } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+  const lines = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split('\n');
+  lines.forEach((l, i) => {
+    const said = l.replace(/^- /, '');
+    if (/^New in v?\d/i.test(said) && said.includes('?') && !ASKED.test(said)) bad.push(`review.md line ${i + 1} asks a question the review list will not show; open it with "New in vX.Y. ": "${said.slice(0, 50)}"`);
+  });
+  if (bad.length) fail('review   every question for Harman reaches the questions waiting', bad);
+  else pass('review   every question for Harman reaches the questions waiting');
+}
+
 // ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
 
 {
