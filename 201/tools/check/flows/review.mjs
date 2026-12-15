@@ -1,0 +1,209 @@
+// The review list and the run sheet, as Harman and a facilitator use them.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { APP, pass, fail } from '../lib.mjs';
+import { REVIEW } from '../content.mjs';
+import { newContext, axeScan, openScreen } from '../env.mjs';
+
+// ---------- the review list on screen: drafts in date order, each with its edit link ----------
+
+export async function reviewFlow() {
+  const { readingMinutes, newest } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await openScreen(p, `#/host`);
+    if (!(await p.$('main a[href="#/review"]'))) problems.push('the console does not link to the review list');
+    if (!/PowerPoint copy of the day's slides/.test(await p.textContent('main'))) problems.push('the rehearsal card does not mention the PowerPoint copy');
+
+    await openScreen(p, `?on=2026-12-13#/review`);
+    await p.waitForSelector('.review-count');
+    const items = await p.$$eval('.review-item', (els) => els.map((e) => ({
+      path: e.dataset.path,
+      date: e.dataset.date,
+      edit: [...e.querySelectorAll('a')].find((a) => /GitHub/.test(a.textContent))?.getAttribute('href') || '',
+      read: [...e.querySelectorAll('a')].find((a) => /^Read it/.test(a.textContent))?.getAttribute('href') || '',
+    })));
+    const want = REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, ''));
+    const got = items.map((i) => i.path);
+    if (got.length !== want.length || want.some((w) => !got.includes(w))) problems.push(`the list shows ${got.length} drafts (${got.join(', ')}), want ${want.length} (${want.join(', ')})`);
+    for (let i = 1; i < items.length; i++) {
+      if (items[i].date < items[i - 1].date) problems.push(`${items[i].path} (${items[i].date}) comes after ${items[i - 1].path} (${items[i - 1].date})`);
+    }
+    // When each is first needed, by the schedule's placeholder dates, across both groups.
+    const dates = { schedule: '2027-01-14', practice: '2027-01-28', 'sessions/move2': '2027-02-11', 'sessions/move3': '2027-02-25', 'sessions/move4': '2027-03-02', 'sessions/move5': '2027-03-09', showcase: '2027-04-08', 'sessions/build': '2027-01-28', runsheet: '2027-01-14' };
+    for (const [path, date] of Object.entries(dates)) {
+      const it = items.find((i) => i.path === path);
+      if (it && it.date !== date) problems.push(`${path} is first needed on ${it.date}, want ${date}`);
+    }
+    for (const it of items) {
+      if (it.edit !== `${REVIEW.editAt}${it.path}.md`) problems.push(`${it.path}: edit link is "${it.edit}"`);
+      const entry = REVIEW.entries.find((e) => e.path === `${it.path}.md`);
+      if (entry && it.read !== entry.shows) problems.push(`${it.path}: read link is "${it.read}", want "${entry.shows}"`);
+    }
+    const heads = await p.$$eval('.review-when h2', (hs) => hs.map((h) => h.textContent.trim()));
+    if (heads[0] !== 'Needed by Thu 14 Jan 2027, in 32 days') problems.push(`the first heading is "${heads[0]}"`);
+    const subs = await p.$$eval('.review-when .example-tags', (ps) => ps.map((x) => x.textContent.trim()));
+    if (!subs.includes('For Showcase, day 30, in both groups.')) problems.push(`no heading says the day 30 showcase is in both groups: ${subs.join(' | ')}`);
+    const approved = REVIEW.entries.filter((e) => e.exists && !e.draft).length;
+    const count = (await p.textContent('.review-count')).trim();
+    if (count !== `${want.length} pages to review, and ${approved} approved.`) problems.push(`the count says "${count}"`);
+    const done = await p.$$eval('.review-done a', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
+    if (done.length !== approved) problems.push(`the approved list holds ${done.length} pages, want ${approved}: ${JSON.stringify(done)}`);
+    const m1 = items.find((i) => i.path === 'sessions/move1');
+    if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== '2027-01-28') problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
+
+    // The pages needed next show in full, and later dates fold to one line each (v0.33, audit 28, F41).
+    const folds = () => p.$$eval('.review-when', (ss) => ss.map((x) => ({
+      open: x.classList.contains('review-now'),
+      folded: !!x.querySelector('details.review-later:not([open])'),
+      says: x.querySelector('.review-later > summary')?.textContent.trim() || '',
+      n: x.querySelectorAll('.review-item').length,
+      mins: [...x.querySelectorAll('.review-mins')].reduce((a, e) => a + Number((e.textContent.match(/\d+/) || [0])[0]), 0),
+      seen: [...x.querySelectorAll('.review-item')].filter((i) => i.checkVisibility()).length,   // a closed fold keeps its boxes, unseen
+    })));
+    const f1 = await folds();
+    if (!f1[0]?.open || f1[0].seen !== f1[0].n) problems.push('the pages needed next are not all shown');
+    f1.slice(1).forEach((g, i) => {
+      if (g.open || !g.folded || g.seen) problems.push(`the date after next, number ${i + 2}, is not folded`);
+      const mins = (m) => `about ${m} minute${m === 1 ? '' : 's'}`;
+      if (g.says !== `${g.n === 1 ? 'Show the one page' : `Show these ${g.n} pages`}, ${mins(g.mins)}`) problems.push(`a fold says "${g.says}" for ${g.n} pages, ${g.mins} minutes`);
+    });
+    // Each page says about how long it takes to read, and each open date adds them up (v0.37, audit 35, F44).
+    const timed = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.querySelector('.review-mins')?.textContent.trim() || '']));
+    for (const [path, says] of timed) {
+      const m = readingMinutes(readFileSync(join(APP, 'content', `${path}.md`), 'utf8'));
+      const want = `About ${m} minute${m === 1 ? '' : 's'} to read`;
+      if (says !== want) problems.push(`${path} says "${says}", want "${want}"`);
+    }
+    const first = f1[0];
+    const firstSays = (await p.textContent('.review-now .review-total'))?.trim();
+    const firstWant = `${first.n === 1 ? 'One page' : `${first.n} pages`}, about ${first.mins} minute${first.mins === 1 ? '' : 's'} to read${first.n === 1 ? '' : ' in all'}.`;
+    if (firstSays !== firstWant) problems.push(`the first date says "${firstSays}", want "${firstWant}"`);
+    // What is new: the three newest versions, each with a Try it link that opens a screen (v0.37, F43).
+    const wantNew = newest(readFileSync(join(APP, 'VERSIONS.md'), 'utf8'));
+    const gotNew = await p.$$eval('.review-new li', (ls) => ls.map((l) => ({ v: l.querySelector('.pill')?.textContent.trim(), href: l.querySelector('a')?.getAttribute('href') || '' })));
+    if (wantNew.length !== 3 || gotNew.length !== 3) problems.push(`what is new shows ${gotNew.length} versions, want the 3 newest`);
+    wantNew.forEach((w, i) => {
+      if (gotNew[i]?.v !== `v${w.version}`) problems.push(`what is new, line ${i + 1}, shows ${gotNew[i]?.v}, want v${w.version}`);
+      if (!w.tryAt || gotNew[i]?.href !== w.tryAt) problems.push(`v${w.version}: Try it is "${gotNew[i]?.href}", want the Try it line in VERSIONS.md ("${w.tryAt}")`);
+    });
+    for (const w of wantNew.filter((x) => x.tryAt)) {
+      const q = await ctx.newPage();
+      await openScreen(q, `${w.tryAt}`);
+      const h1 = (await q.waitForSelector('main h1', { timeout: 5000 }).then((h) => h.textContent(), () => '')) || '';
+      if (!h1.trim() || /not here|could not load/i.test(h1)) problems.push(`v${w.version}: Try it (${w.tryAt}) opens "${h1.trim()}"`);
+      await q.close();
+    }
+    // Facts to check again (v0.65, audit 63, F60): every page names the facts that will be more than 60 days old by the
+    // session that next needs it, worked out here from the content and the dates the list shows, and nothing else.
+    const { factChecks, FRESH_DAYS, counted } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+    const sample = factChecks('Notes: Checked by web search on 12 Dec 2026, and again on 3 Jan 2027. A figure from 2026.\n- The switches were [checked](https://x.test/) on 9 Feb 2027.');
+    if (JSON.stringify(sample.map((f) => f.date)) !== '["2027-01-03","2027-02-09"]' || !/^Checked by web search/.test(sample[0]?.said || '')) problems.push(`the list reads checked dates as ${JSON.stringify(sample)}`);
+    const ageAt = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+    const shown = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.dataset.date, e.querySelectorAll('.review-due li').length, e.querySelector('.review-due p')?.textContent.trim() || '']));
+    let flagged = 0;
+    for (const [path, date, n, says] of shown) {
+      const due = factChecks(readFileSync(join(APP, 'content', `${path}.md`), 'utf8')).filter((f) => ageAt(f.date, date) > FRESH_DAYS);
+      flagged += due.length;
+      if (n !== due.length) problems.push(`${path} names ${n} facts to check again, want ${due.length} (${due.map((f) => f.date).join(', ')})`);
+      if (due.length === 1 && !says.includes(`will be ${ageAt(due[0].date, date)} days old`)) problems.push(`${path} says "${says}"`);
+    }
+    if (!flagged) problems.push('no fact is named to check again; on 13 Dec 2026, the move 2 slides checked on 12 Dec 2026 are 61 days old by Thu 11 Feb 2027');
+    const dueTop = (await p.textContent('.review-due-all').catch(() => '')) || '';
+    if (flagged && !dueTop.includes(`${counted(flagged, 'fact', 'facts')} on`)) problems.push(`the top of the list says "${dueTop.trim().slice(0, 160)}", want ${flagged} facts`);
+    await p.click('.review-later >> nth=0 >> summary');
+    if (!(await p.locator('.review-later >> nth=0 >> .review-item >> nth=0').isVisible())) problems.push('opening a fold does not show its pages');
+    if (await p.$('.review-fix, .review-problems')) problems.push('the review list says something did not read, on content that reads');
+    await openScreen(p, `?on=2027-02-01#/review`);
+    await p.waitForSelector('.review-count');
+    const f2 = await folds();
+    const opened = f2.map((g) => g.open);
+    if (opened.slice(0, 3).join() !== 'true,true,true' || opened.slice(3).some(Boolean)) problems.push(`on 1 Feb 2027 the open dates are ${opened.join(', ')}, want the two already needed and the next one`);
+
+    // A line that does not read is named beside its page, even on a folded date, and at the top (v0.50, F51).
+    const b = await ctx.newPage();
+    b.on('pageerror', (e) => errs.push(e.message));
+    const deck = readFileSync(join(APP, 'content/sessions/move5.md'), 'utf8').replace('Picture: ship', 'Picture: Ship');
+    await b.route('**/content/sessions/move5.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: deck }));
+    await openScreen(b, `#/review`);
+    await b.waitForSelector('.review-count');
+    const top = (await b.textContent('.review-fix').catch(() => '')) || '';
+    if (!/One page has a line the app could not read/.test(top) || !/Step 5 slides/.test(top)) problems.push(`with a broken Picture line, the top of the list says "${top.trim().slice(0, 160)}"`);
+    const box = b.locator('.review-item[data-path="sessions/move5"] .review-problems');
+    if (!(await box.count()) || !(await box.isVisible())) problems.push('the broken page does not show what did not read, or its date stays folded');
+    else if (!/names no picture/.test(await box.textContent())) problems.push(`the broken page says "${(await box.textContent()).trim().slice(0, 160)}"`);
+    if ((await b.$$('.review-problems')).length !== 1) problems.push('a page that reads is marked as not reading');
+    const vb = await axeScan(b);
+    if (vb.length) problems.push(...vb.map((x) => `axe on a review list with a line that did not read: ${x}`));
+    await b.close();
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     review list', problems); else pass('flow     review list');
+}
+
+// The run sheet opens at the session in hand, and folds the other formats (v0.38, audit 35, F45).
+export async function runsheetFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const look = async (url) => {
+    await openScreen(p, `${url}`);
+    await p.waitForSelector('main h1');
+    return p.evaluate(() => ({
+      open: [...document.querySelectorAll('.runsheet-now')].map((x) => ({ part: x.dataset.part, h: x.querySelector('h2')?.textContent.trim(), says: x.querySelector('.example-tags')?.textContent.trim() || '', top: x.querySelector('h2')?.getBoundingClientRect().top, rows: x.querySelectorAll('tbody tr').length })),
+      folded: [...document.querySelectorAll('details.runsheet-later')].map((d) => ({ part: d.dataset.part, open: d.open, seen: [...d.querySelectorAll('tr, p')].filter((e) => e.checkVisibility()).length })),
+      others: !!document.querySelector('.runsheet-rest h2'),
+      height: document.documentElement.scrollHeight,
+    }));
+  };
+  try {
+    await openScreen(p, `#/host`);
+    if (!(await p.$('main a[href="#/read/runsheet"]'))) problems.push('the console does not link to the run sheet');
+
+    // 8.30am on Day 2: the day's table is on the first screen, and the rest fold.
+    const day2 = await look('?on=2027-03-02#/read/runsheet');
+    const d2 = day2.open[0];
+    if (day2.open.length !== 1 || d2.part !== 'day2' || d2.h !== 'Day 2: steps 3 and 4') problems.push(`on Day 2 the run sheet opens at ${JSON.stringify(day2.open.map((o) => o.h))}, want Day 2 alone`);
+    if (d2 && d2.says !== 'For Day 2, today.') problems.push(`Day 2 says "${d2?.says}", want "For Day 2, today."`);
+    if (d2 && !(d2.top < 844)) problems.push(`Day 2's heading starts ${Math.round(d2.top)}px down, below the first screen`);
+    if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
+    if (day2.folded.length !== 4 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
+    if (!day2.others) problems.push('the folds have no heading to say what they are');
+    await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = true; }));
+    const whole = await p.evaluate(() => document.documentElement.scrollHeight);
+    if (day2.height > whole * 0.6) problems.push(`the run sheet on Day 2 is ${day2.height}px, ${Math.round((100 * day2.height) / whole)}% of the whole (${whole}px); want well under`);
+    await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = false; }));   // the same address with a hash would not reload
+    await p.click('details.runsheet-later[data-part="day1"] > summary');
+    if (!(await p.locator('details.runsheet-later[data-part="day1"] tbody tr >> nth=0').isVisible())) problems.push('opening Day 1 does not show its table');
+
+    // The day before a coffee chat, a week before the showcase, and after the last session.
+    const cases = [
+      ['?on=2027-02-24#/read/runsheet', 'chat', 'For Chat 4, on Thu 25 Feb 2027, tomorrow.'],
+      ['?on=2027-04-01#/read/runsheet', 'showcase', 'For Showcase, day 30, in both groups, on Thu 8 Apr 2027, in 7 days.'],
+      ['?on=2026-12-13#/read/runsheet/day3', 'day3', 'For Day 3, on Tue 9 Mar 2027, in about 12 weeks.'],
+      ['?on=2026-12-13#/read/runsheet/nope', 'chat', 'For Chat 1: opening, on Thu 14 Jan 2027, in 32 days.'],
+    ];
+    for (const [url, part, says] of cases) {
+      const r = await look(url);
+      if (r.open.length !== 1 || r.open[0].part !== part || r.open[0].says !== says) problems.push(`${url} opens ${JSON.stringify(r.open.map((o) => [o.part, o.says]))}, want ${part}, "${says}"`);
+      if (r.folded.length !== 4) problems.push(`${url} folds ${r.folded.length} formats, want 4`);
+    }
+    const after = await look('?on=2027-08-01#/read/runsheet');
+    if (after.open.length || after.folded.length !== 5 || after.others) problems.push(`after the last session the run sheet opens ${after.open.length} and folds ${after.folded.length}, want every format folded and no heading over them`);
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     the run sheet opens at the session in hand', problems); else pass('flow     the run sheet opens at the session in hand');
+}
