@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.89 (15 Dec 2026): Pair and AIBots, one tap from every task
+
+- For a leader ready to do the real version of a task (audit 88, F86). Since v0.86, ChatGPT and the other open tools were one tap from every task, while Pair and AIBots, where the real work goes, had no link. The safe route should be the easy one.
+- Each task's real version line now links Pair and AIBots, each in a new tab, and says they open on a government device. The task that builds an AIBot says AIBots opens only on the government network.
+- The addresses come from GovTech's own pages, checked 15 Dec 2026. A content check fails a real version line that names either with no link, or the wrong address.
+- Audit 88 ships with this version: it plans v0.89 to v0.93.
+
+Try it: #/practice/move3
+
 ## v0.88 (15 Dec 2026): the questions waiting for Harman, in one place
 
 - For Harman, with ten minutes between meetings. Audit 83 kept this version for his review. The review list holds 29 pages and 39 questions among them, so finding what needs his answer meant reading every page's list.

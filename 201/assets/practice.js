@@ -157,7 +157,7 @@ export function wirePractice(main) {
   // Once something is copied, our tools sit right under it, one tap each, so a leader need not scroll back up for
   // them (v0.86, audit 83). The links are the ones beside the training switch; nothing goes in the address, since a
   // link that fills an AI's box is a known way in for someone else's words (decision 75).
-  const tools = [...main.querySelectorAll('.data-line > p a[target="_blank"]')];
+  const tools = [...main.querySelectorAll('.data-line #train-h ~ p a[target="_blank"]')];
   const openLine = (after) => {
     if (!tools.length || after.nextElementSibling?.matches('.open-tool')) return;
     const box = document.createElement('div');

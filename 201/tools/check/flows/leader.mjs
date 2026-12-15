@@ -192,10 +192,13 @@ export async function flows() {
     await s4.click('.copy-row button');
     await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
     const tools = await s4.evaluate(() => {
-      const top = [...document.querySelectorAll('.data-line > p a')].map((a) => [a.textContent.replace(' (opens a new tab)', ''), a.getAttribute('href'), a.target, a.rel]);
+      const top = [...document.querySelectorAll('.data-line #train-h ~ p a')].map((a) => [a.textContent.replace(' (opens a new tab)', ''), a.getAttribute('href'), a.target, a.rel]);
       const under = [...document.querySelectorAll('.copy-row + .open-tool .actions a.button')].map((a) => [a.textContent.replace(' (opens a new tab)', ''), a.getAttribute('href'), a.target, a.rel]);
-      return { top, under, lines: document.querySelectorAll('.open-tool').length };
+      // The safe route, one tap too (v0.89): Pair and AIBots in the real version line, never among the open tools.
+      const safe = [...document.querySelectorAll('.data-line > p a')].filter((a) => /gov\.sg/.test(a.href) && a.target === '_blank').map((a) => a.getAttribute('href'));
+      return { top, under, safe, lines: document.querySelectorAll('.open-tool').length };
     });
+    if (JSON.stringify(tools.safe) !== '["https://pair.gov.sg/","https://aibots.gov.sg/"]') pr.push(`the real version line links ${JSON.stringify(tools.safe)}; want Pair and AIBots, each in a new tab`);
     const names = tools.top.map((t) => t[0]).join(', ');
     if (names !== 'ChatGPT, Claude, Gemini, Copilot' || JSON.stringify(tools.under) !== JSON.stringify(tools.top) || tools.lines !== 1
       || tools.top.some(([, h, t, r]) => !/^https:\/\/[a-z.]+\/$/.test(h) || t !== '_blank' || !/noopener/.test(r))) pr.push(`our tools read ${JSON.stringify(tools)}; want four, the same beside the switch and under the copy, once, each a bare address in a new tab`);

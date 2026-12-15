@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 One small task for each step, drawn from the 101. Each takes about 15 minutes on a free account. Each uses only made up or public material, so we can try things freely and get a few wrong along the way.
 
-Every task names the data that is safe for it, and where the real version of the work should go. Please keep to both, even when the real thing is close at hand.
+Every task names the data that is safe for it, and where the real version of the work should go: Pair or AIBots, on a government device. Please keep to both, even when the real thing is close at hand. (Their addresses on each task come from GovTech's own pages, checked 15 Dec 2026.)
 
 ### Before we start, switch off training
 
@@ -25,7 +25,7 @@ Step: 1
 Time: About 15 minutes
 From: The Governor's part in the 101 relay.
 Safe data: The made up letter on this page. It names no one.
-Real work: A letter that mentions a real student, class or health need is drafted on Pair or AIBots, or by hand.
+Real work: A letter that mentions a real student, class or health need is drafted on [Pair](https://pair.gov.sg/) or [AIBots](https://aibots.gov.sg/), on a government device, or by hand.
 Pairs with: [A hospital tests AI drafts of replies to patients](#/examples/move1), where doctors caught the drafts that misjudged how urgent a problem was.
 Done when: You can name the line you would change before sending, and the line that should never have reached a general AI tool.
 
@@ -57,7 +57,7 @@ Step: 2
 Time: About 15 minutes
 From: The quick wins in the 101.
 Safe data: Public documents only, such as a report or press release on moe.gov.sg, or a page from our school's own website. For the agenda, the topic is enough.
-Real work: The same work on an internal minute, a staff email thread or anything official goes to Pair or AIBots.
+Real work: The same work on an internal minute, a staff email thread or anything official goes to [Pair](https://pair.gov.sg/) or [AIBots](https://aibots.gov.sg/), on a government device.
 Pairs with: [RAND's survey of school leaders in the United States, 2023 to 2024](https://www.rand.org/pubs/research_reports/RRA134-25.html), where nearly 60 percent of principals said they already used AI tools in their work.
 Checked: 12 Dec 2026, by web search. Open the report once to confirm the figure.
 Done when: One of the three gives you something you would use this week, and you have noted which in a learning log.
@@ -95,7 +95,7 @@ Time: About 15 minutes
 From: The survey themes task in the 101: keep the themes with three or more mentions, check, and run it again.
 File: practice/survey.csv
 Safe data: The made up staff survey on this page: 100 replies, with no names, written for this task.
-Real work: Our own staff or parent survey is official data. Run the same loop on Pair or AIBots, never on a general AI tool, even with the names taken out.
+Real work: Our own staff or parent survey is official data. Run the same loop on [Pair](https://pair.gov.sg/) or [AIBots](https://aibots.gov.sg/), on a government device. Never use a general AI tool, even with the names taken out.
 Pairs with: [Civil servants check an AI's themes from 2,000 public responses](#/examples/move5), where even the reviewers' own check needed care.
 Done when: You have checked three replies yourself, and compared the AI's counts with the ones we planted.
 Answer: Meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, and photocopier queues 3. Two replies about the car park and three ideas mentioned only once fall below three, so they should be dropped, and 8 replies are blank or say nil.
@@ -120,7 +120,7 @@ Step: 4
 Time: About 15 minutes, and a colleague's 10
 From: Card A in the 101, the parent letter skill, and the 101's point that a Project with a skill is, in concept, an AIBot with a knowledge base.
 Safe data: How you like to write, and public pages from our school's website. No letter that names a parent, a student or a member of staff.
-Real work: The same build with official documents is an AIBot, on the AIBots platform, with those documents as its knowledge base.
+Real work: The same build with official documents is an AIBot, on [AIBots](https://aibots.gov.sg/), with those documents as its knowledge base. It opens only on the government network.
 Pairs with: [Anthropic Academy's free course, Introduction to agent skills](https://anthropic.skilljar.com/introduction-to-agent-skills), for anyone who wants to see how skills are written and shared. It is built around Claude Code, a tool for developers, so treat it as optional.
 Checked: 12 Dec 2026, by web search.
 Done when: A colleague drafts a letter with your skill without asking you anything.
@@ -151,7 +151,7 @@ Step: 5
 Time: About 15 minutes to build, and a few days for the test
 From: Card B and the five actions to ship in the 101. [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/), two tools from the 101, were built in a browser and shipped the same way.
 Safe data: Made up names and numbers only. A page on GitHub Pages is public, and anyone with the link can open it, so it holds nothing real.
-Real work: A tool that needs real names, records or official figures does not go on a public page. Do that work on Pair or AIBots, and keep the public tool for made up data.
+Real work: A tool that needs real names, records or official figures does not go on a public page. Do that work on [Pair](https://pair.gov.sg/) or [AIBots](https://aibots.gov.sg/), on a government device. Keep the public tool for made up data.
 Pairs with: [AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/), where public officers build their own chatbot for one job each, such as answering HR questions or guiding a colleague through budget and procurement. More than 20,000 such bots had been built by the time of the [Ministry of Digital Development and Information's reply to a question in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/). (It is also where our own tool goes once it needs official data.)
 Checked: 12 Dec 2026, by web search. Open the reply once to confirm the figure.
 Done when: One colleague has used it without you beside them, and told you whether it helped.
