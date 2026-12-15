@@ -63,5 +63,5 @@ Every word a leader reads is in Harman's voice. His guides are `knowledge/style.
 - One iteration, one pull request: plan, build, check, open the PR, merge, then the next. Claude merges once every check passes (decision 6).
 - `MAINTAIN.md` says how a change goes live, by either path. Ship with `201/tools/ship.sh`.
 - Before every push: `node 201/tools/check.mjs` (first time: the steps in `MAINTAIN.md`). Every line must say PASS. GitHub Actions is off for Harman's account, so these runs are the only ones; `.github/workflows/201.yml` would run the same checks if it came back (decision 50).
-- After every seventh iteration, stop and audit, written to `audits/audit_NN.md`. The archetypes are in `HANDOFF.md`, section 13.
+- After every fifth iteration, stop and audit, written to `audits/audit_NN.md` (decision 62; every seventh up to audit 63, so the next is audit 68). The archetypes are in `HANDOFF.md`, section 13.
 - Stop and ask Harman when a choice cannot be undone, touches data or security, or changes what the course means.

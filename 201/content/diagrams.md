@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Nine pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, the five that follow, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Ten pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, the five that follow, how what we try is traced, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -213,6 +213,33 @@ On the tool's page, or in the message with the link, three lines: what it is for
 ### Three minutes, day 90
 Tag: what broke, too
 At the showcase we have about three minutes: what we finished and who it is for, who tested it, what changed for them, the check on it now, and what broke along the way. The showcase card holds the questions.
+
+## How is what we do traced?
+
+Id: trace
+Taught in: #/slides/build/10
+
+Build time's last slide sends us to Today's next steps, and Your record keeps every one we take. Here is where a try goes once we make it, from the toy problems and checks to a certificate, all of it on our own phone.
+
+### What we try
+Tag: toy problems, checks, practice
+Each toy problem and knowledge check we try, and each practice task we mark as tried, counts. They use made up material, so nothing we try holds a real name.
+
+### Kept with its date
+Tag: on this phone, nowhere else
+The app keeps each try with the day and time, the score where there is one, and the answers we picked. It stays on this phone, and nothing is sent anywhere.
+
+### Your record
+Tag: every try, move by move
+Your record gathers every try in one place, move by move, with the best score of each. It shows what we did and when, and none of what we wrote, and we can save it as a file.
+
+### A certificate
+Tag: once five checks pass
+Once each move's knowledge check is passed, Your record offers a certificate of completion, with the dates and no scores. We type our name to print it, and the app never keeps the name.
+
+### A backup we keep
+Tag: only where we save it
+A backup file holds all of it, so we can move to a new phone, or start afresh, and lose nothing. It goes only where we save it.
 
 ## What does this app keep on our phone?
 

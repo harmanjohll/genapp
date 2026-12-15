@@ -50,6 +50,14 @@ Needed: first session
 - Does it say what the course is, as you would say it to a colleague?
 - Who it is for: is anyone missing?
 
+## map.md
+
+Shows at: #/map
+Needed: first session
+
+- New in v0.66. The whole course on one page, as you asked: the ninety days with each group down its own side and the moves in the middle, the shape of each day from the run sheet, what each move holds, counted, and how a try is traced to a certificate. The drawings come from the other files, so only the captions are ours. Do they say what the course is, as you would show it to a colleague?
+- The three day group's Day 1 sits beside the opening as well as moves 1 and 2, since it runs the opening slides first. Is that how you see Day 1?
+
 ## course/outcomes.md
 
 Shows at: #/read/course/outcomes
@@ -155,6 +163,7 @@ Needed: move 1
 - New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four moves: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside move 1's slide 5?
 - New in v0.58. An eighth picture, How do we teach it our own voice?, draws move 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
 - New in v0.63. A ninth picture, What happens once it is live?, carries on from the five steps to a live link with the five that follow, from move 5's slides 7 to 10: live with a link, one colleague tries it, time saved or added, three lines of help, and three minutes at day 90. The captions are ours, from the slides. Shall it go on slide 9, under the three lines task?
+- New in v0.66. A tenth picture, How is what we do traced?, steps from what we try to a dated try on the phone, Your record, a certificate and a backup file, from build time's last slide and the record's own words. Is it how you would explain the trace to a leader who asks what the app keeps?
 - New in v0.64. The voice picture's first step now takes the names out of published pieces (F58), and the last of the five steps to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
 
 ## toys.md

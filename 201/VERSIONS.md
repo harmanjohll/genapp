@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.66 (15 Dec 2026): the course at a glance
+
+- Harman asked for a full schematic he can view of what the course will be like. The course at a glance, at #/map, draws the whole course on one page in four drawings: the ninety days, with each group down its own side and the moves in the middle, level with the sessions that work on them; the shape of a day, with each format on the run sheet drawn to the length of its blocks on one clock; what each move holds, with its slides, pictures, toy problems, practice tasks and check questions counted; and how a try is traced to a certificate.
+- Every drawing is made from the files the rest of the app reads, so a new toy problem, a moved session or a longer block shows there on its own. Every part opens what it stands for, and each drawing has its parts in words. The menu and the course pages link to it.
+- How is what we do traced? is also the tenth picture, a step at a time: what we try, kept with its date, Your record, a certificate, and a backup we keep.
+- A new check holds each drawing to its files, counted on their own, and fails if a word spills out of its box.
+- Harman's four calls are in decision 61, and audits now come every five versions (decision 62), so audit 68 is next.
+
+Try it: #/map
+
 ## v0.65 (14 Dec 2026): facts to check again before their session
 
 - Audit 63 found ten facts in the decks dated when they were checked, in December 2026, with nothing to say when they fall due, though the sessions that use them run to July 2027 (F60). The most fragile is move 2's slide on where to switch off training in four tools.

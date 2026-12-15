@@ -788,7 +788,8 @@ try {
 
         const links = await p.evaluate(() =>
           [...document.querySelectorAll('a[href], link[href], script[src], img[src], source[src]')]
-            .map((el) => el.href || el.src)
+            // A link in a drawing holds its address as an SVG value, so it is read from the attribute (v0.66).
+            .map((el) => { const u = el.href || el.src; return typeof u === 'string' ? u : new URL(el.getAttribute('href'), location.href).href; })
             .filter((u) => u.startsWith(location.origin)));
         const broken = [];
         for (const link of new Set(links)) {
@@ -822,6 +823,7 @@ try {
   await toysFlow();
   await ladderFlow();
   await diagramsFlow();
+  await mapFlow();
   await recordFlow();
   await certificateFlow();
   await todayMenuFlow();
@@ -2368,10 +2370,11 @@ async function diagramsFlow() {
     await p.click('[data-reveal]');
     await p.waitForSelector('#ask-answer:not([hidden]) .slide-picture[data-picture="loop"]', { timeout: 5000 }).catch(() => problems.push('the loop does not show with the answer'));
 
-    // Moves 1 and 3 link to their pictures; the keep screen links to the schema.
+    // Each move links to its pictures, and the keep screen to the schema. A picture for no move, such as how a try is
+    // traced, is linked from the course at a glance instead (v0.66).
     await openScreen(p, `#/moves`);
     await p.waitForSelector('.move-card');
-    for (const [n, id] of pictures.filter((d) => SHAPES[d.id]).map((d) => [Number(d.move), d.id])) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
+    for (const [n, id] of pictures.filter((d) => SHAPES[d.id] && d.move).map((d) => [Number(d.move), d.id])) if (!(await p.$(`.move-card:nth-child(${n}) a[href="#/diagrams/${id}"]`))) problems.push(`move ${n} does not link to the ${id} picture`);
     await openScreen(p, `#/keep`);
     await p.waitForSelector('[data-keep-backup]');
     if (!(await p.$('main a[href="#/diagrams/keeps"]'))) problems.push('the keep screen does not link to what the app keeps');
@@ -2390,6 +2393,123 @@ async function diagramsFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     pictures: each builds a step at a time, and the schema counts what this phone holds', problems); else pass('flow     pictures: each builds a step at a time, and the schema counts what this phone holds');
+}
+
+// The course at a glance (v0.66): every drawing is held to the files it is drawn from, counted here on their own, so a
+// drawing cannot drift from the course. Nothing spills out of its box, every part opens a screen, and each drawing has
+// its parts in words.
+async function mapFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const read = (f) => readFileSync(join(APP, 'content', f), 'utf8').replace(/\r/g, '');
+  const rowsOf = (sec) => sec.split('\n').filter((l) => /^\|/.test(l)).slice(2).map((l) => l.split('|').map((c) => c.trim()));
+  try {
+    const ids = [...read('map.md').matchAll(/^Id:\s*([a-z]+)\s*$/gm)].map((m) => m[1]);
+    await openScreen(p, '#/map');
+    await p.waitForSelector('.cm-part');
+    const parts = await p.$$eval('.cm-part', (els) => els.map((e) => e.dataset.map));
+    if (JSON.stringify(parts) !== JSON.stringify(ids)) problems.push(`the drawings are ${parts.join(', ')}, where map.md names ${ids.join(', ')}`);
+
+    // The ninety days: one box for each session that has moves, an opening or a showcase, and its name in the box.
+    const sessions = read('schedule.md').split(/^## /m).slice(1).flatMap((sec) => rowsOf(sec).map((c) => ({ name: c[1], moves: c[5] })));
+    const drawn = sessions.filter((x) => x.moves || /opening|showcase/i.test(x.name));
+    const lanes = await p.$$eval('a.cm-lane', (els) => els.map((e) => e.getAttribute('aria-label')));
+    if (lanes.length !== drawn.length) problems.push(`the ninety days draw ${lanes.length} sessions, where the schedule has ${drawn.length} with a move, an opening or a showcase`);
+    for (const x of drawn) if (!lanes.some((l) => l.includes(`. ${x.name}, `))) problems.push(`${x.name} is not drawn in the ninety days`);
+    const stages = new Set(sessions.map((x) => (x.name.match(/showcase.*\bday (30|60|90)\b/i) || [])[1]).filter(Boolean));
+    const rows = await p.$$eval('a.cm-row', (els) => els.map((e) => e.getAttribute('href')));
+    if (rows.length !== 1 + 5 + stages.size) problems.push(`the middle of the ninety days has ${rows.length} rows, where it needs the opening, five moves and ${stages.size} showcases`);
+    for (let n = 1; n <= 5; n++) if (!rows.includes(`#/slides/move${n}`)) problems.push(`move ${n} in the ninety days does not open its slides`);
+    const overlap = await p.evaluate(() => {
+      const out = [];
+      const boxes = [...document.querySelectorAll('a.cm-lane rect')].map((r) => ({ b: r.getBBox(), n: r.parentNode.getAttribute('aria-label') }));
+      for (const a of boxes) for (const b of boxes) if (a !== b && a.b.x === b.b.x && a.b.y < b.b.y + b.b.height && b.b.y < a.b.y + a.b.height) out.push(`${a.n} overlaps ${b.n}`);
+      return out;
+    });
+    problems.push(...overlap);
+
+    // A day: one column for each format on the run sheet with a table, one block for each of its rows that takes time.
+    const sheet = read('runsheet.md').split(/^## /m).slice(1).map((sec) => {
+      const r = rowsOf(sec);
+      return { title: sec.split('\n')[0].trim(), n: r.length, blocks: r.length - (r.length && /^close$/i.test(r[r.length - 1][2]) ? 1 : 0) };
+    }).filter((x) => x.n >= 2);
+    const days = await p.$$eval('g.cm-day', (els) => els.map((e) => ({ label: e.dataset.title, blocks: e.querySelectorAll('rect.cm-b').length, head: e.querySelector('a.cm-day-head')?.getAttribute('href') || '' })));
+    if (days.length !== sheet.length) problems.push(`a day draws ${days.length} formats, where the run sheet has ${sheet.length} with a table`);
+    for (const [i, x] of sheet.entries()) {
+      const d = days[i];
+      if (!d || d.label !== x.title) problems.push(`${x.title} is not drawn in a day`);
+      else if (!/^#\/read\/runsheet\/[a-z0-9]+$/.test(d.head)) problems.push(`${x.title}'s heading in a day does not open its run sheet`);
+      else if (d.blocks !== x.blocks) problems.push(`${x.title} draws ${d.blocks} blocks, where the run sheet has ${x.blocks}`);
+    }
+    if ((await p.$$('.cm-key li')).length !== 3) problems.push('a day has no key to its three kinds of block');
+
+    // Each move: its slides, pictures, toy problems, practice tasks and check questions, counted from the content.
+    const { parseToys } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
+    const { parseDiagrams } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
+    const { parseChecks } = await import(pathToFileURL(join(APP, 'assets/checks.js')).href);
+    const toyList = parseToys(read('toys.md')).toys;
+    const picList = parseDiagrams(read('diagrams.md')).list;
+    const checkList = parseChecks(read('checks.md')).checks;
+    const tasks = read('practice.md').split(/^## /m).slice(1).map((t) => Number((t.match(/^Move:\s*(\d)/m) || [])[1]));
+    const cells = await p.$$eval('.cm-cell', (els) => els.map((e) => ({ n: Number(e.querySelector('text').textContent), href: e.getAttribute('href') || '' })));
+    const names = ['slides', 'pictures', 'toy problems', 'practice tasks', 'check questions'];
+    for (let n = 1; n <= 5; n++) {
+      const want = [
+        read(`sessions/move${n}.md`).split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length,
+        picList.filter((d) => d.move === n).length,
+        toyList.filter((t) => t.move === n).length,
+        tasks.filter((m) => m === n).length,
+        (checkList.find((c) => c.move === n) || { questions: [] }).questions.length,
+      ];
+      const got = cells.slice((n - 1) * 5, n * 5);
+      want.forEach((w, i) => {
+        if (!got[i] || got[i].n !== w) problems.push(`move ${n} counts ${got[i] ? got[i].n : 'no'} ${names[i]}, where the content has ${w}`);
+        else if (w && !/^#\/[a-z]+\/[a-z0-9]+$/.test(got[i].href)) problems.push(`move ${n}'s ${names[i]} do not open a screen`);
+      });
+    }
+
+    // How a try is traced: the picture, drawn whole, with a link to step through it.
+    if (!(await p.$('.cm-part[data-map=trace] .slide-picture[data-picture=trace] svg[role=img] title')) || !(await p.$('.cm-part[data-map=trace] a[href="#/diagrams/trace"]'))) problems.push('how a try is traced is not drawn whole, with a link to step through it');
+
+    // Nothing spills: every word sits inside its drawing, and inside the box it labels.
+    const spill = await p.evaluate(() => {
+      const out = [];
+      for (const svg of document.querySelectorAll('.cm-svg, .cm-part .slide-picture svg')) {
+        const vb = svg.viewBox.baseVal;
+        for (const t of svg.querySelectorAll('text')) {
+          const bb = t.getBBox();
+          if (bb.x < vb.x - 0.5 || bb.y < vb.y - 0.5 || bb.x + bb.width > vb.x + vb.width + 0.5 || bb.y + bb.height > vb.y + vb.height + 0.5) out.push(`"${t.textContent}" spills out of its drawing`);
+          let box = t.previousElementSibling;
+          while (box && box.tagName.toLowerCase() !== 'rect') box = box.previousElementSibling;
+          if (box && !box.classList.contains('cm-b')) {
+            const r = box.getBBox();
+            if (bb.x < r.x - 0.5 || bb.x + bb.width > r.x + r.width + 0.5) out.push(`"${t.textContent}" is wider than its box`);
+          }
+        }
+      }
+      return out;
+    });
+    problems.push(...spill);
+
+    // In words, and the screen sits among the course pages.
+    if ((await p.$$('.cm-part[data-map=moves] .cm-words li')).length !== 5) problems.push('what each move holds does not say each move in words');
+    if (!(await p.$('main a.button[href="#/moves"]'))) problems.push('the course at a glance does not lead on to the five moves');
+    await openScreen(p, '#/menu');
+    if (!(await p.$('nav a[href="#/map"]'))) problems.push('the menu does not link to the course at a glance');
+    await openScreen(p, '#/map');
+    await p.waitForSelector('.cm-part');
+    const v = await axeScan(p);
+    if (v.length) problems.push(...v.map((x) => `axe on the course at a glance: ${x}`));
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     the course at a glance: every drawing held to the files it comes from', problems); else pass('flow     the course at a glance: every drawing held to the files it comes from');
 }
 
 // Your record: what was done and when, from what the phone keeps, in a file with none of what was written;

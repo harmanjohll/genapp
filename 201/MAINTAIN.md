@@ -30,7 +30,7 @@ What it skips: nothing in the app. It cannot judge whether the words say what Ha
 - `assets/`: the app itself, in plain JavaScript modules and style sheets. `app.js` routes each address to its screen. `app.css` holds the styles every screen shares; the screens opened now and then keep theirs in sheets of their own (`scored.css`, `record.css`, `pictures.css` and `review.css`), which load with their screens, so a style for one of them goes in its sheet.
 - `tools/check.mjs`: the checks. A flow moves between screens with its `openScreen` helper, which waits until the app has drawn the new screen. `tools/ship.sh`: the release script above.
 - `docs/decisions.md`: every decision since the brief, and why. It wins where the brief differs. Please add one for any change that touches data or security.
-- `audits/`: an audit after every seventh version, each led by a different reader of the course.
+- `audits/`: an audit after every fifth version (every seventh up to audit 63), each led by a different reader of the course.
 - `VERSIONS.md`: what each version changed, newest first. `PORTABILITY.md`: what moves, and how, when the course leaves GitHub Pages for Cloudflare.
 - `index.html`: the one page every screen draws in, with the version in its footer. `manifest.webmanifest`: what a phone needs to keep the app on its Home Screen.
 - `HANDOFF.md`: the brief, kept as Harman wrote it. `CLAUDE.md`: the working rules.
