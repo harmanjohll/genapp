@@ -16,7 +16,7 @@ A tool answers once, whereas an agent keeps going until the work is done. It is 
 We write the goal before it starts: what we want made, and for whom, with the check and the finish line written in.
 
 ### Plan
-The agent plans the steps it will take.
+The agent plans the actions it will take.
 
 ### Act
 It does the work, such as drafting, searching or counting.
@@ -256,7 +256,7 @@ Holds: Your journal entries and learning logs, each with its date, its session a
 Leaves: Only in a backup you make, or an entry you copy to share yourself.
 
 ### plans
-Holds: Your 30, 60 and 90 day plans, with the goal, the steps, how far along each is, and when you last changed it.
+Holds: Your 30, 60 and 90 day plans, with the goal, the actions, how far along each is, and when you last changed it.
 Leaves: Only in a backup you make.
 
 ### showcase

@@ -11,7 +11,7 @@
 //    and an axe scan for WCAG 2.1 A and AA.
 // 3. flows/: what a leader, a facilitator and Harman do, end to end, one file to an area, with a live room of 100
 //    simulated phones on a local relay. What Today loads before a tap stays under 250 KB. flows/policy.mjs checks
-//    that the page's security policy blocks what it should.
+//    that the page's security policy blocks what it should, and flows/listen.mjs keeps the screen reader guide true.
 // lib.mjs holds what every file shares. env.mjs serves the site, runs the relay and the browser, and opens screens.
 // A new flow goes in the file for its area, as an exported function, and gets one line below.
 
@@ -27,6 +27,7 @@ import { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, openingFlow, slowLineF
 import { todayMenuFlow, resetFlow, weightFlow, askFlow } from './check/flows/today.mjs';
 import { liveFlow, fallbackFlow } from './check/flows/live.mjs';
 import { policyCheck } from './check/flows/policy.mjs';
+import { listenFlow } from './check/flows/listen.mjs';
 
 try {
   await pages();
@@ -52,6 +53,7 @@ try {
   await liveFlow();
   await fallbackFlow();
   await policyCheck();
+  await listenFlow();
 } finally {
   await close();
 }

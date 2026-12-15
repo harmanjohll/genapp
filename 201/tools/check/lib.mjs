@@ -52,7 +52,7 @@ export function moveWords(text) {
 
 // Step means one of the five, and nothing else (v0.72): the 101's five actions put a tool live, a picture builds
 // part by part, a plan has actions, and Today shows what to do next.
-export const OTHER_STEP = /\bstep by step\b|\ba step at a time\b|\bnext steps?\b|\bone step further\b|\bsteps (?:to ship|to get there|from the 101|from one file|from a live link|from step|under)\b|\b(?:[Ff]irst|[Ss]econd|[Tt]hird) step\b|\bstep through\b|\b[Ss]mall steps\b|\bYour steps\b|\b(?:[Ff]ive|[Ff]our|[Ss]ix) steps and\b/;
+export const OTHER_STEP = /\bstep by step\b|\ba step at a time\b|\bnext steps?\b|\bone step further\b|\bsteps (?:to ship|to get there|from the 101|from one file|from a live link|from step|under)\b|\b(?:[Ff]irst|[Ss]econd|[Tt]hird) step\b|\bstep through\b|\b[Ss]mall steps\b|\bYour steps\b|\b(?:[Ff]ive|[Ff]our|[Ss]ix) steps and\b|\bplans (?:the|its) steps\b|\bthe goal, the steps\b|\bthe steps and the finish line\b|\bfour steps you\b/;
 export function otherSteps(text) {
   return text.split('\n').filter((line) => OTHER_STEP.test(line.replace(/#\/\S*/g, ''))).map((line) => `a step that is not one of the five: "${clip(line)}"`);
 }

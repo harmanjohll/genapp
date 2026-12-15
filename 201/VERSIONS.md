@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.78 (15 Dec 2026): a guide for a tester with a screen reader
+
+- For the person who listens on a real phone (audit 73, F12). `docs/screen_reader.md` says how to turn on VoiceOver or TalkBack, then walks twelve screens. Each says where to go, what we hear first, what to try and what to listen for. It is marked PROVISIONAL for Harman.
+- A new check opens each screen the guide names, and fails if the focus lands anywhere but the heading it says we hear. It also fails if the guide quotes a line the app no longer says.
+- A step is one of the five (decision 65). Four lines still used it for something else: an agent now plans its actions, a skill's description names the goal, the actions and the finish line, and a plan holds actions. The step check now knows those phrases.
+
+Try it: #/diagrams/loop
+
 ## v0.77 (15 Dec 2026): the checks in files by area
 
 - For the next person to keep the course (audit 73, F74). The 3,400 lines of checks are now a short file that runs them, and a folder of files by area: the content files, every screen, and the flows for the leader, the slides, the review list, the scored work, the pictures, Today, the live room and the security policy.

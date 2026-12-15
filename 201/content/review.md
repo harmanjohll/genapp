@@ -277,7 +277,7 @@ Needed: step 1
 
 - New in v0.31, from your call that a full day builds in the afternoon. Two blocks of 45 minutes, with a check in between: is that the shape you want?
 - Is 20 minutes enough for someone at another table to try each build?
-- The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
+- The walking in and walking out polls ask how ready our build is to try at school. Are these the four answers you would offer?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
 - Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
 - New in v0.57. The last slide now tells the room that Today shows what to do next on each step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?

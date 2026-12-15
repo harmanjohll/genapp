@@ -7,7 +7,7 @@ Step: 3
 
 ## We hand over the work, and we keep the check
 
-In step 2, we asked for one thing at a time. This hour, we hand a whole task to an agent, which plans the steps, does the work, checks itself, and goes round again until the work is done.
+In step 2, we asked for one thing at a time. This hour, we hand a whole task to an agent, which plans its actions, does the work, checks itself, and goes round again until the work is done.
 
 Our part sits at both ends. We write the goal and the check before it starts, and we bring our own judgement when the work comes back to us.
 
@@ -137,7 +137,7 @@ Time: 10 minutes
 Task: 10 minutes. Pick one usual task from your week that an agent could run, and plan the handover with the four habits from AI Fluency.
 
 - Delegation: what we hand over, and what stays with us.
-- Description: the goal, the steps and the finish line, written so that a stranger could follow them.
+- Description: the goal, the actions and the finish line, written so that a stranger could follow them.
 - Discernment: the check that comes back to us, and when it comes.
 - Diligence: where it runs, and who answers for the result.
 
