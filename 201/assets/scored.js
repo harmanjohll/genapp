@@ -4,6 +4,7 @@
 // The tries themselves are kept by tries.js, one key for each kind.
 
 import { esc } from './md.js';
+import { store } from './store.js';
 import { best, passMark, day, time, scoreText } from './tries.js';
 
 // A short mark of an item's words, kept with each try, so a look back marks only a try on the item as it stands.
@@ -90,6 +91,34 @@ export function allPicked(main, form, picks, ask) {
   main.querySelector('#check-error').textContent = `Please ${ask} ${gap + 1} before we check${left > 1 ? `, and ${left - 1} more after it` : ''}.`;
   form.querySelector(`[data-q="${gap}"] input`)?.focus();
   return false;
+}
+
+// A try cut short waits on this phone until it is checked (v0.120, audit 118, F107), so a bell between meetings costs
+// nothing. One key, halfway, holds the picks made so far on each item started, with the item's mark, so a changed
+// item starts afresh. Checking the try clears it, and so does Start afresh. A pick of -1 is none yet; on a flag
+// problem each line is 0 or 1. The picks are the same numbers a checked try keeps, and never leave the phone.
+export const halfway = {
+  get(id, v, n) {
+    const h = (store.get('halfway', {}) || {})[id];
+    return h && h.v === v && Array.isArray(h.picks) && h.picks.length === n ? h.picks : null;
+  },
+  put(id, v, picks, any) {
+    const all = store.get('halfway', {}) || {};
+    if (any) all[id] = { v, picks, at: new Date().toISOString() };
+    else delete all[id];
+    store.set('halfway', all);
+  },
+  drop(id) {
+    const all = store.get('halfway', {}) || {};
+    if (!(id in all)) return;
+    delete all[id];
+    if (Object.keys(all).length) store.set('halfway', all); else store.remove('halfway');
+  },
+};
+// Picks kept from earlier, put back on the form, with a line to say so.
+export function restorePicks(form, picks, put) {
+  picks.forEach((p, k) => put(k, p));
+  form.insertAdjacentHTML('beforebegin', '<p class="aside halfway-note" role="status">We kept the picks you made earlier on this phone, so let\'s carry on where we left off.</p>');
 }
 
 // After a try is saved: the score, the result, and two ways on, to look back at this try or to try again.

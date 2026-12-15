@@ -474,3 +474,89 @@ export async function certificateFlow() {
   if (problems.length) fail('flow     the certificate: completion only, dated, the name never kept, and printed alone', problems);
   else pass('flow     the certificate: completion only, dated, the name never kept, and printed alone');
 }
+
+// ---------- A try cut short waits on the phone until it is checked (v0.120, audit 118, F107) ----------
+// Half a toy problem, half a check and two lines of a flag problem, then a trip to Today and back: each comes back as
+// it was, coloured, with a line to say so. Checking clears it, Try again starts empty, a changed item starts afresh,
+// and Start afresh names it and clears it.
+export async function halfwayFlow() {
+  const problems = [];
+  const errs = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  const on = `?group=days&on=${dayAfter(DATES.days[0])}`;
+  const open = async (hash) => {
+    await openScreen(p, `${on}${hash}`);
+    await p.waitForSelector('main form');
+  };
+  const held = () => p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:halfway') || '{}')).sort().join(', '));
+  try {
+    await openScreen(p, '#/toys');
+    const sortToy = (await p.getAttribute('main a[href^="#/toys/"]', 'href')).replace('#/toys/', '');
+    const toys = await p.$$eval('main a[href^="#/toys/"]', (l) => l.map((a) => a.getAttribute('href').replace('#/toys/', '')));
+    let flagToy = '';
+    for (const id of toys) {
+      await open(`#/toys/${id}`);
+      if (await p.locator('main input[type=checkbox]').count()) { flagToy = id; break; }
+    }
+    if (!flagToy) problems.push('found no toy problem that flags lines');
+    const cases = [[`#/toys/${sortToy}`, 'sort'], ['#/checks/move1', 'check'], ...(flagToy ? [[`#/toys/${flagToy}`, 'flag']] : [])];
+    for (const [hash, kind] of cases) {
+      await open(hash);
+      if (await p.locator('.halfway-note').count()) problems.push(`${hash} says picks were kept before any were made`);
+      if (kind === 'flag') { await p.locator('main input[type=checkbox]').nth(0).check(); await p.locator('main input[type=checkbox]').nth(2).check(); }
+      else for (let i = 0; i < 2; i++) await p.locator('main fieldset').nth(i).locator('label').nth(1).click();
+      const made = await p.$$eval('main form input:checked', (l) => l.map((x) => `${x.name}=${x.value}`).join(' '));
+      await openScreen(p, `${on}#/today`);
+      await open(hash);
+      const back = await p.$$eval('main form input:checked', (l) => l.map((x) => `${x.name}=${x.value}`).join(' '));
+      if (back !== made) problems.push(`${hash}: picked ${made}, and after a trip to Today it holds "${back}"`);
+      if ((await p.$$eval('main .chose, main .flagged', (l) => l.length)) !== 2) problems.push(`${hash}: the kept picks are not coloured as picked`);
+      if (!/We kept the picks you made earlier/.test((await p.textContent('.halfway-note').catch(() => '')) || '')) problems.push(`${hash}: no line says the picks were kept`);
+    }
+    const all = cases.map(([h]) => h.replace('#/', '').replace(/^checks\//, 'checks/')).sort().join(', ');
+    if ((await held()) !== all) problems.push(`the phone holds halfway picks for "${await held()}", want ${all}`);
+    // Checking the try clears it, and Try again starts empty.
+    await open('#/checks/move1');
+    const n = await p.locator('main fieldset').count();
+    for (let i = 0; i < n; i++) await p.locator('main fieldset').nth(i).locator('label').first().click();
+    await p.click('main button[type=submit]');
+    await p.waitForSelector('#check-result:not([hidden])');
+    if ((await held()).includes('checks/move1')) problems.push('a checked try still holds its halfway picks');
+    await p.click('[data-again]');
+    await p.waitForSelector('main form button[type=submit]');
+    if ((await p.$$eval('main form input:checked', (l) => l.length)) || (await p.locator('.halfway-note').count())) problems.push('Try again does not start empty');
+    // A changed item starts afresh: its picks were for words that are no longer there.
+    const c2 = await newContext({ viewport: { width: 390, height: 844 } });
+    const q = await c2.newPage();
+    await openScreen(q, `${on}#/toys/${sortToy}`);
+    await q.waitForSelector('main form');
+    await q.locator('main fieldset').nth(0).locator('label').nth(1).click();
+    const src = readFileSync(join(APP, 'content/toys.md'), 'utf8');
+    const at = src.indexOf(`\nId: ${sortToy}\n`);
+    const changed = at < 0 ? src : src.slice(0, at) + src.slice(at).replace(/^### (.+)$/m, '### $1, changed');
+    if (changed === src) problems.push(`could not change an item of ${sortToy}`);
+    await c2.route('**/content/toys.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown; charset=utf-8', body: changed }));
+    await openScreen(q, `${on}#/today`);
+    await openScreen(q, `${on}#/toys/${sortToy}`);
+    await q.waitForSelector('main form');
+    if ((await q.$$eval('main form input:checked', (l) => l.length)) || (await q.locator('.halfway-note').count())) problems.push('picks made before a toy problem changed come back on the changed one');
+    await c2.close();
+    // Start afresh names a try started, and clears it with the rest.
+    await openScreen(p, `${on}#/reset`);
+    await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+    if (!/tr(y|ies) started and not yet checked/.test(await p.textContent('main'))) problems.push('Start afresh does not name a try started and not yet checked');
+    const v = await axeScan(p);
+    if (v.length) problems.push(...v.map((x) => `axe on Start afresh: ${x}`));
+    await open(`#/toys/${sortToy}`);
+    const axeBack = await axeScan(p);
+    if (axeBack.length) problems.push(...axeBack.map((x) => `axe on a toy problem with picks kept: ${x}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     a try cut short waits on the phone until it is checked, then goes';
+  if (problems.length) fail(name, problems); else pass(name);
+}

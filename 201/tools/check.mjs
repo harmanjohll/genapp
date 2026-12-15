@@ -43,7 +43,7 @@ const { close } = await import('./check/env.mjs');
 const { flows, termsFlow, passFlow } = await import('./check/flows/leader.mjs');
 const { pptxFlow, focusBarFlow } = await import('./check/flows/slides.mjs');
 const { reviewFlow, runsheetFlow } = await import('./check/flows/review.mjs');
-const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow } = await import('./check/flows/scored.mjs');
+const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow, halfwayFlow } = await import('./check/flows/scored.mjs');
 const { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, spacingFlow, openingFlow, slowLineFlow } = await import('./check/flows/pictures.mjs');
 const { todayMenuFlow, followFlow, resetFlow, weightFlow, askFlow, weeksAskFlow } = await import('./check/flows/today.mjs');
 const { liveFlow, fallbackFlow, relayCheckFlow, chat1Flow } = await import('./check/flows/live.mjs');
@@ -69,6 +69,7 @@ try {
   await slowLineFlow();
   await recordFlow();
   await certificateFlow();
+  await halfwayFlow();
   await todayMenuFlow();
   await followFlow();
   await resetFlow();

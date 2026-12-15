@@ -304,6 +304,10 @@ Leaves: Only in a backup you make, or your record if you send it.
 Holds: Every try at the toy problems, with when you tried it, your score and the answers you picked.
 Leaves: Only in a backup you make, or your record if you send it.
 
+### halfway
+Holds: The answers picked so far on a toy problem or knowledge check you started and have not checked yet, so a bell between meetings does not cost you the try. They go once you check it.
+Leaves: Never.
+
 ### polls
 Holds: Your answers to the polls in the session slides.
 Leaves: In a live session, the choice you tap goes to the room under a random number, never with a name.
