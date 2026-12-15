@@ -1,0 +1,498 @@
+// What a leader does on the phone, end to end: the journal, the slides, plans, practice, the calendar,
+// the showcase, and keeping work safe.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { APP, pass, fail, writingProblems, clip } from '../lib.mjs';
+import { decodeQr, readIcs, icsLineProblems } from '../content.mjs';
+import { newContext, openScreen } from '../env.mjs';
+
+// ---------- flows: what a leader does, end to end ----------
+
+export async function flows() {
+  // Journal: write, read back, edit, back up, delete, restore, survive a reload.
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  const go = async (hash) => { await openScreen(p, `?on=2027-02-23${hash}`); };
+  const count = () => p.locator('.entry').count();
+  try {
+    await openScreen(p, `?group=days&on=2027-02-23#/journal/log`);
+    await p.click('button[type=submit]');
+    if (!(await p.textContent('#journal-error')).trim()) problems.push('an empty entry saved without a message');
+    const boxes = p.locator('textarea');
+    await boxes.nth(0).fill('Built a parent reply skill.');
+    await boxes.nth(1).fill('It drafted well; it missed one urgent request.');
+    await boxes.nth(2).fill('Add an urgency check. Try it with my VP.');
+    const session = await p.locator('#j-session').inputValue();
+    if (session !== 'Day 1') problems.push(`session picker chose "${session}", want "Day 1"`);
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.entry');
+    if ((await count()) !== 1) problems.push('the new entry is not in the list');
+
+    await p.click('.entry a');
+    await p.waitForSelector('#journal-form');
+    await p.locator('textarea').nth(0).fill('Built a parent reply skill, version 2.');
+    await p.click('button[type=submit]');
+    await p.waitForSelector('.entry');
+    if (!(await p.textContent('.entry-text')).includes('version 2')) problems.push('an edit did not save');
+
+    await go('#/journal');
+    if ((await count()) !== 1) problems.push('the entry did not survive a reload');
+
+    await p.click('summary:has-text("Keep or move")');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-export=backup]')]);
+    const backupPath = await dl.path();
+    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
+    if (backup.entries?.length !== 1) problems.push('the backup does not hold the entry');
+    const [dlText] = await Promise.all([p.waitForEvent('download'), p.click('[data-export=text]')]);
+    if (!readFileSync(await dlText.path(), 'utf8').includes('urgency check')) problems.push('the text download is missing the entry');
+
+    await p.click('.entry a');
+    await p.waitForSelector('[data-delete]');
+    p.once('dialog', (d) => d.accept());
+    await p.click('[data-delete]');
+    await p.waitForSelector('h1:has-text("Your journal")');
+    if ((await count()) !== 0) problems.push('delete did not remove the entry');
+
+    await p.click('summary:has-text("Keep or move")');
+    await p.setInputFiles('[data-restore]', backupPath);
+    await p.waitForSelector('.entry');
+    if ((await count()) !== 1) problems.push('restore did not bring the entry back');
+    if (!/Restored 1 entry/.test(await p.textContent('main [role=status]'))) problems.push('restore gave no message');
+
+    await p.setInputFiles('[data-restore]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') });
+    await p.waitForFunction(() => /not a journal backup/.test(document.querySelector('main [role=status]').textContent));
+    if ((await count()) !== 1) problems.push('a bad file changed the journal');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  await ctx.close();
+  if (problems.length) fail('flow     journal', problems); else pass('flow     journal');
+
+  // Slides: open from Today on a session day, answer a poll, move with the keyboard, keep the card.
+  const sp = [];
+  const c2 = await newContext({ viewport: { width: 390, height: 844 } });
+  const q = await c2.newPage();
+  const qerr = [];
+  q.on('pageerror', (e) => qerr.push(e.message));
+  try {
+    await openScreen(q, `?group=days&on=2027-02-23`);
+    await q.click('a:has-text("Open the slides")');
+    await q.waitForSelector('.slide-count');
+    if ((await q.textContent('.slide-count')).trim() !== '1 of 12') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
+    await q.keyboard.press('ArrowRight');
+    await q.waitForSelector('[data-poll]');
+    await q.click('.poll .choice >> nth=1');
+    await q.reload({ waitUntil: 'networkidle' });
+    if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
+    await openScreen(q, `?on=2027-02-23#/slides/move1/12`);
+    await q.click('#card-form button[type=submit]');
+    if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
+    await q.fill('#c-0', 'Drafting a newsletter from public dates');
+    await q.fill('#c-2', 'Telling a parent about a sanction');
+    await q.click('#card-form button[type=submit]');
+    await q.waitForSelector('#card-form [role=status] a');
+    await q.click('#card-form [role=status] a');
+    await q.waitForSelector('.entry');
+    if (!/Take home card/.test(await q.textContent('.entry-meta'))) sp.push('the card is not in the journal');
+    await q.click('.entry a');
+    await q.waitForSelector('#journal-form');
+    if ((await q.inputValue('textarea >> nth=2')) !== 'Telling a parent about a sanction') sp.push('the card opens in the journal without its answers');
+    await openScreen(q, `#/slides/nothere/1`);
+    if (!/not here/.test(await q.textContent('h1'))) sp.push('a missing deck does not say so');
+  } catch (e) {
+    sp.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (qerr.length) sp.push(...qerr.map((e) => `page error: ${e}`));
+  await c2.close();
+  if (sp.length) fail('flow     slides', sp); else pass('flow     slides');
+
+  // Plans: set a goal and steps, tick a step, survive a reload, travel in a backup, clear a plan.
+  const pl = [];
+  const c3 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const r = await c3.newPage();
+  const rerr = [];
+  r.on('pageerror', (e) => rerr.push(e.message));
+  try {
+    await openScreen(r, `?group=days#/plans`);
+    if ((await r.locator('.plan').count()) !== 3) pl.push('the plans screen does not show three stages');
+    await r.click('a[href="#/plans/30"]');
+    await r.waitForSelector('#plan-form');
+    await r.click('#plan-form button[type=submit]');
+    if (!(await r.textContent('#plan-error')).trim()) pl.push('an empty plan saved without a message');
+    await r.fill('#p-goal', 'An agent that drafts my weekly staff update');
+    await r.fill('#p-s0', 'Pick the task');
+    await r.fill('#p-s1', 'Write the skill');
+    await r.click('#plan-form .choice:has-text("Under way")');
+    await r.click('#plan-form button[type=submit]');
+    await r.waitForSelector('[data-step]');
+    if (!/Under way/.test(await r.textContent('.plan >> nth=0'))) pl.push('the plan does not show it is under way');
+    await r.click('.steps .choice >> nth=0');
+    if (!/1 of 2 done/.test(await r.textContent('[data-count="30"]'))) pl.push('ticking a step did not update the count');
+    if (!/Saved/.test(await r.textContent('#plans-status'))) pl.push('ticking a step gave no message');
+    await r.reload({ waitUntil: 'networkidle' });
+    if (!(await r.isChecked('[data-step="30/0"]'))) pl.push('a ticked step did not survive a reload');
+
+    await openScreen(r, `#/journal`);
+    await r.click('summary:has-text("Keep or move")');
+    const [dl] = await Promise.all([r.waitForEvent('download'), r.click('[data-export=backup]')]);
+    const backupPath = await dl.path();
+    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
+    if (backup.plans?.['30']?.steps?.[0]?.done !== true) pl.push('the backup does not hold the plan');
+    await r.evaluate(() => localStorage.removeItem('201:plans'));
+    await r.reload({ waitUntil: 'networkidle' });
+    await r.click('summary:has-text("Keep or move")');
+    await r.setInputFiles('[data-restore]', backupPath);
+    await r.waitForFunction(() => /and 1 plan/.test(document.querySelector('main [role=status]').textContent));
+    await openScreen(r, `#/plans/30`);
+    if ((await r.inputValue('#p-s1')) !== 'Write the skill') pl.push('the restored plan lost its steps');
+
+    for (const id of ['#p-goal', '#p-s0', '#p-s1']) await r.fill(id, '');
+    await r.click('#plan-form button[type=submit]');
+    await r.waitForSelector('.plan');
+    if (await r.locator('[data-step]').count()) pl.push('clearing a plan left its steps');
+  } catch (e) {
+    pl.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (rerr.length) pl.push(...rerr.map((e) => `page error: ${e}`));
+  await c3.close();
+  if (pl.length) fail('flow     plans', pl); else pass('flow     plans');
+
+  // Practice: open a task from the list, copy a prompt and the made up file, download it, tick the task, keep the tick.
+  const pr = [];
+  const c4 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const s4 = await c4.newPage();
+  const serr = [];
+  s4.on('pageerror', (e) => serr.push(e.message));
+  try {
+    await openScreen(s4, `?group=days&on=2027-02-23#/today`);
+    if (!(await s4.locator('a[href="#/practice/move1"]').count())) pr.push('Today on a move 1 day does not point to its practice task');
+    await openScreen(s4, `#/practice`);
+    if ((await s4.locator('.task').count()) !== 5) pr.push('the list does not show five tasks');
+    await s4.click('a[href="#/practice/move3"]');
+    await s4.waitForSelector('.task-steps blockquote');
+    await s4.click('.copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    if (!/three or more replies/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the prompt did not copy');
+    await s4.click('[data-copy-file]');
+    await s4.waitForFunction(() => /whole file/.test(document.querySelector('#copy-note').textContent));
+    const lines = (await s4.evaluate(() => navigator.clipboard.readText())).trim().split('\n').length;
+    if (lines !== 101) pr.push(`the copied survey has ${lines} lines, want 101`);
+    const [dl] = await Promise.all([s4.waitForEvent('download'), s4.click('a[download]')]);
+    if (readFileSync(await dl.path(), 'utf8').trim().split('\n').length !== 101) pr.push('the downloaded survey is not whole');
+    // Go further (v0.46): folded after the finish line, and its prompt copies like the task's.
+    if (await s4.locator('details.further').evaluate((d) => d.open)) pr.push('Go further is open before anyone asks for it');
+    if (!(await s4.locator('.next ~ details.further').count())) pr.push('Go further does not come after When is it done?');
+    await s4.click('details.further summary');
+    await s4.click('details.further .copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    if (!/does not fit a theme/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the Go further prompt did not copy');
+    await s4.click('.next .choice');
+    if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
+    await openScreen(s4, `#/practice`);
+    if (!/Tried/.test(await s4.textContent('.task >> nth=2'))) pr.push('the tick does not show on the list');
+    if (/Tried/.test(await s4.textContent('.task >> nth=0'))) pr.push('an untried task shows as tried');
+  } catch (e) {
+    pr.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (serr.length) pr.push(...serr.map((e) => `page error: ${e}`));
+  await c4.close();
+  if (pr.length) fail('flow     practice', pr); else pass('flow     practice');
+
+  // Calendar: make the file, read it back, then move a date, add a session and drop two, and follow the app's lead.
+  const ca = [];
+  const c5 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  const realSchedule = readFileSync(join(APP, 'content/schedule.md'), 'utf8');
+  let variant = 0;   // 0 as written; 1 Day 2 moves, a Day 4 joins, the day 90 showcase goes; 2 as 1, and Day 3 goes too
+  await c5.route('**/content/schedule.md', (route) => {
+    let body = realSchedule;
+    if (variant >= 1) {
+      body = body.replace('| Day 2 | 2 Mar 2027 |', '| Day 2 | 3 Mar 2027 |')
+        .replace(/^(\| Day 3 \|.*)$/m, '$1\n| Day 4 | 16 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 5 | Bring your build. |')
+        .replace(/^\| Showcase, day 90 \| 6 Jul 2027 \|.*\n/m, '');
+    }
+    if (variant >= 2) body = body.replace(/^\| Day 3 \|.*\n/m, '');
+    route.fulfill({ status: 200, contentType: 'text/markdown; charset=utf-8', body });
+  });
+  const s5 = await c5.newPage();
+  const cerr = [];
+  s5.on('pageerror', (e) => cerr.push(e.message));
+  const open = async (hash) => {
+    await openScreen(s5, `?group=days&on=2026-12-12${hash}`);
+    await s5.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const take = async (selector) => {
+    const [dl] = await Promise.all([s5.waitForEvent('download'), s5.click(selector)]);
+    const body = readFileSync(await dl.path(), 'utf8');
+    return { name: dl.suggestedFilename(), body, events: readIcs(body) };
+  };
+  try {
+    await open('#/today');
+    if (!(await s5.locator('a[href="#/calendar"]', { hasText: 'Put every session in your calendar' }).count())) ca.push('Today does not offer the calendar before it is made');
+    await open('#/schedule');
+    if (!(await s5.locator('a[href="#/calendar"]', { hasText: 'Add every session' }).count())) ca.push('Every session does not offer the calendar');
+    await open('#/calendar');
+    await s5.click('.choice:has-text("Two days before")');
+    const first = await take('#cal-form button[type=submit]');
+    if (first.name !== 'ai_leadership_201_days.ics') ca.push(`the file is named ${first.name}`);
+    ca.push(...icsLineProblems(first.body));
+    const ev = first.events;
+    if (ev.length !== 5) ca.push(`${ev.length} sessions in the file, want 5`);
+    const d1 = ev.find((e) => e.summary === 'AI and Leadership 201: Day 1');
+    if (!d1 || d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') ca.push(`Day 1 runs ${d1 && d1.start} to ${d1 && d1.end}, want 8.30am to 4.30pm Singapore time`);
+    if (ev.some((e) => e.trigger !== '-P2D')) ca.push('the reminder chosen is not the one in the file');
+    if (!d1 || !d1.description.includes('Before it: Pick one task from your week')) ca.push('the Before task is not in the file');
+    if (!d1 || !d1.description.includes('?group=days#/today')) ca.push('the file does not link back to the app with the group');
+    const words = writingProblems(ev.map((e) => [e.summary, e.description, e.location].join('\n')).join('\n'));
+    if (words.length) ca.push(...words.map((w) => `in the file: ${w}`));
+    if (!/ready/.test(await s5.textContent('#cal-status'))) ca.push('making the file gave no message');
+    if (!/Is every session in your calendar/.test(await s5.textContent('h1'))) ca.push('after the file, the screen does not show it as made');
+    await open('#/today');
+    if (await s5.locator('a[href="#/calendar"]').count()) ca.push('Today still points to the calendar after the file is made, with nothing changed');
+
+    variant = 1;
+    await open('#/today');
+    const now = await s5.textContent('.card.next');
+    if (!/Day 2, Day 4 and Showcase, day 90 have changed since you added our sessions/.test(now)) ca.push(`Today does not name the changes: ${clip(now)}`);
+    if (!(await s5.locator('.card.next a[href="#/calendar"]', { hasText: 'Update your calendar' }).count())) ca.push('Today does not link to the update');
+    await open('#/schedule');
+    if (!/have changed since/.test(await s5.textContent('main'))) ca.push('Every session does not name the changes');
+    await open('#/calendar');
+    const items = await s5.locator('.changes li').allTextContents();
+    if (items.length !== 3) ca.push(`${items.length} changes listed, want 3`);
+    if (!items.some((t) => /Day 2 was Tue 2 Mar 2027.*now Wed 3 Mar 2027/.test(t))) ca.push('the moved date does not say what it was and what it is now');
+    if (!items.some((t) => /Showcase, day 90.*no longer/.test(t))) ca.push('the dropped session is not named');
+    if (!(await s5.locator('input[name=reminder][value=two]:checked').count())) ca.push('the reminder chosen before is not kept');
+    const second = await take('#cal-form button[type=submit]');
+    if (second.name !== 'ai_leadership_201_days_changes.ics') ca.push(`the changes file is named ${second.name}`);
+    const got = second.events.map((e) => e.summary.replace('AI and Leadership 201: ', '')).sort().join(', ');
+    if (got !== 'Day 2, Day 4') ca.push(`the changes file holds ${got}, want Day 2, Day 4`);
+    const d2a = ev.find((e) => /Day 2$/.test(e.summary));
+    const d2b = second.events.find((e) => /Day 2$/.test(e.summary));
+    if (!d2a || !d2b || d2a.uid !== d2b.uid) ca.push('Day 2 has a new id, so a calendar cannot tell it is the same session');
+    if (!d2b || d2b.start !== '2027-03-03T00:30:00Z') ca.push('Day 2 is not on its new date in the file');
+    if (!/Is every session in your calendar/.test(await s5.textContent('h1'))) ca.push('after the changes file, the screen still shows changes');
+
+    variant = 2;
+    await open('#/calendar');
+    if ((await s5.locator('.changes li').count()) !== 1) ca.push('a dropped session alone is not listed as one change');
+    if (await s5.locator('#cal-form button[type=submit]').count()) ca.push('with nothing to add, the screen still offers a file');
+    await s5.click('[data-cal-done]');
+    if (!/Thank you/.test(await s5.textContent('#cal-status'))) ca.push('marking the calendar up to date gave no message');
+    await open('#/today');
+    if (await s5.locator('a[href="#/calendar"]').count()) ca.push('Today still shows a change after the calendar is marked up to date');
+  } catch (e) {
+    ca.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (cerr.length) ca.push(...cerr.map((e) => `page error: ${e}`));
+  await c5.close();
+  if (ca.length) fail('flow     calendar', ca); else pass('flow     calendar');
+
+  // Showcase: get ready from Today, fill in the card, show it with a QR code that scans, copy and download it,
+  // carry it in a journal backup to a new phone, and refuse a link or text that could run as script.
+  const sc = [];
+  const c6 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const s6 = await c6.newPage();
+  const sce = [];
+  s6.on('pageerror', (e) => sce.push(e.message));
+  const at = async (q, hash) => {
+    await openScreen(s6, `${q}${hash}`);
+    await s6.waitForFunction(() => !document.querySelector('main[aria-busy]'));
+  };
+  const link = 'https://example.github.io/ccatally/';
+  let backup = '';
+  try {
+    await at('?group=days&on=2027-04-07', '#/today');
+    if (!(await s6.locator('a[href="#/showcase/30"]', { hasText: 'Get your showcase card ready' }).count())) sc.push('Today before the day 30 showcase does not point to the card');
+    await at('', '#/showcase/30');
+    await s6.click('#showcase-form button[type=submit]');
+    if (!(await s6.textContent('#showcase-error')).trim()) sc.push('an empty card saved without a message');
+    await s6.fill('#sc-0', 'A CCA points tally that adds up house points from the forms teachers send. It runs every Friday.');
+    await s6.fill('#sc-1', 'The CCA teacher in charge checks the totals before they go out.');
+    await s6.fill('#sc-2', 'It counted a late form twice; now it flags forms after Thursday.');
+    for (const bad of ['not a link', 'javascript:alert(1)']) {
+      await s6.fill('#sc-link', bad);
+      await s6.click('#showcase-form button[type=submit]');
+      if (!/whole link/.test(await s6.textContent('#showcase-error'))) sc.push(`the link "${bad}" was not refused`);
+    }
+    await s6.fill('#sc-link', link);
+    await s6.click('#showcase-form button[type=submit]');
+    await s6.waitForFunction(() => location.hash === '#/showcase' && !document.querySelector('main[aria-busy]'));
+    if (!/Ready to show/.test(await s6.textContent('.plan >> nth=0'))) sc.push('a full card is not shown as ready');
+    await s6.click('a[href="#/show/30"]');
+    await s6.waitForSelector('.show h1');
+    if ((await s6.textContent('.show h1')).trim() !== 'A CCA points tally that adds up house points from the forms teachers send.') sc.push(`the title is "${(await s6.textContent('.show h1')).trim()}"`);
+    if (!/It runs every Friday/.test(await s6.textContent('.show'))) sc.push('the rest of the first answer is missing');
+    if ((await s6.locator('.show-q').count()) !== 2) sc.push('the other two answers are not shown');
+    if (!/student or staff data/.test(await s6.textContent('[data-show-gate]'))) sc.push('the show screen gives no reminder before the link');
+    if (await s6.isVisible('.show-link')) sc.push('the link and QR code show before the reminder');
+    await s6.click('[data-show-link]');
+    if (!(await s6.isVisible('.show-link svg'))) sc.push('the QR code does not show after the reminder');
+    if (await s6.locator('[data-show-gate]').count()) sc.push('the reminder stays on screen once the link shows');
+    if ((await s6.evaluate(() => document.activeElement?.getAttribute('href'))) !== link) sc.push('focus does not move to the link');
+    const svg = await s6.evaluate(() => document.querySelector('.show-link svg')?.outerHTML || '');
+    if (decodeQr(svg) !== link) sc.push('the QR code does not scan to the link');
+    if ((await s6.getAttribute('.show-link a', 'href')) !== link) sc.push('the link is not shown');
+    await s6.click('[data-show-copy]');
+    await s6.waitForFunction(() => /Copied/.test(document.querySelector('#show-status').textContent));
+    const copied = await s6.evaluate(() => navigator.clipboard.readText());
+    if (!copied.includes('It counted a late form twice') || !copied.includes(`Link: ${link}`)) sc.push('the copied card is not whole');
+    const [dl] = await Promise.all([s6.waitForEvent('download'), s6.click('[data-show-download]')]);
+    if (dl.suggestedFilename() !== '201 showcase day 30.txt' || readFileSync(await dl.path(), 'utf8') !== copied) sc.push('the downloaded card is not the same as the copy');
+    await at('?group=days&on=2027-04-08', '#/today');
+    if (!(await s6.locator('a[href="#/show/30"]').count())) sc.push('Today on the showcase does not point to the show screen');
+    await at('', '#/plans');
+    if (!(await s6.locator('a[href="#/showcase/30"]').count())) sc.push('the day 30 plan does not point to the card');
+    await at('', '#/journal');
+    await s6.click('summary:has-text("Keep or move")');
+    const [bk] = await Promise.all([s6.waitForEvent('download'), s6.click('[data-export=backup]')]);
+    backup = readFileSync(await bk.path(), 'utf8');
+    const saved = JSON.parse(backup).showcase || {};
+    if (!saved['30'] || saved['30'].link !== link) sc.push('the journal backup does not carry the showcase card');
+  } catch (e) {
+    sc.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await c6.close();
+
+  // A new phone: the backup brings the card back.
+  const c7 = await newContext({ viewport: { width: 390, height: 844 } });
+  const s7 = await c7.newPage();
+  s7.on('pageerror', (e) => sce.push(e.message));
+  try {
+    if (backup) {
+      await openScreen(s7, `#/journal`);
+      await s7.setInputFiles('[data-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backup) });
+      await s7.waitForFunction(() => /Restored/.test(document.querySelector('main [role=status]')?.textContent || ''));   // main's own; the opening line is a status too (v0.74)
+      if (!/1 showcase card/.test(await s7.textContent('main [role=status]'))) sc.push('the restore does not mention the showcase card');
+      await openScreen(s7, `#/showcase`);
+      if (!/Ready to show/.test(await s7.textContent('.plan >> nth=0'))) sc.push('the restored card is not on the new phone');
+    }
+  } catch (e) {
+    sc.push(`stopped on the new phone: ${e.message.split('\n')[0]}`);
+  }
+  await c7.close();
+
+  // Saved state someone tampered with: no script runs, no unsafe link shows.
+  const c8 = await newContext({ viewport: { width: 390, height: 844 } });
+  await c8.addInitScript(() => {
+    localStorage.setItem('201:showcase', JSON.stringify({ 30: { answers: [{ prompt: '<b>q</b>', text: '<img src=x onerror="window.hit=1">Tally' }], link: 'javascript:window.hit=1' } }));
+  });
+  const s8 = await c8.newPage();
+  try {
+    await openScreen(s8, `#/show/30`);
+    const bad = await s8.evaluate(() => ({ img: document.querySelectorAll('main img, main b').length, js: [...document.querySelectorAll('a')].some((a) => /^javascript:/i.test(a.getAttribute('href') || '')), hit: !!window.hit }));
+    if (bad.img || bad.js || bad.hit) sc.push(`a tampered card got through: ${JSON.stringify(bad)}`);
+  } catch (e) {
+    sc.push(`stopped on a tampered card: ${e.message.split('\n')[0]}`);
+  }
+  await c8.close();
+  if (sce.length) sc.push(...sce.map((e) => `page error: ${e}`));
+  if (sc.length) fail('flow     showcase', sc); else pass('flow     showcase');
+
+  // Keep your work safe: the browser is asked once to keep our data, Today nudges until there is a backup,
+  // the keep screen makes one and restores it on a new phone, and changed writing with an old backup brings the nudge back.
+  const kp = [];
+  const kerr = [];
+  const asked = async (pg) => Number(await pg.evaluate(() => localStorage.getItem('201:test-persist') || 0));
+  const c9 = await newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await c9.addInitScript(() => {
+    if (!navigator.storage) return;
+    navigator.storage.persisted = async () => false;
+    navigator.storage.persist = async () => {
+      localStorage.setItem('201:test-persist', String(Number(localStorage.getItem('201:test-persist') || 0) + 1));
+      return true;
+    };
+  });
+  const k = await c9.newPage();
+  k.on('pageerror', (e) => kerr.push(e.message));
+  const kat = async (q, hash) => {
+    await openScreen(k, `${q}${hash}`);
+  };
+  const nudge = () => k.locator('main a[href="#/keep"]', { hasText: /backup/ }).count();
+  const note = async (words) => {
+    await kat('', '#/journal/note');
+    await k.locator('textarea').first().fill(words);
+    await k.click('button[type=submit]');
+    await k.waitForSelector('.entry');
+  };
+  let keepBackup = '';
+  try {
+    await kat('?group=days&on=2027-02-16', '#/today');
+    if (await nudge()) kp.push('Today asks for a backup before anything is written');
+    await note('Tried the quick wins on the school website.');
+    if ((await asked(k)) !== 1) kp.push(`the browser was asked ${await asked(k)} times to keep our data after the first save, want once`);
+    await note('The summary missed the dates; check them next time.');
+    if ((await asked(k)) !== 1) kp.push('the browser was asked again on a later save');
+    await kat('', '#/today');
+    if (!(await nudge())) kp.push('Today does not ask for a first backup once there is writing');
+    await k.click('main a[href="#/keep"]');
+    await k.waitForSelector('h1:has-text("Shall we keep your work safe?")');
+    const before = await k.textContent('main');
+    if (!/2 journal entries/.test(before)) kp.push('the keep screen does not say what the phone holds');
+    if (!/not made a backup/.test(before)) kp.push('the keep screen does not say there is no backup yet');
+    const [dl] = await Promise.all([k.waitForEvent('download'), k.click('[data-keep-backup]')]);
+    keepBackup = readFileSync(await dl.path(), 'utf8');
+    if (dl.suggestedFilename() !== '201 journal backup.json' || JSON.parse(keepBackup).entries?.length !== 2) kp.push('the backup file is not whole');
+    await k.waitForFunction(() => /Backup downloaded/.test(document.querySelector('#keep-status')?.textContent || ''));
+    if (!/Your last backup was on/.test(await k.textContent('main'))) kp.push('the keep screen does not show the new backup');
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today still asks for a backup straight after one');
+    // A week on, with nothing changed: no nudge. Then new writing: a nudge naming the last backup.
+    await k.evaluate(() => {
+      const b = JSON.parse(localStorage.getItem('201:backup'));
+      b.at = new Date(Date.now() - 8 * 86400000).toISOString();
+      localStorage.setItem('201:backup', JSON.stringify(b));
+    });
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today asks for a backup when nothing has changed');
+    await note('A third note, after the backup.');
+    await kat('', '#/today');
+    if (!(await nudge()) || !/changed since your last backup, on/.test(await k.textContent('main'))) kp.push('Today does not ask for a fresh backup when the writing changed and the backup is a week old');
+    await k.evaluate(() => {
+      const b = JSON.parse(localStorage.getItem('201:backup'));
+      b.at = new Date().toISOString();
+      localStorage.setItem('201:backup', JSON.stringify(b));
+    });
+    await kat('', '#/today');
+    if (await nudge()) kp.push('Today asks again within a week of the last backup');
+    await kat('?group=days&on=2027-07-20', '#/today');
+    const after = await k.textContent('main');
+    if (/for as long as you need it/.test(after)) kp.push('Today still says the work stays for as long as you need it');
+    if (!(await k.locator('main a[href="#/keep"]').count())) kp.push('Today after the course does not point to keeping your work safe');
+    await kat('', '#/journal');
+    if (/saved state again/.test(await k.textContent('main'))) kp.push('the journal still says "saved state again"');
+    if (!(await k.locator('main a[href="#/keep"]').count())) kp.push('the journal does not point to keeping your work safe');
+    await kat('', '#/showcase/90');
+    if (!/add to their load/.test(await k.textContent('#showcase-form'))) kp.push('the day 90 card does not ask about the tester\'s load');
+    if (!/student or staff data/.test(await k.textContent('#showcase-form'))) kp.push('the day 90 card does not warn about what the link opens');
+  } catch (e) {
+    kp.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await c9.close();
+
+  // A new phone: nothing written, so no backup to make; the restore brings everything back.
+  const c10 = await newContext({ viewport: { width: 390, height: 844 } });
+  const k2 = await c10.newPage();
+  k2.on('pageerror', (e) => kerr.push(e.message));
+  try {
+    await openScreen(k2, `?group=days#/keep`);
+    if (!/Nothing written yet/.test(await k2.textContent('main'))) kp.push('a new phone does not say it holds nothing yet');
+    if (!(await k2.isDisabled('[data-keep-backup]'))) kp.push('a backup can be made with nothing to back up');
+    if (keepBackup) {
+      await k2.setInputFiles('[data-keep-restore]', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(keepBackup) });
+      await k2.waitForFunction(() => /Restored/.test(document.querySelector('#keep-status')?.textContent || ''));
+      if (!/Restored 2 entries/.test(await k2.textContent('#keep-status'))) kp.push(`the restore says "${await k2.textContent('#keep-status')}"`);
+      if (!/2 journal entries/.test(await k2.textContent('main'))) kp.push('the restored entries are not counted');
+    }
+    await k2.setInputFiles('[data-keep-restore]', { name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"kind":"journal"}') });
+    await k2.waitForFunction(() => /not a journal backup/.test(document.querySelector('#keep-status')?.textContent || ''));
+  } catch (e) {
+    kp.push(`stopped on the new phone: ${e.message.split('\n')[0]}`);
+  }
+  await c10.close();
+  if (kerr.length) kp.push(...kerr.map((e) => `page error: ${e}`));
+  if (kp.length) fail('flow     keep your work safe', kp); else pass('flow     keep your work safe');
+}

@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.77 (15 Dec 2026): the checks in files by area
+
+- For the next person to keep the course (audit 73, F74). The 3,400 lines of checks are now a short file that runs them, and a folder of files by area: the content files, every screen, and the flows for the leader, the slides, the review list, the scored work, the pictures, Today, the live room and the security policy.
+- The same checks run in the same order, with the same names. One new check makes sure every flow in the folder runs once, so a flow written is never a flow skipped.
+- MAINTAIN.md says where each file is and where a new check goes.
+
+Try it: #/today
+
 ## v0.76 (15 Dec 2026): every tap target at 48 pixels
 
 - For shaky hands and older eyes (audit 73, F70). A link alone on its line is now 48 pixels tall, like a button. That covers the step links, the card titles, Your record and the links on the slides.

@@ -1,0 +1,581 @@
+// The checks that read files, before any browser opens: the writing rules in every Markdown file, what each
+// content format must hold, the release script, QR codes, calendar files, the Home Screen app and the version.
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk } from './lib.mjs';
+import { openScreen, close } from './env.mjs';
+
+for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')]) {
+  const rel = relative(APP, file);
+  if (EXEMPT_MD.has(rel)) continue;
+  const raw = readFileSync(file, 'utf8');
+  const problems = writingProblems(file.endsWith('.csv') ? raw : markdownText(raw));
+  if (rel.startsWith('content/') && rel.endsWith('.md')) problems.push(...moveWords(markdownText(raw)), ...otherSteps(markdownText(raw)));
+  if (rel.startsWith('content/') && rel.endsWith('.md') && !['content/README.md', 'content/review.md'].includes(rel)) problems.push(...longSentences(markdownText(raw)));
+  if (problems.length) fail(`writing  ${rel}`, problems);
+  else pass(`writing  ${rel}`);
+}
+
+// ---------- practice tasks: every one names its safe data, and sends the real work to Pair or AIBots ----------
+
+{
+  const bad = [];
+  const src = readFileSync(join(APP, 'content/practice.md'), 'utf8');
+  const tasks = src.split(/^## /m).slice(1);
+  if (tasks.length < 5) bad.push(`${tasks.length} tasks, want one for each of the five steps`);
+  for (const t of tasks) {
+    const title = t.split('\n')[0].trim();
+    const field = (k) => (t.match(new RegExp(`^${k}:\\s+(.+)$`, 'm')) || [])[1] || '';
+    if (!/^[1-5]$/.test(field('Step'))) bad.push(`"${title}" has no step from 1 to 5`);
+    if (!field('Safe data')) bad.push(`"${title}" does not name its safe data`);
+    if (!/Pair or AIBots|AIBots/.test(field('Real work'))) bad.push(`"${title}" does not say the real work goes to Pair or AIBots`);
+    if (/https?:/.test(field('Pairs with')) && !field('Checked')) bad.push(`"${title}" cites an outside source with no Checked date`);
+    const file = field('File');
+    if (file && !existsSync(join(APP, 'content', file))) bad.push(`"${title}" names a file that is not there: ${file}`);
+    const further = t.split(/^###\s+Go further\s*$/m)[1];
+    if (!further) bad.push(`"${title}" has no Go further part for a leader who finishes early (F27)`);
+    else {
+      if (!/^> \S/m.test(further)) bad.push(`"${title}": its Go further part has no prompt to copy`);
+      if (!/made up|public/.test(further) || !/Pair or AIBots|AIBots/.test(further)) bad.push(`"${title}": its Go further part does not name its safe data (made up or public) and where the real version goes (Pair or AIBots)`);
+    }
+  }
+  const moves = new Set(tasks.map((t) => (t.match(/^Step:\s+(\d)/m) || [])[1]));
+  if (moves.size !== tasks.length) bad.push('two tasks share a move');
+  if (bad.length) fail('practice every task names its data, and where the real work goes, and so does its Go further part', bad);
+  else pass('practice every task names its data, and where the real work goes, and so does its Go further part');
+}
+
+// ---------- session slides: every task names its safe data, and where sensitive work goes ----------
+
+{
+  const bad = [];
+  const { slideMinutes, inSentence } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  for (const [text, want] of [['Nearly six in ten', 'nearly six in ten'], ['A build that runs on made up data', 'a build that runs on made up data'], ['AI at work', 'AI at work'], ['I think so', 'I think so']]) {
+    if (inSentence(text) !== want) bad.push(`"${text}" inside a sentence reads "${inSentence(text)}", want "${want}"`);
+  }
+  for (const [text, want] of [['5 minutes', 5], ['1 minute', 1], ['15 minutes.', 15], ['Five minutes', 0], ['90 minutes', 0], ['0 minutes', 0]]) {
+    if (slideMinutes(text) !== want) bad.push(`"Time: ${text}" gives ${slideMinutes(text)}, want ${want}`);
+  }
+  // Every deck, the opening and the showcase as well as the moves (audit 28, F42).
+  const deckFiles = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md');
+  if (deckFiles.length < 8) bad.push(`only ${deckFiles.length} decks found`);
+  let asks = 0;
+  const asksIn = {};
+  for (const file of deckFiles) {
+    asksIn[file] = 0;
+    const slides = readFileSync(join(APP, 'content/sessions', file), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1);
+    slides.forEach((sl, i) => {
+      const shown = sl.split(/^Notes:/m)[0];
+      // Ask first (v0.29): two to six options, an Answer that names one of them, and something held back to show.
+      const ask = shown.match(/^Ask first:[ \t]*\n((?:[ \t]*[-*][ \t]+.+\n?)+)/m);
+      const answer = shown.match(/^Answer:\s*(.*)$/m);
+      if (/^Ask first:/m.test(shown)) {
+        asks++;
+        asksIn[file]++;
+        const options = ask ? ask[1].split('\n').filter((l) => l.trim()).length : 0;
+        if (options < 2 || options > 6) bad.push(`${file}, slide ${i + 1}: Ask first has ${options} options; give two to six`);
+        if (/^Poll:/m.test(shown)) bad.push(`${file}, slide ${i + 1}: a slide with Ask first cannot also have a Poll`);
+        if (answer && !(/^\d+$/.test(answer[1].trim()) && Number(answer[1]) >= 1 && Number(answer[1]) <= options)) bad.push(`${file}, slide ${i + 1}: "Answer: ${answer[1]}" does not name one of the ${options} options`);
+        const held = shown.slice(shown.search(/^Ask first:/m)).replace(/^Ask first:[ \t]*\n(?:[ \t]*[-*][ \t]+.+\n?)+/m, '').replace(/^Answer:.*$/m, '');
+        if (!held.trim()) bad.push(`${file}, slide ${i + 1}: Ask first holds nothing back to show once the room has answered`);
+      } else if (answer) bad.push(`${file}, slide ${i + 1}: an Answer line with no Ask first above it`);
+      for (const [, t] of shown.matchAll(/^Time:\s*(.*)$/gm)) {
+        if (!slideMinutes(t)) bad.push(`${file}, slide ${i + 1}: "Time: ${t}" is not a length the timer can use; write it like "Time: 5 minutes"`);
+      }
+      if (!/^Task:/m.test(shown)) return;
+      if (!/\bpublic\b|made up/i.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say which data is safe`);
+      if (!/Pair|AIBots/.test(shown)) bad.push(`${file}, slide ${i + 1}: a task that does not say sensitive work goes to Pair or AIBots`);
+    });
+  }
+  if (asks < 8) bad.push(`${asks} Ask first slides, want at least 8`);
+  // Every deck asks first at least once (v0.36, audit 35, F43), so a leader meets one in the first hour.
+  for (const [file, k] of Object.entries(asksIn)) if (!k) bad.push(`${file} has no Ask first slide; every deck asks first at least once`);
+  // From the last slide of a deck the console offers the next deck, and build time (v0.31); build time offers neither.
+  const { carryOn, BUILD } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const order = [...readFileSync(join(APP, 'content/sessions/index.md'), 'utf8').matchAll(/^- \[[^\]]+\]\(([a-z0-9]+)\.md\)/gm)].map((m) => ({ code: m[1] }));
+  if (!order.some((d) => d.code === BUILD)) bad.push('the session index does not list the build time slides');
+  for (const [i, d] of order.entries()) {
+    const { next, build } = carryOn(order, d.code);
+    const want = d.code === BUILD ? [null, null] : [order[i + 1]?.code || null, order[i + 1]?.code === BUILD ? null : BUILD];
+    if ((next?.code || null) !== want[0] || (build?.code || null) !== want[1]) bad.push(`${d.code}: the last slide offers ${next?.code || 'no next deck'} and ${build?.code || 'no build time'}, want ${want[0] || 'no next deck'} and ${want[1] || 'no build time'}`);
+  }
+  if (bad.length) fail('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds', bad);
+  else pass('slides   every task names its data, and where sensitive work goes; every Time line reads; every Ask first holds');
+}
+
+// ---------- the review list: every page in content/ is on it once, with where it shows and when it is needed ----------
+
+export const REVIEW = (() => {
+  const src = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '');
+  const editAt = (src.match(/^Edit at:\s+(https:\/\/\S+\/)$/m) || [])[1] || '';
+  const entries = src.split(/^## /m).slice(1).map((e) => {
+    const path = e.split('\n')[0].trim();
+    const field = (k) => (e.match(new RegExp(`^${k}:\\s+(.+)$`, 'm')) || [])[1] || '';
+    const file = join(APP, 'content', path);
+    const page = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r/g, '') : '';
+    return { path, needed: field('Needed'), shows: field('Shows at'), exists: !!page, draft: /^Status:.*provisional/im.test(page.split(/^## /m)[0]) };
+  });
+  return { editAt, entries };
+})();
+
+{
+  const bad = [];
+  if (!REVIEW.editAt) bad.push('content/review.md has no Edit at line, an https address ending in /');
+  const listed = new Set();
+  for (const e of REVIEW.entries) {
+    if (listed.has(e.path)) bad.push(`${e.path} is listed twice`);
+    listed.add(e.path);
+    if (!e.exists) bad.push(`${e.path} is listed, but there is no such page`);
+    if (!/^(first session|step [1-5]|day (30|60|90) showcase)$/i.test(e.needed)) bad.push(`${e.path}: Needed should be first session, step 1 to step 5, or day 30, 60 or 90 showcase`);
+    if (!/^#\/[a-z0-9/]*$/.test(e.shows)) bad.push(`${e.path}: Shows at should be a screen in the app, like #/schedule`);
+  }
+  for (const file of walk(join(APP, 'content'), '.md')) {
+    const rel = relative(join(APP, 'content'), file).split(sep).join('/');
+    if (rel === 'README.md' || rel === 'review.md') continue;
+    if (!listed.has(rel)) bad.push(`${rel} is not on the review list; please add it to content/review.md`);
+  }
+  if (bad.length) fail('review   every page is on the review list, with where it shows and when it is needed', bad);
+  else pass('review   every page is on the review list, with where it shows and when it is needed');
+}
+
+// ---------- the run sheet: every session in the schedule finds its format there (v0.38, audit 35, F45) ----------
+
+{
+  const bad = [];
+  const { formatKey } = await import(pathToFileURL(join(APP, 'assets/runsheet.js')).href);
+  const cases = [['Day 1: steps 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: step 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'chat'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
+  for (const [name, want] of cases) if (formatKey(name) !== want) bad.push(`"${name}" reads as ${formatKey(name)}, want ${want}`);
+  const keys = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').replace(/\r/g, '').matchAll(/^## (.+)$/gm)].map((m) => formatKey(m[1]));
+  if (new Set(keys).size !== keys.length) bad.push(`two run sheet sections read as the same format: ${keys.join(', ')}`);
+  const sessions = [...readFileSync(join(APP, 'content/schedule.md'), 'utf8').replace(/\r/g, '').matchAll(/^\|([^|]+)\|/gm)].map((m) => m[1].trim()).filter((x) => x && x !== 'Session' && !/^-+$/.test(x));
+  if (sessions.length < 10) bad.push(`read ${sessions.length} sessions from the schedule, want them all`);
+  for (const x of sessions) if (!keys.includes(formatKey(x))) bad.push(`${x} has no section on the run sheet to open at (it reads as ${formatKey(x)})`);
+  if (bad.length) fail('runsheet every session in the schedule opens at its own part of the run sheet', bad);
+  else pass('runsheet every session in the schedule opens at its own part of the run sheet');
+}
+
+// ---------- knowledge checks: every question reads, with its answer, why, why not, and where we learn it (v0.39) ----------
+
+{
+  const bad = [];
+  const { parseChecks, passMark, scoreOf, best } = await import(pathToFileURL(join(APP, 'assets/checks.js')).href);
+  const src = readFileSync(join(APP, 'content/checks.md'), 'utf8').replace(/\r/g, '');
+  const { checks } = parseChecks(src);
+  if (!/^Pass mark:\s*\d+\s+of\s+\d+\s*$/m.test(src.split(/^## /m)[0])) bad.push('content/checks.md has no Pass mark line under its title, like "Pass mark: 4 of 5"');
+  for (const n of [1, 2, 3, 4, 5]) if (!checks.some((c) => c.move === n)) bad.push(`there is no check for step ${n}`);
+  const slidesIn = (deck) => (existsSync(join(APP, 'content/sessions', `${deck}.md`)) ? readFileSync(join(APP, 'content/sessions', `${deck}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0);
+  for (const sec of src.split(/^## /m).slice(1)) {
+    const title = sec.split('\n')[0].trim();
+    const raw = (sec.match(/^### /gm) || []).length;
+    const c = checks.find((x) => `Step ${x.move}` === title);
+    if (!c) { bad.push(`"## ${title}" is not a step's check; name it like "## Step 1", with its questions under ### headings`); continue; }
+    if (c.questions.length !== raw) bad.push(`${title}: ${raw - c.questions.length} of ${raw} questions do not read; each needs two to six options as bullets, and an Answer line naming one of them`);
+    if (raw < 4) bad.push(`${title}: ${raw} questions; give at least four`);
+    c.questions.forEach((q, i) => {
+      const at = `${title}, question ${i + 1}`;
+      if (q.options.length > 6) bad.push(`${at}: ${q.options.length} options; give two to six`);
+      if (!q.why) bad.push(`${at}: no Why line, to say why the answer is right`);
+      q.options.forEach((o, k) => {
+        if (k !== q.answer && !o.whyNot) bad.push(`${at}: option ${k + 1} has no Why not line under it`);
+        if (k === q.answer && o.whyNot) bad.push(`${at}: the answer, option ${k + 1}, has a Why not line`);
+      });
+      if (new Set(q.options.map((o) => o.text.toLowerCase())).size !== q.options.length) bad.push(`${at}: two options read the same`);
+      const slide = q.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+      const page = q.taught.match(/^#\/read\/([a-z0-9_/]+)$/);
+      if (!q.taught) bad.push(`${at}: no Taught in line naming where we learn it, like #/slides/move1/5`);
+      else if (slide && !(Number(slide[2]) >= 1 && Number(slide[2]) <= slidesIn(slide[1]))) bad.push(`${at}: Taught in ${q.taught}, a slide that is not there`);
+      else if (page && !existsSync(join(APP, 'content', `${page[1]}.md`))) bad.push(`${at}: Taught in ${q.taught}, a page that is not there`);
+      else if (!slide && !page && !/^#\/(examples|practice)\/move[1-5]$/.test(q.taught)) bad.push(`${at}: Taught in ${q.taught}; name a slide, a page, or a step's examples or practice`);
+    });
+    if (c.questions.length) {
+      const right = c.questions.map((q) => q.answer);
+      if (scoreOf(c, right) !== c.questions.length) bad.push(`${title}: every right answer scores ${scoreOf(c, right)}, want ${c.questions.length}`);
+      if (scoreOf(c, right.map((a, i) => (i ? a : (a + 1) % c.questions[0].options.length))) !== c.questions.length - 1) bad.push(`${title}: one wrong answer does not cost one mark`);
+    }
+  }
+  // Four fifths of five is four; of four, rounded up, it is four; three fifths of five is three.
+  if (passMark(0.8, 5) !== 4 || passMark(0.8, 4) !== 4 || passMark(0.6, 5) !== 3 || passMark(1, 5) !== 5) bad.push('the pass mark does not round up to a whole question');
+  const b = best([{ at: '1', score: 3, of: 5 }, { at: '2', score: 4, of: 5 }, { at: '3', score: 4, of: 5 }, { at: '4', score: 2, of: 5 }]);
+  if (!b || b.at !== '2') bad.push(`the best try is ${JSON.stringify(b)}, want the first 4 of 5`);
+  if (bad.length) fail('checks   every question reads, with its answer, why, a why not for each wrong option, and where we learn it', bad);
+  else pass('checks   every question reads, with its answer, why, a why not for each wrong option, and where we learn it');
+}
+
+// ---------- toy problems: every item reads, with its answer and why, and every toy says where we learn it (v0.41) ----------
+
+{
+  const bad = [];
+  const { parseToys, toyScore } = await import(pathToFileURL(join(APP, 'assets/toys.js')).href);
+  const src = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '');
+  const { toys } = parseToys(src);
+  if (!/^Pass mark:\s*\d+\s+of\s+\d+\s*$/m.test(src.split(/^## /m)[0])) bad.push('content/toys.md has no Pass mark line under its title, like "Pass mark: 4 of 5"');
+  const slidesIn = (deck) => (existsSync(join(APP, 'content/sessions', `${deck}.md`)) ? readFileSync(join(APP, 'content/sessions', `${deck}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0);
+  const ids = new Set();
+  for (const sec of src.split(/^## /m).slice(1)) {
+    const title = sec.split('\n')[0].trim();
+    const raw = (sec.match(/^### /gm) || []).length;
+    const t = toys.find((x) => x.title === title);
+    if (!t) { bad.push(`"## ${title}" does not read as a toy problem; it needs an Id line, Kind: sort or Kind: flag, Bins for a sort, and its items under ### headings`); continue; }
+    if (ids.has(t.id)) bad.push(`${title}: the Id ${t.id} is used twice`);
+    ids.add(t.id);
+    if (t.items.length !== raw) bad.push(`${title}: ${raw - t.items.length} of ${raw} items do not read; each sort item needs a Goes line naming a bin, counted from 1`);
+    if (raw < 5 || raw > 20) bad.push(`${title}: ${raw} items; give five to twenty`);
+    if (!(t.move >= 1 && t.move <= 5)) bad.push(`${title}: no Move line naming its move, 1 to 5`);
+    if (!/made up|public|Pair or AIBots/.test(t.lede)) bad.push(`${title}: its opening does not name the data it uses (made up or public) or where sensitive work goes (Pair or AIBots)`);
+    const slide = t.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+    if (!slide) bad.push(`${title}: no Taught in line naming the slide where we learn it, like #/slides/move1/5`);
+    else if (!(Number(slide[2]) >= 1 && Number(slide[2]) <= slidesIn(slide[1]))) bad.push(`${title}: Taught in ${t.taught}, a slide that is not there`);
+    t.items.forEach((it, i) => { if (!it.why) bad.push(`${title}, item ${i + 1}: no ${t.kind === 'flag' ? 'reason after Fine: or Change:' : 'Why line'}`); });
+    if (t.kind === 'sort') t.bins.forEach((b, j) => { if (!t.items.some((it) => it.answer === j)) bad.push(`${title}: nothing goes under ${b}`); });
+    if (t.kind === 'flag') {
+      const lines = sec.split(/^### /m).slice(1);
+      lines.forEach((l, i) => { if (!/^(Fine|Change):\s*\S/m.test(l)) bad.push(`${title}, line ${i + 1}: say Fine: or Change:, with why`); });
+      if (!t.items.some((it) => it.answer === 1) || !t.items.some((it) => it.answer === 0)) bad.push(`${title}: a flag needs some lines to change and some that are fine`);
+      if (!/^Lines:\s*\S/m.test(sec.split(/^### /m)[0])) bad.push(`${title}: no Lines line naming what we read, such as Lines: The letter`);
+    }
+    const right = t.items.map((it) => it.answer);
+    if (toyScore(t, right) !== t.items.length) bad.push(`${title}: every right answer scores ${toyScore(t, right)}, want ${t.items.length}`);
+    if (toyScore(t, right.map((a, i) => (i ? a : (a + 1) % t.bins.length))) !== t.items.length - 1) bad.push(`${title}: one wrong answer does not cost one mark`);
+  }
+  if (!toys.length) bad.push('content/toys.md holds no toy problem');
+  {
+    const { parseMoves } = await import(pathToFileURL(join(APP, 'assets/schedule.js')).href);
+    const moves = parseMoves(readFileSync(join(APP, 'content/moves.md'), 'utf8'));
+    const labelled = (await import(pathToFileURL(join(APP, 'assets/toys.js')).href)).parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8'), moves).toys;
+    const seen = new Set();
+    for (const t of labelled) {
+      if (!t.name) bad.push(`${t.id} has no Name line, the short name in the index`);
+      else if (t.name.length > 28) bad.push(`${t.id}: its name, "${t.name}", runs past 28 characters`);
+      if (!/^[A-Z][1-9]$|^[1-5]\.[1-9]$/.test(t.label || '')) bad.push(`${t.id} is labelled "${t.label}", want a letter and a number, such as R1`);
+      if (seen.has(t.label)) bad.push(`two toy problems are labelled ${t.label}`);
+      seen.add(t.label);
+      const word = moves[t.move] && moves[t.move].name;
+      if (word && (t.label || '')[0] !== word[0].toUpperCase()) bad.push(`${t.id} is labelled ${t.label}, but its step is ${word}`);
+    }
+    for (const n of Object.keys(moves)) {
+      const mine = labelled.filter((t) => t.move === Number(n));
+      const at = mine.map((t) => Number((t.taught.match(/\/(\d+)$/) || [])[1]) || 99);
+      if (mine.some((t, k) => !t.label.endsWith(String(k + 1))) || at.some((x, i) => i && x < at[i - 1])) bad.push(`step ${n}'s toy problems run ${mine.map((x) => x.label).join(', ')}, not in the order of its slides`);
+    }
+  }
+  if (bad.length) fail('toys     every toy problem reads, with its answers, why, its data, and where we learn it', bad);
+  else pass(`toys     every toy problem reads, with its answers, why, its data, where we learn it, a label and a name: ${toys.length} problems`);
+}
+
+// ---------- the room points to the checks (v0.57, audit 56, F55) ----------
+
+{
+  const bad = [];
+  const build = readFileSync(join(APP, 'content/sessions/build.md'), 'utf8').split(/^---[ \t]*$/m).filter((x) => x.trim());
+  const last = build[build.length - 1] || '';
+  const shown = last.split(/^Notes:/m)[0];
+  if (!/knowledge check/.test(shown) || !/\bToday\b/.test(shown)) bad.push("build time's last slide does not point the room to Today's next steps and the knowledge checks");
+  if (!/^Notes:.*\baloud\b/m.test(last)) bad.push("build time's last slide has no note asking the facilitator to say it aloud");
+  for (const part of readFileSync(join(APP, 'content/runsheet.md'), 'utf8').split(/^## /m).slice(1)) {
+    const head = part.split('\n')[0].trim();
+    if (!/^(Day \d|A coffee chat)/.test(head)) continue;
+    const rows = part.split('\n').filter((l) => l.startsWith('|') && /Build time slides? (9 and )?10/.test(l));
+    if (!rows.length || !rows.every((l) => /knowledge check/.test(l))) bad.push(`the run sheet's ${head} does not close with the knowledge checks`);
+  }
+  if (bad.length) fail('room     every session closes by pointing to the checks', bad);
+  else pass('room     every session closes by pointing to the checks');
+}
+
+// ---------- published writing has its names taken out, and a Pages site is open whatever the repository (v0.64, audit 63, F58, F59) ----------
+
+{
+  const bad = [];
+  const read = (f) => readFileSync(join(APP, 'content', f), 'utf8').replace(/\r/g, '');
+  const part = (src, cut, title) => src.split(cut).find((s) => s.startsWith(title)) || '';
+  const NAMES = /names? (of [^.]*?)?taken out|take (the )?names out|names out/i;
+  const places = [
+    ['move 2, slide 8', read('sessions/move2.md').split(/^---[ \t]*$/m).find((s) => /^## Let's teach it our own voice$/m.test(s)) || ''],
+    ['the voice picture', part(read('diagrams.md'), /^## /m, 'How do we teach it our own voice?')],
+    ['the voice toy problem', part(read('toys.md'), /^## /m, 'Did the draft keep our voice?')],
+    ["move 2's voice question", part(read('checks.md'), /^### /m, 'We want a general AI tool to learn our own voice')],
+  ];
+  for (const [where, text] of places) {
+    if (!text) bad.push(`${where} is not there; if it moved, point this check at it`);
+    else if (!NAMES.test(text)) bad.push(`${where} asks for published writing without taking the names out first (audit 63, F58)`);
+  }
+  const priv = part(part(read('toys.md'), /^## /m, 'What would we fix before we share the link?'), /^### /m, 'The repository was set to Private');
+  if (!/open to anyone/.test(priv)) bad.push('the broken tool problem no longer says a Pages site is open to anyone whatever the repository (audit 63, F59)');
+  if (!/private repository/.test(part(read('diagrams.md'), /^## /m, 'How do we put a tool live?'))) bad.push('the five steps to a live link no longer say a private repository leaves the page open to anyone (audit 63, F59)');
+  if (bad.length) fail('data     published writing loses its names first, and a Pages site is open whatever the repository', bad);
+  else pass('data     published writing loses its names first, and a Pages site is open whatever the repository');
+}
+
+// ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
+
+{
+  const bad = [];
+  const { problemsIn } = await import(pathToFileURL(join(APP, 'assets/lint.js')).href);
+  const read = (p) => readFileSync(join(APP, 'content', `${p}.md`), 'utf8');
+  const paths = ['checks', 'toys', 'diagrams', 'practice', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
+  for (const p of paths) for (const x of problemsIn(p, read(p))) bad.push(`content/${p}.md: ${x}`);
+  const broken = [
+    ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
+    ['toys', read('toys').replace(/^Id: draft$/m, 'Id: Draft'), /^"What would we change before it goes out\?" did not read/],
+    ['checks', read('checks').replace(/^Answer: \d$/m, 'Answer: 9'), /^Question 1 on step 1 did not read: its Answer line/],
+    ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 parts under ### headings, and this has 5/],
+    ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
+    ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
+  ];
+  for (const [p, src, want] of broken) {
+    const got = problemsIn(p, src);
+    if (got.length !== 1 || !want.test(got[0])) bad.push(`a line broken on purpose in content/${p}.md reads as ${JSON.stringify(got)}`);
+  }
+  if (bad.length) fail('reads    every page reads, and a line that does not is named in plain words', bad);
+  else pass(`reads    every page reads, and a line that does not is named in plain words: ${paths.length} pages, ${broken.length} breaks found`);
+}
+
+// ---------- how a change goes live: MAINTAIN.md names every part of the app, and the release script reads (v0.51, audit 49, F52) ----------
+
+{
+  const bad = [];
+  const maintain = readFileSync(join(APP, 'MAINTAIN.md'), 'utf8');
+  for (const n of readdirSync(APP).filter((x) => !x.startsWith('.') && x !== 'MAINTAIN.md' && !SKIP_DIRS.has(x))) {
+    if (!maintain.includes('`' + n)) bad.push(`MAINTAIN.md does not say what ${n} holds`);
+  }
+  const shipPath = join(APP, 'tools/ship.sh');
+  const ship = existsSync(shipPath) ? readFileSync(shipPath, 'utf8') : '';
+  if (!ship) bad.push('tools/ship.sh is missing');
+  else {
+    if (!(statSync(shipPath).mode & 0o111)) bad.push('tools/ship.sh cannot be run: it is not marked executable');
+    const { spawnSync } = await import('node:child_process');
+    const syntax = spawnSync('bash', ['-n', shipPath], { encoding: 'utf8' });
+    if (syntax.status !== 0) bad.push(`tools/ship.sh does not parse: ${syntax.stderr.trim()}`);
+    const guard = (args, want) => {
+      const r = spawnSync('bash', [shipPath, ...args], { encoding: 'utf8', cwd: APP });
+      if (r.status === 0 || !want.test(r.stdout + r.stderr)) bad.push(`tools/ship.sh ${JSON.stringify(args)} should stop with ${want}, and said "${(r.stdout + r.stderr).trim()}"`);
+    };
+    guard([], /Please give a title for the pull request/);
+    guard(['A title'], /Please give a file that holds the pull request description/);
+    guard(['A title', join(APP, 'no such notes.md')], /There is no file at /);
+    // The script reads the footer and the last line of this suite; both must keep the shape it looks for.
+    const footer = readFileSync(join(APP, 'index.html'), 'utf8');
+    if (!/<span data-version>\d+\.\d+<\/span>/.test(footer)) bad.push('the footer in index.html no longer has the <span data-version> the release script looks for');
+    if (!ship.includes('<span data-version>$VER</span>') || !ship.includes('data-version>$VER<')) bad.push('tools/ship.sh no longer looks for the footer version');
+    if (!ship.includes('node 201/tools/check.mjs') || !ship.includes('"All "*" PASS"')) bad.push('tools/ship.sh no longer runs these checks, or reads their last line');
+    for (const w of ['CHECKED=1', 'RESET=1', '201/tools/ship.sh']) if (!maintain.includes(w)) bad.push(`MAINTAIN.md does not name ${w}`);
+    for (const w of ['CHECKED', 'RESET']) if (!ship.includes(`"\${${w}:-}"`)) bad.push(`tools/ship.sh does not read ${w}`);
+    // What the script says to a person follows the writing rules too.
+    const said = [...ship.matchAll(/(?:echo "|:\?)([^"}]*)/g)].map((m) => m[1].replace(/\$\{[^}]*\}|\$\w+/g, ''));
+    for (const x of writingProblems(said.join('\n'))) bad.push(`tools/ship.sh: ${x}`);
+  }
+  if (bad.length) fail('maintain how a change goes live is written down, and the release script reads', bad);
+  else pass('maintain how a change goes live is written down, and the release script reads');
+}
+
+// ---------- pictures: each drawing has its steps, and the schema names every key the code saves (v0.42) ----------
+
+{
+  const bad = [];
+  const { parseDiagrams, SHAPES } = await import(pathToFileURL(join(APP, 'assets/diagrams.js')).href);
+  const src = readFileSync(join(APP, 'content/diagrams.md'), 'utf8').replace(/\r/g, '');
+  const { list } = parseDiagrams(src);
+  const want = SHAPES;
+  for (const [id, n] of Object.entries(want)) {
+    const d = list.find((x) => x.id === id);
+    if (!d) { bad.push(`content/diagrams.md has no picture with Id: ${id}, and ${n} steps under ### headings`); continue; }
+    d.steps.forEach((st, i) => { if (!st.body) bad.push(`${d.title}, step ${i + 1}: no words under ${st.label}`); if (st.label.length > 22) bad.push(`${d.title}, step ${i + 1}: the label "${st.label}" is too long for the picture; keep it to 22 letters`); });
+    const slide = d.taught.match(/^#\/slides\/([a-z0-9]+)\/(\d+)$/);
+    const count = slide && existsSync(join(APP, 'content/sessions', `${slide[1]}.md`)) ? readFileSync(join(APP, 'content/sessions', `${slide[1]}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).length : 0;
+    if (!slide || !(Number(slide[2]) >= 1 && Number(slide[2]) <= count)) bad.push(`${d.title}: Taught in ${d.taught || 'nothing'}; name a slide that is there`);
+  }
+  for (const sec of src.split(/^## /m).slice(1)) if (!list.some((x) => x.title === sec.split('\n')[0].trim())) bad.push(`"## ${sec.split('\n')[0].trim()}" does not read as a picture; a drawing needs its Id and the right number of steps`);
+  // The schema: every key the code saves is named, and every key named is one the code saves.
+  const keeps = list.find((x) => x.id === 'keeps');
+  const code = new Set();
+  for (const f of readdirSync(join(APP, 'assets')).filter((x) => x.endsWith('.js'))) {
+    const js = readFileSync(join(APP, 'assets', f), 'utf8');
+    for (const m of js.matchAll(/store\.(?:get|set|remove)\('([a-z]+)'/g)) code.add(m[1]);
+    for (const m of js.matchAll(/makeTries\('([a-z]+)'/g)) code.add(m[1]);
+    for (const m of js.matchAll(/NS \+ '([a-z]+)'/g)) if (m[1] !== 'probe') code.add(m[1]);
+  }
+  if (!keeps) bad.push('content/diagrams.md has no list of what the app keeps, under Id: keeps');
+  else {
+    const named = new Set(keeps.keys.map((k) => k.key));
+    for (const k of code) if (!named.has(k)) bad.push(`the app saves 201:${k}, and What does this app keep? does not name it`);
+    for (const k of named) if (!code.has(k)) bad.push(`What does this app keep? names 201:${k}, which the app no longer saves`);
+    for (const k of keeps.keys) if (!k.leaves) bad.push(`201:${k.key}: no Leaves line, to say whether any of it leaves the phone`);
+  }
+  // A Picture line on a slide names a picture that has a drawing (v0.44).
+  for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md'))) {
+    for (const m of readFileSync(join(APP, 'content/sessions', f), 'utf8').matchAll(/^Picture:\s*(.*)$/gm)) {
+      if (!want[m[1].trim()]) bad.push(`${f}: Picture: ${m[1].trim()} names no drawing; use ${Object.keys(want).join(', ')}`);
+    }
+  }
+  // The content guide names every picture a slide may use, read from the drawings themselves (v0.52, audit 49, F54).
+  const guide = readFileSync(join(APP, 'content/README.md'), 'utf8');
+  for (const id of Object.keys(want)) if (!guide.includes('`' + id + '`')) bad.push(`content/README.md does not name the picture ${id} among those a slide may use`);
+  if (bad.length) fail('pictures every drawing has its steps and words, and the schema names every key the app saves', bad);
+  else pass(`pictures every drawing has its steps and words, and the schema names every key the app saves: ${code.size} keys`);
+}
+
+// ---------- the suite moves between screens one way, and waits for each to draw (v0.52, audit 49, F53) ----------
+
+{
+  // The suite is in files (v0.77, audit 73, F74): this file, and those in tools/check/.
+  const files = [join(HERE, 'check.mjs'), ...walk(join(HERE, 'check'), '.mjs')];
+  const own = files.flatMap((f) => readFileSync(f, 'utf8').split('\n').map((l, i) => [`${relative(HERE, f)}:${i + 1}`, l.trim()]));
+  const strays = own.filter(([, l]) => /\.goto\(/.test(l) && !/\.goto\(url, \{ waitUntil: 'networkidle' \}\);$/.test(l) && !/waitUntil: 'domcontentloaded'/.test(l));
+  const moves = own.filter(([, l]) => /\bopenScreen\(\w+, /.test(l) && !/function openScreen/.test(l)).length;
+  if (strays.length) fail('suite    every move between screens waits for the new screen to draw', strays.map(([n, l]) => `${n} moves with goto; use openScreen, which waits for the app to draw: ${l.slice(0, 80)}`));
+  else pass(`suite    every move between screens waits for the new screen to draw: ${moves} moves`);
+  // Every flow in tools/check/flows/ is run, once, by check.mjs, so a flow written is never a flow skipped.
+  const entry = readFileSync(join(HERE, 'check.mjs'), 'utf8');
+  const runs = [...entry.matchAll(/^  await (\w+)\(\);$/gm)].map((m) => m[1]);
+  const gaps = [];
+  let flows = 0;
+  for (const f of walk(join(HERE, 'check/flows'), '.mjs')) {
+    for (const m of readFileSync(f, 'utf8').matchAll(/^export async function (\w+)\(/gm)) {
+      flows++;
+      const n = runs.filter((r) => r === m[1]).length;
+      if (n !== 1) gaps.push(`${relative(HERE, f)}: ${m[1]} runs ${n} times in check.mjs; it should run once`);
+    }
+  }
+  if (gaps.length) fail('suite    every flow in tools/check/flows runs once', gaps);
+  else pass(`suite    every flow in tools/check/flows runs once: ${flows} flows`);
+}
+
+// ---------- QR codes: every length the console could need decodes with a separate reader ----------
+
+export const jsQR = require('jsqr');
+export const { qrSvg } = await import(pathToFileURL(join(APP, 'assets/qr.js')).href);
+// Draw the SVG's squares into pixels, as a camera would see them, and read them back.
+export function decodeQr(svg) {
+  const n = Number((svg.match(/viewBox="0 0 (\d+) /) || [])[1]);
+  if (!n) return null;
+  const scale = 6;
+  const w = n * scale;
+  const px = new Uint8ClampedArray(w * w * 4).fill(255);
+  for (const [, xs, ys] of svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)) {
+    for (let dy = 0; dy < scale; dy++) {
+      for (let dx = 0; dx < scale; dx++) {
+        const i = ((Number(ys) * scale + dy) * w + Number(xs) * scale + dx) * 4;
+        px[i] = px[i + 1] = px[i + 2] = 0;
+      }
+    }
+  }
+  const got = jsQR(px, w, w);
+  return got ? got.data : null;
+}
+{
+  const bad = [];
+  for (let len = 1; len <= 106; len++) {
+    const text = Array.from({ length: len }, (_, i) => String.fromCharCode(33 + ((i * 7 + len) % 90))).join('');
+    if (decodeQr(qrSvg(text, 'x')) !== text) bad.push(`${len} characters did not decode`);
+  }
+  const link = 'https://harmanjohll.github.io/genapp/201/#/live/K7Q2';
+  if (decodeQr(qrSvg(link, 'x')) !== link) bad.push('the live site join link did not decode');
+  let threw = false;
+  try { qrSvg('q'.repeat(107), 'x'); } catch { threw = true; }
+  if (!threw) bad.push('107 characters should be refused, not drawn wrongly');
+  if (bad.length) fail('qr       1 to 106 characters decode', bad); else pass('qr       1 to 106 characters decode');
+}
+
+// ---------- calendar files: a separate reader gets back every session, time and reminder ----------
+
+export const ICAL = (await import('ical.js')).default;
+export const { buildIcs, parseTimes, REMINDERS } = await import(pathToFileURL(join(APP, 'assets/ics.js')).href);
+// Every event in a calendar file, as a calendar app would read it.
+export function readIcs(body) {
+  const comp = new ICAL.Component(ICAL.parse(body));
+  return comp.getAllSubcomponents('vevent').map((v) => {
+    const e = new ICAL.Event(v);
+    const alarm = v.getFirstSubcomponent('valarm');
+    return {
+      uid: e.uid, summary: e.summary, description: e.description || '', location: e.location || '',
+      start: e.startDate.toString(), end: e.endDate.toString(), allDay: e.startDate.isDate,
+      trigger: alarm ? alarm.getFirstPropertyValue('trigger').toString() : '',
+    };
+  });
+}
+// Lines of 75 octets at most, each ending in CRLF, as the standard asks.
+export function icsLineProblems(body) {
+  const out = [];
+  if (!body.endsWith('\r\n')) out.push('the file does not end with CRLF');
+  for (const line of body.split('\r\n')) {
+    if (line.includes('\n') || line.includes('\r')) out.push(`a bare line break in: ${clip(line)}`);
+    if (Buffer.byteLength(line) > 75) out.push(`${Buffer.byteLength(line)} octets: ${clip(line)}`);
+  }
+  return out;
+}
+{
+  const bad = [];
+  const times = { '8.30am to 4.30pm': [510, 990], '2:30 pm to 4:30 pm': [870, 990], '12pm to 1pm': [720, 780], '9am to 12.15pm': [540, 735] };
+  for (const [t, [a, b]] of Object.entries(times)) {
+    const got = parseTimes(t);
+    if (!got || got.start !== a || got.end !== b) bad.push(`"${t}" read as ${JSON.stringify(got)}`);
+  }
+  for (const t of ['all afternoon', '4pm to 2pm', '13pm to 2pm', '', '9.75am to 10am']) if (parseTimes(t)) bad.push(`"${t}" should not read as a time`);
+
+  const long = 'Pick one task, from your week; it takes an hour or more. Bring it, caf\u00e9 \u201cquotes\u201d and all, with a backslash \\ and a line long enough to fold several times across the octet limit.';
+  const g = { code: 'days', sessions: [
+    { name: 'Day 1', date: '2027-02-23', time: '8.30am to 4.30pm', place: 'To be confirmed', moves: [{ n: 1, name: '' }, { n: 2, name: '' }], before: long },
+    { name: 'Showcase, day 90', date: '2027-07-06', time: 'all afternoon', place: 'Hall; level 2, block B', moves: [], before: '' },
+    { name: 'Late', date: '2027-03-01', time: '7am to 9am', place: '', moves: [], before: '' },
+    { name: 'No date yet', date: null, time: '', place: '', moves: [], before: '' },
+  ] };
+  const opts = { code: 'days', provisional: true, appUrl: 'https://example.test/201/?group=days#/today', host: 'example.test' };
+  for (const reminder of Object.keys(REMINDERS)) {
+    const body = buildIcs(g, { ...opts, reminder });
+    bad.push(...icsLineProblems(body).map((x) => `${reminder}: ${x}`));
+    let ev = [];
+    try { ev = readIcs(body); } catch (e) { bad.push(`${reminder}: the reader refused the file: ${e.message}`); continue; }
+    if (ev.length !== 3) { bad.push(`${reminder}: ${ev.length} events, want 3 (a session with no date is left out)`); continue; }
+    const [d1, show, late] = ev;
+    if (d1.start !== '2027-02-23T00:30:00Z' || d1.end !== '2027-02-23T08:30:00Z') bad.push(`Day 1 runs ${d1.start} to ${d1.end}, want 8.30am to 4.30pm Singapore time`);
+    if (late.start !== '2027-02-28T23:00:00Z') bad.push(`a 7am start reads as ${late.start}, want the evening before in UTC`);
+    if (!show.allDay || show.start !== '2027-07-06' || show.end !== '2027-07-07') bad.push('a session with no readable time is not an all day event on its date');
+    if (!d1.description.includes(`Before it: ${long}`)) bad.push('the Before task does not read back whole');
+    if (!/Works on steps 1 and 2(, Root and Experiment)?\./.test(d1.description)) bad.push(`the steps are not in the description: ${d1.description}`);
+    if (!d1.description.includes('still to be confirmed')) bad.push('a provisional date does not say so');
+    if (d1.location) bad.push('a place to be confirmed is written as a place');
+    if (show.location !== 'Hall; level 2, block B') bad.push(`the place reads back as "${show.location}"`);
+    if (show.summary !== 'AI and Leadership 201: Showcase, day 90') bad.push(`the title reads back as "${show.summary}"`);
+    if (ev.some((e) => e.trigger !== REMINDERS[reminder].trigger)) bad.push(`${reminder}: the reminder reads back as ${ev.map((e) => e.trigger || 'none').join(', ')}`);
+    if (new Set(ev.map((e) => e.uid)).size !== 3) bad.push('two events share an id');
+  }
+  const a = readIcs(buildIcs(g, { ...opts, now: new Date('2026-12-01T00:00:00Z') }));
+  const b = readIcs(buildIcs(g, { ...opts, now: new Date('2027-01-05T09:00:00Z') }));
+  if (a.map((e) => e.uid).join() !== b.map((e) => e.uid).join()) bad.push('an event id changes from one file to the next');
+  const only = readIcs(buildIcs(g, { ...opts, only: new Set(['late']) }));
+  if (only.length !== 1 || only[0].summary !== 'AI and Leadership 201: Late') bad.push('a file of changed sessions holds more than the changed ones');
+  if (bad.length) fail('calendar files read back whole', bad); else pass('calendar files read back whole');
+}
+
+// ---------- the Home Screen app ----------
+
+{
+  const bad = [];
+  let m = null;
+  try { m = JSON.parse(readFileSync(join(APP, 'manifest.webmanifest'), 'utf8')); } catch (e) { bad.push(`manifest.webmanifest does not parse: ${e.message}`); }
+  if (m) {
+    if (m.display !== 'standalone') bad.push('the manifest does not open the app on its own');
+    if (m.start_url !== './#/today' || m.scope !== './') bad.push('start_url and scope must stay relative to the folder');
+    if (!m.name || !m.short_name || m.short_name.length > 12) bad.push('a name, and a short name of 12 characters or fewer, are needed');
+    const pngSize = (f) => { const b = readFileSync(f); return b.toString('ascii', 1, 4) === 'PNG' ? `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}` : 'not a PNG'; };
+    for (const icon of m.icons || []) {
+      const f = join(APP, icon.src);
+      if (!existsSync(f)) { bad.push(`${icon.src} is missing`); continue; }
+      if (pngSize(f) !== icon.sizes) bad.push(`${icon.src} is ${pngSize(f)}, the manifest says ${icon.sizes}`);
+    }
+    for (const want of ['192x192', '512x512']) if (!(m.icons || []).some((i) => i.sizes === want)) bad.push(`no ${want} icon`);
+    if (!(m.icons || []).some((i) => i.purpose === 'maskable')) bad.push('no maskable icon for Android');
+  }
+  const head = readFileSync(join(APP, 'index.html'), 'utf8');
+  if (!/<link rel="manifest" href="manifest\.webmanifest">/.test(head)) bad.push('index.html does not link the manifest');
+  const touch = head.match(/<link rel="apple-touch-icon" href="([^"]+)">/);
+  if (!touch || !existsSync(join(APP, touch[1]))) bad.push('index.html has no iPhone icon, or it is missing');
+  else if (readFileSync(join(APP, touch[1])).readUInt32BE(16) !== 180) bad.push('the iPhone icon should be 180 pixels');
+  if (bad.length) fail('home screen manifest and icons', bad); else pass('home screen manifest and icons');
+}
+
+// ---------- version ----------
+
+export const versionsMd = readFileSync(join(APP, 'VERSIONS.md'), 'utf8');
+export const topVersion = (versionsMd.match(/^##\s+v(\d+\.\d+(?:\.\d+)?)/m) || [])[1];
+if (!topVersion) fail('version  VERSIONS.md', ['no "## vN.N" heading found']);
