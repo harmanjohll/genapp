@@ -166,11 +166,11 @@ Done when: One colleague has used it without you beside them, and told you wheth
 
 Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip. Ask for it as one file.
 
-> Build one self contained HTML file. It must open offline and run on a phone. The job: [what it must do]. Use made up names and numbers for the example. Rules: one screen; show what to type before any answer; a wrong entry gets a helpful message; end on a clear done state; no login; no internet once open.
+> Build one self contained HTML file. It must open offline and run on a phone. The job: [what it must do]. Use made up names and numbers for the example. Its first line says it takes made up data only, with no real names, marks or official figures. Rules: one screen; show what to type before any answer; a wrong entry gets a helpful message; end on a clear done state; no login; no internet once open.
 
 Open it, and try a wrong entry on purpose. Then put it live with the 101's five actions. Make a GitHub account, and make a new public repository. Upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
 
-Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
+Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never sat through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
 
 ### Go further
 

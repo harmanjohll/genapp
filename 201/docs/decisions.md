@@ -22,6 +22,7 @@ Data and safety
 - The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept. After a drop, the phones come back spread over two seconds, so the public relay is not hit all at once. When a poll has far more answers than phones in the room, the console says a stranger may have our code, and to open another room (85, 86, 91).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
+- A tool a leader passes on says on its own screen that it takes made up data only, and so do the message with its link and its help, since the colleague never saw our data line (97).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
@@ -779,3 +780,19 @@ Now: Holds.
 v0.102 let the console's timer run for the run sheet's 30 minutes in a coffee chat. Build time slide 4 still said 45 minutes, on every phone and on the big screen, beside a timer counting down from 30.
 
 From v0.103, the slide's task names both lengths, 45 minutes on a full day or 30 in a coffee chat, and its notes ask the facilitator to set 30 first. A new check reads every timer the run sheet sets and fails if its slide's task or notes name other minutes. Security: no change.
+
+## 96. Audit 103, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.104 is done.
+
+Audit 103 led with the teacher on the receiving end. The course asks about a teacher's load at four points, and asks what comes off their plate as well as what goes on. Two gaps remain. A tool reaches its first colleague with no data line, though two of step 5's example jobs help only with real names (F95). And the plans page asks only what we add at day 60 (F96). Two slides also state what research could back: the worth of a guide (F97), and how full a teacher's week is (F98).
+
+The order: v0.104 carries the data line with the tool, with this audit; v0.105 asks what gets lighter on the plans page, and cites the EEF trial on step 5's help; v0.106 cites TALIS 2024 and MOE's reply on pacing in step 4's notes; v0.107 is kept for Harman's answers, or what the round finds; v0.108 is for what v0.104 to v0.107 find. Then audit 108, led by the accessibility user. Security: v0.104 carries our data line past the leader to whoever gets the link.
+
+## 97. The data line goes where the tool goes (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Step 5 asks each of us to put a small tool live on a public page, then send the link to one colleague, who uses it without us for a few days. The leader learnt the data line in step 1; the colleague never did, and the link may travel further. Two of the jobs we suggest, a CCA points tally and a duty roster gap checker, help only with real names (audit 103, F95).
+
+From v0.104, the build prompt asks for a first line on the tool's own screen, saying it takes made up data only, with no real names, marks or official figures. The message with the link says so too. The help for a colleague gains a fourth line, what never goes in, and the picture of what happens once a tool is live shows both. A check fails if any of these goes missing. Whether step 5 should lead with a job that needs no names is a question for Harman. Security: the data line now reaches the person most likely to type real names, on a page anyone can open.

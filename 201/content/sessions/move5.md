@@ -120,13 +120,13 @@ Notes: Ask first. Let the room answer, show the results, then show the answer, a
 
 ## Can a colleague start without us?
 
-A tool spreads when the next person can start on their own, so let's write the help they need, short enough to read on a phone.
+A tool spreads when the next person can start on their own, so let's write the help they need, short enough to read on a phone. They never sat through step 1 with us, so the help carries our data line too.
 
 Time: 5 minutes
 
-Task: 5 minutes. Write three lines for a colleague: what the tool is for, the first thing to tap, and what to do when it goes wrong. Use made up examples only, and keep anything official on Pair or AIBots.
+Task: 5 minutes. Write four lines for a colleague: what the tool is for, the first thing to tap, what to do when it goes wrong, and what never goes in. Use made up examples only, and keep anything official on Pair or AIBots.
 
-Notes: This is the teaching part of step 5. The three lines go on the tool's own page, or into the message that sends the link. The lead teachers from step 4 are the first people to teach it to.
+Notes: This is the teaching part of step 5. The four lines go on the tool's own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.
 
 ---
 

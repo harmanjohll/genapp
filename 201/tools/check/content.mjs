@@ -330,6 +330,31 @@ export const REVIEW = (() => {
   else pass('data     published writing loses its names first, and a Pages site is open whatever the repository');
 }
 
+// ---------- a tool we pass on carries our data line to whoever gets it (v0.104, audit 103, F95) ----------
+
+{
+  const bad = [];
+  const read = (f) => readFileSync(join(APP, 'content', f), 'utf8').replace(/\r/g, '');
+  const ONLY = /made up data only/;
+  const task = (read('practice.md').split(/^## /m).find((s) => /^Step: 5$/m.test(s)) || '').split(/^### /m)[0];
+  if (!task) bad.push("step 5's practice task is not there; if it moved, point this check at it");
+  else {
+    const prompt = task.split('\n').filter((l) => l.startsWith('>')).join(' ');
+    if (!ONLY.test(prompt)) bad.push("step 5's build prompt no longer asks for a first line saying the tool takes made up data only");
+    const test = task.split('\n').find((l) => /^Then comes the test/.test(l)) || '';
+    if (!/same message/.test(test) || !ONLY.test(test)) bad.push("step 5's test no longer tells the colleague, in the message with the link, that it takes made up data only");
+  }
+  const slide = read('sessions/move5.md').split(/^---[ \t]*$/m).find((s) => /^## Can a colleague start without us\?$/m.test(s)) || '';
+  if (!slide) bad.push("step 5's slide on help for a colleague is not there; if it moved, point this check at it");
+  else if (!/^Task:.*what never goes in/m.test(slide)) bad.push("step 5's help for a colleague no longer says what never goes in");
+  const spread = read('diagrams.md').split(/^## /m).find((s) => /^Id: spread$/m.test(s)) || '';
+  const part = (title) => (spread.split(/^### /m).find((s) => s.startsWith(title)) || '');
+  if (!ONLY.test(part('One colleague tries it'))) bad.push('the picture of what happens once it is live no longer says the first colleague is told it takes made up data only');
+  if (!/what never goes in/.test(part('Four lines of help'))) bad.push('the picture of what happens once it is live no longer has the help say what never goes in');
+  if (bad.length) fail('data     a tool we pass on carries our data line to whoever gets it', bad);
+  else pass('data     a tool we pass on carries our data line to whoever gets it');
+}
+
 // ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
 
 {

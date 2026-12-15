@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.104 (15 Dec 2026): the data line goes where the tool goes
+
+- For the teacher who gets a link from a leader (audit 103, F95). Step 5 sends one colleague a link to a tool on a public page, and they never sat through step 1, so nothing told them to keep real names out.
+- Now the tool says on its own screen that it takes made up data only. The message with the link says so, and the help for a colleague gains a fourth line, what never goes in.
+- Audit 103 ships with this version: it plans v0.104 to v0.108.
+
+Try it: #/practice/move5
+
 ## v0.103 (15 Dec 2026): the slide says what the timer says
 
 - For the leaders at a coffee chat. Build block one runs 30 minutes there, but its slide said 45, on every phone and on the big screen, beside a timer counting down from 30.
