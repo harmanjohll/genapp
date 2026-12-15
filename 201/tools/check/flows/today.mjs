@@ -504,3 +504,58 @@ export async function askFlow() {
   if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   if (problems.length) fail('flow     ask first', problems); else pass('flow     ask first');
 }
+
+// ---------- What the weeks between sessions ask, in minutes, where a leader decides (v0.119, audit 118, F106) ----------
+// A fresh phone's group picker and Every session both say it, and the numbers come from the content's own times:
+// worked out here from the same files, and moved by thirty minutes when one task's time is.
+export async function weeksAskFlow() {
+  const problems = [];
+  const errs = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  const said = async () => {
+    await p.waitForSelector('.weeks-ask', { timeout: 10000 });
+    return (await p.textContent('.weeks-ask')).replace(/\s+/g, ' ').trim();
+  };
+  try {
+    await openScreen(p, '#/course');
+    const want = await p.evaluate(async () => {
+      const mins = (t, or) => Number((String(t || '').match(/(\d+)\s*minutes?/i) || [])[1] || or);
+      const near = (n) => Math.round(n / 5) * 5;
+      const { tasks } = await (await import('./assets/practice.js')).loadPractice();
+      const { checks } = await (await import('./assets/checks.js')).loadChecks();
+      const { toys } = await (await import('./assets/toys.js')).loadToys();
+      const core = tasks.reduce((a, t) => a + mins(t.time, 15), 0) + checks.reduce((a, c) => a + Math.max(3, c.questions.length), 0);
+      const more = toys.reduce((a, t) => a + mins(t.time, 5), 0) + tasks.reduce((a, t) => a + (t.further ? mins(t.furtherTime, 10) : 0), 0);
+      return { core: near(core), more: near(more), tasks: tasks.length, checks: checks.length };
+    });
+    const line = (core, more) => `take about ${core} minutes in all, and they earn the certificate. The toy problems and Go further add about ${more} more`;
+    await openScreen(p, '#/today');
+    await p.waitForSelector('#group-form');
+    const picker = await said();
+    if (!picker.includes(line(want.core, want.more))) problems.push(`a fresh phone's group picker says "${picker}"; want about ${want.core} minutes, and about ${want.more} more`);
+    await openScreen(p, '?group=days#/schedule');
+    const every = await said();
+    if (!every.includes(line(want.core, want.more))) problems.push(`Every session says "${every}"; want about ${want.core} minutes, and about ${want.more} more`);
+    problems.push(...[...writingProblems(every), ...moveWords(every), ...otherSteps(every)].map((w) => `the minutes line: ${w}`));
+    // One task's time moved by thirty minutes moves the line with it.
+    const src = readFileSync(join(APP, 'content/practice.md'), 'utf8');
+    const longer = src.replace(/^Time: About (\d+) minutes$/m, (_, n) => `Time: About ${Number(n) + 30} minutes`);
+    if (longer === src) problems.push('could not find a practice task time to move');
+    const c2 = await newContext({ viewport: { width: 390, height: 844 } });
+    const p2 = await c2.newPage();
+    await c2.route('**/content/practice.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown; charset=utf-8', body: longer }));
+    await openScreen(p2, '?group=chats#/schedule');
+    await p2.waitForSelector('.weeks-ask', { timeout: 10000 });
+    const moved = (await p2.textContent('.weeks-ask')).replace(/\s+/g, ' ');
+    if (!moved.includes(`take about ${want.core + 30} minutes in all`)) problems.push(`with one task thirty minutes longer, Every session says "${moved.trim()}"; want about ${want.core + 30} minutes`);
+    await c2.close();
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     the weeks between sessions, in minutes, where a leader picks a group and on Every session';
+  if (problems.length) fail(name, problems); else pass(name);
+}

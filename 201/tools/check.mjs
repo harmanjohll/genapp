@@ -45,7 +45,7 @@ const { pptxFlow, focusBarFlow } = await import('./check/flows/slides.mjs');
 const { reviewFlow, runsheetFlow } = await import('./check/flows/review.mjs');
 const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow } = await import('./check/flows/scored.mjs');
 const { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, spacingFlow, openingFlow, slowLineFlow } = await import('./check/flows/pictures.mjs');
-const { todayMenuFlow, followFlow, resetFlow, weightFlow, askFlow } = await import('./check/flows/today.mjs');
+const { todayMenuFlow, followFlow, resetFlow, weightFlow, askFlow, weeksAskFlow } = await import('./check/flows/today.mjs');
 const { liveFlow, fallbackFlow, relayCheckFlow, chat1Flow } = await import('./check/flows/live.mjs');
 const { policyCheck } = await import('./check/flows/policy.mjs');
 const { listenFlow } = await import('./check/flows/listen.mjs');
@@ -74,6 +74,7 @@ try {
   await resetFlow();
   await weightFlow();
   await askFlow();
+  await weeksAskFlow();
   await liveFlow();
   await fallbackFlow();
   await relayCheckFlow();

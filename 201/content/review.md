@@ -16,6 +16,7 @@ Needed: first session
 - New in v0.99. This page is public, and each place will soon sit beside its date and time. Once the venues are known, shall it name them, or say In your invitation?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
 - New in v0.84. The day after a session, Today now leads with the steps it works on, each with its next thing, two at most, before the coming session's. Is that the order you want?
+- New in v0.119. Every session, and the screen where a leader picks a group, now say what the weeks between sessions ask. It is about 100 minutes for the certificate, added up from the task times. Is that a promise you are happy to make?
 
 ## sessions/opening.md
 

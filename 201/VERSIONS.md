@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.119 (15 Dec 2026): what the weeks between sessions ask
+
+- For a leader deciding whether to sign up, short of time and not yet sure AI saves any (audit 118, F106). The course gave the session hours, and said most tasks take 15 minutes. Nothing said what the ninety days ask in all.
+- Now the screen where we pick a group, and Every session, say it. The five practice tasks and five knowledge checks take about 100 minutes, and earn the certificate. The toy problems and Go further add about 110, if we want them. The app adds these up from each task's own time, so they stay true when a time changes.
+- Audit 118 ships with this version, led by the time poor sceptic. It plans v0.119 to v0.123.
+
+Try it: #/schedule
+
 ## v0.118 (15 Dec 2026): a slipped date, named
 
 - For Harman, who may set the session dates himself on GitHub, where no check runs. A day the month does not have, such as 31 Feb, showed as 3 Mar. A short year, a wrong month or a step 6 slipped by without a word.
