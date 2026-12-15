@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.75 (15 Dec 2026): the map and the mind maps on slow wifi
+
+- For a leader on slow venue wifi (audit 73, F72). The course map and the mind maps now fetch their files side by side, the way a hawker stall cooks several orders at once.
+- A file one screen fetched is shared for 30 seconds, so no screen asks for the same file twice. On a slow line the map now opens in about 5 seconds, down from about 10.
+- A new check opens the map and a mind map on a slow line. It fails if any file is fetched twice, or if either takes more than 8 seconds.
+
+Try it: #/map
+
 ## v0.74 (15 Dec 2026): a screen that is slow to open says so
 
 - For a leader on slow venue wifi, or with a screen reader (audit 73, F71). If a screen takes more than half a second, a line at the top says what is opening, and that slow wifi can take a few seconds. A screen reader reads it out. It goes once the screen arrives, and a quick screen never shows it.

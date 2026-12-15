@@ -150,11 +150,12 @@ const draftTag = (f) => (/provisional/i.test(f.status || '') ? '<p class="tag">D
 const none = (v) => () => v;
 
 export async function loadAll() {
-  const [src, data, toys, pics, checks] = await Promise.all([
-    text('content/minds.md'), loadSchedule(), loadToys().catch(none({ toys: [] })), loadDiagrams().catch(none({ list: [] })), loadChecks().catch(none({ checks: [] })),
+  // The decks as soon as the steps are known, beside the rest (v0.75, F72).
+  const steps = loadSchedule().then((data) => Object.values(data.moves).sort((a, b) => a.n - b.n));
+  const [src, moves, decks, toys, pics, checks] = await Promise.all([
+    text('content/minds.md'), steps, steps.then((ms) => Promise.all(ms.map((m) => loadDeck(`move${m.n}`).catch(() => null)))),
+    loadToys().catch(none({ toys: [] })), loadDiagrams().catch(none({ list: [] })), loadChecks().catch(none({ checks: [] })),
   ]);
-  const moves = Object.values(data.moves).sort((a, b) => a.n - b.n);
-  const decks = await Promise.all(moves.map((m) => loadDeck(`move${m.n}`).catch(() => null)));
   return { doc: sections(src), moves, decks, practise: { toys: toys.toys, pics: pics.list, checks: checks.checks } };
 }
 

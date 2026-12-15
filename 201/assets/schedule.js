@@ -41,10 +41,20 @@ export function inDays(n) {
   return '';
 }
 
-export async function text(path) {
-  const res = await fetch(path, { cache: 'no-cache' });
-  if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return res.text();
+// One fetch for each file, shared for half a minute, so a screen that needs a file five times asks for it once
+// (v0.75, audit 73, F72). A file that fails is asked for afresh next time, and an edit on GitHub still shows within the minute.
+const FRESH_MS = 30000;
+const recent = new Map();
+export function text(path) {
+  const hit = recent.get(path);
+  if (hit && Date.now() - hit.at < FRESH_MS) return hit.got;
+  const got = fetch(path, { cache: 'no-cache' }).then((res) => {
+    if (!res.ok) throw new Error(`${path}: ${res.status}`);
+    return res.text();
+  });
+  recent.set(path, { at: Date.now(), got });
+  got.catch(() => { if (recent.get(path)?.got === got) recent.delete(path); });
+  return got;
 }
 
 let cached = null;
