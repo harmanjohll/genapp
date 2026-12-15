@@ -355,6 +355,22 @@ export const REVIEW = (() => {
   else pass('data     a tool we pass on carries our data line to whoever gets it');
 }
 
+// ---------- what we build for others is asked to be easy to read (v0.110, audit 108, F101) ----------
+
+{
+  const bad = [];
+  const task = readFileSync(join(APP, 'content/practice.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((s) => /^Step: 5$/m.test(s)) || '';
+  const [main, further = ''] = task.split(/^### Go further$/m);
+  for (const [where, part] of [["step 5's tool", main], ["step 5's page for students", further]]) {
+    const prompt = part.split('\n').filter((l) => l.startsWith('>')).join(' ');
+    if (!prompt) { bad.push(`${where} has no prompt; if it moved, point this check at it`); continue; }
+    for (const ask of ['large text', 'a label on every box', 'strong colour contrast', 'nothing that needs a mouse']) if (!prompt.includes(ask)) bad.push(`${where}: the prompt no longer asks for ${ask}`);
+    if (!/text set larger/.test(part.split('\n').filter((l) => !l.startsWith('>')).join(' '))) bad.push(`${where}: the task no longer asks us to try it with the phone's text set larger`);
+  }
+  if (bad.length) fail('access   what we build for others is asked to be easy to read', bad);
+  else pass('access   what we build for others is asked to be easy to read');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.

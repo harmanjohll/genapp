@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.110 (15 Dec 2026): what we build for others is easy to read
+
+- For the colleague or student who gets a leader's link (audit 108, F101). Step 5's prompts asked for one screen and a clear end, but nothing about reading it, so a colleague with older eyes might get small grey text.
+- Now both prompts ask for large text, a label on every box, strong colour contrast, and nothing that needs a mouse. We try the result with the phone's text set larger before we put it live.
+
+Try it: #/practice/move5
+
 ## v0.109 (15 Dec 2026): focus clear of the slide bar
 
 - For a reader with older eyes who moves by keyboard (audit 108, F99). On a phone, the bar of Back and Next could cover most of a button or answer box the keyboard had reached, leaving a sliver of the focus ring.
