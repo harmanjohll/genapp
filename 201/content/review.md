@@ -27,6 +27,7 @@ Needed: first session
 - The hour each leader brings: is 15 minutes enough to size it at tables?
 - Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
 - Slide 5 now asks first (v0.36): what few courses for school leaders ask of us, from your brief. Is it too easy to guess?
+- New in v0.134. HiveMQ, which runs the public relay our live room uses, says that relay is not for production (audit 133). Shall we move the live room to Cloudflare before Chat 1, or keep the public relay with its fallback? Cloudflare needs your word, since it touches data.
 
 ## runsheet.md
 
@@ -161,6 +162,7 @@ Needed: step 1
 - New in v0.81. The training switch is now its own part, shown on every task, with each tool's setting as a list. Do the four paths still match what you see in each tool?
 - New in v0.86. Beside the training switch, our four tools open in a new tab, and once we copy a prompt they sit under it as buttons. Are these the four tools our leaders use?
 - New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
+- New in v0.134. GitHub logs the internet address of everyone who opens a page it hosts (audit 133). If students open a tool a leader ships in step 5, theirs are logged too. Shall step 5's data line say so, and send tools for students to AIBots?
 - New in v0.90. Each Go further part now opens with its time, our estimate: 5 minutes for step 1, 10 for steps 2 to 4, and 20 for step 5. Today offers it once a step's toy problems are passed. Do the times look right to you?
 - New in v0.91. Each task now ends with Know a colleague who would like to try this?, and a button that passes the task on by the phone's share sheet. Is that how you would invite a leader to pass it on?
 - New in v0.92. A colleague who opens a passed on task, with no group on their phone, first reads New here? This task comes from our course for school leaders on AI, and anyone is welcome to try it. Are you happy for the tasks to be open to anyone in this way?

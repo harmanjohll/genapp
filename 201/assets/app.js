@@ -158,6 +158,7 @@ async function render() {
   if (name === 'record') await recordModule().then((m) => m.wireRecord(main));
   if (name === 'toys') await toysModule().then((m) => m.wireToys(main, ctx));
   if (name === 'review') await reviewModule().then((m) => m.wireReview(main));
+  if (name === 'read' && /^runsheet\b/.test(rest || '')) runsheetModule().then((m) => m.wireRunsheet(main)).catch((e) => console.warn(e));   // not awaited: the sheet is drawn (v0.134)
   if (name === 'diagrams') await diagramsModule().then((m) => m.wireDiagrams(main));
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
   if (TERMS.has(name) && !(name === 'read' && /^words\b/.test(rest || '')) && location.hash === drawing) {

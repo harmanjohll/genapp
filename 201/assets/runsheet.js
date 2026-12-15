@@ -45,12 +45,13 @@ async function beforeList(data, today, key) {
   if (!session) return '';
   const { decksFor, loadDeck } = await import('./slides.js');
   const items = [];
-  for (const d of await decksFor(session).catch(() => [])) {
-    const deck = await loadDeck(d.code).catch(() => null);
-    (deck ? deck.slides : []).forEach((sl, i) => {
+  const decks = await decksFor(session).catch(() => []);
+  const loaded = await Promise.all(decks.map((d) => loadDeck(d.code).catch(() => null)));   // together, so a slow line waits once
+  decks.forEach((d, at) => {
+    (loaded[at] ? loaded[at].slides : []).forEach((sl, i) => {
       if (sl.before) items.push(`<li><a href="#/slides/${d.code}/${i + 1}">${esc(deckName(d))}, slide ${i + 1}</a>. ${inline(sl.before)}</li>`);
     });
-  }
+  });
   if (!items.length) return '';
   return `
       <details class="runsheet-before">
@@ -59,7 +60,7 @@ async function beforeList(data, today, key) {
       </details>`;
 }
 
-function runsheetParts(list, data, today, part, intro, befores = {}) {
+function runsheetParts(list, data, today, part, intro) {
   const parts = list.map((sec) => ({ key: formatKey(sec.title), title: sec.title, html: renderMd(sec.body, '').html }));
   const asked = part && parts.some((p) => p.key === part) ? [part] : null;
   const keys = asked || inHand(data, today);
@@ -78,7 +79,7 @@ function runsheetParts(list, data, today, part, intro, befores = {}) {
       <h2>${inline(p.title)}</h2>
       ${when(p.key)}
       ${p.html}
-      ${befores[p.key] || ''}
+      <div class="runsheet-before-slot" data-before-for="${p.key}"></div>
     </section>`).join('')}
     ${open.length ? `
     <section class="runsheet-all">
@@ -104,10 +105,25 @@ export async function runsheet(part, ctx) {
   const page = renderMd(doc.intro, '');
   const today = todayISO(ctx && ctx.previewDate);
   const keys = part && doc.list.some((sec) => formatKey(sec.title) === part) ? [part] : inHand(data, today);
-  const befores = Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await beforeList(data, today, k).catch(() => '')])));
+  // The lists start loading now, and the sheet draws without them (v0.134, audit 133, F122): waiting on three decks
+  // took the sheet from 7.4 to 11.8 seconds on slow 3G, and on a venue's wifi it is the first screen of the day.
+  pending = Object.fromEntries(keys.map((k) => [k, beforeList(data, today, k).catch(() => '')]));
   return `
     ${draftTag(page.fields)}
     <p class="eyebrow">For facilitators</p>
     <h1>${inline(page.title || 'How does each session run?')}</h1>
-    ${runsheetParts(doc.list, data, today, part, page.html, befores)}`;
+    ${runsheetParts(doc.list, data, today, part, page.html)}`;
+}
+
+let pending = {};   // the lists before each session in hand, on their way, for the sheet just drawn
+
+// Each list takes its place under its session's table once its decks arrive. A slot says when it is done.
+export async function wireRunsheet(main) {
+  const mine = pending;
+  await Promise.all([...main.querySelectorAll('[data-before-for]')].map(async (slot) => {
+    const html = await (mine[slot.dataset.beforeFor] || '');
+    if (!slot.isConnected) return;
+    slot.innerHTML = html;
+    slot.dataset.ready = 'true';
+  }));
 }
