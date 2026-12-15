@@ -11,7 +11,8 @@ const KEY = 'plans';
 const DAYS = ['30', '60', '90'];
 const STEPS = 3;
 const STATUS = { none: 'Not started', going: 'Under way', done: 'Done' };
-const ORDINAL = ['First step', 'Second step', 'Third step'];
+// A plan's actions are saved as steps; a leader reads actions, since a step is one of the five (v0.72).
+const ORDINAL = ['First action', 'Second action', 'Third action'];
 
 export async function loadStages() {
   const doc = sections(await text('content/plans.md'));
@@ -80,7 +81,7 @@ export async function plans(rest) {
         ${p && p.goal ? `<p><span class="field">Your goal:</span> ${esc(p.goal)}</p>` : '<p>You have not set a goal for this stage yet.</p>'}
         ${p && p.steps.length ? `
           <fieldset class="steps">
-            <legend class="field">Your steps, <span data-count="${s.day}">${stepCount(p)}</span></legend>
+            <legend class="field">Your actions, <span data-count="${s.day}">${stepCount(p)}</span></legend>
             ${p.steps.map((st, i) => `
               <label class="choice">
                 <input type="checkbox" data-step="${s.day}/${i}"${st.done ? ' checked' : ''}>
@@ -112,7 +113,7 @@ function editView(stage, p) {
       <label class="field-label" for="p-goal">${esc(stage.prompt)}</label>
       <textarea id="p-goal" name="goal" rows="3">${esc(p ? p.goal : '')}</textarea>
       <fieldset>
-        <legend class="field-label">Up to three steps to get there</legend>
+        <legend class="field-label">Up to three actions to get there</legend>
         ${ORDINAL.map((label, i) => `
           <label class="field-label" for="p-s${i}">${label}</label>
           <input type="text" id="p-s${i}" name="s${i}" value="${esc(p && p.steps[i] ? p.steps[i].text : '')}">`).join('')}

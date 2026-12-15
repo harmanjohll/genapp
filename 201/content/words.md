@@ -38,7 +38,7 @@ What the AI keeps about you between conversations. Like the auntie who knows you
 
 ## Project
 
-A space that bundles instructions, connectors and skills for one piece of work. In concept, a Project with a skill is much like an AIBot with a knowledge base and a system prompt, so what we learn in one carries over to the other.
+A space that bundles instructions, connectors and skills for one piece of work. A Project with a skill works much like an AIBot, which has its own documents and standing instructions. So what we learn in one carries over to the other.
 
 ## Saved state
 

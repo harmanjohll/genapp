@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-The showcase is how we will know the course worked, for each of us and for the course itself. We each bring one thing we built, one check we put on it, and one thing that broke (the breakages are welcome; they are often where we learn the most). By day 90 we bring it finished, tested with someone else, with what changed for them.
+The showcase is how we will know the course worked, for each of us and for the course itself. We each bring one thing we built, one check we put on it, and one thing that broke. The breakages are welcome, since they are often where we learn the most. By day 90 we bring it finished, tested with someone else, with what changed for them.
 
 Let's fill in our card a little at a time, as the build takes shape. It stays on this phone until you choose to show it.
 
@@ -32,7 +32,7 @@ Link: Where can we try it? Paste a link, if it has one. Everyone in the room can
 
 ## Before your turn
 
-- Open your link on a phone that is not yours, so you know it works for others too, and check that it shows nothing with student or staff data in it.
+- Open your link on a phone that is not yours, so you know it works for others too. Check that it shows nothing with student or staff data in it.
 - Read your card once more for names. Nothing on show should name a student or a colleague, or hold official data.
 - Have the card open on the show screen before your turn; it fits a phone held up or a projector.
 - Keep to about three minutes, and leave a minute for a question.

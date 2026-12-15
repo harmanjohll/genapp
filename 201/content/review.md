@@ -146,6 +146,7 @@ Needed: step 1
 - Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.
 - New in v0.46. Each task now ends with a folded Go further part, for the leader who finishes early (audit 14, F27). Each comes from a part of your 101 pack the course had not used: the awkward email with three openings (Step 1), the decision table and the parent notice (Step 2), whatever does not fit from Card C (Step 3), the Governor's questions turned on our own skill, and the skill rebuilt as an AIBot (Step 4), and Card B's lesson page for students (Step 5). Are these the stretches you would give a keen leader?
 - The step 2 decision table keeps the 101's words, Do not pick for me. The step 4 Governor prompt is new, built from the relay's two questions. Does it ask what you would ask?
+- New in v0.72. Shorter sentences, and one everyday picture on the agent task: handing work to an agent is like briefing a relief teacher. The 101's way of putting a tool live is now called its five actions, since a step is one of the five REACH steps. Is that a word you would use?
 
 ## checks.md
 
@@ -164,16 +165,17 @@ Needed: step 1
 Shows at: #/diagrams
 Needed: step 1
 
-- New in v0.42. Four pictures that build a step at a time: an agent's loop and its five layers from step 3, the data line from step 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
+- New in v0.42. Four pictures that build a part at a time: an agent's loop and its five layers from step 3, the data line from step 1, and what this app keeps on a leader's phone. The words come from the slides. Do the pictures say what the slides say, and would you put any of them on the screen in a session?
 - v0.44 puts the loop on step 3's slide 4, with the answer, and the layers on slide 5, so the room sees them on the big screen. Step 1 is yours as approved, so the data line is not on its slide 5. Shall we add it there?
 - New in v0.47. Two more pictures: what the AI needs from us (a skill, a connector and memory, with the 101's hawker pictures, and a Project framing the skill and the AI) on step 4's slide 4, and the five steps that put a tool live, from the 101's Segment 6, on step 5's slide 4. Do they say what the slides say, and is the Project frame fair to how you explain it?
 - The data line draws open work above the line, and Pair or AIBots and appraisal below it. Is that how you would draw it for leaders?
 - What does this app keep? lists every key the app saves, with whether any of it leaves the phone. The checks now hold that list to the code, so it cannot fall behind. Is it plain enough for a leader who asks where their data goes?
-- New in v0.56. A seventh picture, What do we do once the line is crossed?, steps through the 101's clear breach read in four things to do: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second step's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside step 1's slide 5?
+- New in v0.56. A seventh picture, What do we do once the line is crossed?, walks through the 101's clear breach read in four things to do: report it now, log the breach, call in our HOD ICT and the data protection officer, and work with the GovTech or DXD partner. The second part's detail (what was pasted, into which tool, and when) is ours. Is the order right, and would you show it beside step 1's slide 5?
 - New in v0.58. An eighth picture, How do we teach it our own voice?, draws step 2's slide 8 as a loop: three published pieces, the rules the AI draws from them, a new draft, and whether it holds, with not yet sending us back to fix a rule. The fifth step, keeping the rules as a skill, comes from the slide's Notes. The captions are ours. Do they say what you say in the room?
 - New in v0.63. A ninth picture, What happens once it is live?, carries on from the five steps to a live link with the five that follow, from step 5's slides 7 to 10: live with a link, one colleague tries it, time saved or added, three lines of help, and three minutes at day 90. The captions are ours, from the slides. Shall it go on slide 9, under the three lines task?
 - New in v0.66. A tenth picture, How is what we do traced?, steps from what we try to a dated try on the phone, Your record, a certificate and a backup file, from build time's last slide and the record's own words. Is it how you would explain the trace to a leader who asks what the app keeps?
-- New in v0.64. The voice picture's first step now takes the names out of published pieces (F58), and the last of the five steps to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
+- New in v0.64. The voice picture's first part now takes the names out of published pieces (F58), and the last of the five actions to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
+- New in v0.72. A picture now builds part by part (Part 2 of 6, Next part), since a step is one of the five. The loop picture adds the answer key, the data picture the bus stop test, and the live link a notice on the school gate, each marked PROVISIONAL. Do they help the picture land?
 
 ## toys.md
 
@@ -192,6 +194,7 @@ Needed: step 1
 - New in v0.68. The breach problem now links to step 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 - New in v0.70. Every problem has a label, from its step's letter and its slide (R1, R2, E1 and on), and a short name in the index, such as The data line and The breach note. The names are ours. Would you call any of them something else?
+- New in v0.72. Shorter sentences, and three everyday pictures, marked PROVISIONAL: the bus stop test on where data goes (R1), the answer key we write before the test for a check (A1), and a notice pinned on the school gate for a public page (H1). The stall problem (C1) now says which part of the stall is which. Would you use these pictures in the room?
 
 ## sessions/index.md
 
@@ -220,7 +223,7 @@ Needed: step 2
 - The lines on switching off training in four tools.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 4 now asks first (v0.29): how many principals were already using AI, before RAND's figure shows. Are the three wrong answers fair guesses?
-- New in v0.58. Slide 8, on teaching it our own voice, now draws the routine as a picture under the task, with a link to step through it. Is the slide still easy to read from the back of the room?
+- New in v0.58. Slide 8, on teaching it our own voice, now draws the routine as a picture under the task, with a link to tap through it. Is the slide still easy to read from the back of the room?
 - New in v0.64. Slide 8 now asks for the names of students and staff to come out of the published pieces before they are pasted (audit 63, F58). Is that how you would put it to the room?
 
 ## sessions/move3.md
@@ -268,7 +271,7 @@ Needed: step 1
 - The walking in and walking out polls ask how ready our build is to try at school. Are these the four steps you would use?
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
 - Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
-- New in v0.57. The last slide now tells the room that Today offers each step's next step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
+- New in v0.57. The last slide now tells the room that Today shows what to do next on each step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
 
 ## sessions/showcase.md
 

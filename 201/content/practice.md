@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-One small task for each step, drawn from the 101. Each takes about 15 minutes on a free account, and uses only made up or public material, so we can try things freely and get a few of them wrong along the way.
+One small task for each step, drawn from the 101. Each takes about 15 minutes on a free account. Each uses only made up or public material, so we can try things freely and get a few wrong along the way.
 
 Every task names the data that is safe for it, and where the real version of the work should go. Please keep to both, even when the real thing is close at hand.
 
@@ -34,7 +34,7 @@ Read its answers slowly. Did it catch the line about the student in 2E, and woul
 
 ### Go further
 
-The 101 had a quick win that keeps the choice with us. Describe a hard message to a parent in one made up sentence, with no names, such as a parent upset that their child was not picked for a CCA team, and ask for three ways in.
+The 101 had a quick win that keeps the choice with us. Describe a hard message to a parent in one made up sentence, with no names. For example, a parent is upset that their child was not picked for a CCA team. Then ask for three ways in.
 
 > Draft three openings for a hard message to a parent about [the situation, made up, with no names]: one warm, one direct, one that buys time. I will choose.
 
@@ -89,7 +89,7 @@ Pairs with: [Civil servants check an AI's themes from 2,000 public responses](#/
 Done when: You have checked three replies yourself, and compared the AI's counts with the ones we planted.
 Answer: Meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, and photocopier queues 3. Two replies about the car park and three ideas mentioned only once fall below three, so they should be dropped, and 8 replies are blank or say nil.
 
-The survey asked staff one question: what is one change that would give you back an hour a week? Download it, or copy it, and give the whole loop to a general AI tool such as Claude.
+The survey asked staff one question: what is one change that would give you back an hour a week? Download it, or copy it, and give the whole loop to a general AI tool such as Claude. Handing work to an agent is like briefing a relief teacher. The prompt below leaves the goal, the plan and the check, as we would for them.
 
 > Here is a staff survey, one reply per row. Find the themes, and count the replies under each. Keep only the themes with three or more replies. Then check your own work: pick five replies at random, and confirm each one sits under the right theme. If any does not, fix the themes and count again. Finish with a half page summary for school leaders, with the one action each theme points to.
 
@@ -122,7 +122,7 @@ Answer the six, then ask it to write the skill down.
 
 > Now write it as a SKILL.md: a name, a "when to use" line, my voice rules as bullets, the format, and my example. Keep it tight. Inform only. End every draft by asking if I want to say more.
 
-Open a Claude Project, and paste the SKILL.md into the project instructions. Add one or two public pages from our school's website (the term calendar is a good start), so it knows our context, and test it on a made up letter.
+Open a Claude Project, and paste the SKILL.md into the project instructions. Add one or two public pages from our school's website, so it knows our context; the term calendar is a good start. Then test it on a made up letter.
 
 Then hand the SKILL.md to a colleague, and ask them to draft a letter with it in a chat or a Project of their own, without your help. Where did they get stuck? That is what the skill still needs.
 
@@ -132,24 +132,24 @@ Let's be our own Governor, as in the 101's relay. Paste the SKILL.md into a fres
 
 > Here is a writing skill. What would a colleague who did not write it get stuck on, and what in it could lead them to put personal data into a public AI tool? Suggest three changes.
 
-Then take it one step further. A Project with a skill is, in concept, an AIBot with a knowledge base and a system prompt, so the same skill can become a bot on the AIBots platform, with the SKILL.md as its system prompt and official documents as its knowledge base. Letters that name a parent or a student belong there, or on Pair, and never in the public pages we used here.
+Then take it further. A Project with a skill works much like an AIBot. An AIBot has a knowledge base (the documents it reads from) and a system prompt (the standing instructions it follows). So the same skill can become a bot on the AIBots platform. The SKILL.md becomes its system prompt, and official documents become its knowledge base. Letters that name a parent or a student belong there, or on Pair, and never in the public pages we used here.
 
 ## Ship a small tool, and test it with one person
 
 Step: 5
 Time: About 15 minutes to build, and a few days for the test
-From: Card B and the five steps to ship in the 101. [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/), two tools from the 101, were built in a browser and shipped the same way.
+From: Card B and the five actions to ship in the 101. [CoCher](https://harmanjohll.github.io/pedagogies/app/cocher.html) and [SgSL](https://harmanjohll.github.io/sgsl/), two tools from the 101, were built in a browser and shipped the same way.
 Safe data: Made up names and numbers only. A page on GitHub Pages is public, and anyone with the link can open it, so it holds nothing real.
 Real work: A tool that needs real names, records or official figures does not go on a public page. Do that work on Pair or AIBots, and keep the public tool for made up data.
 Pairs with: [AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/), where public officers build their own chatbot for one job each, such as answering HR questions or guiding a colleague through budget and procurement. More than 20,000 such bots had been built by the time of the [Ministry of Digital Development and Information's reply to a question in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/). (It is also where our own tool goes once it needs official data.)
 Checked: 12 Dec 2026, by web search. Open the reply once to confirm the figure.
 Done when: One colleague has used it without you beside them, and told you whether it helped.
 
-Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip, and ask for it as one file.
+Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip. Ask for it as one file.
 
-> Build one self contained HTML file. It must open offline and run on a phone. The job: [what it must do]. Use made up names and numbers for the example. Rules: one screen; show what to type before any answer; a wrong entry gets a message that helps; end on a clear done state; no login, and no internet once open.
+> Build one self contained HTML file. It must open offline and run on a phone. The job: [what it must do]. Use made up names and numbers for the example. Rules: one screen; show what to type before any answer; a wrong entry gets a helpful message; end on a clear done state; no login; no internet once open.
 
-Open it, and try a wrong entry on purpose. Then put it live with the five steps from the 101: make a GitHub account, make a new public repository, upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
+Open it, and try a wrong entry on purpose. Then put it live with the 101's five actions. Make a GitHub account, and make a new public repository. Upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
 
 Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
 
@@ -159,4 +159,4 @@ The 101's other build is for our students. Pick one thing students often get wro
 
 > Build one self contained HTML file. It must open offline and run on a phone. Topic: [your topic]. Year level: [level]. The one thing a student must do: [the interaction]. Wrong idea to target: [the misconception]. Rules: one interaction; show the task before the answer; a wrong answer gets feedback that teaches; end on a clear done state; no login, no internet once open.
 
-Try a wrong answer first, and see whether the feedback teaches. It is done when a student can open it on a phone and knows what to do. Like the tool, it is public and holds made up examples only, with no student's name or marks; anything that keeps track of a real student is built on Pair or AIBots.
+Try a wrong answer first, and see whether the feedback teaches. It is done when a student can open it on a phone and knows what to do. Like the tool, it is public, so it holds made up examples only, with no student's name or marks. Anything that keeps track of a real student is built on Pair or AIBots.

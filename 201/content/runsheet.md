@@ -72,4 +72,4 @@ The opening chat runs the opening slides from start to finish, and the day 30 ch
 
 ## A showcase
 
-The showcase slides carry the whole two hours, from 2.30pm to 4.30pm: what is on show, circles of six at tables, where our builds broke, and one build from each table to the room.
+The showcase slides carry the whole two hours, from 2.30pm to 4.30pm. They cover what is on show, circles of six at tables, where our builds broke, and one build from each table to the room.

@@ -57,7 +57,7 @@ function diagramsProblems(src) {
     const n = steps(sec.body).length;
     if (!list.find((x) => x.title === sec.title)) {
       out.push(SHAPES[id]
-        ? `"${sec.title}" did not read, so leaders do not see it: the ${id} drawing takes ${SHAPES[id]} steps under ### headings, and this has ${n}.`
+        ? `"${sec.title}" did not read, so leaders do not see it: the ${id} drawing takes ${SHAPES[id]} parts under ### headings, and this has ${n}.`
         : `"${sec.title}" did not read, so leaders do not see it: its Id line needs one of ${Object.keys(SHAPES).join(', ')} or keeps.`);
       continue;
     }

@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Ten pictures of what the course asks us to hold in mind: an agent's loop, the layers it is made of, where our data goes, what we do once the data line is crossed, how we teach the AI our own voice, what the AI needs from us, the five steps that put a tool live, the five that follow, how what we try is traced, and what this app keeps on our phone. Each one builds a step at a time, so let's tap through at our own pace, and go back whenever we like.
+Ten pictures of the big ideas in the course, from an agent's loop to what this app keeps on our phone. Each one builds a part at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -10,7 +10,7 @@ Id: loop
 Step: 3
 Taught in: #/slides/move3/4
 
-A tool answers once, whereas an agent keeps going until the work is done. Our part sits at both ends of its loop.
+A tool answers once, whereas an agent keeps going until the work is done. It is like a student who checks each answer against the answer key, and tries again until it matches. Our part sits at both ends of its loop.
 
 ### The goal
 We write the goal before it starts: what we want made, and for whom, with the check and the finish line written in.
@@ -64,7 +64,7 @@ Id: data
 Step: 1
 Taught in: #/slides/move1/5
 
-We govern by deciding what data goes where. Let's know where the line is before we build.
+We govern by deciding what data goes where. Let's know where the line is before we build. Not sure which side a task is on? If we would not hand the page to a stranger at a bus stop, it stays off a general tool.
 
 ### The line
 Tag: before we build
@@ -76,7 +76,7 @@ Open work goes on a general AI tool such as Claude: drafts from public informati
 
 ### Pair or AIBots
 Tag: official and sensitive
-Official and sensitive work goes on Pair and AIBots, the government's own AI tools for public officers, such as exam records, internal minutes, and a letter that names a student.
+Official and sensitive work goes on Pair and AIBots, the government's own AI tools for public officers. That covers exam records, internal minutes, and a letter that names a student.
 
 ### Not on any AI
 Tag: appraisal
@@ -89,7 +89,7 @@ Id: breach
 Step: 1
 Taught in: #/slides/move1/6
 
-Four things to do first, from the 101's clear breach read, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
+Here are four things to do first, from the 101's clear breach read. They are for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
 
 ### Report it now
 Tag: never delete quietly
@@ -117,7 +117,7 @@ The 101's routine for teaching a general AI tool how we write, from step 2. It t
 
 ### Three public pieces
 Tag: published, names out
-Three things we have written and already published, such as a newsletter piece or a speech we have given. Pieces like these often name students and staff, so we take the names out first, or pick pieces that have none, and the writing stays on the open side of the data line.
+Three things we have written and already published, such as a newsletter piece or a speech we have given. Pieces like these often name students and staff. So we take the names out first, or pick pieces that have none, and the writing stays on the open side of the data line.
 
 ### The rules of our voice
 Tag: the AI writes them down
@@ -125,7 +125,7 @@ We ask the AI to work out the rules of our voice and write them down, so we can 
 
 ### A new draft
 Tag: in that voice
-We ask for something new in that voice, on a topic none of the three pieces covered, so we see the rules at work with nothing to copy from.
+We ask for something new in that voice, on a topic none of the three pieces covered. That way we see the rules at work, with nothing to copy from.
 
 ### Does it hold?
 Tag: we read it as our reader would
@@ -165,7 +165,7 @@ Id: ship
 Step: 5
 Taught in: #/slides/move5/4
 
-Five steps from the 101 take one file to a link anyone can open. Putting it live takes a few minutes; finding out whether it helps someone takes longer.
+Five actions from the 101 take one file to a link anyone can open. Putting it live takes a few minutes; finding out whether it helps someone takes longer.
 
 ### Make an account
 Tag: free is enough
@@ -185,18 +185,18 @@ In Settings, then Pages, we choose Deploy from a branch, pick main and the root,
 
 ### Open the link
 Tag: after a minute or two
-After a minute or two the tool is live at our own github.io address, and anyone with the link can open it, even from a private repository on a paid account. If the page comes up blank, we check its name, where it sits, and that the repository is public.
+After a minute or two the tool is live at our own github.io address. Anyone with the link can open it, even from a private repository on a paid account. If the page comes up blank, we check its name, where it sits, and that the repository is public.
 ## What happens once it is live?
 
 Id: spread
 Step: 5
 Taught in: #/slides/move5/8
 
-Five steps from step 5's slides 7 to 10, which take a live link to our turn at the day 90 showcase. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots.
+Five stages from step 5's slides 7 to 10 take a live link to our turn at the day 90 showcase. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots.
 
 ### Live, with a link
 Tag: made up names and numbers
-Our tool is live at its own link. Anyone with the link can open it, so it holds made up names and numbers only, and a tool that needs records from school is built on Pair or AIBots instead.
+Our tool is live at its own link, and anyone with the link can open it. It is like a notice pinned on the school gate, which anyone walking past can read. So it holds made up names and numbers only. A tool that needs records from school is built on Pair or AIBots instead.
 
 ### One colleague tries it
 Tag: without us, for a few days
@@ -208,18 +208,18 @@ Then we ask whether it saved them time or added to their load, and write down wh
 
 ### Three lines of help
 Tag: for the next person
-On the tool's page, or in the message with the link, three lines: what it is for, the first thing to tap, and what to do when it goes wrong. A tool spreads when the next person can start on their own.
+We add three lines of help, on the tool's page or in the message with the link. They say what it is for, the first thing to tap, and what to do when it goes wrong. A tool spreads when the next person can start on their own.
 
 ### Three minutes, day 90
 Tag: what broke, too
-At the showcase we have about three minutes: what we finished and who it is for, who tested it, what changed for them, the check on it now, and what broke along the way. The showcase card holds the questions.
+At the showcase we have about three minutes. We say what we finished and who it is for, who tested it, and what changed for them. Then we show the check on it now, and what broke along the way. The showcase card holds the questions.
 
 ## How is what we do traced?
 
 Id: trace
 Taught in: #/slides/build/10
 
-Build time's last slide sends us to Today's next steps, and Your record keeps every one we take. Here is where a try goes once we make it, from the toy problems and checks to a certificate, all of it on our own phone.
+Build time's last slide sends us to Today, which shows what to do next. Your record keeps every try we make. Here is where a try goes once we make it, from the toy problems and checks to a certificate, all of it on our own phone.
 
 ### What we try
 Tag: toy problems, checks, practice
@@ -230,8 +230,8 @@ Tag: on this phone, nowhere else
 The app keeps each try with the day and time, the score where there is one, and the answers we picked. It stays on this phone, and nothing is sent anywhere.
 
 ### Your record
-Tag: every try, step by step
-Your record gathers every try in one place, step by step, with the best score of each. It shows what we did and when, and none of what we wrote, and we can save it as a file.
+Tag: every try, by step
+Your record gathers every try in one place, grouped by step, with the best score of each. It shows what we did and when, and none of what we wrote, and we can save it as a file.
 
 ### A certificate
 Tag: once five checks pass

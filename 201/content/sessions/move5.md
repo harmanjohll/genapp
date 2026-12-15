@@ -46,7 +46,7 @@ Notes: Leave the result up. We ask the same question at the end, and compare.
 
 CoCher and SgSL, two tools from the 101, were built in a browser on a free account and put live on GitHub Pages, where anyone with the link can open them.
 
-Putting a tool live takes five steps and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for.
+Putting a tool live takes five actions and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for.
 
 Picture: ship
 
@@ -70,13 +70,13 @@ Notes: The figure was checked by web search on 12 Dec 2026, with the step 5 prac
 
 Time: 20 minutes
 
-Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker, and build it as one file with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five steps.
+Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker, and build it as one file with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five actions.
 
 Made up names and numbers only, please, since a public page holds nothing real. A tool that needs real records is built on Pair or AIBots instead.
 
-[The practice task, with the prompt and the five steps](#/practice/move5)
+[The practice task, with the prompt and the five actions](#/practice/move5)
 
-Notes: Card B and the five steps to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public; then give it a few minutes.
+Notes: Card B and the five actions to ship, from the 101. Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public; then give it a few minutes.
 
 ---
 

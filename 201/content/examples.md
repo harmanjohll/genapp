@@ -24,7 +24,7 @@ Kind: Beyond schools
 Sector: Public advice, built with government
 Organisation: Citizens Advice in Greater Manchester, with the UK Government's Incubator for AI. United Kingdom.
 Step: 3
-Agent does: When an adviser helping a member of the public needs an answer, Caddy searches trusted guidance and drafts a reply that shows where each part of the answer comes from. It works inside the chat tools advisers already use.
+Agent does: When an adviser helping a member of the public needs an answer, Caddy searches trusted guidance. It drafts a reply that shows where each part of the answer comes from. It works inside the chat tools advisers already use.
 Human checks: Nothing goes straight to the public. At least one adviser and a supervisor review every draft, and the supervisor decides whether it reaches the adviser as it stands.
 Went wrong: In early trial results, 80% of drafts were good enough to pass on unchanged, so about one in five needed a supervisor's changes. No wrong answer reaching the public is reported.
 Like school work: A school office drafting replies to parent enquiries from the school's own guidance, with a Vice Principal or Head of Department approving each reply before it goes out.

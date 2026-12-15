@@ -1,4 +1,4 @@
-// Diagrams (v0.42): pictures that build a step at a time, with their words in content/diagrams.md.
+// Diagrams (v0.42): pictures that build a part at a time (a step until v0.72), with their words in content/diagrams.md.
 // Screens: #/diagrams (every picture, drawn whole), #/diagrams/<id> (one, opened at its first step).
 //
 // Nine are drawn here in SVG: the agent loop (six steps), the five layers of an agent, the data line (four steps),
@@ -157,9 +157,9 @@ const stepsSvg = (id, says) => (steps, at) => {
       ${steps.map(row).join('')}
     </svg>`;
 };
-const shipSvg = stepsSvg('ship', 'Five steps from one file to a live link');
+const shipSvg = stepsSvg('ship', 'Five actions from one file to a live link');
 const breachSvg = stepsSvg('breach', 'Four things to do first once the data line is crossed');
-const spreadSvg = stepsSvg('spread', 'Five steps from a live link to the showcase');
+const spreadSvg = stepsSvg('spread', 'Five stages from a live link to the showcase');
 
 // How a try is traced (v0.66): what we try, in up to three small pills from the first step's tag, gathers into one
 // place on the phone, then Your record, which offers a certificate on one side and a backup file on the other.
@@ -227,7 +227,7 @@ export function pictureFigure(d) {
   const svg = DRAW[d.id](d.steps, d.steps.length + 1)
     .replace(/id="dg-head"/, `id="sp-head-${d.id}"`).replace(/url\(#dg-head\)/g, `url(#sp-head-${d.id})`)
     .replace(/dg-t-/g, 'sp-t-');
-  return `<figure class="slide-picture" data-picture="${d.id}">${svg}<figcaption><a href="#/diagrams/${d.id}">${esc(d.title)} A picture we can step through.</a></figcaption></figure>`;
+  return `<figure class="slide-picture" data-picture="${d.id}">${svg}<figcaption><a href="#/diagrams/${d.id}">${esc(d.title)} A picture we can tap through.</a></figcaption></figure>`;
 }
 
 // ---------- what this app keeps ----------
@@ -270,13 +270,13 @@ function keepsBody(d) {
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const tags = (d, data) => {
   const mv = data && d.move && data.moves[d.move];
-  return `<p class="example-tags">${d.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${d.move}`)}</span> ` : ''}${d.steps.length ? `${d.steps.length} steps` : `${d.keys.length} kinds of saved work`}</p>`;
+  return `<p class="example-tags">${d.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${d.move}`)}</span> ` : ''}${d.steps.length ? `${d.steps.length} parts` : `${d.keys.length} kinds of saved work`}</p>`;
 };
 
 function stepCaption(d, at) {
   const s = d.steps[at - 1];
   return `
-        <p class="dg-count">Step ${at} of ${d.steps.length}</p>
+        <p class="dg-count">Part ${at} of ${d.steps.length}</p>
         <h3 class="dg-step-h">${esc(s.label)}</h3>
         <p class="dg-step-body">${inline(s.body)}</p>`;
 }
@@ -307,7 +307,7 @@ export async function diagrams(rest) {
   const next = list[i + 1];
   return `
     ${draftTag(page.fields)}
-    <p class="eyebrow">A picture, step by step</p>
+    <p class="eyebrow">A picture, part by part</p>
     <h1>${esc(d.title)}</h1>
     ${tags(d, data)}
     <div class="prose">${d.lede}</div>
@@ -317,9 +317,9 @@ export async function diagrams(rest) {
       <figcaption class="dg-caption" aria-live="polite">${stepCaption(d, 1)}
       </figcaption>
     </figure>
-    <p class="actions dg-nav"><button class="button quiet" type="button" data-dg-back disabled>Back</button> <button class="button" type="button" data-dg-next>Next step</button></p>
+    <p class="actions dg-nav"><button class="button quiet" type="button" data-dg-back disabled>Back</button> <button class="button" type="button" data-dg-next>Next part</button></p>
     <details class="how">
-      <summary>Every step in words</summary>
+      <summary>Every part in words</summary>
       <ol class="dg-words">${d.steps.map((s) => `<li><strong>${esc(s.label)}.</strong> ${inline(s.body)}</li>`).join('')}</ol>
     </details>
     ${d.taught ? `<p><a href="${d.taught}">Where we learn this</a></p>` : ''}`}
@@ -343,7 +343,7 @@ export async function wireDiagrams(main) {
     fig.querySelector('.dg-caption').innerHTML = stepCaption(d, at);
     if (at <= 1 && document.activeElement === back) next.focus();
     back.disabled = at <= 1;
-    next.textContent = at >= d.steps.length ? 'Start again' : 'Next step';
+    next.textContent = at >= d.steps.length ? 'Start again' : 'Next part';
   };
   back.addEventListener('click', () => go(Math.max(1, Number(fig.dataset.at) - 1)));
   next.addEventListener('click', () => {

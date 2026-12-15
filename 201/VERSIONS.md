@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.72 (15 Dec 2026): plain words on the toy problems, the checks, the practice tasks and the pictures
+
+- For a leader practising between sessions (audit 68, F61 to F63). Every sentence over 28 words on the toy problems, the checks, the practice tasks, the pictures and the other pages outside the session decks is now split, one idea to a sentence. "In concept" is gone, and a system prompt and a knowledge base get plain meanings where they are first used.
+- Four everyday pictures, one to an idea, marked PROVISIONAL: a relief teacher for an agent, the answer key for a check, the bus stop test for the data line, and a notice on the school gate for a public page. They show on the toy problems, the pictures and the agent task.
+- A step means one of the five REACH steps, and nothing else (decision 65). The 101's way of putting a tool live is its five actions; a picture builds part by part, with Part 2 of 6 and Next part; a plan has up to three actions; and Today shows what to do next.
+- Two new checks. One fails any sentence over 30 words in the content files outside the session decks, which join in v0.73. The other fails any line a leader reads that uses step for anything but the five.
+
+Try it: #/toys/loop
+
 ## v0.71 (15 Dec 2026): a tester can say no, and plainer first pages
 
 - For the teacher on the receiving end (audit 68). Step 5's testing slide now says a request from us is hard to turn down, so we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. The day 90 card and the picture of what happens once a tool is live say the same (F66).

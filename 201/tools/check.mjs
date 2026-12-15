@@ -62,6 +62,31 @@ function moveWords(text) {
   return text.split('\n').filter((line) => MOVE_WORD.test(line.replace(/#\/\S*|\bmoves\.md\b|\bmove\d\b|\bId: moves?\b/g, ''))).map((line) => `a step called a move: "${clip(line)}"`);
 }
 
+// Step means one of the five, and nothing else (v0.72): the 101's five actions put a tool live, a picture builds
+// part by part, a plan has actions, and Today shows what to do next.
+const OTHER_STEP = /\bstep by step\b|\ba step at a time\b|\bnext steps?\b|\bone step further\b|\bsteps (?:to ship|to get there|from the 101|from one file|from a live link|from step|under)\b|\b(?:[Ff]irst|[Ss]econd|[Tt]hird) step\b|\bstep through\b|\b[Ss]mall steps\b|\bYour steps\b|\b(?:[Ff]ive|[Ff]our|[Ss]ix) steps and\b/;
+function otherSteps(text) {
+  return text.split('\n').filter((line) => OTHER_STEP.test(line.replace(/#\/\S*/g, ''))).map((line) => `a step that is not one of the five: "${clip(line)}"`);
+}
+
+// One idea to a sentence (decision 63, audit 68, F61): no sentence a leader reads runs past 30 words.
+// A table cell is its own sentence, and a field's name ("Why:") is not counted.
+const SENTENCE_MAX = 30;
+function longSentences(text, max = SENTENCE_MAX) {
+  const out = [];
+  for (const line of text.split('\n')) {
+    for (const cell of line.split('|')) {
+      for (const s of cell.replace(/^\s*[A-Z][\w ]{0,20}:\s+(?=\S)/, '').split(/(?<=[.?!]["”)]?)\s+(?=["“(]?[A-Z0-9])/)) {
+        const n = (s.match(/\S+/g) || []).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+        if (n > max) out.push(`a sentence of ${n} words, past ${max}: "${clip(s)}"`);
+      }
+    }
+  }
+  return out;
+}
+// Steps 2 to 5, the opening and the showcases come under the sentence check in v0.73.
+const SENTENCE_LATER = /^content\/sessions\//;
+
 // Markdown to the words a reader sees: drop code, link targets, syntax.
 function markdownText(src) {
   const lines = src.replace(/\r/g, '').split('\n');
@@ -105,7 +130,8 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   if (EXEMPT_MD.has(rel)) continue;
   const raw = readFileSync(file, 'utf8');
   const problems = writingProblems(file.endsWith('.csv') ? raw : markdownText(raw));
-  if (rel.startsWith('content/') && rel.endsWith('.md')) problems.push(...moveWords(markdownText(raw)));
+  if (rel.startsWith('content/') && rel.endsWith('.md')) problems.push(...moveWords(markdownText(raw)), ...otherSteps(markdownText(raw)));
+  if (rel.startsWith('content/') && rel.endsWith('.md') && !['content/README.md', 'content/review.md'].includes(rel) && !SENTENCE_LATER.test(rel)) problems.push(...longSentences(markdownText(raw)));
   if (problems.length) fail(`writing  ${rel}`, problems);
   else pass(`writing  ${rel}`);
 }
@@ -411,7 +437,7 @@ const REVIEW = (() => {
     ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
     ['toys', read('toys').replace(/^Id: draft$/m, 'Id: Draft'), /^"What would we change before it goes out\?" did not read/],
     ['checks', read('checks').replace(/^Answer: \d$/m, 'Answer: 9'), /^Question 1 on step 1 did not read: its Answer line/],
-    ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 steps under ### headings, and this has 5/],
+    ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 parts under ### headings, and this has 5/],
     ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
     ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
   ];
@@ -796,7 +822,7 @@ try {
           }
           return bits.join('\n');
         });
-        const words = [...writingProblems(text), ...moveWords(text)];
+        const words = [...writingProblems(text), ...moveWords(text), ...otherSteps(text)];
         if (words.length) fail(`writing  ${name}`, words); else pass(`writing  ${name}`);
 
         const structure = await p.evaluate(() => {
@@ -2352,18 +2378,18 @@ async function diagramsFlow() {
       await openScreen(p, `#/diagrams/${id}`);
       await p.waitForSelector('#dg');
       let a = await at();
-      if (a.count !== `Step 1 of ${n}` || !a.back || a.on < 1 || a.later < 1) problems.push(`${id} does not open at step 1 with the rest faint: ${JSON.stringify(a)}`);
+      if (a.count !== `Part 1 of ${n}` || !a.back || a.on < 1 || a.later < 1) problems.push(`${id} does not open at step 1 with the rest faint: ${JSON.stringify(a)}`);
       await p.click('[data-dg-next]');
       a = await at();
-      if (a.count !== `Step 2 of ${n}` || a.back) problems.push(`${id}: Next step does not move to step 2: ${JSON.stringify(a)}`);
+      if (a.count !== `Part 2 of ${n}` || a.back) problems.push(`${id}: Next part does not move to part 2: ${JSON.stringify(a)}`);
       await p.click('[data-dg-back]');
-      if ((await at()).count !== `Step 1 of ${n}`) problems.push(`${id}: Back does not return to step 1`);
+      if ((await at()).count !== `Part 1 of ${n}`) problems.push(`${id}: Back does not return to part 1`);
       for (let k = 1; k < n; k++) await p.click('[data-dg-next]');
       a = await at();
-      if (a.count !== `Step ${n} of ${n}` || a.later !== 0 || a.next !== 'Start again') problems.push(`${id}: the last step does not show the whole picture with Start again: ${JSON.stringify(a)}`);
+      if (a.count !== `Part ${n} of ${n}` || a.later !== 0 || a.next !== 'Start again') problems.push(`${id}: the last step does not show the whole picture with Start again: ${JSON.stringify(a)}`);
       await p.click('[data-dg-next]');
-      if ((await at()).count !== `Step 1 of ${n}`) problems.push(`${id}: Start again does not go back to step 1`);
-      if ((await p.$$('.dg-words li')).length !== n) problems.push(`${id}: Every step in words does not list each step`);
+      if ((await at()).count !== `Part 1 of ${n}`) problems.push(`${id}: Start again does not go back to part 1`);
+      if ((await p.$$('.dg-words li')).length !== n) problems.push(`${id}: Every part in words does not list each part`);
       if (!(await p.$('svg.dg-svg[role=img] title'))) problems.push(`${id}: the drawing has no words for a screen reader`);
       const v = await axeScan(p);
       if (v.length) problems.push(...v.map((x) => `axe on ${id}: ${x}`));
@@ -2679,7 +2705,7 @@ async function recordFlow() {
     const want1 = ['Practice task Done Tried on Tue 23 Feb 2027', 'Knowledge check Done Passed, best 5 of 5 on Wed 24 Feb 2027, 2 tries'];
     if (JSON.stringify(rows[0]) !== JSON.stringify(want1)) problems.push(`move 1 reads ${JSON.stringify(rows[0])}`);
     if (!rows[5] || rows[5][0] !== 'R1 Where does it go? Done Passed, best 9 of 10 on Thu 25 Feb 2027, 1 try') problems.push(`the toy problems read ${JSON.stringify(rows[5])}`);
-    if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 steps done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
+    if (!rows[6] || rows[6][0] !== 'Day 30 plan Under way, 1 of 2 actions done') problems.push(`the plans read ${JSON.stringify(rows[6])}`);
     const events = await p.$$eval('.record-events li', (ls) => ls.map((l) => l.textContent.replace(/\s+/g, ' ').trim()));
     if (events.length !== 7 || !events.includes('Thu 25 Feb 2027 Tried the toy problem ‘R1 Where does it go?’: 9 of 10, passed') || !/^Tue 2 Mar 2027 Tried the practice task for step 3$/.test(events[0]) || !/Tried the practice task for step 1$/.test(events[6])) problems.push(`everything by date reads ${JSON.stringify(events)}`);
     if (/SECRET/.test(await p.textContent('main'))) problems.push('the record shows something the leader wrote');
@@ -2803,7 +2829,7 @@ async function pptxFlow() {
         const pic = (c.split(/^Notes:/m)[0].match(/^Picture:\s*([a-z]+)/m) || [])[1];
         if (pic) {
           const all = [...words, ...(asks[i] ? texts(text.get(`ppt/slides/slide${at + 1}.xml`) || '') : [])].join(' ');
-          if (!/A picture we can step through/.test(all)) say(`slide ${i + 1}'s picture has no link in the PowerPoint copy`);
+          if (!/A picture we can tap through/.test(all)) say(`slide ${i + 1}'s picture has no link in the PowerPoint copy`);
           if (/sit here|goal and judgement|Round again|AI needs from us:|one file to a live link:|by that name|line to suppliers/.test(all)) say(`slide ${i + 1}'s picture spills the words of its drawing into the PowerPoint copy`);
         }
         if (asks[i]) {

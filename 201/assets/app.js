@@ -388,7 +388,7 @@ async function menu() {
         <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and step, drawn on one page</span></a></li>
         <li><a href="#/minds"><span class="menu-name">Mind maps</span><span class="menu-meta">Each step's ideas, drawn around its question</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
-        <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we step through, one at a time</span></a></li>
+        <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we tap through, a part at a time</span></a></li>
       </ul>
     </nav>
     <details class="how">
@@ -428,7 +428,7 @@ async function moves() {
       <p><a href="#/checks/move${m.n}">Check yourself on this step<span class="visually-hidden">, step ${m.n}</span></a></p>
       <p><a href="#/minds/move${m.n}">See this step as a mind map<span class="visually-hidden">, step ${m.n}</span></a></p>
       ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.label ? `${t.label} ${t.title}` : t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
-      ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a step at a time.</p>`).join('')}
+      ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a part at a time.</p>`).join('')}
     </li>`).join('');
   return `
     ${draftTag(intro.fields)}

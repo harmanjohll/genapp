@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Here is the whole course on one page, so we can see where each part sits before we begin. It is drawn from the same files as the rest of this app (the schedule, the run sheet, the slides, the toy problems and the checks), so it changes whenever they do. Tap any part to open it.
+Here is the whole course on one page, so we can see where each part sits before we begin. It is drawn from the same files as the rest of this app: the schedule, the run sheet, the slides, the toy problems and the checks. So it changes whenever they do. Tap any part to open it.
 
 ## How do the ninety days run?
 
