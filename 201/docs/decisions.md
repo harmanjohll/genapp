@@ -938,3 +938,11 @@ Now: A plan for its round, and done: v0.134 to v0.138. With no answers from Harm
 Audit 133 led with the data and security officer, thirty days before Chat 1. Nothing a leader writes reaches the relay, and no version this round added a host or a saved key. The live room rides HiveMQ's public broker, which HiveMQ says is not for production (F119). Leaders are not told that GitHub logs each visitor's internet address, or that the relay sees a phone's (F120). One line calls the public relay "its own" (F121). And v0.131's list before a session made the run sheet wait on three decks: 11.8 seconds on slow 3G, from 7.4 (F122).
 
 The order: v0.134 draws the run sheet at once and adds the list as its decks arrive, with this audit. v0.135 tells leaders what the host and the relay see, and names the relay plainly. v0.136 puts the relay check on the list before each session. v0.137 takes what the round finds. v0.138 is kept for Harman's answers. Then audit 138, led by the teacher on the receiving end. Security: the move to Cloudflare, and what step 5 teaches about tools for students, both wait for Harman's word.
+
+## 114. Audit 138, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.139 is done.
+
+Audit 138 led with the teacher on the receiving end, the colleague who tests a leader's build in step 5. Step 5's slide asks whether it saved them time or added to their load, and says a request from us is hard to turn down. Day 3 and Chat 6's Before line asked "did it help you?" instead, and since v0.138 it shows in five places (F123). The colleague also gets a link with no words on how long the test takes, what we will ask, or that a no is welcome (F124). The review file did not explain how a bullet asks Harman a question (F125).
+
+The order: v0.139 asks what the slide asks, everywhere the Before line goes, and explains the review file's questions, with this audit. v0.140 adds a message to copy for the colleague, marked PROVISIONAL. v0.141 takes what the round finds. v0.142 walks the two weeks between chats on a phone with ten minutes. v0.143 is kept for Harman's answers. Then audit 143, led by the accessibility user. Security: no change; the message to the colleague keeps the data line, and nothing new leaves the phone.

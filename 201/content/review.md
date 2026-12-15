@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-How to use: the review list in the app (`#/review`, linked from the live room console) reads this file. Each `## ` heading is a page in this folder, in the order leaders meet it. Shows at is where leaders meet it in the app. Needed is when they first need it: the first session, a step (Step 1 to step 5), or the day 30 or day 90 showcase; the app works out the date from the schedule. Each bullet is something to check. A page leaves the list once you delete its Status line.
+How to use: the review list in the app (`#/review`, linked from the live room console) reads this file. Each `## ` heading is a page in this folder, in the order leaders meet it. Shows at is where leaders meet it in the app. Needed is when they first need it: the first session, a step (Step 1 to step 5), or the day 30 or day 90 showcase; the app works out the date from the schedule. Each bullet is something to check. A page leaves the list once you delete its Status line. A bullet that asks you something opens with New in, its version and a full stop, so it shows under Questions waiting for you. One that needs your word on data or security adds Data and security: straight after the version, and comes first.
 
 Edit at: https://github.com/harmanjohll/genapp/edit/main/201/content/
 
@@ -16,6 +16,7 @@ Needed: first session
 - New in v0.99. This page is public, and each place will soon sit beside its date and time. Once the venues are known, shall it name them, or say In your invitation?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
 - New in v0.84. The day after a session, Today now leads with the steps it works on, each with its next thing, two at most, before the coming session's. Is that the order you want?
+- New in v0.139. Day 3 and Chat 6 now ask our colleague whether the build saved them time or added to their load, as step 5's slide does, and say a no helps as much as a yes. Is that how you want it asked?
 - New in v0.138. On a session's own day, Today now keeps what that session asked us to bring, under the buttons, for anyone who opens the app at lunch before a 2.30pm chat. Is that where you want it?
 - New in v0.119. Every session, and the screen where a leader picks a group, now say what the weeks between sessions ask. It is about 100 minutes for the certificate, added up from the task times. Is that a promise you are happy to make?
 

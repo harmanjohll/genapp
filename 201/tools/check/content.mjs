@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk, DATES, dayAfter, cell } from './lib.mjs';
+import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk, DATES, SCHEDULE, dayAfter, cell } from './lib.mjs';
 
 for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')]) {
   const rel = relative(APP, file);
@@ -449,6 +449,26 @@ export const REVIEW = (() => {
   });
   if (bad.length) fail('review   every question for Harman reaches the questions waiting', bad);
   else pass('review   every question for Harman reaches the questions waiting');
+}
+
+// ---------- the ask to a colleague makes no a fine answer (v0.139, audit 138, F123) ----------
+// Step 5's slide asks whether a build saved its tester time or added to their load, since a request from us is hard to
+// turn down. Day 3 and Chat 6's Before line asked "did it help you?", a yes in waiting, and it shows in five places.
+
+{
+  const bad = [];
+  const YES_IN_WAITING = /\bdid it help you\?|\bwhether it helped\b|\band ask: did it\b/i;
+  for (const [code, g] of Object.entries(SCHEDULE.groups)) {
+    for (const x of g.sessions) {
+      if (YES_IN_WAITING.test(x.before || '')) bad.push(`${x.name} (${code}): the Before line asks a colleague a question that invites a polite yes: "${x.before}"`);
+      if ((x.moves || []).some((m) => m.n === 5) && !/saved them time or added to their load/.test(x.before || '')) bad.push(`${x.name} (${code}) works on step 5, and its Before line does not ask whether the build saved them time or added to their load`);
+    }
+  }
+  const practice = readFileSync(join(APP, 'content/practice.md'), 'utf8');
+  practice.split('\n').forEach((l, i) => { if (YES_IN_WAITING.test(l)) bad.push(`practice.md line ${i + 1} asks a colleague a question that invites a polite yes`); });
+  if (!/a no helps as much as a yes/.test(practice)) bad.push('step 5\'s practice task no longer tells us to say that a no helps as much as a yes');
+  if (bad.length) fail('content  the ask to a colleague makes no a fine answer', bad);
+  else pass('content  the ask to a colleague makes no a fine answer');
 }
 
 // ---------- the review list names what did not read: nothing now, and a line broken on purpose in each format (v0.50) ----------
