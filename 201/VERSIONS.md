@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.123 (15 Dec 2026): the review list opens on Harman's questions
+
+- For Harman, between meetings (audit 118, F108). The first screen gave two paragraphs on how to use the list, then What is new. The first question started 1.66 phone screens down.
+- Now one short paragraph says how to approve a page. Any line that did not read comes next, then the questions waiting, then What is new. The first question starts 0.8 screens down. The rest of what the list does is under How this screen works, at the foot.
+
+Try it: #/review
+
 ## v0.122 (15 Dec 2026): Today asks once on a slow connection
 
 - For a leader on school wifi at the end of the day (audit 118, F109). On slow 3G, Today asked for its files in about seven turns, each waiting for the one before.
