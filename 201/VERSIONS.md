@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.74 (15 Dec 2026): a screen that is slow to open says so
+
+- For a leader on slow venue wifi, or with a screen reader (audit 73, F71). If a screen takes more than half a second, a line at the top says what is opening, and that slow wifi can take a few seconds. A screen reader reads it out. It goes once the screen arrives, and a quick screen never shows it.
+- A picture's caption is now a second level heading, so a screen reader's list of headings has no gap (F73).
+- Audit 73, led by the accessibility user, is in `audits/audit_73.md`, with the next five versions (decision 66).
+
+Try it: #/map
+
 ## v0.73 (15 Dec 2026): plain words on every deck, and drawn words a phone can read
 
 - For the room, and for older eyes (audit 68, F61, F63, F68). Every sentence over 28 words on the decks for steps 2 to 5, the opening, build time and the showcases is now split, the facilitator's notes included. The opening loses "the opposite stance", as the overview did. Step 3's agent slide adds the relief teacher, and step 5's public page slide the notice on the school gate, both marked PROVISIONAL.
