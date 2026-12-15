@@ -9,6 +9,7 @@
 import { esc, inline, sections, fields, safePath } from './md.js';
 import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
 import { problemsIn } from './lint.js';
+import { store } from './store.js';
 
 const SHOWS = /^#\/[a-z0-9/]*$/;
 const EDIT_AT = /^https:\/\/[^\s"'<>]+\/$/;
@@ -24,6 +25,14 @@ export function readingMinutes(src) {
   return Math.max(1, Math.round(words / 200));
 }
 const minutes = (m) => `about ${m} minute${m === 1 ? '' : 's'}`;
+const plain = (t) => String(t || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
+
+// Answers to the questions waiting (v0.101): typed under each question, kept on this phone only, and copied together,
+// each with its question, so a sitting ends with one message to send.
+const answersSaved = () => {
+  const a = store.get('answers', {});
+  return a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+};
 
 // What is new (v0.37, audit 35, F43): the newest versions in VERSIONS.md, each with its Try it line,
 // so a sitting can start by trying what changed.
@@ -183,15 +192,30 @@ export async function review(rest, ctx) {
     .sort((a, b) => key(a.p).localeCompare(key(b.p)) || b.rank - a.rank || a.p.order - b.p.order);
   const soon = next ? asked.filter((q) => q.p.when && q.p.when.date <= next.when.date).length : 0;
   const shown = Math.min(asked.length, CALLS_MOST, Math.max(CALLS, soon));
-  const call = (q) => `
-        <li data-path="${esc(q.p.path)}"><p><span class="pill">v${esc(q.v)}</span> ${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p></li>`;
+  const saved = answersSaved();
+  const call = (q) => {
+    const k = `${q.p.path} v${q.v}`;
+    const id = `answer-${k.replace(/[^a-z0-9]+/gi, '-')}`;
+    const said = typeof saved[k] === 'string' ? saved[k] : '';
+    return `
+        <li data-path="${esc(q.p.path)}"><p><span class="pill">v${esc(q.v)}</span> ${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
+          <details class="answer"${said ? ' open' : ''}>
+            <summary>${said ? 'Your answer' : 'Answer this'}</summary>
+            <label class="visually-hidden" for="${esc(id)}">Your answer to: ${esc(plain(q.said))}</label>
+            <textarea id="${esc(id)}" rows="3" data-answer="${esc(k)}" data-asked="${esc(plain(q.said))}" data-about="${esc(`${plain(q.p.title)}, v${q.v}`)}">${esc(said)}</textarea>
+          </details></li>`;
+  };
   const calls = asked.length ? `
     <section class="card review-calls" aria-labelledby="calls-h">
       <h2 id="calls-h">Questions waiting for you</h2>
       <p class="review-calls-lead">Each one changed what a leader meets, so each is your call. ${soon ? `${soon === 1 ? 'One is on a page' : `${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : ''}${!soon ? 'They come by the date their page is needed, newest first, and each' : soon < asked.length ? 'The rest follow by the date their page is needed, newest first, and each' : 'Each'} also sits with its page below.</p>
+      <p>Please answer here as you go. Each answer stays on this phone until you copy them all, each with its question, ready to paste into one message.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
       ${asked.length > shown ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - shown}</summary><ul class="review-new-list">${asked.slice(shown).map(call).join('')}</ul></details>` : ''}
+      <p class="actions"><button class="button" type="button" data-copy-answers>Copy my answers</button></p>
+      <p id="answers-status" class="status" role="status"></p>
+      <div id="answers-fallback"></div>
     </section>` : '';
   const count = drafts.length === 1 ? 'One page to review' : `${drafts.length} pages to review`;
   const broken = pages.filter((p) => p.problems.length);
@@ -232,9 +256,52 @@ export async function review(rest, ctx) {
       <summary>How this screen works</summary>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. They come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
+      <p>Your answers stay on this phone as you type them, and leave only when you copy them. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
       <p>Where a page says a fact was checked on a date, the list names it once that date will be more than ${FRESH_DAYS} days old by the next session that needs the page, so we can check it again in time.</p>
       <p>What to check, and when each page is needed, comes from <code>content/review.md</code>. When we draft a new page, we add it there as well, and the checks make sure no page is left off.</p>
     </details>`;
 }
+
+// ---------- behaviour ----------
+
+// Each answer saves as it is typed, and an emptied one is forgotten. Copy my answers gathers those written, in the
+// order they show, each with its question and its page; a browser that will not copy shows them to copy by hand.
+export function wireReview(main) {
+  const boxes = [...main.querySelectorAll('[data-answer]')];
+  if (!boxes.length) return;
+  for (const b of boxes) {
+    b.addEventListener('input', () => {
+      const a = answersSaved();
+      if (b.value.trim()) a[b.dataset.answer] = b.value;
+      else delete a[b.dataset.answer];
+      store.set('answers', a);
+    });
+  }
+  const status = main.querySelector('#answers-status');
+  const fallback = main.querySelector('#answers-fallback');
+  main.querySelector('[data-copy-answers]')?.addEventListener('click', async () => {
+    const done = boxes.filter((b) => b.value.trim());
+    if (!done.length) {
+      status.textContent = 'Write an answer first; even one will do.';
+      return;
+    }
+    const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const text = [`Answers from the review list, ${day}`, ...done.map((b, i) => `${i + 1}. ${b.dataset.about}\nQuestion: ${b.dataset.asked}\nAnswer: ${b.value.trim()}`)].join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = done.length === 1 ? 'Copied your answer, with its question. Please paste it into a message.' : `Copied your ${done.length} answers, each with its question. Please paste them into one message.`;
+      fallback.innerHTML = '';
+    } catch {
+      status.textContent = 'This browser would not let us copy. Please select the text below, and copy it.';
+      fallback.innerHTML = `
+        <label class="field-label" for="answers-text">Your answers, to copy</label>
+        <textarea id="answers-text" rows="${Math.min(12, text.split('\n').length + 1)}" readonly>${esc(text)}</textarea>`;
+      const box = fallback.querySelector('textarea');
+      box.focus();
+      box.select();
+    }
+  });
+}
+

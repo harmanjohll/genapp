@@ -29,3 +29,9 @@
 .review-due p { margin: 0 0 0.4rem; font-weight: 600; }
 .review-due ul { margin: 0; padding-left: 1.2rem; }
 .review-due li { margin: 0 0 0.3rem; }
+
+/* v0.101: an answer under each question waiting, kept on this phone, and copied together. */
+.review-calls details.answer { margin: 0.4rem 0 0.9rem; }
+.review-calls details.answer > summary { min-height: var(--tap); display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
+.review-calls details.answer textarea { width: 100%; margin-top: 0.3rem; }
+.review-calls details.answer > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

@@ -311,6 +311,10 @@ Leaves: Never. The file you download holds the session dates.
 Holds: When you last made a backup, and a short fingerprint to tell whether anything has changed since.
 Leaves: Never.
 
+### answers
+Holds: Your answers to the questions waiting on the review list, as you type them.
+Leaves: Only when you copy them yourself.
+
 ### kept
 Holds: When the app asked this browser to keep your work.
 Leaves: Never.
