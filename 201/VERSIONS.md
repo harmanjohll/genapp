@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.80 (15 Dec 2026): the checks in about half the time, and a quick run for a draft
+
+- For a maintainer fixing one word (audit 78, F75). The checks open four screens at a time, where they opened one. Each screen's results join the list in the order the screens were found, so a run reads as it did before.
+- A draft of a content file can be checked alone, in a second: `node 201/tools/check.mjs --content`. Its last line says to run the full checks before a push, and the release script will not take it.
+- A screen that breaks the checks now fails on its own line, and the rest still run.
+- A new check fails if the crawl misses any slide. A first draft of this version stopped following links and still said every line passed; a slide is reached only from the one before it, so every slide opened shows every link was followed.
+
+Try it: #/today
+
 ## v0.79 (15 Dec 2026): the check on the word step lists what it allows, and audit 78
 
 - For a teacher meeting the word agent for the first time (audit 78, F77). The check on the word step used to list wrong uses, and missed what it had not seen. It now lists the uses it allows, such as Step 3, the five steps and each step, and any other use fails until someone reads it.

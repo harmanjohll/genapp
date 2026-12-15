@@ -1,6 +1,7 @@
 // Checks for the 201 course app. Run before every push:
-//   node 201/tools/check.mjs        (first time: npm install in 201/tools)
-// Every line must say PASS. Exits 1 on any FAIL.
+//   node 201/tools/check.mjs             (first time: npm install in 201/tools)
+// Every line must say PASS. Exits 1 on any FAIL. For a draft of a content file, the content checks alone, in a second:
+//   node 201/tools/check.mjs --content
 //
 // The checks live in tools/check/, a file to an area (v0.77, audit 73, F74). This file runs them in order and reports.
 // 1. content.mjs: the writing rules in every Markdown file (HANDOFF.md excepted: it is Harman's brief, kept as written),
@@ -17,17 +18,37 @@
 
 import { results } from './check/lib.mjs';
 import './check/content.mjs';   // runs as it loads, before any browser opens
-import { pages } from './check/pages.mjs';
-import { close } from './check/env.mjs';
-import { flows } from './check/flows/leader.mjs';
-import { pptxFlow } from './check/flows/slides.mjs';
-import { reviewFlow, runsheetFlow } from './check/flows/review.mjs';
-import { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow } from './check/flows/scored.mjs';
-import { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, openingFlow, slowLineFlow } from './check/flows/pictures.mjs';
-import { todayMenuFlow, resetFlow, weightFlow, askFlow } from './check/flows/today.mjs';
-import { liveFlow, fallbackFlow } from './check/flows/live.mjs';
-import { policyCheck } from './check/flows/policy.mjs';
-import { listenFlow } from './check/flows/listen.mjs';
+
+// The results, a line each, and a last line that tools/ship.sh reads.
+function report(last) {
+  let failed = 0;
+  for (const r of results) {
+    if (r.ok) console.log(`PASS  ${r.name}`);
+    else {
+      failed++;
+      console.log(`FAIL  ${r.name}`);
+      for (const d of r.detail) console.log(`        ${d}`);
+    }
+  }
+  console.log(failed ? `\n${failed} FAIL of ${results.length}` : `\n${last}`);
+  process.exit(failed ? 1 : 0);
+}
+
+// A draft of a content file: `node 201/tools/check.mjs --content` reads the files alone, in about a second
+// (v0.80, audit 78, F75). Its last line is not the one tools/ship.sh looks for, so the full run still goes before a push.
+if (process.argv.includes('--content')) report(`The content checks: all ${results.length} PASS. Run the full checks before a push.`);
+
+const { pages } = await import('./check/pages.mjs');
+const { close } = await import('./check/env.mjs');
+const { flows } = await import('./check/flows/leader.mjs');
+const { pptxFlow } = await import('./check/flows/slides.mjs');
+const { reviewFlow, runsheetFlow } = await import('./check/flows/review.mjs');
+const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow } = await import('./check/flows/scored.mjs');
+const { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, openingFlow, slowLineFlow } = await import('./check/flows/pictures.mjs');
+const { todayMenuFlow, resetFlow, weightFlow, askFlow } = await import('./check/flows/today.mjs');
+const { liveFlow, fallbackFlow } = await import('./check/flows/live.mjs');
+const { policyCheck } = await import('./check/flows/policy.mjs');
+const { listenFlow } = await import('./check/flows/listen.mjs');
 
 try {
   await pages();
@@ -58,16 +79,4 @@ try {
   await close();
 }
 
-// ---------- report ----------
-
-let failed = 0;
-for (const r of results) {
-  if (r.ok) console.log(`PASS  ${r.name}`);
-  else {
-    failed++;
-    console.log(`FAIL  ${r.name}`);
-    for (const d of r.detail) console.log(`        ${d}`);
-  }
-}
-console.log(failed ? `\n${failed} FAIL of ${results.length}` : `\nAll ${results.length} PASS`);
-process.exit(failed ? 1 : 0);
+report(`All ${results.length} PASS`);
