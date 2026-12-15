@@ -9,13 +9,16 @@
 // Every try is kept on this phone only, under 201:toys: { <id>: [{ at, score, of, picks, v }] }, as the knowledge
 // checks keep theirs. For a sort, picks holds the bin chosen for each item; for a flag, 1 for a line marked to change.
 // Nothing here leaves the phone, and nobody else sees it (decision 53).
+//
+// Each toy has a label (v0.70, audit 68, F65): its step's letter in REACH and its place in that step, by the slide it is
+// taught on, such as R1, R2 and E1, and a short name from its Name line. The list opens with an index of them all.
 
 import { esc, inline, render as renderMd, sections, key } from './md.js';
-import { loadSchedule, moveLabel, text } from './schedule.js';
+import { loadSchedule, moveLabel, text, parseMoves } from './schedule.js';
 import { toyKept as kept, passMark } from './tries.js';
 import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
 
-const HEAD = /^(Id|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
+const HEAD = /^(Id|Name|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
 
 function parseToy(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -44,19 +47,38 @@ function parseToy(sec) {
   const id = /^[a-z][a-z0-9]{0,19}$/.test(f.id || '') ? f.id : '';
   const taught = /^#\/[\w/]*$/.test(f['taught in'] || '') ? f['taught in'] : '';
   if (!id || !kind || items.length < 2 || (kind === 'sort' && bins.length < 2)) return null;
-  return { id, move: Number(f.move) || 0, kind, bins, lines: kind === 'flag' ? (f.lines || 'The lines') : '', title: sec.title, lede: renderMd(lede.join('\n')).html, taught, time: f.time || '', items, v: mark(sec.body) };
+  return { id, name: f.name || '', move: Number(f.move) || 0, kind, bins, lines: kind === 'flag' ? (f.lines || 'The lines') : '', title: sec.title, lede: renderMd(lede.join('\n')).html, taught, time: f.time || '', items, v: mark(sec.body) };
 }
 
-export function parseToys(src) {
+// Labels: the step's word gives the letter (R for Root), and the slide a toy is taught on gives its place in the step.
+// With no word for a step, the label is its number and place, such as 1.2. The list comes back in label order.
+const slideOf = (t) => Number((t.taught.match(/\/(\d+)$/) || [])[1]) || 99;
+export function labelToys(toys, moves = {}) {
+  const byStep = {};
+  toys.forEach((t, i) => { (byStep[t.move] = byStep[t.move] || []).push({ t, i }); });
+  for (const [n, list] of Object.entries(byStep)) {
+    const word = (moves[n] && moves[n].name) || '';
+    list.sort((a, b) => slideOf(a.t) - slideOf(b.t) || a.i - b.i);
+    list.forEach(({ t }, k) => { t.label = Number(n) ? (word ? `${word[0].toUpperCase()}${k + 1}` : `${n}.${k + 1}`) : ''; t.order = k; });
+  }
+  return toys.slice().sort((a, b) => (a.move || 9) - (b.move || 9) || a.order - b.order);
+}
+// A toy as a leader names it: its label, then its question, such as R1 Where does it go?
+export const toyTitle = (t) => (t.label ? `${t.label} ${t.title}` : t.title);
+
+export function parseToys(src, moves) {
   const { intro, list } = sections(src);
   const passLine = intro.match(/^Pass mark:\s*(\d+)\s+of\s+(\d+)\s*$/m);
   const page = renderMd(intro.replace(/^Pass mark:.*$/m, ''));
-  const toys = list.map(parseToy).filter(Boolean);
+  const toys = labelToys(list.map(parseToy).filter(Boolean), moves);
   const share = passLine ? Number(passLine[1]) / Number(passLine[2]) : 0.8;
   return { page, toys, share: share > 0 && share <= 1 ? share : 0.8 };
 }
 
-export const loadToys = async () => parseToys(await text('content/toys.md'));
+export const loadToys = async () => {
+  const [src, moves] = await Promise.all([text('content/toys.md'), text('content/moves.md').then(parseMoves, () => ({}))]);
+  return parseToys(src, moves);
+};
 export const toyScore = (toy, picks) => toy.items.reduce((n, it, i) => n + (picks[i] === it.answer ? 1 : 0), 0);
 
 export const toyTries = kept.all;
@@ -83,13 +105,13 @@ export async function toys(rest) {
 
 function listPage(page, list, share, data) {
   const done = list.filter((t) => passed(toyTriesFor(t.id), share)).length;
-  const rows = list.flatMap((t) => toyTriesFor(t.id).map((x) => ({ ...x, what: t.title })));
+  const rows = list.flatMap((t) => toyTriesFor(t.id).map((x) => ({ ...x, what: toyTitle(t) })));
   const items = list.map((t) => {
     const mv = data && data.moves[t.move];
     const mine = toyTriesFor(t.id);
     return `
       <li class="example toy-item" data-toy="${t.id}">
-        <p class="example-tags">${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${t.move}`)}</span> ` : ''}${kindLine(t)}${standPill(mine, share)}</p>
+        <p class="example-tags">${t.label ? `<span class="toy-label">${esc(t.label)}</span> ` : ''}${t.name ? `${esc(t.name)}. ` : ''}${t.move ? `<span class="move">${esc(mv ? moveLabel(mv) : `Step ${t.move}`)}</span> ` : ''}${kindLine(t)}${standPill(mine, share)}</p>
         <h2><a href="#/toys/${t.id}">${esc(t.title)}</a></h2>
         ${bestLine(mine, share, `Not tried yet. ${esc(t.time || 'About 5 minutes')}.`)}
         ${lastTry(t) ? `<p><a href="#/toys/${t.id}/review">Look back at your last try<span class="visually-hidden"> at ${esc(t.title)}</span></a></p>` : ''}
@@ -101,6 +123,7 @@ function listPage(page, list, share, data) {
     <h1>${inline(page.title || 'Shall we try a few toy problems?')}</h1>
     <div class="prose">${page.html}</div>
     <p class="checks-count">${countLine(done, list.length, 'toy problems')}</p>
+    ${indexOf(list, data, share)}
     <ol class="examples checks-list">${items}</ol>
     ${triesSection(rows, share, 'Problem', next ? `<p class="actions"><a class="button" href="#/toys/${next.id}">${toyTriesFor(next.id).length ? 'Try this one again' : rows.length ? 'Try the next one' : 'Start with the first one'}<span class="visually-hidden">: ${esc(next.title)}</span></a></p>` : '')}
     <p><a href="#/checks">The knowledge checks, five questions for each step</a></p>
@@ -111,6 +134,24 @@ function listPage(page, list, share, data) {
       <p>The problems come from <code>content/toys.md</code>, and every one uses made up or public material. Each answer says why, and each problem links back to the slide where we learn it.</p>
       <p>Nobody else sees these scores. Start afresh clears them, along with everything else on this phone.</p>
     </details>`;
+}
+
+// The index: every toy by its label and name, under its step, with a tick in words once passed.
+function indexOf(list, data, share) {
+  const steps = [...new Set(list.map((t) => t.move))];
+  return `
+    <nav class="toy-index" aria-labelledby="toy-index-h">
+      <h2 id="toy-index-h">Index</h2>
+      <ul class="toy-index-steps">${steps.map((n) => {
+        const mv = data && data.moves[n];
+        return `
+        <li><p class="toy-index-step">${esc(n ? (mv ? moveLabel(mv) : `Step ${n}`) : 'Across the course')}</p>
+          <ul class="toy-index-list">${list.filter((t) => t.move === n).map((t) => `
+            <li><a href="#/toys/${t.id}">${t.label ? `<span class="toy-label">${esc(t.label)}</span> ` : ''}${esc(t.name || t.title)}</a>${passed(toyTriesFor(t.id), share) ? ' <span class="pill now">Passed</span>' : ''}</li>`).join('')}
+          </ul></li>`;
+      }).join('')}
+      </ul>
+    </nav>`;
 }
 
 function sortItems(toy) {
@@ -136,14 +177,13 @@ function flagItems(toy) {
 }
 
 function toyPage(page, list, share, data, toy, review) {
-  const mv = data && data.moves[toy.move];
   const mine = toyTriesFor(toy.id);
   const last = review ? lastTry(toy) : null;
   const of = toy.items.length;
   const next = list[list.indexOf(toy) + 1];
   return `
     ${draftTag(page.fields)}
-    <p class="eyebrow">${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on ${esc(mv ? moveLabel(mv) : `step ${toy.move}`)}` : ''}</p>
+    <p class="eyebrow">${toy.label ? `<span class="toy-label">${esc(toy.label)}</span> ` : ''}${toy.name ? `${esc(toy.name)}, ${review ? 'your last try' : `a toy problem${toy.move ? ` on step ${toy.move}` : ''}`}` : `${review ? 'Your last try' : 'Toy problem'}${toy.move ? ` on step ${toy.move}` : ''}`}</p>
     <h1>${esc(toy.title)}</h1>
     <div class="prose">${toy.lede}</div>
     <p class="lede">${ledeLine(last, share, 'tried this', `${esc(toy.time || 'About 5 minutes')}. ${passMark(share, of)} of ${of} right is a pass, and we can try again as often as we like.`)}</p>
@@ -157,7 +197,7 @@ function toyPage(page, list, share, data, toy, review) {
       <h2 id="result-h" tabindex="-1">${last ? `${last.score} of ${last.of}` : ''}</h2>
       <div class="check-result-body">${last ? resultFor(toy, last, share) : ''}</div>
     </section>
-    <p class="actions">${review ? `<a class="button" href="#/toys/${toy.id}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/toys/${next.id}">Next: ${esc(next.title)}</a> ` : ''}<a class="button quiet" href="#/toys">All toy problems, and every try</a></p>`;
+    <p class="actions">${review ? `<a class="button" href="#/toys/${toy.id}">Try it again</a> ` : ''}${next ? `<a class="button quiet" href="#/toys/${next.id}">Next: ${esc(toyTitle(next))}</a> ` : ''}<a class="button quiet" href="#/toys">All toy problems, and every try</a></p>`;
 }
 
 // The result: the ring and the words, then for a flag what was found, and for a sort a board of where each one goes.

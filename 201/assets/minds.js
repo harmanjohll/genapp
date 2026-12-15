@@ -34,7 +34,7 @@ export function branches(deck, n, { toys, pics, checks }) {
       title: s.title,
       href: at,
       twigs: [
-        ...toys.filter((t) => t.taught === at).map((t) => ({ label: 'Toy problem', full: `Toy problem: ${t.title}`, href: `#/toys/${t.id}` })),
+        ...toys.filter((t) => t.taught === at).map((t) => ({ label: t.label ? `Toy ${t.label}` : 'Toy problem', full: t.label ? `Toy ${t.label}, ${t.title}` : `Toy problem: ${t.title}`, href: `#/toys/${t.id}` })),
         ...pics.filter((d) => d.taught === at).map((d) => ({ label: 'Picture', full: `Picture: ${d.title}`, href: `#/diagrams/${d.id}` })),
         ...(q ? [{ label: count(q, 'question', 'questions'), full: `${count(q, 'question', 'questions')} in the knowledge check`, href: `#/checks/move${n}` }] : []),
       ],
