@@ -150,7 +150,7 @@ export const REVIEW = (() => {
 {
   const bad = [];
   const { formatKey } = await import(pathToFileURL(join(APP, 'assets/runsheet.js')).href);
-  const cases = [['Day 1: steps 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: step 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'chat'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
+  const cases = [['Day 1: steps 1 and 2', 'day1'], ['Day 1', 'day1'], ['Day 3: step 5', 'day3'], ['A coffee chat', 'chat'], ['Chat 2', 'chat'], ['Chat 1: opening', 'opening'], ['Chat 1: the opening', 'opening'], ['Chat 7: showcase, day 30', 'showcase'], ['Showcase, day 90', 'showcase'], ['A showcase', 'showcase']];
   for (const [name, want] of cases) if (formatKey(name) !== want) bad.push(`"${name}" reads as ${formatKey(name)}, want ${want}`);
   const keys = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').replace(/\r/g, '').matchAll(/^## (.+)$/gm)].map((m) => formatKey(m[1]));
   if (new Set(keys).size !== keys.length) bad.push(`two run sheet sections read as the same format: ${keys.join(', ')}`);
@@ -280,7 +280,7 @@ export const REVIEW = (() => {
   if (!/^Notes:.*\baloud\b/m.test(last)) bad.push("build time's last slide has no note asking the facilitator to say it aloud");
   for (const part of readFileSync(join(APP, 'content/runsheet.md'), 'utf8').split(/^## /m).slice(1)) {
     const head = part.split('\n')[0].trim();
-    if (!/^(Day \d|A coffee chat)/.test(head)) continue;
+    if (!/^(Day \d|A coffee chat|Chat 1)/.test(head)) continue;
     const rows = part.split('\n').filter((l) => l.startsWith('|') && /Build time slides? (9 and )?10/.test(l));
     if (!rows.length || !rows.every((l) => /knowledge check/.test(l))) bad.push(`the run sheet's ${head} does not close with the knowledge checks`);
   }

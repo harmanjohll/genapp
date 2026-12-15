@@ -206,7 +206,7 @@ function hoursDrawing({ sheet, data }) {
   const ticks = hours.map((h) => `<path class="cm-hour" d="M${axis - 4} ${yOf(h)}H${W - 2}"></path><text class="cm-soft cm-clock" x="${axis - 6}" y="${yOf(h) + 4}" text-anchor="end">${clock(h)}</text>`).join('');
   const cols = parts.map((p, i) => {
     const x = axis + i * (colW + gap);
-    const head = wrap(p.title.split(':')[0], 9);
+    const head = wrap(p.title.split(':')[0].replace(/^A\s+(.)/, (m, c) => c.toUpperCase()), 9);   // five columns since v0.97, so A coffee chat heads as Coffee chat
     const blocks = p.blocks.map((b) => {
       const y = yOf(b.at);
       const h = (b.end - b.at) * scale;

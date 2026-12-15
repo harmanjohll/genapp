@@ -34,7 +34,8 @@ Needed: first session
 - New in v0.31. Every time is a guide, built from the schedule's hours and the slides' timers. Are the breaks and lunch where you want them?
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
-- New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The opening chat and the showcases close on their own slides, so they do not. Is that how you would close?
+- New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The showcases close on their own slides, so they do not; from v0.97, Chat 1 closes as a coffee chat does. Is that how you would close?
+- New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run?
 - New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
 
 ## course/index.md
