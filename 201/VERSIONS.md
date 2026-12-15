@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.87 (15 Dec 2026): a marked word, said aloud as it opens
+
+- For a leader who listens with VoiceOver or TalkBack (audit 83, F82). A marked word is a button that shows its meaning beside it. WebKit reports say VoiceOver on recent iPhones stopped saying when a button opens, so a tap might bring silence.
+- Now one quiet line, hidden from sight, says the word and its meaning as it opens, such as agent: an AI that works through a task by itself, one action after another. Closing it leaves the line quiet.
+- The screen reader guide has a new screen, 12: the word agent on the step 3 practice task, and whether the question still makes sense with a button in the middle of it.
+- The check on marked words now fails if the line says the wrong thing, is missing, or keeps a meaning once it is hidden.
+
+Try it: #/practice/move3
+
 ## v0.86 (15 Dec 2026): our AI tool, one tap from a practice task
 
 - For a leader with low fluency, on a phone (audit 83's plan). A practice task asks us to copy a prompt, find our AI tool, paste, and come back. Finding the tool was the step with no help.

@@ -33,7 +33,7 @@ The course
 - One app serves both formats. A leader picks a group, and a link or a preview date can set it (4, 8).
 - The backbone is five steps, REACH: Root, Experiment, Assign, Connect, Help. A step is one of the five and nothing else (63, 65).
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
-- The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap (71).
+- The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
 - Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands (7, 9, 37).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
@@ -580,7 +580,7 @@ Headings, links, answer options, quoted prompts to copy, folded or hidden parts,
 
 ## 72. Audit 83, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.84 to v0.86 are done.
+Now: A plan for its round, under way; v0.84 to v0.87 are done.
 
 Audit 83 led with the time poor sceptic, with Harman's lens of ease of use and a clear flow. Today is short, and every screen opens in under 7 seconds on slow wifi. Three gaps remain on Today. The day after a session, it moves on to the coming session's steps and drops the ones just taught (F79). It names no time on what it offers, and a practice task takes about 15 minutes (F80). Before the first session, it has nothing to try (F81). Nobody has heard a marked word on a screen reader yet (F82).
 
@@ -611,3 +611,11 @@ Audit 83 planned to open our AI tool from a practice task in one tap. On a phone
 We looked at links that fill the tool's box with our prompt. ChatGPT's way of doing it is not documented by OpenAI, and Anthropic documents it only for its desktop and phone apps ([OpenAI community](https://community.openai.com/t/url-to-pass-prompt-into-gpt/574003), [Anthropic](https://support.claude.com/en/articles/14729294-open-claude-desktop-with-a-link)). Tenable reported the same kind of ChatGPT link as a way to slip in someone else's instructions ([Tenable](https://www.tenable.com/security/research/tra-2025-22)). A course that teaches leaders to tap links that fill their AI's box would teach a risky habit. So the links carry nothing, and a check fails any that does. All read through search summaries on 15 Dec 2026.
 
 The addresses come from each maker's help pages, checked the same day: chatgpt.com (OpenAI), claude.ai (Anthropic), gemini.google.com (Google), and www.copilot.com, which Microsoft's support now gives for the web app. Security: nothing is stored, and nothing leaves the phone except by the leader's own paste, as before.
+
+## 76. A meaning said aloud as it opens (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 83 found that nobody has heard a marked word on a screen reader (F82). Looking into it, we found WebKit reports that VoiceOver on iPhones from iOS 18.1 stopped saying when a button opens or closes ([WebKit bug 284804](https://bugs.webkit.org/show_bug.cgi?id=284804), read through a search summary on 15 Dec 2026). A VoiceOver user who taps a marked word might then hear nothing, and not know a meaning had appeared.
+
+From v0.87, each screen with marked words has one quiet status line, hidden from sight. When a meaning opens, the line says the word and its meaning; when it closes, the line goes quiet. The screen reader guide now asks a tester to listen to the word agent on the step 3 practice task. Security: no change; nothing is stored or sent.
