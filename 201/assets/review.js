@@ -36,6 +36,10 @@ export function newest(src, n = 3) {
   }).filter(Boolean).slice(0, n);
 }
 
+// A question for Harman on the review list: "New in v0.84. ... Is that the order you want?"
+const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
+const CALLS = 5;
+
 async function loadReview() {
   const doc = sections(await text('content/review.md'));
   const head = fields(doc.intro);
@@ -171,6 +175,20 @@ export async function review(rest, ctx) {
       ${open(g) ? `<p class="example-tags review-total">${n === 1 ? 'One page' : `${n} pages`}, ${minutes(total)} to read${n === 1 ? '' : ' in all'}.</p>${listed}` : `<details class="review-later"><summary>Show ${n === 1 ? 'the one page' : `these ${n} pages`}, ${minutes(total)}</summary>${listed}</details>`}
     </section>`;
   };
+  // Questions waiting for Harman (v0.88): each New in line that asks something, on a page still in draft, newest
+  // first, so a sitting starts with what only he can answer. Five show; the rest fold. Each also sits with its page.
+  const asked = drafts.flatMap((p) => p.checks.map((c) => c.match(ASKED)).filter(Boolean).map((m) => ({ v: `${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), said: m[3], p })))
+    .sort((a, b) => b.rank - a.rank || a.p.order - b.p.order);
+  const call = (q) => `
+        <li data-path="${esc(q.p.path)}"><p><span class="pill">v${esc(q.v)}</span> ${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p></li>`;
+  const calls = asked.length ? `
+    <section class="card review-calls" aria-labelledby="calls-h">
+      <h2 id="calls-h">Questions waiting for you</h2>
+      <p>Each one changed what a leader meets, so each is your call. The newest come first, and each also sits with its page below.</p>
+      <ul class="review-new-list">${asked.slice(0, CALLS).map(call).join('')}
+      </ul>
+      ${asked.length > CALLS ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - CALLS}</summary><ul class="review-new-list">${asked.slice(CALLS).map(call).join('')}</ul></details>` : ''}
+    </section>` : '';
   const count = drafts.length === 1 ? 'One page to review' : `${drafts.length} pages to review`;
   const broken = pages.filter((p) => p.problems.length);
   const dueAll = pages.filter((p) => p.due.length);
@@ -188,6 +206,7 @@ export async function review(rest, ctx) {
         <li><span class="pill">v${esc(v.version)}</span> ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
       </ul>
     </section>` : ''}
+    ${calls}
     ${broken.length ? `
     <section class="card review-fix" aria-labelledby="fix-h">
       <h2 id="fix-h">Something did not read</h2>
@@ -208,6 +227,7 @@ export async function review(rest, ctx) {
     <details class="how">
       <summary>How this screen works</summary>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
+      <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. Once a page is approved, its questions leave with it.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
       <p>Where a page says a fact was checked on a date, the list names it once that date will be more than ${FRESH_DAYS} days old by the next session that needs the page, so we can check it again in time.</p>

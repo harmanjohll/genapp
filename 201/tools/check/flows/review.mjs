@@ -92,6 +92,17 @@ export async function reviewFlow() {
       if (gotNew[i]?.v !== `v${w.version}`) problems.push(`what is new, line ${i + 1}, shows ${gotNew[i]?.v}, want v${w.version}`);
       if (!w.tryAt || gotNew[i]?.href !== w.tryAt) problems.push(`v${w.version}: Try it is "${gotNew[i]?.href}", want the Try it line in VERSIONS.md ("${w.tryAt}")`);
     });
+    // Questions waiting for Harman (v0.88): each New in line that asks, on a page still in draft, newest first, five
+    // shown and the rest folded, each with a link to its page.
+    const drafted = new Set(REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, '')));
+    const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
+      const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
+      return drafted.has(path) ? [...sec.matchAll(/^- New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/gm)].map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order })) : [];
+    }).sort((a, b) => b.rank - a.rank || a.order - b.order).map((a) => a.at);
+    const calls = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ at: `${l.dataset.path} ${l.querySelector('.pill')?.textContent.trim()}`, seen: l.checkVisibility(), link: !!l.querySelector('a[href^="#/"]') })));
+    if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks)) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} newest first: ${JSON.stringify(asks.slice(0, 6))}...`);
+    if (calls.filter((c) => c.seen).length !== Math.min(5, asks.length) || calls.slice(0, 5).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the newest ${Math.min(5, asks.length)}`);
+    if (calls.some((c) => !c.link)) problems.push('a question waiting has no link to its page');
     for (const w of wantNew.filter((x) => x.tryAt)) {
       const q = await ctx.newPage();
       await openScreen(q, `${w.tryAt}`);
