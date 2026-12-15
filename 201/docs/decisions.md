@@ -23,6 +23,7 @@ Data and safety
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
 - A tool a leader passes on says on its own screen that it takes made up data only, and so do the message with its link and its help, since the colleague never saw our data line (97).
+- What leaders build for colleagues and students is asked to be easy to read, and tried with the phone's text set larger (104).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
@@ -832,7 +833,7 @@ From v0.108, a question that a yes can answer has Answer yes beside its fold. On
 
 ## 102. Audit 108, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.109 is done.
+Now: A plan for its round, under way; v0.109 and v0.110 are done.
 
 Audit 108 led with the accessibility user, with their own settings on. Wider text spacing cuts nothing off, and a focused control is never hidden entirely. Three gaps remain. The slide bar can cover most of a focused control (F99). Under wider spacing, ten drawn labels on the course at a glance run past their drawing's edge (F100). And the course asks leaders to build tools for colleagues, and pages for students, without asking that they be easy to read (F101).
 
@@ -845,3 +846,11 @@ Now: Holds.
 Pressing Tab down the slides of steps 4 and 5 on a phone sized screen, audit 108 found the bar of Back and Next covering much of some focused controls: three quarters of a button, and over half of an answer box (F99). Nothing was hidden entirely, which WCAG 2.2 asks at AA, but a reader with older eyes saw a sliver of the focus ring.
 
 From v0.109, a screen with the bar keeps room below its content for it, as W3C's technique C43 does, so the browser scrolls a focused control clear of the bar. The console's bar shares the rule. A new check presses Tab down every slide of steps 4 and 5 at phone size, and fails if the bar covers any of a focused control. It failed on three controls before the fix, and passes after. Security: no change.
+
+## 104. What we build for others is easy to read (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Step 5 asks each of us to build a small tool for a colleague, and Go further a page for students. The prompts asked for one screen, help before any answer and a clear end, but nothing about reading it. The colleague with older eyes, or the student with a screen reader, may be the one who gets the link (audit 108, F101). Government services are held to WCAG 2.1 at AA under GovTech's Digital Service Standards; a leader's page is not, unless we ask.
+
+From v0.110, both prompts ask for large text, a label on every box, strong colour contrast, and nothing that needs a mouse. Each task asks us to try the result with the phone's text set larger, and the slide says so too. A check fails if any of these goes missing. Whether this is a fair ask of a 20 minute build is a question for Harman. Security: no change.

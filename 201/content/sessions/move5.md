@@ -70,7 +70,7 @@ Notes: The figure was checked by web search on 12 Dec 2026, with the step 5 prac
 
 Time: 20 minutes
 
-Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker. Build it as one file, with the prompt on the practice page. Try a wrong entry on purpose, then put it live with the five actions.
+Task: 20 minutes. Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker. Build it as one file, with the prompt on the practice page. Try a wrong entry on purpose, and the phone's text set larger, then put it live with the five actions.
 
 Made up names and numbers only, please, since a public page holds nothing real. A tool that needs real records is built on Pair or AIBots instead.
 

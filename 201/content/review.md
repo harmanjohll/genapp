@@ -288,6 +288,7 @@ Needed: step 5
 - New in v0.73. Shorter sentences, and an everyday picture on slide 5, marked PROVISIONAL: a page on GitHub Pages is like a notice pinned on the school gate. Does it make the point that anyone can read it?
 - New in v0.104. The colleague who tests a tool never saw our data line (audit 103, F95). So the tool now says on its own screen that it takes made up data only, and the help gains a fourth line, what never goes in. Two of the three jobs we suggest, a CCA points tally and a duty roster gap checker, only help with real names. Shall we lead with a job that needs none, such as the budget splitter?
 - New in v0.105. The slide on help for a colleague now cites the EEF's trial in England (audit 103, F97). Science teachers given ChatGPT with a short guide spent about a third less time planning. Please open the report once. Does a trial on lesson planning carry over to a leader's tool?
+- New in v0.110. Step 5's prompts now ask each tool and student page to be easy to read, with large text, a label on every box, strong colour contrast, and nothing that needs a mouse (audit 108, F101). We also ask leaders to try it with the phone's text set larger. Is that a fair ask of a 20 minute build?
 
 ## sessions/build.md
 
