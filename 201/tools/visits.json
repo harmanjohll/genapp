@@ -32,7 +32,7 @@
       "state": "after the move 1 slides"
     },
     {
-      "url": "201/?on=2027-02-23#/slides/move1/11",
+      "url": "201/?on=2027-02-23#/slides/move1/12",
       "state": "after the move 1 slides"
     },
     {
@@ -63,7 +63,7 @@
     },
     {
       "url": "201/#/host/K7Q2",
-      "state": "a room on slide 10, results shown"
+      "state": "a room on slide 11, results shown"
     },
     {
       "url": "201/#/host/K7Q2",
@@ -341,7 +341,7 @@
         "code": "K7Q2",
         "id": "hostcheck1",
         "deck": "move1",
-        "n": 11,
+        "n": 12,
         "show": false,
         "votes": {
           "move1/3": {
@@ -352,12 +352,12 @@
         }
       }
     },
-    "a room on slide 10, results shown": {
+    "a room on slide 11, results shown": {
       "host": {
         "code": "K7Q2",
         "id": "hostcheck1",
         "deck": "move1",
-        "n": 10,
+        "n": 11,
         "show": true,
         "votes": {
           "move1/3": {
@@ -365,7 +365,7 @@
             "aaaaaaa2": 1,
             "aaaaaaa3": 1
           },
-          "move1/10": {
+          "move1/11": {
             "aaaaaaa1": 2,
             "aaaaaaa2": 2,
             "aaaaaaa4": 1

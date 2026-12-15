@@ -188,6 +188,7 @@ Needed: move 1
 - New in v0.59. A second problem for move 2, on slide 8's voice task: five rules the AI wrote down from a made up principal's published pieces, and a new piece for parents with five lines that break them (one person's credit in a we voice, jargon, an American spelling, a slogan with an exclamation mark, and soon in place of a date). The rules and the piece are ours. Are these the slips you see when leaders try the task?
 - New in v0.61. A second problem for move 4, on slide 4: eight things a leader might want from a general tool, sorted into a skill, a connector, memory or a Project, with the 101's hawker pictures in every why. The eight items are ours. Is any of them a call you would make differently, such as the checklist, which some might file as memory?
 - New in v0.62. A second problem for move 5, on slide 4's five steps: nine things that went wrong as leaders put a tool live, each sorted by what we fix first (the file's name or place, the repository, the Pages setting, waiting a few minutes, or taking it down). The two take it down cases, a class list and a duty roster on a public page, send us to move 1's breach read. GitHub's details were checked on 14 Dec 2026, with links. Is taking it down and following the breach read how you would want leaders to respond?
+- New in v0.68. The breach problem now links to move 1's new slide 6, which carries the breach read, along with the breach picture and the check's breach case.
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 
 ## sessions/index.md
@@ -203,7 +204,8 @@ Needed: move 1
 Shows at: #/slides/move1/2
 Needed: move 1
 
-- Only slides 2 and 6 are new. Slide 2 (v0.30) hears back from the opening chat, as you asked. Slide 6 (v0.36) now asks first what made the doctors' risky drafts risky; are the three wrong answers fair guesses? The rest is as you approved it, so a read of those two slides is enough.
+- Only slides 2, 6 and 7 are new. Slide 2 (v0.30) hears back from the opening chat, as you asked. Slide 6 (v0.68) is the 101's clear breach read, which you agreed to add: the case, the four things to do first drawn as a picture, and a question for each table about who they would call. Slide 7 (v0.36) asks first what made the doctors' risky drafts risky; are the three wrong answers fair guesses? The rest is as you approved it, so a read of those three slides is enough.
+- The breach slide adds a few minutes to move 1's hour. Would you rather take them from the data line on slide 9?
 - Is ten minutes the right time for the room's stories at Chat 2?
 
 ## sessions/move2.md

@@ -87,7 +87,7 @@ Nothing on appraisal, ever, on any platform. Some school systems overseas alread
 
 Id: breach
 Move: 1
-Taught in: #/slides/move1/5
+Taught in: #/slides/move1/6
 
 Four first moves from the 101's clear breach read, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today.
 

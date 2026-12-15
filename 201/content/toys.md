@@ -65,7 +65,7 @@ Id: draft
 Move: 1
 Kind: flag
 Lines: The letter
-Taught in: #/slides/move1/6
+Taught in: #/slides/move1/7
 Time: About 5 minutes
 
 A colleague gave a general AI tool the notes below, and asked for a short, warm letter to parents from the Science Department. The notes and the letter are made up.
@@ -107,7 +107,7 @@ Id: breach
 Move: 1
 Kind: flag
 Lines: The note
-Taught in: #/slides/move1/5
+Taught in: #/slides/move1/6
 Time: About 5 minutes
 
 A teacher comes to us first thing. Last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans for the term. It is done. Our Vice Principal drafted the note below to send back to the teacher. The teacher, the class and the note are made up, and the case comes from the 101's clear breach read.

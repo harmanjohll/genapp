@@ -48,7 +48,7 @@ Taught in: #/slides/move1/5
   Why not: Tone can be taught to the tool. How urgent the problem is, only we can judge.
 Answer: 2
 Why: When doctors checked AI drafts of replies to patients, most of the risky drafts misjudged how urgent the problem was. A fluent draft can still miss what matters most.
-Taught in: #/slides/move1/6
+Taught in: #/slides/move1/7
 
 ### A vendor offers a tool that drafts staff appraisal comments from lesson observation notes. In this course, we
 
@@ -61,7 +61,7 @@ Taught in: #/slides/move1/6
   Why not: Choosing whose appraisal the tool touches makes the problem bigger, and the line is the same for everyone.
 Answer: 3
 Why: No student data, no staff personal data, and nothing on appraisal. Ever. Some systems overseas already use AI to help evaluate staff, and we leave it out deliberately.
-Taught in: #/slides/move1/7
+Taught in: #/slides/move1/8
 
 ### A teacher tells us that last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans. It is done. Our strongest first move is
 
@@ -74,7 +74,7 @@ Taught in: #/slides/move1/7
   Why not: A breach is not ours to absorb. Policy is to escalate, and bring in the right people.
 Answer: 2
 Why: Sensitive student data went to a tool that is not cleared for it, so this crosses the line. We log the breach, bring in our HOD ICT or EdTech and the data protection officer, and work with the GovTech or DXD partner. Our room to decide runs up to the data line; past it, a breach is a duty to report.
-Taught in: #/slides/move1/5
+Taught in: #/slides/move1/6
 From: The 101's clear breach read.
 
 ## Move 2
