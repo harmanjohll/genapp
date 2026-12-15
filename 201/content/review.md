@@ -27,7 +27,7 @@ Needed: first session
 - The hour each leader brings: is 15 minutes enough to size it at tables?
 - Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
 - Slide 5 now asks first (v0.36): what few courses for school leaders ask of us, from your brief. Is it too easy to guess?
-- New in v0.134. HiveMQ, which runs the public relay our live room uses, says that relay is not for production (audit 133). Cloudflare needs your word, since it touches data; until then we keep the public relay and its fallback. Shall we move the live room to Cloudflare before Chat 1?
+- New in v0.134. Data and security: HiveMQ, which runs the public relay our live room uses, says that relay is not for production ([audit 133](https://github.com/harmanjohll/genapp/blob/main/201/audits/audit_133.md)). Cloudflare needs your word, since it touches data; until then we keep the public relay and its fallback. Shall we move the live room to Cloudflare before Chat 1?
 
 ## runsheet.md
 
@@ -38,7 +38,7 @@ Needed: first session
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
 - New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The showcases close on their own slides, so they do not; from v0.97, Chat 1 closes as a coffee chat does. Is that how you would close?
-- New in v0.99. Until we move to Cloudflare, anyone watching the public relay can see a room's anonymous answers, and could add fake ones. The console now warns when the answers outnumber the phones in the room. Is that acceptable for Chat 1, with the live room as an extra we can drop?
+- New in v0.99. Data and security: Until we move to Cloudflare, anyone watching the public relay can see a room's anonymous answers, and could add fake ones. The console now warns when the answers outnumber the phones in the room. Is that acceptable for Chat 1, with the live room as an extra we can drop?
 - New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run, with the opening's walking out poll before the build?
 - New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
 - New in v0.128. The run sheet now opens on the session in hand, and what applies to every session comes under it. Is that the order you want on the day?
@@ -163,7 +163,7 @@ Needed: step 1
 - New in v0.81. The training switch is now its own part, shown on every task, with each tool's setting as a list. Do the four paths still match what you see in each tool?
 - New in v0.86. Beside the training switch, our four tools open in a new tab, and once we copy a prompt they sit under it as buttons. Are these the four tools our leaders use?
 - New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
-- New in v0.134. GitHub logs the internet address of everyone who opens a page it hosts (audit 133). If students open a tool a leader ships in step 5, theirs are logged too. Shall step 5's data line say so, and send tools for students to AIBots?
+- New in v0.134. Data and security: GitHub logs the internet address of everyone who opens a page it hosts ([audit 133](https://github.com/harmanjohll/genapp/blob/main/201/audits/audit_133.md)). If students open a tool a leader ships in step 5, theirs are logged too. Shall step 5's data line say so, and send tools for students to AIBots?
 - New in v0.90. Each Go further part now opens with its time, our estimate: 5 minutes for step 1, 10 for steps 2 to 4, and 20 for step 5. Today offers it once a step's toy problems are passed. Do the times look right to you?
 - New in v0.91. Each task now ends with Know a colleague who would like to try this?, and a button that passes the task on by the phone's share sheet. Is that how you would invite a leader to pass it on?
 - New in v0.92. A colleague who opens a passed on task, with no group on their phone, first reads New here? This task comes from our course for school leaders on AI, and anyone is welcome to try it. Are you happy for the tasks to be open to anyone in this way?

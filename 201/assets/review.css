@@ -38,3 +38,8 @@
 .review-calls details.answer > summary { min-height: var(--tap); display: flex; align-items: center; color: var(--accent); font-weight: 600; cursor: pointer; }
 .review-calls details.answer textarea { width: 100%; margin-top: 0.3rem; }
 .review-calls details.answer > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* v0.137: a question that needs Harman's word on data or security comes first, marked (audit 133).
+   White on the focus colour is 5.0 to 1. */
+.pill.safety { background: var(--focus); color: #ffffff; }
+.review-calls li.review-safety { padding-left: 0.75rem; border-left: 4px solid var(--focus); }

@@ -434,11 +434,18 @@ export const REVIEW = (() => {
 
 {
   const bad = [];
-  const { ASKED } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+  const { ASKED, SAFETY } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const lines = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split('\n');
   lines.forEach((l, i) => {
     const said = l.replace(/^- /, '');
     if (/^New in v?\d/i.test(said) && said.includes('?') && !ASKED.test(said)) bad.push(`review.md line ${i + 1} asks a question the review list will not show; open it with "New in vX.Y. ": "${said.slice(0, 50)}"`);
+    // v0.137 (audit 133): a question that needs his word on data or security says so in one set form, so it comes
+    // first; a mark spelt any other way would leave it in date order, unmarked. A move to Cloudflare touches data.
+    const m = said.match(ASKED);
+    if (!m) return;
+    if (/^[^.?:]{0,30}\b(data|security|privacy)\b[^.?:]{0,30}:/i.test(m[3]) && !SAFETY.test(m[3])) bad.push(`review.md line ${i + 1} marks a question for data or security in a way the list will not read; write "Data and security: " straight after the version: "${said.slice(0, 60)}"`);
+    if (/Cloudflare/.test(m[3]) && !SAFETY.test(m[3])) bad.push(`review.md line ${i + 1} asks about Cloudflare, which touches data, without the mark that puts it first; write "Data and security: " straight after the version`);
+    if (SAFETY.test(m[3]) && !/^[A-Z]/.test(m[3].replace(SAFETY, ''))) bad.push(`review.md line ${i + 1}: the words after "Data and security: " start a sentence on the list, so they want a capital`);
   });
   if (bad.length) fail('review   every question for Harman reaches the questions waiting', bad);
   else pass('review   every question for Harman reaches the questions waiting');
