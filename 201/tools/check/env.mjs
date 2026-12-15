@@ -39,7 +39,6 @@ export async function newContext(opts) {
   return c;
 }
 
-// Every HTML file, plus the screens and states listed in tools/visits.json,
 
 export const { chromium } = require('playwright');
 // axe loads from this site, as any script must under the page's security policy.

@@ -4,7 +4,6 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk } from './lib.mjs';
-import { openScreen, close } from './env.mjs';
 
 for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')]) {
   const rel = relative(APP, file);

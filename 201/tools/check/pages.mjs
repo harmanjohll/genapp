@@ -2,11 +2,10 @@
 // linked from a screen the crawl opens.
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
-import { HERE, APP, REPO, pass, fail, writingProblems, moveWords, otherSteps, walk } from './lib.mjs';
+import { HERE, APP, REPO, results, pass, fail, writingProblems, moveWords, otherSteps, walk } from './lib.mjs';
 import { topVersion } from './content.mjs';
 import { base, newContext, axeUrl } from './env.mjs';
 
-// plus every #/ route linked from a visited screen.
 export const VISITS = JSON.parse(readFileSync(join(HERE, 'visits.json'), 'utf8'));
 // A visit names its saved state once, under "states" (audit 14, F14).
 export const visits = VISITS.visit.map((v) => {
@@ -18,8 +17,10 @@ export const queue = [...walk(APP, '.html').map((f) => relative(REPO, f).split(s
 export const seen = new Set();
 // A guard against a crawl that never ends. It grows with the app (every slide, every visit, every page,
 // and room to spare), so a new deck or screen never needs it raised by hand (audit 21, F37).
-export const SLIDES = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md')
-  .reduce((n, f) => n + readFileSync(join(APP, 'content/sessions', f), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length, 0);
+// Each deck, by its address, and its number of slides.
+export const DECKS = readdirSync(join(APP, 'content/sessions')).filter((f) => /\.md$/.test(f) && f !== 'index.md')
+  .map((f) => [f.replace(/\.md$/, ''), readFileSync(join(APP, 'content/sessions', f), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length]);
+export const SLIDES = DECKS.reduce((n, [, c]) => n + c, 0);
 export const MOST_VISITS = 100 + SLIDES + visits.length + walk(join(APP, 'content'), '.md').length + walk(APP, '.html').length;
 
 export const SIZES = [
@@ -28,18 +29,49 @@ export const SIZES = [
 ];
 
 // Every page, opened at phone and desktop sizes: errors, axe, tap targets, the writing rules, structure, links and reflow.
+// Four pages open at a time (v0.80, audit 78, F75). Each page's results, and the links it finds, wait until every page
+// taken before it is done, then join in turn. So the results, the queue and the cap come out as they did one at a time.
+const AT_ONCE = 4;
 export async function pages() {
-  while (queue.length) {
-    const item = queue.shift();
-    // A visit is a path, or { "url": path, "store": { key: value } } to start with saved state.
-    const page = typeof item === 'string' ? item : item.url;
-    const seed = typeof item === 'string' ? null : item.store;
-    const key = page + (seed ? ' ' + JSON.stringify(seed) : '');
-    if (seen.has(key)) continue;
-    if (seen.size >= MOST_VISITS) { fail('visits   cap', [`stopped at ${MOST_VISITS} visits; ${queue.length + 1} left unchecked. Something may link to a new address on every visit; look for a link that keeps changing`]); break; }
-    seen.add(key);
+  const open = [];   // the pages opening now, oldest first
+  let at = 0;        // the next place in the queue
+  let cap = -1;      // where the cap stopped the crawl, if it did
+  for (;;) {
+    while (cap < 0 && open.length < AT_ONCE && at < queue.length) {
+      const item = queue[at++];
+      // A visit is a path, or { "url": path, "store": { key: value } } to start with saved state.
+      const page = typeof item === 'string' ? item : item.url;
+      const seed = typeof item === 'string' ? null : item.store;
+      const key = page + (seed ? ' ' + JSON.stringify(seed) : '');
+      if (seen.has(key)) continue;
+      if (seen.size >= MOST_VISITS) { cap = at - 1; break; }
+      seen.add(key);
+      const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');
+      // A page that throws fails on its own line, and the rest go on.
+      open.push(visit(page, seed, name).catch((e) => ({ out: [{ ok: false, name: `errors   ${name}`, detail: [e.message.split('\n')[0]] }], found: [] })));
+    }
+    if (!open.length) break;
+    const { out, found } = await open.shift();
+    results.push(...out);
+    queue.push(...found);
+  }
+  // A crawl that stops following links still passes every screen it opens, as a first draft of v0.80 did. A slide is
+  // reached only from the slide before it, so every slide opened shows the crawl followed every link.
+  const opened = new Set([...seen].flatMap((k) => { const m = k.match(/#\/slides\/(\w+\/\d+)(?= |$)/); return m ? [m[1]] : []; }));
+  const missed = DECKS.flatMap(([d, n]) => Array.from({ length: n }, (_, i) => `${d}/${i + 1}`)).filter((x) => !opened.has(x));
+  if (missed.length) fail('visits   every slide opened', [`${missed.length} of ${SLIDES} slides never opened, such as #/slides/${missed[0]}. The crawl may have stopped following links`]);
+  else pass(`visits   every slide opened: ${SLIDES}`);
+  if (cap >= 0) fail('visits   cap', [`stopped at ${MOST_VISITS} visits; ${queue.length - cap} left unchecked. Something may link to a new address on every visit; look for a link that keeps changing`]);
+}
+
+// One page at both sizes. Its results, and the #/ addresses found on it, come back for pages() to add in turn.
+async function visit(page, seed, name) {
+  const out = [];
+  const pass = (n) => out.push({ ok: true, name: n });
+  const fail = (n, detail) => out.push({ ok: false, name: n, detail });
+  const found = [];
+  {
     const url = `${base}/${page}`;
-    const name = (page.replace(/^201\//, '') || 'index') + (seed ? ' (saved state)' : '');
 
     for (const size of SIZES) {
       const ctx = await newContext({ viewport: { width: size.width, height: size.height } });
@@ -137,7 +169,7 @@ export async function pages() {
             const q = keep.toString();
             const next = u.pathname.slice(1).replace(/index\.html$/, '') + (q ? `?${q}` : '') + u.hash;
             // Saved state matters on the screens visits.json names; links from them are followed fresh.
-            queue.push(next);
+            found.push(next);
           }
         }
         if (broken.length) fail(`links    ${name}`, broken); else pass(`links    ${name}`);
@@ -149,4 +181,5 @@ export async function pages() {
       await ctx.close();
     }
   }
+  return { out, found };
 }
