@@ -15,7 +15,7 @@ Format: Three full days, a week apart, with homework between.
 |---|---|---|---|---|---|
 | Day 1 | 23 Feb 2027 | 8.30am to 4.30pm | To be confirmed | 1, 2 | Pick one task from your week that takes you an hour or more. Bring it. |
 | Day 2 | 2 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 3, 4 | Try what you built on Day 1 at school, and note one thing that went wrong. |
-| Day 3 | 9 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 5 | Show your build to one colleague and ask: did it help you? |
+| Day 3 | 9 Mar 2027 | 8.30am to 4.30pm | To be confirmed | 5 | Show your build to one colleague. Ask whether it saved them time or added to their load; a no helps as much as a yes. |
 | Showcase, day 30 | 8 Apr 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring one thing you built, one check you put on it, and one thing that broke. |
 | Showcase, day 90 | 6 Jul 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring your finished build, tested with someone, and one line on what changed for them. |
 
@@ -31,6 +31,6 @@ Format: Seven chats of two hours, two weeks apart. Between chats, you try it at 
 | Chat 3 | 11 Feb 2027 | 2.30pm to 4.30pm | To be confirmed | 2 | Try last chat's build at school. Bring one thing that worked and one that did not. |
 | Chat 4 | 25 Feb 2027 | 2.30pm to 4.30pm | To be confirmed | 3 | Try last chat's build at school. Bring one thing that worked and one that did not. |
 | Chat 5 | 11 Mar 2027 | 2.30pm to 4.30pm | To be confirmed | 4 | Try last chat's build at school. Bring one thing that worked and one that did not. |
-| Chat 6 | 25 Mar 2027 | 2.30pm to 4.30pm | To be confirmed | 5 | Show your build to one colleague and ask: did it help you? |
+| Chat 6 | 25 Mar 2027 | 2.30pm to 4.30pm | To be confirmed | 5 | Show your build to one colleague. Ask whether it saved them time or added to their load; a no helps as much as a yes. |
 | Chat 7: showcase, day 30 | 8 Apr 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring one thing you built, one check you put on it, and one thing that broke. |
 | Showcase, day 90 | 6 Jul 2027 | 2.30pm to 4.30pm | To be confirmed | | Bring your finished build, tested with someone, and one line on what changed for them. |

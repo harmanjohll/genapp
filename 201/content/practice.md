@@ -162,7 +162,7 @@ Safe data: Made up names and numbers only. A page on GitHub Pages is public, and
 Real work: A tool that needs real names, records or official figures does not go on a public page. Do that work on [Pair](https://pair.gov.sg/) or [AIBots](https://aibots.gov.sg/), on a government device. Keep the public tool for made up data.
 Pairs with: [AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/), where public officers build their own chatbot for one job each, such as answering HR questions or guiding a colleague through budget and procurement. More than 20,000 such bots had been built by the time of the [Ministry of Digital Development and Information's reply to a question in Parliament](https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/). (It is also where our own tool goes once it needs official data.)
 Checked: 12 Dec 2026, by web search. Open the reply once to confirm the figure.
-Done when: One colleague has used it without you beside them, and told you whether it helped.
+Done when: One colleague has used it without you beside them, and told you whether it saved them time or added to their load.
 
 Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip. Ask for it as one file.
 
@@ -170,7 +170,7 @@ Think of one small job on your plate, such as a CCA points tally, a duty roster 
 
 Open it, and try a wrong entry on purpose. Try it again with your phone's text set larger, since the colleague who gets it may need that. Then put it live with the 101's five actions. Make a GitHub account, and make a new public repository. Upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
 
-Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never sat through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
+Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never sat through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. Did it save them time, or add to their load? A request from us is hard to turn down, so let them know a no helps as much as a yes. Write down what they said, in their own words, and bring it to the showcase.
 
 ### Go further
 

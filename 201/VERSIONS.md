@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.139 (15 Dec 2026): a no is a fine answer
+
+- For the colleague who tests our build in step 5 (audit 138, F123). Day 3 and Chat 6 asked us to show it and ask "did it help you?". From someone who reports to us, that question tends to get a polite yes.
+- Step 5's own slide asks whether it saved them time or added to their load, since a request from us is hard to turn down. Now the Before line asks that too, and says a no helps as much as a yes. It shows on the schedule, on Today and in the calendar file.
+- The practice task asks the same, and is done once they have told us either way. A content check holds the Before lines and the task to it, and failed on v0.138's words.
+- The review file now explains, in its How to use line, how a bullet asks Harman a question, and how one is marked for data or security (F125).
+- Audit 138 ships with this version, led by the teacher on the receiving end. It plans v0.139 to v0.143.
+
+Try it: #/schedule
+
 ## v0.138 (15 Dec 2026): what to bring, on the day itself
 
 - For a leader on the coffee chat group, opening the app at lunch before Chat 1 at 2.30pm. The day before, Today says to pick a task that takes an hour or more and bring it. On the day itself, that line was gone.
