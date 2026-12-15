@@ -84,8 +84,7 @@ function longSentences(text, max = SENTENCE_MAX) {
   }
   return out;
 }
-// Steps 2 to 5, the opening and the showcases come under the sentence check in v0.73.
-const SENTENCE_LATER = /^content\/sessions\//;
+// Every deck came under it in v0.73, the facilitator's notes included.
 
 // Markdown to the words a reader sees: drop code, link targets, syntax.
 function markdownText(src) {
@@ -131,7 +130,7 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   const raw = readFileSync(file, 'utf8');
   const problems = writingProblems(file.endsWith('.csv') ? raw : markdownText(raw));
   if (rel.startsWith('content/') && rel.endsWith('.md')) problems.push(...moveWords(markdownText(raw)), ...otherSteps(markdownText(raw)));
-  if (rel.startsWith('content/') && rel.endsWith('.md') && !['content/README.md', 'content/review.md'].includes(rel) && !SENTENCE_LATER.test(rel)) problems.push(...longSentences(markdownText(raw)));
+  if (rel.startsWith('content/') && rel.endsWith('.md') && !['content/README.md', 'content/review.md'].includes(rel)) problems.push(...longSentences(markdownText(raw)));
   if (problems.length) fail(`writing  ${rel}`, problems);
   else pass(`writing  ${rel}`);
 }
@@ -879,6 +878,7 @@ try {
   await diagramsFlow();
   await mapFlow();
   await mindsFlow();
+  await drawnTextFlow();
   await recordFlow();
   await certificateFlow();
   await todayMenuFlow();
@@ -2677,6 +2677,49 @@ async function mindsFlow() {
 
 // Your record: what was done and when, from what the phone keeps, in a file with none of what was written;
 // and the backup carries the check tries to a new phone (v0.40).
+// Drawn words no smaller than 12 pixels on a 390 pixel phone (audit 68, F68): every picture, its thumbnail on the
+// list, a picture on a slide, the course at a glance and the mind maps, measured as the phone draws them.
+async function drawnTextFlow() {
+  const problems = [];
+  const ids = [...readFileSync(join(APP, 'content/diagrams.md'), 'utf8').matchAll(/^Id: (\w+)$/gm)].map((m) => m[1]);
+  const screens = ['#/diagrams', ...ids.map((id) => `#/diagrams/${id}`), '#/slides/move3/5', '#/map', '#/minds', ...[1, 2, 3, 4, 5].map((n) => `#/minds/move${n}`)];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+  let measured = 0;
+  for (const at of screens) {
+    try {
+      await openScreen(p, at);
+      await p.waitForSelector('main h1');   // openScreen waits for the drawing; what this phone holds is a list, with none
+      const r = await p.evaluate(() => {
+        const small = [];
+        let n = 0;
+        for (const svg of document.querySelectorAll('main svg')) {
+          const vb = svg.viewBox.baseVal;
+          const box = svg.getBoundingClientRect();
+          if (!vb || !vb.width || !box.width) continue;
+          const k = Math.min(box.width / vb.width, box.height / vb.height);
+          for (const t of svg.querySelectorAll('text')) {
+            if (!t.textContent.trim() || !t.getClientRects().length) continue;
+            n++;
+            const px = parseFloat(getComputedStyle(t).fontSize) * k;
+            if (px < 11.95) small.push(`"${t.textContent.trim().slice(0, 24)}" at ${px.toFixed(1)}px`);
+          }
+        }
+        return { n, small: [...new Set(small)] };
+      });
+      measured += r.n;
+      if (r.small.length) problems.push(`${at} draws words under 12px: ${r.small.slice(0, 3).join(', ')}${r.small.length > 3 ? `, and ${r.small.length - 3} more` : ''}`);
+    } catch (e) {
+      problems.push(`${at}: ${e.message.split('\n')[0]}`);
+    }
+  }
+  if (measured < 200) problems.push(`only ${measured} drawn words were measured; the screens may not have drawn`);
+  await ctx.close();
+  if (problems.length) fail('flow     drawn words: 12px at the least on a phone, in every picture, map and mind map', problems);
+  else pass(`flow     drawn words: 12px at the least on a phone, in every picture, map and mind map (${measured} measured)`);
+}
+
 async function recordFlow() {
   const problems = [];
   const seed = {

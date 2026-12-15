@@ -11,7 +11,7 @@ This hour is for trying things. We take small jobs from our own week, try them o
 
 Every task here works on a free account, and none of it needs to go right the first time.
 
-Notes: Before we start, set the room in pods, one table for each skill group, with a table helper at each; the pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it. Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
+Notes: Before we start, set the room in pods, one table for each skill group, with a table helper at each. The pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it. Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
 
 ---
 
@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 this deck follows step 1 on the same day, so skip this slide there; in the coffee chats, keep it.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 this deck follows step 1 on the same day, so skip this slide there; in the coffee chats, keep it.
 
 ---
 
@@ -63,7 +63,7 @@ So we are already using something we have not yet learned to govern. That gap is
 
 [RAND's report](https://www.rand.org/pubs/research_reports/RRA134-25.html)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026; the UNESCO one through the reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Step 1 drew our line, and this hour plays inside it.
+Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026. We checked the UNESCO one through reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Step 1 drew our line, and this hour plays inside it.
 
 ---
 
@@ -108,7 +108,7 @@ Notes: Wow to show, from the 101. Run it on the paid account, and keep a recordi
 
 Time: 10 minutes
 
-Task: 10 minutes. Paste three things you have written and already published, such as a newsletter piece or a speech you have given. Ask the AI to work out the rules of your voice and write them down, then ask it to draft something new in that voice, and see whether it holds.
+Task: 10 minutes. Paste three things you have written and already published, such as a newsletter piece or a speech you have given. Ask the AI to work out the rules of your voice and write them down. Then ask it to draft something new in that voice, and see whether it holds.
 
 Only writing that is already public, please, with the names of students and staff taken out, and nothing from a staff or student file. Official writing goes to Pair or AIBots.
 

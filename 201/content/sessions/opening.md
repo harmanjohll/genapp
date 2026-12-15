@@ -7,7 +7,7 @@ Part: the opening
 
 ## We learn by building, in the open
 
-As school leaders, we are often expected to have the answers. For the next few months, let's take the opposite stance: we learn and create, alone and together, in the open, starting from a task in our own week.
+As school leaders, we are often expected to have the answers. For the next few months, let's do the opposite. We learn and make things, alone and together, in the open, starting from a task in our own week.
 
 Most of us have used AI for a draft or a summary already. This course picks up from there, and by day 90 each of us will have built something that someone else uses.
 
@@ -97,7 +97,7 @@ Task: 15 minutes. Take the task from your week that takes you an hour or more, t
 
 Describe it in public or made up terms, with roles in place of names. Anything official stays on Pair or AIBots.
 
-Notes: Walk the room. Nudge any task that is too big ("running the school") down to something with a start and a finish, such as the weekly staff update or the CCA attendance summary. This task becomes the thread through the sessions, so it is worth getting the size right.
+Notes: Walk the room. Nudge any task that is too big ("running the school") down to something with a start and a finish. The weekly staff update or the CCA attendance summary is about the right size. This task becomes the thread through the sessions, so it is worth getting the size right.
 
 ---
 
@@ -140,7 +140,7 @@ Task: 10 minutes. On your phone, please:
 
 Your plans stay on this phone. Write them with public or made up details and roles in place of names; anything official stays on Pair or AIBots.
 
-Notes: Table helpers, please help anyone on an iPhone add the app to the Home Screen before they write anything, since a Home Screen app keeps its own data apart from Safari's. Keep your work safe shows how.
+Notes: Table helpers, please help anyone on an iPhone add the app to the Home Screen before they write anything. A Home Screen app keeps its own data apart from Safari's. Keep your work safe shows how.
 
 ---
 

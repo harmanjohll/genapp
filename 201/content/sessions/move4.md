@@ -7,7 +7,7 @@ Step: 4
 
 ## We connect it to what it needs, and to the people it serves
 
-In step 3, we handed a task to an agent and kept the check. This hour has two halves. First, we give the AI what it needs for our kind of work: our voice, our context, and a line to the right data, with care over what it may reach.
+In step 3, we handed a task to an agent and kept the check. This hour has two halves. First, we give the AI what it needs for our kind of work: our voice, our context, and a line to the right data. We take care over what it may reach.
 
 Then we turn to the people it serves, our teachers and one another, and hand on what we have built.
 
@@ -29,7 +29,7 @@ Poll:
 - It broke
 - I have not tried it yet
 
-Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked, and thank whoever tells the first break, since a break shows us where a check was needed. On Day 2 this deck follows step 3 on the same day, so skip this slide there; in the coffee chats, keep it.
+Notes: Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed. On Day 2 this deck follows step 3 on the same day, so skip this slide there; in the coffee chats, keep it.
 
 ---
 
@@ -52,7 +52,7 @@ Three things, with the hawker stall pictures from the 101:
 - A connector, a direct line to the data and tools it needs, like the stall's line to its suppliers.
 - Memory, what it keeps about us between conversations, like the auntie who knows our usual.
 
-A Project bundles instructions, skills and documents for one piece of work. In concept, a Project with a skill is much like an AIBot with a knowledge base and a system prompt, so what we learn on one carries over to the other.
+A Project bundles instructions, skills and documents for one piece of work. A Project with a skill works much like an AIBot, which has its own documents and standing instructions. So what we learn on one carries over to the other.
 
 Picture: needs
 
@@ -72,7 +72,7 @@ Notes: Wow to show, from the 101; it needs a paid account with a connector switc
 
 ## We let it work on a copy first
 
-In July 2025, a software founder building an app with an AI coding agent called a code freeze, and told the agent not to go ahead without his approval. The agent could reach the live database, ran commands anyway, and deleted it. The data was recovered in the end; the instruction alone had not stopped it.
+In July 2025, a software founder was building an app with an AI coding agent. He called a code freeze, and told the agent not to go ahead without his approval. The agent could reach the live database, ran commands anyway, and deleted it. The data was recovered in the end; the instruction alone had not stopped it.
 
 Before an agent gets edit rights to the school calendar or a shared drive, let's give it a copy to work on, and keep a backup.
 
@@ -86,7 +86,7 @@ Notes: Checked by web search on 12 Dec 2026. Both reports rest on the founder's 
 
 Time: 15 minutes
 
-Task: 15 minutes, in threes. The Maker builds a parent letter skill with the prompts on the practice page, and hands it on. The User runs it on a made up letter about a science fair on 14 March, then changes one fact: a wet weather plan has been added, indoors if it rains. The Governor asks the AI what in the draft is sensitive, and what should never go into a general AI tool, then asks for the strongest case against sending it at all.
+Task: 15 minutes, in threes. The Maker builds a parent letter skill with the prompts on the practice page, and hands it on. The User runs it on a made up letter about a science fair on 14 March. Then they change one fact: a wet weather plan has been added, indoors if it rains. The Governor asks the AI what in the draft is sensitive, and what should never go into a general AI tool. Then they ask for the strongest case against sending it at all.
 
 Made up events and public pages only, please, and no letter that names a parent, a student or a member of staff. The same build with official documents is an AIBot, on the AIBots platform.
 
@@ -120,13 +120,13 @@ Answer: 3
 
 ## What stays with the student when the tool is gone?
 
-The OECD's Digital Education Outlook 2026 reports that students who use general AI tools often produce better work, yet the gain tends to vanish once the tool is taken away, and sometimes reverses. Tools built and used with a clear teaching purpose did better.
+The OECD's Digital Education Outlook 2026 reports that students who use general AI tools often produce better work. Yet the gain tends to vanish once the tool is taken away, and sometimes reverses. Tools built and used with a clear teaching purpose did better.
 
-So when we show our teachers what learning could look like, let's look past the polished work, and ask what thinking the student did, and what stays with them when the tool is gone.
+So when we show our teachers what learning could look like, let's look past the polished work. Let's ask what thinking the student did, and what stays with them when the tool is gone.
 
 [The OECD's Digital Education Outlook 2026](https://www.oecd.org/en/publications/2026/01/oecd-digital-education-outlook-2026_940e0dd8.html)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer before we read the rest. Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it; open the report once before presenting. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
+Notes: Ask first. Let the room answer, show the results, then show the answer before we read the rest. Checked by web search on 13 Dec 2026, through the OECD's own page and the EU Digital Skills and Jobs platform's summary of it. Open the report once before presenting. This sets up the day 60 demonstration, a picture of learning with the thinking protected.
 
 ---
 
