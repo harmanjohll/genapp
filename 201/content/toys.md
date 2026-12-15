@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Eleven small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Twelve small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -503,3 +503,44 @@ Why: Every change takes a few minutes to publish too, so we wait, then reload.
 ### The duty roster tool is live, with this term's duties and staff names
 Goes: 5
 Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down and treat it as a breach, as step 1 sets out. Then we rebuild it with made up names, and keep the roster itself on Pair or AIBots.
+
+## Could they say no?
+
+Id: ask
+Name: The ask to a tester
+Step: 5
+Kind: flag
+Lines: The message
+Taught in: #/slides/move5/8
+Time: About 5 minutes
+
+A Vice Principal drafted this message to the teacher who will test a new tool for a week. The tool, the teacher and the message are made up. A request from us is hard to turn down, so the way we ask decides whether we hear a no.
+
+Which lines would we change, so that a no is easy to say and the test adds little to their week? Tap each one, then check.
+
+### Hi, I built a small tool that checks the relief roster for gaps each morning.
+Fine: It says what the tool does, in one line.
+
+### I am sure you will love it, since it took me the whole weekend.
+Change: It tells them the answer we hope for, and what a no would cost us. We leave our hopes out, so their answer is their own.
+
+### Please use it on your own for the next five school days; it should take about two minutes each morning.
+Fine: It says how long the test takes, and that we will not be beside them, which is the test step 5 asks for.
+
+### It takes made up names only, so please leave the real roster out for now.
+Fine: The data line goes with the link, since they never sat through step 1 with us.
+
+### Please send me a one page report on it by Friday.
+Change: A report adds to their week, the very thing we hoped to take off it. We ask a question or two in person instead, and write down their words ourselves.
+
+### On Friday, I will ask whether it saved you time or added to your load.
+Fine: The question goes both ways, so a no fits as easily as a yes.
+
+### I will mention how it went in your appraisal.
+Change: The test stays out of any appraisal. Once it counts for them, a no costs them something, and we stop hearing it.
+
+### If it does not work for you, that helps me as much as if it does.
+Fine: It makes a no welcome, as step 5's slide asks.
+
+### Once it works, I will share your comments with all staff, with your name on them.
+Change: We share a tester's words only with their OK, and by role, never by name.

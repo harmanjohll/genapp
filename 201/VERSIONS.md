@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.141 (15 Dec 2026): could they say no?
+
+- For a leader about to ask a colleague to test their tool (audit 138, what the round found). Step 5 teaches that a request from us is hard to turn down, and v0.139 and v0.140 put that into the ask. Nothing let us practise it.
+- Now a twelfth toy problem, H2, Could they say no?, gives a Vice Principal's message to the teacher who will test a roster tool for a week. We mark the lines that make a no hard to say, or add to their week: our hopes for it, a report by Friday, a mention in appraisal, and their name on comments shared with all staff.
+- Each line says why, and links back to step 5's slide on time and load. Like every toy problem, each try is kept on this phone with its date and score, and shows on Your record.
+- The index, step 5's mind map and the course at a glance pick it up. Step 5's other toys now read H1, Before we share the link, and H3, The showcase turn.
+- A content check holds the toy to four lines to change, appraisal among them, with the ask both ways kept as fine.
+
+Try it: #/toys/ask
+
 ## v0.140 (15 Dec 2026): a message for the colleague who tests our tool
 
 - For the teacher who gets a link from their leader in step 5 (audit 138, F124). They got the link and the line on made up data, and nothing on what the test asks of them.
