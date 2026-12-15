@@ -922,3 +922,11 @@ Now: A plan for its round, and done: v0.124 to v0.128. With no answers from Harm
 Audit 123 led with the keen early adopter. The examples lost their steps at v0.69, so every step's filter said 0 and the steps page stopped linking them (F110). A reader of their own had missed the rename of Move to Step, and no check read the examples (F114). A leader with every step done is offered the certificate and nothing deeper (F111). A second try at a check repeats the same five questions (F112). In the room, early finishers get a next thing on one deck in five (F113).
 
 The order: v0.124 puts the examples back on their steps, with one reader for every content file, with this audit. v0.125 offers a leader with every step done a toy problem to pass on and a case to read. v0.126 points early finishers to that step's Go further, in each deck's notes. v0.127 brings the suite back under 300 seconds. v0.128 is kept for Harman's answers, or what the round finds. Then audit 128, led by the facilitator running the room. Security: nothing in this round keeps anything new on the phone or sends anything off it.
+
+## 112. Audit 128, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.129 is done.
+
+Audit 128 led with the facilitator running the room, a month before Chat 1. On a phone, the console's notes sat below the first screen on every slide, under a join box half a screen tall, and Next left the view where it was (F115). The notes mix preparation, such as sources and check dates, with cues for the room (F116). The console does not name the next slide, as PowerPoint's Presenter View does (F117).
+
+The order: v0.129 puts the notes under each slide's title, folds the join box after each deck's first slide, and brings each new slide to the top, with this audit. v0.130 names the next slide. v0.131 moves preparation into Before lines that the run sheet gathers, unless Harman says otherwise. v0.132 takes what the round finds. v0.133 is kept for Harman's answers. Then audit 133, led by the data and security officer. Security: the notes and Before lines stay on the console and the run sheet, and nothing in this round sends anything new over the relay.

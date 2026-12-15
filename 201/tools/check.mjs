@@ -58,7 +58,7 @@ const { reviewFlow, runsheetFlow } = timed(await import('./check/flows/review.mj
 const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow, halfwayFlow } = timed(await import('./check/flows/scored.mjs'));
 const { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, spacingFlow, openingFlow, slowLineFlow } = timed(await import('./check/flows/pictures.mjs'));
 const { todayMenuFlow, followFlow, resetFlow, weightFlow, askFlow, weeksAskFlow, earlyFlow } = timed(await import('./check/flows/today.mjs'));
-const { liveFlow, fallbackFlow, relayCheckFlow, chat1Flow } = timed(await import('./check/flows/live.mjs'));
+const { liveFlow, fallbackFlow, relayCheckFlow, chat1Flow, consoleFlow } = timed(await import('./check/flows/live.mjs'));
 const { policyCheck } = timed(await import('./check/flows/policy.mjs'));
 const { listenFlow } = timed(await import('./check/flows/listen.mjs'));
 
@@ -93,6 +93,7 @@ try {
   await fallbackFlow();
   await relayCheckFlow();
   await chat1Flow();
+  await consoleFlow();
   await policyCheck();
   await listenFlow();
   await termsFlow();
