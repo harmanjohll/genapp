@@ -363,3 +363,9 @@ Audit 73 led with the accessibility user: older eyes, a screen reader, slow wifi
 
 No script can tell us how the course sounds on a real phone (F12, open since audit 07). `docs/screen_reader.md` asks a tester to open twelve screens with VoiceOver or TalkBack, and says what they should hear first and what to try. A check keeps it true: each screen must open at the heading the guide names, and each line it quotes must be one the app says. The guide is PROVISIONAL until Harman approves it. Security: the tester types made up words only, and what they type stays on their phone. They report to Harman by role, never by name, and nothing about them is kept in the repo.
 
+## 68. Audit 78, and the order after it (15 Dec 2026, Claude)
+
+Audit 78 led with the future maintainer. The suite is in files by area, and a new flow has a home. Four gaps remain. A full run takes nine minutes, three quarters of it the crawl of 263 screens one at a time (F75). The decisions log tells history and leaves us to work out what holds now; decision 19 still reads as if GitHub runs the checks (F76). The step check knows only the wrong phrases already caught, and missed five more this round (F77). Three exports and two style classes are left unused (F78).
+
+The order: v0.79 turns the step check round into a list of allowed uses; v0.80 runs the crawl four screens at a time, with a quick run of the content checks; v0.81 puts What holds now at the top of this log; v0.82 takes out the dead code, with a check; v0.83 holds a plain meaning beside every special word on first use. Then audit 83, led by the time poor sceptic. Security: no change; nothing new leaves the phone.
+

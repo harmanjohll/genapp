@@ -126,7 +126,7 @@ const dots = (c) => `
 const certHow = `
     <details class="how">
       <summary>How the certificate works</summary>
-      <p>It reads the same record as Your record, so there is nothing to fill in. A step counts once its practice task is tried and its knowledge check is passed, and the certificate gives the day each was done. The toy problems, the plans and the showcase cards are there to practise and reflect with, and do not count towards it.</p>
+      <p>It reads the same record as Your record, so there is nothing to fill in. Each step counts once its practice task is tried and its knowledge check is passed, and the certificate gives the day each was done. The toy problems, the plans and the showcase cards are there to practise and reflect with, and do not count towards it.</p>
       <p>It never shows a score, and it stays apart from appraisal, as everything in this course does. We do not keep the name you type; it stays on the screen until you leave.</p>
       <p>The certificate is made on this phone, so, like the record file, it proves nothing on its own. Until the course has a server, nobody else checks it, and the printout says so.</p>
     </details>`;
