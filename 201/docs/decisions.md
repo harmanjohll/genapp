@@ -895,3 +895,11 @@ Audit 113 asked whether Harman will set the session dates himself on GitHub. An 
 From v0.118, the date reader turns a day the month does not have into no date. The review list names each slip beside the schedule, with what leaders see instead. It looks for a date or a time that did not read, and a session dated before the one above it. It also looks for a step past 5, a group with no Code, and two sessions with one name. A blank date, or a time with no number in it such as all afternoon, is taken as meant.
 
 The checks break the schedule each of those seven ways and want each named once. Security: no change.
+
+## 109. Audit 118, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.119 is done.
+
+Audit 118 led with the time poor sceptic. The certificate asks about 100 minutes across ninety days, and nothing a leader reads first says so (F106). A try cut short by a bell loses every pick (F107). Harman's review list opens on versions only a maintainer needs (F108). On slow 3G, Today waits about five turns for its files (F109).
+
+The order: v0.119 says what the weeks between sessions ask, on Every session and where a leader picks a group, with this audit. v0.120 keeps a try cut short on the phone until it is checked. v0.121 shows in What is new only what someone can see. v0.122 asks for Today's files together. v0.123 is kept for Harman's answers, or what the round finds. Then audit 123, led by the keen early adopter. Security: v0.120 will keep picks on made up material a little earlier than now, under a new key named on what this app keeps; it gets its own decision.

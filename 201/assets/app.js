@@ -193,7 +193,7 @@ async function render() {
 async function today() {
   const data = await loadSchedule();
   const g = data.groups[store.get('group')];
-  if (!g) return pickGroup(data, true);
+  if (!g) return pickGroup(data, true, await weeksAsk());
 
   const day = todayISO(PREVIEW_DATE);
   const s = standing(g.sessions, day);
@@ -376,10 +376,30 @@ function howToday() {
     </details>`;
 }
 
+// What the weeks between sessions ask, added up from the content's own times (v0.119, audit 118, F106), so the line
+// stays true when Harman changes a time. The practice tasks and checks earn the certificate; the toy problems and Go
+// further are offers. A check counts as its screen says, a minute a question and three at least. Every time is an
+// about, so the sums round to five minutes. A leader deciding whether to sign up sees it where they pick a group.
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const minutesIn = (t, or) => Number((String(t || '').match(/(\d+)\s*minutes?/i) || [])[1] || or);
+async function weeksAsk() {
+  const [{ tasks }, { checks: list }, { toys: play }] = await Promise.all([
+    loadPractice().catch(() => ({ tasks: [] })),
+    loadChecks().catch(() => ({ checks: [] })),
+    toysModule().then((m) => m.loadToys()).catch(() => ({ toys: [] })),
+  ]);
+  if (!tasks.length || !list.length) return '';
+  const near = (n) => Math.round(n / 5) * 5;
+  const core = near(tasks.reduce((a, t) => a + minutesIn(t.time, 15), 0) + list.reduce((a, c) => a + Math.max(3, c.questions.length), 0));
+  const more = near(play.reduce((a, t) => a + minutesIn(t.time, 5), 0) + tasks.reduce((a, t) => a + (t.further ? minutesIn(t.furtherTime, 10) : 0), 0));
+  const n = (k) => COUNT[k] || String(k);
+  return `<p class="weeks-ask">Between sessions, the ${n(tasks.length)} practice tasks and ${n(list.length)} knowledge checks take about ${core} minutes in all, and they earn the certificate.${more ? ` The toy problems and Go further add about ${more} more, if we want them.` : ''}</p>`;
+}
+
 async function schedule() {
   const data = await loadSchedule();
   const g = data.groups[store.get('group')];
-  if (!g) return pickGroup(data, true);
+  if (!g) return pickGroup(data, true, await weeksAsk());
   const day = todayISO(PREVIEW_DATE);
 
   const deckLinks = await Promise.all(g.sessions.map((x) => decksFor(x)));
@@ -411,6 +431,7 @@ async function schedule() {
     <p class="eyebrow">${esc(g.name)}</p>
     <h1>Every session</h1>
     <p>${esc(g.format)}</p>
+    ${await weeksAsk()}
     ${calCard}
     <ol class="sessions">${items}</ol>
     <p><a class="button quiet" href="#/group">Change your group</a></p>
@@ -418,10 +439,10 @@ async function schedule() {
 }
 
 async function group() {
-  return pickGroup(await loadSchedule(), false);
+  return pickGroup(await loadSchedule(), false, await weeksAsk());
 }
 
-function pickGroup(data, first) {
+function pickGroup(data, first, asks = '') {
   const mine = store.get('group');
   const options = data.order.map((code) => {
     const g = data.groups[code];
@@ -441,6 +462,7 @@ function pickGroup(data, first) {
   return `
     <h1>${first ? 'Which group are you in?' : 'Change your group'}</h1>
     <p>Your facilitator will let you know, and you can change it later from the menu.</p>
+    ${asks}
     <form id="group-form" novalidate>
       <fieldset>
         <legend class="visually-hidden">Groups</legend>
