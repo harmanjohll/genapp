@@ -96,6 +96,9 @@ export async function followFlow() {
         practice: hrefs(/^#\/practice\/move\d$/).map((h) => Number(h.slice(-1))),
         checks: hrefs(/^#\/checks\/move\d$/).length,
         toys: hrefs(/^#\/toys\//).length,
+        // The step each toy problem is on, in the order offered, and the steps offered Go further (v0.90, F84, F85).
+        toySteps: [...main.querySelectorAll('a[href^="#/toys/"]')].map((a) => Number((a.parentElement.textContent.match(/on step (\d)/) || [])[1])),
+        further: hrefs(/^#\/practice\/move\d\/further$/).map((h) => Number(h.match(/move(\d)/)[1])),
         lead: (main.querySelector('p.follow') || {}).textContent || '',
         // Every offer names its time (v0.85, audit 83, F80): a practice task or a toy problem in minutes, a check in questions.
         untimed: [...main.querySelectorAll('p')].filter((x) => x.querySelector('a[href^="#/practice/move"], a[href^="#/toys/"], a[href^="#/checks/move"]') && !/\bminutes\b|\bquestions\b/.test(x.textContent)).map((x) => x.textContent.trim()),
@@ -162,7 +165,19 @@ export async function followFlow() {
     if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
     // After Day 3, all five done: the certificate, and two toy problems at most.
     got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, '?on=2027-03-10');
-    if (!got.done || got.more !== 1 || got.practice.length || got.checks || got.toys < 1 || got.toys > 2 || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    if (!got.done || got.more !== 1 || got.practice.length || got.checks || JSON.stringify(got.toySteps) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want toy problems on steps 1 and 2`);
+    // A leader ahead (v0.90, audit 88). After Day 1 with all five done, the toy problems go in the order of the steps (F85).
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.days[0].date)}`);
+    if (!got.done || got.lead || got.practice.length || got.toys !== 2 || got.toySteps.some((n, i) => i && n < got.toySteps[i - 1]) || got.untimed.length) problems.push(`after Day 1 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want two toy problems in the order of the steps, with no lead`);
+    // Before the first chat with all five done, no warm up: the toy problem is an offer like any other (F83).
+    got = await visit({ group: 'chats', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
+    if (!got.done || got.lead || got.toys < 1 || /warm up/.test(got.text) || got.untimed.length) problems.push(`before the first chat with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the certificate and a toy problem, with no warm up`);
+    // Every toy problem passed too: Go further is the last thing on a step, timed, until it has been opened (F84).
+    const passed = { toys: Object.fromEntries(toys.map((t) => [t.id, [{ at: '2027-03-09T02:00:00.000Z', score: t.of, of: t.of, picks: [], v: 'x' }]])) };
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed }, '?on=2027-03-10');
+    if (!got.done || got.toys || JSON.stringify(got.further) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with everything passed, Today offers ${JSON.stringify({ ...got, text: undefined })}; want Go further on steps 1 and 2`);
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: '2027-03-09', 2: '2027-03-09' } }, '?on=2027-03-10');
+    if (JSON.stringify(got.further) !== '[3,4]') problems.push(`with Go further opened on steps 1 and 2, Today offers it on ${JSON.stringify(got.further)}; want [3,4]`);
     // Before the first session, with the first toy problem passed: the next one leads instead.
     const [t1, t2] = toys;
     got = await visit({ group: 'chats', toys: { [t1.id]: [{ at: '2026-12-15T02:00:00.000Z', score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`);

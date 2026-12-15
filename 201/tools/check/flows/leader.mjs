@@ -215,6 +215,20 @@ export async function flows() {
     await s4.click('details.further .copy-row button');
     await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
     if (!/does not fit a theme/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the Go further prompt did not copy');
+    // It names its time, and opening it notes the day once, so Today moves on (v0.90, audit 88, F84).
+    if (!/\bminutes\./.test(await s4.textContent('details.further summary'))) pr.push('Go further names no time');
+    const opened = () => s4.evaluate(() => JSON.parse(localStorage.getItem('201:further')) || {});
+    if (!/^\d{4}-\d{2}-\d{2}$/.test((await opened())[3] || '')) pr.push('opening Go further did not note the day');
+    // Its own address opens the task at that part, unfolded, with the focus on it and the part in sight.
+    await openScreen(s4, '#/practice/move2/further');
+    const at = await s4.evaluate(() => {
+      const d = document.querySelector('details.further');
+      const r = d.getBoundingClientRect();
+      return { open: d.open, focus: document.activeElement === d.querySelector('summary'), top: Math.round(r.top), room: innerHeight };
+    });
+    if (!at.open || !at.focus || at.top < 0 || at.top > at.room - 120) pr.push(`#/practice/move2/further arrives ${JSON.stringify(at)}; want Go further open, with the focus, in sight`);
+    if (Object.keys(await opened()).sort().join() !== '2,3') pr.push(`Go further opened on ${Object.keys(await opened()).join()}; want 2 and 3`);
+    await openScreen(s4, '#/practice/move3');
     await s4.click('.next .choice');
     if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
     await openScreen(s4, `#/practice`);

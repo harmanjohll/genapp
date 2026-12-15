@@ -45,6 +45,8 @@ Read its answers slowly. Did it catch the line about the student in 2E, and woul
 
 ### Go further
 
+Time: About 5 minutes
+
 The 101 had a quick win that keeps the choice with us. Describe a hard message to a parent in one made up sentence, with no names. For example, a parent is upset that their child was not picked for a CCA team. Then ask for three ways in.
 
 > Draft three openings for a hard message to a parent about [the situation, made up, with no names]: one warm, one direct, one that buys time. I will choose.
@@ -78,6 +80,8 @@ Which one surprised you, and which would you trust without a second read?
 
 ### Go further
 
+Time: About 10 minutes
+
 Two more quick wins from the 101 are worth five minutes each. First, lay out a choice we have to make, such as three ways to run next term's parent teacher meetings, against what matters to us.
 
 > Make a simple decision table for [the options] against [what matters to us]. Mark the trade offs. Do not pick for me.
@@ -107,6 +111,8 @@ The survey asked staff one question: what is one change that would give you back
 Now it is our turn to check. Pick three replies yourself, find where the AI put them, and ask whether you would have put them there. Did it keep the photocopier theme, with exactly three replies? Did it drop the car park, with two? Then open what we planted, below, and compare the counts.
 
 ### Go further
+
+Time: About 10 minutes
 
 The 101's version of this task asked for one thing more: whatever does not fit. Run the loop again on the same made up survey, and add this line at the end of the prompt.
 
@@ -139,6 +145,8 @@ Then hand the SKILL.md to a colleague, and ask them to draft a letter with it in
 
 ### Go further
 
+Time: About 10 minutes
+
 Let's be our own Governor, as in the 101's relay. Paste the SKILL.md into a fresh chat, and ask it to find the gaps.
 
 > Here is a writing skill. What would a colleague who did not write it get stuck on, and what in it could lead them to put personal data into a public AI tool? Suggest three changes.
@@ -165,6 +173,8 @@ Open it, and try a wrong entry on purpose. Then put it live with the 101's five 
 Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. Who used it, and did it help them? Write down what they said, in their own words, and bring it to the showcase.
 
 ### Go further
+
+Time: About 20 minutes
 
 The 101's other build is for our students. Pick one thing students often get wrong in a subject you know, and build a one screen page that teaches it.
 

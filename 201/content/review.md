@@ -153,6 +153,7 @@ Needed: step 1
 - New in v0.81. The training switch is now its own part, shown on every task, with each tool's setting as a list. Do the four paths still match what you see in each tool?
 - New in v0.86. Beside the training switch, our four tools open in a new tab, and once we copy a prompt they sit under it as buttons. Are these the four tools our leaders use?
 - New in v0.89. Each task's real version line now links Pair and AIBots, on a government device. Are pair.gov.sg and aibots.gov.sg the addresses our leaders use?
+- New in v0.90. Each Go further part now opens with its time, our estimate: 5 minutes for step 1, 10 for steps 2 to 4, and 20 for step 5. Today offers it once a step's toy problems are passed. Do the times look right to you?
 
 ## checks.md
 

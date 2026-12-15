@@ -40,7 +40,7 @@ The course
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
-- Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's. Before the first session, a toy problem that needs no account comes first (73, 74).
+- Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first (73, 74, 80).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
@@ -630,7 +630,7 @@ From v0.88, the review list opens with Questions waiting for you: every line on 
 
 ## 78. Audit 88, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.89 is done.
+Now: A plan for its round, under way; v0.89 and v0.90 are done.
 
 Audit 88 led with the keen early adopter. No step is locked, and Today never offers more than two things. Four gaps remain. A leader already ahead is told to warm up (F83). Go further sits at the foot of each task, and Today never offers it (F84). For a leader ahead, Today's toy problems jump about (F85). Our AI tools are one tap from every task, while Pair and AIBots, where the real work goes, have no link (F86). And a leader cannot pass a task on to a colleague (F87).
 
@@ -644,3 +644,12 @@ Audit 88 found that v0.86 put ChatGPT and the other open tools one tap from ever
 
 From v0.89, each task's real version line links Pair to pair.gov.sg and AIBots to aibots.gov.sg, each in a new tab, and says they open on a government device. AIBots opens only on the government network, so a tap on a personal phone may not reach it; the line says so where AIBots is the only route. The addresses come from GovTech's own pages ([Pair](https://pair.gov.sg/), [GovTech, AIBots](https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/)), read through search summaries on 15 Dec 2026. A content check fails a real version line that names either with no link, or links the wrong address. The buttons under a copied prompt stay the open tools, since the practice uses made up material. Security: the safe route is now as easy to reach as the open one; nothing is stored or sent.
 
+## 80. Today, for a leader who is ahead (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 88 read Today as a keen leader would. With all five steps done before the first chat, Today thanked them, then said "Before we meet, let's warm up" (F83). Each task's Go further part sat folded at the foot of a long page, and Today never offered it (F84). And with all five done after Day 1, the toy problems came on steps 3 and 4 before steps 1 and 2 (F85).
+
+From v0.90, the warm up leads only on a phone where nothing has been tried yet; a leader ahead gets the toy problem as an offer like any other. Once nothing on our steps is left open, Today offers the rest in the order of the steps. And once a step's toy problems are passed, Today offers its Go further part, with its time; the link opens the task at that part, unfolded, with the focus on it. Each Go further part now gives its time on its first line (PROVISIONAL, our estimate, for Harman to check).
+
+Opening a Go further part notes the day on this phone, under 201:further, so Today moves on to the next step's. Security: one date per step, kept on the phone and never sent; it is not in the backup, and What does this app keep? names it.
