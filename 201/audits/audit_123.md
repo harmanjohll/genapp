@@ -121,7 +121,7 @@ Works: Today draws in under two seconds on fast 3G.
 
 - Step 2, Experiment, has no case among the examples. Shall we look for one, checked at its source like the others?
 - A second try at a check asks the same five questions. Would you like a harder second set for each step, from the 101 or your own material?
-- A thought from the side: our keen leaders could each pair with a sceptic in their group, as step 5 in practice. That changes how the cohort runs, so it is your call.
+- A thought from the side: the course overview already says a leader further along may be asked to help at their table. Shall we plan it, with one keen leader named for each table before Day 1? That changes how the room runs, so it is your call.
 - The questions from audits 98 to 118 still stand.
 
 ## What to stop
