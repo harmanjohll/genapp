@@ -188,16 +188,32 @@ export function wirePractice(main) {
     after.after(box);
   };
 
-  // Every quoted block in the steps is text to paste.
+  // Every quoted block in the steps is text to paste. One that opens "To our colleague:" is a message to send, not a
+  // prompt (v0.140, audit 138, F124): its label shows above it and stays out of what we copy, and no AI tool follows.
+  const TO = /^To our colleague:\s*/;
   for (const q of main.querySelectorAll('.task-steps blockquote')) {
+    const first = q.querySelector('p')?.firstChild;
+    const message = first?.nodeType === Node.TEXT_NODE && TO.test(first.textContent.trimStart());
+    if (message) {
+      first.textContent = first.textContent.trimStart().replace(TO, '');
+      q.classList.add('message');
+      const to = document.createElement('p');
+      to.className = 'message-to';
+      to.textContent = 'To our colleague';
+      q.before(to);
+    }
     const row = document.createElement('p');
     row.className = 'copy-row';
-    row.innerHTML = '<button class="button quiet" type="button">Copy<span class="visually-hidden"> the text above</span></button>';
+    row.innerHTML = `<button class="button quiet" type="button">${message ? 'Copy the message' : 'Copy<span class="visually-hidden"> the text above</span>'}</button>`;
     q.after(row);
     const b = row.querySelector('button');
     b.addEventListener('click', async () => {
       if (await copy(q.textContent.trim())) {
         b.firstChild.textContent = 'Copied';
+        if (message) {
+          say('Copied. Paste it into your message to your colleague, and fill in the brackets.');
+          return;
+        }
         say('Copied. Paste it into the AI tool.');
         openLine(row);
       } else {

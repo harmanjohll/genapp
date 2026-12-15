@@ -170,7 +170,13 @@ Think of one small job on your plate, such as a CCA points tally, a duty roster 
 
 Open it, and try a wrong entry on purpose. Try it again with your phone's text set larger, since the colleague who gets it may need that. Then put it live with the 101's five actions. Make a GitHub account, and make a new public repository. Upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two).
 
-Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never sat through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. Did it save them time, or add to their load? A request from us is hard to turn down, so let them know a no helps as much as a yes. Write down what they said, in their own words, and bring it to the showcase.
+Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never sat through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. A request from us is hard to turn down, so let them know a no helps as much as a yes.
+
+Here is a message we can start from. It tells our colleague how long the test takes, when we will ask, and what. Please fill in the brackets before sending.
+
+> To our colleague: Hi, could you try a small tool I made, for [the job it does]? Here is the link: [link]. Please use it on your own over the next few days; it should take about [ten minutes] in all. It takes made up data only, so please leave out real names, marks and official figures. On [day], I will ask whether it saved you time or added to your load. A no helps me as much as a yes, and it stays out of any appraisal.
+
+Did it save them time, or add to their load? Write down what they said, in their own words, and bring it to the showcase.
 
 ### Go further
 

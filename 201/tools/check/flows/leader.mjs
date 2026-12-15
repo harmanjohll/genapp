@@ -240,6 +240,22 @@ export async function flows() {
     // task's own address, which starts at the heading, it does not say the name twice (checked above).
     if (!at.said.includes(`More on the task ${at.h1}.`)) pr.push(`arriving at Go further, a screen reader hears "${at.said}", with no task name`);
     if (Object.keys(await opened()).sort().join() !== '2,3') pr.push(`Go further opened on ${Object.keys(await opened()).join()}; want 2 and 3`);
+    // Step 5's message to our colleague (v0.140, audit 138, F124): named above its words, copied without its label, and
+    // followed by no AI tool, since it goes to a person.
+    await openScreen(s4, '#/practice/move5');
+    await s4.waitForSelector('.task-steps blockquote.message');
+    const msg = await s4.evaluate(() => {
+      const q = document.querySelector('.task-steps blockquote.message');
+      return { to: q.previousElementSibling?.matches('.message-to') ? q.previousElementSibling.textContent.trim() : '', button: q.nextElementSibling?.querySelector('button')?.textContent.trim(), prompts: document.querySelectorAll('.task-steps blockquote:not(.message)').length };
+    });
+    if (msg.to !== 'To our colleague' || msg.button !== 'Copy the message' || msg.prompts < 1) pr.push(`step 5's message to our colleague reads ${JSON.stringify(msg)}; want it named To our colleague, its button Copy the message, and the prompt still a prompt`);
+    await s4.evaluate(() => { document.querySelector('#copy-note').textContent = ''; });
+    await s4.click('blockquote.message + .copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    const sent = await s4.evaluate(() => navigator.clipboard.readText());
+    if (!/^Hi, /.test(sent) || /To our colleague/.test(sent)) pr.push(`the message copies as "${sent.slice(0, 40)}"; want it from Hi, without its label`);
+    if (!/your message to your colleague/.test(await s4.textContent('#copy-note'))) pr.push('copying the message says to paste it somewhere else than our message to the colleague');
+    if (await s4.locator('blockquote.message ~ .open-tool').count()) pr.push('copying the message offers an AI tool to paste it into');
     await openScreen(s4, '#/practice/move3');
     await s4.click('.next .choice');
     if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');

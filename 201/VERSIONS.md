@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.140 (15 Dec 2026): a message for the colleague who tests our tool
+
+- For the teacher who gets a link from their leader in step 5 (audit 138, F124). They got the link and the line on made up data, and nothing on what the test asks of them.
+- Now step 5's task has a message to copy, under To our colleague. It says how long the test takes, when we will ask, and what: whether it saved them time or added to their load. It says a no helps as much as a yes, and that the test stays out of any appraisal. We fill in the brackets before sending.
+- Its button reads Copy the message, and copies it without its label. It says to paste it into our message to the colleague, and offers no AI tool, since it goes to a person.
+- A content check holds what the message says, and a flow copies it. Both failed on v0.139.
+
+Try it: #/practice/move5
+
 ## v0.139 (15 Dec 2026): a no is a fine answer
 
 - For the colleague who tests our build in step 5 (audit 138, F123). Day 3 and Chat 6 asked us to show it and ask "did it help you?". From someone who reports to us, that question tends to get a polite yes.
