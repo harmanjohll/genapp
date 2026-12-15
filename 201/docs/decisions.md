@@ -40,7 +40,7 @@ The course
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
-- Between sessions, Today offers two things to try at most: the next thing on the steps our sessions have met, then the coming session's (73).
+- Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's. Before the first session, a toy problem that needs no account comes first (73, 74).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
@@ -580,7 +580,7 @@ Headings, links, answer options, quoted prompts to copy, folded or hidden parts,
 
 ## 72. Audit 83, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.84 is done.
+Now: A plan for its round, under way; v0.84 and v0.85 are done.
 
 Audit 83 led with the time poor sceptic, with Harman's lens of ease of use and a clear flow. Today is short, and every screen opens in under 7 seconds on slow wifi. Three gaps remain on Today. The day after a session, it moves on to the coming session's steps and drops the ones just taught (F79). It names no time on what it offers, and a practice task takes about 15 minutes (F80). Before the first session, it has nothing to try (F81). Nobody has heard a marked word on a screen reader yet (F82).
 
@@ -593,3 +593,11 @@ Now: Holds.
 Audit 83 found that the day after a session, Today moved on to the coming session's steps and dropped the ones just met (F79). From v0.84, What comes next leads with the steps our sessions have met, the last session's first, each with its next thing: the practice task, then the knowledge check. Only once those are done does it offer the coming session's steps, and then the toy problems. Once every session is past, it goes in the order of the steps.
 
 It offers two things at most, for a leader with ten minutes between meetings, and names them in one line. When more is left, a link opens the certificate screen, which lists what is left on every step. Once all five are done, Today offers the certificate. A check walks Today through 28 dates across both groups. Security: no change; Today reads only what the phone already keeps.
+
+## 74. Every offer names its time, and a warm up before we meet (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 83 found that Today offered a fifteen minute practice task to a leader with ten minutes, with no time on it, and no word that it needs an AI account (F80). It also found that before the first chat, Today had nothing to try, on the first look most leaders get (F81).
+
+From v0.85, every offer names its time, read from the content files: a practice task's Time line, with a note that it needs a free AI account, and a toy problem's Time line. A check says how many questions it has. Before the first session, a toy problem leads: the first one not yet passed, about 5 minutes, on made up material, with no account. A check walks every date and fails an offer with no time. Security: no change; a toy problem keeps its tries on the phone, as before.

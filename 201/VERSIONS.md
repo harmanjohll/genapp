@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.85 (15 Dec 2026): every offer on Today names its time, and a warm up before we meet
+
+- For a leader with ten minutes between meetings (audit 83, F80). Today offered a practice task with no time on it; each takes about 15 minutes, and needs an AI account. Now each offer says so, from the content files: About 15 minutes. It needs a free AI account. A toy problem names its 5 minutes, and a check its five questions.
+- For a leader who opens the app weeks before the first session (F81). Today had nothing to try. Now it says Before we meet, let's warm up with a toy problem, and offers the first one not yet passed: 5 minutes, made up material, no account.
+- In the three day group, that leaves one place for a practice task, so the toy problem comes first and step 1's task second.
+- The check that walks Today through every date now fails an offer that names no time, and checks the warm up, including after the first toy problem is passed.
+
+Try it: #/today
+
 ## v0.84 (15 Dec 2026): Today follows through after a session
 
 - For a leader with ten minutes between meetings, the morning after a session (audit 83, F79). Today used to move on at once to the coming session's steps, so what we had just met dropped out of sight. After Day 1, it offered steps 3 and 4, which we had not met yet.

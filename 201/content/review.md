@@ -199,6 +199,7 @@ Needed: step 1
 - New in v0.64. The voice problem's opening takes the names out of the published pieces (F58), and the broken tool's answer on a private repository now says a Pages site is open to anyone whatever the repository (F59).
 - New in v0.70. Every problem has a label, from its step's letter and its slide (R1, R2, E1 and on), and a short name in the index, such as The data line and The breach note. The names are ours. Would you call any of them something else?
 - New in v0.72. Shorter sentences, and three everyday pictures, marked PROVISIONAL: the bus stop test on where data goes (R1), the answer key we write before the test for a check (A1), and a notice pinned on the school gate for a public page (H1). The stall problem (C1) now says which part of the stall is which. Would you use these pictures in the room?
+- New in v0.85. Before the first session, Today now offers the first toy problem, since it takes five minutes and needs no account. Is that the first thing you would hand a leader, weeks before we meet?
 
 ## sessions/index.md
 
