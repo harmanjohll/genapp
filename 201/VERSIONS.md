@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.112 (15 Dec 2026): the relay in threes, drawn
+
+- For the room on step 4, where three of us pass a skill round in three roles, and for Harman, who asked for more visuals. Steps 2 and 4 had one picture each, and the relay's roles lived only in a long task line.
+- Now an eleventh picture draws the relay from the 101's Card D: the Maker, the User and the Governor on a ring, and the next draft back to the Maker. It builds part by part, sits on slide 7, and keeps the slide's data line.
+- A walk through a new leader's first ten minutes, from choosing a group to a first toy problem and back to Today, found nothing to fix.
+
+Try it: #/diagrams/relay
+
 ## v0.111 (15 Dec 2026): wider spacing cuts no drawn word
 
 - For a reader who widens the spacing of letters, words and lines, as many with dyslexia or low vision do (audit 108, F100). Their words grow longer than a drawing planned, so sixteen drawn labels lost up to six pixels at the drawing's edge.

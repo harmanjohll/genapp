@@ -190,6 +190,7 @@ Needed: step 1
 - New in v0.66. A tenth picture, How is what we do traced?, goes from what we try to a dated try on the phone, Your record, a certificate and a backup file, from build time's last slide and the record's own words. Is it how you would explain the trace to a leader who asks what the app keeps?
 - New in v0.64. The voice picture's first part now takes the names out of published pieces (F58), and the last of the five actions to a live link says the page is open to anyone even from a private repository on a paid account, as GitHub's own guide says, checked on 14 Dec 2026 and linked from the toy problem on fixing a tool (F59).
 - New in v0.72. A picture now builds part by part (Part 2 of 6, Next part), since a step is one of the five. The loop picture adds the answer key, the data picture the bus stop test, and the live link a notice on the school gate, each marked PROVISIONAL. Do they help the picture land?
+- New in v0.112. An eleventh picture, How does a skill pass between three of us?, draws step 4's relay in threes from the 101's Card D. The Maker, the User and the Governor sit on a ring, and the next draft goes back to the Maker. It sits on slide 7, so the room sees the three roles before they start. Shall we keep it on the slide?
 
 ## toys.md
 
