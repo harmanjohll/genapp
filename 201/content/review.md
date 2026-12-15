@@ -14,6 +14,7 @@ Needed: first session
 - Every date, time and place is a placeholder for now. Are they right for both groups?
 - Is each Before line the task you would set?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
+- New in v0.84. The day after a session, Today now leads with the steps it works on, each with its next thing, two at most, before the coming session's. Is that the order you want?
 
 ## sessions/opening.md
 

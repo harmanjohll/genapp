@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail } from '../lib.mjs';
+import { APP, pass, fail, writingProblems, moveWords, otherSteps } from '../lib.mjs';
 import { newContext, browser, axeScan, openScreen } from '../env.mjs';
 
 // ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
@@ -65,6 +65,101 @@ export async function todayMenuFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     Today and the menu', problems); else pass('flow     Today and the menu');
+}
+
+// ---------- What comes next follows through (v0.84, audit 83, F79) ----------
+// On the day before the first session, every session day, the day after each, and the day after the last, for both
+// groups: Today offers only steps our sessions have met, the last session's first (in step order once every session
+// is past), two at most, names them, and points to what is left when there is more. Until a session has met a step,
+// it offers the coming session's. With progress, it moves on: the met steps done, the coming session's step and a toy
+// problem; all five done, the certificate. Every screen keeps the writing rules, the step rule included.
+const dayAfter = (iso, n = 1) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+export async function followFlow() {
+  const problems = [];
+  const errs = [];
+  const tri = (n) => ({ at: `2027-03-0${n}T02:00:00.000Z`, score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' });
+  const visit = async (state, q) => {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((st) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      for (const [k, v] of Object.entries(st)) localStorage.setItem(`201:${k}`, JSON.stringify(v));
+    }, state);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errs.push(e.message));
+    await openScreen(p, `${q}#/today`);
+    const seen = await p.evaluate(() => {
+      const main = document.querySelector('main');
+      const hrefs = (re) => [...main.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => re.test(h));
+      return {
+        practice: hrefs(/^#\/practice\/move\d$/).map((h) => Number(h.slice(-1))),
+        checks: hrefs(/^#\/checks\/move\d$/).length,
+        toys: hrefs(/^#\/toys\//).length,
+        lead: (main.querySelector('p.follow') || {}).textContent || '',
+        more: hrefs(/^#\/record\/certificate$/).length,
+        done: /Every step is done/.test(main.textContent),
+        text: main.innerText,
+      };
+    });
+    await ctx.close();
+    return seen;
+  };
+  const named = (ns) => (ns.length === 1 ? `step ${ns[0]}` : `steps ${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}`);
+  let dates = 0;
+  try {
+    const ctx = await newContext();
+    const p = await ctx.newPage();
+    await openScreen(p, '#/course');
+    const { groups, tasks } = await p.evaluate(async () => {
+      const sched = await (await import('./assets/schedule.js')).loadSchedule();
+      const prac = await (await import('./assets/practice.js')).loadPractice();
+      return {
+        groups: Object.fromEntries(Object.entries(sched.groups).map(([k, g]) => [k, g.sessions.filter((x) => x.date).map((x) => ({ name: x.name, date: x.date, steps: x.moves.map((m) => m.n) }))])),
+        tasks: prac.tasks.map((t) => t.move),
+      };
+    });
+    await ctx.close();
+    if (Object.keys(groups).length < 2 || tasks.length !== 5) problems.push(`read ${Object.keys(groups).length} groups and ${tasks.length} practice tasks from the content`);
+
+    for (const [code, sessions] of Object.entries(groups)) {
+      const last = sessions[sessions.length - 1].date;
+      const days = [...new Set([dayAfter(sessions[0].date, -1), ...sessions.flatMap((x) => [x.date, dayAfter(x.date)])])].sort();
+      for (const d of days) {
+        dates += 1;
+        const met = [];
+        for (const x of sessions.filter((y) => y.date <= d).reverse()) for (const n of x.steps) if (tasks.includes(n) && !met.includes(n)) met.push(n);
+        if (d > last) met.sort((a, b) => a - b);
+        const coming = sessions.find((x) => x.date > d);
+        const want = (met.length ? met : coming && !sessions.some((x) => x.date === d) ? coming.steps.filter((n) => tasks.includes(n)) : []).slice(0, 2).sort((a, b) => a - b);
+        const got = await visit({}, `?group=${code}&on=${d}`);
+        const where = `${code} on ${d}`;
+        if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
+        if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
+        const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : '';
+        if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);
+        if (got.more !== (met.length > 2 ? 1 : 0)) problems.push(`${where}, ${got.more} links to what is left; want ${met.length > 2 ? 1 : 0}`);
+        if (got.checks || got.toys || got.done) problems.push(`${where}, a fresh phone is offered a check, a toy problem or the certificate`);
+        const words = [...writingProblems(got.text), ...moveWords(got.text), ...otherSteps(got.text)];
+        if (words.length) problems.push(...words.map((w) => `${where}: ${w}`));
+      }
+    }
+
+    // With progress. After Day 2, steps 3 and 4 done: Today goes back for steps 1 and 2, with nothing more to point to.
+    const done = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, `2027-03-0${n}`])), checks: Object.fromEntries(ns.map((n) => [`move${n}`, [tri(n)]])) });
+    let got = await visit({ group: 'days', ...done([3, 4]) }, '?on=2027-03-03');
+    if (JSON.stringify(got.practice) !== '[1,2]' || got.lead.trim() !== "Let's follow through on steps 1 and 2." || got.more) problems.push(`after Day 2 with steps 3 and 4 done, Today offers ${JSON.stringify(got)}`);
+    // After Chat 2, step 1 done: no step is left open, so Today offers the coming chat's step 2, then a toy problem on step 1.
+    got = await visit({ group: 'chats', ...done([1]) }, '?on=2027-01-29');
+    if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    // After Day 3, all five done: the certificate, and two toy problems at most.
+    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, '?on=2027-03-10');
+    if (!got.done || got.more !== 1 || got.practice.length || got.checks || got.toys < 1 || got.toys > 2) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = `flow     Today follows through: the steps met first, two at most, across ${dates} dates in both groups`;
+  if (problems.length) fail(name, problems); else pass(name);
 }
 
 // ---------- Start afresh: shows what goes, offers a backup, clears only this app's keys, and only after two taps (v0.28) ----------

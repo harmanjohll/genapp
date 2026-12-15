@@ -202,7 +202,7 @@ async function today() {
         <p>Keep building at school. Test what you built with one colleague, and ask whether it helped them.</p>
         ${backupLine()}
         <p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>
-        <p><a href="#/practice">Try a practice task you have not done yet</a></p>
+        ${await followThrough(g, day, s)}
       </section>
       <section class="card" aria-labelledby="then">
         <h2 id="then">What comes next</h2>
@@ -221,8 +221,7 @@ async function today() {
     : '';
 
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
-  const practised = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
-  const practiceLinks = (await Promise.all(c.moves.filter((m) => practised.has(m.n)).map(nextFor))).join('');
+  const practiceLinks = await followThrough(g, day, s);
   const stage = showcaseStage(c);
   const hasCard = stage && (await loadShowcase().catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
   const cardLink = !hasCard ? ''
@@ -240,7 +239,7 @@ async function today() {
 
   const then = s.state === 'today'
     ? (s.next ? `Before ${esc(s.next.name)} on ${esc(formatDate(s.next.date))}: ${esc(s.next.before || 'nothing to prepare.')}` : 'This is our last session. Keep building at school.')
-    : (s.next ? `${esc(s.next.name)}, ${esc(formatDate(s.next.date))}.` : 'That is the last session.');
+    : (s.next ? `Then ${esc(s.next.name)}, on ${esc(formatDate(s.next.date))}.` : 'That is the last session.');
 
   return `
     ${tag}
@@ -260,9 +259,9 @@ async function today() {
     </section>
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
+      ${practiceLinks}
       <p>${then}</p>
       ${s.state === 'today' ? backup : ''}
-      ${practiceLinks}
       ${weekBefore ? '' : calLink}
       ${s.state === 'today' ? '' : '<p><a href="#/plans">Look in on your 30, 60 and 90 day plans</a></p>'}
     </section>
@@ -271,24 +270,53 @@ async function today() {
     ${howToday()}`;
 }
 
-// One line for each move of the session, and the next step on it (v0.43, audit 42, F47): the practice task, then
-// once it is tried the knowledge check, then once that is passed a toy problem, then nothing. The line changes in
-// place, so Today never grows. The checks and the toys load only when a leader has got that far.
+// One line for a step, and the next thing on it (v0.43, audit 42, F47): the practice task, then once it is tried
+// the knowledge check, then once that is passed a toy problem, then nothing. The line changes in place, so Today
+// never grows. The checks and the toys load only when a leader has got that far. open: the step still needs its
+// practice task or its check, as the certificate asks.
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
 async function nextFor(m) {
-  const tried = (store.get('practice', {}) || {})[m.n];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(tried || '')) return `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a></p>`;
+  if (!triedOn(m.n)) return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a></p>` };
   const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
   const check = list.find((x) => x.move === m.n);
   const mine = Array.isArray(tries()[`move${m.n}`]) ? tries()[`move${m.n}`] : [];
   const b = best(mine);
   if (check && !(b && b.score >= passMark(share, b.of))) {
     const label = `step ${m.n}`;
-    return `<p><a href="#/checks/move${m.n}">${mine.length ? `Try the knowledge check on ${label} again` : `Check yourself on ${label}`}, in ${NUMBER[check.questions.length] || check.questions.length} questions</a></p>`;
+    return { open: true, line: `<p><a href="#/checks/move${m.n}">${mine.length ? `Try the knowledge check on ${label} again` : `Check yourself on ${label}`}, in ${NUMBER[check.questions.length] || check.questions.length} questions</a></p>` };
   }
   const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
   const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy.label} ${toy.title}` : toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '';
+  return { open: false, line: toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy.label} ${toy.title}` : toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '' };
+}
+
+// What Today offers to try (v0.84, audit 83, F79). The steps our sessions have met come first, the last session's
+// before older ones, each with its next thing, until its practice task is tried and its check passed. Only then
+// does Today offer the coming session's steps, and then the toy problems. Two lines at most, for a leader with ten
+// minutes between meetings; the rest wait on the certificate screen, which lists what is left on every step.
+const OFFERS = 2;
+const stepsWords = (ms) => (ms.length === 1 ? `step ${ms[0].n}` : `steps ${ms.slice(0, -1).map((m) => m.n).join(', ')} and ${ms[ms.length - 1].n}`);
+async function followThrough(g, day, s) {
+  const tasks = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
+  const met = [];
+  for (const x of g.sessions.filter((y) => y.date && y.date <= day).reverse()) {
+    for (const m of x.moves) if (tasks.has(m.n) && !met.some((y) => y.n === m.n)) met.push(m);
+  }
+  if (s.state === 'after') met.sort((a, b) => a.n - b.n);   // once every session is past, in the order of the steps
+  const now = await Promise.all(met.map(nextFor));
+  const open = met.filter((m, i) => now[i].open);
+  if (open.length) {
+    const shown = open.slice(0, OFFERS).sort((a, b) => a.n - b.n);
+    const lead = `${s.state === 'today' ? 'After the session, let' : 'Let'}'s follow through on ${stepsWords(shown)}.`;
+    const lines = shown.map((m) => now[met.indexOf(m)].line).join('');
+    const more = open.length > OFFERS ? '<p><a href="#/record/certificate">See what is left on all five steps</a></p>' : '';
+    return `<p class="follow">${lead}</p>${lines}${more}`;
+  }
+  const coming = s.state === 'before' ? s.current.moves.filter((m) => tasks.has(m.n) && !met.some((y) => y.n === m.n)) : [];
+  const lines = [...(await Promise.all(coming.map(nextFor))), ...now].map((x) => x.line).filter(Boolean).slice(0, OFFERS).join('');
+  const all = tasks.size && [...tasks].every(triedOn) && (await Promise.all([...tasks].map((n) => nextFor({ n })))).every((x) => !x.open);
+  return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lines}`;
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.

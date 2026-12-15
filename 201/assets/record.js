@@ -154,7 +154,7 @@ function certificate(r, share) {
   return `
     ${head}
     <h1>Your certificate</h1>
-    <p>All five moves are done, and thank you for the work behind each one. Please type your name as it should read, then print the certificate or save it as a PDF.</p>
+    <p>All five steps are done, and thank you for the work behind each one. Please type your name as it should read, then print the certificate or save it as a PDF.</p>
     <label class="field-label" for="cert-name">Your name, as it should read</label>
     <p id="cert-name-help" class="hint">We do not keep it. It stays on this screen until you leave.</p>
     <input type="text" id="cert-name" name="name" autocomplete="name" spellcheck="false" maxlength="80" aria-describedby="cert-name-help">
@@ -165,7 +165,7 @@ function certificate(r, share) {
       <h2 id="cert-h">Certificate of completion</h2>
       <p>This records that</p>
       <p class="cert-name is-blank" data-cert-name>Your name</p>
-      <p>has completed the five moves of the course, trying each practice task and passing each knowledge check.</p>
+      <p>has completed the five steps of the course, trying each practice task and passing each knowledge check.</p>
       ${dots(c)}
       <table class="cert-moves">
         <tbody>

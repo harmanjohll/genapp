@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, RECORD_OF, pass, fail, writingProblems } from '../lib.mjs';
+import { APP, RECORD_OF, pass, fail, writingProblems, moveWords, otherSteps } from '../lib.mjs';
 import { newContext, axeScan, openScreen } from '../env.mjs';
 
 // Knowledge checks: take one, see why, try again, and find every try on the list (v0.39).
@@ -433,7 +433,9 @@ export async function certificateFlow() {
     const cert = (await p.textContent('.certificate')).replace(/\s+/g, ' ');
     if (!cert.includes('Completed on Sat 6 Mar 2027')) problems.push(`the certificate does not date the last move: "${cert.slice(0, 160)}"`);
     if (/\b\d+ of \d+\b/.test(cert) || /\bbest\b/i.test(cert)) problems.push('the certificate shows a score');
-    const wp = writingProblems(cert);
+    // The whole screen keeps the writing rules, the step rule included: the crawl only sees it part way (v0.84).
+    const all = await p.innerText('main');
+    const wp = [...writingProblems(all), ...moveWords(all), ...otherSteps(all)];
     if (wp.length) problems.push(...wp.map((w) => `the certificate: ${w}`));
 
     // The name: asked for before printing, shown as typed, and never kept.
