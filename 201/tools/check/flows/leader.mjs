@@ -170,8 +170,17 @@ export async function flows() {
   try {
     await openScreen(s4, `?group=days&on=2027-02-23#/today`);
     if (!(await s4.locator('a[href="#/practice/move1"]').count())) pr.push('Today on a move 1 day does not point to its practice task');
+    // Today links to a task, not the list, so the training switch shows on the task, with the safe data (v0.81).
+    await s4.click('a[href="#/practice/move1"]');
+    await s4.waitForSelector('.data-line #train-h');
+    const sw = await s4.evaluate(() => {
+      const d = document.querySelector('.data-line details.train-tools');
+      return { head: document.querySelector('#train-h').textContent.trim(), open: d ? d.open : null, sources: d ? d.querySelectorAll('a[href^="https://"]').length : 0 };
+    });
+    if (!/^Before we start, switch off training$/.test(sw.head) || sw.open !== false || sw.sources !== 5) pr.push(`the task opened from Today shows the training switch as ${JSON.stringify(sw)}; want its heading, folded, with five sources`);
     await openScreen(s4, `#/practice`);
     if ((await s4.locator('.task').count()) !== 5) pr.push('the list does not show five tasks');
+    if (!(await s4.locator('section.train + ol .task').count())) pr.push('the list does not show the training switch before the tasks');
     await s4.click('a[href="#/practice/move3"]');
     await s4.waitForSelector('.task-steps blockquote');
     await s4.click('.copy-row button');
