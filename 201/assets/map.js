@@ -4,6 +4,7 @@
 //   days   the ninety days: each group down its own side, the moves in the middle, level with their sessions
 //   hours  the shape of a day: each format on the run sheet drawn to the length of its blocks, on one clock
 //   moves  what each move holds: its slides, pictures, toy problems, practice tasks and check questions, counted
+//   minds  the course as a mind map, from minds.js, each move opening its own (v0.67)
 //   trace  how a try is traced to a certificate: the picture of that name in diagrams.md, drawn whole
 // Every part links to the screen it stands for, and each drawing has its parts in words below it.
 
@@ -320,14 +321,19 @@ export async function map() {
     days: () => daysDrawing(all),
     hours: () => hoursDrawing(all),
     moves: () => movesDrawing(all),
+    minds: async () => {
+      const m = await import('./minds.js');
+      const { svg } = m.courseMind(await m.loadAll());
+      return { svg, after: '<p><a class="button quiet" href="#/minds">Every move as a mind map</a></p>' };
+    },
     trace: () => {
       const d = all.pics.find((x) => x.id === 'trace');
       return d ? { figure: pictureFigure(d) } : null;
     },
   };
-  const parts = doc.list.map((sec) => {
+  const parts = (await Promise.all(doc.list.map(async (sec) => {
     const id = (sec.body.match(/^Id:\s*([a-z]+)\s*$/m) || [])[1] || '';
-    const drawn = DRAW[id] ? DRAW[id]() : null;
+    const drawn = DRAW[id] ? await DRAW[id]() : null;
     if (!drawn) return '';
     return `
     <section class="cm-part" data-map="${id}">
@@ -335,9 +341,10 @@ export async function map() {
       <div class="prose">${renderMd(sec.body.replace(/^Id:.*$/m, ''), '').html}</div>
       ${drawn.figure || `<figure class="cm-fig">${drawn.svg}</figure>`}
       ${drawn.key || ''}
+      ${drawn.after || ''}
       ${drawn.words ? `<details class="how"><summary>In words</summary>${drawn.words}</details>` : ''}
     </section>`;
-  }).join('');
+  }))).join('');
   return `
     ${draftTag(intro.fields)}
     <h1>${inline(intro.title || 'What will the course be like?')}</h1>

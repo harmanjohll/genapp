@@ -91,3 +91,41 @@
 .cm-swatch.cm-rest { background: var(--paper); }
 .cm-words li { margin: 0 0 0.5rem; }
 .dg-svg .dg-small { font-size: 14px; }
+
+/* ---------- v0.67: mind maps ---------- */
+
+.cm-h0 { --hue: #24665d; }
+.cm-h1 { --hue: #b3541e; }
+.cm-h2 { --hue: #2f5d8a; }
+.cm-h3 { --hue: #7a3e6e; }
+.cm-h4 { --hue: #5c6b1f; }
+.cm-h5 { --hue: #46535a; }
+.mm-link { fill: none; stroke: var(--hue); stroke-width: 3; stroke-linecap: round; }
+.mm-link.mm-thick { stroke-width: 6; }
+.mm-line { stroke: var(--hue); stroke-width: 3; stroke-linecap: round; }
+.mm-trunk { stroke: var(--line); stroke-width: 5; stroke-linecap: round; }
+.mm-centre rect, .mm-hub ellipse { fill: var(--accent); }
+.mm-svg .mm-centre text, .mm-svg .mm-hub text { fill: var(--accent-ink); }
+.mm-svg .mm-q { font-size: 15px; font-weight: 700; }
+.mm-svg .mm-idea text { font-size: 13px; font-weight: 600; }
+.mm-twig rect { fill: var(--card); stroke: var(--hue); stroke-width: 1.5; }
+.mm-svg .mm-twig text { font-size: 11.5px; }
+.mm-move rect { fill: var(--card); stroke: var(--hue); stroke-width: 2.5; }
+.mm-svg a:hover .mm-twig rect, .mm-svg a.mm-twig:hover rect, .mm-svg a.mm-twig:focus rect { fill: var(--paper); }
+.mm-list { list-style: none; margin: 0.75rem 0 1rem; padding: 0; }
+.mm-list li { margin: 0 0 0.75rem; }
+.mm-list .button { display: block; text-align: left; }
+.mm-belief { display: block; margin: 0.25rem 0 0 0.25rem; color: var(--ink-soft); font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-branch { animation: fade 500ms ease-out both; }
+  .mm-branch .mm-link { stroke-dasharray: 100; animation: dg-draw 700ms ease-out both; }
+  [data-branch="2"], [data-branch="2"] .mm-link { animation-delay: 90ms; }
+  [data-branch="3"], [data-branch="3"] .mm-link { animation-delay: 180ms; }
+  [data-branch="4"], [data-branch="4"] .mm-link { animation-delay: 270ms; }
+  [data-branch="5"], [data-branch="5"] .mm-link { animation-delay: 360ms; }
+  [data-branch="6"], [data-branch="6"] .mm-link { animation-delay: 450ms; }
+  [data-branch="7"], [data-branch="7"] .mm-link { animation-delay: 540ms; }
+  [data-branch="8"], [data-branch="8"] .mm-link { animation-delay: 630ms; }
+  [data-branch="9"], [data-branch="9"] .mm-link { animation-delay: 720ms; }
+  [data-branch="10"], [data-branch="10"] .mm-link { animation-delay: 810ms; }
+}

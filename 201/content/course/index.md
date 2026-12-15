@@ -6,6 +6,7 @@ What the course is, how it runs, and what you will have at the end.
 
 - [We learn by building, in the open](overview.md): What this course is, and who it is for
 - [The course at a glance](#/map): Every session, day and move, drawn on one page
+- [Mind maps](#/minds): Each move's ideas, drawn around its question
 - [The five moves](#/moves): The five questions the course is built on
 - [Two ways to take it](formats.md): Three full days, or seven coffee chats
 - [What you will have at 30, 60 and 90 days](outcomes.md): Your goals, and the showcase
