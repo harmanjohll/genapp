@@ -24,7 +24,7 @@ By day: 30
 
 Name: Assign
 Question: What will I hand to an agent, and what will I check?
-Covers: Agents, skills and workflows, and the check that comes back to you. A tool answers once, whereas an agent keeps going until the work is done.
+Covers: Agents, skills and routines, and the check that comes back to you. A tool answers once, whereas an agent keeps going until the work is done.
 By day: 30
 
 ## Step 4

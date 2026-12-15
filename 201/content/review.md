@@ -104,6 +104,7 @@ Shows at: #/read/words
 Needed: first session
 
 - Would a leader new to AI follow each plain meaning without help?
+- New in v0.71. Four new words (prompt, model, the data line, repository), and three everyday pictures: briefing a relief teacher for an agent, checking against the answer key for the loop, and the bus stop test for the data line. Harman asked for analogies; are these ones you would use in the room?
 
 ## course/further.md
 
@@ -243,6 +244,7 @@ Needed: step 4
 - The relay in threes, from the 101's Card D.
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 9 now asks first (v0.29): what happens to a student's gains when the tool is taken away, before the OECD's finding. Are the three wrong answers fair guesses?
+- New in v0.71. The day 60 card asks what we will take off our teachers' plate in return for bringing them with us.
 
 ## sessions/move5.md
 
@@ -254,6 +256,7 @@ Needed: step 5
 - Is 20 minutes long enough to put one small tool live?
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 8 now asks first (v0.29): where the award winning principals saw AI's main value, before the study shows. Are the three wrong answers fair guesses?
+- New in v0.71. The testing slide now says we ask in a way that makes no a fine answer, keep the test out of any appraisal, and share a tester's words only with their OK, by role. Is that how you want leaders to ask?
 
 ## sessions/build.md
 

@@ -29,7 +29,7 @@ Notes: Leave the result up. We ask the same question at the end, and compare.
 ## What will we have at 30, 60 and 90 days?
 
 - By day 30, an agent running a usual task for us, with checks that come back to us.
-- By day 60, a demonstration for our teachers of what learning could look like, and one teacher or admin workflow that has changed.
+- By day 60, a demonstration for our teachers of what learning could look like, and one teacher or admin routine that has changed.
 - By day 90, a finished product, tested with someone else, and shown at the showcase with what changed for them.
 
 We set our own goals for each stage, and keep them in the app.

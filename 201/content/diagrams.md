@@ -204,7 +204,7 @@ We hand the link to one colleague, who uses it without us beside them for a few 
 
 ### Time saved, or added?
 Tag: in their own words
-Then we ask whether it saved them time or added to their load, and write down what they say, in their own words. The principals in step 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
+Then we ask whether it saved them time or added to their load, and write down what they say, in their own words, shared only with their OK. The principals in step 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
 
 ### Three lines of help
 Tag: for the next person
