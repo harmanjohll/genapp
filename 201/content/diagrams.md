@@ -267,6 +267,10 @@ Leaves: Only in a backup, or a card you copy or download yourself.
 Holds: The day you tried each practice task.
 Leaves: Only in a backup you make, or your record if you send it.
 
+### further
+Holds: The day you first opened each Go further part, so Today can offer something new.
+Leaves: Never.
+
 ### checks
 Holds: Every try at the knowledge checks, with when you took it, your score and the answers you picked.
 Leaves: Only in a backup you make, or your record if you send it.

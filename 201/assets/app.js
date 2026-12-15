@@ -7,7 +7,7 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
 import { plans, wirePlans } from './plans.js';
-import { practice, wirePractice, loadPractice } from './practice.js';
+import { practice, wirePractice, loadPractice, furtherOpened } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
 import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
@@ -170,12 +170,18 @@ async function render() {
   menuLink.href = onMenu ? '#/today' : '#/menu';
   menuLink.setAttribute('aria-label', onMenu ? 'Close the menu' : 'Open the menu');
 
+  // An address can name a part of its screen, such as a task's Go further part (v0.90): the screen marks it, and we
+  // arrive there, with the focus on it, in place of the top.
+  const arrive = main.querySelector('[data-arrive]');
   const h1 = main.querySelector('h1');
   if (h1) {
     h1.tabIndex = -1;
-    if (!firstRender) h1.focus();
+    if (!firstRender && !arrive) h1.focus();
   }
-  if (!firstRender) window.scrollTo(0, 0);
+  if (arrive) {
+    (arrive.querySelector('summary') || arrive).focus({ preventScroll: true });
+    arrive.scrollIntoView({ block: 'start' });
+  } else if (!firstRender) window.scrollTo(0, 0);
   firstRender = false;
   // Marks main with the address it has drawn and wired, so the checks know the new screen is ready (v0.52, audit 49, F53).
   main.dataset.drawn = drawing;
@@ -271,9 +277,9 @@ async function today() {
 }
 
 // One line for a step, and the next thing on it (v0.43, audit 42, F47): the practice task, then once it is tried
-// the knowledge check, then once that is passed a toy problem, then nothing. The line changes in place, so Today
-// never grows. The checks and the toys load only when a leader has got that far. open: the step still needs its
-// practice task or its check, as the certificate asks.
+// the knowledge check, then once that is passed a toy problem, then Go further until it is opened (v0.90), then
+// nothing. The line changes in place, so Today never grows. The checks and the toys load only when a leader has got
+// that far. open: the step still needs its practice task or its check, as the certificate asks.
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
 // Every offer names its time, from the content files, so a leader with ten minutes can choose (v0.85, audit 83, F80).
@@ -294,7 +300,10 @@ async function nextFor(m) {
   }
   const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
   const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return { open: false, line: toy ? toyLine(toy) : '' };
+  if (toy) return { open: false, line: toyLine(toy) };
+  // Go further is the last thing on a step, and opens the task at that part (v0.90, audit 88, F84).
+  const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === m.n);
+  return { open: false, line: task && task.further && !furtherOpened(m.n) ? `<p><a href="#/practice/move${m.n}/further">Go further on step ${m.n}</a> ${esc(task.furtherTime || 'About 10 minutes')}. It needs a free AI account.</p>` : '' };
 }
 
 // Before the first session, a first thing to try that needs no account: the first toy problem not yet passed
@@ -302,14 +311,15 @@ async function nextFor(m) {
 async function warmUp() {
   const { toys: play, share } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [], share: 0.8 }));
   const toy = play.find((t) => !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return toy ? toyLine(toy) : '';
+  return toy ? { n: toy.move, open: false, line: toyLine(toy) } : null;
 }
 
 // What Today offers to try (v0.84, audit 83, F79). The steps our sessions have met come first, the last session's
 // before older ones, each with its next thing, until its practice task is tried and its check passed. Only then
-// does Today offer the coming session's steps, and then the toy problems; before the first session, a toy problem
-// leads. Two lines at most, for a leader with ten
-// minutes between meetings; the rest wait on the certificate screen, which lists what is left on every step.
+// does Today offer the coming session's steps, and then the rest in the order of the steps (v0.90, F85). Before the
+// first session, a toy problem leads as a warm up, on a phone with nothing tried yet (v0.90, F83). Two lines at
+// most, for a leader with ten minutes between meetings; the rest wait on the certificate screen, which lists what
+// is left on every step.
 const OFFERS = 2;
 const stepsWords = (ms) => (ms.length === 1 ? `step ${ms[0].n}` : `steps ${ms.slice(0, -1).map((m) => m.n).join(', ')} and ${ms[ms.length - 1].n}`);
 async function followThrough(g, day, s) {
@@ -329,10 +339,14 @@ async function followThrough(g, day, s) {
     return `<p class="follow">${lead}</p>${lines}${more}`;
   }
   const coming = s.state === 'before' ? s.current.moves.filter((m) => tasks.has(m.n) && !met.some((y) => y.n === m.n)) : [];
-  const warm = s.state === 'before' && !g.sessions.some((y) => y.date && y.date <= day) ? await warmUp() : '';
-  const lines = [warm, ...[...(await Promise.all(coming.map(nextFor))), ...now].map((x) => x.line)].filter(Boolean).slice(0, OFFERS).join('');
+  const first = s.state === 'before' && !g.sessions.some((y) => y.date && y.date <= day);
+  const fresh = first && ![...tasks].some(triedOn) && !Object.values(tries()).some((x) => Array.isArray(x) && x.length);
+  const warm = first ? await warmUp() : null;
+  const items = [...(await Promise.all(coming.map(async (m) => ({ n: m.n, ...(await nextFor(m)) })))), ...met.map((m, i) => ({ n: m.n, ...now[i] }))];
+  const order = fresh ? [warm, ...items] : [...items, warm].filter(Boolean).sort((a, b) => b.open - a.open || a.n - b.n);
+  const lines = [...new Set(order.filter(Boolean).map((x) => x.line).filter(Boolean))].slice(0, OFFERS).join('');
   const all = tasks.size && [...tasks].every(triedOn) && (await Promise.all([...tasks].map((n) => nextFor({ n })))).every((x) => !x.open);
-  const lead = warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>" : '';
+  const lead = fresh && warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>" : '';
   return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lead}${lines}`;
 }
 

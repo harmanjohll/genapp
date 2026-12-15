@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.90 (15 Dec 2026): Today, for a leader who is ahead
+
+- For the keen leader who has done more than the sessions have covered (audit 88, F83, F84, F85).
+- The warm up before the first session now shows only on a phone where nothing has been tried yet. A leader ahead sees the toy problem as an offer, with no warm up.
+- Once nothing on our steps is left open, Today offers the rest in the order of the steps, step 1 first.
+- Go further is now the last thing Today offers on a step, with its time. Its link opens the task at that part, unfolded. Opening it notes the day on this phone, so Today moves on to the next step's.
+- Previews: `?group=days&on=2027-02-24#/today` after ticking every task, and `#/practice/move2/further`.
+
+Try it: #/practice/move2/further
+
 ## v0.89 (15 Dec 2026): Pair and AIBots, one tap from every task
 
 - For a leader ready to do the real version of a task (audit 88, F86). Since v0.86, ChatGPT and the other open tools were one tap from every task, while Pair and AIBots, where the real work goes, had no link. The safe route should be the easy one.

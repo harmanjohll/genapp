@@ -4,8 +4,9 @@
 // A task's fields sit at the top of its section (Move, Time, From, File, Safe data, Real work, Pairs with,
 // Checked, Done when, Answer); the rest is its steps. A quoted line ("> ") is text to paste, and gets a Copy button.
 // Steps may end with a "### Go further" part, for a leader who finishes early (v0.46); it shows folded, after the
-// task's finish line, so it never crowds the task itself.
-// Whether a leader has tried a task is kept on this phone only.
+// task's finish line, so it never crowds the task itself. Its first line may give its Time (v0.90).
+// #/practice/move<n>/further opens the task at that part, unfolded, as the last thing Today offers on a step.
+// Whether a leader has tried a task, and the day a Go further part was first opened, are kept on this phone only.
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, key } from './md.js';
@@ -42,8 +43,10 @@ export function parsePractice(src) {
       f[key(m[1])] = m[2].trim();
     }
     const file = /^practice\/[a-z0-9_]+\.(csv|txt)$/.test(f.file || '') ? f.file : '';
-    const [steps, further = ''] = lines.slice(i).join('\n').split(/^###\s+Go further\s*$/m);
-    return { ...f, title: s.title, move: Number(f.move) || 0, file, html: renderMd(steps).html, further: further.trim() ? renderMd(further).html : '' };
+    const [steps, rest = ''] = lines.slice(i).join('\n').split(/^###\s+Go further\s*$/m);
+    const time = rest.match(/^\s*Time:\s+(.+)/);   // the part's first line, if it gives one
+    const further = (time ? rest.slice(time[0].length) : rest).trim();
+    return { ...f, title: s.title, move: Number(f.move) || 0, file, html: renderMd(steps).html, further: further ? renderMd(further).html : '', furtherTime: further && time ? time[1].trim() : '' };
   }).filter((t) => t.move);
   return { page, tasks };
 }
@@ -52,6 +55,12 @@ const tried = () => {
   const t = store.get('practice', {});
   return t && typeof t === 'object' ? t : {};
 };
+// The day each Go further part was first opened, so Today moves on to something new (v0.90, audit 88, F84).
+const opened = () => {
+  const t = store.get('further', {});
+  return t && typeof t === 'object' ? t : {};
+};
+export const furtherOpened = (n) => /^\d{4}-\d{2}-\d{2}$/.test(opened()[n] || '');
 
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const line = (label, value) => (value ? `<p><span class="field">${label}</span> ${inline(value)}</p>` : '');
@@ -63,14 +72,15 @@ const train = (t, h) => (t ? `
 
 export async function practice(rest) {
   const [{ page, tasks }, data] = await Promise.all([loadPractice(), loadSchedule()]);
-  const n = Number((rest || '').match(/^move(\d)$/)?.[1]) || 0;
+  const [, num, part] = (rest || '').match(/^move(\d)(?:\/(further))?$/) || [];
+  const n = Number(num) || 0;
   if (rest && !tasks.some((t) => t.move === n)) {
     return `
       <h1>That practice task is not here</h1>
       <p>It may not be written yet. Every task we have is on the list.</p>
       <p><a class="button" href="#/practice">All practice tasks</a></p>`;
   }
-  return n ? taskPage(page, tasks, data, n) : listPage(page, tasks, data);
+  return n ? taskPage(page, tasks, data, n, part === 'further') : listPage(page, tasks, data);
 }
 
 function listPage(page, tasks, data) {
@@ -93,7 +103,7 @@ function listPage(page, tasks, data) {
     <p class="actions"><a class="button" href="#/today">Back to today</a> <a class="button quiet" href="#/read/course/data">Where our data goes</a></p>`;
 }
 
-function taskPage(page, tasks, data, n) {
+function taskPage(page, tasks, data, n, further) {
   const t = tasks.find((x) => x.move === n);
   const mv = data.moves[n];
   const i = tasks.indexOf(t);
@@ -133,8 +143,8 @@ function taskPage(page, tasks, data, n) {
       <p><a href="#/checks/move${n}">Then check yourself on this step, in five questions</a></p>
     </section>
     ${t.further ? `
-      <details class="how further">
-        <summary>Want to go further?</summary>
+      <details class="how further" data-further="${n}"${further ? ' open data-arrive' : ''}>
+        <summary>Want to go further?${t.furtherTime ? ` ${esc(t.furtherTime)}.` : ''}</summary>
         <div class="prose task-steps">${t.further}</div>
       </details>` : ''}
     ${line('Pairs with:', t['pairs with'])}
@@ -201,6 +211,17 @@ export function wirePractice(main) {
       openLine(b.closest('.actions'));
     } else say('This browser would not let us copy. Please download the file instead.');
   });
+
+  // Opening Go further, by a tap or by its own address, notes the day once, so Today stops offering it.
+  const more = main.querySelector('details.further');
+  const mark = () => {
+    const t = opened();
+    if (!more.open || t[more.dataset.further]) return;
+    t[more.dataset.further] = new Date().toISOString().slice(0, 10);
+    store.set('further', t);
+  };
+  more?.addEventListener('toggle', mark);
+  if (more?.open) mark();
 
   const box = main.querySelector('[data-tried]');
   box?.addEventListener('change', () => {
