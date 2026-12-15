@@ -19,6 +19,7 @@ const HELLO_EVERY = 25000;  // each phone says it is still here
 const PRESENT_FOR = 70000;  // a phone counts as in the room this long after it was last heard
 const QUIET_AFTER = 40000;  // a phone that has not heard the console this long says so
 const MAX_VOTERS = 500;     // per poll: a guard against a flood
+const SETTLE = 5000;        // after the console connects, phones say hello again within two seconds; wait before comparing
 const GIVE_UP_AFTER = 3;    // failed tries before a screen names the fallback
 
 let room = null;   // the open connection: { code, role, stop() }
@@ -529,7 +530,7 @@ function rehearse() {
     <section class="card" aria-labelledby="rehearse-h">
       <h2 id="rehearse-h">Have we tried the venue's wifi?</h2>
       <p>The day before, please open a room on the venue's wifi, join it from your phone, and answer a poll. Some school networks block the relay, and it is far better to find out then than in front of the room.</p>
-      <p>Weeks before, on any network, we can check the relay in a few seconds, without opening a room.</p>
+      <p>Weeks before, on any network, we can check the relay in a few seconds, without opening a room. It tests the network this device is on, so at the venue, please run it from a phone on the leaders' wifi too; the console opens on a phone.</p>
       <p class="actions"><button class="button quiet" type="button" data-relay-check>Check the relay from here</button></p>
       <p class="status" id="relay-said" role="status"></p>
       <p>If the room cannot connect on the day, we carry on regardless. Present from the console, and leaders tap Go at my own pace to follow the slides on their phones.</p>
@@ -560,6 +561,7 @@ function howHost() {
     <details class="how">
       <summary>How live rooms work</summary>
       <p>Your console sends the slide number and the poll counts through a public relay. Phones send only the answer they pick, under a random number; no names travel, and nothing anyone types.</p>
+      <p>Since the relay is public, anyone watching it could see our code and add answers of their own. If a poll ever shows far more answers than phones in the room, please close the room and open another, with a new code.</p>
       <p>The room lives on this device, with its code, where you are, and the answers. Close the room at the end to clear them, after you copy the results.</p>
       <p>For the projector, open the screen view on the computer that drives it. It shows each slide in big type, the join code, and the results when you share them, and never your notes.</p>
     </details>`;
@@ -644,6 +646,7 @@ async function hostConsole(h) {
       <div class="prose slide-body">${s.html}</div>
       ${tally ? `
         <div id="host-results">${resultsHtml(s.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, n), answer: s.ask ? s.answer : -1, grow: h.show })}</div>
+        <p id="host-warn" class="status" role="status"></p>
         <p><button class="button${h.show ? ' quiet' : ''}" type="button" data-show>${h.show ? 'Hide results from the room' : 'Show results to the room'}</button></p>` : ''}
       ${s.ask ? `
         <section class="card ask-host" aria-labelledby="ask-h">
@@ -742,7 +745,8 @@ async function runHost(main, ctx, h) {
   let deck = await loadDeck(h.deck);   // changes when the facilitator carries on with the next slides
   if (!location.hash.startsWith(`#/host/${h.code}`)) return;
   h.votes = h.votes && typeof h.votes === 'object' ? h.votes : {};
-  const seen = new Map();   // random phone ids and when each was last heard; kept in memory only
+  const seen = new Map();   // random phone ids and when each last said hello; kept in memory only
+  let openSince = 0;
   let state = 'connecting';
   let tries = 0;
   let pending = null;
@@ -766,6 +770,17 @@ async function runHost(main, ctx, h) {
     if (el.textContent !== text) el.textContent = text;
     const dot = main.querySelector('.live-dot');
     if (dot) dot.dataset.state = state === 'open' ? 'open' : 'off';
+    // The relay is public (decision 14), so a stranger who reads our code could add answers. Phones say hello every
+    // 25 seconds and answers do not count as one, so answers far past the phones in the room are a sign (v0.99, audit 98, F92).
+    const warn = main.querySelector('#host-warn');
+    if (warn) {
+      const s = deck.slides[h.n - 1];
+      const answers = s && s.poll.length ? Object.keys(h.votes[`${deck.code}/${h.n}`] || {}).length : 0;
+      const phonesNow = present();
+      const odd = state === 'open' && Date.now() - openSince > SETTLE && answers > phonesNow * 1.1 + 3;
+      const said = odd ? `${plural(answers, 'answer', 'answers')} on this poll, from ${plural(phonesNow, 'phone', 'phones')} in the room. If that looks wrong, someone outside may have our code, so please close this room and open another, with a new code.` : '';
+      if (warn.textContent !== said) warn.textContent = said;
+    }
   };
 
   const stateMsg = () => {
@@ -784,7 +799,7 @@ async function runHost(main, ctx, h) {
     code: h.code,
     role: 'host',
     url: relayUrl(),
-    onStatus(s, n) { state = s; tries = n; if (s === 'open') sendState({ roll: true }); refresh(); },   // roll call: phones say hello again
+    onStatus(s, n) { state = s; tries = n; if (s === 'open') { openSince = Date.now(); sendState({ roll: true }); } refresh(); },   // roll call: phones say hello again
     onMessage: hear,
   });
 
@@ -792,8 +807,7 @@ async function runHost(main, ctx, h) {
     if (stopped) return;
     if (m.t === 'look') { soon(); return; }   // the big screen asks where we are; it is not counted as a phone
     if (!isId(m.v)) return;
-    seen.set(m.v, Date.now());
-    if (m.t === 'hi') { soon(); refresh(); return; }   // a phone arrived or is still here: tell it where we are
+    if (m.t === 'hi') { seen.set(m.v, Date.now()); soon(); refresh(); return; }   // a phone arrived or is still here: tell it where we are
     if (m.t !== 'vote' || m.deck !== deck.code || !Number.isInteger(m.n)) return;
     const s = deck.slides[m.n - 1];
     if (!s || !s.poll.length || !Number.isInteger(m.c) || m.c < 0 || m.c >= s.poll.length) return;

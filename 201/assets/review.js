@@ -188,7 +188,7 @@ export async function review(rest, ctx) {
   const calls = asked.length ? `
     <section class="card review-calls" aria-labelledby="calls-h">
       <h2 id="calls-h">Questions waiting for you</h2>
-      <p class="review-calls-lead">Each one changed what a leader meets, so each is your call. ${soon ? `${soon === 1 ? 'One is on a page' : `${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first. ` : ''}${!soon ? 'They come by the date their page is needed, newest first, and each' : soon < asked.length ? 'The rest follow by the date their page is needed, newest first, and each' : 'Each'} also sits with its page below.</p>
+      <p class="review-calls-lead">Each one changed what a leader meets, so each is your call. ${soon ? `${soon === 1 ? 'One is on a page' : `${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : ''}${!soon ? 'They come by the date their page is needed, newest first, and each' : soon < asked.length ? 'The rest follow by the date their page is needed, newest first, and each' : 'Each'} also sits with its page below.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
       ${asked.length > shown ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - shown}</summary><ul class="review-new-list">${asked.slice(shown).map(call).join('')}</ul></details>` : ''}

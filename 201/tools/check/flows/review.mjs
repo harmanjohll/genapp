@@ -106,6 +106,7 @@ export async function reviewFlow() {
     const callsShown = Math.min(asks.length, 10, Math.max(5, soon));
     if (soon < 6) problems.push(`only ${soon} questions are on pages needed by ${nextDate}; the check wants more than five, to prove they all show`);
     const lead = await p.textContent('.review-calls-lead');
+    if (soon > callsShown && !lead.includes(`so they come first. The first ten show here.`)) problems.push(`${soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
     if (!lead.includes(`${soon} are on pages needed by Thu 14 Jan 2027, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
     const calls = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ at: `${l.dataset.path} ${l.querySelector('.pill')?.textContent.trim()}`, seen: l.checkVisibility(), link: !!l.querySelector('a[href^="#/"]') })));
     if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks.map((a) => a.at))) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} by the date needed, then newest: ${JSON.stringify(asks.slice(0, 6).map((a) => a.at))}...`);
