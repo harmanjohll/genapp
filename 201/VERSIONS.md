@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.114 (15 Dec 2026): the maintainer's guide as it is
+
+- For whoever keeps the course after us (audit 113, F103). `MAINTAIN.md` said the checks take four minutes, and in another place eight; they take five. It said nothing about adding a picture, which touches four files.
+- Now its times are right, and a short paragraph says where a new picture and a new drawing go, with v0.112's relay as one to copy.
+- Audit 113 ships with this version, led by the future maintainer. It plans v0.114 to v0.118.
+- Nothing a leader sees changes. Harman sees it under What is new, on the review list.
+
+Try it: #/review
+
 ## v0.113 (15 Dec 2026): pictures from step 1 to step 5
 
 - For a leader who opens How it fits together, now with eleven pictures. They came in the order they were drawn, so the list opened on step 3, then went back to steps 1 and 2.
