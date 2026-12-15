@@ -55,6 +55,15 @@ export function newest(src, n = 3) {
 // A question for Harman opens with its version and a full stop, as in "New in v0.104. ...?" (v0.107: a line written
 // otherwise never showed, so the content checks hold every New in line that asks to this).
 export const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
+// A question that needs Harman's word on data or security says so straight after its version, as in "New in v0.134.
+// Data and security: ...?" (v0.137, audit 133). Those come first on his list, marked, whatever date their page is needed.
+export const SAFETY = /^Data and security:\s+/;
+const SAFETY_PILL = '<span class="pill safety">Data and security</span>';
+// A page's own list shows the mark in the same place.
+const checkLine = (c) => {
+  const m = c.match(/^(New in v\d+\.\d+\.\s+)(.*)$/);
+  return m && SAFETY.test(m[2]) ? `${inline(m[1])}${SAFETY_PILL} ${inline(m[2].replace(SAFETY, ''))}` : inline(c);
+};
 // A yes answers a question that asks is, does, shall and the like, with no or in it (v0.108). Which venue, or say
 // this or that, needs words, so those get the box alone.
 const yesNo = (said) => {
@@ -180,7 +189,7 @@ export async function review(rest, ctx) {
           ${unread(p)}
           ${stale(p)}
           ${p.missing ? '<p>We could not read this page just now. Please try again in a moment.</p>' : ''}
-          ${p.checks.length ? `<ul class="review-checks">${p.checks.map((c) => `<li>${inline(c)}</li>`).join('')}</ul>` : ''}
+          ${p.checks.length ? `<ul class="review-checks">${p.checks.map((c) => `<li>${checkLine(c)}</li>`).join('')}</ul>` : ''}
           <p class="actions">${p.shows ? `<a class="button quiet" href="${p.shows}">Read it<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}${list.editAt ? ` <a class="button quiet" href="${esc(list.editAt + p.path)}.md" rel="noopener" target="_blank">Edit it on GitHub<span class="visually-hidden">: ${esc(p.title)} (opens a new tab)</span></a>` : ''}</p>
         </li>`;
   // The pages needed next, and any needed already, show in full; later dates fold to one line each (v0.33, audit 28, F41),
@@ -202,17 +211,21 @@ export async function review(rest, ctx) {
   // Questions waiting for Harman (v0.88): each New in line that asks something, on a page still in draft, so a sitting
   // starts with what only he can answer. Since v0.98 they come in the order their pages are needed, newest first
   // within a date, and those needed by the next session all show, up to ten; at least five show. Each also sits with its page.
-  const asked = drafts.flatMap((p) => p.checks.map((c) => c.match(ASKED)).filter(Boolean).map((m) => ({ v: `${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), said: m[3], p })))
-    .sort((a, b) => key(a.p).localeCompare(key(b.p)) || b.rank - a.rank || a.p.order - b.p.order);
-  const soon = next ? asked.filter((q) => q.p.when && q.p.when.date <= next.when.date).length : 0;
-  const shown = Math.min(asked.length, CALLS_MOST, Math.max(CALLS, soon));
+  // Since v0.137, those that need his word on data or security come first of all (audit 133).
+  const asked = drafts.flatMap((p) => p.checks.map((c) => c.match(ASKED)).filter(Boolean).map((m) => ({ v: `${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), safety: SAFETY.test(m[3]), said: m[3].replace(SAFETY, ''), p })))
+    .sort((a, b) => b.safety - a.safety || key(a.p).localeCompare(key(b.p)) || b.rank - a.rank || a.p.order - b.p.order);
+  const safety = asked.filter((q) => q.safety).length;
+  const soon = next ? asked.filter((q) => !q.safety && q.p.when && q.p.when.date <= next.when.date).length : 0;
+  const shown = Math.min(asked.length, CALLS_MOST, Math.max(CALLS, safety + soon));
+  const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const inWords = (n) => NUMBER[n] || String(n);
   const saved = answersSaved();
   const call = (q) => {
     const k = `${q.p.path} v${q.v}`;
     const id = `answer-${k.replace(/[^a-z0-9]+/gi, '-')}`;
     const said = typeof saved[k] === 'string' ? saved[k] : '';
     return `
-        <li data-path="${esc(q.p.path)}"><p><span class="pill">v${esc(q.v)}</span> ${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
+        <li data-path="${esc(q.p.path)}"${q.safety ? ' class="review-safety"' : ''}><p><span class="pill">v${esc(q.v)}</span> ${q.safety ? `${SAFETY_PILL} ` : ''}${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
           ${yesNo(plain(q.said)) ? `<p class="answer-yes"><button class="button quiet" type="button" data-answer-yes="${esc(id)}">Answer yes<span class="visually-hidden">, on ${esc(plain(q.p.title))}, v${esc(q.v)}</span></button></p>` : ''}
           <details class="answer"${said ? ' open' : ''}>
             <summary>${said ? 'Your answer' : 'Answer this'}</summary>
@@ -223,7 +236,7 @@ export async function review(rest, ctx) {
   const calls = asked.length ? `
     <section class="card review-calls" aria-labelledby="calls-h">
       <h2 id="calls-h">Questions waiting for you</h2>
-      <p class="review-calls-lead">${soon ? `${soon === 1 ? 'Of these, one is on a page' : `Of these, ${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : 'They come by the date their page is needed. '}Each also sits with its page below.</p>
+      <p class="review-calls-lead">${safety ? `Of these, ${inWords(safety)} need${safety === 1 ? 's' : ''} your word on data or security, so ${safety === 1 ? 'it comes' : 'they come'} first. ` : ''}${soon ? `${safety ? (soon === 1 ? 'Then comes the one on a page' : `Then come the ${soon} on pages`) : (soon === 1 ? 'Of these, one is on a page' : `Of these, ${soon} are on pages`)} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}${safety ? '.' : `, so ${soon === 1 ? 'it comes' : 'they come'} first.`}${safety + soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : `${safety ? 'The rest come' : 'They come'} by the date their page is needed. `}Each also sits with its page below.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
       ${asked.length > shown ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - shown}</summary><ul class="review-new-list">${asked.slice(shown).map(call).join('')}</ul></details>` : ''}

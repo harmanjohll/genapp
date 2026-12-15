@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.137 (15 Dec 2026): questions on data and security come first
+
+- For Harman, at his next sitting with the review list (audit 133, what the round found). The relay question, the one with most at stake before Chat 1, sat second, under a question on the run sheet's list. GitHub's logs of students came 20th, in a fold.
+- Now a question that needs his word on data or security says so, straight after its version. The list puts those first, whatever date their page is needed, each marked Data and security in the colour that marks a line to fix.
+- Three carry the mark: the move to Cloudflare, fake answers on the public relay, and GitHub's logs when students open a tool. The two from audit 133 link to it.
+- The list's first lines say how many need his word, then how many are needed by Chat 1. A content check holds any question on Cloudflare to the mark, and the review flow failed on v0.136's list.
+
+Try it: #/review
+
 ## v0.136 (15 Dec 2026): try the venue's wifi, on the list before each session
 
 - For the facilitator, the day before (audit 133, F119, while the relay waits for Harman). The console's first page asks us to try a room on the venue's wifi the day before, and to keep a PowerPoint copy. Nothing else did.

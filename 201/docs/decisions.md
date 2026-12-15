@@ -933,7 +933,7 @@ The order: v0.129 puts the notes under each slide's title, folds the join box af
 
 ## 113. Audit 133, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.134 to v0.136 are done.
+Now: A plan for its round, under way; v0.134 to v0.137 are done. The round found that Harman's question on the relay sat second on his list, behind a run sheet question, so v0.137 puts every question that needs his word on data or security first.
 
 Audit 133 led with the data and security officer, thirty days before Chat 1. Nothing a leader writes reaches the relay, and no version this round added a host or a saved key. The live room rides HiveMQ's public broker, which HiveMQ says is not for production (F119). Leaders are not told that GitHub logs each visitor's internet address, or that the relay sees a phone's (F120). One line calls the public relay "its own" (F121). And v0.131's list before a session made the run sheet wait on three decks: 11.8 seconds on slow 3G, from 7.4 (F122).
 

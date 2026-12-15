@@ -16,7 +16,7 @@ const BEFORE = dayAfter(FIRST, -32);
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
 
 export async function reviewFlow() {
-  const { readingMinutes, newest, ASKED } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
+  const { readingMinutes, newest, ASKED, SAFETY } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
   const p = await ctx.newPage();
@@ -108,15 +108,26 @@ export async function reviewFlow() {
     const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
       const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
       const date = items.find((i) => i.path === path)?.date || '9999';
-      return drafted.has(path) ? sec.split('\n').map((l) => l.replace(/^- /, '').match(ASKED)).filter(Boolean).map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order, date })) : [];
-    }).sort((a, b) => a.date.localeCompare(b.date) || b.rank - a.rank || a.order - b.order);
+      return drafted.has(path) ? sec.split('\n').map((l) => l.replace(/^- /, '').match(ASKED)).filter(Boolean).map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), safety: SAFETY.test(m[3]), order, date })) : [];
+    }).sort((a, b) => b.safety - a.safety || a.date.localeCompare(b.date) || b.rank - a.rank || a.order - b.order);
+    // Since v0.137 (audit 133), a question that needs Harman's word on data or security comes first of all, marked.
     const nextDate = items.map((i) => i.date).filter((d) => d && d >= BEFORE).sort()[0];
-    const soon = asks.filter((a) => a.date <= nextDate).length;
-    const callsShown = Math.min(asks.length, 10, Math.max(5, soon));
+    const safety = asks.filter((a) => a.safety).length;
+    const soon = asks.filter((a) => !a.safety && a.date <= nextDate).length;
+    const callsShown = Math.min(asks.length, 10, Math.max(5, safety + soon));
     if (soon < 6) problems.push(`only ${soon} questions are on pages needed by ${nextDate}; the check wants more than five, to prove they all show`);
+    if (safety < 2 || !asks.slice(safety).some((a) => a.date > nextDate)) problems.push(`${safety} questions need Harman's word on data or security; the check wants two or more, one of them on a page needed later, to prove they come first`);
     const lead = await p.textContent('.review-calls-lead');
-    if (soon > callsShown && !lead.includes(`so they come first. The first ten show here.`)) problems.push(`${soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
-    if (!lead.includes(`${soon} are on pages needed by ${shown(FIRST)}, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
+    if (safety + soon > callsShown && !lead.includes(`for Chat 1: opening. The first ten show here.`)) problems.push(`${safety + soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
+    const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    if (!lead.startsWith(`Of these, ${words[safety]} need your word on data or security, so they come first. Then come the ${soon} on pages needed by ${shown(FIRST)}, for Chat 1: opening.`)) problems.push(`the questions waiting open with "${lead}"; want how many need Harman's word on data or security, then how many are needed by Chat 1`);
+    const marked = await p.$$eval('.review-calls li', (ls) => ls.map((l) => [l.classList.contains('review-safety'), l.querySelector('.pill.safety')?.textContent.trim() || '', /^Data and security:/.test(l.querySelector('p')?.textContent.replace(/^v\S+\s+/, '').replace(/^Data and security\s+/, '') || '')]));
+    marked.forEach(([edge, pill, raw], i) => {
+      if (edge !== (i < safety) || (pill === 'Data and security') !== (i < safety)) problems.push(`question ${i + 1} waiting is ${edge || pill ? '' : 'not '}marked for data and security; want the first ${safety} marked, and no other`);
+      if (raw) problems.push(`question ${i + 1} waiting still reads "Data and security:" as words`);
+    });
+    const pageMarks = await p.$$eval('.review-checks .pill.safety', (ps) => ps.length);
+    if (pageMarks !== safety) problems.push(`the pages' own lists mark ${pageMarks} questions for data and security, want ${safety}`);
     // Harman's first screen opens on his questions (v0.123, audit 118, F108): the first starts on the first phone screen,
     // with room to read it, and What is new waits below them.
     const firstAt = await p.$eval('.review-calls li', (l) => l.getBoundingClientRect().top + scrollY).catch(() => null);
