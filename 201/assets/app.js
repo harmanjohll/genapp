@@ -276,8 +276,14 @@ async function today() {
 // practice task or its check, as the certificate asks.
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
+// Every offer names its time, from the content files, so a leader with ten minutes can choose (v0.85, audit 83, F80).
+const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+const toyLine = (toy) => `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy.label} ${toy.title}` : toy.title)}</a> A toy problem on step ${toy.move}, ${esc(lower(toy.time || 'About 5 minutes'))}.</p>`;
 async function nextFor(m) {
-  if (!triedOn(m.n)) return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a></p>` };
+  if (!triedOn(m.n)) {
+    const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === m.n);
+    return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a> ${esc((task && task.time) || 'About 15 minutes')}. It needs a free AI account.</p>` };
+  }
   const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
   const check = list.find((x) => x.move === m.n);
   const mine = Array.isArray(tries()[`move${m.n}`]) ? tries()[`move${m.n}`] : [];
@@ -288,12 +294,21 @@ async function nextFor(m) {
   }
   const { toys: play } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [] }));
   const toy = play.find((t) => t.move === m.n && !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
-  return { open: false, line: toy ? `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy.label} ${toy.title}` : toy.title)}</a> A toy problem on step ${m.n}, about five minutes.</p>` : '' };
+  return { open: false, line: toy ? toyLine(toy) : '' };
+}
+
+// Before the first session, a first thing to try that needs no account: the first toy problem not yet passed
+// (v0.85, audit 83, F81). It used to offer nothing, on the first look most leaders get, weeks before we meet.
+async function warmUp() {
+  const { toys: play, share } = await toysModule().then((x) => x.loadToys()).catch(() => ({ toys: [], share: 0.8 }));
+  const toy = play.find((t) => !toyKept.of(t.id).some((x) => x.score >= passMark(share, x.of)));
+  return toy ? toyLine(toy) : '';
 }
 
 // What Today offers to try (v0.84, audit 83, F79). The steps our sessions have met come first, the last session's
 // before older ones, each with its next thing, until its practice task is tried and its check passed. Only then
-// does Today offer the coming session's steps, and then the toy problems. Two lines at most, for a leader with ten
+// does Today offer the coming session's steps, and then the toy problems; before the first session, a toy problem
+// leads. Two lines at most, for a leader with ten
 // minutes between meetings; the rest wait on the certificate screen, which lists what is left on every step.
 const OFFERS = 2;
 const stepsWords = (ms) => (ms.length === 1 ? `step ${ms[0].n}` : `steps ${ms.slice(0, -1).map((m) => m.n).join(', ')} and ${ms[ms.length - 1].n}`);
@@ -314,9 +329,11 @@ async function followThrough(g, day, s) {
     return `<p class="follow">${lead}</p>${lines}${more}`;
   }
   const coming = s.state === 'before' ? s.current.moves.filter((m) => tasks.has(m.n) && !met.some((y) => y.n === m.n)) : [];
-  const lines = [...(await Promise.all(coming.map(nextFor))), ...now].map((x) => x.line).filter(Boolean).slice(0, OFFERS).join('');
+  const warm = s.state === 'before' && !g.sessions.some((y) => y.date && y.date <= day) ? await warmUp() : '';
+  const lines = [warm, ...[...(await Promise.all(coming.map(nextFor))), ...now].map((x) => x.line)].filter(Boolean).slice(0, OFFERS).join('');
   const all = tasks.size && [...tasks].every(triedOn) && (await Promise.all([...tasks].map((n) => nextFor({ n })))).every((x) => !x.open);
-  return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lines}`;
+  const lead = warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>" : '';
+  return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lead}${lines}`;
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.

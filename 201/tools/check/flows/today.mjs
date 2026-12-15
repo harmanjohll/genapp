@@ -71,8 +71,9 @@ export async function todayMenuFlow() {
 // On the day before the first session, every session day, the day after each, and the day after the last, for both
 // groups: Today offers only steps our sessions have met, the last session's first (in step order once every session
 // is past), two at most, names them, and points to what is left when there is more. Until a session has met a step,
-// it offers the coming session's. With progress, it moves on: the met steps done, the coming session's step and a toy
-// problem; all five done, the certificate. Every screen keeps the writing rules, the step rule included.
+// it offers the coming session's; before the first session, a toy problem that needs no account leads (v0.85). Every
+// offer names its time. With progress, it moves on: the met steps done, the coming session's step and a toy problem;
+// all five done, the certificate. Every screen keeps the writing rules, the step rule included.
 const dayAfter = (iso, n = 1) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 export async function followFlow() {
   const problems = [];
@@ -96,6 +97,8 @@ export async function followFlow() {
         checks: hrefs(/^#\/checks\/move\d$/).length,
         toys: hrefs(/^#\/toys\//).length,
         lead: (main.querySelector('p.follow') || {}).textContent || '',
+        // Every offer names its time (v0.85, audit 83, F80): a practice task or a toy problem in minutes, a check in questions.
+        untimed: [...main.querySelectorAll('p')].filter((x) => x.querySelector('a[href^="#/practice/move"], a[href^="#/toys/"], a[href^="#/checks/move"]') && !/\bminutes\b|\bquestions\b/.test(x.textContent)).map((x) => x.textContent.trim()),
         more: hrefs(/^#\/record\/certificate$/).length,
         done: /Every step is done/.test(main.textContent),
         text: main.innerText,
@@ -110,10 +113,12 @@ export async function followFlow() {
     const ctx = await newContext();
     const p = await ctx.newPage();
     await openScreen(p, '#/course');
-    const { groups, tasks } = await p.evaluate(async () => {
+    const { groups, tasks, toys } = await p.evaluate(async () => {
       const sched = await (await import('./assets/schedule.js')).loadSchedule();
       const prac = await (await import('./assets/practice.js')).loadPractice();
+      const play = await (await import('./assets/toys.js')).loadToys();
       return {
+        toys: play.toys.map((t) => ({ id: t.id, title: t.title, of: t.items.length })),
         groups: Object.fromEntries(Object.entries(sched.groups).map(([k, g]) => [k, g.sessions.filter((x) => x.date).map((x) => ({ name: x.name, date: x.date, steps: x.moves.map((m) => m.n) }))])),
         tasks: prac.tasks.map((t) => t.move),
       };
@@ -130,15 +135,19 @@ export async function followFlow() {
         for (const x of sessions.filter((y) => y.date <= d).reverse()) for (const n of x.steps) if (tasks.includes(n) && !met.includes(n)) met.push(n);
         if (d > last) met.sort((a, b) => a - b);
         const coming = sessions.find((x) => x.date > d);
-        const want = (met.length ? met : coming && !sessions.some((x) => x.date === d) ? coming.steps.filter((n) => tasks.includes(n)) : []).slice(0, 2).sort((a, b) => a - b);
+        // Before the first session, a toy problem leads, so the practice tasks have one place left (v0.85, F81).
+        const first = d < sessions[0].date;
+        const want = (met.length ? met : coming && !sessions.some((x) => x.date === d) ? coming.steps.filter((n) => tasks.includes(n)) : []).slice(0, first ? 1 : 2).sort((a, b) => a - b);
         const got = await visit({}, `?group=${code}&on=${d}`);
         const where = `${code} on ${d}`;
+        if (got.untimed.length) problems.push(`${where}, an offer names no time: ${JSON.stringify(got.untimed)}`);
+        if (got.toys !== (first ? 1 : 0)) problems.push(`${where}, Today offers ${got.toys} toy problems on a fresh phone; want ${first ? 1 : 0}`);
         if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
         if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
-        const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : '';
+        const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : first ? "Before we meet, let's warm up with a toy problem. It needs no account." : '';
         if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);
         if (got.more !== (met.length > 2 ? 1 : 0)) problems.push(`${where}, ${got.more} links to what is left; want ${met.length > 2 ? 1 : 0}`);
-        if (got.checks || got.toys || got.done) problems.push(`${where}, a fresh phone is offered a check, a toy problem or the certificate`);
+        if (got.checks || got.done) problems.push(`${where}, a fresh phone is offered a check or the certificate`);
         const words = [...writingProblems(got.text), ...moveWords(got.text), ...otherSteps(got.text)];
         if (words.length) problems.push(...words.map((w) => `${where}: ${w}`));
       }
@@ -153,7 +162,11 @@ export async function followFlow() {
     if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
     // After Day 3, all five done: the certificate, and two toy problems at most.
     got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, '?on=2027-03-10');
-    if (!got.done || got.more !== 1 || got.practice.length || got.checks || got.toys < 1 || got.toys > 2) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    if (!got.done || got.more !== 1 || got.practice.length || got.checks || got.toys < 1 || got.toys > 2 || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    // Before the first session, with the first toy problem passed: the next one leads instead.
+    const [t1, t2] = toys;
+    got = await visit({ group: 'chats', toys: { [t1.id]: [{ at: '2026-12-15T02:00:00.000Z', score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
+    if (got.toys !== 1 || !got.text.includes(t2.title) || got.text.includes(t1.title)) problems.push(`before the first chat, with the first toy problem passed, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
