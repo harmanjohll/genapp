@@ -65,6 +65,7 @@ export function connect({ url = RELAY, topics = [], onMessage = () => {}, onStat
   let ready = false;
   let closed = false;
   let tries = 0;
+  let wasOpen = false;   // once a socket has been open, a drop may have hit the whole room at once
   let timer = null;
   let ping = null;
   let heard = 0;
@@ -108,9 +109,14 @@ export function connect({ url = RELAY, topics = [], onMessage = () => {}, onStat
     if (now) { tries++; open(); } else retry();
   }
 
+  // A first connection tries again after a growing wait, give or take a quarter. After a drop, the whole room may
+  // have lost the relay at once, through one venue's wifi, and a public broker limits how fast connections arrive.
+  // So each phone waits a random time from a quarter second up to twice that wait, and the room comes back spread
+  // out (full jitter; v0.95, audit 93, F89).
   function retry() {
     tries++;
-    const wait = Math.min(10000, 1000 * 2 ** Math.min(tries - 1, 4)) * (0.75 + Math.random() / 2);
+    const step = Math.min(10000, 1000 * 2 ** Math.min(tries - 1, 4));
+    const wait = wasOpen ? 250 + Math.random() * (Math.min(10000, 2 * step) - 250) : step * (0.75 + Math.random() / 2);
     clearTimeout(timer);
     timer = setTimeout(open, wait);
   }
@@ -147,6 +153,7 @@ export function connect({ url = RELAY, topics = [], onMessage = () => {}, onStat
     if (type === 2) {                       // CONNACK
       if (body[1] !== 0) { drop(false); return; }
       ready = true;
+      wasOpen = true;
       tries = 0;
       for (const t of topics) { pid = (pid % 65535) + 1; ws.send(SUBSCRIBE(pid, t)); }
       while (outbox.length) ws.send(outbox.shift());

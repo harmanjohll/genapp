@@ -19,7 +19,7 @@ Data and safety
 
 - While there is no server, nothing personal leaves the phone (5).
 - The journal is private and shares by copy only (12). Plans, showcase cards, checks, toy problems and practice ticks stay on the phone and travel in the backup (18, 22, 24, 29, 51, 52, 53).
-- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept (85).
+- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept. After a drop, the phones come back spread over two seconds, so the public relay is not hit all at once (85, 86).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
@@ -683,7 +683,7 @@ From v0.93, a step a leader started on their own, with its check not yet passed,
 
 ## 84. Audit 93, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.94 is done.
+Now: A plan for its round, under way; v0.94 and v0.95 are done.
 
 Audit 93 led with the facilitator running the room, a month before Chat 1. The live check proves 100 phones, a drop and a reload on a local relay, and the console names what to do when the relay fails. Four gaps remain. Chat 1 runs the opening slides, about 75 minutes, in a two hour slot with no plan for the rest (F88). After a drop, every phone tries again within the same half second, at a public broker that limits how fast connections arrive (F89). A facilitator cannot test a network without opening a room and joining it from a phone (F90). And a screen reader arriving at Go further hears no task name (F91).
 
@@ -696,3 +696,11 @@ Now: Holds.
 Audit 93 found that the only way to test the live room on a network was to open a room, join it from a phone and answer a poll (F90). A facilitator a month out, at school or at a venue, should be able to find out in seconds.
 
 From v0.94, the console's wifi card has Check the relay from here. It connects to the relay, sends one random word to a topic of its own, and waits to hear it back. It then says how many seconds that took, or, after two failed tries or ten seconds, that this network may block the relay, with the fallback. Security: the word is random, the topic is random, nothing else travels, and nothing is kept on the laptop; a check holds that last part.
+
+## 86. After a drop, the room comes back spread out (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 93 found that after a drop, every phone tried again one second later, give or take a quarter (F89). In a venue, 80 phones share one wifi and reach the relay from one public address, and HiveMQ's public broker limits how fast connections arrive. In a simulation, about 23 of 80 phones knocked in the same tenth of a second.
+
+From v0.95, a phone whose socket had been open waits a random time from a quarter second up to twice its usual wait, as AWS advises with full jitter ([AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), read through a search summary on 15 Dec 2026). The first try after a drop now spreads over up to two seconds. A first connection keeps its usual pace, so a leader on a blocked network still hears of the fallback as soon as before. The live check counts the busiest tenth of a second as 100 phones come back after a drop, and fails above 20; the old way gave 27. Security: no change in what travels; it lowers the load on a public service we share.

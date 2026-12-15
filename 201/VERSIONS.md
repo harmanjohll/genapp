@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.95 (15 Dec 2026): after a drop, the room comes back spread out
+
+- For the room when the wifi blinks (audit 93, F89). Every phone tried again one second later, so 80 phones knocked on the public relay at once, through one venue's wifi.
+- Now each phone waits a random time, up to two seconds for its first try, and the room comes back spread out. A first connection keeps its pace, so the fallback shows as soon as before.
+- The live check drops 100 phones and counts the busiest tenth of a second as they come back: 11 this run, against 27 the old way.
+
+Try it: #/host
+
 ## v0.94 (15 Dec 2026): check the relay from here
 
 - For the facilitator, a month before Chat 1 (audit 93, F90). Testing the live room on a network meant opening a room, joining from a phone and answering a poll.
