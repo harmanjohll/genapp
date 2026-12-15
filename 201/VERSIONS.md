@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.67 (15 Dec 2026): mind maps
+
+- Harman asked for mind maps. Mind maps, at #/minds, draws the course with its five moves around it, clockwise from the top, and each move opens a map of its own.
+- A move's map puts its question in the middle, with the belief its first slide starts from, and each of its slides as a branch, by its title, in the order we meet them in the room. The slides that open and close every session are left out. Under each branch, small tags open the toy problems, pictures and check questions on that slide, so every map is also a map of where to practise.
+- Nothing on a move's map is written for it: it is drawn from the slides and the Taught in lines, so a new slide or toy problem shows there on its own. The branches grow in one after another, and on a phone that asks for less motion they simply appear.
+- The course at a glance draws the course map too, the moves page links each move to its map, and the menu and the course pages list them.
+- A new check holds every map to the slides, and fails if a toy problem, picture or check question points to a slide its move's map leaves out.
+
+Try it: #/minds
+
 ## v0.66 (15 Dec 2026): the course at a glance
 
 - Harman asked for a full schematic he can view of what the course will be like. The course at a glance, at #/map, draws the whole course on one page in four drawings: the ninety days, with each group down its own side and the moves in the middle, level with the sessions that work on them; the shape of a day, with each format on the run sheet drawn to the length of its blocks on one clock; what each move holds, with its slides, pictures, toy problems, practice tasks and check questions counted; and how a try is traced to a certificate.

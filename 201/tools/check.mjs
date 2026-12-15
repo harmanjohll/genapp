@@ -824,6 +824,7 @@ try {
   await ladderFlow();
   await diagramsFlow();
   await mapFlow();
+  await mindsFlow();
   await recordFlow();
   await certificateFlow();
   await todayMenuFlow();
@@ -2497,7 +2498,9 @@ async function mapFlow() {
 
     // In words, and the screen sits among the course pages.
     if ((await p.$$('.cm-part[data-map=moves] .cm-words li')).length !== 5) problems.push('what each move holds does not say each move in words');
-    if (!(await p.$('main a.button[href="#/moves"]'))) problems.push('the course at a glance does not lead on to the five moves');
+    const hub = [...read('course/index.md').matchAll(/^\s*[-*]\s+\[[^\]]+\]\(([^)\s]+)\)/gm)].map((m) => m[1]);
+    const after = hub[hub.indexOf('#/map') + 1];
+    if (!hub.includes('#/map') || !after || !(await p.$(`main a.button[href="${after}"]`))) problems.push(`the course at a glance is not on the course pages, or does not lead on to ${after}`);
     await openScreen(p, '#/menu');
     if (!(await p.$('nav a[href="#/map"]'))) problems.push('the menu does not link to the course at a glance');
     await openScreen(p, '#/map');
@@ -2510,6 +2513,103 @@ async function mapFlow() {
   }
   await ctx.close();
   if (problems.length) fail('flow     the course at a glance: every drawing held to the files it comes from', problems); else pass('flow     the course at a glance: every drawing held to the files it comes from');
+}
+
+// Mind maps (v0.67): each move's map holds every idea slide of its deck, in order, and every toy problem, picture and
+// check question that points to one of them, counted here from the content on their own. Nothing points to a slide
+// the map leaves out, nothing spills, and no two branches on a side overlap.
+async function mindsFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+  const read = (f) => readFileSync(join(APP, 'content', f), 'utf8').replace(/\r/g, '');
+  const taughtIn = (file) => [...read(file).matchAll(/^Taught in:\s*#\/slides\/(move\d)\/(\d+)\s*$/gm)].map((m) => `${m[1]}/${m[2]}`);
+  const pointers = { toys: taughtIn('toys.md'), pictures: taughtIn('diagrams.md'), questions: taughtIn('checks.md') };
+  try {
+    await openScreen(p, '#/minds');
+    await p.waitForSelector('.mm-fig');
+    const centre = (read('minds.md').match(/^Centre:\s*(.+)$/m) || [])[1] || '';
+    const hub = await p.$eval('.mm-hub', (e) => e.textContent.replace(/\s+/g, ' ').trim()).catch(() => '');
+    if (!centre || hub !== centre) problems.push(`the course's map has "${hub}" in the middle, where minds.md says "${centre}"`);
+    const movesOn = await p.$$eval('a.mm-move', (els) => els.map((e) => e.getAttribute('href')));
+    if (JSON.stringify(movesOn) !== JSON.stringify([1, 2, 3, 4, 5].map((n) => `#/minds/move${n}`))) problems.push(`the course's map opens ${movesOn.join(', ')}, where it needs the five moves in turn`);
+
+    for (let n = 1; n <= 5; n++) {
+      // The deck's slides, read here on their own: a frame opens or closes every session, and slide 1 is the centre.
+      const slides = read(`sessions/move${n}.md`).split(/^---[ \t]*$/m).slice(1).filter((x) => x.trim()).map((x, i) => ({
+        k: i + 1,
+        title: ((x.split(/^Notes:/m)[0].match(/^##\s+(.+)$/m) || [])[1] || '').trim(),
+        frame: /^Card:\s*$/m.test(x.split(/^Notes:/m)[0]),
+      })).map((s) => ({ ...s, frame: s.frame || /^walking (in|out)\b/i.test(s.title) || /tried it at school/i.test(s.title) }));
+      const ideas = slides.filter((s) => s.k > 1 && s.title && !s.frame);
+      const shown = new Set(ideas.map((s) => `move${n}/${s.k}`));
+      for (const [kind, list] of Object.entries(pointers)) {
+        for (const at of list.filter((x) => x.startsWith(`move${n}/`))) if (!shown.has(at)) problems.push(`a ${kind.replace(/s$/, '')} points to slide ${at}, which move ${n}'s map leaves out`);
+      }
+      await openScreen(p, `#/minds/move${n}`);
+      await p.waitForSelector('.mm-fig');
+      const got = await p.$$eval('g.mm-branch', (els) => els.map((g) => ({ idea: g.querySelector('a.mm-idea')?.getAttribute('aria-label') || '', twigs: g.querySelectorAll('a.mm-twig').length })));
+      if (got.length !== ideas.length) problems.push(`move ${n}'s map has ${got.length} ideas, where its slides have ${ideas.length}`);
+      ideas.forEach((s, i) => {
+        const at = `move${n}/${s.k}`;
+        const want = pointers.toys.filter((x) => x === at).length + pointers.pictures.filter((x) => x === at).length + (pointers.questions.includes(at) ? 1 : 0);
+        if (!got[i] || got[i].idea !== `Slide ${s.k}: ${s.title}`) problems.push(`move ${n}'s idea ${i + 1} should be slide ${s.k}, ${s.title}`);
+        else if (got[i].twigs !== want) problems.push(`move ${n}, slide ${s.k} has ${got[i].twigs} tags to practise it, where the content points ${want} its way`);
+      });
+      if ((await p.$$('.mm-fig + details li')).length !== ideas.length) problems.push(`move ${n}'s map does not say each idea in words`);
+      const drawn = await p.evaluate(() => {
+        const out = [];
+        const svg = document.querySelector('.mm-svg');
+        const vb = svg.viewBox.baseVal;
+        for (const t of svg.querySelectorAll('text')) {
+          const bb = t.getBBox();
+          if (bb.x < vb.x - 0.5 || bb.y < vb.y - 0.5 || bb.x + bb.width > vb.x + vb.width + 0.5 || bb.y + bb.height > vb.y + vb.height + 0.5) out.push(`"${t.textContent}" spills out of the map`);
+          let box = t.previousElementSibling;
+          while (box && box.tagName.toLowerCase() !== 'rect') box = box.previousElementSibling;
+          if (box) {
+            const r = box.getBBox();
+            if (bb.x < r.x - 0.5 || bb.x + bb.width > r.x + r.width + 0.5) out.push(`"${t.textContent}" is wider than its box`);
+          }
+        }
+        // Each branch's words and tags, without its link to the trunk, must not meet another branch's.
+        const blocks = [...svg.querySelectorAll('g.mm-branch')].map((g) => {
+          const rs = [...g.querySelectorAll('rect')].map((r) => r.getBBox());
+          const x = Math.min(...rs.map((r) => r.x));
+          const y = Math.min(...rs.map((r) => r.y));
+          return { x, y, r: Math.max(...rs.map((r) => r.x + r.width)), b: Math.max(...rs.map((r) => r.y + r.height)), n: g.dataset.branch };
+        });
+        for (const a of blocks) for (const c of blocks) if (a.n < c.n && a.x < c.r && c.x < a.r && a.y < c.b && c.y < a.b) out.push(`branches ${a.n} and ${c.n} overlap`);
+        return out;
+      });
+      problems.push(...drawn.map((x) => `move ${n}: ${x}`));
+    }
+
+    // The course's map draws whole as well, and the moves, the menu and the course at a glance lead to the maps.
+    await openScreen(p, '#/minds');
+    await p.waitForSelector('.mm-fig');
+    const v = await axeScan(p);
+    if (v.length) problems.push(...v.map((x) => `axe on the mind maps: ${x}`));
+    await openScreen(p, '#/minds/move3');
+    await p.waitForSelector('.mm-fig');
+    const v3 = await axeScan(p);
+    if (v3.length) problems.push(...v3.map((x) => `axe on move 3's mind map: ${x}`));
+    await openScreen(p, '#/moves');
+    await p.waitForSelector('.move-card');
+    for (let n = 1; n <= 5; n++) if (!(await p.$(`.move-card a[href="#/minds/move${n}"]`))) problems.push(`move ${n}'s card does not open its mind map`);
+    await openScreen(p, '#/menu');
+    if (!(await p.$('nav a[href="#/minds"]'))) problems.push('the menu does not link to the mind maps');
+    await openScreen(p, '#/map');
+    await p.waitForSelector('.cm-part');
+    if (!(await p.$('.cm-part[data-map=minds] a.mm-move[href="#/minds/move1"]'))) problems.push('the course at a glance does not draw the course as a mind map');
+    if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (problems.length) fail('flow     mind maps: every idea slide and everything that points to it, on its move\'s map', problems); else pass('flow     mind maps: every idea slide and everything that points to it, on its move\'s map');
 }
 
 // Your record: what was done and when, from what the phone keeps, in a file with none of what was written;

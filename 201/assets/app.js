@@ -1,6 +1,6 @@
 // The app: a small router and one function per screen.
 // Screens: today (home), schedule, group, menu, course, moves, read (any page under content/),
-// examples, journal, slides, plans, practice, calendar, showcase (and show), map (the course at a glance), and live sessions (live for leaders, screen for the projector, host for the facilitator).
+// examples, journal, slides, plans, practice, calendar, showcase (and show), map (the course at a glance), minds (mind maps), and live sessions (live for leaders, screen for the projector, host for the facilitator).
 // Routes are hashes: #/today, #/schedule, #/read/course/overview ...
 
 import { store } from './store.js';
@@ -49,6 +49,7 @@ const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 const resetModule = lazy(() => import('./reset.js'));
 const mapModule = lazy(() => import('./map.js'));
+const mindsModule = lazy(() => import('./minds.js'));
 const slides = styled('pictures', async (rest, c) => (await slidesModule()).slides(rest, c));
 const decksFor = async (session) => (await slidesModule()).decksFor(session);
 const journal = async (rest, c) => (await journalModule()).journal(rest, c);
@@ -58,6 +59,8 @@ const record = styled('record', async (rest, c) => (await recordModule()).record
 const checksScreen = styled('scored', checks);
 // The course at a glance (v0.66) is drawn like the pictures, and takes its place among the course pages.
 const map = styled('pictures', async (rest, c) => `${await (await mapModule()).map(rest, c)}${await hubNav('#/map')}`);
+// The mind maps (v0.67): the course, and each move around its question.
+const minds = styled('pictures', async (rest, c) => (await mindsModule()).minds(rest, c));
 const reset = async (rest) => (await resetModule()).reset(rest);
 
 const main = document.getElementById('main');
@@ -77,7 +80,7 @@ let firstRender = true;
   }
 }
 
-const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems', diagrams: 'How it fits together', map: 'The course at a glance' };
+const TITLES = { today: 'Today', schedule: 'Every session', group: 'Your group', menu: 'Menu', examples: 'Examples', journal: 'Journal', plans: 'Your plans', calendar: 'Your calendar', showcase: 'Your showcase', keep: 'Keep your work safe', review: 'Review', reset: 'Start afresh', checks: 'Knowledge checks', record: 'Your record', toys: 'Toy problems', diagrams: 'How it fits together', map: 'The course at a glance', minds: 'Mind maps' };
 // Slides take their title from the slide itself.
 
 // What screens may need beyond the route: the preview date, and a way to redraw with a message.
@@ -98,7 +101,7 @@ const liveModule = lazy(() => import('./live.js'));
 const live = styled('pictures', async (rest, c) => (await liveModule()).live(rest, c));
 const screen = styled('pictures', async (rest, c) => (await liveModule()).screen(rest, c));
 const host = styled('pictures', async (rest, c) => (await liveModule()).host(rest, c));
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map };
+const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map, minds };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 async function render() {
@@ -383,6 +386,7 @@ async function menu() {
       <ul class="menu">
         <li><a href="#/course"><span class="menu-name">Course</span><span class="menu-meta">What it is, and where your data goes</span></a></li>
         <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and move, drawn on one page</span></a></li>
+        <li><a href="#/minds"><span class="menu-name">Mind maps</span><span class="menu-meta">Each move's ideas, drawn around its question</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
         <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we step through, one at a time</span></a></li>
       </ul>
@@ -422,6 +426,7 @@ async function moves() {
       ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
       ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this move</a></p>` : ''}
       <p><a href="#/checks/move${m.n}">Check yourself on this move<span class="visually-hidden">, move ${m.n}</span></a></p>
+      <p><a href="#/minds/move${m.n}">See this move as a mind map<span class="visually-hidden">, move ${m.n}</span></a></p>
       ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.title)}</a> A toy problem, about five minutes.</p>`).join('')}
       ${pics.list.filter((d) => d.move === m.n).map((d) => `<p><a href="#/diagrams/${d.id}">${esc(d.title)}</a> A picture, a step at a time.</p>`).join('')}
     </li>`).join('');

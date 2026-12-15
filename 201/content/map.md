@@ -22,6 +22,12 @@ Id: moves
 
 Each move has its slides, at least one picture, toy problems to practise on, a practice task to try at school and a knowledge check. Tap a number to open that part of the move.
 
+## How do the five moves connect?
+
+Id: minds
+
+The five moves sit around the course, clockwise from the top, and each one is a mind map of its own ideas. Tap a move to open its map.
+
 ## How is what we do traced?
 
 Id: trace

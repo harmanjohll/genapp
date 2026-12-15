@@ -58,6 +58,14 @@ Needed: first session
 - New in v0.66. The whole course on one page, as you asked: the ninety days with each group down its own side and the moves in the middle, the shape of each day from the run sheet, what each move holds, counted, and how a try is traced to a certificate. The drawings come from the other files, so only the captions are ours. Do they say what the course is, as you would show it to a colleague?
 - The three day group's Day 1 sits beside the opening as well as moves 1 and 2, since it runs the opening slides first. Is that how you see Day 1?
 
+## minds.md
+
+Shows at: #/minds
+Needed: move 1
+
+- New in v0.67. Mind maps, as you asked: the course with its five moves around it, and one for each move, with the move's question in the middle and each of its slides as a branch, by its title, in order. The tags under a branch open the toy problems, pictures and check questions on that slide. Only the captions and the words in the middle of the course map are ours. Would you use them to open or close a move in the room?
+- The slides that open and close every session are left out. Is anything left out that you would keep, or kept that you would leave out?
+
 ## course/outcomes.md
 
 Shows at: #/read/course/outcomes
