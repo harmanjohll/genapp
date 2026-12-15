@@ -393,7 +393,7 @@ export const REVIEW = (() => {
   const bad = [];
   const { problemsIn } = await import(pathToFileURL(join(APP, 'assets/lint.js')).href);
   const read = (p) => readFileSync(join(APP, 'content', `${p}.md`), 'utf8');
-  const paths = ['checks', 'toys', 'diagrams', 'practice', 'schedule', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
+  const paths = ['checks', 'toys', 'diagrams', 'practice', 'schedule', 'examples', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
   for (const p of paths) for (const x of problemsIn(p, read(p))) bad.push(`content/${p}.md: ${x}`);
   const broken = [
     ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
@@ -402,6 +402,9 @@ export const REVIEW = (() => {
     ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 parts under ### headings, and this has 5/],
     ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
     ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
+    // The examples (v0.124): a step that does not read, as every case's did from v0.69 to v0.123, and a missing date.
+    ['examples', read('examples').replace(/^Step: \d$/m, 'Step: 9'), /^"[^"]+" shows under no step: its Step line needs a number from 1 to 5\.$/],
+    ['examples', read('examples').replace(/^Checked: .*\n/m, ''), /^"[^"]+" does not say when we checked it, in its Checked line\.$/],
     // The schedule, as Harman might slip on a phone once the dates are set (v0.118). Each break sets one cell of a row,
     // so it holds whatever the schedule says now: cells are 1 Session, 2 Date, 3 Time, 4 Place, 5 Steps.
     ...(() => {
@@ -725,6 +728,18 @@ export function icsLineProblems(body) {
   if (!touch || !existsSync(join(APP, touch[1]))) bad.push('index.html has no iPhone icon, or it is missing');
   else if (readFileSync(join(APP, touch[1])).readUInt32BE(16) !== 180) bad.push('the iPhone icon should be 180 pixels');
   if (bad.length) fail('home screen manifest and icons', bad); else pass('home screen manifest and icons');
+}
+
+// Every reader of Key: value lines in assets/ passes the key through key() in md.js, so Step reads as the step
+// (v0.124, audit 123, F110). The examples had a reader of their own, which missed the rename in v0.69: every case
+// lost its step for 54 versions, and no check saw it.
+{
+  const bad = [];
+  for (const f of readdirSync(join(APP, 'assets')).filter((x) => x.endsWith('.js'))) {
+    const src = readFileSync(join(APP, 'assets', f), 'utf8');
+    if (src.includes('[A-Z][A-Za-z ]{0,30}):') && !/\bkey\(/.test(src)) bad.push(`assets/${f} reads Key: value lines without key() from md.js, so a Step line would not read as the step; use fields() or key()`);
+  }
+  if (bad.length) fail('content  every reader of Key: value lines reads Step as the step', bad); else pass('content  every reader of Key: value lines reads Step as the step');
 }
 
 // Every module app.js imports, and every one they import, is named in index.html, so a slow connection asks for

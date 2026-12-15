@@ -1,7 +1,7 @@
 // Does each page read? (v0.50, audit 49, F51). An edit on GitHub goes live with no check run, and the screens leave
 // out what they cannot read without a word. This names it, in plain words, with the same parsers the screens use:
-// the knowledge checks, the toy problems, the pictures, the practice tasks, a Picture line on a slide, and the schedule
-// (v0.118). The review
+// the knowledge checks, the toy problems, the pictures, the practice tasks, a Picture line on a slide, the schedule
+// (v0.118) and the examples (v0.124). The review
 // list shows it beside the page. The checks prove it finds nothing on the content as it stands, and finds a line
 // broken on purpose in each format.
 
@@ -12,6 +12,7 @@ import { parseChecks } from './checks.js';
 import { parseToys } from './toys.js';
 import { parseDiagrams, SHAPES } from './diagrams.js';
 import { parsePractice } from './practice.js';
+import { parseExamples } from './examples.js';
 
 const steps = (body) => body.split(/^###\s+/m).slice(1);
 const first = (block) => block.split('\n')[0].trim();
@@ -118,7 +119,19 @@ function deckProblems(src) {
     .map((m) => `The line "Picture:${m[1]}" names no picture, so it shows as words on the slide. Please use one of ${Object.keys(SHAPES).join(', ')}, in lower case.`);
 }
 
-const BY = { checks: checksProblems, toys: toysProblems, diagrams: diagramsProblems, practice: practiceProblems, schedule: scheduleProblems };
+// The examples (v0.124, audit 123, F110): each case on a step, with its sources linked and the date we checked them,
+// since we never state an example we have not checked.
+function examplesProblems(src) {
+  const out = [];
+  for (const x of parseExamples(src).list) {
+    if (!(x.move >= 1 && x.move <= 5)) out.push(`"${x.title}" shows under no step: its Step line needs a number from 1 to 5.`);
+    if (!/\]\(https:\/\//.test(x.sources || '')) out.push(`"${x.title}" does not link its sources, in its Sources line.`);
+    if (!x.checked) out.push(`"${x.title}" does not say when we checked it, in its Checked line.`);
+  }
+  return out;
+}
+
+const BY = { checks: checksProblems, toys: toysProblems, diagrams: diagramsProblems, practice: practiceProblems, schedule: scheduleProblems, examples: examplesProblems };
 
 // What in this page did not read, in plain words; an empty list when it all reads. The path is as the review list
 // names it, such as toys or sessions/move3.

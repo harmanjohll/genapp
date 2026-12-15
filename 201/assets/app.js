@@ -45,6 +45,7 @@ const diagrams = styled('pictures', (rest) => diagramsModule().then((m) => m.dia
 const slidesModule = lazy(() => import('./slides.js'));
 const journalModule = lazy(() => import('./journal.js'));
 const reviewModule = lazy(() => import('./review.js'));
+const examplesModule = lazy(() => import('./examples.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 // A plain meaning beside each special word, on the screens of course content (v0.83). Never on a leader's own
@@ -587,20 +588,8 @@ async function read(rest, c) {
     ${await hubNav(`#/read/${path}`)}`;
 }
 
-// content/examples.md: one "## Title" section per example, with Key: value lines.
-async function loadExamples() {
-  const doc = sections(await text('content/examples.md'));
-  const intro = renderMd(doc.intro, '');
-  const list = doc.list.map((sec) => {
-    const f = {};
-    for (const line of sec.body.split('\n')) {
-      const m = line.match(/^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/);
-      if (m) f[m[1].trim().toLowerCase()] = m[2].trim();
-    }
-    return { title: sec.title, ...f, move: Number(f.move) || 0 };
-  });
-  return { intro, list };
-}
+// content/examples.md, read in examples.js (v0.124), which loads only on the screens that show the cases.
+const loadExamples = () => examplesModule().then((m) => m.loadExamples());
 
 async function examples(rest) {
   const [{ intro, list }, data] = await Promise.all([loadExamples(), loadSchedule()]);

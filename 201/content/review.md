@@ -144,6 +144,7 @@ Needed: first session
 
 - Each case was checked at its source. Please open the sources once.
 - The Consult case is tagged step 5, and the step 3 slides use it for checking themes. Shall we tag it step 3?
+- New in v0.124. The examples page shows each step's cases again; a slip at v0.69 had hidden them. Step 2, Experiment, has no case yet. Shall we look for one, checked at its source like the others?
 
 ## practice.md
 

@@ -168,7 +168,8 @@ export async function reviewFlow() {
     if (yes1 !== 'Yes.|true|Your answer') problems.push(`Answer yes on an empty box left "${yes1}"; want "Yes.|true|Your answer"`);
     if (!(await p.evaluate(() => document.activeElement?.hasAttribute('data-answer-yes')))) problems.push('Answer yes moved the focus off the button, which brings up a phone\'s keyboard');
     if (!/^Saved your yes, on .+, v\d+\.\d+\.$/.test(await p.textContent('#answers-status'))) problems.push(`Answer yes said "${await p.textContent('#answers-status')}"`);
-    await p.click(`.review-calls > ul > li:nth-child(${e2 + 1}) details.answer > summary`);
+    // Its fold may be open already, as one emptied above stays open; a tap on an open fold would close it.
+    if (!(await answerBox(e2).evaluate((b) => b.closest('details').open))) await p.click(`.review-calls > ul > li:nth-child(${e2 + 1}) details.answer > summary`);
     await answerBox(e2).fill('Shorter, please.');
     await p.click(yesAt(e2));
     await p.click(yesAt(0));

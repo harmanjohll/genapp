@@ -914,3 +914,11 @@ Audit 118 picked five of ten items on a toy problem, opened Today, and came back
 From v0.120, the picks made so far wait on the phone, under a new key, halfway, until the try is checked. Coming back puts them on the form as they were, with a line to say so. Checking the try clears them, and Try again starts empty. If the item's words change, its old picks are not put back.
 
 Security: the key holds only the numbers of the picks, on made up material, which a checked try already keeps. It holds no words a leader typed. It never leaves the phone, and is not in the backup or the record. What does this app keep names it, and Start afresh names it and clears it.
+
+## 111. Audit 123, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.124 is done.
+
+Audit 123 led with the keen early adopter. The examples lost their steps at v0.69, so every step's filter said 0 and the steps page stopped linking them (F110). A reader of their own had missed the rename of Move to Step, and no check read the examples (F114). A leader with every step done is offered the certificate and nothing deeper (F111). A second try at a check repeats the same five questions (F112). In the room, early finishers get a next thing on one deck in five (F113).
+
+The order: v0.124 puts the examples back on their steps, with one reader for every content file, with this audit. v0.125 offers a leader with every step done a toy problem to pass on and a case to read. v0.126 points early finishers to that step's Go further, in each deck's notes. v0.127 brings the suite back under 300 seconds. v0.128 is kept for Harman's answers, or what the round finds. Then audit 128, led by the facilitator running the room. Security: nothing in this round keeps anything new on the phone or sends anything off it.
