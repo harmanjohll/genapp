@@ -14,6 +14,7 @@
 .review-new-list { list-style: none; margin: 0; padding: 0; }
 .review-new-list li { margin: 0 0 0.6rem; }
 .review-new-list li:last-child { margin-bottom: 0; }
+.review-behind { margin: 0.8rem 0 0; }
 .review-total { margin: 0 0 0.75rem; }
 .review-mins { margin: 0 0 0.3rem; }
 

@@ -1,6 +1,13 @@
 # Versions
 
-Newest first. The footer of every page shows the version at the top of this list.
+Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
+
+## v0.121 (15 Dec 2026): What is new keeps to what we can try
+
+- For Harman, between meetings (audit 118, F108). What is new, at the top of the review list, showed the three newest versions. Three of the five before v0.118 changed only the checks or the drawing code, so there was nothing to try.
+- Now a version that changes nothing a leader sees is left out, and one line under the list counts it. Such a version carries the line "Nothing a leader sees changes." on its own, and `MAINTAIN.md` says so.
+
+Try it: #/review
 
 ## v0.120 (15 Dec 2026): a try cut short waits for us
 
