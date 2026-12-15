@@ -392,6 +392,9 @@ textarea:focus-visible, select:focus-visible, input[type=text]:focus-visible, in
 .poll { margin: 1rem 0; }
 .poll .choice { align-items: center; font-size: var(--step-1); }
 
+/* v0.109 (audit 108, F99): keep room below the content for the bar, so a control scrolled into view by the keyboard is
+   never left under it. */
+html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
 .slide-nav {
   position: sticky;
   bottom: 0;
