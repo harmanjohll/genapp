@@ -580,6 +580,7 @@ function howHost() {
       <p>The room lives on this device, with its code, where you are, and the answers. Close the room at the end to clear them, after you copy the results.</p>
       <p>For the projector, open the screen view on the computer that drives it. It shows each slide in big type, the join code, and the results when you share them, and never your notes.</p>
       <p>Here, your notes sit under each slide's title, with the next slide's title and the timer below them. How leaders join shows in full on each deck's first slide, then folds to one line, and Next brings each new slide to the top. What to open or set up ahead, such as a source to read once, folds under the notes as Before you present, and the run sheet lists it before each session.</p>
+      <p>On a poll, Show results stays in the bar at the foot of the screen, beside the count of answers, wherever you scroll. On an Ask first slide, Show the answer sits under the answer.</p>
     </details>`;
 }
 
@@ -658,22 +659,25 @@ async function hostConsole(h) {
       <div class="prose slide-body">${s.html}</div>
       ${tally ? `
         <div id="host-results">${resultsHtml(s.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, n), answer: s.ask ? s.answer : -1, grow: h.show })}</div>
-        <p id="host-warn" class="status" role="status"></p>
-        <p><button class="button${h.show ? ' quiet' : ''}" type="button" data-show>${h.show ? 'Hide results from the room' : 'Show results to the room'}</button></p>` : ''}
+        <p id="host-warn" class="status" role="status"></p>` : ''}
       ${s.ask ? `
         <section class="card ask-host" aria-labelledby="ask-h">
           <h2 id="ask-h">${h.reveal ? 'The answer, showing to the room' : 'The answer, for your eyes only'}</h2>
           <p class="ask-right">${esc(answerLine(s))}</p>
-          ${s.after ? `<div class="prose">${s.after}</div>` : ''}
           <p><button class="button${h.reveal ? ' quiet' : ''}" type="button" data-reveal>${h.reveal ? 'Hide the answer from the room' : 'Show the answer to the room'}</button></p>
+          ${s.after ? `<div class="prose">${s.after}</div>` : ''}
         </section>` : ''}
       ${s.card.length ? `<p>Leaders fill in a take home card on their phones. It stays on their phones.</p><ul>${s.card.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
     </article>
-    <nav class="slide-nav" aria-label="Slides">
-      <button class="button quiet" type="button" data-go="-1"${n === 1 ? ' disabled' : ''}>Back</button>
-      <span class="slide-count">${n} of ${total}</span>
-      <button class="button" type="button" data-go="1"${n === total ? ' disabled' : ''}>Next</button>
-    </nav>
+    <div class="host-bar">${tally ? `
+      <p class="poll-bar"><span class="poll-count" data-answers>${plural(sum(tally), 'answer', 'answers')}</span>
+        <button class="button${h.show ? ' quiet' : ''}" type="button" data-show>${h.show ? 'Hide results from the room' : 'Show results to the room'}</button></p>` : ''}
+      <nav class="slide-nav" aria-label="Slides">
+        <button class="button quiet" type="button" data-go="-1"${n === 1 ? ' disabled' : ''}>Back</button>
+        <span class="slide-count">${n} of ${total}</span>
+        <button class="button" type="button" data-go="1"${n === total ? ' disabled' : ''}>Next</button>
+      </nav>
+    </div>
     <details class="how slide-jump">
       <summary>Go to another slide</summary>
       <p>The run sheet skips some slides, such as build time slides 1 to 3 in a coffee chat. Phones and the screen follow.</p>
@@ -838,7 +842,10 @@ async function runHost(main, ctx, h) {
     const cur = deck.slides[h.n - 1];
     if (m.n === h.n || m.n === twinOf(deck, h.n)) {
       const box = main.querySelector('#host-results');
-      if (box) box.innerHTML = resultsHtml(cur.poll, countVotes(h.votes[`${deck.code}/${h.n}`], cur.poll.length), { title: resultsTitle(h), before: beforeFor(h, deck, h.n), answer: cur.ask ? cur.answer : -1 });
+      const tally = countVotes(h.votes[`${deck.code}/${h.n}`], cur.poll.length);
+      if (box) box.innerHTML = resultsHtml(cur.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, h.n), answer: cur.ask ? cur.answer : -1 });
+      const count = main.querySelector('[data-answers]');   // the bar's count, beside Show results (v0.132)
+      if (count) count.textContent = plural(sum(tally), 'answer', 'answers');
       if (h.show) soon();
     }
     refresh();

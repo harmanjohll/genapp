@@ -227,6 +227,7 @@ Needed: step 1
 - New in v0.126. Each step's slides now tell us what to give a table that finishes early: in the notes on a main task, the step's Go further, in the app, with its time. Is that the stretch you want at the tables?
 - New in v0.129. On the console, your notes now sit under each slide's title, with the timer below them, and how leaders join folds to one line after each deck's first slide. Which will you run the console from in the room: your phone, an iPad or a laptop?
 - New in v0.131. On 12 slides, sources, check dates and room set up now sit in a Before line, folded under the notes and listed on the run sheet before each session. The notes keep what we say and do. Is that the split you want?
+- New in v0.132. On a poll, Show results now sits in the bar at the foot of the console, beside the count of answers, and Show the answer sits under the answer. Does that suit how you run a poll?
 
 ## sessions/move1.md
 

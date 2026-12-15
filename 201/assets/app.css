@@ -408,6 +408,26 @@ html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
   border-top: 1px solid var(--line);
 }
 .slide-nav .button { min-width: 6rem; }
+/* v0.132 (audit 128): on a poll, the console's bar carries Show results and the count of answers, so the control
+   is always in reach, as a presenter's bottom menu keeps it. The bar holds the slide nav, which no longer sticks alone. */
+.host-bar {
+  position: sticky;
+  bottom: 0;
+  margin: 0 calc(var(--space) * -1);
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.host-bar .slide-nav { position: static; margin: 0; border-top: 0; }
+.poll-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem var(--space) 0;
+}
+.poll-count { color: var(--ink-soft); font-weight: 600; }
+html:has(.poll-bar) { scroll-padding-bottom: 10rem; }
 .slide-count { color: var(--ink-soft); font-weight: 600; }
 
 /* ---------- v0.7: live sessions ---------- */

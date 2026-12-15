@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.132 (15 Dec 2026): Show results stays in reach
+
+- For the facilitator, on a poll (what audit 128's round found once the notes moved up). After Next, Show results was in view on 14 of 36 polls on a phone, and 3 of 36 on a laptop. It sat under the tally, below the notes.
+- Now, on a poll, Show results sits in the bar at the foot of the console, beside the count of answers, wherever we scroll. Mentimeter keeps its own control in a menu at the foot of the slide ([its help page](https://help.mentimeter.com/en/articles/422266-hide-results), read through a search summary on 15 Dec 2026).
+- On an Ask first slide, Show the answer now sits straight under the answer, ahead of the why. On a phone it starts 1.62 screens down on average, from 2.42.
+- The console flow holds the bar on all 72 polls, at both sizes, and tabs through each Ask first slide on a phone: nothing it reaches hides under the taller bar. The live room flow holds the bar's count at 101 answers.
+
+Try it: #/host
+
 ## v0.131 (15 Dec 2026): preparation moves out of the notes
 
 - For the facilitator, reading notes while the room waits (audit 128, F116). On 12 slides, the notes mixed what to say with what to check beforehand: sources, check dates, a room to set up.
