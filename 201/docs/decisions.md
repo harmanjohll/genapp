@@ -43,7 +43,7 @@ The course
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
 - The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between. Its timer runs for the minutes we set, starting at the slide's time, so a coffee chat's shorter build block runs as the run sheet plans, and its slide names both lengths (92, 94, 95).
-- Some slides ask before they tell, and motion never carries meaning alone (45, 48).
+- Some slides ask before they tell, and motion never carries meaning alone. The bar of Back and Next never covers a control the keyboard has reached (45, 48, 103).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
 - Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card. Step 4's notes give the facilitator the evidence of a full week (98, 99).
@@ -829,3 +829,19 @@ Now: Holds.
 The review list holds 53 questions for Harman, 13 of them for Chat 1, and each round adds three or four. Since v0.101 he can answer each in place, but typing on a phone is slow, and 49 of the 53 ask whether something is right.
 
 From v0.108, a question that a yes can answer has Answer yes beside its fold. One tap writes Yes. in the box, or puts it before what he wrote, and saves it. The fold opens to show it, and a status line says it is saved, for a screen reader too. The focus stays on the button, since moving it to the box would bring up a phone's keyboard. A question that asks which, or this or that, gets the box alone. Security: no change; the answers stay on the phone until he copies them.
+
+## 102. Audit 108, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.109 is done.
+
+Audit 108 led with the accessibility user, with their own settings on. Wider text spacing cuts nothing off, and a focused control is never hidden entirely. Three gaps remain. The slide bar can cover most of a focused control (F99). Under wider spacing, ten drawn labels on the course at a glance run past their drawing's edge (F100). And the course asks leaders to build tools for colleagues, and pages for students, without asking that they be easy to read (F101).
+
+The order: v0.109 keeps focus clear of the slide bar, with this audit; v0.110 asks leaders' tools and student pages to be easy to read; v0.111 makes room for drawn labels under wider spacing; v0.112 is kept for Harman's answers, or what the round finds; v0.113 is for what v0.109 to v0.112 find. Then audit 113, led by the future maintainer. Security: no change.
+
+## 103. Focus clear of the slide bar (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Pressing Tab down the slides of steps 4 and 5 on a phone sized screen, audit 108 found the bar of Back and Next covering much of some focused controls: three quarters of a button, and over half of an answer box (F99). Nothing was hidden entirely, which WCAG 2.2 asks at AA, but a reader with older eyes saw a sliver of the focus ring.
+
+From v0.109, a screen with the bar keeps room below its content for it, as W3C's technique C43 does, so the browser scrolls a focused control clear of the bar. The console's bar shares the rule. A new check presses Tab down every slide of steps 4 and 5 at phone size, and fails if the bar covers any of a focused control. It failed on three controls before the fix, and passes after. Security: no change.

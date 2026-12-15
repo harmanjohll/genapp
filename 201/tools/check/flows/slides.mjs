@@ -127,3 +127,50 @@ export async function pptxFlow() {
   if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   if (problems.length) fail('flow     PowerPoint copy of every deck', problems); else pass('flow     PowerPoint copy of every deck');
 }
+
+// ---------- the slide bar keeps clear of the focus (v0.109, audit 108, F99) ----------
+// Tab down every slide of steps 4 and 5 at phone size, until the focus reaches the bar of Back and Next. The bar
+// must cover none of a focused control: before v0.109 it covered three quarters of one button, and over half of an
+// answer box, leaving a reader with older eyes a sliver of the focus ring.
+export async function focusBarFlow() {
+  const problems = [];
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  let tabs = 0;
+  let slides = 0;
+  try {
+    for (const deck of ['move4', 'move5']) {
+      await openScreen(p, `#/slides/${deck}/1`);
+      const total = Number(((await p.textContent('.slide-nav')) || '').match(/\bof (\d+)/)?.[1]);
+      if (!total) { problems.push(`${deck}: the slide bar does not say how many slides there are`); continue; }
+      for (let i = 1; i <= total; i++) {
+        await openScreen(p, `#/slides/${deck}/${i}`);
+        slides++;
+        await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+        for (let t = 0; t < 40; t++) {
+          await p.keyboard.press('Tab');
+          tabs++;
+          const r = await p.evaluate(() => {
+            const el = document.activeElement;
+            const nav = document.querySelector('.slide-nav');
+            if (!el || el === document.body || !nav) return { done: true };
+            if (nav.contains(el)) return { done: true };
+            const a = el.getBoundingClientRect();
+            const n = nav.getBoundingClientRect();
+            const covered = Math.max(0, Math.min(a.bottom, n.bottom) - Math.max(a.top, n.top));
+            return { covered, h: a.height, what: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40) };
+          });
+          if (r.done) break;
+          if (r.covered > 0.5) problems.push(`${deck} slide ${i}: "${r.what}" has ${Math.round(r.covered)} of its ${Math.round(r.h)}px under the bar`);
+        }
+      }
+    }
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await ctx.close();
+  }
+  const flowName = `flow     the slide bar covers none of a focused control: ${tabs} tabs down ${slides} slides`;
+  if (problems.length) fail(flowName, [...new Set(problems)]);
+  else pass(flowName);
+}

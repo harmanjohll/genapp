@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.109 (15 Dec 2026): focus clear of the slide bar
+
+- For a reader with older eyes who moves by keyboard (audit 108, F99). On a phone, the bar of Back and Next could cover most of a button or answer box the keyboard had reached, leaving a sliver of the focus ring.
+- Now the slides keep room below their content for the bar, so a focused control always scrolls clear of it. A check presses Tab down every slide of steps 4 and 5 to hold it.
+- Audit 108 ships with this version: it plans v0.109 to v0.113.
+
+Try it: #/slides/move4/6
+
 ## v0.108 (15 Dec 2026): answer yes in one tap
 
 - For Harman, with 53 questions waiting. Most ask whether something is right, yet each yes meant opening a box and typing on a phone.
