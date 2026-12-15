@@ -322,19 +322,22 @@ export const REVIEW = (() => {
   else pass(`room     every step and build block gives a table that finishes early its next thing: 5 steps, ${blocks.length} blocks`);
 }
 
-// ---------- the notes keep the cues, and preparation sits in Before lines (v0.131, audit 128, F116) ----------
+// ---------- the notes keep the cues, and preparation sits in Before lines (v0.131, audit 128, F116; v0.133, F118) ----------
 // A note read in front of the room holds what to say and do. Sources, the dates we checked them, and what to open
 // the night before go in a Before line below it, which the console folds and the run sheet gathers.
 
 {
   const bad = [];
   const PREP = /before presenting|please open (it|them) once|checked (by web search|on \d)/i;
+  const HISTORY = /\bv0\.\d+|\bdecision \d+|at Harman's (call|word)|for his review|as he approved/i;
   let befores = 0;
   for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md') && x !== 'index.md')) {
     const src = readFileSync(join(APP, 'content/sessions', f), 'utf8');
     for (const l of src.split('\n')) {
       if (/^Before: /.test(l)) befores++;
       if (/^Notes: /.test(l) && PREP.test(l)) bad.push(`${f}: a note holds preparation, "${(l.match(PREP) || [''])[0]}"; put it in a Before line below the note: ${l.slice(7, 80)}`);
+      // Who added a slide and when is for the review list, which holds it already (v0.133, F118).
+      if (/^(Notes|Before): /.test(l) && HISTORY.test(l)) bad.push(`${f}: a ${l.startsWith('Notes') ? 'note' : 'Before line'} holds how the slide was built, "${(l.match(HISTORY) || [''])[0]}"; the review list keeps that: ${l.slice(0, 80)}`);
     }
   }
   if (befores < 12) bad.push(`the decks hold ${befores} Before lines; v0.131 moved twelve notes' preparation into them`);

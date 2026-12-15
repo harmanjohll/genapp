@@ -925,7 +925,7 @@ The order: v0.124 puts the examples back on their steps, with one reader for eve
 
 ## 112. Audit 128, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.129 to v0.132 are done.
+Now: A plan for its round, and done: v0.129 to v0.133. With no answers from Harman yet, v0.132 and v0.133 took what the round found: Show results moved into the console's bar, and build history came out of two notes (F118).
 
 Audit 128 led with the facilitator running the room, a month before Chat 1. On a phone, the console's notes sat below the first screen on every slide, under a join box half a screen tall, and Next left the view where it was (F115). The notes mix preparation, such as sources and check dates, with cues for the room (F116). The console does not name the next slide, as PowerPoint's Presenter View does (F117).
 

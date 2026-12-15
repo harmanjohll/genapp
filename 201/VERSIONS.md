@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.133 (15 Dec 2026): the notes keep to the room
+
+- For the facilitator, reading notes in front of the room (what the round found after v0.131, F118). Two notes on step 1's slides opened with how the slide was built: who asked for it, in which version, and its review.
+- The review list already keeps that, under step 1's deck. Now those two notes open with the cue: open the poll first, and the case and the four things to do.
+- A content check keeps build history, such as version and decision numbers, out of every note and Before line. This closes audit 128's round; audit 133 comes next, led by the data and security officer.
+
+Try it: #/host
+
 ## v0.132 (15 Dec 2026): Show results stays in reach
 
 - For the facilitator, on a poll (what audit 128's round found once the notes moved up). After Next, Show results was in view on 14 of 36 polls on a phone, and 3 of 36 on a laptop. It sat under the tally, below the notes.
