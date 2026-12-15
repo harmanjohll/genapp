@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 A full day runs its decks in the morning and builds in the afternoon. A coffee chat runs one deck and ends with a short build. The times here are a guide for the facilitator, and the room sets the pace.
 
-The console carries on from one deck to the next in the same room, with the same code. On the last slide of every other deck it also offers the build time slides. Please say each timer's time aloud as it starts, and again with a minute to go, since phones do not show it.
+The console carries on from one deck to the next in the same room, with the same code. On the last slide of every other deck it also offers the build time slides. Please say each timer's time aloud as it starts, and again with a minute to go, since phones do not show it. Where a row skips slides, open Go to another slide under Back and Next, and tap the one we want; phones follow without seeing the ones between.
 
 ## Day 1: steps 1 and 2
 

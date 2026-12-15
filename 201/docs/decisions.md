@@ -40,6 +40,7 @@ The course
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
+- The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between (92).
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
@@ -732,7 +733,7 @@ From v0.98, the questions come in the order their pages are needed, newest first
 
 ## 90. Audit 98, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.99 is done.
+Now: A plan for its round, under way; v0.99 and v0.100 are done.
 
 Audit 98 led with the data and security officer, a month before Chat 1. Nothing a leader writes reaches the relay, and the live check proves with forged messages that a phone shows no stranger's words. Three gaps remain. The console counts any answer with a well formed id, and gives no sign when strangers add some (F92). The public schedule will soon name each venue (F93). And the relay check tests the laptop's network, which may not be the leaders' wifi (F94).
 
@@ -745,4 +746,12 @@ Now: Holds.
 Decision 14 put the live room on a public relay, where anyone can read a room or send to it, since only anonymous numbers travel. Audit 98 found the gap is the facilitator's (F92): a stranger could add hundreds of answers to a poll on the big screen, and nothing would say so.
 
 From v0.99, the console counts as phones only those that say hello, as every phone does every 25 seconds; an answer alone no longer counts. Once the room has settled for five seconds, a poll with more answers than the phones, plus a tenth and three, shows a line under its results. It gives both counts, says someone outside may have our code, and asks the facilitator to open another room, with a new code. How live rooms work says the same. The live check sends 60 answers from outside and waits for the line, and checks it stays empty with one answer a phone. The relay check's card also asks for a check from a phone on the leaders' wifi (F94). Security: it lowers what a stranger can do unseen; nothing new is sent or kept.
+
+## 92. Go to another slide, on the console (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Walking Chat 1 through the console, as audit 98 planned, we found that six of our seven chats run build time slide 4, then slide 10. The console moved one slide at a time, so a facilitator tapped Next nine times, and every phone and the big screen showed each slide between, its polls included. Day 1 and Day 2 also skip slide 2 of three step decks.
+
+From v0.100, the console has Go to another slide, folded under Back and Next. It lists every slide of the deck by number and title, one tap each, with the one showing marked. A jump sends only the slide we land on, so phones never see the ones between, and the focus moves to the slide's heading. The run sheet says how to use it. A new check walks Chat 1 on the console, from the opening to build time slides 4 and 10, and fails if a phone hears any slide between. Security: no change; the relay carries the same slide numbers.
 

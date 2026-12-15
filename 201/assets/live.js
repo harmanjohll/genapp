@@ -663,6 +663,13 @@ async function hostConsole(h) {
       <span class="slide-count">${n} of ${total}</span>
       <button class="button" type="button" data-go="1"${n === total ? ' disabled' : ''}>Next</button>
     </nav>
+    <details class="how slide-jump">
+      <summary>Go to another slide</summary>
+      <p>The run sheet skips some slides, such as build time slides 1 to 3 in a coffee chat. Phones and the screen follow.</p>
+      <ul class="jump-list">${deck.slides.map((x, i) => `
+        <li><button class="button quiet" type="button" data-goto="${i + 1}"${i + 1 === n ? ' aria-current="step" disabled' : ''}>${i + 1}. ${esc(plainTitle(x.title || deck.title))}${i + 1 === n ? ' (showing now)' : ''}</button></li>`).join('')}
+      </ul>
+    </details>
     ${following || build ? `<p class="next-deck">${following ? `<button class="button" type="button" data-next-deck="${esc(following.code)}">Carry on with the next slides: ${esc(plainTitle(following.title))}</button>` : ''}${build ? ` <button class="button${following ? ' quiet' : ''}" type="button" data-next-deck="${esc(build.code)}">${following ? 'Or go to the build time slides' : 'Carry on with the build time slides'}</button>` : ''}</p>
     <p class="hint">Same room and code; phones and the screen follow you.</p>` : ''}
     <p class="actions"><button class="button quiet" type="button" data-copy-results>Copy the results</button> <button class="button quiet" type="button" data-map-show>${h.mapShown ? 'Hide the table map' : 'Show the table map on the screen'}</button> <a class="button quiet" href="#/live/${h.code}" target="_blank" rel="noopener">See what phones see</a> <button class="button quiet danger" type="button" data-close>Close the room</button></p>
@@ -836,8 +843,9 @@ async function runHost(main, ctx, h) {
     else main.querySelector('h1')?.focus();
   }
 
-  function go(step) {
-    const n = Math.min(Math.max(h.n + step, 1), deck.slides.length);
+  // Back and Next move by one; Go to another slide (v0.100) jumps straight to a slide, as the run sheet asks.
+  function go(step, to) {
+    const n = Math.min(Math.max(to || h.n + step, 1), deck.slides.length);
     if (n === h.n) return;
     h.n = n;
     h.show = false;
@@ -850,6 +858,7 @@ async function runHost(main, ctx, h) {
 
   function bind() {
     for (const b of main.querySelectorAll('[data-go]')) b.addEventListener('click', () => go(Number(b.dataset.go)));
+    for (const b of main.querySelectorAll('[data-goto]')) b.addEventListener('click', () => go(0, Number(b.dataset.goto)));
     main.querySelector('[data-show]')?.addEventListener('click', () => {
       h.show = !h.show;
       save();

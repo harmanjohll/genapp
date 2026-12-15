@@ -1,4 +1,5 @@
 // The live room: a facilitator, one phone and a hundred simulated ones, and what shows with no relay.
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail, clip, writingProblems } from '../lib.mjs';
@@ -415,4 +416,76 @@ export async function relayCheckFlow() {
   if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
   const name = 'flow     check the relay from here: a working relay answers in seconds, a closed one is named, and nothing is kept';
   if (problems.length) fail(name, problems); else pass(name);
+}
+
+// Chat 1, as the run sheet plans it (v0.100, audit 98's plan): the opening to its end, then the build time slides,
+// straight to build block one, then straight to the learning log. Go to another slide skips what the run sheet skips,
+// so a phone never sees build time slides 1 to 3, or 5 to 9.
+export async function chat1Flow() {
+  const problems = [];
+  const errs = [];
+  const { joinRoom } = await import(pathToFileURL(join(APP, 'assets/sync.js')).href);
+  const sheet = readFileSync(join(APP, 'content/runsheet.md'), 'utf8').replace(/\r/g, '');
+  const part = sheet.split(/^## /m).find((s) => /^Chat 1/.test(s)) || '';
+  const want = [...part.matchAll(/Build time slide (\d+)\b/g)].map((m) => Number(m[1]));
+  if (want.join() !== '4,10') problems.push(`Chat 1 on the run sheet names build time slides ${want.join(', ')}; this check walks 4 and 10`);
+  const ctx = await newContext({ viewport: { width: 1280, height: 800 } });
+  const hp = await ctx.newPage();
+  hp.on('pageerror', (e) => errs.push(e.message));
+  const heard = [];
+  let phone = null;
+  const until = async (test, ms, what) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) { if (await test()) return true; await new Promise((r) => setTimeout(r, 50)); }
+    problems.push(`timed out: ${what}`);
+    return false;
+  };
+  const h1 = () => hp.evaluate(() => ({ text: document.querySelector('main h1')?.textContent.trim(), focus: document.activeElement?.tagName }));
+  const jump = async (n) => {
+    await hp.click('details.slide-jump > summary');
+    await hp.click(`[data-goto="${n}"]`);
+    await hp.waitForFunction((k) => document.querySelector('.slide-count')?.textContent.trim().startsWith(`${k} of`), n, { timeout: 5000 });
+  };
+  try {
+    await openScreen(hp, '?group=chats&on=2027-01-14#/host');
+    await hp.check('#host-form input[name=deck][value=opening]');
+    await hp.click('#host-form button[type=submit]');
+    await hp.waitForSelector('[data-go]');
+    const code = (await hp.textContent('.room-code')).trim();
+    phone = joinRoom({ code, role: 'phone', url: relay, onMessage: (m) => heard.push(m), onStatus(st) { if (st === 'open') phone.send({ t: 'hi', v: 'chatonephone' }); } });
+    await until(async () => /1 phone in the room/.test(await hp.textContent('#host-status')), 5000, 'the console did not count the phone');
+
+    // The opening, to its last slide in one jump; the console then offers the build time slides.
+    const total = Number((await hp.textContent('.slide-count')).match(/of (\d+)/)[1]);
+    await jump(total);
+    if ((await h1()).focus !== 'H1') problems.push('after a jump, the focus is not on the slide\'s heading');
+    await hp.click('[data-next-deck="build"]');
+    await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim().startsWith('1 of'), null, { timeout: 5000 });
+
+    // Build block one, straight from slide 1, as the run sheet says.
+    await jump(4);
+    const four = await h1();
+    if (!/^Build block one/.test(four.text)) problems.push(`build time slide 4 is "${four.text}"; Chat 1's run sheet means build block one`);
+    if (!(await hp.locator('[data-goto="4"][aria-current="step"]').count())) problems.push('the list does not mark slide 4 as the one showing');
+    await until(() => heard.some((m) => m.deck === 'build' && m.n === 4), 5000, 'the phone did not follow to build time slide 4');
+
+    // Then the learning log and close.
+    await jump(10);
+    const ten = await h1();
+    const last = await hp.textContent('.slide-count');
+    if (!/^10 of 10$/.test(last.trim())) problems.push(`build time slide 10 is "${last.trim()}"; Chat 1 closes on the last one`);
+    if (!/learning log/i.test(await hp.textContent('.host-slide'))) problems.push(`build time slide 10, "${ten.text}", does not ask for a learning log`);
+    await until(() => heard.some((m) => m.deck === 'build' && m.n === 10), 5000, 'the phone did not follow to build time slide 10');
+    const flashed = [...new Set(heard.filter((m) => m.deck === 'build' && m.n !== 1 && m.n !== 4 && m.n !== 10).map((m) => m.n))];
+    if (flashed.length) problems.push(`the phone was sent build time slides ${flashed.join(', ')}, which Chat 1 skips`);
+    await hp.evaluate(() => { window.confirm = () => true; });
+    await hp.click('[data-close]');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  phone?.close();
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  if (problems.length) fail('flow     Chat 1 on the console', problems);
+  else pass('flow     Chat 1 on the console: the opening, then build time slides 4 and 10, with nothing between on the phones');
 }
