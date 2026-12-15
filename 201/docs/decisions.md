@@ -917,7 +917,7 @@ Security: the key holds only the numbers of the picks, on made up material, whic
 
 ## 111. Audit 123, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.124 to v0.127 are done.
+Now: A plan for its round, and done: v0.124 to v0.128. With no answers from Harman yet, v0.128 took what the round found: build time, too, gives a table that finishes early its next thing, and the run sheet opens on the session in hand.
 
 Audit 123 led with the keen early adopter. The examples lost their steps at v0.69, so every step's filter said 0 and the steps page stopped linking them (F110). A reader of their own had missed the rename of Move to Step, and no check read the examples (F114). A leader with every step done is offered the certificate and nothing deeper (F111). A second try at a check repeats the same five questions (F112). In the room, early finishers get a next thing on one deck in five (F113).
 

@@ -34,7 +34,9 @@ export function nextFor(data, today, key) {
   return { date, name: on[0].name, groups: new Set(on.map((s) => s.group)).size };
 }
 
-function runsheetParts(list, data, today, part) {
+// The session in hand comes first, then what applies to every session, then the rest folded (v0.128). On the day,
+// a facilitator opens the sheet for its table; the guidance above it had grown to most of a phone screen.
+function runsheetParts(list, data, today, part, intro) {
   const parts = list.map((sec) => ({ key: formatKey(sec.title), title: sec.title, html: renderMd(sec.body, '').html }));
   const asked = part && parts.some((p) => p.key === part) ? [part] : null;
   const keys = asked || inHand(data, today);
@@ -54,6 +56,11 @@ function runsheetParts(list, data, today, part) {
       ${when(p.key)}
       ${p.html}
     </section>`).join('')}
+    ${open.length ? `
+    <section class="runsheet-all">
+      <h2>What applies to every session?</h2>
+      <div class="prose">${intro}</div>
+    </section>` : `<div class="prose">${intro}</div>`}
     ${rest.length ? `
     <section class="runsheet-rest">
       ${open.length ? '<h2>The other days and formats</h2>' : ''}
@@ -75,6 +82,5 @@ export async function runsheet(part, ctx) {
     ${draftTag(page.fields)}
     <p class="eyebrow">For facilitators</p>
     <h1>${inline(page.title || 'How does each session run?')}</h1>
-    <div class="prose">${page.html}</div>
-    ${runsheetParts(doc.list, data, todayISO(ctx && ctx.previewDate), part)}`;
+    ${runsheetParts(doc.list, data, todayISO(ctx && ctx.previewDate), part, page.html)}`;
 }

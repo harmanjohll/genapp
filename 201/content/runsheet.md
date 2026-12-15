@@ -6,6 +6,8 @@ A full day runs its decks in the morning and builds in the afternoon. A coffee c
 
 The console carries on from one deck to the next in the same room, with the same code. On the last slide of every other deck it also offers the build time slides. Please say each timer's time aloud as it starts, and again with a minute to go, since phones do not show it. Where a row skips slides, open Go to another slide under Back and Next, and tap the one we want; phones follow without seeing the ones between.
 
+When a table finishes a task early, the slide's notes say what comes next. On each step's slides, that is the step's Go further, in the app, with its time. In build time, it is the next block, or help for someone stuck at their table.
+
 ## Day 1: steps 1 and 2
 
 | Time | What | Slides |

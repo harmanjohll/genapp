@@ -40,6 +40,7 @@ Needed: first session
 - New in v0.99. Until we move to Cloudflare, anyone watching the public relay can see a room's anonymous answers, and could add fake ones. The console now warns when the answers outnumber the phones in the room. Is that acceptable for Chat 1, with the live room as an extra we can drop?
 - New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run, with the opening's walking out poll before the build?
 - New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
+- New in v0.128. The run sheet now opens on the session in hand, and what applies to every session comes under it. Is that the order you want on the day?
 
 ## course/index.md
 
@@ -306,6 +307,7 @@ Needed: step 1
 - A coffee chat uses slide 4 alone, for 30 minutes. Is that enough, or should a chat be all slides?
 - Slide 6 asks first (v0.36), from the advice charity case on the examples page: how often a supervisor passed the AI's drafts unchanged. Is it the right case for the check block?
 - New in v0.57. The last slide now tells the room that Today shows what to do next on each step, its practice task and then its knowledge check, and that all five checks lead to a certificate. Its Notes ask the facilitator to say it aloud once. Is it one line too many for a closing slide?
+- New in v0.128. Build blocks one and two now tell us, in their notes, what a table that finishes early does: start block two, or help someone stuck at their table, as the overview asks of those further along. The run sheet says where these notes are. Is helping at the table the stretch you want, or would you rather they push their own build further?
 
 ## sessions/showcase.md
 
