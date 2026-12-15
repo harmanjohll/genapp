@@ -865,3 +865,11 @@ WCAG 2.1 at AA asks that a reader may widen line, letter and word spacing and lo
 From v0.111, a drawing lets its words paint past its edge into the card's margin, which has room. At normal spacing nothing moves. A check widens the spacing on 32 screens, among them every picture and mind map, and fails if any word, drawn or written, is cut off or the page scrolls sideways. It failed on five screens before the fix, and passes after.
 
 Under wide spacing, some drawn words on the course at a glance still run into each other, as does one pair on the course mind map. That falls short of 1.4.12 for those words, so we record it here. Redrawing them for every spacing would crowd the phone view for everyone. The same words sit below each drawing, in text that reflows: In words, or Every part in words. Security: no change.
+
+## 106. Audit 113, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.114 is done.
+
+Audit 113 led with the future maintainer. Moving every session a week later, as Harman will once dates are set, failed eleven checks that have nothing to do with the edit (F102). Three only said something timed out; the rest blamed the app. `MAINTAIN.md` had drifted on times, and said nothing about adding a picture (F103). The drawing code repeats its boxes and arrows (F104), and the checks creep past five minutes (F105).
+
+The order: v0.114 brings `MAINTAIN.md` up to date, with this audit; v0.115 has the checks read the dates from the schedule, and fail on any written by hand; v0.116 follows Today across dates four at a time; v0.117 shares one box, arrow and arrowhead across every drawing; v0.118 is kept for Harman's answers, or what the round finds. Then audit 118, led by the time poor sceptic. Security: no change.
