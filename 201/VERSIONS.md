@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.130 (15 Dec 2026): the console names the next slide
+
+- For the facilitator, leading the room from one slide into the next (audit 128, F117). PowerPoint's Presenter View shows the next slide beside the notes; our console did not.
+- Now a line under the notes names the next slide, on every slide but the last. On the last slide, the button to carry on with the next slides is still below.
+- The console flow checks the line on all 188 slides, on a phone and a laptop, against the deck's own list in Go to another slide.
+
+Try it: #/host
+
 ## v0.129 (15 Dec 2026): the console shows your notes at a glance
 
 - For the facilitator, in front of 80 leaders (audit 128, F115). On a phone, the notes sat below the first screen on every slide, under a join box half a screen tall. After Next, the new slide's title and notes were often out of sight.
