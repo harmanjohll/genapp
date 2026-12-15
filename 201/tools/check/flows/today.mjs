@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, dateOf, EARLIER, LATER } from '../lib.mjs';
+import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, dateOf, EARLIER, LATER, AT_ONCE } from '../lib.mjs';
 import { newContext, browser, axeScan, openScreen } from '../env.mjs';
 
 // ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
@@ -128,68 +128,89 @@ export async function followFlow() {
     await ctx.close();
     if (Object.keys(groups).length < 2 || tasks.length !== 5) problems.push(`read ${Object.keys(groups).length} groups and ${tasks.length} practice tasks from the content`);
 
-    for (const [code, sessions] of Object.entries(groups)) {
+    // Every date for both groups, opened four at a time (v0.116, audit 113, F105); the problems still come out in date order.
+    const stops = Object.entries(groups).flatMap(([code, sessions]) =>
+      [...new Set([dayAfter(sessions[0].date, -1), ...sessions.flatMap((x) => [x.date, dayAfter(x.date)])])].sort().map((d) => ({ code, sessions, d })));
+    const seenAt = [];
+    for (let i = 0; i < stops.length; i += AT_ONCE) {
+      seenAt.push(...(await Promise.all(stops.slice(i, i + AT_ONCE).map(({ code, d }) => visit({}, `?group=${code}&on=${d}`)))));
+    }
+    for (const [i, { code, sessions, d }] of stops.entries()) {
       const last = sessions[sessions.length - 1].date;
-      const days = [...new Set([dayAfter(sessions[0].date, -1), ...sessions.flatMap((x) => [x.date, dayAfter(x.date)])])].sort();
-      for (const d of days) {
-        dates += 1;
-        const met = [];
-        for (const x of sessions.filter((y) => y.date <= d).reverse()) for (const n of x.steps) if (tasks.includes(n) && !met.includes(n)) met.push(n);
-        if (d > last) met.sort((a, b) => a - b);
-        const coming = sessions.find((x) => x.date > d);
-        // Before the first session, a toy problem leads, so the practice tasks have one place left (v0.85, F81).
-        const first = d < sessions[0].date;
-        const want = (met.length ? met : coming && !sessions.some((x) => x.date === d) ? coming.steps.filter((n) => tasks.includes(n)) : []).slice(0, first ? 1 : 2).sort((a, b) => a - b);
-        const got = await visit({}, `?group=${code}&on=${d}`);
-        const where = `${code} on ${d}`;
-        if (got.untimed.length) problems.push(`${where}, an offer names no time: ${JSON.stringify(got.untimed)}`);
-        if (got.toys !== (first ? 1 : 0)) problems.push(`${where}, Today offers ${got.toys} toy problems on a fresh phone; want ${first ? 1 : 0}`);
-        if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
-        if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
-        const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : first ? "Before we meet, let's warm up with a toy problem. It needs no account." : '';
-        if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);
-        if (got.more !== (met.length > 2 ? 1 : 0)) problems.push(`${where}, ${got.more} links to what is left; want ${met.length > 2 ? 1 : 0}`);
-        if (got.checks || got.done) problems.push(`${where}, a fresh phone is offered a check or the certificate`);
-        const words = [...writingProblems(got.text), ...moveWords(got.text), ...otherSteps(got.text)];
-        if (words.length) problems.push(...words.map((w) => `${where}: ${w}`));
-      }
+      dates += 1;
+      const met = [];
+      for (const x of sessions.filter((y) => y.date <= d).reverse()) for (const n of x.steps) if (tasks.includes(n) && !met.includes(n)) met.push(n);
+      if (d > last) met.sort((a, b) => a - b);
+      const coming = sessions.find((x) => x.date > d);
+      // Before the first session, a toy problem leads, so the practice tasks have one place left (v0.85, F81).
+      const first = d < sessions[0].date;
+      const want = (met.length ? met : coming && !sessions.some((x) => x.date === d) ? coming.steps.filter((n) => tasks.includes(n)) : []).slice(0, first ? 1 : 2).sort((a, b) => a - b);
+      const got = seenAt[i];
+      const where = `${code} on ${d}`;
+      if (got.untimed.length) problems.push(`${where}, an offer names no time: ${JSON.stringify(got.untimed)}`);
+      if (got.toys !== (first ? 1 : 0)) problems.push(`${where}, Today offers ${got.toys} toy problems on a fresh phone; want ${first ? 1 : 0}`);
+      if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
+      if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
+      const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : first ? "Before we meet, let's warm up with a toy problem. It needs no account." : '';
+      if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);
+      if (got.more !== (met.length > 2 ? 1 : 0)) problems.push(`${where}, ${got.more} links to what is left; want ${met.length > 2 ? 1 : 0}`);
+      if (got.checks || got.done) problems.push(`${where}, a fresh phone is offered a check or the certificate`);
+      const words = [...writingProblems(got.text), ...moveWords(got.text), ...otherSteps(got.text)];
+      if (words.length) problems.push(...words.map((w) => `${where}: ${w}`));
     }
 
-    // With progress. After Day 2, steps 3 and 4 done: Today goes back for steps 1 and 2, with nothing more to point to.
+    // With saved progress, each case a visit and what Today should show. They open four at a time, and are checked in order (v0.116).
+    const ahead = [];
+    // After Day 2, steps 3 and 4 done: Today goes back for steps 1 and 2, with nothing more to point to.
     const done = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, dayAfter(EARLIER, n)])), checks: Object.fromEntries(ns.map((n) => [`move${n}`, [tri(n)]])) });
-    let got = await visit({ group: 'days', ...done([3, 4]) }, `?on=${dayAfter(DATES.days[1])}`);
-    if (JSON.stringify(got.practice) !== '[1,2]' || got.lead.trim() !== "Let's follow through on steps 1 and 2." || got.more) problems.push(`after Day 2 with steps 3 and 4 done, Today offers ${JSON.stringify(got)}`);
+    ahead.push([() => visit({ group: 'days', ...done([3, 4]) }, `?on=${dayAfter(DATES.days[1])}`), (got) => {
+      if (JSON.stringify(got.practice) !== '[1,2]' || got.lead.trim() !== "Let's follow through on steps 1 and 2." || got.more) problems.push(`after Day 2 with steps 3 and 4 done, Today offers ${JSON.stringify(got)}`);
+    }]);
     // After Chat 2, step 1 done: no step is left open, so Today offers the coming chat's step 2, then a toy problem on step 1.
-    got = await visit({ group: 'chats', ...done([1]) }, `?on=${dayAfter(DATES.chats[1])}`);
-    if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    ahead.push([() => visit({ group: 'chats', ...done([1]) }, `?on=${dayAfter(DATES.chats[1])}`), (got) => {
+      if (JSON.stringify(got.practice) !== '[2]' || got.toys !== 1 || got.lead || got.more || got.done) problems.push(`after Chat 2 with step 1 done, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    }]);
     // After Day 3, all five done: the certificate, and two toy problems at most.
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(DATES.days[2])}`);
-    if (!got.done || got.more !== 1 || got.practice.length || got.checks || JSON.stringify(got.toySteps) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want toy problems on steps 1 and 2`);
+    ahead.push([() => visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(DATES.days[2])}`), (got) => {
+      if (!got.done || got.more !== 1 || got.practice.length || got.checks || JSON.stringify(got.toySteps) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want toy problems on steps 1 and 2`);
+    }]);
     // A leader ahead (v0.90, audit 88). After Day 1 with all five done, the toy problems go in the order of the steps (F85).
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.days[0].date)}`);
-    if (!got.done || got.lead || got.practice.length || got.toys !== 2 || got.toySteps.some((n, i) => i && n < got.toySteps[i - 1]) || got.untimed.length) problems.push(`after Day 1 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want two toy problems in the order of the steps, with no lead`);
+    ahead.push([() => visit({ group: 'days', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.days[0].date)}`), (got) => {
+      if (!got.done || got.lead || got.practice.length || got.toys !== 2 || got.toySteps.some((n, i) => i && n < got.toySteps[i - 1]) || got.untimed.length) problems.push(`after Day 1 with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want two toy problems in the order of the steps, with no lead`);
+    }]);
     // Before the first chat with all five done, no warm up: the toy problems are offers like any other (F83), and
     // they fill both places (v0.93).
-    got = await visit({ group: 'chats', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
-    if (!got.done || got.lead || JSON.stringify(got.toySteps) !== '[1,2]' || /warm up/.test(got.text) || got.untimed.length) problems.push(`before the first chat with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the certificate and toy problems on steps 1 and 2, with no warm up`);
+    ahead.push([() => visit({ group: 'chats', ...done([1, 2, 3, 4, 5]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`), (got) => {
+      if (!got.done || got.lead || JSON.stringify(got.toySteps) !== '[1,2]' || /warm up/.test(got.text) || got.untimed.length) problems.push(`before the first chat with all five done, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the certificate and toy problems on steps 1 and 2, with no warm up`);
+    }]);
     // A step started on our own comes first until it is done (v0.93). Before Chat 1, which teaches no step, the step 1
     // task tried: its check, then a toy problem.
     const tried = (ns) => ({ practice: Object.fromEntries(ns.map((n) => [n, EARLIER])) });
-    got = await visit({ group: 'chats', ...tried([1]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
-    if (got.checks !== 1 || JSON.stringify(got.toySteps) !== '[2]' || got.lead.trim() !== "Let's finish what we started on step 1." || got.untimed.length) problems.push(`before the first chat with the step 1 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want its check first, then a toy problem on step 2`);
+    ahead.push([() => visit({ group: 'chats', ...tried([1]) }, `?on=${dayAfter(groups.chats[0].date, -1)}`), (got) => {
+      if (got.checks !== 1 || JSON.stringify(got.toySteps) !== '[2]' || got.lead.trim() !== "Let's finish what we started on step 1." || got.untimed.length) problems.push(`before the first chat with the step 1 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want its check first, then a toy problem on step 2`);
+    }]);
     // Before Day 1, the step 4 task tried: its check first, then the coming day's step 1 task.
-    got = await visit({ group: 'days', ...tried([4]) }, `?on=${dayAfter(groups.days[0].date, -1)}`);
-    if (got.checks !== 1 || JSON.stringify(got.practice) !== '[1]' || got.lead.trim() !== "Let's finish what we started on step 4." || got.untimed.length) problems.push(`before Day 1 with the step 4 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the step 4 check, then the step 1 task`);
+    ahead.push([() => visit({ group: 'days', ...tried([4]) }, `?on=${dayAfter(groups.days[0].date, -1)}`), (got) => {
+      if (got.checks !== 1 || JSON.stringify(got.practice) !== '[1]' || got.lead.trim() !== "Let's finish what we started on step 4." || got.untimed.length) problems.push(`before Day 1 with the step 4 task tried, Today offers ${JSON.stringify({ ...got, text: undefined })}; want the step 4 check, then the step 1 task`);
+    }]);
     // Every toy problem passed too: Go further is the last thing on a step, timed, until it has been opened (F84).
     const passed = { toys: Object.fromEntries(toys.map((t) => [t.id, [{ at: `${DATES.days[2]}T02:00:00.000Z`, score: t.of, of: t.of, picks: [], v: 'x' }]])) };
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed }, `?on=${dayAfter(DATES.days[2])}`);
-    if (!got.done || got.toys || JSON.stringify(got.further) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with everything passed, Today offers ${JSON.stringify({ ...got, text: undefined })}; want Go further on steps 1 and 2`);
-    got = await visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: DATES.days[2], 2: DATES.days[2] } }, `?on=${dayAfter(DATES.days[2])}`);
-    if (JSON.stringify(got.further) !== '[3,4]') problems.push(`with Go further opened on steps 1 and 2, Today offers it on ${JSON.stringify(got.further)}; want [3,4]`);
+    ahead.push([() => visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed }, `?on=${dayAfter(DATES.days[2])}`), (got) => {
+      if (!got.done || got.toys || JSON.stringify(got.further) !== '[1,2]' || got.untimed.length) problems.push(`after Day 3 with everything passed, Today offers ${JSON.stringify({ ...got, text: undefined })}; want Go further on steps 1 and 2`);
+    }]);
+    ahead.push([() => visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: DATES.days[2], 2: DATES.days[2] } }, `?on=${dayAfter(DATES.days[2])}`), (got) => {
+      if (JSON.stringify(got.further) !== '[3,4]') problems.push(`with Go further opened on steps 1 and 2, Today offers it on ${JSON.stringify(got.further)}; want [3,4]`);
+    }]);
     // Before the first session, with the first toy problem passed: the next one leads instead.
     const [t1, t2] = toys;
-    got = await visit({ group: 'chats', toys: { [t1.id]: [{ at: `${dayAfter(DATES.chats[0], -2)}T02:00:00.000Z`, score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`);
-    if (got.toys !== 1 || !got.text.includes(t2.title) || got.text.includes(t1.title)) problems.push(`before the first chat, with the first toy problem passed, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    ahead.push([() => visit({ group: 'chats', toys: { [t1.id]: [{ at: `${dayAfter(DATES.chats[0], -2)}T02:00:00.000Z`, score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`), (got) => {
+      if (got.toys !== 1 || !got.text.includes(t2.title) || got.text.includes(t1.title)) problems.push(`before the first chat, with the first toy problem passed, Today offers ${JSON.stringify({ ...got, text: undefined })}`);
+    }]);
+    for (let i = 0; i < ahead.length; i += AT_ONCE) {
+      const batch = ahead.slice(i, i + AT_ONCE);
+      const seen = await Promise.all(batch.map(([open]) => open()));
+      batch.forEach(([, check], j) => check(seen[j]));
+    }
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
