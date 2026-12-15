@@ -11,7 +11,8 @@ This hour is for trying things. We take small jobs from our own week, try them o
 
 Every task here works on a free account, and none of it needs to go right the first time.
 
-Notes: Before we start, set the room in pods, one table for each skill group, with a table helper at each. The pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it. Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
+Notes: Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
+Before: Set the room in pods, one table for each skill group, with a table helper at each. The pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it.
 
 ---
 
@@ -63,7 +64,8 @@ So we are already using something we have not yet learned to govern. That gap is
 
 [RAND's report](https://www.rand.org/pubs/research_reports/RRA134-25.html)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. From the 101's research pack. Both figures were checked by web search on 12 Dec 2026. We checked the UNESCO one through reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting. Step 1 drew our line, and this hour plays inside it.
+Notes: Ask first. Let the room answer, show the results, then show the answer, so the figure lands on a guess already made. Step 1 drew our line, and this hour plays inside it.
+Before: From the 101's research pack. Both figures were checked by web search on 12 Dec 2026. We checked the UNESCO one through reports of it by the World Economic Forum and UN News, since we could not open UNESCO's own page. Open both sources once before presenting.
 
 ---
 
@@ -139,7 +141,8 @@ On a free account, what we type may help train the provider's models unless we s
 
 Whatever the account, the line from step 1 holds: open work on general tools, and official or sensitive work on Pair and AIBots.
 
-Notes: From the 101's note on free and paid. The question tends to come up in the first five minutes, so bring this slide forward if it does. The switches were checked on 12 Dec 2026, by web search: [OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq), [Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings), [Google](https://support.google.com/gemini/answer/13594961) and [9to5Google on the new split](https://9to5google.com/2026/11/24/gemini-history-ai-training/), and [Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls). Even with training off, each provider keeps our chats for a while, which is one more reason to keep to public or made up material.
+Notes: The question tends to come up in the first five minutes, so bring this slide forward if it does. Even with training off, each provider keeps our chats for a while, which is one more reason to keep to public or made up material.
+Before: From the 101's note on free and paid. The switches were checked on 12 Dec 2026, by web search: [OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq), [Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings), [Google](https://support.google.com/gemini/answer/13594961) and [9to5Google on the new split](https://9to5google.com/2026/11/24/gemini-history-ai-training/), and [Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls).
 
 ---
 

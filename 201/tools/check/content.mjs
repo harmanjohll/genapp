@@ -322,6 +322,26 @@ export const REVIEW = (() => {
   else pass(`room     every step and build block gives a table that finishes early its next thing: 5 steps, ${blocks.length} blocks`);
 }
 
+// ---------- the notes keep the cues, and preparation sits in Before lines (v0.131, audit 128, F116) ----------
+// A note read in front of the room holds what to say and do. Sources, the dates we checked them, and what to open
+// the night before go in a Before line below it, which the console folds and the run sheet gathers.
+
+{
+  const bad = [];
+  const PREP = /before presenting|please open (it|them) once|checked (by web search|on \d)/i;
+  let befores = 0;
+  for (const f of readdirSync(join(APP, 'content/sessions')).filter((x) => x.endsWith('.md') && x !== 'index.md')) {
+    const src = readFileSync(join(APP, 'content/sessions', f), 'utf8');
+    for (const l of src.split('\n')) {
+      if (/^Before: /.test(l)) befores++;
+      if (/^Notes: /.test(l) && PREP.test(l)) bad.push(`${f}: a note holds preparation, "${(l.match(PREP) || [''])[0]}"; put it in a Before line below the note: ${l.slice(7, 80)}`);
+    }
+  }
+  if (befores < 12) bad.push(`the decks hold ${befores} Before lines; v0.131 moved twelve notes' preparation into them`);
+  if (bad.length) fail('room     the notes keep the cues, and preparation sits in Before lines', bad);
+  else pass(`room     the notes keep the cues, and preparation sits in Before lines: ${befores} slides`);
+}
+
 // ---------- a timer the run sheet sets is the time the slide's task names (v0.103) ----------
 
 {
@@ -436,6 +456,8 @@ export const REVIEW = (() => {
     ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 parts under ### headings, and this has 5/],
     ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
     ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
+    // A Before line above its Notes line would show on the slide (v0.131).
+    ['sessions/move3', read('sessions/move3').replace(/^(Notes: Pairs with the survey task\..*)\n(Before: .*)$/m, '$2\n$1'), /^The slide "[^"]+" has a Before line above its Notes line, so leaders see it on the slide/],
     // The examples (v0.124): a step that does not read, as every case's did from v0.69 to v0.123, and a missing date.
     ['examples', read('examples').replace(/^Step: \d$/m, 'Step: 9'), /^"[^"]+" shows under no step: its Step line needs a number from 1 to 5\.$/],
     ['examples', read('examples').replace(/^Checked: .*\n/m, ''), /^"[^"]+" does not say when we checked it, in its Checked line\.$/],

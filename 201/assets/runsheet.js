@@ -36,7 +36,30 @@ export function nextFor(data, today, key) {
 
 // The session in hand comes first, then what applies to every session, then the rest folded (v0.128). On the day,
 // a facilitator opens the sheet for its table; the guidance above it had grown to most of a phone screen.
-function runsheetParts(list, data, today, part, intro) {
+// What to open or set up ahead, from the Before lines of the decks a session uses (v0.131, audit 128, F116). The notes
+// keep the cues for the room; this list is for the night before. Folded, since on the day the table comes first.
+// A deck by the name the table above uses: Step 3, Build time, Opening.
+const deckName = (d) => { const m = d.code.match(/^move(\d+)$/); return m ? `Step ${m[1]}` : d.code === 'build' ? 'Build time' : d.code[0].toUpperCase() + d.code.slice(1); };
+async function beforeList(data, today, key) {
+  const session = dated(data, today).filter((x) => formatKey(x.name) === key).sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (!session) return '';
+  const { decksFor, loadDeck } = await import('./slides.js');
+  const items = [];
+  for (const d of await decksFor(session).catch(() => [])) {
+    const deck = await loadDeck(d.code).catch(() => null);
+    (deck ? deck.slides : []).forEach((sl, i) => {
+      if (sl.before) items.push(`<li><a href="#/slides/${d.code}/${i + 1}">${esc(deckName(d))}, slide ${i + 1}</a>. ${inline(sl.before)}</li>`);
+    });
+  }
+  if (!items.length) return '';
+  return `
+      <details class="runsheet-before">
+        <summary>Before ${esc(session.name)}: ${items.length === 1 ? 'one thing' : `${items.length} things`} to open or set up</summary>
+        <ul>${items.join('')}</ul>
+      </details>`;
+}
+
+function runsheetParts(list, data, today, part, intro, befores = {}) {
   const parts = list.map((sec) => ({ key: formatKey(sec.title), title: sec.title, html: renderMd(sec.body, '').html }));
   const asked = part && parts.some((p) => p.key === part) ? [part] : null;
   const keys = asked || inHand(data, today);
@@ -55,6 +78,7 @@ function runsheetParts(list, data, today, part, intro) {
       <h2>${inline(p.title)}</h2>
       ${when(p.key)}
       ${p.html}
+      ${befores[p.key] || ''}
     </section>`).join('')}
     ${open.length ? `
     <section class="runsheet-all">
@@ -78,9 +102,12 @@ export async function runsheet(part, ctx) {
   const [src, data] = await Promise.all([text('content/runsheet.md'), loadSchedule().catch(() => null)]);
   const doc = sections(src);
   const page = renderMd(doc.intro, '');
+  const today = todayISO(ctx && ctx.previewDate);
+  const keys = part && doc.list.some((sec) => formatKey(sec.title) === part) ? [part] : inHand(data, today);
+  const befores = Object.fromEntries(await Promise.all(keys.map(async (k) => [k, await beforeList(data, today, k).catch(() => '')])));
   return `
     ${draftTag(page.fields)}
     <p class="eyebrow">For facilitators</p>
     <h1>${inline(page.title || 'How does each session run?')}</h1>
-    ${runsheetParts(doc.list, data, todayISO(ctx && ctx.previewDate), part, page.html)}`;
+    ${runsheetParts(doc.list, data, today, part, page.html, befores)}`;
 }

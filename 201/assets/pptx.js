@@ -111,7 +111,9 @@ function answerParagraphs(slide, base) {
 function noteLines(slide, base) {
   const lines = [];
   if (slide.time) lines.push(`Timer on the console: ${slide.time} ${slide.time === 1 ? 'minute' : 'minutes'}.`);
-  for (const raw of slide.notes.split(/\n+/)) {
+  // What to open or set up ahead comes last, under its own words (v0.131).
+  const raws = [...slide.notes.split(/\n+/), ...(slide.before ? [`Before you present: ${slide.before}`] : [])];
+  for (const raw of raws) {
     const t = raw.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, words, href) => {
       try { return `${words} (${new URL(href, base).href})`; } catch { return words; }
     }).replace(/\*\*|__/g, '').trim();

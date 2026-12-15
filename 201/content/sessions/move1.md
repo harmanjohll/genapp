@@ -97,7 +97,8 @@ A parent email is the same job. The draft may read well, yet only we can judge t
 
 [Read the case](#/examples/move1)
 
-Notes: Ask first. Let the room answer, show the results, then show the answer. Pairs with the parent letter skill from the 101. The skill sets the voice; the leader still judges urgency. The figures came from a web search, checked on 12 Dec 2026; open the source once before presenting. The three wrong answers are ours, for Harman's review.
+Notes: Ask first. Let the room answer, show the results, then show the answer. Pairs with the parent letter skill from the 101. The skill sets the voice; the leader still judges urgency.
+Before: The figures came from a web search, checked on 12 Dec 2026; open the source once before presenting. The three wrong answers are ours, for Harman's review.
 
 ---
 

@@ -126,7 +126,8 @@ So the check needs care as well. Before we hand over a survey of our own, let's 
 
 [Read the case](#/examples/move5)
 
-Notes: Pairs with the survey task. The figures come from the government's own evaluation, checked by web search on 12 Dec 2026; open the source once before presenting. A survey of our own staff or parents is the same job, and it runs on Pair or AIBots.
+Notes: Pairs with the survey task. A survey of our own staff or parents is the same job, and it runs on Pair or AIBots.
+Before: The figures come from the government's own evaluation, checked by web search on 12 Dec 2026; open the source once before presenting.
 
 ---
 
