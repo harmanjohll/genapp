@@ -22,7 +22,8 @@ function trainingSwitch(intro) {
   const m = intro.match(/^###\s+(.+)$/m);
   if (!m) return { lead: intro, train: null };
   const html = renderMd(intro.slice(m.index + m[0].length)).html.trim();
-  const first = (html.match(/^<p>[\s\S]*?<\/p>/) || [''])[0];
+  // The paragraphs before the list show: why, and our tools to open (v0.86). Where each switch sits folds away.
+  const first = (html.match(/^(?:<p>[\s\S]*?<\/p>\s*)+/) || [''])[0].trim();
   return { lead: intro.slice(0, m.index), train: { title: m[1].trim(), first, rest: html.slice(first.length).trim() } };
 }
 
@@ -153,6 +154,25 @@ export function wirePractice(main) {
   const note = main.querySelector('#copy-note');
   const say = (msg) => { if (note) note.textContent = msg; };
 
+  // Once something is copied, our tools sit right under it, one tap each, so a leader need not scroll back up for
+  // them (v0.86, audit 83). The links are the ones beside the training switch; nothing goes in the address, since a
+  // link that fills an AI's box is a known way in for someone else's words (decision 75).
+  const tools = [...main.querySelectorAll('.data-line > p a[target="_blank"]')];
+  const openLine = (after) => {
+    if (!tools.length || after.nextElementSibling?.matches('.open-tool')) return;
+    const box = document.createElement('div');
+    box.className = 'open-tool';
+    box.innerHTML = '<p>Now open our tool, and paste it in.</p><p class="actions"></p>';
+    const row = box.querySelector('.actions');
+    tools.forEach((a, i) => {
+      const b = a.cloneNode(true);
+      b.className = 'button quiet';
+      if (i) row.append(' ');
+      row.append(b);
+    });
+    after.after(box);
+  };
+
   // Every quoted block in the steps is text to paste.
   for (const q of main.querySelectorAll('.task-steps blockquote')) {
     const row = document.createElement('p');
@@ -164,6 +184,7 @@ export function wirePractice(main) {
       if (await copy(q.textContent.trim())) {
         b.firstChild.textContent = 'Copied';
         say('Copied. Paste it into the AI tool.');
+        openLine(row);
       } else {
         window.getSelection()?.selectAllChildren(q);
         say('This browser would not let us copy. The text is selected; please copy it by hand.');
@@ -177,6 +198,7 @@ export function wirePractice(main) {
     if (body && (await copy(body))) {
       b.textContent = 'Copied';
       say('Copied the whole file. Paste it into the AI tool, then the prompt below.');
+      openLine(b.closest('.actions'));
     } else say('This browser would not let us copy. Please download the file instead.');
   });
 

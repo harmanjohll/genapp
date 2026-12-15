@@ -186,6 +186,19 @@ export async function flows() {
     await s4.click('.copy-row button');
     await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
     if (!/three or more replies/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the prompt did not copy');
+    // Our tools, one tap each (v0.86): beside the training switch, unfolded, and as buttons under what we copied, once
+    // however often we copy. Each opens a new tab, and nothing rides in the address (decision 75).
+    await s4.evaluate(() => { document.querySelector('#copy-note').textContent = ''; });
+    await s4.click('.copy-row button');
+    await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
+    const tools = await s4.evaluate(() => {
+      const top = [...document.querySelectorAll('.data-line > p a')].map((a) => [a.textContent.replace(' (opens a new tab)', ''), a.getAttribute('href'), a.target, a.rel]);
+      const under = [...document.querySelectorAll('.copy-row + .open-tool .actions a.button')].map((a) => [a.textContent.replace(' (opens a new tab)', ''), a.getAttribute('href'), a.target, a.rel]);
+      return { top, under, lines: document.querySelectorAll('.open-tool').length };
+    });
+    const names = tools.top.map((t) => t[0]).join(', ');
+    if (names !== 'ChatGPT, Claude, Gemini, Copilot' || JSON.stringify(tools.under) !== JSON.stringify(tools.top) || tools.lines !== 1
+      || tools.top.some(([, h, t, r]) => !/^https:\/\/[a-z.]+\/$/.test(h) || t !== '_blank' || !/noopener/.test(r))) pr.push(`our tools read ${JSON.stringify(tools)}; want four, the same beside the switch and under the copy, once, each a bare address in a new tab`);
     await s4.click('[data-copy-file]');
     await s4.waitForFunction(() => /whole file/.test(document.querySelector('#copy-note').textContent));
     const lines = (await s4.evaluate(() => navigator.clipboard.readText())).trim().split('\n').length;

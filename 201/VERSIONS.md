@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.86 (15 Dec 2026): our AI tool, one tap from a practice task
+
+- For a leader with low fluency, on a phone (audit 83's plan). A practice task asks us to copy a prompt, find our AI tool, paste, and come back. Finding the tool was the step with no help.
+- Beside the training switch, the task now names our four tools, ChatGPT, Claude, Gemini and Copilot, each opening in a new tab so the task stays where we left it.
+- Once we copy a prompt or the made up file, the same four sit right under it as buttons: Now open our tool, and paste it in.
+- The links carry nothing of ours. Some tools can take a prompt in the link, but that is undocumented, and Tenable reported it as a way to slip in someone else's instructions; a course should not teach that habit (decision 75).
+- A check copies a prompt twice and fails if the buttons are missing, doubled, differ from the links beside the switch, or carry anything in the address.
+
+Try it: #/practice/move3
+
 ## v0.85 (15 Dec 2026): every offer on Today names its time, and a warm up before we meet
 
 - For a leader with ten minutes between meetings (audit 83, F80). Today offered a practice task with no time on it; each takes about 15 minutes, and needs an AI account. Now each offer says so, from the content files: About 15 minutes. It needs a free AI account. A toy problem names its 5 minutes, and a check its five questions.
