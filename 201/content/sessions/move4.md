@@ -138,7 +138,7 @@ Talk: At your table, describe one or two teachers you would bring with you, and 
 
 [GovInsider on AI Leap](https://govinsider.asia/intl-en/article/estonia-exercises-sovereignty-in-its-moe-led-ai-movement-for-schools)
 
-Notes: Checked by web search on 13 Dec 2026. The two lead teachers rest on one report, GovInsider's, so open it once before presenting. Leadership is spread across people, and the lead teachers are how day 60 and day 90 reach the staffroom. The load question matters, since a new role lands on teachers whose weeks are already full.
+Notes: Checked by web search on 13 Dec 2026. The two lead teachers rest on one report, GovInsider's, so open it once before presenting. Leadership is spread across people, and the lead teachers are how day 60 and day 90 reach the staffroom. The load question matters, since a new role lands on teachers whose weeks are already full. In TALIS 2024, our lower secondary teachers reported about 47 hours a week, against an OECD average of 41 ([MOE's release](https://www.moe.gov.sg/news/press-releases/20251007-singapore-teachers-embrace-digital-technologies-and-benefit-from-strong-professional-development-oecd-talis-2024-study)). MOE has also told Parliament that schools may pace new system wide initiatives, and defer them if needed ([MOE's reply](https://www.moe.gov.sg/news/parliamentary-replies/20251104-improving-work-life-balance-and-mental-well-being-of-educators-in-view-of-oecd-teaching-and-learning-international-survey-2024-findings)). So we may start a lead teacher's role small. Both were checked by web search on 15 Dec 2026; please open them once.
 
 ---
 

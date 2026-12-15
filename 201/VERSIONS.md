@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.106 (15 Dec 2026): the evidence of a full week
+
+- For the facilitator on step 4 (audit 103, F98). The notes on lead teachers said their weeks are already full, with nothing to show it.
+- Now they cite TALIS 2024: our lower secondary teachers reported about 47 hours a week, against an OECD average of 41. They add MOE's reply that schools may pace new initiatives, so a lead teacher's role can start small.
+
+Try it: #/slides/move4/10
+
 ## v0.105 (15 Dec 2026): ask what gets lighter
 
 - For a leader planning day 60 between sessions (audit 103, F96). The plans page asked only which routine we would change; the slides also ask what gets lighter.
