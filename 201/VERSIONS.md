@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.103 (15 Dec 2026): the slide says what the timer says
+
+- For the leaders at a coffee chat. Build block one runs 30 minutes there, but its slide said 45, on every phone and on the big screen, beside a timer counting down from 30.
+- Now the slide says 45 minutes on a full day, or 30 in a coffee chat, and its notes ask the facilitator to set 30 first. A check holds the run sheet and the slide to the same minutes.
+
+Try it: #/slides/build/4
+
 ## v0.102 (15 Dec 2026): the timer runs for the run sheet's minutes
 
 - For the facilitator at a coffee chat. The run sheet gives build block one 30 minutes, but the timer could start only at the slide's 45, so the big screen counted the wrong time.

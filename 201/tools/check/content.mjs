@@ -288,6 +288,24 @@ export const REVIEW = (() => {
   else pass('room     every session closes by pointing to the checks');
 }
 
+// ---------- a timer the run sheet sets is the time the slide's task names (v0.103) ----------
+
+{
+  const bad = [];
+  const build = readFileSync(join(APP, 'content/sessions/build.md'), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).filter((x) => x.trim()).slice(1);
+  const sets = [...new Set([...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').matchAll(/Build time slide (\d+), with its timer set to (\d+) minutes/g)].map((m) => `${m[1]} ${m[2]}`))].map((x) => [x, ...x.split(' ')]);
+  if (!sets.length) bad.push('the run sheet sets no timer for build time; if that changed on purpose, change this check');
+  for (const [, n, mins] of sets) {
+    const slide = build[Number(n) - 1] || '';
+    const task = (slide.match(/^Task: (.+)$/m) || [])[1] || '';
+    if (!task) bad.push(`build time slide ${n} has no Task line, but the run sheet sets its timer`);
+    else if (!new RegExp(`\\b${mins}\\b[^.]*\\bcoffee chat`).test(task)) bad.push(`build time slide ${n}'s task does not say it runs ${mins} minutes in a coffee chat, as the run sheet sets: "${task.slice(0, 60)}"`);
+    if (!new RegExp(`^Notes:.*\\b${mins} minutes`, 'm').test(slide)) bad.push(`build time slide ${n}'s notes do not tell the facilitator to set ${mins} minutes`);
+  }
+  if (bad.length) fail('room     a timer the run sheet sets is the time its slide names', bad);
+  else pass('room     a timer the run sheet sets is the time its slide names');
+}
+
 // ---------- published writing has its names taken out, and a Pages site is open whatever the repository (v0.64, audit 63, F58, F59) ----------
 
 {
