@@ -335,6 +335,12 @@ async function toysLeft() {
 // most, for a leader with ten minutes between meetings; the rest wait on the certificate screen, which lists what
 // is left on every step.
 const OFFERS = 2;
+// With every step done and nothing left to offer, Today used to end at the certificate (v0.125, audit 123, F111).
+// Now it offers two ways to keep going: a toy problem to pass to a colleague, which is step 5 at work, and a case to
+// read. The course overview already asks a leader further along to help at their table; this is the same help.
+const ONWARD = `<p class="follow">Would you like more? Here are two ways to keep going.</p>
+  <p><a href="#/toys">Pass a toy problem to a colleague</a> who has not started, which is step 5 at work. Each one has a Pass it on button, and takes a minute to send.</p>
+  <p><a href="#/examples">Read a case of AI at work</a>, and where a person checked it. Each takes a few minutes.</p>`;
 const stepsWords = (ms) => (ms.length === 1 ? `step ${ms[0].n}` : `steps ${ms.slice(0, -1).map((m) => m.n).join(', ')} and ${ms[ms.length - 1].n}`);
 async function followThrough(g, day, s) {
   const tasks = new Set((await loadPractice().catch(() => ({ tasks: [] }))).tasks.map((t) => t.move));
@@ -372,7 +378,7 @@ async function followThrough(g, day, s) {
   const all = tasks.size && [...tasks].every(triedOn) && (await Promise.all([...tasks].map((n) => nextFor({ n })))).every((x) => !x.open);
   const lead = fresh && warm ? "<p class=\"follow\">Before we meet, let's warm up with a toy problem. It needs no account.</p>"
     : own.length ? `<p class="follow">Let's finish what we started on ${stepsWords(own.slice(0, OFFERS))}.</p>` : '';
-  return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lead}${lines}`;
+  return `${all ? '<p>Every step is done, and thank you. <a href="#/record/certificate">Make your certificate</a></p>' : ''}${lead}${lines}${all && !lines ? ONWARD : ''}`;
 }
 
 // Start afresh, a tap from Today (v0.34), for trying the course again from the start. It asks twice before it clears anything.

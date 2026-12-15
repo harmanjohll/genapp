@@ -103,6 +103,8 @@ export async function followFlow() {
         untimed: [...main.querySelectorAll('p')].filter((x) => x.querySelector('a[href^="#/practice/move"], a[href^="#/toys/"], a[href^="#/checks/move"]') && !/\bminutes\b|\bquestions\b/.test(x.textContent)).map((x) => x.textContent.trim()),
         more: hrefs(/^#\/record\/certificate$/).length,
         done: /Every step is done/.test(main.textContent),
+        // Two ways to keep going, once nothing is left to offer (v0.125, audit 123, F111).
+        onward: Boolean(main.querySelector('a[href="#/toys"]') && main.querySelector('a[href="#/examples"]')),
         text: main.innerText,
       };
     });
@@ -200,7 +202,15 @@ export async function followFlow() {
     }]);
     ahead.push([() => visit({ group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: { 1: DATES.days[2], 2: DATES.days[2] } }, `?on=${dayAfter(DATES.days[2])}`), (got) => {
       if (JSON.stringify(got.further) !== '[3,4]') problems.push(`with Go further opened on steps 1 and 2, Today offers it on ${JSON.stringify(got.further)}; want [3,4]`);
+      if (got.onward) problems.push('with Go further still to open, Today also offers the two ways to keep going');
     }]);
+    // Everything done and opened, a week before Day 1 and after the last session: two ways to keep going (v0.125, F111).
+    const everything = { group: 'days', ...done([1, 2, 3, 4, 5]), ...passed, further: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [n, EARLIER])) };
+    for (const on of [dayAfter(DATES.days[0], -7), dayAfter(DATES.days[DATES.days.length - 1])]) {
+      ahead.push([() => visit(everything, `?on=${on}`), (got) => {
+        if (!got.done || !got.onward || got.toys || got.further.length || !/Would you like more\? Here are two ways to keep going\./.test(got.text)) problems.push(`on ${on}, with everything done, Today offers ${JSON.stringify({ ...got, text: got.text.slice(0, 300) })}; want the certificate and two ways to keep going`);
+      }]);
+    }
     // Before the first session, with the first toy problem passed: the next one leads instead.
     const [t1, t2] = toys;
     ahead.push([() => visit({ group: 'chats', toys: { [t1.id]: [{ at: `${dayAfter(DATES.chats[0], -2)}T02:00:00.000Z`, score: t1.of, of: t1.of, picks: [], v: 'x' }] } }, `?on=${dayAfter(groups.chats[0].date, -1)}`), (got) => {

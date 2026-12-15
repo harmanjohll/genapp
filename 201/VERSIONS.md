@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.125 (15 Dec 2026): two ways to keep going, once everything is done
+
+- For a leader already ahead (audit 123, F111). With every step done, every toy problem passed and every Go further opened, Today offered the certificate and the plans, and nothing deeper.
+- Now Today asks whether we would like more, and offers two ways to keep going. We can pass a toy problem to a colleague who has not started, which is step 5 at work. Or we can read a case of AI at work, and where a person checked it.
+- The course overview already asks a leader further along to help at their table; this is the same help, between sessions. Harman's question on the review list asks whether these are the right two.
+
+Try it: #/toys
+
 ## v0.124 (15 Dec 2026): each step's examples are back
 
 - For a keen leader looking for more (audit 123, F110). Since v0.69, when moves became steps, every case on the examples page had lost its step. Each step's filter said 0, and the steps page stopped linking the cases.
