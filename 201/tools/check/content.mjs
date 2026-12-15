@@ -408,6 +408,12 @@ export const REVIEW = (() => {
   const part = (title) => (spread.split(/^### /m).find((s) => s.startsWith(title)) || '');
   if (!ONLY.test(part('One colleague tries it'))) bad.push('the picture of what happens once it is live no longer says the first colleague is told it takes made up data only');
   if (!/what never goes in/.test(part('Four lines of help'))) bad.push('the picture of what happens once it is live no longer has the help say what never goes in');
+  // v0.140 (audit 138, F124): the message we send says what the test asks of our colleague, and that a no is welcome.
+  const message = (task.split('\n').find((l) => /^> To our colleague: /.test(l)) || '');
+  const wants = [[ONLY, 'that it takes made up data only'], [/about \[[^\]]+\]|\bminutes\b/, 'about how long it takes'], [/\bOn \[day\]/, 'when we will ask'],
+    [/saved you time or added to your load/, 'what we will ask'], [/A no helps me as much as a yes/, 'that a no is welcome'], [/appraisal/, 'that it stays out of any appraisal']];
+  if (!message) bad.push("step 5's task has no message for our colleague, a line that opens > To our colleague:");
+  else for (const [re, what] of wants) if (!re.test(message)) bad.push(`step 5's message to our colleague no longer says ${what}`);
   if (bad.length) fail('data     a tool we pass on carries our data line to whoever gets it', bad);
   else pass('data     a tool we pass on carries our data line to whoever gets it');
 }

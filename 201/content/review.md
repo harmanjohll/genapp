@@ -156,6 +156,7 @@ Needed: first session
 Shows at: #/practice
 Needed: step 1
 
+- New in v0.140. Step 5's task now has a message to copy for the colleague who tests our tool, in my words. It says how long the test takes, when we will ask, what we will ask, and that a no helps as much as a yes. Shall it suggest ten minutes, as it does now?
 - Are the Safe data and Real work lines on each task the lines you would draw?
 - Could a leader new to AI finish each task in about 15 minutes?
 - Where to switch off training in four tools was checked on 12 Dec 2026. Settings move, so please try one.

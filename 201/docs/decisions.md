@@ -941,7 +941,7 @@ The order: v0.134 draws the run sheet at once and adds the list as its decks arr
 
 ## 114. Audit 138, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.139 is done.
+Now: A plan for its round, under way; v0.139 and v0.140 are done.
 
 Audit 138 led with the teacher on the receiving end, the colleague who tests a leader's build in step 5. Step 5's slide asks whether it saved them time or added to their load, and says a request from us is hard to turn down. Day 3 and Chat 6's Before line asked "did it help you?" instead, and since v0.138 it shows in five places (F123). The colleague also gets a link with no words on how long the test takes, what we will ask, or that a no is welcome (F124). The review file did not explain how a bullet asks Harman a question (F125).
 
