@@ -46,7 +46,7 @@ The course
 - Some slides ask before they tell, and motion never carries meaning alone (45, 48).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
-- Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card (98).
+- Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card. Step 4's notes give the facilitator the evidence of a full week (98, 99).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
@@ -784,7 +784,7 @@ From v0.103, the slide's task names both lengths, 45 minutes on a full day or 30
 
 ## 96. Audit 103, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.104 and v0.105 are done.
+Now: A plan for its round, under way; v0.104 to v0.106 are done.
 
 Audit 103 led with the teacher on the receiving end. The course asks about a teacher's load at four points, and asks what comes off their plate as well as what goes on. Two gaps remain. A tool reaches its first colleague with no data line, though two of step 5's example jobs help only with real names (F95). And the plans page asks only what we add at day 60 (F96). Two slides also state what research could back: the worth of a guide (F97), and how full a teacher's week is (F98).
 
@@ -805,3 +805,11 @@ Now: Holds.
 Audit 103 found the plans page asked only which routine we would change at day 60 (F96). Step 4's sketch and card ask what gets lighter, and what we take off a teacher's plate in return, but a leader meets the plans page between sessions. People tend to miss changes that take something away unless asked (Adams and others, Nature, 2021). Step 5's slide on help for a colleague also gave no evidence that help matters (F97).
 
 From v0.105, the day 60 prompt asks which teacher or admin routine will get lighter. Step 5's slide cites the Education Endowment Foundation's trial in England: 259 science teachers given ChatGPT with a guide spent about a third less time planning, with the quality held. It was checked by web search on 15 Dec 2026, and Harman is asked to open the report once. Security: no change.
+
+## 99. The evidence of a full week, in step 4's notes (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Step 4's notes said a new role lands on teachers whose weeks are already full, with no source (audit 103, F98). Our own teachers' figures exist.
+
+From v0.106, the notes cite TALIS 2024 through MOE's release: our lower secondary teachers reported about 47 hours a week, against an OECD average of 41. They also cite MOE's reply in Parliament on 4 Nov 2025, that schools may pace new system wide initiatives and defer them if needed, so a leader may start a lead teacher's role small. Both were checked by web search on 15 Dec 2026, through search summaries, and Harman is asked to open them once. Security: no change.

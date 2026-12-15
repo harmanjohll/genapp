@@ -272,6 +272,7 @@ Needed: step 4
 - The opening slide on what happened at school (v0.23). Is ten minutes the right time for the room's stories?
 - Slide 9 now asks first (v0.29): what happens to a student's gains when the tool is taken away, before the OECD's finding. Are the three wrong answers fair guesses?
 - New in v0.71. The day 60 card asks what we will take off our teachers' plate in return for bringing them with us.
+- New in v0.106 (audit 103, F98). The notes on lead teachers now give the evidence of a full week: about 47 hours in TALIS 2024, against an OECD average of 41, and MOE's reply that schools may pace new initiatives. Please open both once. Shall a leader hear the figure on the slide, or only from us?
 
 ## sessions/move5.md
 
