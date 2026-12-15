@@ -2,6 +2,18 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.84 (15 Dec 2026): Today follows through after a session
+
+- For a leader with ten minutes between meetings, the morning after a session (audit 83, F79). Today used to move on at once to the coming session's steps, so what we had just met dropped out of sight. After Day 1, it offered steps 3 and 4, which we had not met yet.
+- Now What comes next leads with the steps our sessions have met, the last session's first: Let's follow through on steps 1 and 2. Each shows its next thing, the practice task and then the knowledge check. Once those are done, Today offers the coming session's steps, then a toy problem.
+- Two offers at most. When more is left, one link opens the certificate screen, which lists what is left on every step. Once all five are done, Today offers the certificate.
+- The certificate said five moves in two places, left over from the rename in v0.69. It now says five steps. The check on it read its words for hyphens and banned words but not for the step rule; now it does.
+- A check walks Today through 28 dates in both groups, on a fresh phone and with progress, and fails if Today offers a step no session has met, more than two things, or the wrong lead line.
+- Audit 83 ships with this version: it plans v0.84 to v0.88.
+- To see a later day, add a preview date to the address: `?group=days&on=2027-02-24#/today` is the day after Day 1, and `?group=days&on=2027-03-03#/today` the day after Day 2.
+
+Try it: #/today
+
 ## v0.83 (15 Dec 2026): a plain meaning beside each special word
 
 - For a leader who meets a word for the first time (audit 68's open rule, decision 63). On every screen of course content, the first use of each word from Words we use has a dotted line under it. Tap it, and its plain meaning shows in brackets right beside it; tap again to hide it.
