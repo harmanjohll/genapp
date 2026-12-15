@@ -15,6 +15,7 @@ The way we work
 - The checks open every screen, with a cap worked out from the size of the course (40).
 - What holds now opens this log, each decision has a Now line, and a module exports only what another file uses (70).
 - The checks read every session date from the schedule, so moving a session moves every check with it (107).
+- The review list names any slip in the schedule's dates, times and steps, since an edit on a phone runs no checks (108).
 
 Data and safety
 
@@ -869,7 +870,7 @@ Under wide spacing, some drawn words on the course at a glance still run into ea
 
 ## 106. Audit 113, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.114 to v0.117 are done.
+Now: A plan for its round, and done: v0.114 to v0.118. With no answers from Harman yet, v0.118 had the review list read the schedule (decision 108), since a date he sets on his phone runs no check.
 
 Audit 113 led with the future maintainer. Moving every session a week later, as Harman will once dates are set, failed eleven checks that have nothing to do with the edit (F102). Three only said something timed out; the rest blamed the app. `MAINTAIN.md` had drifted on times, and said nothing about adding a picture (F103). The drawing code repeats its boxes and arrows (F104), and the checks creep past five minutes (F105).
 
@@ -884,3 +885,13 @@ Audit 113 moved every session a week later, as Harman will once the dates are se
 From v0.115, the checks read each session date from `content/schedule.md`, through the same reader the app uses. Every other date in them is worked out from those, such as the day before a showcase. A check fails any date written into the checks by hand, unless its line ends `// not a session date`. That marks test data, such as a made up calendar file.
 
 With every session a week later, all 2779 checks passed. With every session 36 days later, which changes the weekdays and crosses months, they passed again. Security: no change.
+
+## 108. The review list reads the schedule (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 113 asked whether Harman will set the session dates himself on GitHub. An edit there goes live with no check run, so we tried the slips a phone invites. A day the month does not have, such as 31 Feb, showed as 3 Mar. A short year left the session with Date to be set, moved to the end. A wrong month put Day 2 ahead of Day 1, and a step 6 was dropped, each without a word.
+
+From v0.118, the date reader turns a day the month does not have into no date. The review list names each slip beside the schedule, with what leaders see instead. It looks for a date or a time that did not read, and a session dated before the one above it. It also looks for a step past 5, a group with no Code, and two sessions with one name. A blank date, or a time with no number in it such as all afternoon, is taken as meant.
+
+The checks break the schedule each of those seven ways and want each named once. Security: no change.

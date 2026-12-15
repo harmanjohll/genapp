@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk } from './lib.mjs';
+import { require, HERE, APP, SKIP_DIRS, EXEMPT_MD, pass, fail, writingProblems, clip, moveWords, otherSteps, longSentences, markdownText, walk, DATES, dayAfter, cell } from './lib.mjs';
 
 for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')]) {
   const rel = relative(APP, file);
@@ -393,7 +393,7 @@ export const REVIEW = (() => {
   const bad = [];
   const { problemsIn } = await import(pathToFileURL(join(APP, 'assets/lint.js')).href);
   const read = (p) => readFileSync(join(APP, 'content', `${p}.md`), 'utf8');
-  const paths = ['checks', 'toys', 'diagrams', 'practice', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
+  const paths = ['checks', 'toys', 'diagrams', 'practice', 'schedule', ...readdirSync(join(APP, 'content/sessions')).filter((f) => f.endsWith('.md')).map((f) => `sessions/${f.replace(/\.md$/, '')}`)];
   for (const p of paths) for (const x of problemsIn(p, read(p))) bad.push(`content/${p}.md: ${x}`);
   const broken = [
     ['toys', read('toys').replace(/^Goes: 2$/m, 'Goes: 9'), /^Item \d+ under "Where does it go\?" did not read/],
@@ -402,6 +402,22 @@ export const REVIEW = (() => {
     ['diagrams', read('diagrams').replace(/^### Plan\n[^\n]*\n/m, ''), /takes 6 parts under ### headings, and this has 5/],
     ['practice', read('practice').replace(/^Step: 1$/m, 'Stpe: 1'), /^"Spar with a draft before it goes out" did not read/],
     ['sessions/move3', read('sessions/move3').replace('Picture: loop', 'Picture: Loop'), /^The line "Picture: Loop" names no picture/],
+    // The schedule, as Harman might slip on a phone once the dates are set (v0.118). Each break sets one cell of a row,
+    // so it holds whatever the schedule says now: cells are 1 Session, 2 Date, 3 Time, 4 Place, 5 Steps.
+    ...(() => {
+      const s = read('schedule');
+      const set = (name, i, v) => s.replace(new RegExp(`^\\| ${name} \\|.*$`, 'm'), (l) => l.split('|').map((c, j) => (j === i ? ` ${v} ` : c)).join('|'));
+      const d2 = cell(DATES.days[1]);
+      return [
+        ['schedule', set('Day 2', 2, d2.replace(/ 20(\d\d)$/, ' $1')), /^Day 2, under "Three day group", has the date "[^"]+", which did not read/],
+        ['schedule', set('Day 2', 2, `31 Feb ${d2.slice(-4)}`), /^Day 2, under "Three day group", has the date "31 Feb \d{4}", which did not read/],
+        ['schedule', set('Day 2', 2, cell(dayAfter(DATES.days[0], -1))), /^Day 2, under "Three day group", falls on .*, before Day 1 above it/],
+        ['schedule', set('Day 1', 5, '1, 6'), /^Day 1, under "Three day group", names step 6/],
+        ['schedule', set('Day 1', 3, '8.30 to 4.30'), /^Day 1, under "Three day group", has the time "8\.30 to 4\.30", which a calendar cannot read/],
+        ['schedule', s.replace(/^Code: days\n/m, ''), /^"Three day group" has no Code line/],
+        ['schedule', set('Day 3', 1, 'Day 2'), /^Two sessions under "Three day group" are called Day 2/],
+      ];
+    })(),
   ];
   for (const [p, src, want] of broken) {
     const got = problemsIn(p, src);

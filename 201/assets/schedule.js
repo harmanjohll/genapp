@@ -5,14 +5,16 @@ import { sections, fields, table } from './md.js';
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
-// "9 Mar 2027" or "9 March 2027" to "2027-03-09". Anything else gives null.
-function parseDate(text) {
+// "9 Mar 2027" or "9 March 2027" to "2027-03-09". Anything else gives null, and so does a day the month does not
+// have, such as 31 Feb, which showed as 3 Mar until v0.118. The review list names a date that gives null (lint.js).
+export function parseDate(text) {
   const m = String(text).trim().match(/^(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})$/);
   if (!m) return null;
   const month = MONTHS[m[2].toLowerCase()];
   const day = Number(m[1]);
   if (!month || day < 1 || day > 31) return null;
-  return `${m[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  const iso = `${m[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso ? iso : null;
 }
 
 // Today in Singapore, or a preview date from ?on=2027-03-09.
