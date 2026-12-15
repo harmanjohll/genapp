@@ -2,7 +2,7 @@
 
 Status: PROVISIONAL
 
-Ten pictures of the big ideas in the course, from an agent's loop to what this app keeps on our phone. Each one builds a part at a time, so let's tap through at our own pace, and go back whenever we like.
+Eleven pictures of the big ideas in the course, from an agent's loop to what this app keeps on our phone. Each one builds a part at a time, so let's tap through at our own pace, and go back whenever we like.
 
 ## What keeps an agent going?
 
@@ -158,6 +158,30 @@ What it keeps about us between conversations, like the auntie who knows our usua
 ### A Project
 Tag: much like an AIBot
 A Project bundles instructions, skills and documents for one piece of work. In concept it is much like an AIBot with a knowledge base and a system prompt, so what we learn on one carries over to the other.
+
+## How does a skill pass between three of us?
+
+Id: relay
+Step: 4
+Taught in: #/slides/move4/7
+
+Three of us take three roles, in the relay from the 101's Card D. Each passes the skill on, and what we find goes back into it. Made up events and public pages only, please, with no letter that names a parent, a student or a member of staff. The same build with official documents is an AIBot, on the AIBots platform.
+
+### The Maker
+Tag: builds it, hands it on
+The Maker builds a parent letter skill with the practice page's prompts. Then they hand it on without a word of explanation, since where the next person gets stuck is what the skill still needs.
+
+### The User
+Tag: runs it, adds a fact
+The User runs the skill on a made up letter about a science fair on 14 March. Then they add one fact: a wet weather plan, indoors if it rains. Does the skill keep up?
+
+### The Governor
+Tag: looks for the risk
+The Governor asks the AI what in the draft is sensitive, and what should never go into a general AI tool. Then they ask for the strongest case against sending it at all.
+
+### The next draft
+Tag: back to the Maker
+Where the User got stuck, and what the Governor caught, both go back to the Maker for the skill's next draft. If there is time, we swap roles and go round again.
 
 ## How do we put a tool live?
 

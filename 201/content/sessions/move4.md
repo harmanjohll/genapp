@@ -92,6 +92,8 @@ Made up events and public pages only, please, and no letter that names a parent,
 
 [The practice task, with the prompts to copy](#/practice/move4)
 
+Picture: relay
+
 Notes: The relay in threes, from the 101's Card D. Keep connectors and agents on the facilitator's account. Table helpers, please make sure each Maker hands over the skill without explaining it, since where the User gets stuck is what the skill still needs. Swap roles if there is time.
 
 ---

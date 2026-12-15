@@ -17,7 +17,7 @@ import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
 
 const HEAD = /^(Id|Step|Move|Taught in):\s*(.+)$/;
-export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, ship: 5, spread: 5, trace: 5 };   // how many steps each drawing has room for
+export const SHAPES = { loop: 6, layers: 5, data: 4, breach: 4, voice: 5, needs: 4, relay: 4, ship: 5, spread: 5, trace: 5 };   // how many steps each drawing has room for
 
 function parseDiagram(sec) {
   const [head, ...blocks] = sec.body.split(/^###\s+/m);
@@ -218,7 +218,29 @@ function voiceSvg(steps, at) {
     </svg>`;
 }
 
-const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, voice: voiceSvg, needs: needsSvg, ship: shipSvg, spread: spreadSvg, trace: traceSvg };
+// A skill passed round three of us (v0.112): the Maker, the User and the Governor on a ring, each handing it on, and
+// what they found going back to the Maker for the next draft, named in the middle of the ring.
+function relaySvg(steps, at) {
+  const [maker, user, governor, next] = steps;
+  const pill = (k, cx, cy, w, s) => `
+    <g class="dg-node ${state(k, at)}" data-step="${k}"><rect x="${cx - w / 2}" y="${cy - 26}" width="${w}" height="52" rx="16"></rect><text x="${cx}" y="${cy - 3}" text-anchor="middle">${esc(s.label)}</text>${s.tag ? `<text class="dg-tag" x="${cx}" y="${cy + 17}" text-anchor="middle">${esc(s.tag)}</text>` : ''}</g>`;
+  const arrow = (k, d) => `<path class="dg-arrow ${state(k, at)}" data-step="${k}" d="${d}" pathLength="100" marker-end="url(#dg-head)"></path>`;
+  return `
+    <svg class="dg-svg" viewBox="0 30 340 262" role="img" aria-labelledby="dg-t-relay" focusable="false">
+      <title id="dg-t-relay">A skill passed round three of us: ${esc([maker, user, governor].map((s) => s.label).join(', '))}, then ${esc(next.label.toLowerCase())}, ${esc(next.tag || '')}.</title>
+      <defs><marker id="dg-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0L10 5L0 10z"></path></marker></defs>
+      <circle class="dg-ring" cx="170" cy="175" r="110"></circle>
+      ${arrow(2, 'M254.3 104.3A110 110 0 0 1 278.3 194.1')}
+      ${arrow(3, 'M225 270.3A110 110 0 0 1 115 270.3')}
+      ${arrow(4, 'M61.7 194.1A110 110 0 0 1 85.7 104.3')}
+      <g class="dg-label ${state(4, at)}" data-step="4"><text x="170" y="160" text-anchor="middle">${esc(next.label)}</text>${next.tag ? `<text class="dg-tag" x="170" y="180" text-anchor="middle">${esc(next.tag)}</text>` : ''}</g>
+      ${pill(1, 170, 65, 190, maker)}
+      ${pill(2, 262, 230, 148, user)}
+      ${pill(3, 78, 230, 148, governor)}
+    </svg>`;
+}
+
+const DRAW = { loop: loopSvg, layers: layersSvg, data: dataSvg, breach: breachSvg, voice: voiceSvg, needs: needsSvg, relay: relaySvg, ship: shipSvg, spread: spreadSvg, trace: traceSvg };
 
 // A picture drawn whole, for a slide (v0.44): the drawing with words for a screen reader, and a link to step
 // through it. The ids inside carry the slide's own prefix, so the picture can sit on a page beside another.
