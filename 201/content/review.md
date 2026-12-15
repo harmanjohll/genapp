@@ -13,6 +13,7 @@ Needed: first session
 
 - Every date, time and place is a placeholder for now. Are they right for both groups?
 - Is each Before line the task you would set?
+- New in v0.99. This page is public, and each place will soon sit beside its date and time. Once the venues are known, shall it name them, or say In your invitation?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
 - New in v0.84. The day after a session, Today now leads with the steps it works on, each with its next thing, two at most, before the coming session's. Is that the order you want?
 
@@ -35,7 +36,8 @@ Needed: first session
 - Day 3 has one deck, so its build starts before lunch. Is that right?
 - Day 3 ends with an hour to get ready for the showcase. Would you rather give that hour to building?
 - New in v0.57. Each day and each step's coffee chat now closes with the knowledge checks waiting on Today, since audit 56 found the room never mentioned them (F55). The showcases close on their own slides, so they do not; from v0.97, Chat 1 closes as a coffee chat does. Is that how you would close?
-- New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run?
+- New in v0.99. Until we move to Cloudflare, anyone watching the public relay can see a room's anonymous answers, and could add fake ones. The console now warns when the answers outnumber the phones in the room. Is that acceptable for Chat 1, with the live room as an extra we can drop?
+- New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run, with the opening's walking out poll before the build?
 - New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
 
 ## course/index.md

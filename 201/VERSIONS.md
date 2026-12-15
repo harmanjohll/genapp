@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.99 (15 Dec 2026): a stranger in the room, named on the console
+
+- For the facilitator (audit 98, F92). The relay is public, so a stranger who reads our code could add answers to a poll, and nothing on the console would say so.
+- Now, when a poll has far more answers than phones in the room, the console says so under the results, and asks us to open another room, with a new code.
+- The relay check now asks us to run it from a phone on the leaders' wifi as well, since the laptop may be on another network (F94).
+- Two new questions for Harman put twelve on pages needed for Chat 1, so the review card now says that the first ten show.
+- Audit 98 ships with this version: it plans v0.99 to v0.103.
+
+Try it: #/host
+
 ## v0.98 (15 Dec 2026): the questions needed soonest come first
 
 - For Harman, with 46 questions waiting on the review list. Ten are on pages needed for Chat 1; the newest came first, so those ten were mixed in with the rest.

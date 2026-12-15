@@ -19,7 +19,7 @@ Data and safety
 
 - While there is no server, nothing personal leaves the phone (5).
 - The journal is private and shares by copy only (12). Plans, showcase cards, checks, toy problems and practice ticks stay on the phone and travel in the backup (18, 22, 24, 29, 51, 52, 53).
-- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept. After a drop, the phones come back spread over two seconds, so the public relay is not hit all at once (85, 86).
+- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept. After a drop, the phones come back spread over two seconds, so the public relay is not hit all at once. When a poll has far more answers than phones in the room, the console says a stranger may have our code, and to open another room (85, 86, 91).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
@@ -729,4 +729,20 @@ Now: Holds.
 Writing up v0.94 to v0.97 for Harman, we counted 46 questions waiting on the review list. Ten are on pages needed for Chat 1 on 14 Jan; 31 can wait until Chat 2 on 28 Jan. Newest first put the Chat 1 questions among the rest, so a sitting of ten minutes might answer what could wait.
 
 From v0.98, the questions come in the order their pages are needed, newest first within a date, as the pages below them already do. The card says how many are needed by the next session, and for which, and shows all of them, up to ten; at least five show, and the rest fold. Security: no change.
+
+## 90. Audit 98, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.99 is done.
+
+Audit 98 led with the data and security officer, a month before Chat 1. Nothing a leader writes reaches the relay, and the live check proves with forged messages that a phone shows no stranger's words. Three gaps remain. The console counts any answer with a well formed id, and gives no sign when strangers add some (F92). The public schedule will soon name each venue (F93). And the relay check tests the laptop's network, which may not be the leaders' wifi (F94).
+
+The order: v0.99 adds the console's warning and a line on checking from a phone; v0.100 is kept for Harman's answers, his ten questions for Chat 1 first; v0.101 walks Chat 1 through the console, held by a check; v0.102 is for what the others find; v0.103 is kept for his review. Then audit 103, led by the teacher on the receiving end. Security: v0.99 lowers the harm a stranger on the public relay can do unseen.
+
+## 91. A stranger in the room, named on the console (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Decision 14 put the live room on a public relay, where anyone can read a room or send to it, since only anonymous numbers travel. Audit 98 found the gap is the facilitator's (F92): a stranger could add hundreds of answers to a poll on the big screen, and nothing would say so.
+
+From v0.99, the console counts as phones only those that say hello, as every phone does every 25 seconds; an answer alone no longer counts. Once the room has settled for five seconds, a poll with more answers than the phones, plus a tenth and three, shows a line under its results. It gives both counts, says someone outside may have our code, and asks the facilitator to open another room, with a new code. How live rooms work says the same. The live check sends 60 answers from outside and waits for the line, and checks it stays empty with one answer a phone. The relay check's card also asks for a check from a phone on the leaders' wifi (F94). Security: it lowers what a stranger can do unseen; nothing new is sent or kept.
 

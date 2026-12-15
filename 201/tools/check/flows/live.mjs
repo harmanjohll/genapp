@@ -99,6 +99,7 @@ export async function liveFlow() {
         onStatus(st) { if (st === 'open') { sim.opens.push(Date.now()); sim.conn.send({ t: 'hi', v }); } },
         onMessage(m) { sim.states.push({ at: Date.now(), m }); if (m.roll) sim.conn.send({ t: 'hi', v }); },
       });
+      sim.beat = setInterval(() => { if (sim.conn.ready) sim.conn.send({ t: 'hi', v }); }, 25000);   // as a phone does (HELLO_EVERY)
       sims.push(sim);
     }
     await until(() => sims.every((x) => x.states.some((s) => s.m.n === 3)), 10000, 'not every simulated phone reached slide 3');
@@ -112,6 +113,8 @@ export async function liveFlow() {
     await until(async () => new RegExp(`^${total} answers`).test((await hp.textContent('.result-total')).trim()), 10000, `the console did not count ${total} answers`);
     const counts = await hp.$$eval('.result-count', (els) => els.map((e) => Number(e.textContent.split(',')[0])));
     if (counts.join() !== expected.join()) problems.push(`the console counts ${counts.join()}, want ${expected.join()}`);
+    // One answer from each phone in the room raises no alarm (v0.99, audit 98, F92).
+    if ((await hp.textContent('#host-warn')).trim()) problems.push(`with one answer a phone, the console warns: ${await hp.textContent('#host-warn')}`);
 
     // Show results: every phone sees the room.
     let t0 = Date.now();
@@ -292,6 +295,16 @@ export async function liveFlow() {
     if ((await hp.inputValue('#copy-fallback textarea')) !== copied) problems.push('the results to copy by hand differ from the copied ones');
     if (!/select the text/.test(await hp.textContent('#copy-status'))) problems.push('a refused copy gave no message');
 
+    // A stranger who reads our code on the public relay adds 60 answers, and never says hello: the console names it,
+    // and says what to do (v0.99, audit 98, F92). The console waits five seconds after it connects before it compares,
+    // and the reload above was moments ago, so the warning can take up to its ten second refresh.
+    const outsider = joinRoom({ code, role: 'phone', url: relay });
+    await until(() => outsider.ready, 5000, 'the outsider never connected');
+    for (let i = 0; i < 60; i++) outsider.send({ t: 'vote', v: `outsider${String(i).padStart(2, '0')}`, deck: 'move1', n: 11, c: 0 });
+    await until(async () => /someone outside may have our code/.test(await hp.textContent('#host-warn')), 15000, `60 answers from outside raised no warning on the console: "${await hp.textContent('#host-warn')}"`);
+    if (!new RegExp(`^${total + 60} answers on this poll, from ${total} phones in the room`).test((await hp.textContent('#host-warn')).trim())) problems.push(`the console's warning reads "${await hp.textContent('#host-warn')}"`);
+    outsider.close();
+
     // The last slide offers the next slides; carrying on keeps the room and its code, and everyone follows.
     if (await hp.locator('[data-next-deck]').count()) problems.push('the next slides are offered before the last slide');
     await next(12);
@@ -323,7 +336,7 @@ export async function liveFlow() {
   } catch (e) {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
-  for (const x of sims) x.conn.close();
+  for (const x of sims) { clearInterval(x.beat); x.conn.close(); }
   await hostCtx.close();
   await phoneCtx.close();
   await screenCtx.close();
