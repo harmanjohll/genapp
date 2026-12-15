@@ -408,68 +408,19 @@ html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
   border-top: 1px solid var(--line);
 }
 .slide-nav .button { min-width: 6rem; }
-/* v0.132 (audit 128): on a poll, the console's bar carries Show results and the count of answers, so the control
-   is always in reach, as a presenter's bottom menu keeps it. The bar holds the slide nav, which no longer sticks alone. */
-.host-bar {
-  position: sticky;
-  bottom: 0;
-  margin: 0 calc(var(--space) * -1);
-  background: var(--paper);
-  border-top: 1px solid var(--line);
-}
+
 .host-bar .slide-nav { position: static; margin: 0; border-top: 0; }
-.poll-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0.75rem var(--space) 0;
-}
-.poll-count { color: var(--ink-soft); font-weight: 600; }
-html:has(.poll-bar) { scroll-padding-bottom: 10rem; }
+
 .slide-count { color: var(--ink-soft); font-weight: 600; }
 
 /* ---------- v0.7: live sessions ---------- */
 
-.live-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  font-weight: 600;
-}
-.live-dot { flex: none; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #8a948f; }
-.live-dot[data-state="open"] { background: var(--accent); box-shadow: 0 0 0 3px #cfe3dd; }
 #room-code { max-width: 12rem; font-size: var(--step-2); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
 .help { margin: 0.4rem 0 0.6rem; color: var(--ink-soft); }
 .aside { margin-top: 2rem; }
 
-.join-line { font-size: var(--step-1); }
-.room-code {
-  display: inline-block;
-  padding: 0 0.5rem;
-  border-radius: 6px;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: var(--step-2);
-  font-weight: 700;
-  letter-spacing: 0.15em;
-}
-
 .results { margin: 1rem 0; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .results h2 { margin: 0 0 0.6rem; font-size: var(--step-1); }
-.result-list { list-style: none; margin: 0; padding: 0; }
-.result-list li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; margin: 0 0 0.9rem; }
-.result-name { font-weight: 600; }
-.result-count { font-weight: 600; font-variant-numeric: tabular-nums; }
-.result-bar { grid-column: 1 / -1; height: 0.75rem; border-radius: 999px; background: #e7e3d8; overflow: hidden; }
-.result-bar svg { display: block; width: 100%; height: 100%; }
-.result-bar rect { fill: var(--accent); }
 
 /* Ask first (v0.29): the question before the content, and the answer marked in words as well as colour. */
 .ask-answer { margin: 1.25rem 0 0; }
@@ -518,10 +469,9 @@ html:has(.poll-bar) { scroll-padding-bottom: 10rem; }
 @keyframes pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes glow { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
-.result-total { margin: 0; color: var(--ink-soft); }
+
 .host-slide .notes { margin: 0.75rem 0 1rem; }
-.next-up { margin: 0 0 1.25rem; color: var(--ink-soft); }
-.join-fold { margin: 0 0 0.75rem; }
+
 .runsheet-before { margin: 1rem 0 0; }
 .runsheet-before li { margin: 0 0 0.75rem; }
 #live-slide .slide { padding-bottom: 0.5rem; }
@@ -540,9 +490,7 @@ html:has(.poll-bar) { scroll-padding-bottom: 10rem; }
 /* ---------- v0.10: joining by QR code, the screen view, results side by side ---------- */
 
 .qr { display: block; flex: none; width: 9rem; height: 9rem; }
-.join-box { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.join-box > div { flex: 1 1 16rem; }
-.join-box .join-line { margin: 0 0 0.75rem; }
+
 .join-box .actions { margin: 0 0 0.5rem; }
 
 .compare { margin: 0 0 0.5rem; }
@@ -552,7 +500,6 @@ html:has(.poll-bar) { scroll-padding-bottom: 10rem; }
 .compare td .result-count { display: block; }
 .compare td .result-bar { display: block; margin-top: 0.3rem; }
 .compare tfoot th, .compare tfoot td { border-top: 1px solid var(--line); border-bottom: 0; color: var(--ink-soft); }
-.result-yours { margin: 0.6rem 0 0; color: var(--ink-soft); }
 
 /* The screen view goes on a projector: type grows with the screen, and the app's bar and footer step aside. */
 html[data-view="screen"] { font-size: clamp(100%, 1.45vw, 190%); }
@@ -562,19 +509,16 @@ html[data-view="screen"] main { max-width: 120rem; padding: 1.5rem 2rem 2rem; }
 .screen { display: grid; gap: 1.5rem 3rem; }
 @media (min-width: 50rem) { .screen { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
 .screen h1, .screen .slide h1 { font-size: 2.3rem; }
-html[data-view="screen"] .live-bar { padding: 0; border: 0; background: none; color: var(--ink-soft); font-size: 0.85rem; }
+
 .screen .results { margin-top: 0.5rem; padding: 0.75rem 1rem; }
 .screen .compare th, .screen .compare td { padding: 0.3rem 1rem 0.4rem 0; }
 .screen .compare tbody th { white-space: nowrap; }
 .screen .slide { padding-bottom: 1rem; }
 .screen .slide-body, .screen .poll-list { font-size: 1.4rem; }
 .screen .results h2 { font-size: 1.6rem; }
-.poll-list { margin: 1rem 0; padding-left: 1.4rem; }
-.screen-join { padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); text-align: center; }
+
 .screen-join .qr { width: 12rem; height: 12rem; margin: 0 auto 0.75rem; }
 .screen-join.big .qr { width: 20rem; height: 20rem; max-width: 100%; }
-.screen-join p { margin: 0; font-weight: 600; }
-.screen-exit { margin: 2rem 0 0; }
 
 /* ---------- v0.11: practice tasks ---------- */
 
@@ -607,30 +551,10 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .show-gate p { margin: 0 0 0.75rem; }
 .show-gate p:last-child { margin-bottom: 0; }
 
-/* ---------- v0.16: the task timer ---------- */
-.timer-box { margin: 0 0 1rem; padding: 1rem; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); background: var(--card); }
-.timer-box p { margin: 0 0 0.75rem; }
 .timer-box p:last-child, .timer-box .actions { margin-bottom: 0; }
-/* v0.102: the minutes, set before the timer starts. */
-.timer-set { display: flex; align-items: center; gap: 0.75rem; }
-.timer-set input { width: 6rem; }
-.timer-face { font-variant-numeric: tabular-nums; }
-.timer-left, .timer-up { font-size: var(--step-3); font-weight: 700; }
-.timer-up { color: var(--focus); }
-.timer-note { color: var(--ink-soft); }
-.screen-timer { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.screen-timer .timer-left, .screen-timer .timer-up { display: block; font-size: clamp(2.5rem, 4vw + 1rem, 5rem); line-height: 1.1; }
-.screen-timer .timer-note { display: block; font-weight: 600; }
 
-/* ---------- v0.17: the table map, and the next slides in the same room ---------- */
-.next-deck { margin: 1rem 0 0.25rem; }
-/* Go to another slide (v0.100): every slide of the deck, one tap each, folded under Back and Next. */
-.slide-jump { margin-top: 1rem; }
-.jump-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
-.jump-list li { margin: 0.4rem 0; }
 .jump-list .button { width: 100%; justify-content: flex-start; text-align: left; }
-.map-setup input[type=number] { max-width: 8rem; }
-.map-preview { margin-top: 1rem; }
+
 .table-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.6rem; }
 .pod { display: flex; flex-direction: column; justify-content: center; min-height: 4.5rem; padding: 0.5rem 0.6rem; border: 2px solid var(--line); border-radius: 1.25rem; background: var(--card); text-align: center; }
 .pod-n { font-weight: 700; }
@@ -647,7 +571,7 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 .h5 { background: #d9ecf6; border-color: #1f6a8f; }
 .h6 { background: #ece0f3; border-color: #6a3d86; }
 .h7 { background: #e6e6e6; border-color: #555; }
-.screen-map h2 { margin-top: 0; font-size: 2.3rem; }
+
 .screen-map .table-map { grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; }
 .screen-map .pod { min-height: 6rem; font-size: 1.5rem; }
 .screen-map .map-legend { margin-top: 1.25rem; font-size: 1.4rem; columns: 2 18rem; column-gap: 2rem; }

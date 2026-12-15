@@ -339,7 +339,7 @@ export async function weightFlow() {
     // The line came down from 250 KB to 230 KB once the screens opened now and then took their styles with them
     // (v0.60, audit 56, F57), so the next creep shows sooner.
     if (kb > 230) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 230 KB line`);
-    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js|(scored|record|pictures|review)\.css)$/.test(u));
+    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js|(scored|record|pictures|review|live)\.css)$/.test(u));
     if (early.length) problems.push(`Today loads ${early.join(', ')}, which only their own screens use`);
     got.length = 0;
     await p.click('.card.next a[href="#/live"]');
@@ -362,7 +362,7 @@ export async function weightFlow() {
     await q.click('[data-retry]');
     await q.waitForSelector('h1:has-text("Join the live session")', { timeout: 5000 }).catch(() => problems.push('Try again did not load the live room once the connection was back'));
     // Each screen opened now and then loads its own styles, and draws only once they have loaded (v0.60, audit 56, F57).
-    const SHEETS = [['#/checks/move1', 'scored'], ['#/toys/data', 'scored'], ['#/record', 'record'], ['#/record/certificate', 'record'], ['#/diagrams/voice', 'pictures'], ['#/slides/move3/4', 'pictures'], ['#/live', 'pictures'], ['#/review', 'review']];
+    const SHEETS = [['#/checks/move1', 'scored'], ['#/toys/data', 'scored'], ['#/record', 'record'], ['#/record/certificate', 'record'], ['#/diagrams/voice', 'pictures'], ['#/slides/move3/4', 'pictures'], ['#/live', 'pictures'], ['#/live', 'live'], ['#/host', 'live'], ['#/review', 'review']];
     for (const [route, name] of SHEETS) {
       const s = await ctx.newPage();
       const asked = [];

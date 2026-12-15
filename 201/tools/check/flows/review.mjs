@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail, SCHEDULE, DATES, dayAfter, shown, cell, dateOf, LATER } from '../lib.mjs';
 import { REVIEW } from '../content.mjs';
-import { newContext, axeScan, openScreen } from '../env.mjs';
+import { newContext, axeScan, openScreen, base } from '../env.mjs';
 
 // When each page is first needed, from the schedule (v0.115, audit 113, F102): the first session of all, the first to
 // teach a step, and the day 30 showcase. The list is previewed 32 days before the first session.
@@ -279,6 +279,8 @@ export async function runsheetFlow() {
   const look = async (url) => {
     await openScreen(p, `${url}`);
     await p.waitForSelector('main h1');
+    // The list before a session follows the sheet (v0.134); read the sheet once each list has taken its place.
+    await p.waitForFunction(() => [...document.querySelectorAll('[data-before-for]')].every((s) => s.dataset.ready), null, { timeout: 10000 }).catch(() => problems.push(`${url}: a list before a session never took its place`));
     return p.evaluate(() => ({
       open: [...document.querySelectorAll('.runsheet-now')].map((x) => ({ part: x.dataset.part, h: x.querySelector('h2')?.textContent.trim(), says: x.querySelector('.example-tags')?.textContent.trim() || '', top: x.querySelector('h2')?.getBoundingClientRect().top, rows: x.querySelectorAll('tbody tr').length })),
       folded: [...document.querySelectorAll('details.runsheet-later')].map((d) => ({ part: d.dataset.part, open: d.open, seen: [...d.querySelectorAll('tr, p')].filter((e) => e.checkVisibility()).length })),
@@ -309,6 +311,20 @@ export async function runsheetFlow() {
       .map((c, i) => (/^Before: /m.test(c) ? `#/slides/${d}/${i + 1}` : '')).filter(Boolean));
     const b2 = day2.before;
     if (!b2 || b2.open || b2.says !== `Before Day 2: ${want.length} things to open or set up` || b2.links.join() !== want.join()) problems.push(`on Day 2 the list of what to open reads ${JSON.stringify(b2)}; want ${want.length} things, folded, linking ${want.join(', ')}`);
+    // The sheet draws without waiting on its decks (v0.134, audit 133, F122): with step 3's deck held back, the
+    // day's table shows, and the list comes once the deck does.
+    {
+      const held = [];
+      await p.route('**/content/sessions/move3.md', (route) => { held.push(route); });
+      await p.goto(`${base}/201/?on=${DATES.days[1]}&held=1#/read/runsheet`, { waitUntil: 'domcontentloaded' });   // a new address, so the page loads afresh
+      const drawn = await p.waitForSelector('.runsheet-now tbody tr', { timeout: 8000 }).then(() => true, () => false);
+      const early = await p.evaluate(() => ({ list: !!document.querySelector('.runsheet-before'), slots: [...document.querySelectorAll('[data-before-for]')].map((x) => !!x.dataset.ready) }));
+      if (!drawn) problems.push('with step 3\'s deck held back, the run sheet does not draw: it waits on its decks before the day\'s table');
+      else if (!held.length || early.list || early.slots.join() !== 'false') problems.push(`with step 3's deck held back, the sheet shows ${JSON.stringify(early)}, with ${held.length} requests held; want the table, and its list still to come`);
+      await p.unroute('**/content/sessions/move3.md');
+      for (const r of held) await r.continue().catch(() => {});
+      if (!(await p.waitForSelector('.runsheet-now details.runsheet-before', { timeout: 10000 }).then(() => true, () => false))) problems.push('once step 3\'s deck arrives, the list before Day 2 does not follow');
+    }
     if (day2.folded.length !== 5 || day2.folded.some((f) => f.open || f.seen)) problems.push(`on Day 2 the other formats are not all folded: ${JSON.stringify(day2.folded)}`);
     if (!day2.others) problems.push('the folds have no heading to say what they are');
     await p.$$eval('details.runsheet-later', (ds) => ds.forEach((d) => { d.open = true; }));

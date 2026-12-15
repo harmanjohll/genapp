@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.134 (15 Dec 2026): the run sheet draws at once
+
+- For the facilitator, opening the run sheet on a venue's wifi (audit 133, F122). v0.131's list before a session made the sheet wait for three decks before it drew a word.
+- On slow 3G the sheet took 11.8 seconds, from 7.4 before that list. Now it draws in 7.5, and the list takes its place under the day's table at 9.8, its decks loaded together.
+- A check holds step 3's deck back: the day's table must still show, and the list must follow once the deck arrives. It failed on v0.133's run sheet.
+- Today's first load had crept past its 230 KB line, as the console's styles grew in v0.129 to v0.132. Those styles now load with the live room's screens alone, and Today loads 226 KB. Every computed style on the console, a phone in a room and the projector's view stayed the same.
+- Audit 133 ships with this version, led by the data and security officer. It plans v0.134 to v0.138, and asks Harman about the relay before Chat 1.
+
+Try it: #/read/runsheet
+
 ## v0.133 (15 Dec 2026): the notes keep to the room
 
 - For the facilitator, reading notes in front of the room (what the round found after v0.131, F118). Two notes on step 1's slides opened with how the slide was built: who asked for it, in which version, and its review.

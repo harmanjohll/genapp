@@ -930,3 +930,11 @@ Now: A plan for its round, and done: v0.129 to v0.133. With no answers from Harm
 Audit 128 led with the facilitator running the room, a month before Chat 1. On a phone, the console's notes sat below the first screen on every slide, under a join box half a screen tall, and Next left the view where it was (F115). The notes mix preparation, such as sources and check dates, with cues for the room (F116). The console does not name the next slide, as PowerPoint's Presenter View does (F117).
 
 The order: v0.129 puts the notes under each slide's title, folds the join box after each deck's first slide, and brings each new slide to the top, with this audit. v0.130 names the next slide. v0.131 moves preparation into Before lines that the run sheet gathers, unless Harman says otherwise. v0.132 takes what the round finds. v0.133 is kept for Harman's answers. Then audit 133, led by the data and security officer. Security: the notes and Before lines stay on the console and the run sheet, and nothing in this round sends anything new over the relay.
+
+## 113. Audit 133, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round, under way; v0.134 is done.
+
+Audit 133 led with the data and security officer, thirty days before Chat 1. Nothing a leader writes reaches the relay, and no version this round added a host or a saved key. The live room rides HiveMQ's public broker, which HiveMQ says is not for production (F119). Leaders are not told that GitHub logs each visitor's internet address, or that the relay sees a phone's (F120). One line calls the public relay "its own" (F121). And v0.131's list before a session made the run sheet wait on three decks: 11.8 seconds on slow 3G, from 7.4 (F122).
+
+The order: v0.134 draws the run sheet at once and adds the list as its decks arrive, with this audit. v0.135 tells leaders what the host and the relay see, and names the relay plainly. v0.136 puts the relay check on the list before each session. v0.137 takes what the round finds. v0.138 is kept for Harman's answers. Then audit 138, led by the teacher on the receiving end. Security: the move to Cloudflare, and what step 5 teaches about tools for students, both wait for Harman's word.
