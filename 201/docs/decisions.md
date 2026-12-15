@@ -50,6 +50,7 @@ The course
 - Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card. Step 4's notes give the facilitator the evidence of a full week (98, 99).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
+- A reader who widens the spacing of letters, words and lines loses no word, on a screen or in a drawing. Where drawn words then run into each other, each drawing's parts in words reflow below it (105).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
 
 ## 1. Host on GitHub Pages first (12 Dec 2026, Harman)
@@ -833,7 +834,7 @@ From v0.108, a question that a yes can answer has Answer yes beside its fold. On
 
 ## 102. Audit 108, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.109 and v0.110 are done.
+Now: A plan for its round, under way; v0.109 to v0.111 are done.
 
 Audit 108 led with the accessibility user, with their own settings on. Wider text spacing cuts nothing off, and a focused control is never hidden entirely. Three gaps remain. The slide bar can cover most of a focused control (F99). Under wider spacing, ten drawn labels on the course at a glance run past their drawing's edge (F100). And the course asks leaders to build tools for colleagues, and pages for students, without asking that they be easy to read (F101).
 
@@ -854,3 +855,13 @@ Now: Holds.
 Step 5 asks each of us to build a small tool for a colleague, and Go further a page for students. The prompts asked for one screen, help before any answer and a clear end, but nothing about reading it. The colleague with older eyes, or the student with a screen reader, may be the one who gets the link (audit 108, F101). Government services are held to WCAG 2.1 at AA under GovTech's Digital Service Standards; a leader's page is not, unless we ask.
 
 From v0.110, both prompts ask for large text, a label on every box, strong colour contrast, and nothing that needs a mouse. Each task asks us to try the result with the phone's text set larger, and the slide says so too. A check fails if any of these goes missing. Whether this is a fair ask of a 20 minute build is a question for Harman. Security: no change.
+
+## 105. Wider spacing cuts no drawn word (15 Dec 2026, Claude)
+
+Now: Holds.
+
+WCAG 2.1 at AA asks that a reader may widen line, letter and word spacing and lose nothing (1.4.12). Many readers with dyslexia or low vision do. Audit 108 found that screens of text pass, but drawn labels on the course at a glance grow past their drawing's edge and are cut off (F100). The new check found more: eleven on the course at a glance, four on the pictures, and one on the course mind map, each by one to six pixels.
+
+From v0.111, a drawing lets its words paint past its edge into the card's margin, which has room. At normal spacing nothing moves. A check widens the spacing on 32 screens, among them every picture and mind map, and fails if any word, drawn or written, is cut off or the page scrolls sideways. It failed on five screens before the fix, and passes after.
+
+Under wide spacing, some drawn words on the course at a glance still run into each other, as does one pair on the course mind map. That falls short of 1.4.12 for those words, so we record it here. Redrawing them for every spacing would crowd the phone view for everyone. The same words sit below each drawing, in text that reflows: In words, or Every part in words. Security: no change.

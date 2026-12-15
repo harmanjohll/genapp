@@ -2,6 +2,13 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.111 (15 Dec 2026): wider spacing cuts no drawn word
+
+- For a reader who widens the spacing of letters, words and lines, as many with dyslexia or low vision do (audit 108, F100). Their words grow longer than a drawing planned, so sixteen drawn labels lost up to six pixels at the drawing's edge.
+- Now a drawn word may run into the card's margin, and nothing is cut. A check widens the spacing on 32 screens, and fails if any word, drawn or written, is cut off. Where drawn words then run into each other, each drawing's parts in words below it reflow, so every word can still be read.
+
+Try it: #/map
+
 ## v0.110 (15 Dec 2026): what we build for others is easy to read
 
 - For the colleague or student who gets a leader's link (audit 108, F101). Step 5's prompts asked for one screen and a clear end, but nothing about reading it, so a colleague with older eyes might get small grey text.

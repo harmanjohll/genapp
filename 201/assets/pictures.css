@@ -1,10 +1,13 @@
 /* 201: styles for the pictures, on their own screens and on slides. They load with their screens, so Today carries none of them (v0.60, audit 56, F57).
    app.css holds what every screen shares, and its colours and sizes; every colour pair here meets WCAG 2.1 AA. */
 
+/* v0.111 (audit 108, F100): a reader who widens letter and word spacing makes drawn words longer than the drawing planned.
+   Both kinds of drawing let a word paint past their edge into the card's padding, so it is never cut off. */
+
 /* ---------- v0.42: pictures that build a step at a time ---------- */
 
 .dg { margin: 1rem 0 0.5rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.dg-svg { display: block; width: 100%; height: auto; max-width: 30rem; margin: 0 auto; }
+.dg-svg { display: block; width: 100%; height: auto; max-width: 30rem; margin: 0 auto; overflow: visible; }
 .dg-svg text { font-size: 15px; font-weight: 600; fill: var(--ink); }
 .dg-svg .dg-tag { font-size: 13px; font-weight: 400; fill: var(--ink-soft); }
 .dg-ring { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 6; }
@@ -62,7 +65,7 @@
 
 .cm-part { margin: 2rem 0 0; }
 .cm-fig { margin: 0.75rem 0; padding: 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
-.cm-svg { display: block; width: 100%; height: auto; max-width: 44rem; margin: 0 auto; }
+.cm-svg { display: block; width: 100%; height: auto; max-width: 44rem; margin: 0 auto; overflow: visible; }
 .cm-svg text { font-size: 13px; fill: var(--ink); }
 .cm-svg .cm-soft { font-size: 12px; fill: var(--ink-soft); }
 .cm-svg .cm-bold { font-weight: 700; }
