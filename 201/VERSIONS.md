@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.136 (15 Dec 2026): try the venue's wifi, on the list before each session
+
+- For the facilitator, the day before (audit 133, F119, while the relay waits for Harman). The console's first page asks us to try a room on the venue's wifi the day before, and to keep a PowerPoint copy. Nothing else did.
+- Now the list before each session on the run sheet starts with both, linked to the console and to Session slides. Before Day 2 it holds seven things, from five.
+- They live as two Before lines in the run sheet's own file, so Harman can change them on GitHub. The run sheet flow holds them, with the venue's wifi among them.
+
+Try it: #/read/runsheet
+
 ## v0.135 (15 Dec 2026): what is seen beyond the phone
 
 - For a leader who asks where their data goes, and the data and security officer (audit 133, F120). What does this app keep on our phone? spoke only of the phone.

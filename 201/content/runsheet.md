@@ -8,6 +8,10 @@ The console carries on from one deck to the next in the same room, with the same
 
 When a table finishes a task early, the slide's notes say what comes next. On each step's slides, that is the step's Go further, in the app, with its time. In build time, it is the next block, or help for someone stuck at their table.
 
+Before: The day before, on the venue's wifi, please open a room from [the console](#/host), join it from a phone and answer a poll. Some school networks block the relay, so it is far better to find out then.
+
+Before: Please keep a PowerPoint copy of the session's slides on the laptop, from [Session slides](#/slides), in case the venue's network lets nothing through.
+
 ## Day 1: steps 1 and 2
 
 | Time | What | Slides |

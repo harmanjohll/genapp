@@ -42,6 +42,7 @@ Needed: first session
 - New in v0.97. Chat 1 had no plan past the opening slides, about 75 of its 120 minutes (audit 93, F88). It now runs as a coffee chat does: the opening, 30 minutes of build time on the hour each of us brought, then a learning log. Chat 2 asks us to try at school what we started in Chat 1, so this gives us something to start. Is that how you want Chat 1 to run, with the opening's walking out poll before the build?
 - New in v0.94. The console now has Check the relay from here, which tests a network in a few seconds. Which venue is Chat 1 in, and could someone try the check on its wifi?
 - New in v0.128. The run sheet now opens on the session in hand, and what applies to every session comes under it. Is that the order you want on the day?
+- New in v0.136. The list before each session now starts with two things for every session, from the console's own advice: try a room on the venue's wifi the day before, and keep a PowerPoint copy of the slides. Are those the two you want first?
 
 ## course/index.md
 
