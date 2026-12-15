@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.129 (15 Dec 2026): the console shows your notes at a glance
+
+- For the facilitator, in front of 80 leaders (audit 128, F115). On a phone, the notes sat below the first screen on every slide, under a join box half a screen tall. After Next, the new slide's title and notes were often out of sight.
+- Now the notes come straight under each slide's title, with the timer below them. How leaders join shows in full on each deck's first slide, then folds to one line; the projector shows the code anyway.
+- Next brings the new slide's title to the top, and focus stays on Next for the next tap. On a phone, the notes now start 0.45 screens down on average, from 1.73, and on every slide they start on the first screen.
+- A new flow walks every slide of every deck on a phone and a laptop, 188 slides in about 16 seconds. Audit 128 ships with this version, led by the facilitator. It plans v0.129 to v0.133.
+
+Try it: #/host
+
 ## v0.128 (15 Dec 2026): the day's table first, and a next thing in build time
 
 - For the facilitator, on the day (what the round found after v0.126). Each step's slides said what to give a table that finishes early. Build time, two blocks of 45 minutes, did not.

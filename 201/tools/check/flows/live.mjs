@@ -498,3 +498,76 @@ export async function chat1Flow() {
   if (problems.length) fail('flow     Chat 1 on the console', problems);
   else pass('flow     Chat 1 on the console: the opening, then build time slides 4 and 10, with nothing between on the phones');
 }
+
+// ---------- the console: what to say next, at a glance (v0.129, audit 128, F115) ----------
+
+// Every slide of every deck, on a phone and a laptop. The notes sat below the first screen on every slide on a phone,
+// under a join box half a screen tall, and Next left the view where it was. Now the notes come under the slide's title,
+// the join box folds after each deck's first slide, and Next brings the new slide's title to the top.
+export async function consoleFlow() {
+  const problems = [];
+  const errs = [];
+  let slides = 0;
+  for (const [label, width, height] of [['phone', 390, 844], ['laptop', 1280, 800]]) {
+    const pick = await newContext({ viewport: { width, height } });
+    const first = await pick.newPage();
+    await openScreen(first, '#/host');
+    const decks = await first.$$eval('#host-form input[name=deck]', (l) => l.map((x) => x.value));
+    await pick.close();
+    if (decks.length < 8) problems.push(`the console offers ${decks.length} decks; want every deck`);
+    for (const deck of decks) {
+      const ctx = await newContext({ viewport: { width, height } });
+      const p = await ctx.newPage();
+      p.on('pageerror', (e) => errs.push(`${label} ${deck}: ${e.message}`));
+      try {
+        await openScreen(p, '#/host');
+        await p.check(`#host-form input[name=deck][value=${deck}]`);
+        await p.click('#host-form button[type=submit]');
+        await p.waitForSelector('[data-go]');
+        for (;;) {
+          const r = await p.evaluate(() => {
+            const at = (el) => (el ? el.getBoundingClientRect() : null);
+            const notes = at(document.querySelector('.host-slide .notes h2'));
+            const title = at(document.querySelector('.host-slide h1'));
+            const fold = document.querySelector('details.join-fold');
+            return {
+              count: document.querySelector('.slide-count').textContent.trim(),
+              notes: notes && { top: notes.top + scrollY, bottom: notes.bottom + scrollY, seen: notes.top >= -2 && notes.bottom <= innerHeight + 2 },
+              title: !!title && title.top >= -2 && title.bottom <= innerHeight + 2,
+              folded: !!fold && !fold.open,
+              full: !!document.querySelector('.join-box:not(details .join-box)'),
+              order: [...document.querySelectorAll('.host-slide > h1, .host-slide > .notes, .host-slide > .timer-box, .host-slide > .slide-body')].map((e) => e.tagName === 'H1' ? 'title' : e.classList[e.classList.length - 1].replace('slide-body', 'body').replace('timer-box', 'timer').replace('running', 'timer')).join(' '),
+              last: document.querySelector('[data-go="1"]').disabled,
+              y: scrollY,
+            };
+          });
+          slides++;
+          const where = `${label}, ${deck} slide ${r.count}`;
+          const firstSlide = r.count.startsWith('1 of');
+          if (firstSlide && (!r.full || r.folded)) problems.push(`${where}: the first slide does not show in full how leaders join`);
+          if (!firstSlide && (!r.folded || r.full)) problems.push(`${where}: how leaders join is not folded to one line`);
+          if (r.notes) {
+            if (!/^title notes/.test(r.order)) problems.push(`${where}: the console reads "${r.order}"; want the notes straight under the title`);
+            if (firstSlide ? r.notes.top >= height : r.notes.bottom > height) problems.push(`${where}: Your notes start ${Math.round(r.notes.top)}px down, below the first screen`);
+            const out = [r.title ? '' : 'the title', r.notes.seen ? '' : 'Your notes'].filter(Boolean);
+            if (!firstSlide && out.length) problems.push(`${where}: after Next, ${out.join(' and ')} ${out.length > 1 ? 'are' : 'is'} out of view (the view is ${Math.round(r.y)}px down)`);
+          }
+          if (r.last) break;
+          // Read to the foot of the page, as a facilitator might, then tap Next.
+          await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+          await p.click('[data-go="1"]');
+          await p.waitForFunction((b) => document.querySelector('.slide-count')?.textContent.trim() !== b, r.count);
+          // Focus stays on Next for the next tap; on the last slide, where Next is off, it goes to the title.
+          await p.waitForFunction(() => document.activeElement?.matches('[data-go="1"]:not(:disabled), [data-go="1"]:disabled ~ *, h1'));
+          if (!(await p.evaluate(() => { const nx = document.querySelector('[data-go="1"]'); return document.activeElement === (nx.disabled ? document.querySelector('.host-slide h1') : nx); }))) problems.push(`${label}, ${deck} slide ${r.count}: after Next, focus is not on Next, or on the title of the last slide`);
+        }
+      } catch (e) {
+        problems.push(`${label}, ${deck}: ${e.message.split('\n')[0]}`);
+      }
+      await ctx.close();
+    }
+  }
+  problems.push(...errs);
+  if (problems.length) fail('flow     the console shows the notes at a glance', problems.length > 12 ? [...problems.slice(0, 12), `and ${problems.length - 12} more`] : problems);
+  else pass(`flow     the console shows the notes at a glance: ${slides} slides, on a phone and a laptop`);
+}

@@ -223,6 +223,21 @@ const pollList = (poll, answer = -1, ask = false) => `
   <p class="prompt"><span class="prompt-kind">${ask ? 'Ask first' : 'Poll'}</span> Please answer on your phone.</p>
   <ul class="poll-list">${poll.map((o, i) => `<li${i === answer ? ' class="is-answer"' : ''}>${esc(o)}${i === answer ? answerPill : ''}</li>`).join('')}</ul>`;
 
+// How leaders join (v0.129, audit 128, F115). In full on each deck's first slide, while the room fills. After that it
+// folds to one line with the code, since the screen view shows the code beside every slide; the notes come up the page.
+function joinBox(h, n) {
+  const box = `<aside class="join-box" aria-label="How leaders join room ${h.code}">
+      ${joinQr(h.code)}
+      <div>
+        <p class="join-line">Leaders scan this code with a phone camera. Or they open the app, tap Join the live session, and type <span class="room-code">${h.code}</span></p>
+        <p class="actions"><button class="button quiet" type="button" data-copy-link>Copy the join link</button> <a class="button quiet" href="#/screen/${h.code}" target="_blank" rel="noopener">Open the screen view</a></p>
+        <p id="link-status" class="status" role="status"></p>
+        <div id="link-fallback"></div>
+      </div>
+    </aside>`;
+  return n === 1 ? box : `<details class="join-fold"><summary>How leaders join room ${h.code}</summary>${box}</details>`;
+}
+
 // One slide for the room to read: big, with no inputs and no notes.
 function screenArticle(deck, n) {
   const total = deck.slides.length;
@@ -564,6 +579,7 @@ function howHost() {
       <p>Since the relay is public, anyone watching it could see our code and add answers of their own. If a poll ever shows far more answers than phones in the room, please close the room and open another, with a new code.</p>
       <p>The room lives on this device, with its code, where you are, and the answers. Close the room at the end to clear them, after you copy the results.</p>
       <p>For the projector, open the screen view on the computer that drives it. It shows each slide in big type, the join code, and the results when you share them, and never your notes.</p>
+      <p>Here, your notes sit under each slide's title, with the timer below them. How leaders join shows in full on each deck's first slide, then folds to one line, and Next brings each new slide to the top.</p>
     </details>`;
 }
 
@@ -631,19 +647,12 @@ async function hostConsole(h) {
   const tally = s.poll.length ? countVotes((h.votes || {})[`${deck.code}/${n}`], s.poll.length) : null;
   return `
     <p class="eyebrow">Facilitator console, room ${h.code}</p>
-    <aside class="join-box" aria-label="How leaders join room ${h.code}">
-      ${joinQr(h.code)}
-      <div>
-        <p class="join-line">Leaders scan this code with a phone camera. Or they open the app, tap Join the live session, and type <span class="room-code">${h.code}</span></p>
-        <p class="actions"><button class="button quiet" type="button" data-copy-link>Copy the join link</button> <a class="button quiet" href="#/screen/${h.code}" target="_blank" rel="noopener">Open the screen view</a></p>
-        <p id="link-status" class="status" role="status"></p>
-        <div id="link-fallback"></div>
-      </div>
-    </aside>
+    ${joinBox(h, n)}
     <p class="live-bar"><span class="live-dot" aria-hidden="true"></span><span id="host-status" role="status">Connecting</span></p>
-    ${timerBox(h, s)}
     <article class="slide host-slide" aria-roledescription="slide" aria-label="Slide ${n} of ${total}">
       <h1 tabindex="-1">${inline(s.title || deck.title)}</h1>
+      ${s.notes ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div></section>` : ''}
+      ${timerBox(h, s)}
       <div class="prose slide-body">${s.html}</div>
       ${tally ? `
         <div id="host-results">${resultsHtml(s.poll, tally, { title: resultsTitle(h), before: beforeFor(h, deck, n), answer: s.ask ? s.answer : -1, grow: h.show })}</div>
@@ -657,7 +666,6 @@ async function hostConsole(h) {
           <p><button class="button${h.reveal ? ' quiet' : ''}" type="button" data-reveal>${h.reveal ? 'Hide the answer from the room' : 'Show the answer to the room'}</button></p>
         </section>` : ''}
       ${s.card.length ? `<p>Leaders fill in a take home card on their phones. It stays on their phones.</p><ul>${s.card.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
-      ${s.notes ? `<section class="card notes" aria-labelledby="notes-h"><h2 id="notes-h">Your notes</h2><div class="prose">${renderMd(s.notes, 'sessions').html}</div></section>` : ''}
     </article>
     <nav class="slide-nav" aria-label="Slides">
       <button class="button quiet" type="button" data-go="-1"${n === 1 ? ' disabled' : ''}>Back</button>
@@ -854,7 +862,8 @@ async function runHost(main, ctx, h) {
     if (h.timer && Date.now() >= h.timer.end) h.timer = null;   // a finished timer goes when we move on; a running one carries on
     save();
     sendState();
-    paint(`[data-go="${step}"]`);
+    // The new slide's title comes to the top, with its notes under it; focus stays on Back or Next (v0.129, F115).
+    paint(`[data-go="${step}"]`).then(() => main.querySelector('.host-slide h1')?.scrollIntoView({ block: 'start' }));
   }
 
   function bind() {
