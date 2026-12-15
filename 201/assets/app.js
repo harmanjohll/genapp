@@ -190,12 +190,21 @@ async function render() {
 
 // ---------- screens ----------
 
+// On a slow connection Today waited in turns (v0.122, audit 118, F109): the schedule, then the practice tasks, then
+// the toy problems' code, then their file. Now it asks for the practice tasks with the schedule, and for the toy
+// problems as soon as it knows it will show one: on the screen where we pick a group, and before the first session.
+// On other days a toy problem waits until a leader has got that far. text() shares each fetch with the screen that
+// reads it later.
+const toysSoon = () => { text('content/toys.md').catch(() => {}); toysModule().catch(() => {}); };
 async function today() {
+  loadPractice().catch(() => {});
+  if (!store.get('group')) toysSoon();
   const data = await loadSchedule();
   const g = data.groups[store.get('group')];
   if (!g) return pickGroup(data, true, await weeksAsk());
 
   const day = todayISO(PREVIEW_DATE);
+  if (!g.sessions.some((x) => x.date && x.date <= day)) toysSoon();
   const s = standing(g.sessions, day);
   const tag = data.provisional ? '<p class="tag">Dates to be confirmed</p>' : '';
 
@@ -280,7 +289,8 @@ async function today() {
 // One line for a step, and the next thing on it (v0.43, audit 42, F47): the practice task, then once it is tried
 // the knowledge check, then once that is passed a toy problem, then Go further until it is opened (v0.90), then
 // nothing. The line changes in place, so Today never grows. The checks and the toys load only when a leader has got
-// that far. open: the step still needs its practice task or its check, as the certificate asks.
+// that far, or, for the toys, where Today shows one from the start (v0.122). open: the step still needs its practice
+// task or its check, as the certificate asks.
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
 // Every offer names its time, from the content files, so a leader with ten minutes can choose (v0.85, audit 83, F80).

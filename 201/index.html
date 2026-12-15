@@ -12,6 +12,21 @@
   <meta name="theme-color" content="#24665d">
   <link rel="stylesheet" href="assets/app.css">
   <script type="module" src="assets/app.js"></script>
+  <!-- Every module app.js imports, asked for at once, so a slow connection waits one turn for them, not three (v0.122). The checks keep this list whole. -->
+  <link rel="modulepreload" href="assets/store.js">
+  <link rel="modulepreload" href="assets/md.js">
+  <link rel="modulepreload" href="assets/schedule.js">
+  <link rel="modulepreload" href="assets/plans.js">
+  <link rel="modulepreload" href="assets/practice.js">
+  <link rel="modulepreload" href="assets/calendar.js">
+  <link rel="modulepreload" href="assets/showcase.js">
+  <link rel="modulepreload" href="assets/keep.js">
+  <link rel="modulepreload" href="assets/checks.js">
+  <link rel="modulepreload" href="assets/tries.js">
+  <link rel="modulepreload" href="assets/pass.js">
+  <link rel="modulepreload" href="assets/ics.js">
+  <link rel="modulepreload" href="assets/qr.js">
+  <link rel="modulepreload" href="assets/scored.js">
 </head>
 <body>
   <a class="skip" href="#main">Skip to the page</a>
@@ -33,7 +48,7 @@
   </main>
 
   <footer>
-    <p>Version <span data-version>0.121</span>. Built in the open.</p>
+    <p>Version <span data-version>0.122</span>. Built in the open.</p>
     <p class="footer-reset"><a href="#/reset">Start afresh on this phone</a></p>
   </footer>
 </body>
