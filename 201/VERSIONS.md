@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.120 (15 Dec 2026): a try cut short waits for us
+
+- For a leader with ten minutes between meetings (audit 118, F107). Leaving a toy problem or a knowledge check halfway, even for Today, lost every pick made.
+- Now the picks wait on the phone until we check the try. Coming back puts them where they were, coloured, with a line to say so. Checking clears them, and Try again starts empty.
+- What does this app keep names the new key, halfway, and Start afresh names it too. It never leaves the phone.
+
+Try it: #/toys
+
 ## v0.119 (15 Dec 2026): what the weeks between sessions ask
 
 - For a leader deciding whether to sign up, short of time and not yet sure AI saves any (audit 118, F106). The course gave the session hours, and said most tasks take 15 minutes. Nothing said what the ninety days ask in all.

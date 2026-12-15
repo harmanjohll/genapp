@@ -24,6 +24,7 @@ Data and safety
 - The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45). A facilitator can check the relay from any network by sending one random word to itself, and nothing is kept. After a drop, the phones come back spread over two seconds, so the public relay is not hit all at once. When a poll has far more answers than phones in the room, the console says a stranger may have our code, and to open another room (85, 86, 91).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
+- Picks on a try cut short wait on the phone until it is checked, then go; they never leave it (110).
 - A tool a leader passes on says on its own screen that it takes made up data only, and so do the message with its link and its help, since the colleague never saw our data line (97).
 - What leaders build for colleagues and students is asked to be easy to read, and tried with the phone's text set larger (104).
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
@@ -898,8 +899,18 @@ The checks break the schedule each of those seven ways and want each named once.
 
 ## 109. Audit 118, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.119 is done.
+Now: A plan for its round, under way; v0.119 and v0.120 are done.
 
 Audit 118 led with the time poor sceptic. The certificate asks about 100 minutes across ninety days, and nothing a leader reads first says so (F106). A try cut short by a bell loses every pick (F107). Harman's review list opens on versions only a maintainer needs (F108). On slow 3G, Today waits about five turns for its files (F109).
 
 The order: v0.119 says what the weeks between sessions ask, on Every session and where a leader picks a group, with this audit. v0.120 keeps a try cut short on the phone until it is checked. v0.121 shows in What is new only what someone can see. v0.122 asks for Today's files together. v0.123 is kept for Harman's answers, or what the round finds. Then audit 123, led by the keen early adopter. Security: v0.120 will keep picks on made up material a little earlier than now, under a new key named on what this app keeps; it gets its own decision.
+
+## 110. A try cut short waits on the phone (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 118 picked five of ten items on a toy problem, opened Today, and came back. Every pick was gone, and a knowledge check lost its answers the same way (F107). A leader with ten minutes between meetings loses the try to one bell.
+
+From v0.120, the picks made so far wait on the phone, under a new key, halfway, until the try is checked. Coming back puts them on the form as they were, with a line to say so. Checking the try clears them, and Try again starts empty. If the item's words change, its old picks are not put back.
+
+Security: the key holds only the numbers of the picks, on made up material, which a checked try already keeps. It holds no words a leader typed. It never leaves the phone, and is not in the backup or the record. What does this app keep names it, and Start afresh names it and clears it.

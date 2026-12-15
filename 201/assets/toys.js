@@ -16,7 +16,7 @@
 import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text, parseMoves } from './schedule.js';
 import { toyKept as kept, passMark } from './tries.js';
-import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
+import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult, halfway, restorePicks } from './scored.js';
 import { passOn, wirePass, newHere } from './pass.js';
 
 const HEAD = /^(Id|Name|Step|Move|Kind|Bins|Lines|Taught in|Time):\s*(.+)$/;
@@ -282,6 +282,25 @@ export async function wireToys(main, ctx) {
     return;
   }
 
+  const picksNow = () => toy.items.map((_, k) => {
+    if (toy.kind === 'flag') return form.querySelector(`input[name="q${k}"]`).checked ? 1 : 0;
+    const c = form.querySelector(`input[name="q${k}"]:checked`);
+    return c ? Number(c.value) : -1;
+  });
+  const flag = (input, on) => input.closest('.flag-row').classList.toggle('flagged', on);
+
+  // Picks from a try cut short come back as they were (v0.120).
+  const where = `toys/${toy.id}`;
+  const back = halfway.get(where, toy.v, toy.items.length);
+  if (back) {
+    restorePicks(form, back, (k, p) => {
+      const input = toy.kind === 'flag' ? (p === 1 ? form.querySelector(`input[name="q${k}"]`) : null) : p >= 0 ? form.querySelector(`input[name="q${k}"][value="${p}"]`) : null;
+      if (!input) return;
+      input.checked = true;
+      if (toy.kind === 'flag') flag(input, true); else choose(input);
+    });
+  }
+
   // A choice fills with colour as it is made, and a line marked to change is struck through in colour.
   form.addEventListener('change', (e) => {
     const input = e.target.closest('input');
@@ -289,21 +308,20 @@ export async function wireToys(main, ctx) {
     if (input.type === 'radio') {
       choose(input);
     } else {
-      input.closest('.flag-row').classList.toggle('flagged', input.checked);
+      flag(input, input.checked);
     }
     main.querySelector('#check-error').textContent = '';
+    const picks = picksNow();
+    halfway.put(where, toy.v, picks, picks.some((p) => (toy.kind === 'flag' ? p === 1 : p >= 0)));
   });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const picks = toy.items.map((_, k) => {
-      if (toy.kind === 'flag') return form.querySelector(`input[name="q${k}"]`).checked ? 1 : 0;
-      const c = form.querySelector(`input[name="q${k}"]:checked`);
-      return c ? Number(c.value) : -1;
-    });
+    const picks = picksNow();
     if (!allPicked(main, form, picks, 'place number')) return;
     const entry = { at: new Date().toISOString(), score: toyScore(toy, picks), of: toy.items.length, picks, v: toy.v };
     kept.save(toy.id, entry);
+    halfway.drop(where);
     markAll(form, toy, picks);
     showResult(main, form, ctx, entry, resultFor(toy, entry, share), `#/toys/${toy.id}/review`);
   });

@@ -15,7 +15,7 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, sections } from './md.js';
 import { loadSchedule, moveLabel, text, formatDate } from './schedule.js';
 import { makeTries, best, passMark } from './tries.js';
-import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult } from './scored.js';
+import { mark, plural, draftTag, passed, lastTryOn, standPill, bestLine, countLine, triesSection, ledeLine, bestSoFar, resultBody, reviewPicks, choose, allPicked, showResult, halfway, restorePicks } from './scored.js';
 
 export { resultBody };
 
@@ -195,23 +195,40 @@ export async function wireChecks(main, ctx) {
     return;
   }
 
+  const picksNow = () => check.questions.map((_, k) => {
+    const c = form.querySelector(`input[name="q${k}"]:checked`);
+    return c ? Number(c.value) : -1;
+  });
+
+  // Picks from a try cut short come back as they were (v0.120).
+  const where = `checks/move${n}`;
+  const back = halfway.get(where, check.v, check.questions.length);
+  if (back) {
+    restorePicks(form, back, (k, p) => {
+      const input = p >= 0 ? form.querySelector(`input[name="q${k}"][value="${p}"]`) : null;
+      if (!input) return;
+      input.checked = true;
+      choose(input);
+    });
+  }
+
   // A choice fills with colour as it is made, as on the slides (v0.35).
   form.addEventListener('change', (e) => {
     const input = e.target.closest('input[type=radio]');
     if (!input) return;
     choose(input);
     main.querySelector('#check-error').textContent = '';
+    const picks = picksNow();
+    halfway.put(where, check.v, picks, picks.some((p) => p >= 0));
   });
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const picks = check.questions.map((_, k) => {
-      const c = form.querySelector(`input[name="q${k}"]:checked`);
-      return c ? Number(c.value) : -1;
-    });
+    const picks = picksNow();
     if (!allPicked(main, form, picks, 'answer question')) return;
     const entry = { at: new Date().toISOString(), score: scoreOf(check, picks), of: check.questions.length, picks, v: check.v };
     saveTry(n, entry);
+    halfway.drop(where);
     check.questions.forEach((q, k) => markQuestion(form.querySelector(`[data-q="${k}"]`), q, picks[k]));
     showResult(main, form, ctx, entry, resultBody(entry, share), `#/checks/move${n}/review`);
   });
