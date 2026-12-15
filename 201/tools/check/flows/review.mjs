@@ -92,16 +92,24 @@ export async function reviewFlow() {
       if (gotNew[i]?.v !== `v${w.version}`) problems.push(`what is new, line ${i + 1}, shows ${gotNew[i]?.v}, want v${w.version}`);
       if (!w.tryAt || gotNew[i]?.href !== w.tryAt) problems.push(`v${w.version}: Try it is "${gotNew[i]?.href}", want the Try it line in VERSIONS.md ("${w.tryAt}")`);
     });
-    // Questions waiting for Harman (v0.88): each New in line that asks, on a page still in draft, newest first, five
-    // shown and the rest folded, each with a link to its page.
+    // Questions waiting for Harman (v0.88): each New in line that asks, on a page still in draft, each with a link to
+    // its page. Since v0.98, in the order their pages are needed, newest first within a date; those needed by the next
+    // session all show, up to ten, and at least five show; the rest fold.
     const drafted = new Set(REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, '')));
     const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
       const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
-      return drafted.has(path) ? [...sec.matchAll(/^- New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/gm)].map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order })) : [];
-    }).sort((a, b) => b.rank - a.rank || a.order - b.order).map((a) => a.at);
+      const date = items.find((i) => i.path === path)?.date || '9999';
+      return drafted.has(path) ? [...sec.matchAll(/^- New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/gm)].map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), order, date })) : [];
+    }).sort((a, b) => a.date.localeCompare(b.date) || b.rank - a.rank || a.order - b.order);
+    const nextDate = items.map((i) => i.date).filter((d) => d && d >= '2026-12-13').sort()[0];
+    const soon = asks.filter((a) => a.date <= nextDate).length;
+    const callsShown = Math.min(asks.length, 10, Math.max(5, soon));
+    if (soon < 6) problems.push(`only ${soon} questions are on pages needed by ${nextDate}; the check wants more than five, to prove they all show`);
+    const lead = await p.textContent('.review-calls-lead');
+    if (!lead.includes(`${soon} are on pages needed by Thu 14 Jan 2027, for Chat 1: opening, so they come first.`)) problems.push(`the questions waiting open with "${lead}"; want how many are needed by Chat 1, first`);
     const calls = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ at: `${l.dataset.path} ${l.querySelector('.pill')?.textContent.trim()}`, seen: l.checkVisibility(), link: !!l.querySelector('a[href^="#/"]') })));
-    if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks)) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} newest first: ${JSON.stringify(asks.slice(0, 6))}...`);
-    if (calls.filter((c) => c.seen).length !== Math.min(5, asks.length) || calls.slice(0, 5).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the newest ${Math.min(5, asks.length)}`);
+    if (JSON.stringify(calls.map((c) => c.at)) !== JSON.stringify(asks.map((a) => a.at))) problems.push(`the questions waiting read ${JSON.stringify(calls.map((c) => c.at).slice(0, 6))}..., want ${asks.length} by the date needed, then newest: ${JSON.stringify(asks.slice(0, 6).map((a) => a.at))}...`);
+    if (calls.filter((c) => c.seen).length !== callsShown || calls.slice(0, callsShown).some((c) => !c.seen)) problems.push(`the questions waiting show ${calls.filter((c) => c.seen).length} before a tap; want the first ${callsShown}, the ${soon} needed by ${nextDate} up to ten`);
     if (calls.some((c) => !c.link)) problems.push('a question waiting has no link to its page');
     for (const w of wantNew.filter((x) => x.tryAt)) {
       const q = await ctx.newPage();

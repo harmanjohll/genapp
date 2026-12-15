@@ -36,7 +36,7 @@ The course
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
 - The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
 - An address can open a task at its Go further part, unfolded, with the focus there. A screen reader then hears the task's name with it, out of sight (80, 87).
-- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, newest first (7, 9, 37, 77).
+- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, those on pages needed soonest first (7, 9, 37, 77, 89).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
@@ -624,7 +624,7 @@ From v0.87, each screen with marked words has one quiet status line, hidden from
 
 ## 77. The questions waiting for Harman, at the top of the review list (15 Dec 2026, Claude)
 
-Now: Holds.
+Now: Holds, except the order, replaced by decision 89.
 
 Audit 83 kept v0.88 for Harman's review. His review list holds 29 pages in the order leaders need them, and 39 questions spread among them, each added as a version changed what a leader meets. A principal with ten minutes would have to read every page's list to find what needs his answer.
 
@@ -684,7 +684,7 @@ From v0.93, a step a leader started on their own, with its check not yet passed,
 
 ## 84. Audit 93, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.94 to v0.97 are done.
+Now: A plan for its round; v0.94 to v0.98 are done.
 
 Audit 93 led with the facilitator running the room, a month before Chat 1. The live check proves 100 phones, a drop and a reload on a local relay, and the console names what to do when the relay fails. Four gaps remain. Chat 1 runs the opening slides, about 75 minutes, in a two hour slot with no plan for the rest (F88). After a drop, every phone tries again within the same half second, at a public broker that limits how fast connections arrive (F89). A facilitator cannot test a network without opening a room and joining it from a phone (F90). And a screen reader arriving at Go further hears no task name (F91).
 
@@ -721,4 +721,12 @@ Now: Holds, until Harman answers on the review list.
 Audit 93 found that the run sheet gave Chat 1 the opening slides and nothing else (F88). On Day 1 those slides have 75 minutes, so about 45 minutes of a two hour chat had no plan. Chat 2's line in the schedule asks us to try at school what we started in Chat 1, so Chat 1 should start something.
 
 From v0.97, Chat 1 has its own part of the run sheet, and runs as a coffee chat does: the opening from 2.35pm, then build block one for 30 minutes on the part of the hour each of us brought, then the learning log. Build block one already asks for that part of the hour, so no slide changes. The run sheet opens at Chat 1's part on and before its day, and the course at a glance draws it as its own column. This is PROVISIONAL, and a question on the review list asks Harman whether it is how he wants Chat 1 to run. Security: no change; the build uses public information or made up data, as every build does.
+
+## 89. The questions needed soonest come first (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Writing up v0.94 to v0.97 for Harman, we counted 46 questions waiting on the review list. Ten are on pages needed for Chat 1 on 14 Jan; 31 can wait until Chat 2 on 28 Jan. Newest first put the Chat 1 questions among the rest, so a sitting of ten minutes might answer what could wait.
+
+From v0.98, the questions come in the order their pages are needed, newest first within a date, as the pages below them already do. The card says how many are needed by the next session, and for which, and shows all of them, up to ten; at least five show, and the rest fold. Security: no change.
 
