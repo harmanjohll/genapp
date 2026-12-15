@@ -22,7 +22,7 @@ Data and safety
 - The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45).
 - The calendar file is made on the phone, and Today names any change to a session (23).
 - Start afresh clears only this app's keys, and only after two taps (43).
-- Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69).
+- Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address (75).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
 - Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
@@ -580,7 +580,7 @@ Headings, links, answer options, quoted prompts to copy, folded or hidden parts,
 
 ## 72. Audit 83, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.84 and v0.85 are done.
+Now: A plan for its round, under way; v0.84 to v0.86 are done.
 
 Audit 83 led with the time poor sceptic, with Harman's lens of ease of use and a clear flow. Today is short, and every screen opens in under 7 seconds on slow wifi. Three gaps remain on Today. The day after a session, it moves on to the coming session's steps and drops the ones just taught (F79). It names no time on what it offers, and a practice task takes about 15 minutes (F80). Before the first session, it has nothing to try (F81). Nobody has heard a marked word on a screen reader yet (F82).
 
@@ -601,3 +601,13 @@ Now: Holds.
 Audit 83 found that Today offered a fifteen minute practice task to a leader with ten minutes, with no time on it, and no word that it needs an AI account (F80). It also found that before the first chat, Today had nothing to try, on the first look most leaders get (F81).
 
 From v0.85, every offer names its time, read from the content files: a practice task's Time line, with a note that it needs a free AI account, and a toy problem's Time line. A check says how many questions it has. Before the first session, a toy problem leads: the first one not yet passed, about 5 minutes, on made up material, with no account. A check walks every date and fails an offer with no time. Security: no change; a toy problem keeps its tries on the phone, as before.
+
+## 75. Our AI tool, one tap from a practice task, with nothing in the link (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 83 planned to open our AI tool from a practice task in one tap. On a phone, a leader copies a prompt, then has to find the tool and come back. From v0.86, the training switch names our four tools as links, each to its plain address: ChatGPT, Claude, Gemini and Copilot. Once a leader copies a prompt or a made up file, the same four sit under it as buttons. Each opens a new tab, so the task stays where we left it.
+
+We looked at links that fill the tool's box with our prompt. ChatGPT's way of doing it is not documented by OpenAI, and Anthropic documents it only for its desktop and phone apps ([OpenAI community](https://community.openai.com/t/url-to-pass-prompt-into-gpt/574003), [Anthropic](https://support.claude.com/en/articles/14729294-open-claude-desktop-with-a-link)). Tenable reported the same kind of ChatGPT link as a way to slip in someone else's instructions ([Tenable](https://www.tenable.com/security/research/tra-2025-22)). A course that teaches leaders to tap links that fill their AI's box would teach a risky habit. So the links carry nothing, and a check fails any that does. All read through search summaries on 15 Dec 2026.
+
+The addresses come from each maker's help pages, checked the same day: chatgpt.com (OpenAI), claude.ai (Anthropic), gemini.google.com (Google), and www.copilot.com, which Microsoft's support now gives for the web app. Security: nothing is stored, and nothing leaves the phone except by the leader's own paste, as before.

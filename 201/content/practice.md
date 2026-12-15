@@ -10,12 +10,14 @@ Every task names the data that is safe for it, and where the real version of the
 
 On a free account, what we type may help train the company's AI. So let's switch that off first, once in each tool we use.
 
+Open the one we use in a new tab, so this page stays where we left it: [ChatGPT](https://chatgpt.com/), [Claude](https://claude.ai/), [Gemini](https://gemini.google.com/) or [Copilot](https://www.copilot.com/).
+
 - ChatGPT: Settings, then Data controls, then Improve the model for everyone ([OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq)).
 - Claude: Settings, then Privacy, then Help improve Claude ([Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings)).
 - Gemini: Activity, which Google is splitting into a history switch and a training switch from November 2026 ([Google](https://support.google.com/gemini/answer/13594961), [9to5Google](https://9to5google.com/2026/11/24/gemini-history-ai-training/)).
 - Copilot: your profile, then Privacy, then model training ([Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls)). A work or school account follows its organisation's settings instead.
 
-Even with training off, each company keeps our chats for a while. That is one more reason to use only made up or public material. (Checked 12 Dec 2026, by web search; the settings move from time to time.)
+Even with training off, each company keeps our chats for a while. That is one more reason to use only made up or public material. (Checked 12 Dec 2026, by web search, and the four addresses on 15 Dec 2026; the settings move from time to time.)
 
 ## Spar with a draft before it goes out
 
