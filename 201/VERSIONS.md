@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.92 (15 Dec 2026): a welcome for the colleague we pass it to
+
+- For the colleague who opens a task a leader passed on. They landed with no word of where it came from, and Today asked for a group they are not in.
+- On a phone with no group, a task or toy problem now opens with New here?, a line on where it comes from, and a link to About the course.
+- Today's group question adds a way in for someone not on the course: the practice tasks and toy problems, a tap each.
+- Preview: open `#/practice/move1` in a private window.
+
+Try it: #/practice/move1
+
 ## v0.91 (15 Dec 2026): pass a task on to a colleague
 
 - For the leader who wants a colleague to try what they just tried (audit 88, F87). Step 5 is Help, and passing a task on meant copying its address by hand.

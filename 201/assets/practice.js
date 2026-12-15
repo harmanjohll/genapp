@@ -11,7 +11,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, key } from './md.js';
 import { loadSchedule, moveLabel, text } from './schedule.js';
-import { passOn, wirePass } from './pass.js';
+import { passOn, wirePass, newHere } from './pass.js';
 
 const KEYS = new Set(['move', 'step', 'time', 'from', 'file', 'safe data', 'real work', 'pairs with', 'checked', 'done when', 'answer']);
 const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
@@ -111,6 +111,7 @@ function taskPage(page, tasks, data, n, further) {
   const next = tasks[i + 1];
   const name = t.file ? t.file.split('/').pop() : '';
   return `
+    ${newHere('task')}
     ${draftTag(page.fields)}
     <p class="eyebrow">Practice for ${esc(mv ? moveLabel(mv) : `step ${n}`)}${t.time ? `, ${esc(t.time.charAt(0).toLowerCase() + t.time.slice(1))}` : ''}</p>
     <h1>${inline(t.title)}</h1>

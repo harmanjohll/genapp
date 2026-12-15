@@ -25,7 +25,7 @@ Data and safety
 - Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69). It opens our AI tool in a new tab, with nothing of ours in the address, and Pair and AIBots just as easily, on a government device (75, 79).
 - Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
 - Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
-- A task or a toy problem passes on to a colleague by its address only, through the phone's share sheet or a copied link (81).
+- A task or a toy problem passes on to a colleague by its address only, through the phone's share sheet or a copied link. Someone with no group is told where it comes from, and can try every task without one (81, 82).
 - Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
 - Once there is a server, scores leave a phone only as cohort totals: no names, nothing for a group under five, and never for appraisal (51, 61).
 
@@ -631,7 +631,7 @@ From v0.88, the review list opens with Questions waiting for you: every line on 
 
 ## 78. Audit 88, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.89 to v0.91 are done.
+Now: A plan for its round, under way; v0.89 to v0.92 are done. No answers had come from Harman, so v0.92 took the other end of v0.91 (decision 82).
 
 Audit 88 led with the keen early adopter. No step is locked, and Today never offers more than two things. Four gaps remain. A leader already ahead is told to warm up (F83). Go further sits at the foot of each task, and Today never offers it (F84). For a leader ahead, Today's toy problems jump about (F85). Our AI tools are one tap from every task, while Pair and AIBots, where the real work goes, have no link (F86). And a leader cannot pass a task on to a colleague (F87).
 
@@ -664,3 +664,11 @@ Audit 88 found that a keen leader who wants to hand a toy problem or a practice 
 From v0.91, each practice task and toy problem ends with a question, Know a colleague who would like to try this?, and a button to pass it on. On a phone it opens the phone's own share sheet, so the leader can send it by WhatsApp, Telegram or email. Where there is no sheet, such as Firefox on a laptop, it copies the link, and says so. Support for the sheet was read on caniuse and web.dev through search summaries on 15 Dec 2026 ([caniuse](https://caniuse.com/web-share), [web.dev](https://web.dev/articles/web-share)); the app asks the browser before it uses one.
 
 Security: the link is the site's own address for that screen, and nothing else. It never carries a preview date, a group, a score, or anything we wrote, and a check holds that. Nothing is stored or sent by the app; the leader chooses where the link goes.
+
+## 82. The other end of a passed on task (15 Dec 2026, Claude)
+
+Now: Holds.
+
+v0.91 lets a leader pass a task on. Reading it from the other end, a colleague who opens the link lands on a task with no word of where it comes from. If they then tap Today, the first screen asks which group they are in, and offers nothing for someone who is not on the course.
+
+v0.92 was kept for Harman's answers; none had come, so it takes this. From v0.92, a phone with no group sees one line at the top of a task or toy problem: New here? This task comes from our course for school leaders on AI, and anyone is welcome to try it, with a link to About the course. Today's group question adds a line for someone not on the course, with buttons to the practice tasks and toy problems. Security: no change; nothing is stored, and the tasks were already public.
