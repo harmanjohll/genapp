@@ -52,7 +52,7 @@ function backupDay(b) {
 }
 
 // Is a backup due? Only when there is writing, it changed since the last backup, and that backup is a week old or missing.
-export function backupDue(now = Date.now()) {
+function backupDue(now = Date.now()) {
   if (!hasWork()) return null;
   const b = lastBackup();
   if (!b) return { never: true };
@@ -71,12 +71,12 @@ export function backupLine() {
 
 // ---------- the backup file ----------
 
-export function backupText() {
+function backupText() {
   const list = entries().slice().sort((a, b) => (a.created < b.created ? -1 : 1));
   return JSON.stringify({ app: '201', kind: 'journal', saved: new Date().toISOString(), entries: list, plans: savedPlans(), showcase: savedShowcase(), checks: tries(), practice: practiceTried(), toys: toyKept.all() }, null, 2);
 }
 
-export function markBackup() {
+function markBackup() {
   store.set('backup', { at: new Date().toISOString(), sig: fingerprint() });
 }
 

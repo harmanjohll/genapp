@@ -23,7 +23,7 @@ const HUES = 6;   // branch colours, in turn: cm-h0 to cm-h5 in pictures.css
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // The slides that frame every session, and so are not ideas of their own.
-export const isFrame = (s) => !!s.card.length || /^walking (in|out)\b/i.test(s.title) || /tried it at school/i.test(s.title);
+const isFrame = (s) => !!s.card.length || /^walking (in|out)\b/i.test(s.title) || /tried it at school/i.test(s.title);
 
 // A move's branches: each slide that is not a frame, after the first, with the practice that points to it.
 export function branches(deck, n, { toys, pics, checks }) {
@@ -120,7 +120,7 @@ function moveSvg(move, belief, list) {
 // Five boxes around the centre, clockwise from the top; a sixth move or more would not fit, so the list carries them.
 const SPOTS = [[98, 4], [190, 118], [176, 304], [20, 304], [6, 118]];
 
-export function courseSvg(centre, moves, beliefs) {
+function courseSvg(centre, moves, beliefs) {
   const shown = moves.slice(0, SPOTS.length);
   const cx = 170;
   const cy = 260;

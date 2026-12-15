@@ -60,9 +60,8 @@ export const loadChecks = async () => parseChecks(await text('content/checks.md'
 const kept = makeTries('checks', (k) => /^move[1-5]$/.test(k));
 export const tries = kept.all;
 const triesFor = (n) => kept.of(`move${n}`);
-export const cleanTries = kept.clean;     // for a restore from a backup file (v0.40)
 export const mergeTries = kept.merge;
-export const saveTry = (n, entry) => kept.save(`move${n}`, entry);
+const saveTry = (n, entry) => kept.save(`move${n}`, entry);
 export { best, passMark };
 
 const letter = (k) => String.fromCharCode(65 + k);

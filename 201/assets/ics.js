@@ -32,7 +32,7 @@ export function parseTimes(text) {
 const pad = (n) => String(n).padStart(2, '0');
 
 // "2027-02-23" and minutes after midnight in Singapore to "20270223T003000Z".
-export function utcStamp(iso, minutes) {
+function utcStamp(iso, minutes) {
   const [y, mo, d] = iso.split('-').map(Number);
   const t = new Date(Date.UTC(y, mo - 1, d, 0, minutes) - SGT * 3600000);
   return stamp(t);
@@ -50,7 +50,7 @@ function nextDay(iso) {
 }
 
 // Text values escape backslashes, semicolons, commas and line breaks.
-export const escapeText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const escapeText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 
 // Lines longer than 75 octets fold onto the next line, which starts with a space.
 // Count bytes, not letters, and never split a letter.
@@ -74,7 +74,7 @@ export function fold(line) {
 }
 
 // A stable name for a session within its group, so its event keeps one id when its date moves.
-export const sessionKey = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '') || 'session';
+const sessionKey = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '') || 'session';
 
 // Every dated session of a group, with its key and what we compare to spot a change.
 export function entries(group) {

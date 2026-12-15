@@ -1,8 +1,51 @@
 # Decisions
 
-Newest last. Each entry: the date, the decision, why, and who made it. Entries marked security touch data or safety.
+Newest last. Each entry: the date, the decision, why, and who made it. Entries marked security touch data or safety. Under each heading, a Now line says whether the decision holds, was replaced, or was a plan for its round.
+
+## What holds now
+
+What is true today, each line with the decisions behind it. A decision that is not here was replaced, or was a plan for its round; its Now line says which. A check keeps this list and the Now lines in step.
+
+The way we work
+
+- The app is plain files on GitHub Pages, with no build step and no server yet; Cloudflare comes later (1, 2).
+- Claude merges each pull request once every check passes. The checks run here before every merge, since GitHub Actions is off for Harman's account (6, 50).
+- An audit follows every fifth version (62).
+- The page carries a security policy: nothing runs or loads from another site, and the QR code and the PowerPoint copy are made on the device (20, 21, 35).
+- The checks open every screen, with a cap worked out from the size of the course (40).
+- What holds now opens this log, each decision has a Now line, and a module exports only what another file uses (70).
+
+Data and safety
+
+- While there is no server, nothing personal leaves the phone (5).
+- The journal is private and shares by copy only (12). Plans, showcase cards, checks, toy problems and practice ticks stay on the phone and travel in the backup (18, 22, 24, 29, 51, 52, 53).
+- The live room runs on the public relay, and only anonymous numbers travel. The timer and the table map send numbers, never names (14, 21, 30, 31, 45).
+- The calendar file is made on the phone, and Today names any change to a session (23).
+- Start afresh clears only this app's keys, and only after two taps (43).
+- Every task names its safe data and sends the real work to Pair or AIBots. Every practice task shows where to switch off training (22, 28, 69).
+- Names come out of published writing before it is pasted, and a Pages site counts as open to anyone (60, 61).
+- Talk at tables, cards and testers go by role, never by name (33, 34, 38, 67).
+- Your record shows what we did and when, never what we wrote. The certificate shows completion only, with no scores (52, 57, 61).
+- Once there is a server, scores leave a phone only as cohort totals: no names, nothing for a group under five, and never for appraisal (51, 61).
+
+The course
+
+- One app serves both formats. A leader picks a group, and a link or a preview date can set it (4, 8).
+- The backbone is five steps, REACH: Root, Experiment, Assign, Connect, Help. A step is one of the five and nothing else (63, 65).
+- Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
+- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands (7, 9, 37).
+- Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
+- Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
+- Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon (38, 46).
+- Some slides ask before they tell, and motion never carries meaning alone (45, 48).
+- On a session day, Today holds only what helps in the room (39).
+- Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
+- The course at a glance and the mind maps are drawn from the files the app already reads (62).
+- From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
 
 ## 1. Host on GitHub Pages first (12 Dec 2026, Harman)
+
+Now: Holds.
 
 The app starts on GitHub Pages with the rest of genapp, at `harmanjohll.github.io/genapp/201/`, instead of Cloudflare Pages.
 
@@ -12,6 +55,8 @@ Cost: GitHub Pages serves files only. There is no server, so nothing can pass fr
 
 ## 2. No build step (12 Dec 2026, Claude, for Harman to confirm)
 
+Now: Holds.
+
 Plain HTML, CSS and JavaScript modules. Course text in Markdown under `content/`, turned into pages in the browser.
 
 Why: on GitHub Pages a build step means either changing how the whole genapp site is published, or committing built files that stop matching the text when Harman edits a Markdown file from his phone. With no build, an edit on GitHub is live once it reaches `main`. The same files run unchanged on Cloudflare or Spaceship.
@@ -20,9 +65,13 @@ This replaces the brief's Vite or Astro suggestion.
 
 ## 3. REACH under review (12 Dec 2026, Harman)
 
+Now: Replaced by decision 63.
+
 REACH is also Beatty's 2027 theme, with other letters. Eighty Principals meeting a course called REACH from Beatty's Principal would read it as school branding. Harman is open to another name, and chose to decide later. Until then the app shows each move by number and by its question (Move 1: what must stay human, and what is safe?). Names go in `content/moves.md`: one edit. Claude proposed Keep, Try, Build, Join, Give; Harman also floated DNA and CARBON. Still open.
 
 ## 4. One app for both formats (12 Dec 2026, Harman)
+
+Now: Holds.
 
 The three day format and the coffee chats may run at the same time. One app serves both. Each leader picks their group once; the Today screen follows that group's schedule. Content is written once and tagged by move, so a day session and a coffee chat draw on the same notes.
 
@@ -30,29 +79,43 @@ Why: two apps would mean two copies of the same knowledge drifting apart, the pr
 
 ## 5. Security: no personal data leaves the device while there is no server (12 Dec 2026, Claude)
 
+Now: Holds.
+
 Until the move to Cloudflare, everything a leader writes stays in their browser. Live polls and slide following, when they come, will use the public relay the 101 already runs on; anything sent through it is anonymous and holds no journal text, names or school details, because anyone who knows the room name can read it.
 
 ## 6. Claude merges each pull request once its checks pass (12 Dec 2026, Harman)
+
+Now: Holds.
 
 So building continues while Harman is away from a computer. Every check must say PASS before a merge. Harman reviews after, and can revert any merge.
 
 ## 7. The 101 content is redrafted from `s3/slaic` (12 Dec 2026, Harman)
 
+Now: Holds.
+
 The 101 assets named in the brief (slow cook demo, curveball, CLEAR, the hawker set and the rest) are not in the repo. Claude drafts from what is in `s3/slaic` (the session, the content pack, the task cards), marks every piece PROVISIONAL, and carries over the assets, not the PILOT or HEART frameworks. Harman corrects.
 
 ## 8. Group links and preview dates (12 Dec 2026, Claude)
+
+Now: Holds.
 
 `?group=days` saves the group on the phone, so a facilitator can send one link per group. `?on=2027-03-02` shows the app as it will look that day and stores nothing. Security: neither carries anything about a person.
 
 ## 9. Course pages show a Draft tag until approved (12 Dec 2026, Claude)
 
+Now: Holds.
+
 Any page with `Status: PROVISIONAL` under its title shows a Draft tag. Harman approves a page by deleting that line. Course text reuses the 101's own lines where they fit, credited "From the 101", and never its PILOT or HEART frameworks.
 
 ## 10. The order of iterations 4 to 7 (12 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 v0.4 examples (the verified industry cases), v0.5 journal, v0.6 session slides, v0.7 live sessions, then audit 07. Plans move to v0.8: they are saved on the phone like the journal, so they carry little risk, and the live session is the piece most worth auditing early.
 
 ## 11. Five industry cases, checked by web search (12 Dec 2026, Claude)
+
+Now: Holds.
 
 Five cases went in; a sixth (a freight firm's booking agents) was left out because it rests only on the company's own claims and documents nothing going wrong. The figures come from web search extracts of each source: the session's network blocked opening most source pages directly. Each case says so in its Checked line. Before any case goes on a slide, open its source once.
 
@@ -60,13 +123,19 @@ Whether the two Claude Academy courses are free could not be confirmed, so the a
 
 ## 12. Security: the journal shares by copy, until there is a server (12 Dec 2026, Claude)
 
+Now: Holds.
+
 The brief asks for a per entry choice: keep private, share with the cohort, or share with Harman. With no server, the app cannot send anything, and it never shows a control that does nothing. So every entry is private, and Copy to share puts one entry on the clipboard for the leader to paste where they choose, with a reminder to check it holds no names. The three way choice arrives with the server. Backups are plain files the leader keeps; a restore accepts only this app's journal backups and checks every field.
 
 ## 13. Slides are Markdown, one deck per move (12 Dec 2026, Claude)
 
+Now: Holds.
+
 A session uses the decks for the moves it works on, so Day 1 (moves 1 and 2) and Chat 2 (move 1) share the same move 1 deck: one copy, as decision 4 asks. Facilitator notes sit in the same file under `Notes:` and never show to participants. The repo is public, so anyone can read the notes on GitHub; nothing private belongs in them.
 
 ## 14. Security: live sessions run on the public relay, anonymously (12 Dec 2026, Claude)
+
+Now: Holds.
 
 Phones follow the facilitator through the public MQTT relay the 101 used (`broker.hivemq.com`), until the move to Cloudflare. It needs no account and no secret, and it has no guarantees: anyone who knows or guesses a room code can read that room's messages, or send some.
 
@@ -79,13 +148,19 @@ The checks point the app at a local relay. The app accepts another relay only wh
 
 ## 15. After audit 07: the order of v0.8 to v0.14 (12 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 v0.8 plans and the checks on GitHub, v0.9 room fixes, v0.10 practice tasks, v0.11 calendar, v0.12 showcase kit, v0.13 the move 2 deck, v0.14 the Cloudflare move. No new decks until Harman reviews deck 1 and names the moves. The Cloudflare move comes earlier as soon as Harman can set it up. See `audits/audit_07.md`.
 
 ## 16. Everything a leader reads is in Harman's voice (12 Dec 2026, Harman)
 
+Now: Holds.
+
 Harman asked that the language be in his voice and tone, with nothing that reads as Claude. The voice rules sit in `CLAUDE.md`, drawn from his style guides in the Tuesday repo; we take his voice, never his school's frameworks or motifs. The voice pass ships as v0.8, so every iteration in decision 15 moves up by one: plans become v0.9, and the Cloudflare move v0.15.
 
 ## 17. Harman's calls after audit 07 (12 Dec 2026, Harman)
+
+Now: Holds, except the names, replaced by decision 63, and the checks on GitHub, replaced by decision 50.
 
 - The move 1 slides are approved as drafted, and set the pattern for the other moves.
 - The moves keep their numbers for now; names wait until the content settles.
@@ -94,17 +169,25 @@ Harman asked that the language be in his voice and tone, with nothing that reads
 
 ## 18. Plans stay on the phone, and travel in the journal backup (12 Dec 2026, Claude)
 
+Now: Holds.
+
 Plans are private, like the journal: the goal, the steps and the status live in this browser only. A leader moving phones needs them, so the journal backup carries them, and a restore checks every field and fills only the stages the phone has not planned yet. Security: nothing new leaves the phone.
 
 ## 19. The checks run on GitHub (12 Dec 2026, Claude)
+
+Now: Replaced by decision 50.
 
 A workflow, `.github/workflows/201.yml`, runs `201/tools/check.mjs` on every pull request and every push to `main` that touches `201/`, following the E21CC Log's own workflow. An edit Harman makes on GitHub is checked within minutes, and a failure shows on the commit. It sits outside `201/` only because GitHub requires workflows there.
 
 ## 20. A security policy in the page (12 Dec 2026, Claude)
 
+Now: Holds.
+
 `index.html` carries a Content Security Policy, from audit 07 (F8). Scripts, styles, images and fonts come from this site only; connections go to this site and the relay only; no plugins, and forms post only here. If a rendering bug ever let a script into a page, the browser would refuse to run it, and it could not send anything to another site. The policy also allows a relay on the same computer (`127.0.0.1` or `localhost`), because the checks run one; that reaches nothing beyond the leader's own device. The result bars moved from inline styles to SVG, so no style needs an exception. A meta tag cannot set `frame-ancestors`; that waits for the Cloudflare move, where the policy becomes a header. Security: tighter; nothing new leaves the phone.
 
 ## 21. The QR code is made here, and the screen view listens without counting (12 Dec 2026, Claude)
+
+Now: Holds.
 
 The console's QR code is drawn by our own small module, `assets/qr.js`, after the published QR standard, so no script or image loads from another site and the policy stays tight. The checks read every length the console could need back with a separate reader. The code holds only the room's link, which a leader would see on the screen anyway, and the link opens the room with no group to pick, as audit 07 asked (F1).
 
@@ -112,9 +195,13 @@ The screen view follows the room like a phone, but asks for the slide with a `lo
 
 ## 22. Practice tasks use made up or public data only, and name where the real work goes (12 Dec 2026, Claude)
 
+Now: Holds, except that practice ticks now travel in the backup, as decision 52 says.
+
 v0.11 adds one practice task per move, adapted from the 101's cards (the Governor's check, the quick wins, the survey themes loop, the parent letter skill, and the steps to ship) and marked PROVISIONAL. Each task names its safe data and sends the real version to Pair or AIBots, and the checks fail any task that does not. The staff survey for move 3 is made up for the task, with no names, and its theme counts are planted so leaders can check the AI against a known answer; we say plainly that a real staff or parent survey is official data and goes to Pair or AIBots, even with names removed. Whether a leader has tried a task stays on the phone and is not in the journal backup, since it is quick to tick again. Outside references are cited only where verified (RAND for move 2, Anthropic Academy for move 4, two cases already in the examples for moves 1 and 3); move 5 has Harman's own tools and no outside reference yet. Security: nothing new leaves the phone.
 
 ## 23. The calendar file is made on the phone, and the app keeps watch for changes (12 Dec 2026, Claude)
+
+Now: Holds.
 
 v0.12 adds the brief's calendar and reminders (section 9, module 8). Without a server the app cannot send reminders itself, so it hands them to the leader's own calendar: one file (iCalendar, the format every common calendar opens) with every dated session for their group, the time in Singapore, the place, the Before task, a link back to the app, and a reminder they choose. The phone makes the file from `content/schedule.md`, so it always matches what Today shows, and nothing about the leader goes into it.
 
@@ -124,6 +211,8 @@ Move 5's practice task now pairs with AIBots, where public officers have built m
 
 ## 24. Showcase cards stay on the phone until the gallery has a server (12 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.13 is the showcase kit from audit 07: the brief's measure of success (one thing built, one check on it, one thing that broke) as a card for day 30, and the day 90 product, tested with someone, with its impact and how it was made. The questions come from the brief's own lines and live in `content/showcase.md`, PROVISIONAL. Cards are private and kept on the phone, like plans, and travel in the journal backup; a restore checks every field and adds only the cards the phone lacks.
 
 The show screen presents a card from the leader's own phone or laptop, with a QR code made here for the build's link. A link must start with http or https, is checked when saved and again when shown, and opens in a new tab; card text is always shown as text, never as markup. The day 90 card asks for a role, never a name, for the person who tested it.
@@ -132,11 +221,15 @@ The gallery, where cards are shared with the cohort, waits for the Cloudflare mo
 
 ## 25. The move 2 slides come from the 101's pack, and CoCher is a reference (12 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.14 drafts the move 2 deck from `s3/slaic/leadaipacket.md`: the quick wins, the wow moments, the note on free and paid, and two lines from its research section. Those two were checked by web search before they went on a slide: RAND's figure on principals' use, and UNESCO's 2023 survey on guidance (through the World Economic Forum's and UN News's reports of it). The pack's line from Kumar and Sarkar, that AI fits managerial work better than relational work, could not be confirmed from the paper's abstract, so it stays out. Every task on a slide names its safe data and Pair or AIBots, and the checks hold every deck to that.
 
 Harman pointed us to his pedagogies repository for its classroom layout and slide deck. We read it only, and take nothing from it that holds student data. For now the deck's notes suggest planning the room with CoCher's pods layout. Ideas for later, for Harman to choose: a map of the tables with each table's helper, a timer for timed tasks on the console and the screen, and a PowerPoint copy of a deck. Security: nothing new leaves the phone.
 
 ## 26. Harman's calls on CoCher, pictures and timing (12 Dec 2026, Harman)
+
+Now: Holds.
 
 - From CoCher, build all three: the table map with helpers, the task timer, and a PowerPoint copy of a deck. They come after audit 14.
 - Showcase cards take links only for now. Pictures wait, so the security policy stays as it is (decision 24).
@@ -144,9 +237,13 @@ Harman pointed us to his pedagogies repository for its classroom layout and slid
 
 ## 27. After audit 14: the order of v0.15 to v0.21 (12 Dec 2026, Claude, for Harman to confirm)
 
+Now: A plan for its round, now done.
+
 v0.15 keeps leaders' work safe on Safari, and says what is safe behind a showcase link and on a free account. v0.16 is the task timer, v0.17 the table map and Next deck in the same room, v0.18 the PowerPoint copy, v0.19 a thinner Today and menu with a review list for Harman, v0.20 the move 3 deck once Harman has reviewed move 2, and v0.21 is kept free for his review. The Cloudflare move takes the next free slot once Harman can set it up. v0.15 comes before the CoCher pieces because it is the only finding where a leader loses work; Harman confirms the order. See `audits/audit_14.md`.
 
 ## 28. Harman's calls after audit 14 (12 Dec 2026, Harman)
+
+Now: Holds, except Harman switching on GitHub Actions, replaced by decision 50.
 
 - Safety first: v0.15 keeps leaders' work safe, then the timer (v0.16), the table map (v0.17) and the PowerPoint copy (v0.18). This confirms decision 27.
 - The free account slide names, for each common tool, where to switch off training, each line verified with a source and a date.
@@ -154,6 +251,8 @@ v0.15 keeps leaders' work safe on Safari, and says what is safe behind a showcas
 - Harman switches on GitHub Actions himself, from the steps Claude sent.
 
 ## 29. Keeping work safe on the phone (12 Dec 2026, Claude)
+
+Now: Holds.
 
 v0.15 answers audit 14's F16 to F18. Leaders' writing still lives only in their browser, and nothing new leaves the phone.
 
@@ -168,11 +267,15 @@ Security: nothing new leaves the phone; one more request to the browser, and a c
 
 ## 30. The task timer runs on the console and the screen (12 Dec 2026, Harman and Claude)
 
+Now: Holds.
+
 Harman's calls: the timer shows on the console and the big screen, not on phones; when time is up it says so quietly and counts the time over, as CoCher's presenter does, with no sound; and each slide sets its own length with a `Time:` line, so the length lives in the deck. We added Time lines to the timed talk and task on the move 1 slides (2 and 15 minutes, as their text already said) and to the two tasks on move 2 (5 and 10 minutes). The line is for the console only and does not change any words a leader reads, so move 1 stays approved.
 
 The console sends how long is left, in milliseconds, with each message, rather than a clock time, so a screen whose clock differs from the laptop's still shows the right countdown. The screen accepts only a whole number up to an hour ahead and less than six hours over; anything else shows no timer. Phones ignore it. A running timer carries on across slides; a finished one goes when the facilitator moves on. Security: one number more on the relay, checked before use; nothing about a leader travels.
 
 ## 31. The table map keeps helpers' names on the laptop (12 Dec 2026, Harman and Claude)
+
+Now: Holds.
 
 Harman's calls: helpers' names stay on the facilitator's laptop; the map is a grid of tables, as in CoCher's pods layout; and it shows on the big screen only when the facilitator asks for it. The console's Table map and helpers box takes a number of tables (1 to 16) and up to 8 helpers, one per line, and shares the tables out in order, as evenly as they go. It saves them on the laptop under `tablemap`, with a button to clear the names.
 
@@ -184,17 +287,23 @@ Security: helpers' names are staff names, so they never leave the laptop; only n
 
 ## 32. Content first: the move 3, 4 and 5 slides come next (13 Dec 2026, Harman, then Claude)
 
+Now: Holds for the step 3 deck's sources; its order of versions is done.
+
 Harman asked us to keep building content, under the same loop. So the decks move ahead of the remaining app work in decision 27: v0.18 is the move 3 slides, v0.19 the move 4 slides and v0.20 the move 5 slides, each PROVISIONAL until he reviews it. v0.21 is the PowerPoint copy, which is more use once all five decks exist. The thinner Today and menu, and the review list of drafts, move to the plan after audit 21. Claude's order, for Harman to confirm.
 
 The move 3 slides draw on the 101 only: the loop (a goal, a check and a stop rule), the five layer agent stack with the hawker stall pictures for a skill and a connector, the slow cook pot from its demonstration shape, and the survey themes task that is already the move 3 practice task. The outside pairings were checked on 12 Dec 2026: the Consult evaluation (in the examples) and the four habits of Anthropic's AI Fluency course (on the Go further page). The slow cook dish in the notes, a one page brief for three readers from a public MOE report, is built from the 101's quick win of the same name, for Harman to keep or change. Every task names its safe data and sends real surveys to Pair or AIBots. Security: no change to the app; nothing new leaves the phone.
 
 ## 33. The move 4 slides ask for roles, never names (13 Dec 2026, Claude)
 
+Now: Holds.
+
 The move 4 slides draw on the 101: what an AI needs (a skill, a connector and memory, with the hawker stall pictures), the line that a Project with a skill is much like an AIBot, the live data demonstration, and the relay in threes from Card D, which runs on the move 4 practice task. Two outside references are new, both checked by web search on 13 Dec 2026: the OECD's Digital Education Outlook 2026, on gains that vanish when the tool is taken away, and Estonia's AI Leap, whose two lead teachers per school rest on one report (GovInsider). The deck's notes say so, and ask the facilitator to open both once.
 
 The talk about lead teachers asks leaders to describe colleagues without naming them, and the take home card asks for roles, since the journal is no place for staff names. The live data demonstration runs on a demonstration account with made up entries. Security: no change to the app; nothing new leaves the phone.
 
 ## 34. The move 5 slides, and a line we left out (13 Dec 2026, Claude)
+
+Now: Holds, except the crawl's fixed cap, replaced by decision 40.
 
 The move 5 slides draw on the 101's prompt to a live link (CoCher and SgSL), Card B and its five steps to ship, which are already the move 5 practice task, and the day 90 showcase card. Two outside references: the Ministry of Digital Development and Information's reply on AIBots, checked on 12 Dec 2026 with the practice task, and a 2026 study in Frontiers in Education of nine principals who won the NASSP's Digital Principals Award, checked by web search on 13 Dec 2026 through its abstract and Baylor University's release.
 
@@ -206,6 +315,8 @@ With five decks, the checks visit about 165 screens, past their old cap of 150, 
 
 ## 35. The PowerPoint copy is made on the device (13 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.21 is the PowerPoint copy Harman asked for in decision 26. The slides list offers every deck as a PowerPoint file, with the facilitator's notes under each slide, the timer's length in the notes, links that open the app, and a title slide that says when a deck is still a draft. Polls and take home cards come across as plain lists, since leaders still answer them in the app, and anything changed in the file stays in that file; the Markdown stays the one source of the course text.
 
 The file is written in the browser by `assets/pptx.js`, with no outside script, so the security policy is unchanged. The fixed parts (theme, slide master, two layouts and the notes master) sit in `assets/pptx/`, taken from the default template of the open source Python library for PowerPoint files under its MIT licence (kept beside them), trimmed and widened to 16:9. They load only when someone asks for a copy. The parts are packed into a zip without compression, so no library is needed to write it or to check it. We checked the files by opening them with that Python library and turning them into PDFs with LibreOffice; we have no copy of PowerPoint here, so Harman's first open is the real test.
@@ -214,13 +325,19 @@ The checks download every deck and open each file part by part: every part is we
 
 ## 36. After audit 21: the order of v0.22 to v0.28 (13 Dec 2026, Claude, for Harman to confirm)
 
+Now: A plan for its round, now done.
+
 v0.22 is a review list for Harman, with every draft in the order leaders meet it, the date each is first needed, what to check and a link to edit it. v0.23 adds an opening slide to decks 2 to 5 to hear what happened at school. v0.24 drafts a run sheet for each format, with build blocks as timed slides, for Harman to shape. v0.25 thins Today and groups the menu. v0.26 makes the room's small fixes. v0.27 and v0.28 are kept free for what his review asks for. The review list comes first because 19 of 20 content files are drafts and the first placeholder date is 14 Jan 2027. Until his review catches up, we add no new deck, practice task or screen for leaders, and nothing new to the facilitator's console. Security: no change. See `audits/audit_21.md`.
 
 ## 37. The review list reads each page as it stands (13 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.22 is the review list from audit 21 (F20). It reads `content/review.md` for where each page shows, when it is first needed and what to check, and reads each page's own Status line to tell a draft from an approved page, so the list never needs updating by hand when Harman approves something. Dates come from the schedule, across both groups. The list sits behind a link on the live room console, so leaders do not meet it in the menu; anyone with the address can open it, and it shows only what the public repository already shows. The GitHub address lives in the file's Edit at line, so a move of the content changes one line. Security: no change; nothing is stored, and nothing new leaves the phone.
 
 ## 38. Each session after the first hears back from school (13 Dec 2026, Claude)
+
+Now: Holds.
 
 v0.23 answers audit 21's F31. Every take home card and every Before line asks leaders to bring something back, and the brief puts that return at the centre of the coffee chats ("try at school, come back, share"), so decks 2 to 5 now carry it as their second slide: a talk at tables with a timer, and a poll of four answers, the last of which lets a leader say they have not tried it yet without losing face. It sits after the opening and before the walking in poll, so the room looks back before it looks forward. The three day group runs two decks on Day 1 and Day 2, so the notes say to skip it in the second deck of the day.
 
@@ -228,13 +345,19 @@ The move 1 slides are approved, so we have not touched them. In the coffee chats
 
 ## 39. Today and the menu come before the run sheet (13 Dec 2026, Claude)
 
+Now: Holds for Today and the menu; its order of versions is done.
+
 Decision 36 put the run sheet for each format (audit 21, F34) at v0.24. Audit 21 also says that how an 8 hour day runs is Harman's call, so we ask him for its shape first and draft it once he answers. Today and the menu (F21, F22, F33) move up to v0.24, and the room's small fixes follow as v0.25. On a session day Today now holds only what helps in the room and just after it; the calendar moves up in the week before a session; the menu is grouped, with Keep your work safe beside the other things kept on the phone. Security: no change.
 
 ## 40. The room's small fixes (13 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.25 closes audit 21's F35, F36, F37 and F38, and F14 from audit 14. The console points to the PowerPoint copy on its rehearsal card and asks us to say a timer's time aloud; the checks scan the timer and the table map with axe as they show in a live room; the crawl's cap is worked out from the number of slides, visits and pages; and `tools/visits.json` names each saved state once. Security: no change.
 
 ## 41. The opening chat gets its own slides, and audit 21's stop rule bends once (13 Dec 2026, Claude)
+
+Now: Holds.
 
 Audit 21 missed two sessions with no slides at all: the opening chat, which is the first date in the schedule (14 Jan 2027), and the showcases. The brief says every session ends with something leaders keep, and the opening chat ended with nothing. Audit 21 asked us to stop adding decks until Harman's review catches up; we bend that once, for the opening and next for the showcase, because both are sessions already in the schedule, and the opening is the first one leaders meet.
 
@@ -242,9 +365,13 @@ The opening slides take their words from the course's own pages (the overview, t
 
 ## 42. The showcase runs in circles, then to the room (13 Dec 2026, Claude)
 
+Now: Holds.
+
 v0.27 gives the showcases slides (see decision 41). The showcase card asks for a three minute turn with a minute for a question; with 50 to 80 leaders that is three to five hours in one room, and the schedule gives two. So everyone shows in a circle of about six at their table, with a timekeeper, and each table then brings one build to the whole room. One set of slides serves day 30 and day 90, since the card on each leader's phone already differs by stage; Harman may want day 90 to have its own. The check of what is on show comes before anyone shows, as the showcase checklist asks, and every task names public or made up material and Pair or AIBots. Security: no change; nothing new leaves the phone, and what goes on the big screen is what the leader chooses to show.
 
 ## 43. Start afresh clears this app's own keys, and only after two taps (13 Dec 2026, Harman asked; Claude built)
+
+Now: Holds.
 
 Harman asked for a way to reset the app so he can test it again. v0.28 adds Start afresh at `#/reset`. Opening the screen clears nothing; it lists what would go, offers a backup first when the phone holds writing, and clears only after a tap and a second tap to confirm, with a short guard so a double tap never counts as both. No address clears anything on its own, `#/reset/done` included. It removes only keys under this app's `201:` prefix, because genapp's other apps share this address and keep their own saved state here. It then reloads the page, so nothing the app held in memory outlives it. A facilitator running a room is asked to close it first, so phones are told the room has ended rather than left waiting. Results a live room has already counted stay with that room, since they live on the console's phone, never on the leader's.
 
@@ -252,9 +379,13 @@ The menu offers it to every leader, under what is yours on this phone, because a
 
 ## 44. The order after audit 28 (13 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 28 led with the accessibility user. v0.29 is what Harman asked for after v0.27: questions before content, with motion on the multiple choice, built so that a phone with a screen reader hears results and answers arrive (F39) and so that motion never carries meaning alone (F40). v0.30 loads the live room only when it opens, before the start passes 250 KB (F28). v0.31 folds the review list by date (F41). v0.32 is the run sheet, once Harman has shaped the day (F34). v0.33 and v0.34 are kept for his calls and his review, and v0.35 for Go further lines on the practice tasks (F27). We add no new deck. Security: no change. See `audits/audit_28.md`.
 
 ## 45. Some slides ask before they tell, and motion never carries meaning alone (13 Dec 2026, Harman asked; Claude built)
+
+Now: Holds.
 
 Harman asked for questions before content in some slides, and for animation on multiple choice where it helps. v0.29 adds an Ask first line to the slide format. We use it where a slide hands over a finding or an idea the room can guess at first, because a guess made before the content tends to help it stay: in Richland, Kornell and Kao's experiments, people who tried to answer questions about a passage before reading it remembered more than those given extra time to study, even for the questions they got wrong ([The pretesting effect, Journal of Experimental Psychology: Applied, 2009](https://pubmed.ncbi.nlm.nih.gov/19751074/), checked 13 Dec 2026; later work finds the effect is strongest when the question is about what follows). So we ask first in four places, one per deck from move 2, and leave move 1 alone since Harman has approved it. Each finding stays exactly as its source gives it; only the wrong answers are new, and they are PROVISIONAL.
 
@@ -262,31 +393,45 @@ In a live room only the facilitator shows the answer, so the room guesses togeth
 
 ## 46. Harman's four calls, and the order after them (13 Dec 2026, Harman)
 
+Now: Holds for Harman's four calls; its order of versions is done.
+
 Harman answered the four questions held since audit 21 and v0.29. A full day runs the day's decks in the morning and builds in the afternoon, so the run sheet follows that shape. Move 1 gets the slide that hears back from school, for Chat 2. Day 30 and day 90 keep one set of showcase slides, since each leader's card already differs by stage. The four Ask first slides stay as they are until a room has met them.
 
 His answers unblock two pieces of content, so they come first: v0.30 is move 1's new slide, and v0.31 the run sheet with its build blocks. The live room's lighter start (audit 28, F28) moves to v0.32, and the folded review list (F41) to v0.33. v0.34 is kept for his review, and v0.35 for Go further lines (F27). Move 1 goes back to Draft for its one new slide; the rest is as he approved it. Security: no change.
 
 ## 47. Build time is one deck, offered from every other deck (13 Dec 2026, Claude)
 
+Now: Holds.
+
 Decision 36 said the build blocks would be timed slides, and decision 46 put them with the run sheet at v0.31. So build time is a deck of its own, the first new deck since audit 21 held them back, and the run sheet names its slides by number, so one deck serves all three full days and the end of every coffee chat. It sits after move 5 in the order, so Day 3 carries straight on into it; the console also offers it from the last slide of every other deck, since a morning can end on any deck. Build time ends a session, so its last slide offers nothing after it. Its tasks hold to the data line like every other deck's: public information or made up data, with anything sensitive on Pair or AIBots. Both pages are PROVISIONAL until Harman has read them. Security: no change.
 
 ## 48. A gentle version of the motion, for a phone that asks for less (13 Dec 2026, Claude, at Harman's ask)
+
+Now: Holds.
 
 Harman asked for motion on the multiple choice in v0.29, and did not see it. Two reasons fit. The motion was slight, since a choice grew by under two per cent for a third of a second. And a phone set to reduce motion saw none at all, since v0.29 switched every animation off there. Motion that slides, grows or zooms can make some people unwell, and that setting is how they tell us; a fade or a change of colour moves nothing. So every phone now sees a choice fill with colour and a tick beside the saved line, and the answer fill its option with its pill popping in; a phone that asks for less motion sees the same colours and the answer fade in, with nothing moving. Every change still shows in words or colour once the motion ends, so motion never carries meaning alone (audit 28, F40). The checks hold the gentle version to fades only. Security: no change.
 
 ## 49. Audit 35, and the order after it (13 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 35 led with the time poor sceptic, since Harman asked a second time for three things already live. v0.36 adds ask first slides to the decks a leader meets first, the opening, move 1, build time and the showcase, as he asked, drawn from what the course already holds and marked PROVISIONAL (F43). v0.37 puts what is new on the review list, each change a link away, with a reading time beside each page (F43, F44). v0.38 opens the run sheet at the day in hand (F45). v0.39 and v0.40 are kept for his review, v0.41 for Go further lines once he has approved the practice tasks (F27), and v0.42 for the Cloudflare move if he can set it up. Security: no change. See `audits/audit_35.md`.
 
 ## 50. The checks run before every merge, and GitHub Actions is not needed (13 Dec 2026, Harman)
+
+Now: Holds.
 
 Every audit since audit 14 asked Harman to switch on the checks on GitHub (F30), as a second run of `tools/check.mjs` on every change to `201/`, chiefly for edits he makes straight on GitHub. He chose to allow all actions for genapp, and GitHub's Actions page then said that Actions is disabled for his whole account, which only GitHub Support can change. Harman asked whether we need it, and we do not: the app goes live through GitHub Pages without it, Claude runs the full checks before every merge, and each pull request starts from the live files, so his own edits are checked at the next one. So F30 is closed. The workflow file stays, with a Run workflow button since #186, and starts working on its own if Actions comes back. Security: the checks still stand before every change to the live site; the gap is only the time between an edit made on GitHub and the next pull request, and approving a page means deleting one line.
 
 ## 51. Knowledge checks, with every try kept on the leader's phone (14 Dec 2026, Harman asked; Claude built)
 
+Now: Holds; decision 61 settled its two open questions.
+
 Harman asked for assessment that can be traced, as on Coursera. v0.39 adds a check of five questions for each move, with a pass mark of 4 of 5 and as many tries as a leader likes. It traces two ways. Each question links back to the slide where we learn it, so a wrong answer leads to what to read again. And each try is kept with its date, time, score and answers, so the list shows the best score for each move and a line for every try. The questions follow the 101's reads: a why for the answer and a why not for each wrong option; four come from the 101 itself, and the rest are drawn from the slides, all PROVISIONAL. Security: the tries stay on the leader's phone, under `201:checks`, and hold no name and nothing about anyone else. Nobody else sees them, and nothing here is appraisal. Two choices wait for Harman, since both need the server and both touch data: whether a facilitator should see a cohort's results, even as totals with no names, and whether a leader should get a certificate that someone else could verify.
 
 ## 52. Your record shows what we did and when, never what we wrote (14 Dec 2026, Claude, for Harman's ask on traced assessment)
+
+Now: Holds.
 
 Coursera shows a learner one page of what they have completed, with dates, and lets them keep it. v0.40 gives us the same in Your record: each move's practice task and knowledge check, the 30, 60 and 90 day plans, the showcase cards and the learning logs, each with its date, a count of what is done, and everything in one list by date. It reads only what the phone already keeps, so there is nothing new to fill in. A download gives the same lines as a plain text file, which a leader can keep or send to whoever they choose. The backup now carries the check tries and the practice tasks as well, so a new phone gets the record back, and a restore adds each try once.
 
@@ -294,11 +439,15 @@ Security: the record holds no journal text, no plan goal or step, and no showcas
 
 ## 53. Toy problems, scored and kept like the checks (14 Dec 2026, Harman asked; Claude built)
 
+Now: Holds.
+
 Harman asked for toy problems and exercises, with assessment that can be traced. v0.41 adds three, each about five minutes on made up or public material. Where does it go? sorts ten tasks from a leader's week into a general AI tool, Pair or AIBots, or not on any AI, holding the line from move 1. What would we change before it goes out? shows an AI's letter to parents, built on the Science Fair notes from move 1's practice task, with four planted slips to find. Goal, check or finish line? sorts nine lines of agent prompts into the three parts that keep an agent going, from move 3. Each answer says why, each problem links back to its slide, and all of it is PROVISIONAL.
 
 Each try is kept on the phone under `201:toys`, scored as the checks are, with four in five right as a pass, and it joins Your record and the backup. The toy screens load only when first opened, so the start stays light. Security: no change in kind. The tries hold no name, nothing about anyone else, and none of the material is real; nobody else sees them, and nothing here is appraisal. Where does it go? puts ranking teachers for performance grades under not on any AI, as the course holds appraisal out on every platform.
 
 ## 54. Pictures that build a step at a time, and the app's own schema in plain words (14 Dec 2026, Harman asked; Claude built)
+
+Now: Holds.
 
 Harman asked for schematics, schema, visuals and animations. v0.42 adds four pictures at `#/diagrams`. Three are drawn in SVG and build a step at a time, with Back and Next: an agent's loop (the goal, plan, act, check, round again, the finish line) and its five layers from move 3, and the data line from move 1. Their words come from the slides, so the pictures teach nothing the slides do not, and each links back to its slide. Each step lights its own shapes and leaves later ones faint; on a phone that asks for less motion, the steps fade, and nothing moves.
 
@@ -306,37 +455,55 @@ The fourth is the app's schema: every key it saves on a phone, what each holds, 
 
 ## 55. Audit 42, and the order after it (14 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 42 led with the keen early adopter, since this round built the course's first assessment. The checks and toy problems trace both ways, as Harman asked, though they test recall, so a strong leader aces them on a first try (F46). The order after it: v0.43 lets Today offer each move's check once its practice task is tried, in place of that line (F47); v0.44 adds a Picture line to slides, so the loop and the layers reach the big screen (F49); v0.45 adds harder toy problems, starting with an agent's survey summary for move 3 (F46). v0.46 and v0.47 are kept for Harman's review, with Go further lines once he approves the practice tasks (F27); v0.48 is one module for the scored screens (F50); and v0.49 the Cloudflare move if he can set it up. Security: no change now. Before any server work on scores, Harman decides whether a cohort sees totals only, never names, no total for a group under five, and a line that scores are not for appraisal (F48). See `audits/audit_42.md`.
 
 ## 56. Audit 49, and the order after it (14 Dec 2026, Claude)
+
+Now: A plan for its round, now done.
 
 Audit 49 led with the future maintainer, since this round refactored as much as it built, and the first session is a month away. The app got lighter as it grew (Today loads 206 KB, from 248 KB), the scored screens share one module, and every format is written down. The audit found that a wrong line in a content file makes things vanish without a word, and a phone edit runs no check (F51); that how a change goes live is written nowhere in the repo (F52); and that the suite raised two false alarms when moving between screens by hash (F53). The order after it: v0.50 names content that does not read on the review list; v0.51 writes `201/MAINTAIN.md` and puts the release script beside the checks; v0.52 gives the suite one helper for moving between screens, and the app one way to load a screen when first opened; v0.53 and v0.56 are kept for Harman's review; v0.54 adds a short case to each move's knowledge check once he has seen them (F46); and v0.55 is the Cloudflare move if he can set it up. Until his review starts, we add no new page, since 27 already wait on him. Security: no change. F48 still blocks any server work on scores. See `audits/audit_49.md`.
 
 ## 57. A certificate of completion, made on the phone, with no scores (14 Dec 2026, Claude, for Harman's ask on traced assessment; his call is still open)
 
+Now: Holds; decision 61 settled its open question.
+
 Harman asked for assessment that can be traced, like Coursera's, and a Coursera course ends with a certificate. Ours, at `#/record/certificate`, is made on the leader's phone from the record (decision 52). It lists the five moves, each with the day its practice task was tried and the day its knowledge check was first passed, and the day the last of them was done. It shows no score, so it cannot be read as a grade or drift towards appraisal. Toy problems, plans and showcase cards do not count, since they are for practice and reflection. The leader types a name on the screen to print it, and the app never keeps it, so the app still stores no name. Security: nothing new is saved, and nothing leaves the phone unless the leader prints or sends it. Like the record file, it proves nothing on its own, and both the screen and the printout say so; a certificate that others can check waits for a server (`PORTABILITY.md`). Harman has not yet chosen between completion only, completion with scores, and no certificate. This is the first, and the easiest to undo.
 
 ## 58. Audit 56, and the order after it (14 Dec 2026, Claude)
+
+Now: A plan for its round, now done.
 
 Audit 56 led with the facilitator running the room, since the first session is 31 days away and this round added more for leaders to do between sessions than in them. Assessment now traces both ways, from every try to the slide it came from and on to a certificate with no scores, and every move's check holds a case (F46 closed). The audit found that no deck and no part of the run sheet sends anyone to the checks, the toy problems or the certificate (F55); that the breach read is taught in a toy problem, a case and a picture, while the slide they link to does not mention a breach (F56); and that Today has grown from 206 KB to 212 KB on styles and code for screens it never shows (F57). The order after it: v0.57 puts a line for the checks in the run sheet and the decks' closing notes; v0.58 and v0.63 are kept for Harman's review; v0.59 puts the breach read on move 1's slides once he says so; v0.60 loads the styles of screens opened now and then with their modules, and lowers Today's line to 230 KB; v0.61 is the Cloudflare move if he can set it up; and v0.62 splits the suite by kind of check. Security: no change; the certificate keeps no name, and F48 still blocks any server work on scores. See `audits/audit_56.md`.
 
 ## 59. Audit 63, and the order after it (14 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 63 led with the data and security officer, since this round added parts that ask leaders to paste their own writing into a general tool and to put a page on the public web. Nothing new is stored: the app still saves the same 17 keys, and the four new style sheets come from this site alone. The audit found that the voice task, its picture and its toy problem treat writing we have already published as safe to paste, though a newsletter piece or a speech often names students and staff (F58); that the toy problem on fixing a tool could be read to mean a private repository makes a Pages site private, when GitHub's own guide says the site is open to anyone wherever the plan allows a private repository (F59); and that ten facts in the decks carry the date they were checked with nothing to say when they are due again, the training switches among them (F60). F55 and F57 closed in v0.57 and v0.60. The order after it: v0.64 takes names out of published writing before it is pasted, and says a Pages site is open to anyone whatever the repository; v0.65 names on the review list every fact check that will be more than 60 days old when its session runs; v0.66 and v0.70 are kept for Harman's review; v0.67 puts the breach read on move 1's slides once he says so; v0.68 is the Cloudflare move if he can set it up; and v0.69 splits the suite once it passes 3000 lines. Security: v0.64 tightens what the course asks leaders to paste and publish, and loosens nothing. See `audits/audit_63.md`.
 
 ## 60. Names out of published writing, and a Pages site open whatever the repository (14 Dec 2026, Claude)
+
+Now: Holds.
 
 Audit 63 found two places where the course could be read as looser than its own data line (F58, F59). Move 2's voice task, its picture, its toy problem and its knowledge check now ask us to take the names of students and staff out of published writing before we paste it into a general tool, or to pick pieces that have none, since a newsletter piece or a speech often names the people in it. The toy problem on fixing a tool and the last of the five steps to a live link now say that a Pages site is open to anyone with the link even from a private repository on a paid account, as GitHub's own guide says (checked 14 Dec 2026), so it holds made up data whatever the account. Security: both tighten what the course asks leaders to paste and publish, and loosen nothing; a check holds all six places to it. Both are our words, marked for Harman's review, and easy to undo.
 
 ## 61. Harman's four calls after audit 63 (15 Dec 2026, Harman decided)
 
+Now: Holds.
+
 Harman answered the four questions left open. Move 1 gets one slide for the 101's breach read, after slide 5, marked for his review, with his other slides left as they are (F56); v0.68 adds it. Both tightenings in decision 60 stay: names out of published writing before it goes into a general tool, and a Pages site treated as open to anyone whatever the repository. Once the course has a server, knowledge check scores may leave a phone only as totals: pass counts per move for the cohort, never a name, nothing shown for a group under five, and never used for appraisal (F48). The certificate stays as built, completion only, with no scores, which closes decision 57's open question. Security: the cohort rule binds any server work on scores before it starts; nothing changes now, since scores still never leave the phone.
 
 ## 62. Audits every five versions, a full schematic, and mind maps (15 Dec 2026, Harman asked)
 
+Now: Holds.
+
 Harman asked us to keep building for the next day, to audit every five versions, to make sure there is a full schematic he can view of what the course will be like, and to make sure there are mind maps. Audits now follow every fifth version, counted from audit 63, so the next is audit 68, then 73 and on; this replaces the brief's seven. v0.66 adds the course at a glance (`#/map`), drawn from the files the rest of the app reads, and v0.67 the mind maps. Security: no change; both only read what the app already shows.
 
 ## 63. Five steps, named REACH, and plain words with analogies (15 Dec 2026, Harman decided)
+
+Now: Holds.
 
 Harman asked to rename the moves, to use REACH with new words, to index and name the toy problems, and to audit the language: plain, action first, easy for a teenager to follow, with fancy words kept for when they count, and analogies and metaphors that help an idea land. Asked to choose, he picked:
 
@@ -349,27 +516,39 @@ This replaces decision 3. Ids, addresses, file names and saved keys keep move, s
 
 ## 64. Audit 68, and the order after it (15 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 68 led with the teacher on the receiving end, and answered Harman's two questions first. The course reads at about a grade 4 level on average, but 50 sentences run past 28 words, special words are explained on a page of their own, and the hardest ideas have no analogy (F61 to F63). Move was read about 180 times (F64), and the toy problems had no index (F65). For teachers, the colleague asked to test a build cannot easily say no, and nothing keeps the test out of appraisal or their words private without their OK (F66), and the day 60 card does not say what we take off their plate (F67). Drawn text is as small as 9.8 pixels on a phone (F68), and the code will say move where the reader sees step (F69). The order: v0.69 the steps; v0.70 the toy problems indexed and named; v0.71 the tester's right to say no, the day 60 card, and plain words on the pages a leader opens first; v0.72 plain words and analogies on the toy problems, checks, practice tasks and pictures, with a check on sentence length; v0.73 plain words on the decks, suggestions for Harman's step 1 deck, and drawn text no smaller than 12 pixels. Then audit 73, led by the accessibility user.
 
 ## 65. A step is one of the five, and nothing else (15 Dec 2026, Claude)
+
+Now: Holds.
 
 Once the moves became steps (decision 63), the word step meant four other things too: the 101's five steps to put a tool live, a picture building one step at a time, the steps in a 30, 60 or 90 day plan, and Today's next steps. A sentence such as "Five steps from step 5's slides" asked a leader to hold two meanings at once. So step now means one of the five REACH steps only. The 101's way of putting a tool live is its five actions, a picture builds part by part, a plan has actions, and Today shows what to do next. Saved keys keep their names (a plan's actions are still saved as steps), so nothing a leader has saved changes. A check fails any line a leader reads that uses step another way. No security impact.
 
 ## 66. Audit 73, and the order after it (15 Dec 2026, Claude)
 
+Now: A plan for its round, now done.
+
 Audit 73 led with the accessibility user: older eyes, a screen reader, slow wifi. The pages reflow at 320 pixels, axe finds nothing, and drawn words are now 12 pixels at the least. Three gaps remain. Links that stand alone are 20 to 36 pixels tall on five screens, against our 48 (F70). On slow wifi the map takes 11 seconds, with no sign the tap worked (F71), because it waits on 49 files in turn (F72). The picture pages skip a heading level (F73), and the suite is still one file of 3324 lines (F74). The order: v0.74 a line that says a screen is opening, read out, and the heading level; v0.75 the map and mind maps on slow wifi; v0.76 tap targets at 48 pixels; v0.77 the suite split; v0.78 a short guide for a tester with VoiceOver or TalkBack (F12). Then audit 78, led by the future maintainer. No security impact: the opening line holds only a screen's name.
 
 ## 67. A guide for a tester with a screen reader (15 Dec 2026, Claude)
 
+Now: Holds.
+
 No script can tell us how the course sounds on a real phone (F12, open since audit 07). `docs/screen_reader.md` asks a tester to open twelve screens with VoiceOver or TalkBack, and says what they should hear first and what to try. A check keeps it true: each screen must open at the heading the guide names, and each line it quotes must be one the app says. The guide is PROVISIONAL until Harman approves it. Security: the tester types made up words only, and what they type stays on their phone. They report to Harman by role, never by name, and nothing about them is kept in the repo.
 
 ## 68. Audit 78, and the order after it (15 Dec 2026, Claude)
+
+Now: A plan for its round; decision 69 changed its order after v0.80.
 
 Audit 78 led with the future maintainer. The suite is in files by area, and a new flow has a home. Four gaps remain. A full run takes nine minutes, three quarters of it the crawl of 263 screens one at a time (F75). The decisions log tells history and leaves us to work out what holds now; decision 19 still reads as if GitHub runs the checks (F76). The step check knows only the wrong phrases already caught, and missed five more this round (F77). Three exports and two style classes are left unused (F78).
 
 The order: v0.79 turns the step check round into a list of allowed uses; v0.80 runs the crawl four screens at a time, with a quick run of the content checks; v0.81 puts What holds now at the top of this log; v0.82 takes out the dead code, with a check; v0.83 holds a plain meaning beside every special word on first use. Then audit 83, led by the time poor sceptic. Security: no change; nothing new leaves the phone.
 
 ## 69. Ease of use and a clear flow, and the order after it (15 Dec 2026, Harman asked; Claude)
+
+Now: Holds for the training switch; its order of versions runs to audit 83.
 
 Harman asked us to keep iterating with ease of use and a clear flow in view, to research, and to think laterally. A walk through 21 screens on a 390 pixel phone measured the words, the scroll, the things to tap and where the first action sits. Most screens are lean: Today is 130 words and under two screens.
 
@@ -382,4 +561,10 @@ Start afresh shows twice on Today, at the foot and in the footer, as Harman aske
 The order after it: v0.82 What holds now at the top of this log, with the dead code taken out (audit 78, F76 and F78); v0.83 a plain meaning beside every special word. Then audit 83, led by the time poor sceptic, with ease of use and flow as a lens.
 
 Security: nothing new is stored or sent. A safety step a leader could miss now shows where every task starts.
+
+## 70. What holds now, and every export used (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 78 found that the log told history and left a maintainer to work out what holds (F76), and that code nothing used was still exported (F78). v0.82 opens the log with What holds now and gives each decision a Now line; a check keeps the two in step. Three unused exports are gone, 33 used only in their own file are no longer exported, and a check fails any export no other file uses. Two style classes the audit thought unused colour the table map's seventh and eighth helpers, so they stay. Security: no change; nothing new is stored or sent.
 

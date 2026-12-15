@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.82 (15 Dec 2026): what holds now, and no code left unused
+
+- For a maintainer new to the course (audit 78, F76). The decisions log now opens with What holds now: what is true today, each line with the decisions behind it. Each of the 69 decisions has a Now line: 54 hold, 2 were replaced, and 13 were plans for their round. Decision 19, which read as if GitHub runs the checks, now says decision 50 replaced it.
+- A check fails the log if a decision has no Now line, names a replacement that does not come later, or holds without a line in What holds now.
+- For a maintainer reading the code (F78). Three exports nothing used are gone. Another 33 were used only in their own file, so they are no longer exported, and each module now shows what other files rely on. A check fails any export no other file uses.
+- Audit 78 counted two style classes as unused; they colour helpers 7 and 8 on the table map, so they stay, with a note saying so.
+
+Try it: #/today
+
 ## v0.81 (15 Dec 2026): the training switch where every practice task starts
 
 - For a leader who goes from Today straight to a task. Today links to the task, not the list of tasks, and only the list said to switch off training in our AI tool. So a leader on the main path never met it.

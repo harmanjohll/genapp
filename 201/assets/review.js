@@ -36,7 +36,7 @@ export function newest(src, n = 3) {
   }).filter(Boolean).slice(0, n);
 }
 
-export async function loadReview() {
+async function loadReview() {
   const doc = sections(await text('content/review.md'));
   const head = fields(doc.intro);
   const pages = [];
@@ -81,7 +81,7 @@ export function factChecks(src) {
 }
 
 // The first dated session, across every group, that needs this page; from a date, the first on or after it.
-export function firstNeeded(needed, data, from = '') {
+function firstNeeded(needed, data, from = '') {
   const move = Number((needed.match(/^(?:step|move) (\d)$/) || [])[1]) || 0;
   const day = (needed.match(/^day (30|60|90) showcase$/) || [])[1];
   let best = null;

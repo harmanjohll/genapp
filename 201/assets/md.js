@@ -55,7 +55,7 @@ export function table(body) {
 // ---------- pages ----------
 
 // Join a link found in content/<dir>/file.md to a path under content/. Null if it leaves content/.
-export function joinPath(dir, rel) {
+function joinPath(dir, rel) {
   const parts = dir ? dir.split('/') : [];
   for (const seg of rel.split('/')) {
     if (seg === '' || seg === '.') continue;

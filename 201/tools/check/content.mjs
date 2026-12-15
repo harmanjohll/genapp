@@ -439,6 +439,53 @@ export const REVIEW = (() => {
   else pass(`suite    every flow in tools/check/flows runs once: ${flows} flows`);
 }
 
+// ---------- the decisions log says what holds now (v0.82, audit 78, F76) ----------
+
+{
+  // Each decision has a Now line: it holds, it was replaced by a later decision, or it was a plan for its round.
+  // What holds now, at the top, names every decision that holds, and only those, so the list cannot drift from the log.
+  const log = readFileSync(join(APP, 'docs/decisions.md'), 'utf8');
+  const bad = [];
+  const top = log.split(/^## 1\. /m)[0].split(/^## What holds now$/m)[1] || '';
+  if (!top.trim()) bad.push('no What holds now section before decision 1');
+  const cited = new Set([...top.matchAll(/\((\d+(?:, \d+)*)\)/g)].flatMap((m) => m[1].split(', ').map(Number)));
+  const heads = [...log.matchAll(/^## (\d+)\. .*\n\n(.*)$/gm)];
+  heads.forEach((m, i) => {
+    const n = Number(m[1]);
+    if (n !== i + 1) bad.push(`decision ${n} comes where ${i + 1} should`);
+    const line = m[2];
+    const holds = /^Now: Holds\b/.test(line);
+    if (!holds && !/^Now: (Replaced by decision \d+\.|A plan for its round\b)/.test(line)) bad.push(`decision ${n} has no Now line that says it holds, was replaced, or was a plan: "${line.slice(0, 60)}"`);
+    for (const r of line.matchAll(/replaced by decision (\d+)/gi)) if (Number(r[1]) <= n || Number(r[1]) > heads.length) bad.push(`decision ${n} says it was replaced by decision ${r[1]}, which is not a later decision`);
+    if (holds && !cited.has(n)) bad.push(`decision ${n} holds, and What holds now does not name it`);
+    if (!holds && cited.has(n)) bad.push(`What holds now names decision ${n}, whose Now line says it does not hold`);
+  });
+  for (const c of cited) if (!heads.some((m) => Number(m[1]) === c)) bad.push(`What holds now names decision ${c}, which is not in the log`);
+  if (bad.length) fail('decisions every decision holds, was replaced, or was a plan, and What holds now agrees', bad);
+  else pass(`decisions every decision holds, was replaced, or was a plan, and What holds now agrees: ${heads.length} decisions, ${heads.filter((m) => /^Now: Holds\b/.test(m[2])).length} hold`);
+}
+
+// ---------- every export in assets/ is used by another file (v0.82, audit 78, F78) ----------
+
+{
+  // An export says other code relies on it. One that nothing else names makes a reader hunt for a caller that is not
+  // there: drop the export, or the code too if its own file does not use it. Uses count from assets/ and tools/,
+  // since the checks test some parts on their own, and by name, since some modules load only when first opened.
+  const files = [...walk(join(APP, 'assets'), '.js'), ...walk(HERE, '.mjs').filter((f) => !f.includes(`${sep}node_modules${sep}`))];
+  const src = new Map(files.map((f) => [f, readFileSync(f, 'utf8')]));
+  const lone = [];
+  for (const f of files.filter((x) => x.startsWith(join(APP, 'assets')))) {
+    const names = [...src.get(f).matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+(\w+)/gm)].map((m) => m[1]);
+    for (const m of src.get(f).matchAll(/^export\s*\{([^}]+)\}/gm)) names.push(...m[1].split(',').map((x) => x.trim().split(/\s+as\s+/).pop()));
+    for (const n of names) {
+      const word = new RegExp(`\\b${n}\\b`);
+      if (!files.some((g) => g !== f && word.test(src.get(g)))) lone.push(`${relative(APP, f)} exports ${n}, and no other file uses it`);
+    }
+  }
+  if (lone.length) fail('code     every export is used by another file', lone);
+  else pass('code     every export is used by another file');
+}
+
 // ---------- QR codes: every length the console could need decodes with a separate reader ----------
 
 export const jsQR = require('jsqr');

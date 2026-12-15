@@ -53,7 +53,7 @@ function parseToy(sec) {
 // Labels: the step's word gives the letter (R for Root), and the slide a toy is taught on gives its place in the step.
 // With no word for a step, the label is its number and place, such as 1.2. The list comes back in label order.
 const slideOf = (t) => Number((t.taught.match(/\/(\d+)$/) || [])[1]) || 99;
-export function labelToys(toys, moves = {}) {
+function labelToys(toys, moves = {}) {
   const byStep = {};
   toys.forEach((t, i) => { (byStep[t.move] = byStep[t.move] || []).push({ t, i }); });
   for (const [n, list] of Object.entries(byStep)) {
@@ -64,7 +64,7 @@ export function labelToys(toys, moves = {}) {
   return toys.slice().sort((a, b) => (a.move || 9) - (b.move || 9) || a.order - b.order);
 }
 // A toy as a leader names it: its label, then its question, such as R1 Where does it go?
-export const toyTitle = (t) => (t.label ? `${t.label} ${t.title}` : t.title);
+const toyTitle = (t) => (t.label ? `${t.label} ${t.title}` : t.title);
 
 export function parseToys(src, moves) {
   const { intro, list } = sections(src);
@@ -81,9 +81,7 @@ export const loadToys = async () => {
 };
 export const toyScore = (toy, picks) => toy.items.reduce((n, it, i) => n + (picks[i] === it.answer ? 1 : 0), 0);
 
-export const toyTries = kept.all;
-export const toyTriesFor = (id) => kept.of(id);
-export const mergeToyTries = kept.merge;
+const toyTriesFor = (id) => kept.of(id);
 
 // The last try, if it was on the toy as it stands, so it can be marked again.
 const lastTry = (toy) => lastTryOn(toyTriesFor(toy.id), toy.v, toy.items.length);
