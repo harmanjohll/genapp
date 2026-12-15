@@ -49,6 +49,12 @@ export function newest(src, n = 3) {
 // A question for Harman opens with its version and a full stop, as in "New in v0.104. ...?" (v0.107: a line written
 // otherwise never showed, so the content checks hold every New in line that asks to this).
 export const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
+// A yes answers a question that asks is, does, shall and the like, with no or in it (v0.108). Which venue, or say
+// this or that, needs words, so those get the box alone.
+const yesNo = (said) => {
+  const q = (said.split(/(?<=[.?!])\s+/).filter((s) => s.includes('?')).pop() || '').split(/;\s*/).pop();
+  return /^(is|are|does|do|did|shall|should|could|can|would|will|has|have|was|were)\b/i.test(q) && !/\bor\b/i.test(q);
+};
 const CALLS = 5;
 const CALLS_MOST = 10;   // a sitting's worth of questions, when more than five are needed by the next session (v0.98)
 
@@ -201,6 +207,7 @@ export async function review(rest, ctx) {
     const said = typeof saved[k] === 'string' ? saved[k] : '';
     return `
         <li data-path="${esc(q.p.path)}"><p><span class="pill">v${esc(q.v)}</span> ${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
+          ${yesNo(plain(q.said)) ? `<p class="answer-yes"><button class="button quiet" type="button" data-answer-yes="${esc(id)}">Answer yes<span class="visually-hidden">, on ${esc(plain(q.p.title))}, v${esc(q.v)}</span></button></p>` : ''}
           <details class="answer"${said ? ' open' : ''}>
             <summary>${said ? 'Your answer' : 'Answer this'}</summary>
             <label class="visually-hidden" for="${esc(id)}">Your answer to: ${esc(plain(q.said))}</label>
@@ -211,7 +218,7 @@ export async function review(rest, ctx) {
     <section class="card review-calls" aria-labelledby="calls-h">
       <h2 id="calls-h">Questions waiting for you</h2>
       <p class="review-calls-lead">Each one changed what a leader meets, so each is your call. ${soon ? `${soon === 1 ? 'One is on a page' : `${soon} are on pages`} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}, so ${soon === 1 ? 'it comes' : 'they come'} first.${soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : ''}${!soon ? 'They come by the date their page is needed, newest first, and each' : soon < asked.length ? 'The rest follow by the date their page is needed, newest first, and each' : 'Each'} also sits with its page below.</p>
-      <p>Please answer here as you go. Each answer stays on this phone until you copy them all, each with its question, ready to paste into one message.</p>
+      <p>Please answer here as you go. Where yes is all you need to say, Answer yes says it in one tap. Each answer stays on this phone until you copy them all, each with its question, ready to paste into one message.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
       ${asked.length > shown ? `<details class="how review-calls-more"><summary>Show the other ${asked.length - shown}</summary><ul class="review-new-list">${asked.slice(shown).map(call).join('')}</ul></details>` : ''}
@@ -258,7 +265,7 @@ export async function review(rest, ctx) {
       <summary>How this screen works</summary>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
       <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. They come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
-      <p>Your answers stay on this phone as you type them, and leave only when you copy them. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>
+      <p>Your answers stay on this phone as you type them, and leave only when you copy them. Answer yes, on a question that a yes can answer, writes Yes. in the box, or puts it before what you wrote, and saves it. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
       <p>Where a page says a fact was checked on a date, the list names it once that date will be more than ${FRESH_DAYS} days old by the next session that needs the page, so we can check it again in time.</p>
@@ -273,15 +280,29 @@ export async function review(rest, ctx) {
 export function wireReview(main) {
   const boxes = [...main.querySelectorAll('[data-answer]')];
   if (!boxes.length) return;
-  for (const b of boxes) {
-    b.addEventListener('input', () => {
-      const a = answersSaved();
-      if (b.value.trim()) a[b.dataset.answer] = b.value;
-      else delete a[b.dataset.answer];
-      store.set('answers', a);
+  const keep = (b) => {
+    const a = answersSaved();
+    if (b.value.trim()) a[b.dataset.answer] = b.value;
+    else delete a[b.dataset.answer];
+    store.set('answers', a);
+    const sum = b.closest('details')?.querySelector('summary');
+    if (sum) sum.textContent = b.value.trim() ? 'Your answer' : 'Answer this';
+  };
+  for (const b of boxes) b.addEventListener('input', () => keep(b));
+  const status = main.querySelector('#answers-status');
+  // Answer yes (v0.108): most questions ask whether something is right, so a yes takes one tap. It opens the fold to
+  // show the answer, and the focus stays on the button, since moving it to the box would bring up a phone's keyboard.
+  for (const y of main.querySelectorAll('[data-answer-yes]')) {
+    y.addEventListener('click', () => {
+      const b = main.querySelector(`#${y.dataset.answerYes}`);
+      if (!b) return;
+      const now = b.value.trim();
+      if (!/^yes\b/i.test(now)) b.value = now ? `Yes. ${now}` : 'Yes.';
+      keep(b);
+      b.closest('details').open = true;
+      status.textContent = `Saved your yes, on ${b.dataset.about}.`;
     });
   }
-  const status = main.querySelector('#answers-status');
   const fallback = main.querySelector('#answers-fallback');
   main.querySelector('[data-copy-answers]')?.addEventListener('click', async () => {
     const done = boxes.filter((b) => b.value.trim());

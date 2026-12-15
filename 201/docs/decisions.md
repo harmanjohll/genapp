@@ -38,7 +38,7 @@ The course
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
 - The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
 - An address can open a task at its Go further part, unfolded, with the focus there. A screen reader then hears the task's name with it, out of sight (80, 87).
-- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, those on pages needed soonest first. A check fails any question written in a form the list would miss (7, 9, 37, 77, 89, 100).
+- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, those on pages needed soonest first. A check fails any question written in a form the list would miss, and a question a yes can answer takes one tap (7, 9, 37, 77, 89, 100, 101).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
@@ -784,7 +784,7 @@ From v0.103, the slide's task names both lengths, 45 minutes on a full day or 30
 
 ## 96. Audit 103, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.104 to v0.107 are done.
+Now: A plan for its round, and done: v0.104 to v0.108. No answers had come from Harman, so v0.107 fixed what writing his report found (decision 100), and v0.108 made a yes one tap (decision 101).
 
 Audit 103 led with the teacher on the receiving end. The course asks about a teacher's load at four points, and asks what comes off their plate as well as what goes on. Two gaps remain. A tool reaches its first colleague with no data line, though two of step 5's example jobs help only with real names (F95). And the plans page asks only what we add at day 60 (F96). Two slides also state what research could back: the worth of a guide (F97), and how full a teacher's week is (F98).
 
@@ -821,3 +821,11 @@ Now: Holds.
 Writing the report for Harman after v0.106, we counted the questions waiting on the live app: 48, where we had written 52. The review list shows a line that opens "New in v0.104." and nothing else. Our four lines from v0.104 to v0.106 opened "New in v0.104 (audit 103, F95).", so none showed, one of them needed for Chat 1. A line from v0.31, written "New in v0.31, from your call", had never shown either. Nothing failed, since the review check read questions with its own copy of the same pattern.
 
 From v0.107, the five lines open as the list reads them, and the review list's pattern is shared with the checks. A new check reads every New in line that asks something, and fails if the list would not show it. It failed on the old lines before it passed. The list now holds 53 questions, 13 of them for Chat 1. Security: no change.
+
+## 101. Answer yes, in one tap (15 Dec 2026, Claude)
+
+Now: Holds.
+
+The review list holds 53 questions for Harman, 13 of them for Chat 1, and each round adds three or four. Since v0.101 he can answer each in place, but typing on a phone is slow, and 49 of the 53 ask whether something is right.
+
+From v0.108, a question that a yes can answer has Answer yes beside its fold. One tap writes Yes. in the box, or puts it before what he wrote, and saves it. The fold opens to show it, and a status line says it is saved, for a screen reader too. The focus stays on the button, since moving it to the box would bring up a phone's keyboard. A question that asks which, or this or that, gets the box alone. Security: no change; the answers stay on the phone until he copies them.
