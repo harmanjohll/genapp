@@ -200,15 +200,15 @@ Our tool is live at its own link, and anyone with the link can open it. It is li
 
 ### One colleague tries it
 Tag: without us, for a few days
-We hand the link to one colleague, who uses it without us beside them for a few days. When we talk about it, we describe them by role.
+We hand the link to one colleague, who uses it without us beside them for a few days. The message says it takes made up data only, since they never saw our data line. When we talk about it, we describe them by role.
 
 ### Time saved, or added?
 Tag: in their own words
 Then we ask whether it saved them time or added to their load, and write down what they say, in their own words, shared only with their OK. The principals in step 5's study saw AI's main value in taking tasks off educators, so this is the question that tells us.
 
-### Three lines of help
+### Four lines of help
 Tag: for the next person
-We add three lines of help, on the tool's page or in the message with the link. They say what it is for, the first thing to tap, and what to do when it goes wrong. A tool spreads when the next person can start on their own.
+We add four lines of help, on the tool's page or in the message with the link. They say what it is for, the first thing to tap, what to do when it goes wrong, and what never goes in. A tool spreads when the next person can start on their own.
 
 ### Three minutes, day 90
 Tag: what broke, too
