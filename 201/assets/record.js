@@ -30,7 +30,7 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 // What the record holds, from what this phone keeps. Pure apart from reading the store, so the file and the
 // screen say the same.
-export function gather(data, share, toyList = []) {
+function gather(data, share, toyList = []) {
   const group = data && data.groups[store.get('group')];
   const practice = store.get('practice', {}) || {};
   const all = tries();
@@ -180,7 +180,7 @@ function certificate(r, share) {
 }
 
 // The file: plain text, readable on any phone, with what was done and when, and none of what was written.
-export function recordText(r, share, now = new Date()) {
+function recordText(r, share, now = new Date()) {
   const lines = [
     'AI and Leadership 201: my record',
     `Made on ${day(now.toISOString())} from the course app on my phone.${r.group ? ` ${r.group}.` : ''}`,

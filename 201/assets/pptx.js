@@ -64,7 +64,7 @@ function tidy(runs) {
   return out.filter((r) => r.br || r.t);
 }
 
-export function paragraphs(slide, base) {
+function paragraphs(slide, base) {
   const doc = new DOMParser().parseFromString(`<body>${slide.html}</body>`, 'text/html');
   const paras = [];
   const add = (runs, list = '', head = false) => { const r = tidy(runs); if (r.length) paras.push({ runs: r, list, head }); };
@@ -102,13 +102,13 @@ export function paragraphs(slide, base) {
 
 // An Ask first slide's answer, for the slide after the question: the answer, then what the app held back.
 // The held back part's own title, if it opens with one, is the slide's title instead.
-export function answerParagraphs(slide, base) {
+function answerParagraphs(slide, base) {
   const html = slide.afterTitle ? slide.after.replace(/^\s*<h2[^>]*>[\s\S]*?<\/h2>/, '') : slide.after;
   return [{ runs: [{ t: answerLine(slide), b: true }], list: '', head: true }, ...paragraphs({ html, poll: [], card: [] }, base)];
 }
 
 // Notes are Markdown: links become their words, then the address in brackets.
-export function noteLines(slide, base) {
+function noteLines(slide, base) {
   const lines = [];
   if (slide.time) lines.push(`Timer on the console: ${slide.time} ${slide.time === 1 ? 'minute' : 'minutes'}.`);
   for (const raw of slide.notes.split(/\n+/)) {
@@ -183,7 +183,7 @@ const rels = (list) => `${HEAD}<Relationships xmlns="http://schemas.openxmlforma
 const deckLabel = (deck) => ((deck.fields.move || '').trim() ? `step ${deck.fields.move.trim()}` : (deck.fields.part || deck.code).trim());
 
 // Every part of the package, as text, in the order it is zipped.
-export function pptxParts(deck, { base, now = new Date(), fixed }) {
+function pptxParts(deck, { base, now = new Date(), fixed }) {
   const draft = /provisional/i.test(deck.fields.status || '');
   const label = deckLabel(deck);
   const made = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

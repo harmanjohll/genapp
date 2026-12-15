@@ -18,7 +18,7 @@ const dated = (data, today) => (data ? data.order.flatMap((code) => data.groups[
   .filter((s) => s.date && s.date >= today);
 
 // The keys of the sessions on the next date with any session, today included.
-export function inHand(data, today) {
+function inHand(data, today) {
   const ahead = dated(data, today);
   const date = ahead.map((s) => s.date).sort()[0];
   return date ? [...new Set(ahead.filter((s) => s.date === date).map((s) => formatKey(s.name)))] : [];
@@ -33,7 +33,7 @@ export function nextFor(data, today, key) {
   return { date, name: on[0].name, groups: new Set(on.map((s) => s.group)).size };
 }
 
-export function runsheetParts(list, data, today, part) {
+function runsheetParts(list, data, today, part) {
   const parts = list.map((sec) => ({ key: formatKey(sec.title), title: sec.title, html: renderMd(sec.body, '').html }));
   const asked = part && parts.some((p) => p.key === part) ? [part] : null;
   const keys = asked || inHand(data, today);

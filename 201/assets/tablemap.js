@@ -28,7 +28,7 @@ export function saveMap(map) {
 }
 
 // Which helper has each table: helper i takes the i-th run of tables. -1 when there are no helpers.
-export function shareOut(tables, helpers) {
+function shareOut(tables, helpers) {
   return Array.from({ length: tables }, (_, t) => (helpers ? Math.min(helpers - 1, Math.floor((t * helpers) / tables)) : -1));
 }
 

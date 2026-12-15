@@ -14,7 +14,7 @@ const STATUS = { none: 'Not started', going: 'Under way', done: 'Done' };
 // A plan's actions are saved as steps; a leader reads actions, since a step is one of the five (v0.72).
 const ORDINAL = ['First action', 'Second action', 'Third action'];
 
-export async function loadStages() {
+async function loadStages() {
   const doc = sections(await text('content/plans.md'));
   const intro = renderMd(doc.intro, '');
   const stages = doc.list.map((sec) => {

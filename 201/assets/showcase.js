@@ -37,7 +37,7 @@ export async function loadShowcase() {
 }
 
 // A link we will show and put in a QR code: http or https only, nothing that could run as script.
-export function goodLink(u) {
+function goodLink(u) {
   const s = String(u || '').trim();
   if (!s || s.length > 500 || !/^https?:\/\/[^\s<>"'`]+$/i.test(s)) return false;
   try {
@@ -176,7 +176,7 @@ function headline(t) {
   return first.length > 120 ? { title: `${first.slice(0, 117).trim()}...`, cut: true } : { title: first, cut: false };
 }
 
-export function cardText(stage, card) {
+function cardText(stage, card) {
   const parts = [`Showcase, ${stage.title.toLowerCase()}`];
   for (const a of card.answers) if (a.text) parts.push(`${a.prompt}\n${a.text}`);
   if (card.link) parts.push(`Link: ${card.link}`);

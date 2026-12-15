@@ -38,7 +38,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 // ---------- the ninety days ----------
 
 // The rows down the middle: the opening, each move, then each showcase in the schedule, by its day.
-export function dayRows(data) {
+function dayRows(data) {
   const all = data.order.flatMap((c) => data.groups[c].sessions);
   const stages = [...new Set(all.map(showcaseStage).filter(Boolean))].sort((a, b) => a - b);
   return [
@@ -50,7 +50,7 @@ export function dayRows(data) {
 
 // The rows a session sits beside: its moves, its showcase, or the opening. A group with no opening session opens at
 // its first session, as the three day group does with the opening slides at the start of Day 1.
-export function sessionRows(group) {
+function sessionRows(group) {
   const of = (s) => {
     if (s.moves.length) return s.moves.map((m) => `m${m.n}`);
     const st = showcaseStage(s);
@@ -149,7 +149,7 @@ export function minutes(t) {
 const kindOf = (what) => (/^(break|lunch)\b/i.test(what) ? 'rest' : /build time/i.test(what) ? 'build' : 'room');
 
 // A word or two for a block, short enough for its column; the full words are in its label.
-export function blockLabel(what) {
+function blockLabel(what) {
   const k = kindOf(what);
   if (k === 'build') return 'Build';
   if (k === 'rest') return what.split(/[\s,]/)[0];
@@ -166,7 +166,7 @@ export function blockLabel(what) {
 
 // Each format on the run sheet with a table: its blocks, each from its time to the next. The last block ends at the
 // latest end time any session of that format has in the schedule.
-export function dayParts(src, data) {
+function dayParts(src, data) {
   const ends = {};
   for (const c of data.order) {
     for (const s of data.groups[c].sessions) {
@@ -238,7 +238,7 @@ function hoursDrawing({ sheet, data }) {
 
 // ---------- what each move holds ----------
 
-export function moveCounts({ data, slides, toys, pics, checks, practice }) {
+function moveCounts({ data, slides, toys, pics, checks, practice }) {
   return Object.values(data.moves).sort((a, b) => a.n - b.n).map((m) => {
     const t = toys.filter((x) => x.move === m.n);
     const d = pics.filter((x) => x.move === m.n);
