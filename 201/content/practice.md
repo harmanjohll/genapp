@@ -6,7 +6,16 @@ One small task for each step, drawn from the 101. Each takes about 15 minutes on
 
 Every task names the data that is safe for it, and where the real version of the work should go. Please keep to both, even when the real thing is close at hand.
 
-On a free account, what we type may help train the provider's models unless we switch that off, so let's do that before we start. In ChatGPT it is Improve the model for everyone, under Settings, then Data controls ([OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq)). In Claude it is Help improve Claude, under Settings, then Privacy ([Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings)). In Gemini it sits under Activity, which Google is splitting into a history switch and a training switch from November 2026 ([Google](https://support.google.com/gemini/answer/13594961), [9to5Google](https://9to5google.com/2026/11/24/gemini-history-ai-training/)). In Copilot it is model training, under your profile, then Privacy ([Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls)); a work or school account follows its organisation's settings instead. Even with training off, each provider keeps our chats for a while, which is one more reason to use only made up or public material. (Checked 12 Dec 2026, by web search; the settings move from time to time.)
+### Before we start, switch off training
+
+On a free account, what we type may help train the company's AI. So let's switch that off first, once in each tool we use.
+
+- ChatGPT: Settings, then Data controls, then Improve the model for everyone ([OpenAI](https://help.openai.com/en/articles/7730893-data-controls-faq)).
+- Claude: Settings, then Privacy, then Help improve Claude ([Anthropic](https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings)).
+- Gemini: Activity, which Google is splitting into a history switch and a training switch from November 2026 ([Google](https://support.google.com/gemini/answer/13594961), [9to5Google](https://9to5google.com/2026/11/24/gemini-history-ai-training/)).
+- Copilot: your profile, then Privacy, then model training ([Microsoft](https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls)). A work or school account follows its organisation's settings instead.
+
+Even with training off, each company keeps our chats for a while. That is one more reason to use only made up or public material. (Checked 12 Dec 2026, by web search; the settings move from time to time.)
 
 ## Spar with a draft before it goes out
 

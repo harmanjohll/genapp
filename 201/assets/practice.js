@@ -16,9 +16,20 @@ const FIELD = /^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/;
 
 export const loadPractice = async () => parsePractice(await text('content/practice.md'));
 
+// The training switch is its own part of the intro, under a ### heading, so every task can show it: Today links to a
+// task, not the list, and a leader starting from Today never saw it (v0.81). Its first paragraph shows; the rest folds.
+function trainingSwitch(intro) {
+  const m = intro.match(/^###\s+(.+)$/m);
+  if (!m) return { lead: intro, train: null };
+  const html = renderMd(intro.slice(m.index + m[0].length)).html.trim();
+  const first = (html.match(/^<p>[\s\S]*?<\/p>/) || [''])[0];
+  return { lead: intro.slice(0, m.index), train: { title: m[1].trim(), first, rest: html.slice(first.length).trim() } };
+}
+
 export function parsePractice(src) {
-  const { intro, list } = sections(src);
-  const page = renderMd(intro);
+  const { intro: whole, list } = sections(src);
+  const { lead: intro, train } = trainingSwitch(whole);
+  const page = { ...renderMd(intro), train };
   const tasks = list.map((s) => {
     const f = {};
     const lines = s.body.split('\n');
@@ -43,6 +54,11 @@ const tried = () => {
 
 const draftTag = (fields) => (/provisional/i.test(fields.status || '') ? '<p class="tag">Draft</p>' : '');
 const line = (label, value) => (value ? `<p><span class="field">${label}</span> ${inline(value)}</p>` : '');
+// The training switch: a heading, one line, and where the switch is in each tool, folded until asked for.
+const train = (t, h) => (t ? `
+      <${h} id="train-h">${inline(t.title)}</${h}>
+      ${t.first}
+      ${t.rest ? `<details class="how train-tools"><summary>Where the switch is, in each tool</summary><div class="prose">${t.rest}</div></details>` : ''}` : '');
 
 export async function practice(rest) {
   const [{ page, tasks }, data] = await Promise.all([loadPractice(), loadSchedule()]);
@@ -71,6 +87,7 @@ function listPage(page, tasks, data) {
     ${draftTag(page.fields)}
     <h1>${inline(page.title || 'Practice tasks')}</h1>
     <div class="prose">${page.html}</div>
+    ${page.train ? `<section class="card data-line train" aria-labelledby="train-h">${train(page.train, 'h2')}</section>` : ''}
     <ol class="examples">${items}</ol>
     <p class="actions"><a class="button" href="#/today">Back to today</a> <a class="button quiet" href="#/read/course/data">Where our data goes</a></p>`;
 }
@@ -90,6 +107,7 @@ function taskPage(page, tasks, data, n) {
       <h2 id="data-h">Which data is safe here?</h2>
       ${line('Safe to use:', t['safe data'])}
       ${line('The real version:', t['real work'])}
+      ${train(page.train, 'h3')}
     </section>
     ${t.file ? `
       <section class="card" aria-labelledby="file-h">

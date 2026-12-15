@@ -369,3 +369,17 @@ Audit 78 led with the future maintainer. The suite is in files by area, and a ne
 
 The order: v0.79 turns the step check round into a list of allowed uses; v0.80 runs the crawl four screens at a time, with a quick run of the content checks; v0.81 puts What holds now at the top of this log; v0.82 takes out the dead code, with a check; v0.83 holds a plain meaning beside every special word on first use. Then audit 83, led by the time poor sceptic. Security: no change; nothing new leaves the phone.
 
+## 69. Ease of use and a clear flow, and the order after it (15 Dec 2026, Harman asked; Claude)
+
+Harman asked us to keep iterating with ease of use and a clear flow in view, to research, and to think laterally. A walk through 21 screens on a 390 pixel phone measured the words, the scroll, the things to tap and where the first action sits. Most screens are lean: Today is 130 words and under two screens.
+
+The walk found the main path skips a safety step. Today links straight to a practice task, and only the list of tasks said to switch off training in our AI tool. v0.81 shows the switch on every task, inside Which data is safe here, with each tool's setting folded until asked for. The words keep their meaning, and the sources and the date checked stay as they were.
+
+The shape follows progressive disclosure: the first line shows, and the detail waits until asked for ([Nielsen Norman Group](https://www.nngroup.com/articles/progressive-disclosure/)). We read it through a search summary on 15 Dec 2026, since this environment cannot open that site.
+
+Start afresh shows twice on Today, at the foot and in the footer, as Harman asked in v0.34 for testing. It stays for now; whether leaders need it in both places is a question for audit 83.
+
+The order after it: v0.82 What holds now at the top of this log, with the dead code taken out (audit 78, F76 and F78); v0.83 a plain meaning beside every special word. Then audit 83, led by the time poor sceptic, with ease of use and flow as a lens.
+
+Security: nothing new is stored or sent. A safety step a leader could miss now shows where every task starts.
+

@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.81 (15 Dec 2026): the training switch where every practice task starts
+
+- For a leader who goes from Today straight to a task. Today links to the task, not the list of tasks, and only the list said to switch off training in our AI tool. So a leader on the main path never met it.
+- Every practice task now shows Before we start, switch off training, inside Which data is safe here. One line says why; where the switch sits in ChatGPT, Claude, Gemini and Copilot folds away until we ask for it.
+- On the list of tasks the same note is a short card, so the first task sits higher on a phone.
+- A check opens the task from Today and fails if the switch is missing, open, or short of its five sources.
+
+Try it: #/practice/move1
+
 ## v0.80 (15 Dec 2026): the checks in about half the time, and a quick run for a draft
 
 - For a maintainer fixing one word (audit 78, F75). The checks open four screens at a time, where they opened one. Each screen's results join the list in the order the screens were found, so a run reads as it did before.

@@ -148,6 +148,7 @@ Needed: step 1
 - New in v0.46. Each task now ends with a folded Go further part, for the leader who finishes early (audit 14, F27). Each comes from a part of your 101 pack the course had not used: the awkward email with three openings (Step 1), the decision table and the parent notice (Step 2), whatever does not fit from Card C (Step 3), the Governor's questions turned on our own skill, and the skill rebuilt as an AIBot (Step 4), and Card B's lesson page for students (Step 5). Are these the stretches you would give a keen leader?
 - The step 2 decision table keeps the 101's words, Do not pick for me. The step 4 Governor prompt is new, built from the relay's two questions. Does it ask what you would ask?
 - New in v0.72. Shorter sentences, and one everyday picture on the agent task: handing work to an agent is like briefing a relief teacher. The 101's way of putting a tool live is now called its five actions, since a step is one of the five REACH steps. Is that a word you would use?
+- New in v0.81. The training switch is now its own part, shown on every task, with each tool's setting as a list. Do the four paths still match what you see in each tool?
 
 ## checks.md
 
