@@ -116,7 +116,14 @@ Try: swipe right to the question under the heading. When you reach agent, said a
 Then you hear: "works through a task by itself, one action after another"
 Listen for: does the question still make sense with a button in the middle of it? After the double tap, you may hear expanded before the meaning; some iPhones say only the meaning. Double tap again to hide it.
 
-### 13. On slow wifi, if you can
+### 13. Arriving at Go further
+
+Open: `#/practice/move3/further`
+You hear first: "Want to go further? About 10 minutes. More on the task Hand a survey to an agent, and check its themes."
+Try: swipe left, back up the page, until you reach the task's heading.
+Listen for: do you know which task this is, before you swipe? You may hear expanded, since the part opens unfolded.
+
+### 14. On slow wifi, if you can
 
 Open: `#/map`, on a slow connection
 Then you hear: "On slow wifi, this can take a few seconds."

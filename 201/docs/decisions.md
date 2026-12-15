@@ -35,6 +35,7 @@ The course
 - The backbone is five steps, REACH: Root, Experiment, Assign, Connect, Help. A step is one of the five and nothing else (63, 65).
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
 - The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
+- An address can open a task at its Go further part, unfolded, with the focus there. A screen reader then hears the task's name with it, out of sight (80, 87).
 - Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, newest first (7, 9, 37, 77).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
@@ -683,7 +684,7 @@ From v0.93, a step a leader started on their own, with its check not yet passed,
 
 ## 84. Audit 93, and the order after it (15 Dec 2026, Claude)
 
-Now: A plan for its round, under way; v0.94 and v0.95 are done.
+Now: A plan for its round, under way; v0.94 to v0.96 are done.
 
 Audit 93 led with the facilitator running the room, a month before Chat 1. The live check proves 100 phones, a drop and a reload on a local relay, and the console names what to do when the relay fails. Four gaps remain. Chat 1 runs the opening slides, about 75 minutes, in a two hour slot with no plan for the rest (F88). After a drop, every phone tries again within the same half second, at a public broker that limits how fast connections arrive (F89). A facilitator cannot test a network without opening a room and joining it from a phone (F90). And a screen reader arriving at Go further hears no task name (F91).
 
@@ -704,3 +705,11 @@ Now: Holds.
 Audit 93 found that after a drop, every phone tried again one second later, give or take a quarter (F89). In a venue, 80 phones share one wifi and reach the relay from one public address, and HiveMQ's public broker limits how fast connections arrive. In a simulation, about 23 of 80 phones knocked in the same tenth of a second.
 
 From v0.95, a phone whose socket had been open waits a random time from a quarter second up to twice its usual wait, as AWS advises with full jitter ([AWS Architecture Blog](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), read through a search summary on 15 Dec 2026). The first try after a drop now spreads over up to two seconds. A first connection keeps its usual pace, so a leader on a blocked network still hears of the fallback as soon as before. The live check counts the busiest tenth of a second as 100 phones come back after a drop, and fails above 20; the old way gave 27. Security: no change in what travels; it lowers the load on a public service we share.
+
+## 87. The task's name, heard on arrival at Go further (15 Dec 2026, Claude)
+
+Now: Holds.
+
+Audit 93 found that a screen reader arriving at a task's Go further, from Today, hears Want to go further and its time, with no word of which task it belongs to (F91). A sighted leader sees the task's heading at the top of the screen; a screen reader user starts at the part itself.
+
+From v0.96, when an address opens a task at Go further, its summary ends with More on the task, then the task's name, out of sight. The summary still starts with the words on screen, so a leader who speaks to their phone can still say Want to go further. WCAG 2.5.3, Label in Name, asks for the words on screen in a control's name, and W3C's technique G208 puts them first, with the added words after ([Understanding 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html), [G208](https://www.w3.org/WAI/WCAG21/Techniques/general/G208), read through a search summary on 15 Dec 2026). On the task's own address we start at the heading, so the summary does not say the name twice. The screen reader guide gains a screen for it, and its check now listens there too. Security: no change.

@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list.
 
+## v0.96 (15 Dec 2026): the task's name, heard at Go further
+
+- For a leader with a screen reader (audit 93, F91). Today's Go further link opens a task at that part, so a screen reader started there, with no word of which task it was.
+- Now it hears Want to go further, its time, then More on the task and the task's name. The words on screen stay as they were.
+- The screen reader guide gains a screen for it, and its check listens there.
+
+Try it: #/practice/move3/further
+
 ## v0.95 (15 Dec 2026): after a drop, the room comes back spread out
 
 - For the room when the wifi blinks (audit 93, F89). Every phone tried again one second later, so 80 phones knocked on the public relay at once, through one venue's wifi.
