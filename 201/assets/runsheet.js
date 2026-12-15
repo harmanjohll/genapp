@@ -40,11 +40,12 @@ export function nextFor(data, today, key) {
 // keep the cues for the room; this list is for the night before. Folded, since on the day the table comes first.
 // A deck by the name the table above uses: Step 3, Build time, Opening.
 const deckName = (d) => { const m = d.code.match(/^move(\d+)$/); return m ? `Step ${m[1]}` : d.code === 'build' ? 'Build time' : d.code[0].toUpperCase() + d.code.slice(1); };
-async function beforeList(data, today, key) {
+// The run sheet's own Before lines, such as trying the venue's wifi, come first: they hold for every session (v0.136).
+async function beforeList(data, today, key, general) {
   const session = dated(data, today).filter((x) => formatKey(x.name) === key).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!session) return '';
   const { decksFor, loadDeck } = await import('./slides.js');
-  const items = [];
+  const items = general.map((t) => `<li>${inline(t)}</li>`);
   const decks = await decksFor(session).catch(() => []);
   const loaded = await Promise.all(decks.map((d) => loadDeck(d.code).catch(() => null)));   // together, so a slow line waits once
   decks.forEach((d, at) => {
@@ -102,12 +103,13 @@ const draftTag = (f) => (/provisional/i.test(f.status || '') ? '<p class="tag">D
 export async function runsheet(part, ctx) {
   const [src, data] = await Promise.all([text('content/runsheet.md'), loadSchedule().catch(() => null)]);
   const doc = sections(src);
-  const page = renderMd(doc.intro, '');
+  const general = [...doc.intro.matchAll(/^Before:\s*(.+)$/gm)].map((m) => m[1].trim());
+  const page = renderMd(doc.intro.replace(/^Before:.*$/gm, ''), '');
   const today = todayISO(ctx && ctx.previewDate);
   const keys = part && doc.list.some((sec) => formatKey(sec.title) === part) ? [part] : inHand(data, today);
   // The lists start loading now, and the sheet draws without them (v0.134, audit 133, F122): waiting on three decks
   // took the sheet from 7.4 to 11.8 seconds on slow 3G, and on a venue's wifi it is the first screen of the day.
-  pending = Object.fromEntries(keys.map((k) => [k, beforeList(data, today, k).catch(() => '')]));
+  pending = Object.fromEntries(keys.map((k) => [k, beforeList(data, today, k, general).catch(() => '')]));
   return `
     ${draftTag(page.fields)}
     <p class="eyebrow">For facilitators</p>

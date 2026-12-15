@@ -307,10 +307,15 @@ export async function runsheetFlow() {
     if (day2.order !== 'h1 runsheet-now runsheet-all runsheet-rest' || !day2.aloud) problems.push(`on Day 2 the run sheet reads in the order "${day2.order}"${day2.aloud ? '' : ', with no word on saying timers aloud'}; want the title, the day, what applies to every session, then the rest`);
     if (d2 && d2.rows < 10) problems.push(`Day 2's table shows ${d2.rows} rows`);
     // What to open the night before: every Before line in the decks Day 2 uses, steps 3 and 4 and build time (v0.131).
-    const want = ['move3', 'move4', 'build'].flatMap((d) => readFileSync(join(APP, `content/sessions/${d}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim())
+    // The run sheet's own Before lines come first, such as trying the venue's wifi (v0.136, audit 133, F119).
+    const general = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').split('## ')[0].matchAll(/^Before: (.+)$/gm)].map((m) => m[1]);
+    const slidesWant = ['move3', 'move4', 'build'].flatMap((d) => readFileSync(join(APP, `content/sessions/${d}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim())
       .map((c, i) => (/^Before: /m.test(c) ? `#/slides/${d}/${i + 1}` : '')).filter(Boolean));
+    const want = [...general.flatMap((g) => [...g.matchAll(/\]\((#[^)]+)\)/g)].map((m) => m[1])), ...slidesWant];
+    const things = general.length + slidesWant.length;
     const b2 = day2.before;
-    if (!b2 || b2.open || b2.says !== `Before Day 2: ${want.length} things to open or set up` || b2.links.join() !== want.join()) problems.push(`on Day 2 the list of what to open reads ${JSON.stringify(b2)}; want ${want.length} things, folded, linking ${want.join(', ')}`);
+    if (general.length < 2 || !general.some((g) => /venue's wifi/.test(g))) problems.push(`the run sheet holds ${general.length} Before lines of its own; want the venue's wifi among them`);
+    if (!b2 || b2.open || b2.says !== `Before Day 2: ${things} things to open or set up` || b2.links.join() !== want.join()) problems.push(`on Day 2 the list of what to open reads ${JSON.stringify(b2)}; want ${things} things, folded, linking ${want.join(', ')}`);
     // The sheet draws without waiting on its decks (v0.134, audit 133, F122): with step 3's deck held back, the
     // day's table shows, and the list comes once the deck does.
     {
