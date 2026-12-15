@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.138 (15 Dec 2026): what to bring, on the day itself
+
+- For a leader on the coffee chat group, opening the app at lunch before Chat 1 at 2.30pm. The day before, Today says to pick a task that takes an hour or more and bring it. On the day itself, that line was gone.
+- Now Today keeps it on the session's own day, under the buttons to join and open the slides, and above the learning log. It reads "Before we start today:", then the session's Before line from the schedule.
+- The Today flow holds it on Chat 1's day, in that place, and failed with the line taken out. Today still loads 226 KB.
+
+Try it: #/today
+
 ## v0.137 (15 Dec 2026): questions on data and security come first
 
 - For Harman, at his next sitting with the review list (audit 133, what the round found). The relay question, the one with most at stake before Chat 1, sat second, under a question on the run sheet's list. GitHub's logs of students came 20th, in a fold.

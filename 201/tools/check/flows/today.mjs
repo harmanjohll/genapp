@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, dayAfter, dateOf, EARLIER, LATER, AT_ONCE } from '../lib.mjs';
+import { APP, pass, fail, writingProblems, moveWords, otherSteps, DATES, SCHEDULE, dayAfter, dateOf, EARLIER, LATER, AT_ONCE } from '../lib.mjs';
 import { newContext, browser, axeScan, openScreen, arrive } from '../env.mjs';
 
 // ---------- Today and the menu: thinner on a session day, the calendar up in the week before, the menu in three groups ----------
@@ -39,6 +39,16 @@ export async function todayMenuFlow() {
     await openScreen(p, `?group=chats&on=${DATES.chats[0]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (!(await p.locator('.card.next a[href="#/slides/opening/1"]').count())) problems.push('Today on the opening chat does not open its slides');
+    // On a session's own day, what it asked us to bring stays, under the buttons and above the learning log (v0.138):
+    // Chat 1 is at 2.30pm, and a leader who opens the app at lunch had nothing to remind them of their hour.
+    const asked = SCHEDULE.groups.chats.sessions.find((x) => x.date === DATES.chats[0]).before;
+    const bring = await p.evaluate(() => {
+      const b = document.querySelector('.card.next .before-today');
+      const a = document.querySelector('.card.next .actions'); const log = document.querySelector('.card.next .after-actions');
+      return b ? { says: b.textContent.trim(), order: !!(a && log && (a.compareDocumentPosition(b) & 4) && (b.compareDocumentPosition(log) & 4)) } : null;
+    });
+    if (!asked || bring?.says !== `Before we start today: ${asked}`) problems.push(`on Chat 1's own day, Today says ${JSON.stringify(bring?.says)}; want "Before we start today: ${asked}"`);
+    else if (!bring.order) problems.push("on Chat 1's own day, what to bring is not between the buttons and the learning log");
     await openScreen(p, `?group=chats&on=${DATES.chats[1]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (await p.locator('a[href="#/slides/opening/1"]').count()) problems.push('Today on Chat 2 offers the opening slides');

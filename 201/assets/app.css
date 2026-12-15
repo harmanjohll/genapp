@@ -607,7 +607,7 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 
 /* ---------- v0.24: a thinner Today, and the menu in three groups ---------- */
 
-.next .actions + .after-actions { margin-top: 1.5rem; }
+.next .actions + .after-actions, .next .actions + .before-today { margin-top: 1.5rem; }
 .menu-group { font-size: var(--step-1); margin: 1.75rem 0 0.5rem; }
 .menu-group:first-child { margin-top: 0.5rem; }
 .menu-note { color: var(--ink-soft); margin: 0 0 0.75rem; }
