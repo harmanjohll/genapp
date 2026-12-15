@@ -6,6 +6,7 @@
 // Steps may end with a "### Go further" part, for a leader who finishes early (v0.46); it shows folded, after the
 // task's finish line, so it never crowds the task itself. Its first line may give its Time (v0.90).
 // #/practice/move<n>/further opens the task at that part, unfolded, as the last thing Today offers on a step.
+// Arriving there, a screen reader starts at the part, so its summary names the task, out of sight (v0.96, audit 93, F91).
 // Whether a leader has tried a task, and the day a Go further part was first opened, are kept on this phone only.
 
 import { store } from './store.js';
@@ -146,7 +147,7 @@ function taskPage(page, tasks, data, n, further) {
     </section>
     ${t.further ? `
       <details class="how further" data-further="${n}"${further ? ' open data-arrive' : ''}>
-        <summary>Want to go further?${t.furtherTime ? ` ${esc(t.furtherTime)}.` : ''}</summary>
+        <summary>Want to go further?${t.furtherTime ? ` ${esc(t.furtherTime)}.` : ''}${further ? `<span class="visually-hidden"> More on the task ${inline(t.title)}.</span>` : ''}</summary>
         <div class="prose task-steps">${t.further}</div>
       </details>` : ''}
     ${line('Pairs with:', t['pairs with'])}

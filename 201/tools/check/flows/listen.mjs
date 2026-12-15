@@ -21,7 +21,8 @@ export async function listenFlow() {
     if (!s.open) problems.push(`${s.title}: no line that starts Open: with an address in backticks`);
     for (const t of s.then) if (!said.includes(t)) problems.push(`${s.title}: the guide says we hear "${t}", and the app never says it`);
   }
-  // A screen reader starts where the app puts the focus: on the heading, once we move from one screen to the next.
+  // A screen reader starts where the app puts the focus: on the heading, once we move from one screen to the next,
+  // or on the part an address names, such as a task's Go further (v0.96), whose summary then names the task.
   let heard = 0;
   for (const s of screens.filter((x) => x.open && x.first)) {
     const ctx = await newContext({ viewport: { width: 390, height: 844 } });
@@ -32,7 +33,7 @@ export async function listenFlow() {
       await openScreen(p, s.open[1]);
       const got = await p.evaluate(() => {
         const a = document.activeElement;
-        return a && a.tagName === 'H1' ? a.textContent.replace(/\s+/g, ' ').trim() : `the focus on ${a ? a.tagName.toLowerCase() : 'nothing'}`;
+        return a && (a.tagName === 'H1' || a.tagName === 'SUMMARY') ? a.textContent.replace(/\s+/g, ' ').trim() : `the focus on ${a ? a.tagName.toLowerCase() : 'nothing'}`;
       });
       if (got !== s.first) problems.push(`${s.title}: ${s.open[1]} opens at "${got}"; the guide says we hear "${s.first}" first`);
       else heard++;
@@ -42,5 +43,5 @@ export async function listenFlow() {
     await ctx.close();
   }
   if (problems.length) fail('flow     the screen reader guide says what we hear', problems);
-  else pass(`flow     the screen reader guide says what we hear: ${heard} screens open at the heading it names`);
+  else pass(`flow     the screen reader guide says what we hear: ${heard} screens open where the guide says we start`);
 }

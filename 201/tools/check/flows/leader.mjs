@@ -216,7 +216,9 @@ export async function flows() {
     await s4.waitForFunction(() => /Copied/.test(document.querySelector('#copy-note').textContent));
     if (!/does not fit a theme/.test(await s4.evaluate(() => navigator.clipboard.readText()))) pr.push('the Go further prompt did not copy');
     // It names its time, and opening it notes the day once, so Today moves on (v0.90, audit 88, F84).
-    if (!/\bminutes\./.test(await s4.textContent('details.further summary'))) pr.push('Go further names no time');
+    const plain = await s4.textContent('details.further summary');
+    if (!/\bminutes\./.test(plain)) pr.push('Go further names no time');
+    if (/More on the task/.test(plain)) pr.push('on the task page, where we start at the heading, Go further says the task name again');
     const opened = () => s4.evaluate(() => JSON.parse(localStorage.getItem('201:further')) || {});
     if (!/^\d{4}-\d{2}-\d{2}$/.test((await opened())[3] || '')) pr.push('opening Go further did not note the day');
     // Its own address opens the task at that part, unfolded, with the focus on it and the part in sight.
@@ -224,9 +226,12 @@ export async function flows() {
     const at = await s4.evaluate(() => {
       const d = document.querySelector('details.further');
       const r = d.getBoundingClientRect();
-      return { open: d.open, focus: document.activeElement === d.querySelector('summary'), top: Math.round(r.top), room: innerHeight };
+      return { open: d.open, focus: document.activeElement === d.querySelector('summary'), top: Math.round(r.top), room: innerHeight, said: d.querySelector('summary').textContent, h1: document.querySelector('h1').textContent };
     });
     if (!at.open || !at.focus || at.top < 0 || at.top > at.room - 120) pr.push(`#/practice/move2/further arrives ${JSON.stringify(at)}; want Go further open, with the focus, in sight`);
+    // A screen reader starts at the summary there, so it names the task out of sight (v0.96, audit 93, F91); on the
+    // task's own address, which starts at the heading, it does not say the name twice (checked above).
+    if (!at.said.includes(`More on the task ${at.h1}.`)) pr.push(`arriving at Go further, a screen reader hears "${at.said}", with no task name`);
     if (Object.keys(await opened()).sort().join() !== '2,3') pr.push(`Go further opened on ${Object.keys(await opened()).join()}; want 2 and 3`);
     await openScreen(s4, '#/practice/move3');
     await s4.click('.next .choice');
