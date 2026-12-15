@@ -119,9 +119,10 @@ const calendar = (rest, c) => calendarScreen(rest, c, pickGroup);
 // The live room loads only when one of its screens opens (v0.32, audit 28, F28), so Today does not wait for it.
 const liveModule = lazy(() => import('./live.js'));
 // Slides in the live room can carry a picture, so its screens load the pictures' styles too.
-const live = styled('pictures', async (rest, c) => (await liveModule()).live(rest, c));
-const screen = styled('pictures', async (rest, c) => (await liveModule()).screen(rest, c));
-const host = styled('pictures', async (rest, c) => (await liveModule()).host(rest, c));
+// The live room's own styles load with its screens too (v0.134), so Today carries none of them.
+const live = styled('pictures', styled('live', async (rest, c) => (await liveModule()).live(rest, c)));
+const screen = styled('pictures', styled('live', async (rest, c) => (await liveModule()).screen(rest, c)));
+const host = styled('pictures', styled('live', async (rest, c) => (await liveModule()).host(rest, c)));
 const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map, minds };
 const LIVE = new Set(['live', 'screen', 'host']);
 
@@ -158,7 +159,7 @@ async function render() {
   if (name === 'record') await recordModule().then((m) => m.wireRecord(main));
   if (name === 'toys') await toysModule().then((m) => m.wireToys(main, ctx));
   if (name === 'review') await reviewModule().then((m) => m.wireReview(main));
-  if (name === 'read' && /^runsheet\b/.test(rest || '')) runsheetModule().then((m) => m.wireRunsheet(main)).catch((e) => console.warn(e));   // not awaited: the sheet is drawn (v0.134)
+  if (name === 'read' && /^runsheet\b/.test(rest || '')) runsheetModule().then((m) => m.wireRunsheet(main)).catch((e) => console.warn(e));   // not awaited (v0.134)
   if (name === 'diagrams') await diagramsModule().then((m) => m.wireDiagrams(main));
   if (LIVE.has(name)) await liveModule().then((m) => m.wireLive(main, ctx, name, rest), () => {});
   if (TERMS.has(name) && !(name === 'read' && /^words\b/.test(rest || '')) && location.hash === drawing) {

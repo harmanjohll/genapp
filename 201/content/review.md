@@ -27,7 +27,7 @@ Needed: first session
 - The hour each leader brings: is 15 minutes enough to size it at tables?
 - Setting up the app: is ten minutes enough, with helpers for anyone on an iPhone?
 - Slide 5 now asks first (v0.36): what few courses for school leaders ask of us, from your brief. Is it too easy to guess?
-- New in v0.134. HiveMQ, which runs the public relay our live room uses, says that relay is not for production (audit 133). Shall we move the live room to Cloudflare before Chat 1, or keep the public relay with its fallback? Cloudflare needs your word, since it touches data.
+- New in v0.134. HiveMQ, which runs the public relay our live room uses, says that relay is not for production (audit 133). Cloudflare needs your word, since it touches data; until then we keep the public relay and its fallback. Shall we move the live room to Cloudflare before Chat 1?
 
 ## runsheet.md
 
