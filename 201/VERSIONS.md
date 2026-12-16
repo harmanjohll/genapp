@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.145 (16 Dec 2026): the review list says how many questions wait
+
+- For Harman, on his phone or with a screen reader (audit 143, F127). The card of questions opened "Of these, three need your word…", with no number before it for "these" to point to.
+- Now its heading says how many wait: 73 questions waiting for you. The card's first line follows it as before, so the first question still shows on the first screen.
+- A screen reader ran each label into its question: "v0.134 Data and security HiveMQ, which runs…". Now it hears a full stop after the version and after Data and security, which nobody sees. What is new reads the same way.
+- The card's How it works line now says the questions on data or security come first, as they have since v0.137.
+- The review flow holds the heading's number and the full stops. It failed on v0.144 on both.
+
+Try it: #/review
+
 ## v0.144 (16 Dec 2026): larger text keeps Menu on the screen
 
 - For a leader with older eyes, who sets their phone's text larger (audit 143, F126). With text or page zoom at 150% or more, the Menu button slid past the right edge of every screen, and every page scrolled sideways. At 200%, a slide's bar of Back and Next and a poll's choices ran past too.

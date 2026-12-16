@@ -120,8 +120,14 @@ export async function reviewFlow() {
     const lead = await p.textContent('.review-calls-lead');
     if (safety + soon > callsShown && !lead.includes(`for Chat 1: opening. The first ten show here.`)) problems.push(`${safety + soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
     const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const head = await p.$eval('#calls-h', (h) => h.textContent.trim());
+    if (head !== `${asks.length} questions waiting for you`) problems.push(`the questions waiting are headed "${head}"; want "${asks.length} questions waiting for you", so Of these has a number to follow (v0.145)`);
     if (!lead.startsWith(`Of these, ${words[safety]} need your word on data or security, so they come first. Then come the ${soon} on pages needed by ${shown(FIRST)}, for Chat 1: opening.`)) problems.push(`the questions waiting open with "${lead}"; want how many need Harman's word on data or security, then how many are needed by Chat 1`);
-    const marked = await p.$$eval('.review-calls li', (ls) => ls.map((l) => [l.classList.contains('review-safety'), l.querySelector('.pill.safety')?.textContent.trim() || '', /^Data and security:/.test(l.querySelector('p')?.textContent.replace(/^v\S+\s+/, '').replace(/^Data and security\s+/, '') || '')]));
+    // A screen reader hears a full stop after each label, so a label never runs into the question (v0.145, audit 143, F127).
+    const heard = await p.$$eval('.review-calls li > p:first-child', (ps) => ps.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+    const runOn = heard.map((h, i) => (!(i < safety ? /^v\d+\.\d+\. Data and security\. [A-Z]/ : /^v\d+\.\d+\. [A-Z]/).test(h) ? `question ${i + 1} reads "${h.slice(0, 48)}"` : '')).filter(Boolean);
+    if (runOn.length) problems.push(`${runOn.length} of ${heard.length} questions waiting run their labels into the question; want a full stop heard after the version, and after Data and security: ${runOn.slice(0, 3).join('; ')}`);
+    const marked = await p.$$eval('.review-calls li', (ls) => ls.map((l) => [l.classList.contains('review-safety'), l.querySelector('.pill.safety')?.textContent.trim() || '', /^Data and security:/.test(l.querySelector('p')?.textContent.replace(/^v\S+\s+/, '').replace(/^Data and security\.?\s+/, '') || '')]));
     marked.forEach(([edge, pill, raw], i) => {
       if (edge !== (i < safety) || (pill === 'Data and security') !== (i < safety)) problems.push(`question ${i + 1} waiting is ${edge || pill ? '' : 'not '}marked for data and security; want the first ${safety} marked, and no other`);
       if (raw) problems.push(`question ${i + 1} waiting still reads "Data and security:" as words`);

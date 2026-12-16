@@ -35,7 +35,7 @@ Evidence:
 
 - Why a toy or a slide takes longer than Today. Live, the app's own files arrive by 2.8 seconds. The toy then waits for four rounds of files, one after another: its module, its pages, the module for Words we use, then the words. A slide waits on five: its module, the list of decks, its deck, its picture's module, then the picture's file. Each round costs about 0.6 seconds at this speed.
 - Today's weight: 202.3 KB in 20 files on v0.143, under its line of 210 KB.
-- Harman's review list: 29 pages, none approved yet. Of its 78 questions, three need his word on data or security and come first; then 19 are on pages needed by Chat 1. The list never gives that total: under its heading, the first line opens "Of these".
+- Harman's review list: 29 pages, none approved yet. Of its 73 questions, three need his word on data or security and come first; then 19 are on pages needed by Chat 1. The list never gives that total: under its heading, the first line opens "Of these".
 - The decisions log: 114 decisions. What holds now names 87 that hold; 2 were replaced, and 25 were plans for their round.
 
 ## Audit 138, followed up
