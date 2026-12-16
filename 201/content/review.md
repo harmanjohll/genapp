@@ -242,6 +242,7 @@ Needed: step 1
 - New in v0.125. Once a leader has done every step, Today offers two ways to keep going: pass a toy problem to a colleague, as step 5 at work, and read a case. Are those the right two?
 - New in v0.156. A fifteenth toy problem, A3, Did the handover save time, once the check is counted?, judges a Vice Principal's note on time saved (audit 153). Is about an hour a week, from two, a fair picture of a first handover?
 - New in v0.162. A sixteenth toy problem, C2, What may the agent reach?, sorts ten things an open house agent might reach into Let it reach, Only a copy, and Keep it out (audit 158's round). It draws on step 4's slide on the deleted database, and likens the agent to a relief teacher who gets a spare worksheet but never the markbook. Does it hold the line where you would hold it?
+- New in v0.168. A seventeenth toy problem, R4, Whose promise covers our school?, sorts eight public promises from this year: MOE's own, offers made for the United States, and defaults someone here must own. Shall we keep it on step 1?
 
 ## sessions/index.md
 

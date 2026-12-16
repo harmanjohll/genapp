@@ -603,6 +603,31 @@ export const REVIEW = (() => {
   else pass('examples every step has a case, with its sources and the date we checked it');
 }
 
+// ---------- whose promise covers our school (v0.168, audit 163's round) ----------
+// This year's news is full of promises on data and on who may use what. Each holds only for the people it names. The
+// toy holds to step 1's slide on MOE's rules, keeps MOE's promises as ours, keeps the American offers as not for our
+// schools, and keeps a default as a choice someone here must own. Our data line holds whatever a promise says.
+
+{
+  const bad = [];
+  const deck = readFileSync(join(APP, 'content/sessions/move1.md'), 'utf8').replace(/\r/g, '');
+  const at = deck.split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).findIndex((c) => /^## Which pupils may use only AI tools built for education\?\s*$/m.test(c)) + 1;
+  if (!at) bad.push("step 1's slide, Which pupils may use only AI tools built for education?, is gone; if it moved or was renamed, point this check at it");
+  const toy = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((x) => /^Id: promise$/m.test(x)) || '';
+  const items = toy.split(/^### /m).slice(1).map((x) => ({ text: x.split('\n')[0], goes: Number((x.match(/^Goes:\s*(\d)/m) || [])[1]), why: x }));
+  if (!/^Step: 1$/m.test(toy) || !/^Kind: sort$/m.test(toy) || !/^Bins: Covers our school \| Not for our schools \| Ask who decides$/m.test(toy)) bad.push('the toy problem on promises (Id: promise) is gone, or no longer sorts step 1 into Covers our school, Not for our schools and Ask who decides');
+  else {
+    if (at && !new RegExp(`^Taught in: #/slides/move1/${at}$`, 'm').test(toy)) bad.push(`the toy problem on promises is not taught on step 1's slide ${at}, Which pupils may use only AI tools built for education?`);
+    for (const n of [1, 2, 3]) if (items.filter((i) => i.goes === n).length < 2) bad.push(`the toy problem on promises has fewer than two things in bin ${n}`);
+    if (!items.filter((i) => i.goes === 1).every((i) => /MOE/.test(i.why))) bad.push('a promise the toy says covers our school is not MOE\'s own');
+    if (!items.some((i) => i.goes === 2 && /United States/.test(i.why))) bad.push('the toy problem on promises no longer names an offer made only for the United States');
+    if (!items.some((i) => i.goes === 2 && /Pair or AIBots/.test(i.why))) bad.push('the toy problem on promises no longer sends student data to Pair or AIBots, whatever a promise says');
+    if (!items.some((i) => i.goes === 3 && /default|administrator/i.test(i.text))) bad.push('the toy problem on promises no longer asks who in our school holds a default');
+  }
+  if (bad.length) fail('promise  whose promise covers our school: MOE\'s do, offers elsewhere do not, and a default needs an owner', bad);
+  else pass('promise  whose promise covers our school: MOE\'s do, offers elsewhere do not, and a default needs an owner');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.
