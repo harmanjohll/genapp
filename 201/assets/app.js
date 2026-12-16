@@ -130,11 +130,30 @@ const host = styled('pictures', styled('live', async (rest, c) => (await liveMod
 const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map, minds };
 const LIVE = new Set(['live', 'screen', 'host']);
 
+// A toy problem or a slide opened from a link waited on four or five rounds of files, one after another: its module,
+// then its pages, then the words module and its file (v0.146, audit 143, F128). Now the screen asks for those at once,
+// beside its module. Each goes through the same shared fetch the screen uses, so none comes twice.
+// A slide's deck is asked for once the list of decks names it, so an address with no such deck asks for nothing missing.
+const AHEAD = {
+  toys: () => ['content/toys.md', 'content/moves.md', 'content/schedule.md'],
+  slides: () => ['content/sessions/index.md'],
+};
+function ahead(name, rest) {
+  for (const path of AHEAD[name]?.() || []) text(path).catch(() => {});
+  const code = name === 'slides' && safePath((rest || '').split('/')[0] || '');
+  if (code) text('content/sessions/index.md').then((src) => { if (src.includes(`(${code}.md)`)) text(`content/sessions/${code}.md`).catch(() => {}); }, () => {});
+  if (TERMS.has(name)) {
+    termsModule().catch(() => {});
+    text('content/words.md').catch(() => {});
+  }
+}
+
 async function render() {
   const drawing = location.hash;
   const [, routeName, rest] = drawing.match(/^#\/(\w+)(?:\/(.*))?$/) || [];
   const name = routeName || 'today';
   const view = routes[name] || notFound;
+  ahead(name, rest);
   const room = liveModule.started();
   if (!LIVE.has(name) && room) await room.then((m) => m.leaveLive(), () => {});   // a live room stays open only on its own screens
   document.documentElement.dataset.view = name;   // the screen view sets its own size of type

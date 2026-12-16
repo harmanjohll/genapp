@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { APP, pass, fail } from '../lib.mjs';
-import { newContext, axeScan, openScreen } from '../env.mjs';
+import { newContext, axeScan, openScreen, arrive, base } from '../env.mjs';
 
 // Pictures: each builds a step at a time, back and forward, and the schema counts what this phone holds (v0.42).
 export async function diagramsFlow() {
@@ -439,6 +439,65 @@ export async function slowLineFlow() {
     await ctx.close();
   }
   if (problems.length) fail('flow     the map and the mind maps on slow wifi', problems);
+}
+
+// A toy problem or a slide opened on slow wifi (v0.146, audit 143, F128): it waited on four or five rounds of files,
+// one after another. Now it asks for its pages, and the words module and file, beside its own module, and a slide
+// asks for its picture's file beside the picture's module. On a slow line from Today, each named file must be asked
+// for before the module it once waited on has arrived, and no file is asked for twice. Each opens cold, from its
+// address, as a link shared by a colleague would.
+export async function aheadFlow() {
+  const problems = [];
+  const cases = [
+    ['#/toys/data', 'assets/toys.js', ['content/toys.md', 'content/moves.md', 'assets/terms.js', 'content/words.md']],
+    ['#/slides/move3/2', 'assets/slides.js', ['content/sessions/index.md', 'content/sessions/move3.md']],
+    ['#/slides/move3/2', 'assets/diagrams.js', ['content/diagrams.md']],
+  ];
+  const seen = new Map();
+  for (const at of [...new Set(cases.map((c) => c[0]))]) {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('201:group', JSON.stringify('chats')); } });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push(`${at}, page error: ${e.message}`));
+    try {
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send('Network.enable');
+      await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+      await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 300, downloadThroughput: 400 * 1024 / 8, uploadThroughput: 400 * 1024 / 8 });
+      const asked = new Map(); const done = new Map(); const ids = new Map(); const all = [];
+      cdp.on('Network.requestWillBeSent', (e) => {
+        const path = new URL(e.request.url).pathname.replace(/^.*\/201\//, '');
+        all.push(path); ids.set(e.requestId, path);
+        if (!asked.has(path)) asked.set(path, e.timestamp);
+      });
+      cdp.on('Network.loadingFinished', (e) => { const path = ids.get(e.requestId); if (path && !done.has(path)) done.set(path, e.timestamp); });
+      await arrive(p, `${base}/201/${at}`);
+      await p.waitForSelector(`main[data-drawn="${at}"]`, { timeout: 30000 });
+      await p.waitForTimeout(300);
+      const twice = [...new Set(all.filter((u, i) => all.indexOf(u) !== i))];
+      if (twice.length) problems.push(`${at} asks for ${twice.join(', ')} more than once`);
+      seen.set(at, { asked, done });
+    } catch (e) {
+      problems.push(`${at}: ${e.message.split('\n')[0]}`);
+    }
+    await ctx.close();
+  }
+  let held = 0;
+  for (const [at, module, files] of cases) {
+    const got = seen.get(at);
+    if (!got) continue;
+    const end = got.done.get(module);
+    if (end == null) { problems.push(`${at} never loaded ${module}`); continue; }
+    for (const f of files) {
+      const start = got.asked.get(f);
+      if (start == null) problems.push(`${at} never asked for ${f}`);
+      else if (start > end) problems.push(`${at} asked for ${f} ${((start - end) * 1000).toFixed(0)} ms after ${module} arrived; want it asked for beside the module`);
+      else held++;
+    }
+  }
+  const name = `flow     a toy problem or a slide asks for its files beside its module on slow wifi: ${held} files, none twice`;
+  if (problems.length) fail(name, problems);
+  else pass(name);
 }
 
 // ---------- wider text spacing cuts nothing off (v0.111, audit 108, F100) ----------

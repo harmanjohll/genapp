@@ -34,6 +34,7 @@ export async function loadDeck(code) {
   const slides = chunks.slice(1).map(parseSlide).filter(Boolean);
   // Pictures are drawn once the deck has one, so a deck without them loads nothing more (v0.44).
   if (slides.some((s) => s.pictures.length)) {
+    text('content/diagrams.md').catch(() => {});   // asked for beside its module, not after it (v0.146, audit 143, F128)
     const { loadDiagrams, pictureFigure } = await import('./diagrams.js');
     const { list } = await loadDiagrams().catch(() => ({ list: [] }));
     const draw = (html) => html.replace(/<p>\u0002picture:([a-z]+)\u0002<\/p>/g, (m, id) => pictureFigure(list.find((d) => d.id === id)));
