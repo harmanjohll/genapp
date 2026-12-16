@@ -11,7 +11,8 @@ In step 3, we handed a task to an agent and kept the check. This hour has two ha
 
 Then we turn to the people it serves, our teachers and one another, and hand on what we have built.
 
-Notes: Open with something you built that a colleague now uses without you, or one that nobody picked up, and why. Keep it under two minutes.
+Notes: Open with something you built that a colleague now uses without you, or one that nobody picked up, and why. Keep it under two minutes. Short of a story this week? Open instead with the newest change on this step, from [What has changed lately](#/updates/move4), and its question for school.
+Before: Look at [what has changed lately on this step](#/updates/move4), in case our own week gives us no story to open with.
 
 ---
 

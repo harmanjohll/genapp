@@ -11,7 +11,8 @@ In step 2, we asked for one thing at a time. This hour, we hand a whole task to 
 
 Our part sits at both ends. We write the goal and the check before it starts, and we bring our own judgement when the work comes back to us.
 
-Notes: Open with a task you handed over this term, and the check that caught something before it went out. Keep it under two minutes.
+Notes: Open with a task you handed over this term, and the check that caught something before it went out. Keep it under two minutes. Short of a story this week? Open instead with the newest change on this step, from [What has changed lately](#/updates/move3), and its question for school.
+Before: Look at [what has changed lately on this step](#/updates/move3), in case our own week gives us no story to open with.
 
 ---
 

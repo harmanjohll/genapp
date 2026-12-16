@@ -11,7 +11,8 @@ This hour, let's decide where our judgement stays, which data goes where, and on
 
 We learn in the open here, so expect a few failures along the way, the facilitator's included.
 
-Notes: Open with one of your own near misses: a draft you nearly sent, or a check you skipped. Keep it under two minutes.
+Notes: Open with one of your own near misses: a draft you nearly sent, or a check you skipped. Keep it under two minutes. Short of a story this week? Open instead with the newest change on this step, from [What has changed lately](#/updates/move1), and its question for school.
+Before: Look at [what has changed lately on this step](#/updates/move1), in case our own week gives us no story to open with.
 
 ---
 

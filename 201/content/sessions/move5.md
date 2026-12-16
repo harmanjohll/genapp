@@ -9,7 +9,8 @@ Step: 5
 
 This hour, we take what we have built and put it live. Then we plan who will test it before day 90, and who we will teach it to next. A build that stays on our own laptop helps one person; once it is live, others can try it, tell us what broke, and pass it on.
 
-Notes: Open with something you shipped that someone used in a way you did not expect, or something that broke the day it went live. Keep it under two minutes.
+Notes: Open with something you shipped that someone used in a way you did not expect, or something that broke the day it went live. Keep it under two minutes. Short of a story this week? Open instead with the newest change on this step, from [What has changed lately](#/updates/move5), and its question for school.
+Before: Look at [what has changed lately on this step](#/updates/move5), in case our own week gives us no story to open with.
 
 ---
 

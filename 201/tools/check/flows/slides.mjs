@@ -114,8 +114,9 @@ export async function pptxFlow() {
         if (firstNote && !notes.includes(firstNote.replace(/\[([^\]]+)\].*/, '$1').trim())) say(`slide ${i + 1}'s notes are missing`);
         if (/^Time:\s*\d+/m.test(c) && !/Timer on the console/.test(notes)) say(`slide ${i + 1}'s notes do not give its timer`);
         // What to open ahead travels with the notes, under its own words (v0.131).
-        const firstBefore = (c.match(/^Before:\s*(.{1,40})/m) || [])[1];
-        if (firstBefore && !notes.includes(`Before you present: ${firstBefore.replace(/\[([^\]]+)\].*/, '$1').trim()}`)) say(`slide ${i + 1}'s notes do not carry its Before line`);
+        // Links become their words before the first 40 characters are taken, so a link may straddle them (v0.165).
+        const firstBefore = ((c.match(/^Before:\s*(.+)$/m) || [])[1] || '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').slice(0, 40).trim();
+        if (firstBefore && !notes.includes(`Before you present: ${firstBefore}`)) say(`slide ${i + 1}'s notes do not carry its Before line`);
         if (/^Poll:/m.test(c) && !words.includes('Poll, answered in the app')) say(`slide ${i + 1}'s poll is missing`);
         for (const row of c.split('\n').filter((l) => /^\|.*\|\s*$/.test(l) && !/^\|[\s:|-]+\|\s*$/.test(l))) {
           const cell = row.split('|')[1].trim();
