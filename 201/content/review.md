@@ -208,7 +208,8 @@ Needed: step 1
 Shows at: #/toys
 Needed: step 1
 
-- New in v0.141. A twelfth toy problem, H2, Could they say no?, gives a Vice Principal's message to a teacher who will test a tool. We mark the four lines that make a no hard to say or add to their week: our hopes, a report by Friday, appraisal, and their name shared with all staff. Is that the lesson you want step 5 to leave?
+- New in v0.147. A thirteenth toy problem, H2, Can everyone use it?, gives a CCA points tally's screen, line by line. We mark four lines to change: pale grey words, red with no words, small text to save a scroll, and help that needs a mouse. It cites W3C's contrast of 4.5 to 1. Is it fair to ask this of a 20 minute build?
+- New in v0.141. A twelfth toy problem, now H3, Could they say no?, gives a Vice Principal's message to a teacher who will test a tool. We mark the four lines that make a no hard to say or add to their week: our hopes, a report by Friday, appraisal, and their name shared with all staff. Is that the lesson you want step 5 to leave?
 - New in v0.41. Three toy problems, each about five minutes on made up material: where ten tasks from our week should go, what to change in an AI's letter to parents, and which line of an agent's prompt is its goal, its check or its finish line. Are these the calls you would want leaders to practise?
 - Where does it go? puts our own staff survey, with the names taken out, on Pair or AIBots, and ranking teachers for performance grades under Not on any AI. Do both match how you hold the line at school?
 - The letter reuses the Science Fair notes from step 1's practice task, with four planted slips: a wrong date, the 2E allergy line, refreshments the notes never mention, and a lost reply date. Too easy, or about right for a first try?

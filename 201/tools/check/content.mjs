@@ -430,6 +430,18 @@ export const REVIEW = (() => {
     for (const ask of ['large text', 'a label on every box', 'strong colour contrast', 'nothing that needs a mouse']) if (!prompt.includes(ask)) bad.push(`${where}: the prompt no longer asks for ${ask}`);
     if (!/text set larger/.test(part.split('\n').filter((l) => !l.startsWith('>')).join(' '))) bad.push(`${where}: the task no longer asks us to try it with the phone's text set larger`);
   }
+  // v0.147 (audit 143): a toy problem lets us practise it. Its screen holds at least four lines to change, among them
+  // pale words and red with no words, and keeps the data line and the larger text test as fine.
+  const read = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((s) => /^Id: read$/m.test(s)) || '';
+  const rows = read.split(/^### /m).slice(1).map((l) => ({ text: l.split('\n')[0], change: /^Change: /m.test(l) }));
+  if (!/^Step: 5$/m.test(read) || !/^Kind: flag$/m.test(read) || !/^Taught in: #\/slides\/move5\/6$/m.test(read)) bad.push('the toy problem on reading (Id: read) is gone, or no longer a flag on step 5, taught on its slide 6');
+  else {
+    if (rows.filter((l) => l.change).length < 4) bad.push('the toy problem on reading has fewer than four lines to change');
+    if (!rows.some((l) => l.change && /pale grey/.test(l.text))) bad.push('the toy problem on reading no longer asks us to change pale words');
+    if (!rows.some((l) => l.change && /red, with no words/.test(l.text))) bad.push('the toy problem on reading no longer asks us to change red with no words');
+    if (!rows.some((l) => !l.change && /made up names and numbers only/.test(l.text))) bad.push('the toy problem on reading no longer keeps the data line as fine');
+    if (!rows.some((l) => !l.change && /text set larger/.test(l.text))) bad.push('the toy problem on reading no longer keeps the larger text test as fine');
+  }
   if (bad.length) fail('access   what we build for others is asked to be easy to read', bad);
   else pass('access   what we build for others is asked to be easy to read');
 }
