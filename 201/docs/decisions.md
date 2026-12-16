@@ -950,7 +950,7 @@ The order: v0.139 asks what the slide asks, everywhere the Before line goes, and
 
 ## 115. Audit 143, and the order after it (16 Dec 2026, Claude)
 
-Now: A plan for its round, and done: v0.144.
+Now: A plan for its round, and done: v0.144 to v0.148. No answers had come by v0.148, so it gave the header one row at large text (116).
 
 Audit 143 led with the accessibility user: a leader with older eyes, a screen reader, or slow wifi. With text or page zoom at 150% or more, the Menu button slid past the edge of every screen, and at 200% a slide's bar and a poll's choices did too (F126). Our suite tested reflow at 320 pixels, never larger text. On Harman's review list, a screen reader runs the labels into the question, and the list never gives its total (F127). On slow wifi, a toy problem or a slide opened from a link waits on four or five rounds of files, one after another (F128). The slow wifi script lived outside the repo, so audits could not compare like for like (F129).
 
@@ -962,5 +962,5 @@ Now: Holds.
 
 WCAG 2.1 at AA asks that text can grow to 200% with no loss of content or function, by larger text or by zooming the page (1.4.4). A phone does either, at the reader's choice. Audit 143 found the Menu button past the edge of every screen from 150%, and at 200% a slide's bar and a poll's choices too (F126).
 
-From v0.144, the header's name wraps first, and Menu takes a row of its own when it must. Poll boxes shrink, and long words wrap. A slide bar that wraps onto more rows sits under the slide, since sticking at the foot it would cover half the screen; at normal sizes it stays at the foot. The skip link hides above the page however tall it grows. A flow opens nineteen screens at 200%, both ways, and fails on sideways scroll, Menu past the edge, a wrapped bar that sticks, or a skip link that shows. It failed on v0.143, and passes after. Security: no change.
+From v0.144, the header's name wraps first, and Menu takes a row of its own when it must. Poll boxes shrink, and long words wrap. A slide bar that wraps onto more rows sits under the slide, since sticking at the foot it would cover half the screen; at normal sizes it stays at the foot. The skip link hides above the page however tall it grows. A flow opens nineteen screens at 200%, both ways, and fails on sideways scroll, Menu past the edge, a wrapped bar that sticks, or a skip link that shows. It failed on v0.143, and passes after. From v0.148, the name steps aside before Menu would need a row of its own, so the header keeps one row; the link's label still says the full name. The flow fails if Menu drops under the mark, or if the name is gone at the usual text size. Security: no change.
 

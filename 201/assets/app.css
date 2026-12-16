@@ -150,7 +150,10 @@ main:focus { outline: none; }
 h1:focus { outline: none; }
 h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 
-.bar { justify-content: space-between; }
+.bar { justify-content: space-between; container: bar / inline-size; }
+/* v0.148: when text is so large that the name would push Menu onto a row of its own, the name steps aside and the
+   mark stays. The bar keeps one row, so the page starts higher. The link's label still says the full name. */
+@container bar (max-width: 16rem) { .bar .name { display: none; } }
 /* v0.144 (audit 143, F126): with large text, the name wraps first; if the Menu button still has no room, it moves to
    a row of its own, so it never slides past the edge. */
 .home {

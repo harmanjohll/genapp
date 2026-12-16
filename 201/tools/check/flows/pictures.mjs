@@ -582,17 +582,20 @@ export async function largeTextFlow() {
         await p.waitForTimeout(150);
         const r = await p.evaluate(() => {
           const menu = document.querySelector('#menu-link').getBoundingClientRect();
+          const mark = document.querySelector('.bar .mark').getBoundingClientRect();
           const bar = document.querySelector('.slide-nav');
           const button = bar?.querySelector('.button');
           return {
             sideways: document.documentElement.scrollWidth - innerWidth,
             menuPast: Math.round(menu.right - innerWidth),
+            menuBelow: menu.top >= mark.bottom,
             skipShows: document.activeElement?.classList.contains('skip') ? 0 : Math.round(document.querySelector('.skip').getBoundingClientRect().bottom),
             bar: bar && { wraps: bar.offsetHeight > 2 * button.offsetHeight, position: getComputedStyle(bar).position },
           };
         });
         if (r.sideways > 0) problems.push(`${mode}, ${at} scrolls ${r.sideways}px sideways`);
         if (r.menuPast > 0) problems.push(`${mode}, ${at}: Menu runs ${r.menuPast}px past the edge`);
+        if (r.menuBelow) problems.push(`${mode}, ${at}: Menu drops to a row of its own under the mark, so the page starts lower`);
         if (r.skipShows > 0) problems.push(`${mode}, ${at}: ${r.skipShows}px of Skip to the page shows before it has focus`);
         if (r.bar) {
           bars++;
@@ -605,7 +608,21 @@ export async function largeTextFlow() {
     await ctx.close();
   }
   if (bars < 6) problems.push(`only ${bars} slide bars were measured; the slides may not have drawn`);
-  const name = `flow     text at 200% and page zoom at 200%: ${screens.length} screens each, Menu stays on screen, a wrapped slide bar lets go`;
+  // At the usual text size the name stays beside the mark, even on a 320 pixel phone (v0.148).
+  for (const width of [390, 320]) {
+    const ctx = await newContext({ viewport: { width, height: 700 } });
+    try {
+      const p = await ctx.newPage();
+      await openScreen(p, '#/today');
+      const shown = await p.evaluate(() => { const n = document.querySelector('.bar .name'); return n.offsetWidth > 0 && n.textContent; });
+      if (!shown) problems.push(`at the usual text size, ${width} pixels wide, the course name is gone from the top bar`);
+    } catch (e) {
+      problems.push(`at the usual text size, ${width} pixels wide: ${e.message.split('\n')[0]}`);
+    } finally {
+      await ctx.close();
+    }
+  }
+  const name = `flow     text at 200% and page zoom at 200%: ${screens.length} screens each, Menu stays on screen and on the mark's row, a wrapped slide bar lets go`;
   if (problems.length) fail(name, problems);
   else pass(name);
 }
