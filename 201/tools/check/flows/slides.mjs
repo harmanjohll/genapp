@@ -285,8 +285,9 @@ export async function helpersFlow() {
 // ---------- the last slide carries on (v0.160, audit 158, F138) ----------
 
 // Read alone, the last slide of a deck offers the next deck in the list's order, as the console does, and for a step,
-// its practice task with its time until this phone has tried it. Build time ends a session, so it offers neither, and
-// nor does the last deck. Any other slide offers nothing, since Next is already there.
+// its practice task with its time until this phone has tried it, then its knowledge check until it is passed
+// (v0.163). Build time ends a session, so it offers neither, and nor does the last deck. Any other slide offers
+// nothing, since Next is already there.
 export async function carryOnFlow() {
   const problems = [];
   const index = readFileSync(join(APP, 'content/sessions/index.md'), 'utf8');
@@ -294,10 +295,15 @@ export async function carryOnFlow() {
   const count = (code) => readFileSync(join(APP, `content/sessions/${code}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length;
   const practice = readFileSync(join(APP, 'content/practice.md'), 'utf8');
   const timeOf = (n) => (practice.match(new RegExp(`^Step:\\s*${n}\\s*\\nTime:\\s*(.+)$`, 'm')) || [])[1]?.trim().toLowerCase() || '';
+  const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const asked = Object.fromEntries(readFileSync(join(APP, 'content/checks.md'), 'utf8').split(/^## /m).slice(1)
+    .map((x) => [(x.match(/^Step (\d+)/) || [])[1], (x.match(/^### /gm) || []).length]));
+  const of = (n) => `${WORDS[asked[n]] || asked[n]} questions`;
   let seen = 0;
-  for (const tried of [false, true]) {
+  for (const [tried, passed] of [[false, false], [true, false], [true, true]]) {
     const ctx = await newContext({ viewport: { width: 390, height: 844 } });
     if (tried) await ctx.addInitScript(() => localStorage.setItem('201:practice', JSON.stringify({ 1: '2027-01-10', 2: '2027-01-11', 3: '2027-01-12', 4: '2027-01-13', 5: '2027-01-14' }))); // not a session date
+    if (passed) await ctx.addInitScript((qs) => localStorage.setItem('201:checks', JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`move${n}`, [{ at: '2027-01-20T02:00:00.000Z', score: qs[n], of: qs[n], picks: [], v: 'x' }]])))), asked); // not a session date
     const p = await ctx.newPage();
     try {
       for (const [i, d] of decks.entries()) {
@@ -310,13 +316,14 @@ export async function carryOnFlow() {
           const line = document.querySelector('main .carry-on');
           return line ? { text: line.textContent.replace(/\s+/g, ' ').trim(), hrefs: [...line.querySelectorAll('a')].map((a) => a.getAttribute('href')) } : null;
         });
-        const want = [...(next ? [`#/slides/${next.code}/1`] : []), ...(step && !tried ? [`#/practice/move${step}`] : [])];
-        const label = `${d.code}, last slide${tried ? ', every task tried' : ''}`;
+        const want = [...(next ? [`#/slides/${next.code}/1`] : []), ...(step && !tried ? [`#/practice/move${step}`] : []), ...(step && tried && !passed ? [`#/checks/move${step}`] : [])];
+        const label = `${d.code}, last slide${tried ? ', every task tried' : ''}${passed ? ' and every check passed' : ''}`;
         if (!want.length) { if (got) problems.push(`${label}: offers "${got.text}", where nothing should follow`); continue; }
         if (!got) { problems.push(`${label}: offers nothing to carry on to`); continue; }
         if (JSON.stringify(got.hrefs) !== JSON.stringify(want)) problems.push(`${label}: links ${JSON.stringify(got.hrefs)}, not ${JSON.stringify(want)}`);
         if (next && !got.text.includes(next.meta || next.title)) problems.push(`${label}: does not name the next deck, ${next.meta || next.title}`);
         if (step && !tried && !got.text.includes(timeOf(step))) problems.push(`${label}: does not give the practice task's time, ${timeOf(step)}`);
+        if (step && tried && !passed && !got.text.includes(of(step))) problems.push(`${label}: does not give the knowledge check's length, ${of(step)}`);
         if (total > 1 && !tried) {
           await openScreen(p, `#/slides/${d.code}/1`);
           if (await p.$('main .carry-on')) problems.push(`${d.code}, slide 1: offers to carry on before the last slide`);
@@ -328,7 +335,7 @@ export async function carryOnFlow() {
       await ctx.close();
     }
   }
-  const flowName = `flow     the last slide of each deck, read alone, offers the next deck and the step's practice task until it is tried: ${seen} last slides`;
+  const flowName = `flow     the last slide of each deck, read alone, offers the next deck, and the step's practice task until it is tried, then its knowledge check until it is passed: ${seen} last slides`;
   if (problems.length) fail(flowName, [...new Set(problems)]);
   else pass(flowName);
 }
