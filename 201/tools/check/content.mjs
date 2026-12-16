@@ -526,6 +526,36 @@ export const REVIEW = (() => {
   else pass('reach    an agent reaches public or made up material, and edits a copy');
 }
 
+// ---------- what has changed lately (v0.164, audit 163, F140) ----------
+// Harman asked us to go beyond his material, to what MOE, GovTech and the big AI companies ship (decision 123). Such
+// news ages fast, so every change carries its date, its step, what it means for us, a question for school, a linked
+// source, and the date we checked it, saying whether we read the page or only search summaries of it. Every step keeps
+// at least one, so each session can open with something current.
+
+{
+  const bad = [];
+  const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  const day = (s) => { const m = String(s || '').match(/^(?:(\d{1,2}) )?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/); return m ? Date.UTC(+m[3], MON[m[2]], +(m[1] || 1)) : NaN; };
+  const src = existsSync(join(APP, 'content/updates.md')) ? readFileSync(join(APP, 'content/updates.md'), 'utf8').replace(/\r/g, '') : '';
+  if (!src) bad.push('content/updates.md is missing: the dated changes from MOE, GovTech and the AI companies');
+  if (src && !/^Status: PROVISIONAL$/m.test(src.split(/^## /m)[0])) bad.push('content/updates.md is no longer marked PROVISIONAL, and Harman has not approved it on the review list');
+  const list = src.split(/^## /m).slice(1).map((s) => ({ title: s.split('\n')[0].trim(), f: Object.fromEntries([...s.matchAll(/^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/gm)].map(([, k, v]) => [k, v.trim()])) }));
+  for (const { title, f } of list) {
+    const miss = ['Who', 'When', 'Step', 'Changed', 'For us', 'Ask', 'Sources', 'Checked'].filter((k) => !f[k]);
+    if (miss.length) { bad.push(`"${title}" has no ${miss.join(', ')}`); continue; }
+    if (!/^[1-5]$/.test(f.Step)) bad.push(`"${title}" sits on step ${f.Step}, want one of the five`);
+    if (Number.isNaN(day(f.When))) bad.push(`"${title}" is dated "${f.When}", want a day, month and year such as 6 May 2026, or a month and year`);   // not a session date
+    if (Number.isNaN(day(f.Checked))) bad.push(`"${title}" says it was checked "${f.Checked.slice(0, 30)}", want the date first`);
+    else if (day(f.When) > day(f.Checked)) bad.push(`"${title}" happened after the date we checked it`);
+    if (!/\]\(https:\/\/[^)\s]+\)/.test(f.Sources)) bad.push(`"${title}" links no source`);
+    if (!/opened and read|through search summaries/.test(f.Checked)) bad.push(`"${title}" does not say whether we read its page or only search summaries of it`);
+    if (!/\?$/.test(f.Ask)) bad.push(`"${title}" asks no question to take back to school`);
+  }
+  for (const n of [1, 2, 3, 4, 5]) if (src && !list.some((x) => x.f.Step === String(n))) bad.push(`no change sits on step ${n}, so its session has nothing current to open with`);
+  if (bad.length) fail('updates  each change is dated, on its step, sourced, and says how we checked it', bad);
+  else pass('updates  each change is dated, on its step, sourced, and says how we checked it');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.

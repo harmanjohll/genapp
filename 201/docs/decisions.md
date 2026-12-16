@@ -43,8 +43,9 @@ The course
 - Everything a leader reads is in Harman's voice, in plain words, with any analogy marked PROVISIONAL. Our working notes stay in plain register (16, 17, 63).
 - The first use of each word from Words we use on a screen of course content shows its plain meaning on a tap, and says it aloud to a screen reader (71, 76).
 - An address can open a task at its Go further part, unfolded, with the focus there. A screen reader then hears the task's name with it, out of sight (80, 87).
-- Content comes from the 101 and Harman's material, marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, those on pages needed soonest first. A check fails any question written in a form the list would miss, and a question a yes can answer takes one tap (7, 9, 37, 77, 89, 100, 101).
+- Content comes from the 101, Harman's material, and research on what MOE, GovTech and the big AI companies ship, all marked PROVISIONAL with a Draft tag until he approves it. The review list reads each page as it stands, and gathers the questions waiting for Harman at its top, those on pages needed soonest first. A check fails any question written in a form the list would miss, and a question a yes can answer takes one tap (7, 9, 37, 77, 89, 100, 101, 123).
 - Every outside fact is checked by web search, with its source and the date (11, 25, 32, 33, 34).
+- What has changed lately shows dated news from MOE, GovTech and the AI companies, newest first, each change on a step with a question for school. Each says whether we read its page or only search summaries of it (123).
 - Slides are Markdown, one deck per step, plus the opening, build time and the showcase (13, 41, 42, 47).
 - Each session after the first hears back from school. A full day runs the decks in the morning and builds in the afternoon. Chat 1 runs the opening, then a first build on the hour each of us brought (38, 46, 88).
 - The console goes straight to any slide of its deck, so a session skips what the run sheet skips, and phones never see the slides between. Its timer runs for the minutes we set, starting at the slide's time, so a coffee chat's shorter build block runs as the run sheet plans, and its slide names both lengths (92, 94, 95).
@@ -1015,3 +1016,22 @@ The live room has up to eight table helpers, and the course overview asks a lead
 
 From v0.159, one screen under Session slides gathers every sentence in the decks that speaks to helpers by name, deck by deck, each linked to its slide. It reads the decks each time, so nothing is copied or kept in step by hand. A Before line stays out, since it is the facilitator's to set up. Anyone can open the screen, as anyone can read the notes on GitHub. So a sentence for helpers is written knowing a leader may read it before the session; one already says where step 3's task has its answer, and Harman may prefer to brief helpers himself. Security: no change; the screen shows only what the decks hold, and stores nothing.
 
+## 123. We go beyond Harman's material, to what MOE, GovTech and the AI companies ship (16 Dec 2026, Harman)
+
+Now: Holds.
+
+Harman asked us to go beyond the material he already has: to research, to look at updates from the big companies, and to use them as fodder. Until now the rule was to use what Harman has, and the newest outside fact in the course was from 2025. A leader who read this year's news found nothing of it here (audit 163, F140).
+
+From v0.164, content may draw on research into what MOE, GovTech, OpenAI, Google, Microsoft and Anthropic ship. The research rules stay. Every fact is checked by web search, linked to its source and dated, and marked PROVISIONAL until Harman approves it. Where a page would not open from here, we read it through search summaries and say so beside it. Where sources differ, we say that too.
+
+The first use is a screen, What has changed lately, under About the course. It holds nine changes from 2026, newest first, each on one of the five steps, with what it means for us and a question for school. The steps page links each step's changes. A check fails a change with no date, step, question, linked source, or word on how we checked it, and fails if any step has none.
+
+Security: no change to what is stored or sent; the screen reads a file, like the examples. The course's data line does not move with the news. Two changes describe free versions for teachers in the United States, and both say plainly that neither is offered to our schools, and that personal data goes only to government platforms such as Pair and AIBots.
+
+## 124. Audit 163, and the order after it (16 Dec 2026, Claude)
+
+Now: A plan for its round: v0.164 to v0.168.
+
+Audit 163 led with the facilitator running the room, with Harman's new lens: is the course current? Each session opens by hearing back from school, and the notes ask the facilitator for a quick win from their own week, which a thin week leaves empty. Nothing in the course was newer than 2025 (F140). Step 1 promises MOE's national context, the four Learns, and no slide, page or check teaches it, or names a source (F141). Each deck's opening could point to the step's newest change, so the room opens on something current (F142). Step 2 still has no example case (F143).
+
+The order: v0.164 shows what has changed lately, with decision 123 and this audit. v0.165 opens each step's slides with its newest change, in the notes and on the run sheet. v0.166 gives step 1 a slide on MOE's four Learns and what pupils may do with AI, sourced. v0.167 adds a step 2 case, checked at its source. v0.168 is kept for Harman's answers, or a toy problem built from this year's news. Then audit 168, led by the data and security officer. Security: no change; nothing new leaves the phone.

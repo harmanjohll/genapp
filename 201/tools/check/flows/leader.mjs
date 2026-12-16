@@ -752,3 +752,68 @@ export async function examplesFlow() {
   const name = 'flow     each example sits on its step, counted, tagged and linked';
   if (problems.length) fail(name, problems); else pass(name);
 }
+
+// ---------- what has changed lately (v0.164, audit 163, F140) ----------
+// The dated changes from MOE, GovTech and the AI companies show newest first, each tagged with its step, with what it
+// means for us and a question for school in view, and its sources and the date we checked them a tap away. Each
+// step's filter shows only its own, the steps page links them, and the menu and the course page lead there.
+
+export async function updatesFlow() {
+  const problems = [];
+  const errs = [];
+  const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  const day = (s) => { const m = String(s).match(/^(?:(\d{1,2}) )?([A-Z][a-z]{2}) (\d{4})/); return m ? Date.UTC(+m[3], MON[m[2]], +(m[1] || 1)) : 0; };
+  const src = readFileSync(join(APP, 'content/updates.md'), 'utf8').replace(/\r/g, '');
+  const all = src.split(/^## /m).slice(1).map((s) => ({ title: s.split('\n')[0].trim(), step: Number((s.match(/^Step:\s*(\d)\s*$/m) || [])[1]) || 0, when: day((s.match(/^When:\s*(.+)$/m) || [])[1] || ''), ask: ((s.match(/^Ask:\s*(.+)$/m) || [])[1] || '').trim() }));
+  const newest = (list) => list.map((c, i) => ({ ...c, i })).sort((a, b) => b.when - a.when || a.i - b.i).map((c) => c.title).join(' | ');
+  const on = (n) => all.filter((c) => c.step === n);
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errs.push(e.message));
+  try {
+    await openScreen(p, '#/updates');
+    const h1 = await p.$eval('main h1', (h) => h.textContent.trim()).catch(() => '');
+    if (h1 !== 'What has changed lately?') problems.push(`#/updates opens on "${h1}", want What has changed lately?`);
+    if (!(await p.$('main .tag'))) problems.push('#/updates shows no Draft tag while the page is PROVISIONAL');
+    const got = await p.$$eval('li.update', (ls) => ls.map((l) => ({ title: l.querySelector('h2')?.textContent.trim(), tag: l.querySelector('.example-tags .move')?.textContent.trim() || '', text: l.textContent, open: l.querySelector('details')?.open, link: Boolean(l.querySelector('details a[href^="https://"]')), checked: l.querySelector('details .checked')?.textContent || '' })));
+    if (got.map((g) => g.title).join(' | ') !== newest(all)) problems.push(`#/updates shows "${got.map((g) => g.title).join(' | ')}", want newest first: "${newest(all)}"`);
+    for (const g of got) {
+      const c = all.find((x) => x.title === g.title);
+      if (!c) continue;
+      if (!g.tag.startsWith(`Step ${c.step},`)) problems.push(`"${g.title}" is tagged "${g.tag}", want step ${c.step}`);
+      if (!g.text.includes(c.ask)) problems.push(`"${g.title}" does not show its question for school`);
+      if (g.open || !g.link || !/^Checked \d/.test(g.checked)) problems.push(`"${g.title}" does not keep its sources and the date we checked them a tap away`);
+    }
+    const chips = await p.$$eval('a.chip', (cs) => cs.map((c) => ({ href: c.getAttribute('href'), n: Number(c.querySelector('.count')?.textContent) })));
+    if (chips.length !== 6) problems.push(`#/updates has ${chips.length} filters, want All and the five steps`);
+    for (const c of chips) {
+      const n = Number((c.href.match(/move(\d)$/) || [])[1]) || 0;
+      if (c.n !== (n ? on(n).length : all.length)) problems.push(`the ${n ? `step ${n}` : 'All'} filter counts ${c.n}, want ${n ? on(n).length : all.length}`);
+    }
+    for (const n of [1, 2, 3, 4, 5]) {
+      await openScreen(p, `#/updates/move${n}`);
+      const titles = await p.$$eval('li.update h2', (hs) => hs.map((h) => h.textContent.trim()).join(' | '));
+      if (titles !== newest(on(n))) problems.push(`step ${n}'s changes show "${titles}", want "${newest(on(n))}"`);
+      if (!on(n).length && !(await p.$('main a.button[href="#/updates"]'))) problems.push(`step ${n} has no changes, and its screen offers no way to see them all`);
+    }
+    await openScreen(p, '#/moves');
+    for (const n of [1, 2, 3, 4, 5]) {
+      const k = on(n).length;
+      const link = await p.$(`main a[href="#/updates/move${n}"]`);
+      const said = link ? (await link.textContent()).trim() : '';
+      const want = `See ${k} recent change${k > 1 ? 's' : ''} for this step`;
+      if (k && said !== want) problems.push(`the steps page says "${said}" for step ${n}, want "${want}"`);
+      if (!k && link) problems.push(`the steps page links changes for step ${n}, which has none`);
+    }
+    await openScreen(p, '#/menu');
+    if (!(await p.$('main a[href="#/updates"]'))) problems.push('the menu does not lead to What has changed lately');
+    await openScreen(p, '#/course');
+    if (!(await p.$('main a[href="#/updates"]'))) problems.push('the course page does not lead to What has changed lately');
+  } catch (e) {
+    problems.push(`stopped: ${e.message.split('\n')[0]}`);
+  }
+  await ctx.close();
+  if (errs.length) problems.push(...errs.map((e) => `page error: ${e}`));
+  const name = 'flow     what has changed lately shows newest first, each change on its step with its question, sources a tap away';
+  if (problems.length) fail(name, problems); else pass(name);
+}
