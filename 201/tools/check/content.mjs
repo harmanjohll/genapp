@@ -470,6 +470,32 @@ export const REVIEW = (() => {
   else pass('handover a colleague can start a tool without us');
 }
 
+// ---------- time saved counts the checking (v0.156, audit 153) ----------
+// The time poor sceptic asks whether AI saves any time at all. Step 3 hands work to an agent and keeps the check, so a
+// toy problem has us judge a note on time saved: the agent's minutes are not ours, one quiet week proves little, and
+// set up counts. It keeps the check and its fixes counted, the load moved onto colleagues counted, and the data line as fine.
+
+{
+  const bad = [];
+  const deck = readFileSync(join(APP, 'content/sessions/move3.md'), 'utf8').replace(/\r/g, '');
+  const slide = deck.split(/^## /m).find((s) => s.startsWith('What will you hand over, and what will you check?')) || '';
+  if (!/Discernment: the check that comes back to us/.test(slide)) bad.push("step 3's slide, What will you hand over, and what will you check?, no longer names the check that comes back to us; if it moved, point this check at it");
+  const hours = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((s) => /^Id: hours$/m.test(s)) || '';
+  const rows = hours.split(/^### /m).slice(1).map((l) => ({ text: l.split('\n')[0], change: /^Change: /m.test(l), why: l }));
+  if (!/^Step: 3$/m.test(hours) || !/^Kind: flag$/m.test(hours) || !/^Taught in: #\/slides\/move3\/10$/m.test(hours)) bad.push('the toy problem on time saved (Id: hours) is gone, or no longer a flag on step 3, taught on its slide 10');
+  else {
+    if (rows.filter((l) => l.change).length < 4) bad.push('the toy problem on time saved has fewer than four lines to change');
+    if (!rows.some((l) => l.change && /four minutes/.test(l.text))) bad.push("the toy problem on time saved no longer changes a claim that counts the agent's minutes as ours");
+    if (!rows.some((l) => l.change && /quiet week/.test(l.text))) bad.push('the toy problem on time saved no longer changes a claim made on one quiet week');
+    if (!rows.some((l) => l.change && /drop the check/.test(l.text))) bad.push('the toy problem on time saved no longer changes a plan to drop the check');
+    if (!rows.some((l) => !l.change && /25 minutes/.test(l.text))) bad.push('the toy problem on time saved no longer keeps the counted check as fine');
+    if (!rows.some((l) => !l.change && /heads of department/i.test(l.text) && /more/.test(l.text))) bad.push('the toy problem on time saved no longer keeps the load moved onto colleagues as fine');
+    if (!rows.some((l) => !l.change && /Pair/.test(l.text))) bad.push('the toy problem on time saved no longer keeps the data line, with Pair, as fine');
+  }
+  if (bad.length) fail('time     a claim of time saved counts the checking', bad);
+  else pass('time     a claim of time saved counts the checking');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.

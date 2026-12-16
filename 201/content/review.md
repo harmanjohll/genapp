@@ -228,6 +228,7 @@ Needed: step 1
 - New in v0.72. Shorter sentences, and three everyday pictures, marked PROVISIONAL: the bus stop test on where data goes (R1), the answer key we write before the test for a check (A1), and a notice pinned on the school gate for a public page (H1). The stall problem (C1) now says which part of the stall is which. Would you use these pictures in the room?
 - New in v0.85. Before the first session, Today now offers the first toy problem, since it takes five minutes and needs no account. Is that the first thing you would hand a leader, weeks before we meet?
 - New in v0.125. Once a leader has done every step, Today offers two ways to keep going: pass a toy problem to a colleague, as step 5 at work, and read a case. Are those the right two?
+- New in v0.156. A fifteenth toy problem, A3, Did the handover save time, once the check is counted?, judges a Vice Principal's note on time saved (audit 153). Is about an hour a week, from two, a fair picture of a first handover?
 
 ## sessions/index.md
 
