@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Thirteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Fourteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -412,6 +412,47 @@ Why: A connector reaches whatever we point it at, so we point it at public mater
 ### A space for open house that holds the brief, last year's public flyers and the tone we want
 Goes: 4
 Why: Another bundle for one piece of work. It works much like an AIBot, with its own documents and standing instructions. So the same pattern can be rebuilt on AIBots once the work is official.
+
+## Could a colleague start on their own?
+
+Id: guide
+Name: Help a colleague can follow
+Step: 5
+Kind: flag
+Lines: The help
+Taught in: #/slides/move5/9
+Time: About 5 minutes
+
+A Year Head built a tool that drafts the weekly reminder to form teachers, then wrote the help a colleague needs. Here it is, line by line; the tool and its details are made up. The colleague who gets the link never sat through step 1 with us, and may pass it on again. Help that makes sense only to us is like a relief plan that says "carry on from last lesson".
+
+Which lines would we change, so that a colleague can start without us? Tap each one, then check.
+
+### It drafts the weekly reminder to form teachers, for any Year Head who sends one.
+Fine: It says what the tool is for, and who it is for, by role.
+
+### Paste the class list in first, so the reminder names each student who still owes a form.
+Change: Named students never go into a tool on a public page. A reminder that needs names is built on Pair or AIBots.
+
+### To begin, open the link, tap New reminder, and type the week's dates.
+Fine: It names the first thing to tap, so a colleague can start on their own.
+
+### For the settings, please ask me; they are hard to explain.
+Change: Then nobody can start without us, and the tool stops when we are away. We write the settings into the help, in a line or two.
+
+### If a draft reads oddly, delete it and write that week's reminder ourselves, as we did before.
+Fine: There is always a way to fall back that needs no tool, so nobody waits on us.
+
+### The full guide is a twelve page file, attached to the email.
+Change: Nobody reads twelve pages on a phone. Step 5's slide asks for help short enough to read on one, and four lines will do.
+
+### Never put in a student's or a colleague's name or details; use made up examples, and keep official work on Pair or AIBots.
+Fine: It is the line that matters most, since a colleague may pass the link on again.
+
+### It runs a prompt with a temperature of 0.2 and a system message.
+Change: Words a colleague does not need get in the way. We say what the tool does for them, in plain words.
+
+### The four lines sit on the tool's own page, above the first box.
+Fine: Whoever opens the link finds the help where they start, and so does anyone they pass it to.
 
 ## Is this showcase turn ready?
 

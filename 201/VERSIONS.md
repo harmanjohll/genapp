@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.152 (16 Dec 2026): could a colleague start on their own?
+
+- For a leader about to hand a tool to colleagues (audit 148's round). The audit asked whether the next person could look after this course without us. Step 5 asks the same of every tool we build: slide 9, Can a colleague start without us?, has us write four lines of help. Nothing let us practise them.
+- Now a fourteenth toy problem, H4, Could a colleague start on their own?, gives a Year Head's help for a made up tool that drafts the weekly reminder to form teachers. We mark the lines that keep a colleague waiting on us, put names at risk, or bury the help: a class list pasted in, settings only we can explain, a twelve page file, and words they do not need.
+- Its way back, when a draft reads oddly, is to write that week's reminder ourselves, as we did before. It links back to slide 9. Step 5's last toy now reads H5, The showcase turn.
+- A content check holds the toy to four lines to change, the class list and the settings among them, with the fall back and the data line kept as fine. It failed with the settings line turned to fine.
+
+Try it: #/toys/guide
+
 ## v0.151 (16 Dec 2026): the edit tests live in the repo
 
 - Nothing a leader sees changes.
