@@ -446,6 +446,30 @@ export const REVIEW = (() => {
   else pass('access   what we build for others is asked to be easy to read');
 }
 
+// ---------- a colleague can start a tool without us (v0.152, audit 148's round) ----------
+// Step 5's slide 9 asks for four lines of help: what the tool is for, the first thing to tap, what to do when it goes
+// wrong, and what never goes in. A toy problem practises them. It holds at least four lines to change, among them a
+// class list pasted in and settings only we can explain, and keeps the fall back with no tool and the data line as fine.
+
+{
+  const bad = [];
+  const deck = readFileSync(join(APP, 'content/sessions/move5.md'), 'utf8').replace(/\r/g, '');
+  const slide = deck.split(/^## /m).find((s) => s.startsWith('Can a colleague start without us?')) || '';
+  if (!/^Task: .*four lines/m.test(slide)) bad.push("step 5's slide, Can a colleague start without us?, no longer asks for four lines of help; if it moved, point this check at it");
+  const guide = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((s) => /^Id: guide$/m.test(s)) || '';
+  const rows = guide.split(/^### /m).slice(1).map((l) => ({ text: l.split('\n')[0], change: /^Change: /m.test(l), why: l }));
+  if (!/^Step: 5$/m.test(guide) || !/^Kind: flag$/m.test(guide) || !/^Taught in: #\/slides\/move5\/9$/m.test(guide)) bad.push('the toy problem on help for a colleague (Id: guide) is gone, or no longer a flag on step 5, taught on its slide 9');
+  else {
+    if (rows.filter((l) => l.change).length < 4) bad.push('the toy problem on help for a colleague has fewer than four lines to change');
+    if (!rows.some((l) => l.change && /class list/.test(l.text) && /Pair or AIBots/.test(l.why))) bad.push('the toy problem on help for a colleague no longer changes the class list pasted in, with Pair or AIBots as the place for names');
+    if (!rows.some((l) => l.change && /ask me/.test(l.text))) bad.push('the toy problem on help for a colleague no longer changes settings only we can explain');
+    if (!rows.some((l) => !l.change && /write that week's reminder ourselves/.test(l.text))) bad.push('the toy problem on help for a colleague no longer keeps the fall back with no tool as fine');
+    if (!rows.some((l) => !l.change && /Never put in/.test(l.text) && /Pair or AIBots/.test(l.text))) bad.push('the toy problem on help for a colleague no longer keeps the data line, with Pair or AIBots, as fine');
+  }
+  if (bad.length) fail('handover a colleague can start a tool without us', bad);
+  else pass('handover a colleague can start a tool without us');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.
