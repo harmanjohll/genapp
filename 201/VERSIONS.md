@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.143 (16 Dec 2026): Today travels lighter
+
+- For a leader opening Today on a venue's slow wifi (kept for Harman's answers, which have not come yet, so it went to what v0.142 noted). Today had crept to 229.7 KB before a tap, against its 230 KB line, as step 5's task and its module grew.
+- Today loaded the plans screen, the showcase cards and the QR maker up front, only for the few lines that read what they saved, for the backup line and Your record. Those lines now sit in a small file of their own, and the two screens load when opened.
+- Today now loads 202.3 KB, in 20 files from 23. On slow 3G, Today on Day 1 draws in 6.2 seconds, from 7.0. Plans, showcase cards, the backup and Your record work as before, and their flows pass.
+- The line drops to 210 KB, so the next creep shows sooner, and Today may not load the plans, showcase or QR code files. The weight flow failed on v0.142 on both counts.
+
+Nothing a leader sees changes.
+
+Try it: #/today
+
 ## v0.142 (16 Dec 2026): a place for what happened at school
 
 - For a leader with ten minutes, in the two weeks between chats (a walk through Today from Chat 2 to Chat 3, on a phone). Each chat asks us to try last chat's build at school, and bring one thing that worked and one that did not. Today offered no place to keep it, and two weeks is long enough to forget.

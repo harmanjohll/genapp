@@ -12,8 +12,7 @@ import { esc } from './md.js';
 import { loadSchedule, formatDate, showcaseDates, moveLabel } from './schedule.js';
 import { loadChecks, tries, best, passMark } from './checks.js';
 import { toyKept } from './tries.js';
-import { savedPlans } from './plans.js';
-import { savedShowcase } from './showcase.js';
+import { savedPlans, savedShowcase } from './written.js';
 
 const MOVES = [1, 2, 3, 4, 5];
 const STAGES = ['30', '60', '90'];

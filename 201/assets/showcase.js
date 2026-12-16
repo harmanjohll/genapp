@@ -8,10 +8,8 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, fields } from './md.js';
 import { loadSchedule, formatDate, text, showcaseDates } from './schedule.js';
 import { qrSvg } from './qr.js';
+import { MAX_TEXT, goodLink, savedShowcase, saveShowcase } from './written.js';
 
-const KEY = 'showcase';
-const DAYS = ['30', '60', '90'];
-const MAX_TEXT = 4000;
 const STATUS = { going: 'Under way', ready: 'Ready to show' };
 
 // "What changed for them? Their own words are best." to a label and a hint.
@@ -36,36 +34,7 @@ export async function loadShowcase() {
   return { intro, stages, lists };
 }
 
-// A link we will show and put in a QR code: http or https only, nothing that could run as script.
-function goodLink(u) {
-  const s = String(u || '').trim();
-  if (!s || s.length > 500 || !/^https?:\/\/[^\s<>"'`]+$/i.test(s)) return false;
-  try {
-    const x = new URL(s);
-    return x.protocol === 'https:' || x.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
-// Cards as saved, checked field by field. The journal's backup and restore use this too.
-export function cleanShowcase(raw) {
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const day of DAYS) {
-    const c = raw[day];
-    if (!c || typeof c !== 'object' || Array.isArray(c)) continue;
-    const answers = (Array.isArray(c.answers) ? c.answers : []).slice(0, 12)
-      .map((a) => ({ prompt: String((a && a.prompt) || '').trim().slice(0, 400), text: String((a && a.text) || '').trim().slice(0, MAX_TEXT) }));
-    const link = goodLink(c.link) ? String(c.link).trim() : '';
-    if (!answers.some((a) => a.text) && !link) continue;
-    out[day] = { answers, link, updated: String(c.updated || '').slice(0, 40) };
-  }
-  return out;
-}
-
-export const savedShowcase = () => cleanShowcase(store.get(KEY, {}));
-const saveShowcase = (all) => store.set(KEY, cleanShowcase(all));
 
 // A card's answers for the questions as they stand now: the same question first, then the same place.
 function answersFor(stage, card) {
