@@ -197,8 +197,8 @@ async function render() {
   menuLink.href = onMenu ? '#/today' : '#/menu';
   menuLink.setAttribute('aria-label', onMenu ? 'Close the menu' : 'Open the menu');
 
-  // An address can name a part of its screen, such as a task's Go further part (v0.90): the screen marks it, and we
-  // arrive there, with the focus on it, in place of the top.
+  // An address can name a part of its screen, such as a task's Go further part (v0.90) or its tick (v0.154): the
+  // screen marks it, and we arrive there, with the focus on its first control, in place of the top.
   const arrive = main.querySelector('[data-arrive]');
   const h1 = main.querySelector('h1');
   if (h1) {
@@ -206,7 +206,7 @@ async function render() {
     if (!firstRender && !arrive) h1.focus();
   }
   if (arrive) {
-    (arrive.querySelector('summary') || arrive).focus({ preventScroll: true });
+    (arrive.querySelector('summary, input') || arrive).focus({ preventScroll: true });
     arrive.scrollIntoView({ block: 'start' });
   } else if (!firstRender) window.scrollTo(0, 0);
   firstRender = false;
@@ -331,7 +331,8 @@ const toyLine = (toy) => `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy
 async function nextFor(m) {
   if (!triedOn(m.n)) {
     const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === m.n);
-    return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a>, ${esc(lower((task && task.time) || 'About 15 minutes'))}. It needs a free AI account.</p>` };
+    // Done it elsewhere, or over days while a colleague tests it? The tick is one tap away (v0.154, audit 153, F134).
+    return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a>, ${esc(lower((task && task.time) || 'About 15 minutes'))}. It needs a free AI account. Done it already? <a href="#/practice/move${m.n}/done">Tick it off<span class="visually-hidden"> for step ${m.n}</span></a>.</p>` };
   }
   const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
   const check = list.find((x) => x.move === m.n);

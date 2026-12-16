@@ -61,6 +61,7 @@ Needed: first session
 
 - Does it say what the course is, as you would say it to a colleague?
 - Who it is for: is anyone missing?
+- New in v0.154. A sceptic meets the evidence of time saved, the EEF's trial of a guide for teachers, only on step 5's slides (audit 153, F136). Shall this page say what the trial found, so a sceptic meets it before step 5?
 
 ## map.md
 

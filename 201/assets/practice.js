@@ -7,6 +7,8 @@
 // task's finish line, so it never crowds the task itself. Its first line may give its Time (v0.90).
 // #/practice/move<n>/further opens the task at that part, unfolded, as the last thing Today offers on a step.
 // Arriving there, a screen reader starts at the part, so its summary names the task, out of sight (v0.96, audit 93, F91).
+// #/practice/move<n>/done opens the task at its tick, for a leader who did it elsewhere and comes back through Today
+// (v0.154, audit 153, F134): the tick was three to four screens down. The bar for done stays in sight above it.
 // Whether a leader has tried a task, and the day a Go further part was first opened, are kept on this phone only.
 
 import { store } from './store.js';
@@ -74,7 +76,7 @@ const train = (t, h) => (t ? `
 
 export async function practice(rest) {
   const [{ page, tasks }, data] = await Promise.all([loadPractice(), loadSchedule()]);
-  const [, num, part] = (rest || '').match(/^move(\d)(?:\/(further))?$/) || [];
+  const [, num, part] = (rest || '').match(/^move(\d)(?:\/(further|done))?$/) || [];
   const n = Number(num) || 0;
   if (rest && !tasks.some((t) => t.move === n)) {
     return `
@@ -82,7 +84,7 @@ export async function practice(rest) {
       <p>It may not be written yet. Every task we have is on the list.</p>
       <p><a class="button" href="#/practice">All practice tasks</a></p>`;
   }
-  return n ? taskPage(page, tasks, data, n, part === 'further') : listPage(page, tasks, data);
+  return n ? taskPage(page, tasks, data, n, part) : listPage(page, tasks, data);
 }
 
 function listPage(page, tasks, data) {
@@ -105,7 +107,9 @@ function listPage(page, tasks, data) {
     <p class="actions"><a class="button" href="#/today">Back to today</a> <a class="button quiet" href="#/read/course/data">Where our data goes</a></p>`;
 }
 
-function taskPage(page, tasks, data, n, further) {
+function taskPage(page, tasks, data, n, part) {
+  const further = part === 'further';
+  const done = part === 'done';
   const t = tasks.find((x) => x.move === n);
   const mv = data.moves[n];
   const i = tasks.indexOf(t);
@@ -137,10 +141,10 @@ function taskPage(page, tasks, data, n, further) {
         <summary>Open this after you have checked</summary>
         <p>${inline(t.answer)}</p>
       </details>` : ''}
-    <section class="card next" aria-labelledby="done-h">
+    <section class="card next" aria-labelledby="done-h"${done ? ' data-arrive' : ''}>
       <h2 id="done-h">When is it done?</h2>
-      <p>${inline(t['done when'] || 'When you have tried it once, and noticed what you would check next time.')}</p>
-      <label class="choice"><input type="checkbox" data-tried="${n}"${tried()[n] ? ' checked' : ''}> <span class="choice-name">I have tried this</span></label>
+      <p id="done-when">${inline(t['done when'] || 'When you have tried it once, and noticed what you would check next time.')}</p>
+      <label class="choice"><input type="checkbox" data-tried="${n}" aria-describedby="done-when"${tried()[n] ? ' checked' : ''}> <span class="choice-name">I have tried this${done ? `<span class="visually-hidden">: ${inline(t.title)}</span>` : ''}</span></label>
       <p id="practice-status" class="status" role="status"></p>
       <p><a href="#/journal/log">Take two minutes for a learning log about it</a></p>
       <p><a href="#/checks/move${n}">Then check yourself on this step, in five questions</a></p>

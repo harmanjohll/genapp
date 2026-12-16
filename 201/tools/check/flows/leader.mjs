@@ -256,9 +256,30 @@ export async function flows() {
     if (!/^Hi, /.test(sent) || /To our colleague/.test(sent)) pr.push(`the message copies as "${sent.slice(0, 40)}"; want it from Hi, without its label`);
     if (!/your message to your colleague/.test(await s4.textContent('#copy-note'))) pr.push('copying the message says to paste it somewhere else than our message to the colleague');
     if (await s4.locator('blockquote.message ~ .open-tool').count()) pr.push('copying the message offers an AI tool to paste it into');
-    await openScreen(s4, '#/practice/move3');
+    // Done it elsewhere? Today's line opens the task at its tick (v0.154, audit 153, F134): the bar for done in sight,
+    // the focus on the tick, and the task named to a screen reader, since we start past the heading.
+    await openScreen(s4, '#/practice/move3/done');
+    const tick = await s4.evaluate(() => {
+      const card = document.querySelector('.next');
+      const box = card.querySelector('[data-tried]');
+      const bar = card.querySelector('#done-when');
+      const r = card.getBoundingClientRect();
+      const b = box.getBoundingClientRect();
+      return { focus: document.activeElement === box, top: Math.round(r.top), tick: Math.round(b.bottom), room: innerHeight, said: box.closest('label').textContent.trim(), h1: document.querySelector('h1').textContent.trim(), described: box.getAttribute('aria-describedby') === 'done-when' && !!bar && /\S/.test(bar.textContent) };
+    });
+    if (!tick.focus || tick.top < 0 || tick.tick > tick.room) pr.push(`#/practice/move3/done arrives ${JSON.stringify(tick)}; want the tick in sight, with the focus on it`);
+    if (!tick.said.includes(tick.h1)) pr.push(`arriving at the tick, a screen reader hears "${tick.said}", with no task name`);
+    if (!tick.described) pr.push('the tick does not point a screen reader to what done means');
+    await s4.keyboard.press('Space');
+    if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task by its key gave no message');
+    await s4.click('.next .choice');
+    if (!/Unticked/.test(await s4.textContent('#practice-status'))) pr.push('unticking a task gave no message');
     await s4.click('.next .choice');
     if (!/Saved/.test(await s4.textContent('#practice-status'))) pr.push('ticking a task gave no message');
+    // On the task's own address we start at the heading, so the tick does not say the name again.
+    await openScreen(s4, '#/practice/move2');
+    const plainTick = await s4.textContent('.next .choice');
+    if (plainTick.trim() !== 'I have tried this') pr.push(`on the task page, the tick reads "${plainTick.trim()}"`);
     await openScreen(s4, `#/practice`);
     if (!/Tried/.test(await s4.textContent('.task >> nth=2'))) pr.push('the tick does not show on the list');
     if (/Tried/.test(await s4.textContent('.task >> nth=0'))) pr.push('an untried task shows as tried');

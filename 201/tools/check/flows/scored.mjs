@@ -260,7 +260,8 @@ export async function ladderFlow() {
   const move1 = parseToys(readFileSync(join(APP, 'content/toys.md'), 'utf8')).toys.filter((t) => Number(t.move) === 1);
   const allPassed = Object.fromEntries(move1.map((t, i) => [t.id, [{ at: at(2 + i), score: t.items.length, of: t.items.length, picks: [], v: 'x' }]]));
   const steps = [
-    ['nothing tried', {}, /^Try the practice task for step 1, about 15 minutes\. It needs a free AI account\.$/, false],
+    // A task done elsewhere is ticked off from the same line (v0.154, audit 153, F134); a screen reader hears its step.
+    ['nothing tried', {}, /^Try the practice task for step 1, about 15 minutes\. It needs a free AI account\. Done it already\? Tick it off for step 1\.$/, false],
     ['the practice task tried', { practice: { 1: DATES.chats[0] } }, /^Check yourself on step 1, in five questions$/, true],
     ['a check not yet passed', { practice: { 1: DATES.chats[0] }, checks: { move1: [{ at: at(1), score: 2, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^Try the knowledge check on step 1 again, in five questions$/, true],
     ['the check passed', { practice: { 1: DATES.chats[0] }, checks: { move1: [{ at: at(1), score: 5, of: 5, picks: [0, 0, 0, 0, 0], v: 'x' }] } }, /^R1 Where does it go\? A toy problem on step 1, about 5 minutes\.$/, true],

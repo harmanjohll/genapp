@@ -108,6 +108,8 @@ export async function followFlow() {
       const hrefs = (re) => [...main.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => re.test(h));
       return {
         practice: hrefs(/^#\/practice\/move\d$/).map((h) => Number(h.slice(-1))),
+        // A task done elsewhere is ticked off from here, straight at its tick (v0.154, audit 153, F134).
+        tick: hrefs(/^#\/practice\/move\d\/done$/).map((h) => Number(h.match(/move(\d)/)[1])),
         checks: hrefs(/^#\/checks\/move\d$/).length,
         toys: hrefs(/^#\/toys\//).length,
         // The step each toy problem is on, in the order offered, and the steps offered Go further (v0.90, F84, F85).
@@ -168,6 +170,7 @@ export async function followFlow() {
       if (got.toys !== (first ? 1 : 0)) problems.push(`${where}, Today offers ${got.toys} toy problems on a fresh phone; want ${first ? 1 : 0}`);
       if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
       if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
+      if (JSON.stringify(got.tick) !== JSON.stringify(got.practice)) problems.push(`${where}, Today offers to tick off the tasks for ${JSON.stringify(got.tick)}; want the same as the tasks it offers, ${JSON.stringify(got.practice)}`);
       const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : first ? "Before we meet, let's warm up with a toy problem. It needs no account." : '';
       if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);
       if (got.more !== (met.length > 2 ? 1 : 0)) problems.push(`${where}, ${got.more} links to what is left; want ${met.length > 2 ? 1 : 0}`);
