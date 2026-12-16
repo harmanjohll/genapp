@@ -58,7 +58,9 @@ export const ASKED = /^New in v(\d+)\.(\d+)\.\s+(.*\?.*)$/;
 // A question that needs Harman's word on data or security says so straight after its version, as in "New in v0.134.
 // Data and security: ...?" (v0.137, audit 133). Those come first on his list, marked, whatever date their page is needed.
 export const SAFETY = /^Data and security:\s+/;
-const SAFETY_PILL = '<span class="pill safety">Data and security</span>';
+// A label reads as a label: a screen reader pauses after it, on a full stop it alone hears (v0.145, audit 143, F127).
+const PAUSE = '<span class="visually-hidden">.</span>';
+const SAFETY_PILL = `<span class="pill safety">Data and security</span>${PAUSE}`;
 // A page's own list shows the mark in the same place.
 const checkLine = (c) => {
   const m = c.match(/^(New in v\d+\.\d+\.\s+)(.*)$/);
@@ -219,13 +221,15 @@ export async function review(rest, ctx) {
   const shown = Math.min(asked.length, CALLS_MOST, Math.max(CALLS, safety + soon));
   const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
   const inWords = (n) => NUMBER[n] || String(n);
+  // The heading says how many wait, so the card's first line has a number to say "Of these" to (v0.145, audit 143, F127).
+  const total = asked.length === 1 ? 'One question waiting for you' : `${inWords(asked.length).replace(/^./, (c) => c.toUpperCase())} questions waiting for you`;
   const saved = answersSaved();
   const call = (q) => {
     const k = `${q.p.path} v${q.v}`;
     const id = `answer-${k.replace(/[^a-z0-9]+/gi, '-')}`;
     const said = typeof saved[k] === 'string' ? saved[k] : '';
     return `
-        <li data-path="${esc(q.p.path)}"${q.safety ? ' class="review-safety"' : ''}><p><span class="pill">v${esc(q.v)}</span> ${q.safety ? `${SAFETY_PILL} ` : ''}${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
+        <li data-path="${esc(q.p.path)}"${q.safety ? ' class="review-safety"' : ''}><p><span class="pill">v${esc(q.v)}</span>${PAUSE} ${q.safety ? `${SAFETY_PILL} ` : ''}${inline(q.said)}</p><p>${q.p.shows ? `<a href="${q.p.shows}">Read it: ${inline(q.p.title)}</a>` : `On ${inline(q.p.title)}`}</p>
           ${yesNo(plain(q.said)) ? `<p class="answer-yes"><button class="button quiet" type="button" data-answer-yes="${esc(id)}">Answer yes<span class="visually-hidden">, on ${esc(plain(q.p.title))}, v${esc(q.v)}</span></button></p>` : ''}
           <details class="answer"${said ? ' open' : ''}>
             <summary>${said ? 'Your answer' : 'Answer this'}</summary>
@@ -235,7 +239,7 @@ export async function review(rest, ctx) {
   };
   const calls = asked.length ? `
     <section class="card review-calls" aria-labelledby="calls-h">
-      <h2 id="calls-h">Questions waiting for you</h2>
+      <h2 id="calls-h">${total}</h2>
       <p class="review-calls-lead">${safety ? `Of these, ${inWords(safety)} need${safety === 1 ? 's' : ''} your word on data or security, so ${safety === 1 ? 'it comes' : 'they come'} first. ` : ''}${soon ? `${safety ? (soon === 1 ? 'Then comes the one on a page' : `Then come the ${soon} on pages`) : (soon === 1 ? 'Of these, one is on a page' : `Of these, ${soon} are on pages`)} needed by ${formatDate(next.when.date)}, for ${esc(next.when.session)}${safety ? '.' : `, so ${soon === 1 ? 'it comes' : 'they come'} first.`}${safety + soon > shown ? ` The first ${shown === CALLS_MOST ? 'ten' : shown} show here.` : ''} ` : `${safety ? 'The rest come' : 'They come'} by the date their page is needed. `}Each also sits with its page below.</p>
       <ul class="review-new-list">${asked.slice(0, shown).map(call).join('')}
       </ul>
@@ -263,7 +267,7 @@ export async function review(rest, ctx) {
     <section class="card review-new" aria-labelledby="new-h">
       <h2 id="new-h">What is new</h2>
       <ul class="review-new-list">${versions.list.map((v) => `
-        <li><span class="pill">v${esc(v.version)}</span> ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
+        <li><span class="pill">v${esc(v.version)}</span>${PAUSE} ${inline(v.what[0].toUpperCase() + v.what.slice(1))}.${v.tryAt ? ` <a href="${v.tryAt}">Try it<span class="visually-hidden">: ${esc(v.what)}</span></a>` : ''}</li>`).join('')}
       </ul>
       ${versions.behind ? `<p class="review-behind">We also made ${counted(versions.behind, 'change', 'changes').toLowerCase()} behind the scenes that leaders will not see. <code>VERSIONS.md</code> lists ${versions.behind === 1 ? 'it' : 'them'}.</p>` : ''}
     </section>` : ''}
@@ -284,7 +288,7 @@ export async function review(rest, ctx) {
       <p>Every page we drafted carries a Draft tag until you approve it. The list puts them in order by the dates in the schedule, with what to check in each. The pages needed next are open; later dates wait, folded, until we get to them.</p>
       <p>It opens with any line the app could not read, then your questions, then what is new, so a few minutes between meetings go first to what only you can answer.</p>
       <p>The list reads each page as it stands on the live site, so a page you approve leaves it once your change is live, usually within a few minutes.</p>
-      <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. They come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
+      <p>Questions waiting for you are the lines on the review list that start New in and ask something, on pages still in draft. Those that need your word on data or security come first, marked. The rest come in the order their pages are needed, newest first within a date. Once a page is approved, its questions leave with it.</p>
       <p>Your answers stay on this phone as you type them, and leave only when you copy them. Answer yes, on a question that a yes can answer, writes Yes. in the box, or puts it before what you wrote, and saves it. Copy my answers gathers every question you have answered, in the order they show, folded ones included.</p>
       <p>Reading times count every word on the page, the facilitator's notes included, at about 200 words a minute. What is new comes from the newest versions in <code>VERSIONS.md</code>, and Try it opens the change itself. A version that changes nothing a leader sees is counted there, not listed.</p>
       <p>The list also reads each page the way its screen does, and names any line it could not read, since an edit on GitHub goes live without the checks Claude runs.</p>
