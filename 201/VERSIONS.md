@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.151 (16 Dec 2026): the edit tests live in the repo
+
+- Nothing a leader sees changes.
+- For whoever looks after the course next (audit 148, F133). Audit 148 tried the two edits a maintainer is likeliest to make, moving the dates and approving pages, from scripts kept outside the repo. The next maintainer could not repeat them.
+- Now `node 201/tools/rehearse.mjs dates approve` makes each edit in a fresh copy, runs every check on it, and says what failed. The course itself is never touched, and the copy is removed afterwards.
+- On v0.150: with every session a week later, All 2819 PASS. With all 29 pages on the review list approved, All 2819 PASS. At audit 148, the same approval failed two flows; v0.149 and v0.150 fixed them.
+- MAINTAIN.md says when to run it, and that approving a page deletes its Status line with any note after it.
+
+Try it: #/review
+
 ## v0.150 (16 Dec 2026): a box we type in never hides under the slide bar
 
 - For a leader typing an answer on a slide, on a phone (audit 148, F132). The bar of Back and Next sits at the foot of the screen. A browser scrolls a box into view only when much of it is hidden, so a box mostly in view could keep its last few pixels under the bar.
