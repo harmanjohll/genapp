@@ -15,7 +15,7 @@ The way we work
 - The checks open every screen, with a cap worked out from the size of the course (40).
 - What holds now opens this log, each decision has a Now line, and a module exports only what another file uses (70).
 - The checks read every session date from the schedule, so moving a session moves every check with it (107).
-- A check that needs a draft page to test makes its own, so approving pages never fails a check while the app is right (118).
+- A check that needs a draft page or a question to test makes its own, so approving pages or answering questions never fails a check while the app is right (118).
 - The review list names any slip in the schedule's dates, times and steps, since an edit on a phone runs no checks (108).
 
 Data and safety
@@ -980,11 +980,11 @@ Now: Holds.
 
 A check that tests a rule on the course's own pages runs out of cases as the course settles: each page Harman approves takes one away. Then the check fails while the app is right, and a maintainer either chases a fault that is not there or loosens the check until it tests nothing. Audit 148 saw this on approving pages (F130).
 
-From v0.149, the review flow serves every page as a draft while it tests the list's rules, and checks the count of approved pages apart: on the pages as they are, with all but the schedule approved, and with every page approved. With every page approved, a line slipped on step 5's deck must still be named. The same holds for any new check: when a rule needs a draft or a date, the check makes its own, as the date checks have since v0.115 (107). The questions waiting still come from `content/review.md`. When answered ones leave it and fewer remain than a rule needs, the flow says so in those words, and should then make its own. Security: no change.
+From v0.149, the review flow serves every page as a draft while it tests the list's rules, and checks the count of approved pages apart: on the pages as they are, with all but the schedule approved, and with every page approved. With every page approved, a line slipped on step 5's deck must still be named. The same holds for any new check: when a rule needs a draft or a date, the check makes its own, as the date checks have since v0.115 (107). From v0.158, the questions waiting are its own too: the flow takes every question out of `content/review.md` and puts in fourteen made up ones, placed to try each rule, so answering every question still passes. Security: no change.
 
 ## 119. Audit 153, and the order after it (16 Dec 2026, Claude)
 
-Now: A plan for its round.
+Now: A plan for its round, and done: v0.154 to v0.158. v0.157 sped up the slow screens the round found, and no answers had come by v0.158, so it gave the review flow questions of its own (118).
 
 Audit 153 led with the time poor sceptic: a leader who has not yet seen AI save them an hour, with ten minutes between meetings. Today puts its first thing to tap on the first screen on every date we tried, and names the time of every offer. The tick that earns a step on the certificate sits three to four and a half screens down its task, and steps 4 and 5 are done over days, so a leader comes back to find it (F134). Called away from a session, a leader finds no word of it on Today afterwards, and the slides wait two taps away (F135). The evidence of time saved shows only in step 5's deck; where else it belongs is Harman's call, so we ask (F136).
 

@@ -3,7 +3,8 @@
 //
 //   node 201/tools/rehearse.mjs dates      every session one week later in content/schedule.md
 //   node 201/tools/rehearse.mjs approve    every page on the review list approved: its Status line deleted
-//   node 201/tools/rehearse.mjs dates approve     both, one after the other
+//   node 201/tools/rehearse.mjs answer     every question waiting answered: its line taken off the review list (v0.158)
+//   node 201/tools/rehearse.mjs dates approve answer     all three, one after the other
 //
 // The course itself is never touched: each edit goes into a fresh copy in the system's temporary folder, which is
 // removed afterwards (add --keep to look inside it). The app should read each edit as Harman means it, so every check
@@ -45,6 +46,14 @@ const EDITS = {
       approved++;
     }
     return `approved ${approved} of the ${pages.length} pages on the review list`;
+  },
+  // Once Harman answers a question, its line leaves content/review.md. Here every one has been answered.
+  answer(content) {
+    const file = join(content, 'review.md');
+    const lines = readFileSync(file, 'utf8').split('\n');
+    const kept = lines.filter((l) => !/^- New in v\d+\.\d+\.\s+.*\?/.test(l));
+    writeFileSync(file, kept.join('\n'));
+    return `answered ${lines.length - kept.length} questions waiting on the review list`;
   },
 };
 
