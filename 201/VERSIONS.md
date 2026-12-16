@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.153 (16 Dec 2026): a count in words is held to what the page holds
+
+- Nothing a leader sees changes.
+- For whoever adds the next toy problem or picture (audit 148's round, kept for Harman's answers; none had come). The toy problems open with "Fourteen small problems", and the pictures with "Eleven pictures", each a count kept by hand. Adding a toy problem in v0.152 meant changing the word, and no check would have caught a miss.
+- Now a content check counts what each page holds and fails a word that disagrees, saying which word to use. It failed with the toys set back to Thirteen and the pictures to Twelve.
+- Decision 117 closes its round: v0.149 to v0.153.
+
+Try it: #/toys
+
 ## v0.152 (16 Dec 2026): could a colleague start on their own?
 
 - For a leader about to hand a tool to colleagues (audit 148's round). The audit asked whether the next person could look after this course without us. Step 5 asks the same of every tool we build: slide 9, Can a colleague start without us?, has us write four lines of help. Nothing let us practise them.

@@ -726,6 +726,26 @@ export const REVIEW = (() => {
   else pass(`decisions every decision holds, was replaced, or was a plan, and What holds now agrees: ${heads.length} decisions, ${heads.filter((m) => /^Now: Holds\b/.test(m[2])).length} hold`);
 }
 
+// ---------- a page that says how many there are says the right number (v0.153, audit 148's round) ----------
+// The toy problems and the pictures open with a count in words, kept by hand. Adding the fourteenth toy problem in
+// v0.152 meant changing Thirteen to Fourteen, and nothing would have caught a miss.
+
+{
+  const bad = [];
+  const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+    'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+  for (const [file, what] of [['toys.md', 'small problems'], ['diagrams.md', 'pictures']]) {
+    const src = readFileSync(join(APP, 'content', file), 'utf8').replace(/\r/g, '');
+    const [intro, ...parts] = src.split(/^## /m);
+    const has = parts.filter((p) => /^Id: /m.test(p)).length;
+    const said = intro.match(new RegExp(`^(\\w+) ${what}\\b`, 'm'))?.[1];
+    if (!said) bad.push(`${file} no longer opens with how many ${what} it holds; if it moved, point this check at it`);
+    else if (WORDS.indexOf(said.toLowerCase()) !== has) bad.push(`${file} says "${said} ${what}", but holds ${has}; please change the word to ${WORDS[has] || has}`);
+  }
+  if (bad.length) fail('counts   a page that says how many there are says the right number', bad);
+  else pass('counts   a page that says how many there are says the right number');
+}
+
 // ---------- every export in assets/ is used by another file (v0.82, audit 78, F78) ----------
 
 {
