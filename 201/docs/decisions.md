@@ -1001,7 +1001,7 @@ From v0.155, between sessions, What comes next opens with the slides of the sess
 
 ## 121. Audit 158, and the order after it (16 Dec 2026, Claude)
 
-Now: A plan for its round: v0.159 to v0.163.
+Now: A plan for its round, and done: v0.159 to v0.163. v0.162 added a toy problem on what an agent may reach, and no answers had come by v0.163. The three rehearsals passed on v0.162, so v0.163 carried the last slide on to each step's knowledge check.
 
 Audit 158 led with the keen early adopter: a Vice Principal fluent with AI, ahead of the group. Nothing is locked, and a leader with everything done is offered two ways to keep going. Three gaps remain. We ask a leader further along to help at a table, yet six of the nine asks to helpers sit only in the facilitator's notes, which no phone shows (F137). A deck read alone ends at Today, four taps from the next deck, and names no practice task (F138). The optional courses are the deepest material we point to, yet Today never names them, and their page is out of date on length and cost (F139).
 

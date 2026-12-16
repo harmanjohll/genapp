@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.163 (16 Dec 2026): the last slide offers the step's knowledge check
+
+- For a leader who reads a step's slides after trying its task (audit 158's round, kept for Harman's answers; none had come). Since v0.160, the last slide offered the practice task, and then nothing more on the step once it was tried.
+- Now, once the task is tried, the last slide offers the step's knowledge check, with how many questions it asks, until it is passed. These are the first two rungs Today offers on a step, so the slides and Today agree. Read on with the next deck stays first.
+- Rehearsed first, on v0.162: moving every date a week, approving all 29 pages and answering all 80 questions each kept All 2917 PASS, so nothing waiting on Harman's answers needed a fix.
+- The carry on flow now tries a third phone, with every task tried and every check passed, and wants the check offered in between; it failed on v0.162 on all five steps. Decision 121 closes its round.
+
+Try it: #/slides/move3/13
+
 ## v0.162 (16 Dec 2026): what may the agent reach?
 
 - For a leader wiring up connectors (audit 158's round, led by the keen early adopter). Step 4 is the course's most technical step, and it had two toy problems, against five on step 5. Nothing let us practise the call its slide on the deleted database asks of us.

@@ -16,6 +16,7 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
 import { loadSchedule, todayISO, text, loadDecks, BUILD } from './schedule.js';
 import { loadPractice } from './practice.js';
+import { loadChecks, tries, best, passMark } from './checks.js';
 
 const deckCache = new Map();
 
@@ -124,18 +125,30 @@ export function carryOn(decks, code) {
 
 // Read alone, the last slide of a deck carries on (v0.160, audit 158, F138). It offers the next deck in the list's
 // order, as the console does, so reading ahead or catching up no longer goes back through Today. For a step, it
-// offers that step's practice task too, with its time, until this phone has tried it.
+// offers that step's practice task too, with its time, until this phone has tried it; then its knowledge check, with
+// its length, until it is passed (v0.163), the first two rungs of Today's ladder for a step.
 const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
+const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+async function stepRung(n) {
+  if (!triedOn(n)) {
+    const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === n);
+    if (task) return `<a href="#/practice/move${n}">step ${n}'s practice task</a>, ${esc((task.time || 'About 15 minutes').replace(/^./, (c) => c.toLowerCase()))}`;
+  }
+  const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
+  const check = list.find((x) => x.move === n);
+  const mine = Array.isArray(tries()[`move${n}`]) ? tries()[`move${n}`] : [];
+  const b = best(mine);
+  if (!check || (b && b.score >= passMark(share, b.of))) return '';
+  return `<a href="#/checks/move${n}">step ${n}'s knowledge check</a>, in ${WORDS[check.questions.length] || check.questions.length} questions`;
+}
 async function carryOnLine(decks, code) {
   const { next } = carryOn(decks, code);
   const n = Number((code.match(/^move(\d+)$/) || [])[1]) || 0;
-  const task = n && !triedOn(n) ? (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === n) : null;
-  const time = task ? (task.time || 'About 15 minutes').replace(/^./, (c) => c.toLowerCase()) : '';
+  const rung = n ? await stepRung(n) : '';
   const read = next ? `<a href="#/slides/${esc(next.code)}/1">the slides for ${esc(next.meta || next.title)}</a>` : '';
-  const tryIt = task ? `<a href="#/practice/move${n}">step ${n}'s practice task</a>` : '';
-  if (read && tryIt) return `<p class="carry-on">Read on with ${read}, or try ${tryIt} first, ${esc(time)}.</p>`;
+  if (read && rung) return `<p class="carry-on">Read on with ${read}, or first try ${rung}.</p>`;
   if (read) return `<p class="carry-on">Read on with ${read}.</p>`;
-  if (tryIt) return `<p class="carry-on">Next, try ${tryIt}, ${esc(time)}.</p>`;
+  if (rung) return `<p class="carry-on">Next, try ${rung}.</p>`;
   return '';
 }
 
