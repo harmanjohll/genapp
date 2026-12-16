@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.146 (16 Dec 2026): a toy problem or a slide opens sooner on slow wifi
+
+- For a leader on slow wifi, opening a toy problem or a slide from a link (audit 143, F128). Once the app itself had arrived, a toy problem waited on four more rounds of files, one after another, and a slide on five. Each round costs about half a second on slow wifi.
+- Now the screen asks for its pages, and for the words that show their meaning on a tap, beside its own module. A slide asks for its picture's file beside the picture's module. No file is asked for twice.
+- Under the same slow settings here, a toy problem opens in 6.1 seconds, from 7.3, and a slide in 6.7, from 7.8. Today, the mind maps and the course at a glance are unchanged.
+- A new flow opens a toy problem and a slide cold on a slow line, and fails if any of their files waits for the module it once followed, or comes twice. It failed on v0.145 on all seven.
+- The slow wifi script each audit uses now lives in `tools/slow.mjs`, with fixed settings, so the next audit can repeat it (F129). MAINTAIN.md says how.
+
+Try it: #/toys/data
+
 ## v0.145 (16 Dec 2026): the review list says how many questions wait
 
 - For Harman, on his phone or with a screen reader (audit 143, F127). The card of questions opened "Of these, three need your word…", with no number before it for "these" to point to.
