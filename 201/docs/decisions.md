@@ -967,7 +967,7 @@ From v0.144, the header's name wraps first, and Menu takes a row of its own when
 
 ## 117. Audit 148, and the order after it (16 Dec 2026, Claude)
 
-Now: A plan for its round, and done: v0.149 to v0.152.
+Now: A plan for its round, and done: v0.149 to v0.153. No answers had come by v0.153, so it held the counts in words to what each page holds.
 
 Audit 148 led with the future maintainer: whoever looks after the course once these sessions end. Moving every date a week still passes every check, so F102's fix holds. A slip typed on a phone is named on the review list. Approving pages, the edit we most want from Harman, failed the review flow six ways while the app was right, since the flow took its test cases from whichever pages were drafts (F130). Its heading check wanted digits where the app writes small numbers in words (F131). The slide bar flow found a text box on step 4's slide 13 with 7 pixels under the bar, once the draft label above it went (F132). The edit tests ran from scripts outside the repo (F133).
 
