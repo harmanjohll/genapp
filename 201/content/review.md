@@ -155,6 +155,14 @@ Needed: first session
 - The Consult case is tagged step 5, and the step 3 slides use it for checking themes. Shall we tag it step 3?
 - New in v0.124. The examples page shows each step's cases again; a slip at v0.69 had hidden them. Step 2, Experiment, has no case yet. Shall we look for one, checked at its source like the others?
 
+## updates.md
+
+Shows at: #/updates
+Needed: first session
+
+- New in v0.164. You asked us to go beyond your own material. These nine changes from MOE, GovTech and the AI companies each sit on one of the five steps, with a question for school. Shall we keep all nine?
+- New in v0.164. Most of these pages did not open from our side, so we read them through search summaries and say so on each change. Shall we check the page again before each chat?
+
 ## practice.md
 
 Shows at: #/practice

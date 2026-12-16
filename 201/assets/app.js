@@ -44,6 +44,9 @@ const slidesModule = lazy(() => import('./slides.js'));
 const journalModule = lazy(() => import('./journal.js'));
 const reviewModule = lazy(() => import('./review.js'));
 const examplesModule = lazy(() => import('./examples.js'));
+// What has changed lately (v0.164, decision 123), dated news on each step, loads only where it shows.
+const updatesModule = lazy(() => import('./updates.js'));
+const updates = async (rest, c) => (await updatesModule()).updates(rest, c);
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
 // The plans and the showcase cards load when opened (v0.143). Today needs only what they saved, from written.js.
@@ -55,7 +58,7 @@ const show = async (rest, c) => (await showcaseModule()).show(rest, c);
 // A plain meaning beside each special word, on the screens of course content (v0.83). Never on a leader's own
 // writing (journal, plans, showcase cards), the live room, or Words we use itself.
 const termsModule = lazy(() => import('./terms.js'));
-const TERMS = new Set(['course', 'moves', 'read', 'examples', 'practice', 'checks', 'toys', 'diagrams']);
+const TERMS = new Set(['course', 'moves', 'read', 'examples', 'updates', 'practice', 'checks', 'toys', 'diagrams']);
 const resetModule = lazy(() => import('./reset.js'));
 // The map and the mind maps need each other's modules, so they ask for them all at once, not one after another (v0.75, F72).
 const MAP_KIN = () => [import('./slides.js'), import('./toys.js'), import('./diagrams.js'), import('./checks.js'), import('./practice.js'), import('./runsheet.js')];
@@ -126,7 +129,7 @@ const liveModule = lazy(() => import('./live.js'));
 const live = styled('pictures', styled('live', async (rest, c) => (await liveModule()).live(rest, c)));
 const screen = styled('pictures', styled('live', async (rest, c) => (await liveModule()).screen(rest, c)));
 const host = styled('pictures', styled('live', async (rest, c) => (await liveModule()).host(rest, c)));
-const routes = { today, schedule, group, menu, course, moves, read, examples, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map, minds };
+const routes = { today, schedule, group, menu, course, moves, read, examples, updates, journal, slides, live, screen, host, plans, practice, calendar, showcase, show, keep, review, reset, checks: checksScreen, record, toys, diagrams, map, minds };
 const LIVE = new Set(['live', 'screen', 'host']);
 
 // A toy problem or a slide opened from a link waited on four or five rounds of files, one after another: its module,
@@ -591,6 +594,7 @@ async function menu() {
         <li><a href="#/map"><span class="menu-name">The course at a glance</span><span class="menu-meta">Every session, day and step, drawn on one page</span></a></li>
         <li><a href="#/minds"><span class="menu-name">Mind maps</span><span class="menu-meta">Each step's ideas, drawn around its question</span></a></li>
         <li><a href="#/examples"><span class="menu-name">Examples</span><span class="menu-meta">AI at work, and who checks it</span></a></li>
+        <li><a href="#/updates"><span class="menu-name">What has changed lately</span><span class="menu-meta">News from MOE and the AI companies, dated</span></a></li>
         <li><a href="#/diagrams"><span class="menu-name">How it fits together</span><span class="menu-meta">Pictures we tap through, a part at a time</span></a></li>
       </ul>
     </nav>
@@ -619,15 +623,17 @@ async function course() {
 }
 
 async function moves() {
-  const [src, data, ex, play, pics] = await Promise.all([text('content/moves.md'), loadSchedule(), loadExamples().catch(() => ({ list: [] })), toysModule().then((m) => m.loadToys()).catch(() => ({ toys: [] })), diagramsModule().then((m) => m.loadDiagrams()).catch(() => ({ list: [] }))]);
+  const [src, data, ex, play, pics, news] = await Promise.all([text('content/moves.md'), loadSchedule(), loadExamples().catch(() => ({ list: [] })), toysModule().then((m) => m.loadToys()).catch(() => ({ toys: [] })), diagramsModule().then((m) => m.loadDiagrams()).catch(() => ({ list: [] })), updatesModule().then((m) => m.loadUpdates()).catch(() => ({ list: [] }))]);
   const intro = renderMd(sections(src).intro, '');
   const exCount = (n) => ex.list.filter((x) => x.move === n).length;
+  const upCount = (n) => news.list.filter((x) => x.move === n).length;
   const cards = Object.values(data.moves).sort((a, b) => a.n - b.n).map((m) => `
     <li class="move-card">
       <p class="move-label"><span class="move">${esc(moveLabel(m))}</span>${m.byDay ? ` <span class="by-day">Goal by day ${esc(m.byDay)}</span>` : ''}</p>
       <h2>${esc(m.question)}</h2>
       ${m.covers ? `<p>${inline(m.covers)}</p>` : ''}
       ${exCount(m.n) ? `<p><a href="#/examples/move${m.n}">See ${exCount(m.n)} example${exCount(m.n) > 1 ? 's' : ''} for this step</a></p>` : ''}
+      ${upCount(m.n) ? `<p><a href="#/updates/move${m.n}">See ${upCount(m.n)} recent change${upCount(m.n) > 1 ? 's' : ''} for this step</a></p>` : ''}
       <p><a href="#/checks/move${m.n}">Check yourself on this step<span class="visually-hidden">, step ${m.n}</span></a></p>
       <p><a href="#/minds/move${m.n}">See this step as a mind map<span class="visually-hidden">, step ${m.n}</span></a></p>
       ${play.toys.filter((t) => t.move === m.n).map((t) => `<p><a href="#/toys/${t.id}">${esc(t.label ? `${t.label} ${t.title}` : t.title)}</a> A toy problem, about five minutes.</p>`).join('')}

@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.164 (16 Dec 2026): what has changed lately
+
+- For the facilitator opening a session, and for Harman's new ask: go beyond his own material, research what the big companies ship, and use it (audit 163, F140; decision 123). Nothing in the course was newer than 2025, apart from the optional courses.
+- Now a screen under About the course, What has changed lately?, holds nine changes from 2026: from MOE, GovTech, OpenAI, Google, Microsoft and Anthropic. Each sits on one of the five steps, newest first, with what changed, what it means for us, and a question to take back to school.
+- Each change keeps its sources and the date we checked them a tap away, and says whether we read the page or only search summaries of it, since most pages would not open from here. Where reports differ, it says so.
+- Our data line does not move with the news. The free versions for teachers in the United States say plainly that neither is offered to our schools, and that personal data goes only to Pair and AIBots.
+- The steps page links each step's changes, and the menu and the course page lead there. A content check fails a change with no date, step, question, linked source, or word on how we checked it, and fails if any step has none; a flow holds the screen to the file. Both failed first, with no such page.
+- Audit 163, led by the facilitator running the room, plans v0.165 to v0.168.
+
+Try it: #/updates
+
 ## v0.163 (16 Dec 2026): the last slide offers the step's knowledge check
 
 - For a leader who reads a step's slides after trying its task (audit 158's round, kept for Harman's answers; none had come). Since v0.160, the last slide offered the practice task, and then nothing more on the step once it was tried.
