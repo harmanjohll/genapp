@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.165 (16 Dec 2026): each step opens with something current
+
+- For the facilitator at 2.35pm (audit 163, F142). Each step's first slide asks us to open with a story from our own week, such as a near miss or a quick win. A thin week leaves that slot empty.
+- Now the notes on each step's first slide add a second way in: the step's newest change, from What has changed lately, and its question for school.
+- A Before line on the same slide puts it on the run sheet's list for the night before each session, so we look ahead rather than on the day.
+- The updates check now fails if any step's first slide drops either line; it failed on v0.164 on all five steps.
+
+Try it: #/read/runsheet
+
 ## v0.164 (16 Dec 2026): what has changed lately
 
 - For the facilitator opening a session, and for Harman's new ask: go beyond his own material, research what the big companies ship, and use it (audit 163, F140; decision 123). Nothing in the course was newer than 2025, apart from the optional courses.

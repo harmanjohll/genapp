@@ -416,9 +416,11 @@ export async function runsheetFlow() {
     // What to open the night before: every Before line in the decks Day 2 uses, steps 3 and 4 and build time (v0.131).
     // The run sheet's own Before lines come first, such as trying the venue's wifi (v0.136, audit 133, F119).
     const general = [...readFileSync(join(APP, 'content/runsheet.md'), 'utf8').split('## ')[0].matchAll(/^Before: (.+)$/gm)].map((m) => m[1]);
+    const inner = (t) => [...t.matchAll(/\]\((#[^)]+)\)/g)].map((m) => m[1]);
     const slidesWant = ['move3', 'move4', 'build'].flatMap((d) => readFileSync(join(APP, `content/sessions/${d}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim())
-      .map((c, i) => (/^Before: /m.test(c) ? `#/slides/${d}/${i + 1}` : '')).filter(Boolean));
-    const want = [...general.flatMap((g) => [...g.matchAll(/\]\((#[^)]+)\)/g)].map((m) => m[1])), ...slidesWant];
+      .map((c, i) => (/^Before: /m.test(c) ? [`#/slides/${d}/${i + 1}`, ...inner([...c.matchAll(/^Before: (.+)$/gm)].map((m) => m[1]).join(' '))] : null)).filter(Boolean));
+    // A Before line's own links follow its slide's link, such as a step's changes to open with (v0.165).
+    const want = [...general.flatMap(inner), ...slidesWant.flat()];
     const things = general.length + slidesWant.length;
     const b2 = day2.before;
     if (general.length < 2 || !general.some((g) => /venue's wifi/.test(g))) problems.push(`the run sheet holds ${general.length} Before lines of its own; want the venue's wifi among them`);

@@ -552,6 +552,14 @@ export const REVIEW = (() => {
     if (!/\?$/.test(f.Ask)) bad.push(`"${title}" asks no question to take back to school`);
   }
   for (const n of [1, 2, 3, 4, 5]) if (src && !list.some((x) => x.f.Step === String(n))) bad.push(`no change sits on step ${n}, so its session has nothing current to open with`);
+  // v0.165 (audit 163, F142): each step's first slide gives the facilitator its changes to open with, if their own week
+  // gave them no story, and its Before line puts them on the run sheet's list for the night before.
+  for (const n of [1, 2, 3, 4, 5]) {
+    const deck = readFileSync(join(APP, `content/sessions/move${n}.md`), 'utf8').replace(/\r/g, '');
+    const first = deck.split(/^---[ \t]*$/m).slice(1).find((c) => c.trim()) || '';
+    if (!new RegExp(`^Notes: .*\\]\\(#/updates/move${n}\\)`, 'm').test(first)) bad.push(`step ${n}'s first slide does not offer its newest change, from #/updates/move${n}, in its notes`);
+    if (!new RegExp(`^Before: .*\\]\\(#/updates/move${n}\\)`, 'm').test(first)) bad.push(`step ${n}'s first slide has no Before line to look at its changes, so the run sheet's list for the night before misses it`);
+  }
   if (bad.length) fail('updates  each change is dated, on its step, sourced, and says how we checked it', bad);
   else pass('updates  each change is dated, on its step, sourced, and says how we checked it');
 }

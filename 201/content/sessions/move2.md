@@ -11,8 +11,9 @@ This hour is for trying things. We take small jobs from our own week, try them o
 
 Every task here works on a free account, and none of it needs to go right the first time.
 
-Notes: Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes.
+Notes: Open with a quick win you used yourself this week, and one that fell flat. Keep it under two minutes. Short of a story this week? Open instead with the newest change on this step, from [What has changed lately](#/updates/move2), and its question for school.
 Before: Set the room in pods, one table for each skill group, with a table helper at each. The pods layout in [CoCher's spatial designer](https://harmanjohll.github.io/pedagogies/) is a quick way to plan it.
+Before: Look at [what has changed lately on this step](#/updates/move2), in case our own week gives us no story to open with.
 
 ---
 
