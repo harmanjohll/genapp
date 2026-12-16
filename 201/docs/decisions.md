@@ -15,6 +15,7 @@ The way we work
 - The checks open every screen, with a cap worked out from the size of the course (40).
 - What holds now opens this log, each decision has a Now line, and a module exports only what another file uses (70).
 - The checks read every session date from the schedule, so moving a session moves every check with it (107).
+- A check that needs a draft page to test makes its own, so approving pages never fails a check while the app is right (118).
 - The review list names any slip in the schedule's dates, times and steps, since an edit on a phone runs no checks (108).
 
 Data and safety
@@ -964,3 +965,18 @@ WCAG 2.1 at AA asks that text can grow to 200% with no loss of content or functi
 
 From v0.144, the header's name wraps first, and Menu takes a row of its own when it must. Poll boxes shrink, and long words wrap. A slide bar that wraps onto more rows sits under the slide, since sticking at the foot it would cover half the screen; at normal sizes it stays at the foot. The skip link hides above the page however tall it grows. A flow opens nineteen screens at 200%, both ways, and fails on sideways scroll, Menu past the edge, a wrapped bar that sticks, or a skip link that shows. It failed on v0.143, and passes after. From v0.148, the name steps aside before Menu would need a row of its own, so the header keeps one row; the link's label still says the full name. The flow fails if Menu drops under the mark, or if the name is gone at the usual text size. Security: no change.
 
+## 117. Audit 148, and the order after it (16 Dec 2026, Claude)
+
+Now: A plan for its round, and done: v0.149.
+
+Audit 148 led with the future maintainer: whoever looks after the course once these sessions end. Moving every date a week still passes every check, so F102's fix holds. A slip typed on a phone is named on the review list. Approving pages, the edit we most want from Harman, failed the review flow six ways while the app was right, since the flow took its test cases from whichever pages were drafts (F130). Its heading check wanted digits where the app writes small numbers in words (F131). The slide bar flow found a text box on step 4's slide 13 with 7 pixels under the bar, once the draft label above it went (F132). The edit tests ran from scripts outside the repo (F133).
+
+The order: v0.149 makes the review flow test its rules on every page as a draft, and follow the app's words, with this audit. v0.150 keeps a focused box clear of the slide bar, checked on each deck as written and as approved. v0.151 moves the edit tests into `tools/`. v0.152 takes what the round finds. v0.153 is kept for Harman's answers. Then audit 153, led by the time poor sceptic. Security: no change; nothing new leaves the phone.
+
+## 118. A check makes its own test cases (16 Dec 2026, Claude)
+
+Now: Holds.
+
+A check that tests a rule on the course's own pages runs out of cases as the course settles: each page Harman approves takes one away. Then the check fails while the app is right, and a maintainer either chases a fault that is not there or loosens the check until it tests nothing. Audit 148 saw this on approving pages (F130).
+
+From v0.149, the review flow serves every page as a draft while it tests the list's rules, and checks the count of approved pages apart: on the pages as they are, with all but the schedule approved, and with every page approved. With every page approved, a line slipped on step 5's deck must still be named. The same holds for any new check: when a rule needs a draft or a date, the check makes its own, as the date checks have since v0.115 (107). The questions waiting still come from `content/review.md`. When answered ones leave it and fewer remain than a rule needs, the flow says so in those words, and should then make its own. Security: no change.

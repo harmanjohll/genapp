@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.149 (16 Dec 2026): approving pages keeps every check true
+
+- Nothing a leader sees changes.
+- For whoever looks after the course next (audit 148, led by the future maintainer, with F130 and F131). In a copy, we deleted the Status line from the pages on Harman's review list, as the list asks him to. The review flow then failed six ways while the app was right, since it took its test cases from whichever pages were drafts.
+- Now the flow serves every page as a draft while it tests the list's rules. It checks the count of approved pages apart: on the pages as they are, with all but the schedule approved, and with every page approved. With every page approved, a line slipped on step 5's deck must still be named.
+- Its heading check wanted digits, where the app writes any number up to ten in words, so it would have failed once ten or fewer questions waited. It now follows the app's rule, and tries a short list. It failed when the app was made to write digits.
+- With every page on the list approved in a copy, the review flow passes. The slide bar flow still finds 7 pixels of a text box under the bar on step 4's slide 13; v0.150 fixes that (F132).
+- Audit 148 is in `audits/`, with decisions 117 and 118.
+
+Try it: #/review
+
 ## v0.148 (16 Dec 2026): larger text keeps the header to one row
 
 - For a leader who sets the phone's text larger (audit 143, kept for Harman's answers; none had come). Since v0.144, Menu stays on the screen at large text by taking a row of its own under the course's name. That cost every screen a row before its first words.

@@ -13,12 +13,35 @@ const FIRST = SESSIONS.map((s) => s.date).sort()[0];
 const teaches = (n) => SESSIONS.filter((s) => s.moves.some((m) => m.n === n)).map((s) => s.date).sort()[0];
 const BEFORE = dayAfter(FIRST, -32);
 
+// The list's rules are tested on every page served as a draft, whatever Harman has approved, so approving a page never
+// takes a test case away (v0.149, audit 148, F130). The count of approved pages is checked apart: on the pages as they
+// are, with all but the schedule approved, and with every page approved.
+const intro = (src) => { const at = src.search(/^## /m); return at < 0 ? [src, ''] : [src.slice(0, at), src.slice(at)]; };
+function asDraft(src) {
+  const [head, body] = intro(src);
+  if (/^Status:.*provisional/im.test(head)) return src;
+  return (/^Status:.*$/m.test(head) ? head.replace(/^Status:.*$/m, 'Status: PROVISIONAL') : head.replace(/^(# .*\n)/, '$1\nStatus: PROVISIONAL\n')) + body;
+}
+const approve = (src) => { const [head, body] = intro(src); return head.replace(/^Status:.*\n?/m, '') + body; };
+const pageText = (path) => asDraft(readFileSync(join(APP, 'content', `${path}.md`), 'utf8'));
+async function serveAs(ctx, change) {
+  await ctx.route('**/201/content/**/*.md', async (route) => {
+    const r = await route.fetch();
+    const path = decodeURIComponent(new URL(route.request().url()).pathname).split('/201/content/')[1];
+    await route.fulfill(r.ok() ? { response: r, body: change(path, await r.text()) } : { response: r });
+  });
+}
+// The heading counts the questions waiting in words up to ten, as the app writes them (v0.149, audit 148, F131).
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const waiting = (n) => (n === 1 ? 'One question waiting for you' : `${String(WORDS[n] || n).replace(/^./, (c) => c.toUpperCase())} questions waiting for you`);
+
 // ---------- the review list on screen: drafts in date order, each with its edit link ----------
 
 export async function reviewFlow() {
   const { readingMinutes, newest, ASKED, SAFETY } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  await serveAs(ctx, (path, src) => asDraft(src));
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -35,7 +58,7 @@ export async function reviewFlow() {
       edit: [...e.querySelectorAll('a')].find((a) => /GitHub/.test(a.textContent))?.getAttribute('href') || '',
       read: [...e.querySelectorAll('a')].find((a) => /^Read it/.test(a.textContent))?.getAttribute('href') || '',
     })));
-    const want = REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, ''));
+    const want = REVIEW.entries.map((e) => e.path.replace(/\.md$/, ''));
     const got = items.map((i) => i.path);
     if (got.length !== want.length || want.some((w) => !got.includes(w))) problems.push(`the list shows ${got.length} drafts (${got.join(', ')}), want ${want.length} (${want.join(', ')})`);
     for (let i = 1; i < items.length; i++) {
@@ -56,11 +79,8 @@ export async function reviewFlow() {
     if (heads[0] !== `Needed by ${shown(FIRST)}, in 32 days`) problems.push(`the first heading is "${heads[0]}"`);
     const subs = await p.$$eval('.review-when .example-tags', (ps) => ps.map((x) => x.textContent.trim()));
     if (!subs.includes('For Showcase, day 30, in both groups.')) problems.push(`no heading says the day 30 showcase is in both groups: ${subs.join(' | ')}`);
-    const approved = REVIEW.entries.filter((e) => e.exists && !e.draft).length;
     const count = (await p.textContent('.review-count')).trim();
-    if (count !== `${want.length} pages to review, and ${approved} approved.`) problems.push(`the count says "${count}"`);
-    const done = await p.$$eval('.review-done a', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
-    if (done.length !== approved) problems.push(`the approved list holds ${done.length} pages, want ${approved}: ${JSON.stringify(done)}`);
+    if (count !== `${want.length} pages to review, and 0 approved.`) problems.push(`with every page served as a draft, the count says "${count}"`);
     const m1 = items.find((i) => i.path === 'sessions/move1');
     if (!m1 || m1.read !== '#/slides/move1/2' || m1.date !== teaches(1)) problems.push(`move 1's new slide is not on the list, read at slide 2 and needed by Chat 2: ${JSON.stringify(m1)}`);
 
@@ -83,7 +103,7 @@ export async function reviewFlow() {
     // Each page says about how long it takes to read, and each open date adds them up (v0.37, audit 35, F44).
     const timed = await p.$$eval('.review-item', (els) => els.map((e) => [e.dataset.path, e.querySelector('.review-mins')?.textContent.trim() || '']));
     for (const [path, says] of timed) {
-      const m = readingMinutes(readFileSync(join(APP, 'content', `${path}.md`), 'utf8'));
+      const m = readingMinutes(pageText(path));
       const want = `About ${m} minute${m === 1 ? '' : 's'} to read`;
       if (says !== want) problems.push(`${path} says "${says}", want "${want}"`);
     }
@@ -104,7 +124,7 @@ export async function reviewFlow() {
     // Questions waiting for Harman (v0.88): each New in line that asks, on a page still in draft, each with a link to
     // its page. Since v0.98, in the order their pages are needed, newest first within a date; those needed by the next
     // session all show, up to ten, and at least five show; the rest fold.
-    const drafted = new Set(REVIEW.entries.filter((e) => e.draft).map((e) => e.path.replace(/\.md$/, '')));
+    const drafted = new Set(want);
     const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
       const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
       const date = items.find((i) => i.path === path)?.date || '9999';
@@ -119,10 +139,9 @@ export async function reviewFlow() {
     if (safety < 2 || !asks.slice(safety).some((a) => a.date > nextDate)) problems.push(`${safety} questions need Harman's word on data or security; the check wants two or more, one of them on a page needed later, to prove they come first`);
     const lead = await p.textContent('.review-calls-lead');
     if (safety + soon > callsShown && !lead.includes(`for Chat 1: opening. The first ten show here.`)) problems.push(`${safety + soon} questions are needed first and ${callsShown} show, and the card does not say so: "${lead}"`);
-    const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
     const head = await p.$eval('#calls-h', (h) => h.textContent.trim());
-    if (head !== `${asks.length} questions waiting for you`) problems.push(`the questions waiting are headed "${head}"; want "${asks.length} questions waiting for you", so Of these has a number to follow (v0.145)`);
-    if (!lead.startsWith(`Of these, ${words[safety]} need your word on data or security, so they come first. Then come the ${soon} on pages needed by ${shown(FIRST)}, for Chat 1: opening.`)) problems.push(`the questions waiting open with "${lead}"; want how many need Harman's word on data or security, then how many are needed by Chat 1`);
+    if (head !== waiting(asks.length)) problems.push(`the questions waiting are headed "${head}"; want "${waiting(asks.length)}", so Of these has a number to follow (v0.145)`);
+    if (!lead.startsWith(`Of these, ${WORDS[safety]} need your word on data or security, so they come first. Then come the ${soon} on pages needed by ${shown(FIRST)}, for Chat 1: opening.`)) problems.push(`the questions waiting open with "${lead}"; want how many need Harman's word on data or security, then how many are needed by Chat 1`);
     // A screen reader hears a full stop after each label, so a label never runs into the question (v0.145, audit 143, F127).
     const heard = await p.$$eval('.review-calls li > p:first-child', (ps) => ps.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
     const runOn = heard.map((h, i) => (!(i < safety ? /^v\d+\.\d+\. Data and security\. [A-Z]/ : /^v\d+\.\d+\. [A-Z]/).test(h) ? `question ${i + 1} reads "${h.slice(0, 48)}"` : '')).filter(Boolean);
@@ -233,7 +252,7 @@ export async function reviewFlow() {
     const b = await ctx.newPage();
     b.on('pageerror', (e) => errs.push(e.message));
     const deck = readFileSync(join(APP, 'content/sessions/move5.md'), 'utf8').replace('Picture: ship', 'Picture: Ship');
-    await b.route('**/content/sessions/move5.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: deck }));
+    await b.route('**/content/sessions/move5.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: asDraft(deck) }));
     await openScreen(b, `#/review`);
     await b.waitForSelector('.review-count');
     const top = (await b.textContent('.review-fix').catch(() => '')) || '';
@@ -254,7 +273,7 @@ export async function reviewFlow() {
     const slip = d2.replace(/ 20(\d\d)$/, ' $1');
     const sched = readFileSync(join(APP, 'content/schedule.md'), 'utf8').replace(`| Day 2 | ${d2} |`, `| Day 2 | ${slip} |`);
     if (sched === readFileSync(join(APP, 'content/schedule.md'), 'utf8')) problems.push('could not slip Day 2\'s date to test the review list');
-    await c.route('**/content/schedule.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: sched }));
+    await c.route('**/content/schedule.md', (r) => r.fulfill({ status: 200, contentType: 'text/markdown', body: asDraft(sched) }));
     await openScreen(c, `#/review`);
     await c.waitForSelector('.review-count');
     const sbox = c.locator('.review-item[data-path="schedule"] .review-problems');
@@ -283,6 +302,42 @@ export async function reviewFlow() {
     problems.push(`stopped: ${e.message.split('\n')[0]}`);
   }
   await ctx.close();
+  // As Harman approves pages (v0.149, audit 148, F130): the count and the approved list follow the pages, the heading
+  // of a short list counts in words (F131), and with every page approved the list thanks him and asks nothing.
+  const sections = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1);
+  const asked = (paths) => sections.filter((sec) => paths.has(sec.split('\n')[0].trim())).flatMap((sec) => sec.split('\n').map((l) => l.replace(/^- /, '')).filter((l) => ASKED.test(l))).length;
+  for (const [state, keep] of [['as they are', null], ['with all but the schedule approved', 'schedule.md'], ['with every page approved', '']]) {
+    const c = await newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      // With every page approved, step 5's deck also has a Picture line slipped, which the list must still name.
+      const slipped = (path, src) => (keep === '' && path === 'sessions/move5.md' ? src.replace('Picture: ship', 'Picture: Ship') : src);
+      if (keep !== null) await serveAs(c, (path, src) => (path === keep ? asDraft(src) : approve(slipped(path, src))));
+      const q = await c.newPage();
+      await openScreen(q, `?on=${BEFORE}#/review`);
+      await q.waitForSelector('.review-count');
+      const drafts = new Set(REVIEW.entries.filter((e) => (keep === null ? e.draft : e.path === keep)).map((e) => e.path));
+      const done = REVIEW.entries.length - drafts.size;
+      const wantCount = drafts.size ? `${drafts.size === 1 ? 'One page to review' : `${drafts.size} pages to review`}, and ${done} approved.` : `Every page is approved (${done} in all). Thank you.`;
+      const said = (await q.textContent('.review-count')).trim();
+      if (said !== wantCount) problems.push(`${state}, the count says "${said}"; want "${wantCount}"`);
+      const listed = await q.$$eval('.review-done a', (as) => as.length);
+      if (listed !== done) problems.push(`${state}, the approved list holds ${listed} pages; want ${done}`);
+      const n = asked(drafts);
+      const head = (await q.$eval('#calls-h', (h) => h.textContent.trim()).catch(() => '')) || '';
+      if (head !== (n ? waiting(n) : '')) problems.push(`${state}, the questions waiting are headed "${head}"; want ${n ? `"${waiting(n)}"` : 'no card of questions'}`);
+      if (keep === 'schedule.md' && !(n > 1 && n <= 10)) problems.push(`the schedule asks ${n} questions; the check wants two to ten, to try a heading in words`);
+      if (keep === '') {
+        const top = (await q.textContent('.review-fix').catch(() => '')) || '';
+        const box = q.locator('.review-problems');
+        if (!/One page has a line the app could not read/.test(top) || !/Step 5 slides/.test(top)) problems.push(`${state}, a broken Picture line on step 5's deck is not named at the top: "${top.trim().slice(0, 120)}"`);
+        if ((await box.count()) !== 1 || !(await box.isVisible()) || !/names no picture/.test(await box.textContent())) problems.push(`${state}, step 5's approved deck does not show what did not read`);
+      }
+    } catch (e) {
+      problems.push(`${state}: ${e.message.split('\n')[0]}`);
+    } finally {
+      await c.close();
+    }
+  }
   if (problems.length) fail('flow     review list', problems); else pass('flow     review list');
 }
 
