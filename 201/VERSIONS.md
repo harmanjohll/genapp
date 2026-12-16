@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.150 (16 Dec 2026): a box we type in never hides under the slide bar
+
+- For a leader typing an answer on a slide, on a phone (audit 148, F132). The bar of Back and Next sits at the foot of the screen. A browser scrolls a box into view only when much of it is hidden, so a box mostly in view could keep its last few pixels under the bar.
+- Audit 148 saw it on step 4's slide 13, once the deck was approved and its Draft tag left the top: 7 of the box's 80 pixels sat under the bar.
+- Now, once a box or button takes the focus, any part of it under the bar scrolls clear. When the bar has wrapped onto more rows and sits under the slide, nothing moves.
+- The slide bar flow now tabs through steps 4 and 5 twice, as written and as approved, 132 tabs down 50 slides. It failed on v0.149 at slide 13.
+
+Try it: #/slides/move4/13
+
 ## v0.149 (16 Dec 2026): approving pages keeps every check true
 
 - Nothing a leader sees changes.

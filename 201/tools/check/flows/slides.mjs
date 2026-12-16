@@ -137,43 +137,53 @@ export async function pptxFlow() {
 // answer box, leaving a reader with older eyes a sliver of the focus ring.
 export async function focusBarFlow() {
   const problems = [];
-  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
-  const p = await ctx.newPage();
   let tabs = 0;
   let slides = 0;
-  try {
-    for (const deck of ['move4', 'move5']) {
-      await openScreen(p, `#/slides/${deck}/1`);
-      const total = Number(((await p.textContent('.slide-nav')) || '').match(/\bof (\d+)/)?.[1]);
-      if (!total) { problems.push(`${deck}: the slide bar does not say how many slides there are`); continue; }
-      for (let i = 1; i <= total; i++) {
-        await openScreen(p, `#/slides/${deck}/${i}`);
-        slides++;
-        await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
-        for (let t = 0; t < 40; t++) {
-          await p.keyboard.press('Tab');
-          tabs++;
-          const r = await p.evaluate(() => {
-            const el = document.activeElement;
-            const nav = document.querySelector('.slide-nav');
-            if (!el || el === document.body || !nav) return { done: true };
-            if (nav.contains(el)) return { done: true };
-            const a = el.getBoundingClientRect();
-            const n = nav.getBoundingClientRect();
-            const covered = Math.max(0, Math.min(a.bottom, n.bottom) - Math.max(a.top, n.top));
-            return { covered, h: a.height, what: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40) };
-          });
-          if (r.done) break;
-          if (r.covered > 0.5) problems.push(`${deck} slide ${i}: "${r.what}" has ${Math.round(r.covered)} of its ${Math.round(r.h)}px under the bar`);
+  // Each deck as written, then as approved: with its Draft tag gone, every box moves up the slide, and one sat mostly
+  // in view with its foot under the bar, where the browser left it (v0.150, audit 148, F132).
+  for (const form of ['as written', 'as approved']) {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    if (form === 'as approved') {
+      await ctx.route('**/201/content/sessions/*.md', async (route) => {
+        const r = await route.fetch();
+        await route.fulfill(r.ok() ? { response: r, body: (await r.text()).replace(/^Status:.*\n?/m, '') } : { response: r });
+      });
+    }
+    const p = await ctx.newPage();
+    try {
+      for (const deck of ['move4', 'move5']) {
+        await openScreen(p, `#/slides/${deck}/1`);
+        const total = Number(((await p.textContent('.slide-nav')) || '').match(/\bof (\d+)/)?.[1]);
+        if (!total) { problems.push(`${deck}: the slide bar does not say how many slides there are`); continue; }
+        for (let i = 1; i <= total; i++) {
+          await openScreen(p, `#/slides/${deck}/${i}`);
+          slides++;
+          await p.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
+          for (let t = 0; t < 40; t++) {
+            await p.keyboard.press('Tab');
+            tabs++;
+            const r = await p.evaluate(async () => {
+              const el = document.activeElement;
+              const nav = document.querySelector('.slide-nav');
+              if (!el || el === document.body || !nav) return { done: true };
+              if (nav.contains(el)) return { done: true };
+              const under = () => { const a = el.getBoundingClientRect(); const n = nav.getBoundingClientRect(); return Math.max(0, Math.min(a.bottom, n.bottom) - Math.max(a.top, n.top)); };
+              // The app scrolls a box clear on the next frame (v0.150), so a covered box gets two frames before we judge.
+              if (under() > 0.5) await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+              return { covered: under(), h: el.getBoundingClientRect().height, what: (el.textContent || el.getAttribute('aria-label') || el.tagName).trim().slice(0, 40) };
+            });
+            if (r.done) break;
+            if (r.covered > 0.5) problems.push(`${deck} ${form}, slide ${i}: "${r.what}" has ${Math.round(r.covered)} of its ${Math.round(r.h)}px under the bar`);
+          }
         }
       }
+    } catch (e) {
+      problems.push(`${form}, stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await ctx.close();
     }
-  } catch (e) {
-    problems.push(`stopped: ${e.message.split('\n')[0]}`);
-  } finally {
-    await ctx.close();
   }
-  const flowName = `flow     the slide bar covers none of a focused control: ${tabs} tabs down ${slides} slides`;
+  const flowName = `flow     the slide bar covers none of a focused control: ${tabs} tabs down ${slides} slides, each deck as written and as approved`;
   if (problems.length) fail(flowName, [...new Set(problems)]);
   else pass(flowName);
 }

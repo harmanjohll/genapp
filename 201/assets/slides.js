@@ -287,6 +287,19 @@ async function deckList() {
 
 let keyHandler = null;
 
+// v0.150 (audit 148, F132): a browser scrolls a focused box into view only when much of it is hidden, so the last few
+// pixels of a box can stay under the bar of Back and Next. Once the focus lands, any part under the bar scrolls clear.
+// One listener for the whole app, which finds the bar on screen at that moment.
+let clearing = false;
+function clearOfBar(e) {
+  const bar = document.querySelector('#main .slide-nav');
+  if (!bar || bar.contains(e.target) || getComputedStyle(bar).position !== 'sticky') return;
+  requestAnimationFrame(() => {
+    const under = e.target.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
+    if (under > 0) window.scrollBy(0, under + 8);
+  });
+}
+
 export function wireSlides(main, ctx) {
   // v0.144 (audit 143, F126): with large text or page zoom, the bar of Back and Next wraps onto more rows. Then it
   // stops sticking to the foot of the screen, which it would half cover, and sits under the slide instead.
@@ -294,6 +307,10 @@ export function wireSlides(main, ctx) {
   if (bar && 'ResizeObserver' in window) {
     const fit = () => bar.classList.toggle('wraps', bar.offsetHeight > 2 * (bar.querySelector('.button')?.offsetHeight || 48));
     new ResizeObserver(fit).observe(bar);
+  }
+  if (bar && !clearing) {
+    clearing = true;
+    document.addEventListener('focusin', clearOfBar);
   }
 
   const pptxForm = main.querySelector('#pptx-form');
