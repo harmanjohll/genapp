@@ -187,3 +187,97 @@ export async function focusBarFlow() {
   if (problems.length) fail(flowName, [...new Set(problems)]);
   else pass(flowName);
 }
+
+// ---------- what the slides ask of table helpers (v0.159, audit 158, F137) ----------
+
+// A sentence that speaks to helpers by name, as the decks write it: "Table helpers, please ...", "Helpers, pick ...".
+const ASKS_HELPERS = /\bhelpers,\s/i;
+// Every such sentence in a deck file, with its slide's number, read here without the app's parser: in the slide and in
+// its notes, but not in a Before line, which is the facilitator's to set up. A sentence in brackets loses them.
+export function asksIn(src) {
+  return src.replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).flatMap((chunk, i) => chunk.split('\n')
+    .filter((l) => !/^(Before|Time|Answer|Picture):/.test(l) && !/^##\s/.test(l)).join(' ')
+    .replace(/\b(Notes|Talk|Task):\s*/g, ' ')
+    .split(/(?<=[.?!)])\s+/).map((s) => s.trim().replace(/^\((.*)\)$/, '$1'))
+    .filter((s) => ASKS_HELPERS.test(s)).map((ask) => ({ n: i + 1, ask })));
+}
+const plain = (s) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+
+// What the screen lists, in order: each ask's words, and where its link goes.
+async function listed(p) {
+  return p.$$eval('main .asks li', (lis) => lis.map((li) => ({ ask: (li.querySelector('.ask')?.textContent || '').replace(/\s+/g, ' ').trim(), href: li.querySelector('a')?.getAttribute('href') || '' })));
+}
+
+// Decks of its own, so the rules are tried whatever the course's decks say today (decision 118): an ask in the notes,
+// one in a Talk line, one in brackets on the slide, a Before line and a helper merely mentioned (both left out), and a
+// deck with no asks (no heading). Then a course with no asks at all, which still says so and offers the way back.
+const OWN_INDEX = '# Session slides\n\n- [Fixture one](one.md): Step 1, Root\n- [Fixture quiet](quiet.md): Opening\n- [Fixture two](two.md): Build time\n';
+const OWN_DECKS = {
+  one: '# Fixture one\n\n---\n\n## First slide\n\nEach table has a helper who has built before.\n\nNotes: Walk the room. Table helpers, please check the first thing.\nBefore: Helpers, set out the cards before anyone arrives.\n\n---\n\n## Second slide\n\nTalk: Say one thing you saw. Helpers, please gather them.\n',
+  quiet: '# Fixture quiet\n\n---\n\n## Nothing for helpers\n\nA slide with no ask.\n',
+  two: '# Fixture two\n\n---\n\n## Third slide\n\nBuild for ten minutes. (Helpers, please go round once.)\n',
+};
+
+export async function helpersFlow() {
+  const problems = [];
+  const index = readFileSync(join(APP, 'content/sessions/index.md'), 'utf8');
+  const codes = [...index.matchAll(/^\s*[-*]\s+\[[^\]]+\]\(([a-z0-9_]+)\.md\)/gm)].map((m) => m[1]);
+  if (codes.includes('helpers')) problems.push('a deck is named helpers, which is the address of the screen for table helpers');
+  const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  let asks = 0;
+  try {
+    // The course's own decks: every ask, in the order of the decks, each linked to its slide.
+    const want = codes.flatMap((code) => asksIn(readFileSync(join(APP, `content/sessions/${code}.md`), 'utf8')).map((a) => ({ ask: plain(a.ask), href: `#/slides/${code}/${a.n}` })));
+    asks = want.length;
+    await openScreen(p, '#/slides/helpers');
+    const got = await listed(p);
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      problems.push(`the screen lists ${got.length} asks, and the decks hold ${want.length}`);
+      for (const w of want) if (!got.some((g) => g.ask === w.ask && g.href === w.href)) problems.push(`missing: "${w.ask.slice(0, 60)}" (${w.href})`);
+      for (const g of got) if (!want.some((w) => w.ask === g.ask && w.href === g.href)) problems.push(`not in a deck: "${g.ask.slice(0, 60)}" (${g.href})`);
+    }
+    for (const [from, name] of [['#/slides', 'the list of slides'], ['#/read/course/overview', 'the course overview']]) {
+      await openScreen(p, from);
+      if (!await p.$('main a[href="#/slides/helpers"]')) problems.push(`${name} does not link to the screen for table helpers`);
+    }
+  } catch (e) {
+    problems.push(`the course's decks, stopped: ${e.message.split('\n')[0]}`);
+  } finally {
+    await ctx.close();
+  }
+  for (const [label, decks] of [['decks of its own', OWN_DECKS], ['no asks anywhere', { one: OWN_DECKS.quiet, quiet: OWN_DECKS.quiet, two: OWN_DECKS.quiet }]]) {
+    const c = await newContext({ viewport: { width: 390, height: 844 } });
+    await c.route('**/201/content/sessions/*.md', (r) => {
+      const code = new URL(r.request().url()).pathname.split('/').pop().replace(/\.md$/, '');
+      const body = code === 'index' ? OWN_INDEX : decks[code];
+      return body ? r.fulfill({ status: 200, contentType: 'text/markdown', body }) : r.fulfill({ status: 404, body: '' });
+    });
+    const q = await c.newPage();
+    try {
+      await openScreen(q, '#/slides/helpers');
+      const got = await listed(q);
+      const heads = await q.$$eval('main h2', (hs) => hs.map((h) => h.textContent.trim()));
+      if (label === 'decks of its own') {
+        const want = [
+          { ask: 'Table helpers, please check the first thing.', href: '#/slides/one/1' },
+          { ask: 'Helpers, please gather them.', href: '#/slides/one/2' },
+          { ask: 'Helpers, please go round once.', href: '#/slides/two/1' },
+        ];
+        if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`${label}: listed ${JSON.stringify(got)}`);
+        if (JSON.stringify(heads) !== JSON.stringify(['Step 1, Root', 'Build time'])) problems.push(`${label}: headings ${JSON.stringify(heads)}, not one for each deck with an ask`);
+      } else {
+        if (got.length || heads.length) problems.push(`${label}: still lists ${got.length} asks under ${heads.length} headings`);
+        if (!/no slide asks/i.test(await q.textContent('main'))) problems.push(`${label}: the screen does not say that no slide asks anything of helpers`);
+      }
+      if (!await q.$('main a[href="#/slides"]')) problems.push(`${label}: no way back to the list of slides`);
+    } catch (e) {
+      problems.push(`${label}, stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await c.close();
+    }
+  }
+  const flowName = `flow     one screen gathers what the slides ask of table helpers: the ${asks} asks in the decks, in their order, each linked to its slide, and decks of its own`;
+  if (problems.length) fail(flowName, [...new Set(problems)]);
+  else pass(flowName);
+}

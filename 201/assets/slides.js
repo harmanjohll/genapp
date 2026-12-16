@@ -9,7 +9,7 @@
 //   the right option, counting from 1; leave it out for a question with no right answer.
 //   "Picture: loop" draws one of the pictures from content/diagrams.md on the slide, whole (v0.44); below an Ask
 //   first question, it waits with the rest for the answer.
-// Screens: #/slides (every deck), #/slides/<deck>/<n>.
+// Screens: #/slides (every deck), #/slides/<deck>/<n>, and #/slides/helpers (what the slides ask of table helpers).
 // Self paced here: polls are answered on this phone. assets/live.js shows the same slides in a live room.
 
 import { store } from './store.js';
@@ -82,7 +82,19 @@ function parseSlide(chunk) {
   const after = held.join('').trim() ? prose(held) : '';
   // The title of the held back part, if it opens with one, for the PowerPoint copy's answer slide.
   const afterTitle = ((held.find((l) => l.trim()) || '').match(/^##\s+(.+)$/) || [])[1]?.trim() || '';
-  return { title, html: prose(lead), poll, card, notes, before, time, ask, answer, after, afterTitle, pictures };
+  const asks = helperAsks([...body, ...tail.filter((l) => !isBefore(l))]);
+  return { title, html: prose(lead), poll, card, notes, before, time, ask, answer, after, afterTitle, pictures, asks };
+}
+
+// Sentences that speak to table helpers by name, such as "Table helpers, please ..." or "Helpers, pick ...", from the
+// slide and its notes; a Before line is the facilitator's to set up, so it stays out. Brackets round a sentence go.
+// The screen for table helpers gathers them (v0.159, audit 158, F137).
+const TO_HELPERS = /\bhelpers,\s/i;
+function helperAsks(lines) {
+  return lines.filter((l) => !/^(Time|Answer|Picture):/.test(l) && !/^##\s/.test(l)).join(' ')
+    .replace(/\b(Notes|Talk|Task):\s*/g, ' ')
+    .split(/(?<=[.?!)])\s+/).map((s) => s.trim().replace(/^\((.*)\)$/, '$1'))
+    .filter((s) => TO_HELPERS.test(s));
 }
 
 // Talk: and Task: lines become prompts; the rest is ordinary Markdown.
@@ -114,6 +126,7 @@ export function carryOn(decks, code) {
 export async function slides(rest, ctx) {
   const [code, nRaw] = (rest || '').split('/');
   if (!code) return deckList();
+  if (code === 'helpers') return helpersScreen();
   const missing = '<h1>Those slides are not here</h1><p>They may not be written yet.</p><p><a class="button" href="#/slides">All slides</a></p>';
   if (!safePath(code)) return missing;
   const { decks } = await loadDecks();
@@ -248,6 +261,7 @@ async function deckList() {
     <div class="prose">${page.html.replace(/<ul class="menu">[\s\S]*<\/ul>/, '')}</div>
     <ul class="menu">${decks.map((d) => `<li><a href="#/slides/${esc(d.code)}/1"><span class="menu-name">${esc(d.title)}${drafts.has(d.code) ? ' <span class="pill">Draft</span>' : ''}</span>${d.meta ? `<span class="menu-meta">${esc(d.meta)}</span>` : ''}</a></li>`).join('')}</ul>
     ${decks.length < 5 ? '<p>We are still writing the slides for the other steps.</p>' : ''}
+    <p>Helping at a table? Here is <a href="#/slides/helpers">what the slides ask of table helpers</a>, from every deck.</p>
     <section class="pptx-box" aria-labelledby="pptx-title">
       <h2 id="pptx-title">Would you rather present from PowerPoint?</h2>
       <p>Take any deck with you as a PowerPoint file, with the facilitator's notes under each slide. Polls and take home cards come across as plain lists, so leaders still answer them in the app. A question we ask before the content comes across as two slides, the question and then its answer. Anything you change in the file stays in that file.</p>
@@ -259,6 +273,29 @@ async function deckList() {
       </form>
     </section>
     <p><a class="button" href="#/today">Back to today</a></p>`;
+}
+
+// What the slides ask of table helpers, from every deck in the list's order (v0.159, audit 158, F137). Most of these
+// sit in the facilitator's notes, which no phone shows, so a helper heard them only if they were read aloud. Each
+// links to its slide, and nothing is copied: change a deck, and this screen follows.
+async function helpersScreen() {
+  const { page, decks } = await loadDecks();
+  const loaded = await Promise.all(decks.map((d) => loadDeck(d.code).then((deck) => ({ d, deck }), () => null)));
+  const parts = loaded.filter(Boolean)
+    .map(({ d, deck }) => ({ d, items: deck.slides.flatMap((s, i) => s.asks.map((ask) => ({ ask, n: i + 1, title: s.title }))) }))
+    .filter((x) => x.items.length);
+  return `
+    ${/provisional/i.test(page.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
+    <h1>What do the slides ask of table helpers?</h1>
+    <div class="prose">
+      <p>Thank you for helping at a table. Here is every line in our slides that asks something of a table helper, deck by deck, so we can read them before the session. Most come from the facilitator's notes, which a phone does not show.</p>
+      <p>At the table, we hold the same data line as everyone else: made up or public material only, with real work on Pair or AIBots.</p>
+    </div>
+    ${parts.length ? parts.map(({ d, items }) => `
+      <h2>${esc(d.meta || d.title)}</h2>
+      <ul class="asks">${items.map((it) => `<li><p class="ask">${inline(it.ask)}</p><p><a href="#/slides/${esc(d.code)}/${it.n}">Slide ${it.n}: ${inline(it.title || d.title)}</a></p></li>`).join('')}</ul>`).join('')
+      : '<p>No slide asks anything of table helpers just now.</p>'}
+    <p class="actions"><a class="button" href="#/slides">All slides</a></p>`;
 }
 
 // ---------- behaviour ----------

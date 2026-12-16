@@ -52,6 +52,7 @@ The course
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
 - Between sessions, Today offers the slides of the session just held, with their reading time, for a leader who missed it. A screen after a session works for someone who was called away (120).
+- What the slides ask of table helpers, in the slides or their notes, shows on one screen under Session slides, read from the decks each time (122).
 - Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card. Step 4's notes give the facilitator the evidence of a full week (98, 99).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
@@ -997,3 +998,20 @@ Now: Holds.
 A time poor leader will miss a session now and then: a parent meeting, an incident, a relief duty. Audit 153 found Today moved straight on to the next session, and offered a practice task on a step the leader never heard taught. The slides waited two taps away, and nothing said so (F135).
 
 From v0.155, between sessions, What comes next opens with the slides of the session just held, linked deck by deck, with their reading time. The time counts what a leader reads on the slides, at 200 words a minute, so it follows the decks as they change; the facilitator's notes are left out. Build time is left out too, since its slides are the same each session. On a session day, that day's slides lead instead, and after the last session nothing is offered. Any new screen after a session should work in the same way for someone who was not there. Security: no change; nothing new is stored or sent.
+
+## 121. Audit 158, and the order after it (16 Dec 2026, Claude)
+
+Now: A plan for its round: v0.159 to v0.163.
+
+Audit 158 led with the keen early adopter: a Vice Principal fluent with AI, ahead of the group. Nothing is locked, and a leader with everything done is offered two ways to keep going. Three gaps remain. We ask a leader further along to help at a table, yet six of the nine asks to helpers sit only in the facilitator's notes, which no phone shows (F137). A deck read alone ends at Today, four taps from the next deck, and names no practice task (F138). The optional courses are the deepest material we point to, yet Today never names them, and their page is out of date on length and cost (F139).
+
+The order: v0.159 gathers what the slides ask of table helpers on one screen, with this audit. v0.160 lets the last slide of a deck carry on to the next deck and the step's practice task. v0.161 corrects the optional courses page and offers it once everything is done. v0.162 takes what the round finds. v0.163 is kept for Harman's answers. Then audit 163, led by the facilitator running the room. Security: no change; nothing new leaves the phone.
+
+## 122. Table helpers read what the slides ask of them (16 Dec 2026, Claude)
+
+Now: Holds.
+
+The live room has up to eight table helpers, and the course overview asks a leader further along to be one. Audit 158 found the decks ask nine things of helpers, and six of those sat only in the facilitator's notes, which no phone shows (F137).
+
+From v0.159, one screen under Session slides gathers every sentence in the decks that speaks to helpers by name, deck by deck, each linked to its slide. It reads the decks each time, so nothing is copied or kept in step by hand. A Before line stays out, since it is the facilitator's to set up. Anyone can open the screen, as anyone can read the notes on GitHub. So a sentence for helpers is written knowing a leader may read it before the session; one already says where step 3's task has its answer, and Harman may prefer to brief helpers himself. Security: no change; the screen shows only what the decks hold, and stores nothing.
+

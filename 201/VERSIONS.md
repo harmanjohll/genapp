@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.159 (16 Dec 2026): what the slides ask of table helpers, on one screen
+
+- For a leader asked to help at a table (audit 158, F137, led by the keen early adopter). The decks ask nine things of table helpers, and six of those sat only in the facilitator's notes, which no phone shows. A helper heard them only if they were read aloud, in a room of eighty.
+- Now Session slides links to one screen that gathers every sentence in the decks that speaks to helpers by name, deck by deck, each linked to its slide. It reads the decks as they are, so a change to a deck changes the screen. A Before line stays out, since it is the facilitator's to set up.
+- The course overview's ask to help at a table links to it, and the console's table map says where helpers can read it.
+- A sentence in the notes that speaks to Table helpers, or Helpers, by name now shows on a phone. The notes on how to write slides, in `content/README.md`, say so beside Notes.
+- A new flow wants every ask in the decks on the screen, in order, each linked to its slide; it failed on v0.158 with all nine missing. It also serves decks of its own, to try each rule: an ask in the notes, in a Talk line and in brackets; a Before line and a helper merely mentioned, both left out; and a course with no asks at all.
+- Audit 158 ships with this version, led by the keen early adopter.
+
+Try it: #/slides/helpers
+
 ## v0.158 (16 Dec 2026): answering every question keeps every check true
 
 - Nothing a leader sees changes.

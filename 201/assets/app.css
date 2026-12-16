@@ -593,6 +593,10 @@ html[data-view="show"] .show h1 { font-size: clamp(1.9rem, 2.4vw + 1rem, 3.2rem)
 /* ---------- v0.21: the PowerPoint copy ---------- */
 .pptx-box { margin: 2rem 0 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
 .pptx-box h2 { margin-top: 0; }
+/* v0.159: what the slides ask of table helpers, each ask with its slide below it. */
+.asks { padding-left: 1.25rem; }
+.asks li { margin-bottom: 1rem; }
+.asks li p { margin: 0; }
 
 /* v0.33: later dates fold to one line each. */
 .review-later > summary, .runsheet-later > summary, .join-fold > summary, .runsheet-before > summary { display: flex; align-items: center; min-height: var(--tap); cursor: pointer; color: var(--accent); font-weight: 600; }

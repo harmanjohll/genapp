@@ -62,6 +62,7 @@ Needed: first session
 - Does it say what the course is, as you would say it to a colleague?
 - Who it is for: is anyone missing?
 - New in v0.154. A sceptic meets the evidence of time saved, the EEF's trial of a guide for teachers, only on step 5's slides (audit 153, F136). Shall this page say what the trial found, so a sceptic meets it before step 5?
+- New in v0.159. The ask to help at a table now links to one screen that gathers what the slides ask of table helpers, from the notes too (audit 158, F137). One ask says the photocopier theme in step 3's task has exactly three replies. Shall helpers read these on their phones before the session, or would you rather brief them yourself?
 
 ## map.md
 
