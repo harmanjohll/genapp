@@ -122,6 +122,8 @@ export async function followFlow() {
         done: /Every step is done/.test(main.textContent),
         // Two ways to keep going, once nothing is left to offer (v0.125, audit 123, F111).
         onward: Boolean(main.querySelector('a[href="#/toys"]') && main.querySelector('a[href="#/examples"]')),
+        // Between sessions, the slides of the one just held, for a leader called away (v0.155, audit 153, F135).
+        catchUp: [...main.querySelectorAll('p.catch-up')].map((x) => ({ text: x.textContent.replace(/\s+/g, ' ').trim(), links: [...x.querySelectorAll('a')].map((a) => a.getAttribute('href')) })),
         text: main.innerText,
       };
     });
@@ -134,16 +136,26 @@ export async function followFlow() {
     const ctx = await newContext();
     const p = await ctx.newPage();
     await openScreen(p, '#/course');
-    const { groups, tasks, toys } = await p.evaluate(async () => {
+    const { groups, tasks, toys, decks } = await p.evaluate(async () => {
       const sched = await (await import('./assets/schedule.js')).loadSchedule();
+      const { decksFor } = await import('./assets/slides.js');
       const prac = await (await import('./assets/practice.js')).loadPractice();
       const play = await (await import('./assets/toys.js')).loadToys();
       return {
         toys: play.toys.map((t) => ({ id: t.id, title: t.title, of: t.items.length })),
         groups: Object.fromEntries(Object.entries(sched.groups).map(([k, g]) => [k, g.sessions.filter((x) => x.date).map((x) => ({ name: x.name, date: x.date, steps: x.moves.map((m) => m.n) }))])),
         tasks: prac.tasks.map((t) => t.move),
+        // Each session's decks, as Every session lists them, less build time, which is the same each session.
+        decks: Object.fromEntries(await Promise.all(Object.entries(sched.groups).map(async ([k, g]) => [k, Object.fromEntries(await Promise.all(g.sessions.filter((x) => x.date).map(async (x) => [x.date, (await decksFor(x)).map((d) => d.code).filter((c) => c !== 'build')])))]))),
       };
     });
+    // What a leader reads on a deck's slides: the words above its Notes, less the lines that set a timer, a picture or
+    // an answer, at 200 words a minute, as the review list counts a page.
+    const deckWords = (code) => readFileSync(join(APP, `content/sessions/${code}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1)
+      .map((c) => c.split(/^Notes:/m)[0].split('\n').filter((l) => !/^(Time|Picture|Answer):/.test(l)).join(' '))
+      .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+    const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const asNumber = (w) => (WORD.includes(w) ? WORD.indexOf(w) : Number(w));
     await ctx.close();
     if (Object.keys(groups).length < 2 || tasks.length !== 5) problems.push(`read ${Object.keys(groups).length} groups and ${tasks.length} practice tasks from the content`);
 
@@ -170,6 +182,20 @@ export async function followFlow() {
       if (got.toys !== (first ? 1 : 0)) problems.push(`${where}, Today offers ${got.toys} toy problems on a fresh phone; want ${first ? 1 : 0}`);
       if (JSON.stringify(got.practice) !== JSON.stringify(want)) problems.push(`${where}, Today offers the practice tasks for ${JSON.stringify(got.practice)}; want ${JSON.stringify(want)}`);
       if (got.practice.some((n) => met.length && !met.includes(n))) problems.push(`${where}, Today offers a step no session has met yet`);
+      // The session just held, between sessions only: on a session day its own slides lead, and after the last there is
+      // nothing left to catch up for.
+      const held = sessions.filter((y) => y.date < d).pop();
+      const codes = held && d <= last && !sessions.some((y) => y.date === d) ? decks[code][held.date] : [];
+      if (!codes.length) {
+        if (got.catchUp.length) problems.push(`${where}, Today offers slides to catch up on: ${JSON.stringify(got.catchUp)}; want none`);
+      } else {
+        const short = held.name.split(':')[0];
+        const c = got.catchUp[0] || { text: '', links: [] };
+        const m = c.text.match(/^Missed (.+?), or want another look\? Its slides take about (\w+) minutes? to read: .+\.$/);
+        const mins = Math.max(1, Math.round(codes.reduce((a, k) => a + deckWords(k), 0) / 200));
+        if (got.catchUp.length !== 1 || !m || m[1] !== short || JSON.stringify(c.links) !== JSON.stringify(codes.map((k) => `#/slides/${k}/1`))) problems.push(`${where}, Today's catch up reads ${JSON.stringify(got.catchUp)}; want one line, Missed ${short}, or want another look?, with its time, linking ${codes.join(', ')}`);
+        else if (!(Math.abs(asNumber(m[2]) - mins) <= 1) || (mins <= 10 && !WORD.includes(m[2]))) problems.push(`${where}, Today says ${held.name}'s slides take about ${m[2]} minutes; the decks hold about ${mins}, in words up to ten`);
+      }
       if (JSON.stringify(got.tick) !== JSON.stringify(got.practice)) problems.push(`${where}, Today offers to tick off the tasks for ${JSON.stringify(got.tick)}; want the same as the tasks it offers, ${JSON.stringify(got.practice)}`);
       const lead = met.length ? `${sessions.some((x) => x.date === d) ? 'After the session, let' : 'Let'}'s follow through on ${named(want)}.` : first ? "Before we meet, let's warm up with a toy problem. It needs no account." : '';
       if (got.lead.trim() !== lead) problems.push(`${where}, the lead reads "${got.lead.trim()}"; want "${lead}"`);

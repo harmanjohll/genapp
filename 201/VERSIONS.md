@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.155 (16 Dec 2026): missed a session? Its slides, and how long they take
+
+- For a leader called away from a session (audit 153, F135). Afterwards, Today moved straight on to the next session, and offered the practice task for a step we never heard taught. The slides waited two taps away, on Every session, and nothing said so.
+- Now, between sessions, What comes next opens with the session just held: "Missed Day 1, or want another look? Its slides take about seven minutes to read", with a link to each of its decks.
+- The time counts what we read on the slides, at 200 words a minute, so it follows the decks as they change. Build time is left out, since its slides are the same each session.
+- On a session day, that day's slides lead, as before. After the last session, nothing is offered. To see it before our dates, add `?group=days&on=2027-02-24` to the address, before the #.
+- Today's follow through flow now wants the line on all eleven dates between sessions, with the right decks and a time within a minute of theirs, and no line on the other seventeen. It failed on v0.154.
+
+Try it: #/today
+
 ## v0.154 (16 Dec 2026): done it already? Tick it off
 
 - For a leader who did a practice task in another tab, or over days while a colleague tested their tool (audit 153, F134). The tick that earns a step on the certificate sat three to four and a half screens down its task. Coming back through Today, we landed at the top and scrolled past every step to find it.

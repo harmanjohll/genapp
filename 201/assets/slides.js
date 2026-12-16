@@ -45,6 +45,14 @@ export async function loadDeck(code) {
   return deck;
 }
 
+// What a leader reads on a deck's slides, in words: everything above each slide's Notes, less the lines that set a
+// timer, draw a picture or name an answer. Today gives a session just held a reading time from it (v0.155).
+export function slideWords(src) {
+  return String(src || '').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1)
+    .map((c) => c.split(/^Notes:/m)[0].split('\n').filter((l) => !/^(Time|Picture|Answer):/.test(l)).join(' '))
+    .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
+}
+
 function parseSlide(chunk) {
   const lines = chunk.split('\n');
   const notesAt = lines.findIndex((l) => /^Notes:/.test(l));

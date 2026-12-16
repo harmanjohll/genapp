@@ -51,6 +51,7 @@ The course
 - Some slides ask before they tell, and motion never carries meaning alone. The bar of Back and Next never covers a control the keyboard has reached (45, 48, 103).
 - On a session day, Today holds only what helps in the room (39).
 - Between sessions, Today offers two things to try at most, each with its time: the next thing on the steps our sessions have met, then the coming session's, then the rest in the order of the steps. A step a leader started on their own comes before all of those, and Go further is the last thing on a step. Before the first session, on a phone with nothing tried yet, a toy problem that needs no account comes first; a leader who has started gets a toy problem on each step not yet offered (73, 74, 80, 83).
+- Between sessions, Today offers the slides of the session just held, with their reading time, for a leader who missed it. A screen after a session works for someone who was called away (120).
 - Wherever the course asks what goes on a teacher's plate, it asks what comes off: step 4's talk, the day 60 sketch, card and plan, and the day 90 card. Step 4's notes give the facilitator the evidence of a full week (98, 99).
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
@@ -988,3 +989,11 @@ Now: A plan for its round.
 Audit 153 led with the time poor sceptic: a leader who has not yet seen AI save them an hour, with ten minutes between meetings. Today puts its first thing to tap on the first screen on every date we tried, and names the time of every offer. The tick that earns a step on the certificate sits three to four and a half screens down its task, and steps 4 and 5 are done over days, so a leader comes back to find it (F134). Called away from a session, a leader finds no word of it on Today afterwards, and the slides wait two taps away (F135). The evidence of time saved shows only in step 5's deck; where else it belongs is Harman's call, so we ask (F136).
 
 The order: v0.154 opens a task at its tick from Today, with this audit. v0.155 offers the slides of the session just held, between sessions. v0.156 adds a toy problem on time saved, once the checking is counted. v0.157 takes what the round finds. v0.158 is kept for Harman's answers. Then audit 158, led by the keen early adopter. Security: no change; nothing new leaves the phone.
+
+## 120. A screen after a session serves a leader who missed it (16 Dec 2026, Claude)
+
+Now: Holds.
+
+A time poor leader will miss a session now and then: a parent meeting, an incident, a relief duty. Audit 153 found Today moved straight on to the next session, and offered a practice task on a step the leader never heard taught. The slides waited two taps away, and nothing said so (F135).
+
+From v0.155, between sessions, What comes next opens with the slides of the session just held, linked deck by deck, with their reading time. The time counts what a leader reads on the slides, at 200 words a minute, so it follows the decks as they change; the facilitator's notes are left out. Build time is left out too, since its slides are the same each session. On a session day, that day's slides lead instead, and after the last session nothing is offered. Any new screen after a session should work in the same way for someone who was not there. Security: no change; nothing new is stored or sent.

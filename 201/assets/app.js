@@ -262,8 +262,10 @@ async function today() {
     ? `<ul class="focus" aria-label="What this session works on">${c.moves.map((m) => `<li><span class="move">${esc(moveLabel(m))}</span> ${esc(m.question)}</li>`).join('')}</ul>`
     : '';
 
+  const held = catchUp(g, day, s);   // asked for now, beside the rest, so it adds no wait of its own
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const practiceLinks = await followThrough(g, day, s);
+  const heldLine = await held;
   const stage = showcaseStage(c);
   const hasCard = stage && (await showcaseModule().then((m) => m.loadShowcase()).catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
   const cardLink = !hasCard ? ''
@@ -307,6 +309,7 @@ async function today() {
     </section>
     <section class="card" aria-labelledby="then">
       <h2 id="then">What comes next</h2>
+      ${heldLine}
       ${practiceLinks}
       <p>${then}</p>
       ${s.state === 'today' ? backup : ''}
@@ -316,6 +319,23 @@ async function today() {
     <p class="actions"><a class="button quiet" href="#/schedule">See every session</a> <a class="button quiet" href="#/course">About the course</a></p>
     ${afreshLine}
     ${howToday()}`;
+}
+
+// Between sessions, the slides of the session just held, with their reading time, for a leader called away from it
+// or wanting another look (v0.155, audit 153, F135). Today used to move straight on to the next session, and offer
+// a practice task on a step we never heard taught. Build time is left out, since its slides are the same each time.
+async function catchUp(g, day, s) {
+  if (s.state !== 'before') return '';
+  const held = g.sessions.filter((x) => x.date && x.date < day).sort((a, b) => a.date.localeCompare(b.date)).pop();
+  if (!held) return '';
+  const m = await slidesModule();
+  const decks = (await m.decksFor(held)).filter((d) => d.code !== m.BUILD);
+  const words = (await Promise.all(decks.map((d) => text(`content/sessions/${d.code}.md`).then(m.slideWords).catch(() => 0)))).reduce((a, b) => a + b, 0);
+  if (!decks.length || !words) return '';
+  const mins = Math.max(1, Math.round(words / 200));
+  const links = decks.map((d) => `<a href="#/slides/${esc(d.code)}/1">${esc(d.meta || d.title)}</a>`);
+  const list = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links[links.length - 1]}` : links[0];
+  return `<p class="catch-up">Missed ${esc(held.name.split(':')[0])}, or want another look? Its slides take about ${NUMBER[mins] || mins} minute${mins === 1 ? '' : 's'} to read: ${list}.</p>`;
 }
 
 // One line for a step, and the next thing on it (v0.43, audit 42, F47): the practice task, then once it is tried
