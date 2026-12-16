@@ -269,6 +269,7 @@ Needed: step 1
 - Slide 7, after the answer: "A fluent draft can still miss what matters most" could read "A draft that reads well can still miss what matters most".
 - Slide 8: "we leave appraisal out deliberately" could read "we leave appraisal out on purpose", as the data page now says.
 - New in v0.73. The facilitator's notes on slides 3 and 6, which we added, now run one idea to a sentence.
+- New in v0.166. Step 1 promised MOE's four Learns and never taught them (audit 163, F141). A new slide, asked first, gives MOE's rules for pupils level by level, inside the four Learns, linked to MOE. Does it sit where you want it, before what must stay human?
 
 ## sessions/move2.md
 

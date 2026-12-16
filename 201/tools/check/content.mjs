@@ -564,6 +564,27 @@ export const REVIEW = (() => {
   else pass('updates  each change is dated, on its step, sourced, and says how we checked it');
 }
 
+// ---------- step 1 teaches the national context it promises (v0.166, audit 163, F141) ----------
+// Step 1's line on the steps page promised MOE's four Learns, and no slide, page or check taught them. Now a slide
+// does, with MOE's rules for pupils level by level, linked to MOE's own pages, so the promise and the slide agree.
+
+{
+  const bad = [];
+  const covers = (readFileSync(join(APP, 'content/moves.md'), 'utf8').match(/## Step 1[\s\S]*?^Covers:\s*(.+)$/m) || [])[1] || '';
+  const deck = readFileSync(join(APP, 'content/sessions/move1.md'), 'utf8').replace(/\r/g, '');
+  const slide = deck.split(/^---[ \t]*$/m).slice(1).find((c) => /four Learns/.test(c)) || '';
+  if (!/four Learns/.test(covers)) bad.push(`step 1's line on the steps page no longer names MOE's four Learns: "${covers.slice(0, 80)}"`);
+  if (!slide) bad.push("no slide in step 1's deck teaches MOE's four Learns, which step 1 promises");
+  else {
+    for (const want of ['learn about AI', 'learn to use AI', 'learn with AI', 'learn beyond AI']) if (!slide.includes(want)) bad.push(`step 1's slide on the four Learns leaves out "${want}"`);
+    for (const want of ['Primary 1 to 3', 'Primary 4 to 6', 'secondary']) if (!slide.includes(want)) bad.push(`step 1's slide no longer gives MOE's rule for ${want}`);
+    if (!/\]\(https:\/\/www\.moe\.gov\.sg\/[^)]+\)/.test(slide)) bad.push("step 1's slide on the four Learns links no MOE page");
+    if (!/^Before: .*(?:checked|search)/m.test(slide)) bad.push("step 1's slide on the four Learns does not say, before we present it, how its facts were checked");
+  }
+  if (bad.length) fail('national step 1 teaches MOE\'s four Learns and its rules for pupils, linked to MOE', bad);
+  else pass('national step 1 teaches MOE\'s four Learns and its rules for pupils, linked to MOE');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.

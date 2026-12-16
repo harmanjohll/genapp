@@ -89,13 +89,16 @@ export async function flows() {
     await openScreen(q, `?group=days&on=${DAY1}`);
     await q.click('a:has-text("Open the slides")');
     await q.waitForSelector('.slide-count');
-    if ((await q.textContent('.slide-count')).trim() !== '1 of 12') sp.push(`first slide count reads "${await q.textContent('.slide-count')}"`);
+    // The deck's length and its card slide, read from step 1's file, so a slide added to the deck moves the check with it (v0.166).
+    const s1 = readFileSync(join(APP, 'content/sessions/move1.md'), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+    const cardAt = s1.findIndex((c) => /^## Keep your data line\s*$/m.test(c)) + 1;
+    if ((await q.textContent('.slide-count')).trim() !== `1 of ${s1.length}`) sp.push(`first slide count reads "${await q.textContent('.slide-count')}", want 1 of ${s1.length}`);
     await q.keyboard.press('ArrowRight');
     await q.waitForSelector('[data-poll]');
     await q.click('.poll .choice >> nth=1');
     await arrive(q, null);
     if (!(await q.isChecked('.poll input >> nth=1'))) sp.push('a poll answer did not survive a reload');
-    await openScreen(q, `?on=${DAY1}#/slides/move1/12`);
+    await openScreen(q, `?on=${DAY1}#/slides/move1/${cardAt}`);
     await q.click('#card-form button[type=submit]');
     if (!/at least one line/.test(await q.textContent('#card-form [role=status]'))) sp.push('an empty card saved without a message');
     await q.fill('#c-0', 'Drafting a newsletter from public dates');

@@ -133,6 +133,30 @@ Notes: Walk the room. Nudge leaders who pick only safe tasks to try one closer t
 
 ---
 
+## Which pupils may use only AI tools built for education?
+
+MOE set out its rules for pupils, level by level, in Parliament in May 2026.
+
+Ask first:
+- Primary 1 to 3
+- Primary 4 to 6
+- Secondary school
+- Every level
+Answer: 2
+
+## MOE's rules for pupils go by level, inside four Learns
+
+In Primary 1 to 3, schools set no work that needs pupils to use AI directly. In Primary 4 to 6, pupils use only AI tools built for education, under a teacher's supervision. In secondary school, where a task allows AI, students say where they used it and cite their sources.
+
+MOE frames all of this in four Learns: learn about AI, learn to use AI, learn with AI, and learn beyond AI. The Minister called the fourth perhaps the most important, since it builds what only people can add.
+
+[AI usage in schools, MOE's reply in Parliament](https://www.moe.gov.sg/news/parliamentary-replies/20260506-ai-usage-in-schools); [the four Learns, at the Committee of Supply](https://www.moe.gov.sg/news/speeches/20260303-moe-committee-of-supply-debate-2026-response-by-minister-for-education-desmond-lee)
+
+Notes: Ask first, then show the answer. Our data line is for the adults in the room, and these rules sit beside it for our pupils. Ask which of the four Learns our own school does least, then carry the fourth, learn beyond AI, into the next slide.
+Before: Both pages were checked by web search on 16 Dec 2026, through search summaries, since MOE's pages would not open from here. Please open both once before presenting.
+
+---
+
 ## What must stay human in your week?
 
 Talk: Name one decision in your week that you would never hand to AI, and say why in a sentence.

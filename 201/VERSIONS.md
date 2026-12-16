@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.166 (16 Dec 2026): step 1 teaches MOE's four Learns
+
+- For the teacher on the receiving end, and the parent who asks what the rules are (audit 163, F141). Step 1's line on the steps page promised MOE's four Learns as national context, and no slide, page or check taught them.
+- Now step 1's slides ask first: which pupils may use only AI tools built for education? Then MOE's rules go level by level. Primary 1 to 3 get no work that needs AI directly; Primary 4 to 6 use only AI tools built for education, under a teacher's supervision; in secondary school, students say where they used AI and cite their sources.
+- The same slide sets these inside the four Learns: learn about AI, learn to use AI, learn with AI, and learn beyond AI. Its notes carry the fourth into the next slide, on what must stay human. It links MOE's reply in Parliament of 6 May 2026 and the Committee of Supply speech.
+- We read MOE's pages through search summaries, since they would not open from here, and the slide's Before line asks the facilitator to open both once.
+- A new content check holds the slide to the steps page's promise, the four Learns, the three levels and a link to MOE; it failed on v0.165. The leader flow now reads step 1's length from its file.
+
+Try it: #/slides/move1/10
+
 ## v0.165 (16 Dec 2026): each step opens with something current
 
 - For the facilitator at 2.35pm (audit 163, F142). Each step's first slide asks us to open with a story from our own week, such as a near miss or a quick win. A thin week leaves that slot empty.
