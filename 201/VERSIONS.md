@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.158 (16 Dec 2026): answering every question keeps every check true
+
+- Nothing a leader sees changes.
+- For Harman, as he answers his questions (audit 153's round, kept for his answers; none had come). Each answered question leaves `content/review.md`. The review flow took its test cases from the questions still there, as it once took drafts from the pages (decision 118).
+- Rehearsed first: `node 201/tools/rehearse.mjs answer`, new here, takes all 77 questions off the list in a copy and runs every check. On v0.157 the review flow failed four ways and stopped, though the app was right.
+- Now the flow takes every question out and puts in fourteen made up ones, placed to try each rule: three on data and security, one of them on a later page; eight more needed by Chat 1; three more on later pages, one of them asking this or that. It still fails when the app shows nine questions where ten should show.
+- Decision 118 now covers questions too, and MAINTAIN.md names the third rehearsal. Decision 119 closes its round.
+
+Try it: #/review
+
 ## v0.157 (16 Dec 2026): Today, the mind maps and the course at a glance open sooner on slow wifi
 
 - For a leader on slow wifi between meetings (audit 153's round). Timed live at 400 kilobits a second, Today between sessions took 4.9 seconds, from 4.1 before v0.155. Its line for the session just held waited on the slides module, then the list of decks, then the decks, one after another.

@@ -31,6 +31,39 @@ async function serveAs(ctx, change) {
     await route.fulfill(r.ok() ? { response: r, body: change(path, await r.text()) } : { response: r });
   });
 }
+// Harman's questions leave content/review.md as he answers them, so the flow brings its own, as it does its drafts
+// (v0.158, audit 148's What to stop, decision 118): every New in question is taken out, and these go in, placed to try
+// each rule. Three need his word on data or security, one on a page needed later; eight more are on pages needed by
+// Chat 1, three of them the schedule's, so more than ten are needed first; three are on later pages, one asking this
+// or that. Their pages must keep a section on the review list.
+const OWN = [
+  ['schedule.md', 'New in v0.1. Do the test dates read right?'],
+  ['schedule.md', 'New in v0.2. Is the test time right?'],
+  ['schedule.md', 'New in v0.3. Should the test place come first?'],
+  ['sessions/opening.md', 'New in v0.4. Data and security: Does the first test question on safety come first?'],
+  ['sessions/opening.md', 'New in v0.5. Data and security: Is the second test question on safety marked?'],
+  ['sessions/opening.md', 'New in v0.6. Does the opening test slide read well?'],
+  ['sessions/opening.md', 'New in v0.7. Is the opening test poll clear?'],
+  ['sessions/opening.md', 'New in v0.8. Shall we keep the opening test task?'],
+  ['runsheet.md', 'New in v0.9. Is the test run sheet in the right order?'],
+  ['runsheet.md', 'New in v0.10. Does the test cue land on time?'],
+  ['showcase.md', 'New in v0.11. Data and security: Is the later test question on safety still first?'],
+  ['showcase.md', 'New in v0.12. Does the test showcase card ask enough?'],
+  ['sessions/move5.md', 'New in v0.13. Is the test slide on step 5 right?'],
+  ['sessions/move5.md', 'New in v0.14. Shall the test slide name the room, or say To be confirmed?'],
+];
+const EITHER = /Shall the test slide name the room, or say To be confirmed\?/;
+function ownReview(src, ASKED) {
+  let out = src.replace(/\r/g, '').split('\n').filter((l) => !ASKED.test(l.replace(/^- /, ''))).join('\n');
+  for (const [page, q] of OWN) {
+    const at = out.indexOf(`\n## ${page}\n`);
+    if (at < 0) throw new Error(`content/review.md has no section for ${page}, where the review flow puts a question of its own`);
+    const next = out.indexOf('\n## ', at + 1);
+    const end = next < 0 ? out.length : next;
+    out = `${out.slice(0, end).replace(/\n*$/, '')}\n- ${q}\n${out.slice(end)}`;
+  }
+  return out;
+}
 // The heading counts the questions waiting in words up to ten, as the app writes them (v0.149, audit 148, F131).
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const waiting = (n) => (n === 1 ? 'One question waiting for you' : `${String(WORDS[n] || n).replace(/^./, (c) => c.toUpperCase())} questions waiting for you`);
@@ -41,7 +74,8 @@ export async function reviewFlow() {
   const { readingMinutes, newest, ASKED, SAFETY } = await import(pathToFileURL(join(APP, 'assets/review.js')).href);
   const problems = [];
   const ctx = await newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
-  await serveAs(ctx, (path, src) => asDraft(src));
+  const own = (src) => ownReview(src, ASKED);
+  await serveAs(ctx, (path, src) => asDraft(path === 'review.md' ? own(src) : src));
   const p = await ctx.newPage();
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
@@ -125,7 +159,7 @@ export async function reviewFlow() {
     // its page. Since v0.98, in the order their pages are needed, newest first within a date; those needed by the next
     // session all show, up to ten, and at least five show; the rest fold.
     const drafted = new Set(want);
-    const asks = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1).flatMap((sec, order) => {
+    const asks = own(readFileSync(join(APP, 'content/review.md'), 'utf8')).split(/^## /m).slice(1).flatMap((sec, order) => {
       const path = sec.split('\n')[0].trim().replace(/\.md$/, '');
       const date = items.find((i) => i.path === path)?.date || '9999';
       return drafted.has(path) ? sec.split('\n').map((l) => l.replace(/^- /, '').match(ASKED)).filter(Boolean).map((m) => ({ at: `${path} v${m[1]}.${m[2]}`, rank: Number(m[1]) * 1000 + Number(m[2]), safety: SAFETY.test(m[3]), order, date })) : [];
@@ -191,9 +225,10 @@ export async function reviewFlow() {
     // left on the button; a box that says something else keeps it after the yes, and one that says yes is left alone.
     const yesAt = (i) => `.review-calls > ul > li:nth-child(${i + 1}) [data-answer-yes]`;
     const yesShown = await p.$$eval('.review-calls li', (ls) => ls.map((l) => ({ yes: !!l.querySelector('[data-answer-yes]'), said: l.querySelector('p').textContent, empty: !l.querySelector('[data-answer]').value })));
-    if (yesShown.filter((y) => y.yes).length < 40) problems.push(`only ${yesShown.filter((y) => y.yes).length} questions have Answer yes; most ask is this right, so most should`);
-    const either = yesShown.find((y) => /shall it name them, or say In your invitation\?/.test(y.said));
-    if (!either || either.yes) problems.push('the question on venues asks this or that, and has Answer yes, or is not there to check');
+    const yeses = yesShown.filter((y) => y.yes).length;
+    if (yeses !== OWN.length - 1) problems.push(`${yeses} of ${yesShown.length} questions have Answer yes; want every one but the one that asks this or that`);
+    const either = yesShown.find((y) => EITHER.test(y.said));
+    if (!either || either.yes) problems.push('the question that asks this or that has Answer yes, or is not there to check');
     const topShown = await p.$$eval('.review-calls > ul > li', (ls) => ls.length);
     const [e1, e2] = yesShown.slice(1, topShown).map((y, i) => (y.yes && y.empty ? i + 1 : -1)).filter((i) => i > 0);
     if (!yesShown[0]?.yes || !e2) problems.push('the check needs Answer yes on the first question and two empty ones among those showing');
@@ -304,14 +339,14 @@ export async function reviewFlow() {
   await ctx.close();
   // As Harman approves pages (v0.149, audit 148, F130): the count and the approved list follow the pages, the heading
   // of a short list counts in words (F131), and with every page approved the list thanks him and asks nothing.
-  const sections = readFileSync(join(APP, 'content/review.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1);
+  const sections = ownReview(readFileSync(join(APP, 'content/review.md'), 'utf8'), ASKED).split(/^## /m).slice(1);
   const asked = (paths) => sections.filter((sec) => paths.has(sec.split('\n')[0].trim())).flatMap((sec) => sec.split('\n').map((l) => l.replace(/^- /, '')).filter((l) => ASKED.test(l))).length;
   for (const [state, keep] of [['as they are', null], ['with all but the schedule approved', 'schedule.md'], ['with every page approved', '']]) {
     const c = await newContext({ viewport: { width: 390, height: 844 } });
     try {
       // With every page approved, step 5's deck also has a Picture line slipped, which the list must still name.
       const slipped = (path, src) => (keep === '' && path === 'sessions/move5.md' ? src.replace('Picture: ship', 'Picture: Ship') : src);
-      if (keep !== null) await serveAs(c, (path, src) => (path === keep ? asDraft(src) : approve(slipped(path, src))));
+      await serveAs(c, (path, src) => (path === 'review.md' ? ownReview(src, ASKED) : keep === null ? src : path === keep ? asDraft(src) : approve(slipped(path, src))));
       const q = await c.newPage();
       await openScreen(q, `?on=${BEFORE}#/review`);
       await q.waitForSelector('.review-count');
