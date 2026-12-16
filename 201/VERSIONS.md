@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.144 (16 Dec 2026): larger text keeps Menu on the screen
+
+- For a leader with older eyes, who sets their phone's text larger (audit 143, F126). With text or page zoom at 150% or more, the Menu button slid past the right edge of every screen, and every page scrolled sideways. At 200%, a slide's bar of Back and Next and a poll's choices ran past too.
+- Now the course name in the header wraps first. If Menu still has no room, it moves to a row of its own, and never leaves the screen.
+- A poll's choices shrink to fit, and long words wrap. A slide bar that wraps onto more rows sits under the slide, so it never covers half the screen; at normal sizes it still stays at the foot.
+- The skip link hides above the page however large its text, until it has focus.
+- A new flow opens nineteen screens at 200%, by text size and by page zoom. It fails if any scrolls sideways, if Menu leaves the screen, if a wrapped slide bar still sticks, or if the skip link shows. It failed on v0.143 on every screen.
+
+Try it: #/slides/move5/8
+
 ## v0.143 (16 Dec 2026): Today travels lighter
 
 - For a leader opening Today on a venue's slow wifi (kept for Harman's answers, which have not come yet, so it went to what v0.142 noted). Today had crept to 229.7 KB before a tap, against its 230 KB line, as step 5's task and its module grew.

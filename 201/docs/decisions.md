@@ -54,6 +54,7 @@ The course
 - Checks, toy problems and pictures each link back to the slide they come from (51, 53, 54).
 - The course at a glance and the mind maps are drawn from the files the app already reads (62).
 - A reader who widens the spacing of letters, words and lines loses no word, on a screen or in a drawing. Where drawn words then run into each other, each drawing's parts in words reflow below it (105).
+- A reader who sets text or page zoom to 200% keeps Menu on the screen, and no page scrolls sideways. A slide bar that wraps then sits under the slide (116).
 - From CoCher, the table map, the task timer and the PowerPoint copy. Showcase cards take links only (26, 28).
 
 ## 1. Host on GitHub Pages first (12 Dec 2026, Harman)
@@ -946,3 +947,20 @@ Now: A plan for its round, and done: v0.139 to v0.143. With no answers from Harm
 Audit 138 led with the teacher on the receiving end, the colleague who tests a leader's build in step 5. Step 5's slide asks whether it saved them time or added to their load, and says a request from us is hard to turn down. Day 3 and Chat 6's Before line asked "did it help you?" instead, and since v0.138 it shows in five places (F123). The colleague also gets a link with no words on how long the test takes, what we will ask, or that a no is welcome (F124). The review file did not explain how a bullet asks Harman a question (F125).
 
 The order: v0.139 asks what the slide asks, everywhere the Before line goes, and explains the review file's questions, with this audit. v0.140 adds a message to copy for the colleague, marked PROVISIONAL. v0.141 takes what the round finds. v0.142 walks the two weeks between chats on a phone with ten minutes. v0.143 is kept for Harman's answers. Then audit 143, led by the accessibility user. Security: no change; the message to the colleague keeps the data line, and nothing new leaves the phone.
+
+## 115. Audit 143, and the order after it (16 Dec 2026, Claude)
+
+Now: A plan for its round, and done: v0.144.
+
+Audit 143 led with the accessibility user: a leader with older eyes, a screen reader, or slow wifi. With text or page zoom at 150% or more, the Menu button slid past the edge of every screen, and at 200% a slide's bar and a poll's choices did too (F126). Our suite tested reflow at 320 pixels, never larger text. On Harman's review list, a screen reader runs the labels into the question, and the list never gives its total (F127). On slow wifi, a toy problem or a slide opened from a link waits on four or five rounds of files, one after another (F128). The slow wifi script lived outside the repo, so audits could not compare like for like (F129).
+
+The order: v0.144 fixes larger text, with this audit. v0.145 gives the review list its total and pauses after its labels. v0.146 asks for a toy problem's or a slide's files together, timed with the slow wifi script, now in `tools/`. v0.147 takes what the round finds. v0.148 is kept for Harman's answers. Then audit 148, led by the future maintainer. Security: no change; nothing new leaves the phone.
+
+## 116. Larger text keeps every control on the screen (16 Dec 2026, Claude)
+
+Now: Holds.
+
+WCAG 2.1 at AA asks that text can grow to 200% with no loss of content or function, by larger text or by zooming the page (1.4.4). A phone does either, at the reader's choice. Audit 143 found the Menu button past the edge of every screen from 150%, and at 200% a slide's bar and a poll's choices too (F126).
+
+From v0.144, the header's name wraps first, and Menu takes a row of its own when it must. Poll boxes shrink, and long words wrap. A slide bar that wraps onto more rows sits under the slide, since sticking at the foot it would cover half the screen; at normal sizes it stays at the foot. The skip link hides above the page however tall it grows. A flow opens nineteen screens at 200%, both ways, and fails on sideways scroll, Menu past the edge, a wrapped bar that sticks, or a skip link that shows. It failed on v0.143, and passes after. Security: no change.
+

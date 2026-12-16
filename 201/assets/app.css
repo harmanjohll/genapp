@@ -34,14 +34,15 @@ body {
 .skip {
   position: absolute;
   left: var(--space);
-  top: -100px;
+  bottom: 100%;
   background: var(--ink);
   color: var(--paper);
   padding: 0.75rem 1rem;
   border-radius: var(--radius);
   z-index: 10;
 }
-.skip:focus { top: var(--space); }
+/* v0.144 (audit 143, F126): it hides above the page whatever its height, so large text never shows its edge. */
+.skip:focus { top: var(--space); bottom: auto; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 /* A screen still opening says so (v0.74, F71); empty, it takes no room. */
@@ -50,6 +51,7 @@ body {
 
 .bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   min-height: 56px;
@@ -149,7 +151,11 @@ h1:focus { outline: none; }
 h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 
 .bar { justify-content: space-between; }
+/* v0.144 (audit 143, F126): with large text, the name wraps first; if the Menu button still has no room, it moves to
+   a row of its own, so it never slides past the edge. */
 .home {
+  flex: 1 1 0;
+  max-width: max-content;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -215,7 +221,7 @@ h1:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .session.past { background: transparent; }
 .session.past h2, .session.past p { color: var(--ink-soft); }
 
-fieldset { border: 0; margin: 0 0 1rem; padding: 0; }
+fieldset { min-width: 0; border: 0; margin: 0 0 1rem; padding: 0; }
 .choice {
   display: flex;
   gap: 0.8rem;
@@ -345,7 +351,7 @@ tr:last-child td { border-bottom: 0; }
 .prose a, .example a, a:has(> .visually-hidden), label:has(> .visually-hidden) { position: relative; }
 .visually-hidden { clip-path: inset(50%); }
 /* Long words and addresses wrap instead of widening the page. */
-main p, main li, main td { overflow-wrap: anywhere; }
+main p, main li, main td, main label, main legend { overflow-wrap: anywhere; }
 /* v0.31: a table's first column (a time, a session) keeps each word whole, so 8.30am never breaks on a phone. */
 main td:first-child { overflow-wrap: break-word; }
 
@@ -400,6 +406,7 @@ html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
   bottom: 0;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
   margin: 0 calc(var(--space) * -1);
@@ -408,6 +415,9 @@ html:has(.slide-nav) { scroll-padding-bottom: 6rem; }
   border-top: 1px solid var(--line);
 }
 .slide-nav .button { min-width: 6rem; }
+/* v0.144 (audit 143, F126): under large text or page zoom the bar wraps onto more rows, and slides.js marks it. It then
+   sits at the foot of the slide, so it never covers half the screen. */
+.slide-nav.wraps { position: static; }
 
 .host-bar .slide-nav { position: static; margin: 0; border-top: 0; }
 
