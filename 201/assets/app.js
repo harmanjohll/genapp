@@ -252,6 +252,8 @@ async function today() {
   const weekBefore = s.state === 'before' && n <= 7;
   const calLink = cal.added || s.state === 'today' ? '' : '<p><a href="#/calendar">Put every session in your calendar, with a reminder</a></p>';
   const backup = backupLine();
+  // Between sessions, a Before line that asks us to try something at school gets the learning log beside it, which asks
+  // what we tried and what happened, so it is ready to bring (v0.142, a walk through the weeks between chats).
   // On the day itself, what the session asked us to bring stays under the buttons, for a leader who opens the app at
   // lunch before a 2.30pm chat (v0.138); the day before, it is the whole of What to do now.
   const doNow = s.state === 'today'
@@ -276,6 +278,7 @@ async function today() {
       ${s.state === 'today' ? '<p class="after-actions"><a href="#/journal/log">After the session, take two minutes for a learning log</a></p>' : ''}
       ${cardLink}
       ${calNow}
+      ${s.state === 'before' && /\bat school\b/i.test(c.before || '') ? '<p class="log-between"><a href="#/journal/log">When you try it, take two minutes for a learning log</a>, so what happened is ready to bring.</p>' : ''}
       ${weekBefore ? calLink : ''}
       ${s.state === 'today' ? '' : backup}
     </section>
@@ -305,7 +308,7 @@ const toyLine = (toy) => `<p><a href="#/toys/${toy.id}">${esc(toy.label ? `${toy
 async function nextFor(m) {
   if (!triedOn(m.n)) {
     const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === m.n);
-    return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a> ${esc((task && task.time) || 'About 15 minutes')}. It needs a free AI account.</p>` };
+    return { open: true, line: `<p><a href="#/practice/move${m.n}">Try the practice task for step ${m.n}</a>, ${esc(lower((task && task.time) || 'About 15 minutes'))}. It needs a free AI account.</p>` };
   }
   const { checks: list, share } = await loadChecks().catch(() => ({ checks: [], share: 0.8 }));
   const check = list.find((x) => x.move === m.n);
@@ -320,7 +323,7 @@ async function nextFor(m) {
   if (toy) return { open: false, line: toyLine(toy) };
   // Go further is the last thing on a step, and opens the task at that part (v0.90, audit 88, F84).
   const task = (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === m.n);
-  return { open: false, line: task && task.further && !furtherOpened(m.n) ? `<p><a href="#/practice/move${m.n}/further">Go further on step ${m.n}</a> ${esc(task.furtherTime || 'About 10 minutes')}. It needs a free AI account.</p>` : '' };
+  return { open: false, line: task && task.further && !furtherOpened(m.n) ? `<p><a href="#/practice/move${m.n}/further">Go further on step ${m.n}</a>, ${esc(lower(task.furtherTime || 'About 10 minutes'))}. It needs a free AI account.</p>` : '' };
 }
 
 // Before the first session, a first thing to try that needs no account: the first toy problem not yet passed
