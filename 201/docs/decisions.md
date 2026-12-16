@@ -1030,7 +1030,7 @@ Security: no change to what is stored or sent; the screen reads a file, like the
 
 ## 124. Audit 163, and the order after it (16 Dec 2026, Claude)
 
-Now: A plan for its round: v0.164 to v0.168.
+Now: A plan for its round, and done: v0.164 to v0.168. No answers had come by v0.168, so it took the toy problem built from this year's news.
 
 Audit 163 led with the facilitator running the room, with Harman's new lens: is the course current? Each session opens by hearing back from school, and the notes ask the facilitator for a quick win from their own week, which a thin week leaves empty. Nothing in the course was newer than 2025 (F140). Step 1 promises MOE's national context, the four Learns, and no slide, page or check teaches it, or names a source (F141). Each deck's opening could point to the step's newest change, so the room opens on something current (F142). Step 2 still has no example case (F143).
 

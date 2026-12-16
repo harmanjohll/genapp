@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Sixteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Seventeen small problems, each about five minutes, on made up or public material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -143,6 +143,50 @@ Fine: Sensitive work goes on Pair or AIBots, the government's own tools, as step
 
 ### I will keep this between the two of us, so there is no need to tell anyone else.
 Change: A breach is not ours to absorb. Policy is to escalate and bring in the right people, which the note had already begun to do.
+
+## Whose promise covers our school?
+
+Id: promise
+Name: Whose promise it is
+Step: 1
+Kind: sort
+Bins: Covers our school | Not for our schools | Ask who decides
+Taught in: #/slides/move1/10
+Time: About 5 minutes
+
+This year brought promises from MOE and from the AI companies, on our data and on who may use what. Each promise holds only for the people it names. For each one below, does it cover our school, is it made for schools elsewhere, or does it leave a choice that someone here must make? Whatever a promise says, our data line holds. Every promise here is public, and the list of what has changed lately gives the sources.
+
+### Data from pupils' use of MOE's own AI tools is anonymised, and never trains the outside models behind them
+Goes: 1
+Why: MOE made this promise about its own tools, such as those in SLS, which our pupils use. It covers our school.
+
+### Pupils in Primary 4 to 6 use only AI tools built for education, under a teacher's supervision
+Goes: 1
+Why: It is MOE's rule for every primary school here, set out in Parliament in May 2026. It covers our school.
+
+### Where a task allows AI, secondary students say where they used it, and cite their sources
+Goes: 1
+Why: It is MOE's rule for our secondary schools. Our teachers decide which tasks allow AI, and MOE's rule covers each of them.
+
+### ChatGPT for Teachers is free for verified school teachers until June 2028
+Goes: 2
+Why: The offer is for school teachers in the United States, and our staff cannot be verified for it. It is not for our schools.
+
+### Training is switched off for verified teacher accounts on Claude for Teachers
+Goes: 2
+Why: It holds only for teachers in the United States verified for that product. On a general tool here, we switch training off ourselves, and personal data still never goes in.
+
+### Using a student's identifiable information needs the school or district's permission
+Goes: 2
+Why: It is a term for American schools on one product. Here no school gives that permission, since student data never goes to a general AI tool. That work goes to Pair or AIBots.
+
+### Gemini and Search stay off for students' school accounts until the school's administrator turns them on
+Goes: 3
+Why: The promise hands the choice to whoever holds the administrator's switches. We find out who that is in our school, and what they chose.
+
+### Gemini in Classroom starts switched on for users of all ages, by default
+Goes: 3
+Why: Somebody chose that setting before we saw it. Whoever manages our school's accounts can keep it or change it, so we ask who that is and whether they have looked.
 
 ## Did the plainer version keep every fact?
 

@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.168 (16 Dec 2026): whose promise covers our school?
+
+- For the leader reading this year's news (audit 163's round; the slot was kept for Harman's answers, and none had come). The news is full of promises on data and on who may use what, and each holds only for the people it names.
+- Now a seventeenth toy problem, R4, Whose promise covers our school?, sorts eight public promises into Covers our school, Not for our schools, and Ask who decides.
+- MOE's own promises cover us: its tools' data never trains outside models, and its rules for pupils go by level. The free teacher versions are for the United States. A default, such as Google's settings for students, needs someone here who owns it.
+- Whatever a promise says, our data line holds: student data never goes to a general AI tool, and that work goes to Pair or AIBots. The toy links back to step 1's slide 10, on MOE's rules.
+- A new content check holds the toy to that slide by its title and to the lines it must keep; it failed on v0.167 with no such toy. Decision 124 closes its round.
+
+Try it: #/toys/promise
+
 ## v0.167 (16 Dec 2026): a case for step 2, three trials and three answers
 
 - For the time poor sceptic who hears that a tool saves time (audit 163, F143). Step 2, Experiment, had no example case, and its filter on the examples page said 0.
