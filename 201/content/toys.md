@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Fifteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Sixteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -456,6 +456,58 @@ Why: A connector reaches whatever we point it at, so we point it at public mater
 ### A space for open house that holds the brief, last year's public flyers and the tone we want
 Goes: 4
 Why: Another bundle for one piece of work. It works much like an AIBot, with its own documents and standing instructions. So the same pattern can be rebuilt on AIBots once the work is official.
+
+## What may the agent reach?
+
+Id: reach
+Name: What it may reach
+Step: 4
+Kind: sort
+Bins: Let it reach | Only a copy | Keep it out
+Taught in: #/slides/move4/6
+Time: About 5 minutes
+
+A Vice Principal sets up an agent on a general AI tool to keep the open house plans in order. Through connectors it can reach files and calendars, and some connectors let it change them. For each thing below, what shall we let it reach? Let's hold two lines from step 4. A connector reaches whatever we point it at, so a general tool reaches only public or made up material. And before an agent may change anything, it works on a copy while we keep a backup. It is much like briefing a relief teacher. We hand over the lesson plan and a spare copy of the worksheet, and keep the markbook.
+
+### The school's public events page, to check the open house date
+Goes: 1
+Why: It is public, and reading it changes nothing, so the agent may reach it.
+
+### Our own draft of the open house flyer, which it would rewrite in place
+Goes: 2
+Why: An agent that edits in place can lose our first version. Let it rewrite a copy, and keep the original as our backup.
+
+### The class lists, to work out how many student guides we need
+Goes: 3
+Why: Class lists name students, and student data never goes to a general AI tool. We give it the number we need, never the list.
+
+### The demonstration calendar from step 4, filled with made up meetings
+Goes: 1
+Why: Everything in it is made up, which is why step 4's slides use it. If the agent gets it wrong, nobody is harmed.
+
+### The shared folder where heads of department are still editing the open house slides
+Goes: 2
+Why: The slides will be public, so the data line holds, but colleagues are working in them now. An agent with edit rights could overwrite their work, as the founder's agent deleted his database. It works on a copy, the originals stay as the backup, and a person moves the changes across.
+
+### Our work calendar, so it can book the open house rehearsals
+Goes: 3
+Why: Our work calendar holds colleagues' names and official meetings, which stay off a general tool. We book the rehearsals ourselves.
+
+### MOE's public pages on choosing a secondary school, to answer parents' common questions
+Goes: 1
+Why: They are public, so the agent may read them and draft answers. We still check each answer before it goes out.
+
+### Last year's feedback forms from parents who came to open house
+Goes: 3
+Why: The forms carry parents' names and comments, which are personal data. If we want the themes, that work goes to Pair or AIBots, as real surveys did in step 3.
+
+### The master copy of the open house programme, which it would update as times change
+Goes: 2
+Why: Everyone prints from the master, so one wrong change reaches every station. It updates a copy, the master stays as the backup, and a person checks the changes before they go across.
+
+### Teachers' appraisal notes, to see who might lead each station
+Goes: 3
+Why: Nothing on appraisal, ever, on any platform. We choose the station leads ourselves, and ask them.
 
 ## Could a colleague start on their own?
 

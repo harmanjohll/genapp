@@ -497,6 +497,35 @@ export const REVIEW = (() => {
   else pass('time     a claim of time saved counts the checking');
 }
 
+// ---------- what an agent may reach (v0.162, audit 158's round) ----------
+// Step 4 is the most technical step, and had two toy problems. A keen leader wiring connectors needs practice in the
+// call its slides make: a connector reaches whatever we point it at, so a general tool reaches only public or made up
+// material; and before an agent may change something, it works on a copy, with a backup kept. This holds the toy to
+// that slide, and to the lines it must keep.
+
+{
+  const bad = [];
+  const deck = readFileSync(join(APP, 'content/sessions/move4.md'), 'utf8').replace(/\r/g, '');
+  const slides = deck.split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+  const at = slides.findIndex((c) => /^## We let it work on a copy first\s*$/m.test(c)) + 1;
+  if (!at) bad.push("step 4's slide, We let it work on a copy first, is gone; if it moved or was renamed, point this check at it");
+  else if (!/a copy to work on/.test(slides[at - 1]) || !/keep a backup/.test(slides[at - 1])) bad.push("step 4's slide, We let it work on a copy first, no longer gives the agent a copy to work on and keeps a backup");
+  const reach = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((x) => /^Id: reach$/m.test(x)) || '';
+  const items = reach.split(/^### /m).slice(1).map((x) => ({ text: x.split('\n')[0], goes: Number((x.match(/^Goes:\s*(\d)/m) || [])[1]), why: x }));
+  if (!/^Step: 4$/m.test(reach) || !/^Kind: sort$/m.test(reach) || !/^Bins: Let it reach \| Only a copy \| Keep it out$/m.test(reach)) bad.push('the toy problem on reach (Id: reach) is gone, or no longer sorts step 4 into Let it reach, Only a copy and Keep it out');
+  else {
+    if (at && !new RegExp(`^Taught in: #/slides/move4/${at}$`, 'm').test(reach)) bad.push(`the toy problem on reach is not taught on step 4's slide ${at}, We let it work on a copy first`);
+    for (const n of [1, 2, 3]) if (items.filter((i) => i.goes === n).length < 2) bad.push(`the toy problem on reach has fewer than two things in bin ${n}`);
+    if (!items.some((i) => i.goes === 1 && /made up/.test(i.text))) bad.push('the toy problem on reach no longer lets an agent reach made up material');
+    if (!items.some((i) => i.goes === 1 && /public/.test(i.text))) bad.push('the toy problem on reach no longer lets an agent reach public material');
+    if (!items.some((i) => i.goes === 2 && /backup|original/.test(i.why))) bad.push('the toy problem on reach no longer keeps a backup when an agent edits');
+    if (!items.some((i) => i.goes === 3 && /appraisal/i.test(i.text) && /ever/.test(i.why))) bad.push('the toy problem on reach no longer keeps appraisal out, ever');
+    if (!items.some((i) => i.goes === 3 && /Pair or AIBots/.test(i.why))) bad.push('the toy problem on reach no longer sends official work to Pair or AIBots');
+  }
+  if (bad.length) fail('reach    an agent reaches public or made up material, and edits a copy', bad);
+  else pass('reach    an agent reaches public or made up material, and edits a copy');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.

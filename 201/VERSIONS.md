@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.162 (16 Dec 2026): what may the agent reach?
+
+- For a leader wiring up connectors (audit 158's round, led by the keen early adopter). Step 4 is the course's most technical step, and it had two toy problems, against five on step 5. Nothing let us practise the call its slide on the deleted database asks of us.
+- Now a sixteenth toy problem, C2, What may the agent reach?, gives an agent that keeps the open house plans in order. We sort ten things it might reach into Let it reach, Only a copy, and Keep it out.
+- It holds two lines from step 4. A connector reaches whatever we point it at, so a general tool reaches only public or made up material. And an agent that may change something works on a copy, with the original kept as the backup.
+- Class lists, our work calendar, parents' feedback forms and appraisal notes stay out; for the class lists, we give the agent the number, never the list. It links back to step 4's slide 6. The toy problem on the Governor's skill is now C3.
+- A new content check holds the toy to that slide by its title, and to the lines it must keep; it failed on v0.161 with no such toy.
+
+Try it: #/toys/reach
+
 ## v0.161 (16 Dec 2026): the optional courses, checked again and offered
 
 - For a leader who has done everything (audit 158, F139). The optional courses are the deepest material we point to, yet they sat four taps from Today, under About the course. Their page said fourteen lessons, about four hours, and that we had not confirmed whether either course was free.
