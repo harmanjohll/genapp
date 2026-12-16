@@ -352,9 +352,10 @@ export async function weightFlow() {
     kb = got.reduce((a, [, n]) => a + n, 0) / 1024;
     if (!got.length) problems.push('no files were counted');
     // The line came down from 250 KB to 230 KB once the screens opened now and then took their styles with them
-    // (v0.60, audit 56, F57), so the next creep shows sooner.
-    if (kb > 230) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 230 KB line`);
-    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams)\.js|(scored|record|pictures|review|live)\.css)$/.test(u));
+    // (v0.60, audit 56, F57), so the next creep shows sooner. It came down to 210 KB once the plans and the showcase
+    // cards loaded only when opened (v0.143), from 229.7 to 202.3.
+    if (kb > 210) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 210 KB line`);
+    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams|plans|showcase|qr)\.js|(scored|record|pictures|review|live)\.css)$/.test(u));
     if (early.length) problems.push(`Today loads ${early.join(', ')}, which only their own screens use`);
     got.length = 0;
     await p.click('.card.next a[href="#/live"]');

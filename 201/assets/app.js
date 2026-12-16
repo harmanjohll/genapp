@@ -6,10 +6,8 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
 import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
-import { plans, wirePlans } from './plans.js';
 import { practice, wirePractice, loadPractice, furtherOpened } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
-import { showcase, show, wireShowcase, loadShowcase } from './showcase.js';
 import { keep, wireKeep, backupLine } from './keep.js';
 import { checks, wireChecks, loadChecks, tries, best, passMark } from './checks.js';
 import { toyKept } from './tries.js';
@@ -48,6 +46,12 @@ const reviewModule = lazy(() => import('./review.js'));
 const examplesModule = lazy(() => import('./examples.js'));
 const runsheetModule = lazy(() => import('./runsheet.js'));
 const recordModule = lazy(() => import('./record.js'));
+// The plans and the showcase cards load when opened (v0.143). Today needs only what they saved, from written.js.
+const plansModule = lazy(() => import('./plans.js'));
+const showcaseModule = lazy(() => import('./showcase.js'));
+const plans = async (rest, c) => (await plansModule()).plans(rest, c);
+const showcase = async (rest, c) => (await showcaseModule()).showcase(rest, c);
+const show = async (rest, c) => (await showcaseModule()).show(rest, c);
 // A plain meaning beside each special word, on the screens of course content (v0.83). Never on a leader's own
 // writing (journal, plans, showcase cards), the live room, or Words we use itself.
 const termsModule = lazy(() => import('./terms.js'));
@@ -149,10 +153,10 @@ async function render() {
   wire(name);
   if (name === 'journal') await journalModule().then((m) => m.wireJournal(main, ctx));
   if (name === 'slides') await slidesModule().then((m) => m.wireSlides(main, ctx));
-  if (name === 'plans') wirePlans(main);
+  if (name === 'plans') await plansModule().then((m) => m.wirePlans(main));
   if (name === 'practice') wirePractice(main);
   if (name === 'calendar') await wireCalendar(main, ctx);
-  if (name === 'showcase' || name === 'show') await wireShowcase(main);
+  if (name === 'showcase' || name === 'show') await showcaseModule().then((m) => m.wireShowcase(main));
   if (name === 'keep') wireKeep(main, ctx);
   if (name === 'reset') await resetModule().then((m) => m.wireReset(main));
   if (name === 'checks') await wireChecks(main, ctx);
@@ -242,7 +246,7 @@ async function today() {
   const todaysDecks = s.state === 'today' ? await decksFor(c) : [];
   const practiceLinks = await followThrough(g, day, s);
   const stage = showcaseStage(c);
-  const hasCard = stage && (await loadShowcase().catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
+  const hasCard = stage && (await showcaseModule().then((m) => m.loadShowcase()).catch(() => ({ stages: [] }))).stages.some((x) => x.day === stage);
   const cardLink = !hasCard ? ''
     : s.state === 'today' ? `<p><a href="#/show/${stage}">Show your showcase card</a></p>` : `<p><a href="#/showcase/${stage}">Get your showcase card ready</a></p>`;
   const cal = calendarState(g);

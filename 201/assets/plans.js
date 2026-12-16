@@ -6,11 +6,8 @@ import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, fields } from './md.js';
 import { loadSchedule, formatDate, text, showcaseDates } from './schedule.js';
 import { loadShowcase } from './showcase.js';
+import { PLAN_STATUS as STATUS, savedPlans, savePlans } from './written.js';
 
-const KEY = 'plans';
-const DAYS = ['30', '60', '90'];
-const STEPS = 3;
-const STATUS = { none: 'Not started', going: 'Under way', done: 'Done' };
 // A plan's actions are saved as steps; a leader reads actions, since a step is one of the five (v0.72).
 const ORDINAL = ['First action', 'Second action', 'Third action'];
 
@@ -25,25 +22,6 @@ async function loadStages() {
   return { intro, stages };
 }
 
-// Plans as saved, checked field by field. The journal's restore uses this too.
-export function cleanPlans(raw) {
-  const out = {};
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
-  for (const day of DAYS) {
-    const p = raw[day];
-    if (!p || typeof p !== 'object' || Array.isArray(p)) continue;
-    const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, STEPS)
-      .map((s) => ({ text: String((s && s.text) || '').trim().slice(0, 500), done: !!(s && s.done === true) }))
-      .filter((s) => s.text);
-    const goal = String(p.goal || '').trim().slice(0, 2000);
-    if (!goal && !steps.length) continue;
-    out[day] = { goal, steps, status: Object.hasOwn(STATUS, p.status) ? p.status : 'none', updated: String(p.updated || '').slice(0, 40) };
-  }
-  return out;
-}
-
-export const savedPlans = () => cleanPlans(store.get(KEY, {}));
-const savePlans = (plans) => store.set(KEY, cleanPlans(plans));
 
 // A showcase in the leader's group named "day 30" or "day 90" gives that stage a date.
 async function groupShowcaseDates() {

@@ -8,8 +8,7 @@
 import { store } from './store.js';
 import { esc } from './md.js';
 import { formatDate } from './schedule.js';
-import { savedPlans, cleanPlans } from './plans.js';
-import { savedShowcase, cleanShowcase } from './showcase.js';
+import { savedPlans, cleanPlans, savedShowcase, cleanShowcase } from './written.js';
 import { tries, mergeTries } from './checks.js';
 import { toyKept } from './tries.js';
 
