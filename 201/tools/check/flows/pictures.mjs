@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { APP, pass, fail } from '../lib.mjs';
+import { APP, pass, fail, DATES, dayAfter } from '../lib.mjs';
 import { newContext, axeScan, openScreen, arrive, base } from '../env.mjs';
 
 // Pictures: each builds a step at a time, back and forward, and the schema counts what this phone holds (v0.42).
@@ -452,6 +452,14 @@ export async function aheadFlow() {
     ['#/toys/data', 'assets/toys.js', ['content/toys.md', 'content/moves.md', 'assets/terms.js', 'content/words.md']],
     ['#/slides/move3/2', 'assets/slides.js', ['content/sessions/index.md', 'content/sessions/move3.md']],
     ['#/slides/move3/2', 'assets/diagrams.js', ['content/diagrams.md']],
+    // The mind map and the course at a glance ask for their pages beside their own module, and the step decks beside
+    // the slides module (v0.157, audit 153's round): they waited a round for each.
+    ['#/minds/move3', 'assets/minds.js', ['content/minds.md', 'content/moves.md', 'content/schedule.md', 'content/toys.md', 'content/checks.md', 'content/diagrams.md']],
+    ['#/minds/move3', 'assets/slides.js', ['content/sessions/move1.md', 'content/sessions/move3.md']],
+    ['#/map', 'assets/map.js', ['content/map.md', 'content/schedule.md', 'content/moves.md', 'content/runsheet.md', 'content/sessions/index.md', 'content/toys.md', 'content/checks.md', 'content/practice.md', 'content/minds.md', 'content/diagrams.md']],
+    ['#/map', 'assets/slides.js', ['content/sessions/move1.md', 'content/sessions/move5.md']],
+    // Today between sessions offers the slides just held (v0.155): it asks for the deck list beside the schedule.
+    [`?on=${dayAfter(DATES.chats[1])}#/today`, 'content/schedule.md', ['content/sessions/index.md']],
   ];
   const seen = new Map();
   for (const at of [...new Set(cases.map((c) => c[0]))]) {
@@ -472,7 +480,7 @@ export async function aheadFlow() {
       });
       cdp.on('Network.loadingFinished', (e) => { const path = ids.get(e.requestId); if (path && !done.has(path)) done.set(path, e.timestamp); });
       await arrive(p, `${base}/201/${at}`);
-      await p.waitForSelector(`main[data-drawn="${at}"]`, { timeout: 30000 });
+      await p.waitForSelector(`main[data-drawn="${at.slice(at.indexOf('#'))}"]`, { timeout: 30000 });
       await p.waitForTimeout(300);
       const twice = [...new Set(all.filter((u, i) => all.indexOf(u) !== i))];
       if (twice.length) problems.push(`${at} asks for ${twice.join(', ')} more than once`);
@@ -495,7 +503,7 @@ export async function aheadFlow() {
       else held++;
     }
   }
-  const name = `flow     a toy problem or a slide asks for its files beside its module on slow wifi: ${held} files, none twice`;
+  const name = `flow     a toy problem, a slide, a mind map, the course at a glance and Today ask for their files beside their module on slow wifi: ${held} files, none twice`;
   if (problems.length) fail(name, problems);
   else pass(name);
 }

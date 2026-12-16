@@ -9,8 +9,8 @@
 // Every part links to the screen it stands for, and each drawing has its parts in words below it.
 
 import { esc, inline, render as renderMd, sections, table } from './md.js';
-import { loadSchedule, formatDate, moveLabel, showcaseStage, text } from './schedule.js';
-import { loadDecks, loadDeck } from './slides.js';
+import { loadSchedule, formatDate, moveLabel, showcaseStage, text, loadDecks } from './schedule.js';
+import { loadDeck } from './slides.js';
 import { loadToys } from './toys.js';
 import { loadDiagrams, pictureFigure } from './diagrams.js';
 import { loadChecks } from './checks.js';

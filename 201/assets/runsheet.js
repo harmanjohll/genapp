@@ -3,7 +3,7 @@
 // next session in the schedule opens at the top; the others fold below, one line each. #/read/runsheet/day2 opens a
 // given format instead, so a facilitator can send a colleague straight to it.
 import { esc, inline, render as renderMd, sections } from './md.js';
-import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays } from './schedule.js';
+import { loadSchedule, text, todayISO, formatDate, daysBetween, inDays, decksFor } from './schedule.js';
 
 // One key for a format, from a run sheet heading or a session's name: Day 1: moves 1 and 2 and Day 1 are day1,
 // A coffee chat and Chat 3 are chat, any showcase is showcase, and Chat 1, the opening, is opening (v0.97).
@@ -44,7 +44,7 @@ const deckName = (d) => { const m = d.code.match(/^move(\d+)$/); return m ? `Ste
 async function beforeList(data, today, key, general) {
   const session = dated(data, today).filter((x) => formatKey(x.name) === key).sort((a, b) => a.date.localeCompare(b.date))[0];
   if (!session) return '';
-  const { decksFor, loadDeck } = await import('./slides.js');
+  const { loadDeck } = await import('./slides.js');
   const items = general.map((t) => `<li>${inline(t)}</li>`);
   const decks = await decksFor(session).catch(() => []);
   const loaded = await Promise.all(decks.map((d) => loadDeck(d.code).catch(() => null)));   // together, so a slow line waits once

@@ -9,7 +9,8 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
-import { loadDecks, loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill, carryOn } from './slides.js';
+import { loadDecks } from './schedule.js';
+import { loadDeck, slideArticle, wireSlides, revealAnswer, answerLine, answerPill, carryOn } from './slides.js';
 import { joinRoom, RELAY, newCode, newId, isId, normCode, checkRelay } from './sync.js';
 import { qrSvg } from './qr.js';
 import { savedMap, saveMap, relayMap, validMap, namesFor, mapHtml, MOST_TABLES, MOST_HELPERS } from './tablemap.js';

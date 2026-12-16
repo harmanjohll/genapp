@@ -1,7 +1,7 @@
 // Reads content/schedule.md and content/moves.md, and works out what a leader sees today.
 // Dates are compared as Singapore calendar days.
 
-import { sections, fields, table } from './md.js';
+import { sections, fields, table, render as renderMd } from './md.js';
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
 
@@ -140,4 +140,39 @@ export function showcaseDates(sessions) {
 export function showcaseStage(session) {
   if (!session || !/showcase/i.test(session.name)) return '';
   return (session.name.match(/\bday (30|60|90)\b/i) || [])[1] || '';
+}
+
+// ---------- decks ----------
+// The list of decks, which decks a session runs, and how much a leader reads on one. They live here, beside the
+// sessions, so Today can name a session's slides without the slides module (v0.157, audit 153's round): on slow
+// wifi, Today between sessions waited on that module, then the list, then the decks.
+
+export async function loadDecks() {
+  const src = await text('content/sessions/index.md');
+  const page = renderMd(src, 'sessions');
+  const decks = [...src.matchAll(/^\s*[-*]\s+\[([^\]]+)\]\(([a-z0-9_]+)\.md\)(?:\s*[:,]\s*(.*))?$/gm)]
+    .map(([, title, code, meta]) => ({ title, code, meta: meta || '' }));
+  return { page, decks };
+}
+
+// The decks for a session: one per move it works on, if that deck is written, after any deck that is not
+// a move's and whose label is a word in the session's name (the opening deck, for "Chat 1: opening").
+// A session that works on a move ends with build time (v0.31): a full day's afternoon, or a coffee chat's last half hour.
+const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const BUILD = 'build';
+export async function decksFor(session) {
+  if (!session) return [];
+  const { decks } = await loadDecks().catch(() => ({ decks: [] }));
+  const named = decks.filter((d) => !/^move\d+$/.test(d.code) && d.code !== BUILD && d.meta && new RegExp(`\\b${escRe(d.meta.trim())}\\b`, 'i').test(session.name));
+  const byMove = session.moves.map((m) => decks.find((d) => d.code === `move${m.n}`));
+  const build = byMove.some(Boolean) ? decks.filter((d) => d.code === BUILD) : [];
+  return [...named, ...byMove, ...build].filter(Boolean);
+}
+
+// What a leader reads on a deck's slides, in words: everything above each slide's Notes, less the lines that set a
+// timer, draw a picture or name an answer. Today gives a session just held a reading time from it (v0.155).
+export function slideWords(src) {
+  return String(src || '').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1)
+    .map((c) => c.split(/^Notes:/m)[0].split('\n').filter((l) => !/^(Time|Picture|Answer):/.test(l)).join(' '))
+    .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 }

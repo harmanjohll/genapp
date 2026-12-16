@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.157 (16 Dec 2026): Today, the mind maps and the course at a glance open sooner on slow wifi
+
+- For a leader on slow wifi between meetings (audit 153's round). Timed live at 400 kilobits a second, Today between sessions took 4.9 seconds, from 4.1 before v0.155. Its line for the session just held waited on the slides module, then the list of decks, then the decks, one after another.
+- The mind map took 5.6 seconds and the course at a glance 6.0, the slowest screens we time. Each asked for its pages only once its own code had arrived, and for the step decks a round after that.
+- Now the list of decks, and the reading time of a deck, live beside the sessions they serve, so Today never loads the slides module. With a group picked, Today asks for the list of decks beside the schedule.
+- The mind maps and the course at a glance ask for their pages beside their own code, and for the step decks as soon as the list of decks is in, as toy problems and slides have since v0.146.
+- On our check server's slow line, the course at a glance opens in 4.3 seconds, from 4.8, and a mind map in 3.8, from 4.3. Today on Day 1 loads 189 KB before a tap, from 208, against a line of 210.
+- The flow from v0.146 now also wants each page of the mind map, the course at a glance and Today asked for before the module it once waited on arrives. It failed on v0.156 for the mind map and the course at a glance. The weight flow now fails if Today loads the slides module, as it did on v0.156.
+
+Try it: #/map
+
 ## v0.156 (16 Dec 2026): did the handover save time, once the check is counted?
 
 - For the sceptic in the room (audit 153's round). Their first question is whether AI saves any time at all. Step 3 has us hand work to an agent and keep the check, and nothing let us practise counting that check in a claim of time saved.
