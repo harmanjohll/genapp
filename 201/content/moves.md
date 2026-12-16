@@ -10,7 +10,7 @@ Each step answers one human question. Every session works on one or two of them,
 
 Name: Root
 Question: What must stay human, and what is safe?
-Covers: Our values, the data line, and guardrails. Where AI stops and our judgement starts. National context: MOE's 4 Learns.
+Covers: Our values, the data line, and guardrails. Where AI stops and our judgement starts. National context: MOE's four Learns, and its rules for pupils.
 By day: 30
 
 ## Step 2

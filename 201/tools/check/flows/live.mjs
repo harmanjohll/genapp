@@ -8,7 +8,13 @@ import { base, wss, relay, newContext, axeScan, openScreen, arrive } from '../en
 
 // ---------- live: a facilitator, one real phone, and 100 simulated phones ----------
 
+// Step 1's deck and step 2's, read from their files, so a slide added to either moves this flow with it (v0.166).
+const deckSlides = (code) => readFileSync(join(APP, `content/sessions/${code}.md`), 'utf8').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim());
+
 export async function liveFlow() {
+  const M1 = deckSlides('move1').length;
+  const OUT = deckSlides('move1').findIndex((c) => /^## Walking out/m.test(c)) + 1;
+  const M2 = deckSlides('move2').length;
   const problems = [];
   const errs = [];
   const watch = (page, who) => {
@@ -68,13 +74,13 @@ export async function liveFlow() {
     // The big screen opens from the console, shows the join code, follows, and is not counted as a phone.
     await openScreen(sp, `${await hp.getAttribute('a[href^="#/screen/"]', 'href')}`);
     if (decodeQr(await sp.$eval('svg.qr', (el) => el.outerHTML)) !== link) problems.push('the screen\'s QR code does not open the room');
-    await until(async () => /Showing room \w+\. Slide 1 of 12: We draw the line/.test(await screenStatus()), 5000, 'the screen did not reach slide 1');
+    await until(async () => new RegExp(`Showing room \\w+\\. Slide 1 of ${M1}: We draw the line`).test(await screenStatus()), 5000, 'the screen did not reach slide 1');
     await new Promise((r) => setTimeout(r, 600));
     if (!/1 phone in the room/.test(await hostStatus())) problems.push('the console counted the screen as a phone');
 
     // Slide 2 hears back from school (v0.30); the room moves on from it to the walking in poll.
     await hp.click('[data-go="1"]');
-    await until(async () => /Slide 2 of 12: What happened when we tried it at school/.test(await phoneStatus()), 5000, 'the phone did not reach slide 2');
+    await until(async () => new RegExp(`Slide 2 of ${M1}: What happened when we tried it at school`).test(await phoneStatus()), 5000, 'the phone did not reach slide 2');
 
     // Next on the console: the phone follows to the poll, and answers it.
     // A screen reader user reading the slide is taken to the new title, and the status line says it.
@@ -83,8 +89,8 @@ export async function liveFlow() {
     await pp.waitForSelector('[data-poll]', { timeout: 5000 });
     const focused = await pp.evaluate(() => (document.activeElement?.matches('#live-slide h1') ? document.activeElement.textContent : ''));
     if (!/^Walking in/.test(focused)) problems.push('a slide change lost the place of a reader who was on the slide');
-    await until(async () => /Slide 3 of 12: Walking in/.test(await phoneStatus()), 3000, 'the status line does not say the new slide\'s title');
-    await until(async () => /Slide 3 of 12/.test(await screenStatus()), 5000, 'the screen did not reach slide 3');
+    await until(async () => new RegExp(`Slide 3 of ${M1}: Walking in`).test(await phoneStatus()), 3000, 'the status line does not say the new slide\'s title');
+    await until(async () => new RegExp(`Slide 3 of ${M1}`).test(await screenStatus()), 5000, 'the screen did not reach slide 3');
     if (await sp.locator('#live-slide input').count()) problems.push('the screen shows answer buttons');
     if (!/Please answer on your phone/.test(await sp.textContent('#live-slide'))) problems.push('the screen does not ask the room to answer on their phones');
     await pp.click('.poll .choice >> nth=1');
@@ -178,7 +184,7 @@ export async function liveFlow() {
     // The facilitator reloads: same room, same slide, answers kept, phones counted again.
     await arrive(hp, null);
     await hp.waitForSelector('[data-go]');
-    if ((await hp.textContent('.slide-count')).trim() !== '5 of 12') problems.push('a reload lost the console\'s place');
+    if ((await hp.textContent('.slide-count')).trim() !== `5 of ${M1}`) problems.push('a reload lost the console\'s place');
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after a reload, the console did not count the phones again');
     const kept = await hp.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('201:host')).votes['move1/3'] || {}).length);
     if (kept !== total) problems.push(`after a reload the console holds ${kept} answers, want ${total}`);
@@ -186,7 +192,7 @@ export async function liveFlow() {
     // Walking out: the same question as walking in, so the console, the phones and the screen show both side by side.
     const next = async (n) => {
       await hp.click('[data-go="1"]');
-      await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of 12`);
+      await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `${n} of ${M1}`);
     };
     const face = async (pg, sel) => ((await pg.textContent(sel).catch(() => '')) || '').trim();
     const secs = (t) => { const m = t.match(/(\d+):(\d\d)/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
@@ -200,7 +206,7 @@ export async function liveFlow() {
     await until(async () => /left for this task/.test(await face(sp, '#screen-timer')), 5000, 'the screen did not show the timer');
     { const v = secs(await face(sp, '#screen-timer')); if (v < 110 || v > 120) problems.push(`the screen's timer reads ${v} seconds, want about 120`); }
     for (const [pg, who] of [[sp, 'the screen'], [hp, 'the console']]) problems.push(...(await axeScan(pg)).map((x) => `axe on ${who} with the timer running: ${x}`));
-    await until(async () => /Slide 8 of 12/.test(await phoneStatus()), 5000, 'the phone did not reach slide 8');
+    await until(async () => new RegExp(`Slide 8 of ${M1}`).test(await phoneStatus()), 5000, 'the phone did not reach slide 8');
     if (await pp.locator('.timer-left, .timer-up, .timer-box, #screen-timer').count()) problems.push('a phone shows the timer');
     if (/Time: 2 minutes/.test(await pp.textContent('main'))) problems.push('the Time line shows on the phone\'s slide');
     await hp.click('[data-timer-add]');
@@ -229,21 +235,21 @@ export async function liveFlow() {
     if (await hp.locator('.timer-box').count()) problems.push('a finished timer stayed after moving on');
     await until(async () => !(await sp.isVisible('#screen-timer')), 5000, 'the screen kept a finished timer after the facilitator moved on');
     await until(async () => new RegExp(`${total} phones in the room`).test(await hostStatus()), 10000, 'after the timer reloads, the console did not count the phones again');
-    await next(11);
-    await until(async () => /Slide 11 of 12/.test(await phoneStatus()), 5000, 'the phone did not reach slide 11');
+    for (let n = 11; n <= OUT; n++) await next(n);
+    await until(async () => new RegExp(`Slide ${OUT} of ${M1}`).test(await phoneStatus()), 5000, `the phone did not reach slide ${OUT}, walking out`);
     await pp.click('.poll .choice >> nth=2');
     const expected9 = [0, 0, 1];
     for (const [i, sim] of sims.entries()) {
       const c = i < 60 ? 2 : 1;
       expected9[c]++;
-      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: 11, c });
+      sim.conn.send({ t: 'vote', v: sim.v, deck: 'move1', n: OUT, c });
     }
     await until(async () => (await hp.textContent('.compare tfoot td:last-child').catch(() => '')).trim() === String(total), 10000, 'the console did not count the walking out answers');
     const cols = await hp.$$eval('.compare tbody tr', (rows) => rows.map((r) => [...r.querySelectorAll('.result-count')].map((e) => Number(e.textContent.split(',')[0]))));
     if (cols.map((c) => c[0]).join() !== expected.join()) problems.push(`the console's walking in column reads ${cols.map((c) => c[0]).join()}, want ${expected.join()}`);
     if (cols.map((c) => c[1]).join() !== expected9.join()) problems.push(`the console's walking out column reads ${cols.map((c) => c[1]).join()}, want ${expected9.join()}`);
     await hp.click('[data-show]');
-    await until(() => sims.every((x) => x.states.some((s) => s.m.n === 11 && s.m.before?.n === 3 && s.m.before.tally.join() === expected.join())), 10000, 'not every phone got both sets of results');
+    await until(() => sims.every((x) => x.states.some((s) => s.m.n === OUT && s.m.before?.n === 3 && s.m.before.tally.join() === expected.join())), 10000, 'not every phone got both sets of results');
     await pp.waitForSelector('.compare', { timeout: 5000 });
     if (!/You answered Fairly sure on slide 3, and Sure now/.test(await pp.textContent('.results'))) problems.push('the phone does not show its own two answers');
     await sp.waitForSelector('.compare', { timeout: 5000 });
@@ -290,7 +296,7 @@ export async function liveFlow() {
     await until(async () => /Copied/.test(await hp.textContent('#copy-status')), 3000, 'copying the results gave no message');
     const copied = await hp.evaluate(() => navigator.clipboard.readText());
     const line = (opt, c) => `${opt}: ${c} (${Math.round((c / total) * 100)}%)`;
-    for (const want of [`Room ${code}`, 'Slide 3. Walking in', line('Fairly sure', expected[1]), 'Slide 11. Walking out', line('Sure', expected9[2]), `${total} answers`]) {
+    for (const want of [`Room ${code}`, 'Slide 3. Walking in', line('Fairly sure', expected[1]), `Slide ${OUT}. Walking out`, line('Sure', expected9[2]), `${total} answers`]) {
       if (!copied.includes(want)) problems.push(`the copied results lack "${want}"`);
     }
     await hp.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('not allowed')); });
@@ -304,26 +310,26 @@ export async function liveFlow() {
     // and the reload above was moments ago, so the warning can take up to its ten second refresh.
     const outsider = joinRoom({ code, role: 'phone', url: relay });
     await until(() => outsider.ready, 5000, 'the outsider never connected');
-    for (let i = 0; i < 60; i++) outsider.send({ t: 'vote', v: `outsider${String(i).padStart(2, '0')}`, deck: 'move1', n: 11, c: 0 });
+    for (let i = 0; i < 60; i++) outsider.send({ t: 'vote', v: `outsider${String(i).padStart(2, '0')}`, deck: 'move1', n: OUT, c: 0 });
     await until(async () => /someone outside may have our code/.test(await hp.textContent('#host-warn')), 15000, `60 answers from outside raised no warning on the console: "${await hp.textContent('#host-warn')}"`);
     if (!new RegExp(`^${total + 60} answers on this poll, from ${total} phones in the room`).test((await hp.textContent('#host-warn')).trim())) problems.push(`the console's warning reads "${await hp.textContent('#host-warn')}"`);
     outsider.close();
 
     // The last slide offers the next slides; carrying on keeps the room and its code, and everyone follows.
     if (await hp.locator('[data-next-deck]').count()) problems.push('the next slides are offered before the last slide');
-    await next(12);
+    await next(M1);
     if (!/Carry on with the next slides: What could this do for me\?/.test(await hp.textContent('[data-next-deck="move2"]'))) problems.push('the last slide does not offer the next slides');
     if ((await hp.textContent('[data-next-deck="build"]').catch(() => '')).trim() !== 'Or go to the build time slides') problems.push('the last slide does not offer the build time slides');
     const t1 = Date.now();
     await hp.click('[data-next-deck="move2"]');
-    await hp.waitForFunction(() => document.querySelector('.slide-count')?.textContent.trim() === '1 of 12');
+    await hp.waitForFunction((want) => document.querySelector('.slide-count')?.textContent.trim() === want, `1 of ${M2}`);
     if ((await hp.textContent('.room-code')).trim() !== code) problems.push('carrying on changed the room code');
-    await until(async () => /Slide 1 of 12/.test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
-    await until(async () => /Slide 1 of 12/.test(await screenStatus()), 5000, 'the screen did not follow to the next slides');
+    await until(async () => new RegExp(`Slide 1 of ${M2}`).test(await phoneStatus()), 5000, 'the phone did not follow to the next slides');
+    await until(async () => new RegExp(`Slide 1 of ${M2}`).test(await screenStatus()), 5000, 'the screen did not follow to the next slides');
     await until(() => sims.every((x) => x.states.some((s) => s.at >= t1 && s.m.deck === 'move2' && s.m.n === 1)), 10000, 'not every phone followed to the next slides');
     await hp.click('[data-copy-results]');
     await until(async () => { const t = await hp.inputValue('#copy-fallback textarea').catch(() => ''); return t.includes('What could this do for me?'); }, 3000, 'the results do not include the next slides');
-    if (!(await hp.inputValue('#copy-fallback textarea')).includes('Slide 11. Walking out')) problems.push('after carrying on, the results lost the first slides');
+    if (!(await hp.inputValue('#copy-fallback textarea')).includes(`Slide ${OUT}. Walking out`)) problems.push('after carrying on, the results lost the first slides');
 
     // Close the room: phones and the screen say so.
     let asked = '';
