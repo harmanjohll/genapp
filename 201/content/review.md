@@ -231,6 +231,7 @@ Needed: step 1
 - New in v0.85. Before the first session, Today now offers the first toy problem, since it takes five minutes and needs no account. Is that the first thing you would hand a leader, weeks before we meet?
 - New in v0.125. Once a leader has done every step, Today offers two ways to keep going: pass a toy problem to a colleague, as step 5 at work, and read a case. Are those the right two?
 - New in v0.156. A fifteenth toy problem, A3, Did the handover save time, once the check is counted?, judges a Vice Principal's note on time saved (audit 153). Is about an hour a week, from two, a fair picture of a first handover?
+- New in v0.162. A sixteenth toy problem, C2, What may the agent reach?, sorts ten things an open house agent might reach into Let it reach, Only a copy, and Keep it out (audit 158's round). It draws on step 4's slide on the deleted database, and likens the agent to a relief teacher who gets a spare worksheet but never the markbook. Does it hold the line where you would hold it?
 
 ## sessions/index.md
 
