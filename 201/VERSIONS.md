@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.154 (16 Dec 2026): done it already? Tick it off
+
+- For a leader who did a practice task in another tab, or over days while a colleague tested their tool (audit 153, F134). The tick that earns a step on the certificate sat three to four and a half screens down its task. Coming back through Today, we landed at the top and scrolled past every step to find it.
+- Now Today's line for each task ends "Done it already? Tick it off". It opens the task at its last card, When is it done?, with the bar for done in sight and the focus on the tick.
+- Arriving there, a screen reader starts at the tick, so the tick names its task, and points to what done means. On the task's own address it reads as before.
+- Audit 153 ships with this version. It leads with the time poor sceptic, and plans v0.155 to v0.158.
+
+Try it: #/practice/move5/done
+
 ## v0.153 (16 Dec 2026): a count in words is held to what the page holds
 
 - Nothing a leader sees changes.

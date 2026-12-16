@@ -980,3 +980,11 @@ Now: Holds.
 A check that tests a rule on the course's own pages runs out of cases as the course settles: each page Harman approves takes one away. Then the check fails while the app is right, and a maintainer either chases a fault that is not there or loosens the check until it tests nothing. Audit 148 saw this on approving pages (F130).
 
 From v0.149, the review flow serves every page as a draft while it tests the list's rules, and checks the count of approved pages apart: on the pages as they are, with all but the schedule approved, and with every page approved. With every page approved, a line slipped on step 5's deck must still be named. The same holds for any new check: when a rule needs a draft or a date, the check makes its own, as the date checks have since v0.115 (107). The questions waiting still come from `content/review.md`. When answered ones leave it and fewer remain than a rule needs, the flow says so in those words, and should then make its own. Security: no change.
+
+## 119. Audit 153, and the order after it (16 Dec 2026, Claude)
+
+Now: A plan for its round.
+
+Audit 153 led with the time poor sceptic: a leader who has not yet seen AI save them an hour, with ten minutes between meetings. Today puts its first thing to tap on the first screen on every date we tried, and names the time of every offer. The tick that earns a step on the certificate sits three to four and a half screens down its task, and steps 4 and 5 are done over days, so a leader comes back to find it (F134). Called away from a session, a leader finds no word of it on Today afterwards, and the slides wait two taps away (F135). The evidence of time saved shows only in step 5's deck; where else it belongs is Harman's call, so we ask (F136).
+
+The order: v0.154 opens a task at its tick from Today, with this audit. v0.155 offers the slides of the session just held, between sessions. v0.156 adds a toy problem on time saved, once the checking is counted. v0.157 takes what the round finds. v0.158 is kept for Harman's answers. Then audit 158, led by the keen early adopter. Security: no change; nothing new leaves the phone.
