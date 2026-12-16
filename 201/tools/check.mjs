@@ -53,7 +53,7 @@ if (process.argv.includes('--content')) report(`The content checks: all ${result
 const { pages } = timed(await import('./check/pages.mjs'));
 const { close } = await import('./check/env.mjs');
 const { flows, termsFlow, passFlow, examplesFlow } = timed(await import('./check/flows/leader.mjs'));
-const { pptxFlow, focusBarFlow, helpersFlow } = timed(await import('./check/flows/slides.mjs'));
+const { pptxFlow, focusBarFlow, helpersFlow, carryOnFlow } = timed(await import('./check/flows/slides.mjs'));
 const { reviewFlow, runsheetFlow } = timed(await import('./check/flows/review.mjs'));
 const { checksFlow, toysFlow, ladderFlow, recordFlow, certificateFlow, halfwayFlow } = timed(await import('./check/flows/scored.mjs'));
 const { diagramsFlow, mapFlow, mindsFlow, drawnTextFlow, spacingFlow, largeTextFlow, openingFlow, slowLineFlow, aheadFlow } = timed(await import('./check/flows/pictures.mjs'));
@@ -68,6 +68,7 @@ try {
   await pptxFlow();
   await focusBarFlow();
   await helpersFlow();
+  await carryOnFlow();
   await reviewFlow();
   await runsheetFlow();
   await checksFlow();

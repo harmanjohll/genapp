@@ -15,6 +15,7 @@
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
 import { loadSchedule, todayISO, text, loadDecks, BUILD } from './schedule.js';
+import { loadPractice } from './practice.js';
 
 const deckCache = new Map();
 
@@ -121,6 +122,23 @@ export function carryOn(decks, code) {
   return { next, build: next && next.code === BUILD ? null : build };
 }
 
+// Read alone, the last slide of a deck carries on (v0.160, audit 158, F138). It offers the next deck in the list's
+// order, as the console does, so reading ahead or catching up no longer goes back through Today. For a step, it
+// offers that step's practice task too, with its time, until this phone has tried it.
+const triedOn = (n) => /^\d{4}-\d{2}-\d{2}$/.test((store.get('practice', {}) || {})[n] || '');
+async function carryOnLine(decks, code) {
+  const { next } = carryOn(decks, code);
+  const n = Number((code.match(/^move(\d+)$/) || [])[1]) || 0;
+  const task = n && !triedOn(n) ? (await loadPractice().catch(() => ({ tasks: [] }))).tasks.find((t) => t.move === n) : null;
+  const time = task ? (task.time || 'About 15 minutes').replace(/^./, (c) => c.toLowerCase()) : '';
+  const read = next ? `<a href="#/slides/${esc(next.code)}/1">the slides for ${esc(next.meta || next.title)}</a>` : '';
+  const tryIt = task ? `<a href="#/practice/move${n}">step ${n}'s practice task</a>` : '';
+  if (read && tryIt) return `<p class="carry-on">Read on with ${read}, or try ${tryIt} first, ${esc(time)}.</p>`;
+  if (read) return `<p class="carry-on">Read on with ${read}.</p>`;
+  if (tryIt) return `<p class="carry-on">Next, try ${tryIt}, ${esc(time)}.</p>`;
+  return '';
+}
+
 // ---------- screens ----------
 
 export async function slides(rest, ctx) {
@@ -140,6 +158,7 @@ export async function slides(rest, ctx) {
   return `
     ${/provisional/i.test(deck.fields.status || '') ? '<p class="tag">Draft</p>' : ''}
     ${slideArticle(deck, n)}
+    ${n === total ? await carryOnLine(decks, code) : ''}
     <nav class="slide-nav" aria-label="Slides">
       ${prev ? `<a class="button quiet" href="${prev}" data-key="prev">Back</a>` : '<a class="button quiet" href="#/slides">All slides</a>'}
       <span class="slide-count">${n} of ${total}</span>
