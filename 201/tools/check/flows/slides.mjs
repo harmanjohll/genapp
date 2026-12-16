@@ -194,7 +194,7 @@ export async function focusBarFlow() {
 const ASKS_HELPERS = /\bhelpers,\s/i;
 // Every such sentence in a deck file, with its slide's number, read here without the app's parser: in the slide and in
 // its notes, but not in a Before line, which is the facilitator's to set up. A sentence in brackets loses them.
-export function asksIn(src) {
+function asksIn(src) {
   return src.replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).flatMap((chunk, i) => chunk.split('\n')
     .filter((l) => !/^(Before|Time|Answer|Picture):/.test(l) && !/^##\s/.test(l)).join(' ')
     .replace(/\b(Notes|Talk|Task):\s*/g, ' ')
@@ -278,6 +278,57 @@ export async function helpersFlow() {
     }
   }
   const flowName = `flow     one screen gathers what the slides ask of table helpers: the ${asks} asks in the decks, in their order, each linked to its slide, and decks of its own`;
+  if (problems.length) fail(flowName, [...new Set(problems)]);
+  else pass(flowName);
+}
+
+// ---------- the last slide carries on (v0.160, audit 158, F138) ----------
+
+// Read alone, the last slide of a deck offers the next deck in the list's order, as the console does, and for a step,
+// its practice task with its time until this phone has tried it. Build time ends a session, so it offers neither, and
+// nor does the last deck. Any other slide offers nothing, since Next is already there.
+export async function carryOnFlow() {
+  const problems = [];
+  const index = readFileSync(join(APP, 'content/sessions/index.md'), 'utf8');
+  const decks = [...index.matchAll(/^\s*[-*]\s+\[([^\]]+)\]\(([a-z0-9_]+)\.md\)(?:\s*[:,]\s*(.*))?$/gm)].map(([, title, code, meta]) => ({ title, code, meta: (meta || '').trim() }));
+  const count = (code) => readFileSync(join(APP, `content/sessions/${code}.md`), 'utf8').split(/^---[ \t]*$/m).slice(1).filter((c) => c.trim()).length;
+  const practice = readFileSync(join(APP, 'content/practice.md'), 'utf8');
+  const timeOf = (n) => (practice.match(new RegExp(`^Step:\\s*${n}\\s*\\nTime:\\s*(.+)$`, 'm')) || [])[1]?.trim().toLowerCase() || '';
+  let seen = 0;
+  for (const tried of [false, true]) {
+    const ctx = await newContext({ viewport: { width: 390, height: 844 } });
+    if (tried) await ctx.addInitScript(() => localStorage.setItem('201:practice', JSON.stringify({ 1: '2027-01-10', 2: '2027-01-11', 3: '2027-01-12', 4: '2027-01-13', 5: '2027-01-14' }))); // not a session date
+    const p = await ctx.newPage();
+    try {
+      for (const [i, d] of decks.entries()) {
+        const total = count(d.code);
+        const next = d.code === 'build' ? null : decks[i + 1] || null;
+        const step = (d.code.match(/^move(\d+)$/) || [])[1];
+        await openScreen(p, `#/slides/${d.code}/${total}`);
+        seen++;
+        const got = await p.evaluate(() => {
+          const line = document.querySelector('main .carry-on');
+          return line ? { text: line.textContent.replace(/\s+/g, ' ').trim(), hrefs: [...line.querySelectorAll('a')].map((a) => a.getAttribute('href')) } : null;
+        });
+        const want = [...(next ? [`#/slides/${next.code}/1`] : []), ...(step && !tried ? [`#/practice/move${step}`] : [])];
+        const label = `${d.code}, last slide${tried ? ', every task tried' : ''}`;
+        if (!want.length) { if (got) problems.push(`${label}: offers "${got.text}", where nothing should follow`); continue; }
+        if (!got) { problems.push(`${label}: offers nothing to carry on to`); continue; }
+        if (JSON.stringify(got.hrefs) !== JSON.stringify(want)) problems.push(`${label}: links ${JSON.stringify(got.hrefs)}, not ${JSON.stringify(want)}`);
+        if (next && !got.text.includes(next.meta || next.title)) problems.push(`${label}: does not name the next deck, ${next.meta || next.title}`);
+        if (step && !tried && !got.text.includes(timeOf(step))) problems.push(`${label}: does not give the practice task's time, ${timeOf(step)}`);
+        if (total > 1 && !tried) {
+          await openScreen(p, `#/slides/${d.code}/1`);
+          if (await p.$('main .carry-on')) problems.push(`${d.code}, slide 1: offers to carry on before the last slide`);
+        }
+      }
+    } catch (e) {
+      problems.push(`stopped: ${e.message.split('\n')[0]}`);
+    } finally {
+      await ctx.close();
+    }
+  }
+  const flowName = `flow     the last slide of each deck, read alone, offers the next deck and the step's practice task until it is tried: ${seen} last slides`;
   if (problems.length) fail(flowName, [...new Set(problems)]);
   else pass(flowName);
 }

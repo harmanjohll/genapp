@@ -2,6 +2,14 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.160 (16 Dec 2026): the last slide of a deck carries on
+
+- For a leader reading ahead, or catching up on a session they missed (audit 158, F138). Read on a phone, every deck ended with Back and Done, and Done went to Today. The next deck was four taps away, through Menu and Session slides, and no last slide named the step's practice task.
+- Now the last slide of a deck, read alone, offers the next deck in the order of Session slides, as the console does in a live room. A step's last slide also offers its practice task, with its time, until this phone has tried it. Build time ends a session, so it offers neither, and nor does the showcase.
+- A new flow opens the last slide of every deck, with nothing tried and then with every task tried, and wants exactly those links; it failed on v0.159 on all twelve that should offer something. It also wants nothing offered before the last slide.
+
+Try it: #/slides/move1/12
+
 ## v0.159 (16 Dec 2026): what the slides ask of table helpers, on one screen
 
 - For a leader asked to help at a table (audit 158, F137, led by the keen early adopter). The decks ask nine things of table helpers, and six of those sat only in the facilitator's notes, which no phone shows. A helper heard them only if they were read aloud, in a room of eighty.
