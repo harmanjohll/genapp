@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.156 (16 Dec 2026): did the handover save time, once the check is counted?
+
+- For the sceptic in the room (audit 153's round). Their first question is whether AI saves any time at all. Step 3 has us hand work to an agent and keep the check, and nothing let us practise counting that check in a claim of time saved.
+- Now a fifteenth toy problem, A3, Did the handover save time, once the check is counted?, gives a Vice Principal's note on the weekly staff bulletin, handed to an agent. We mark the lines that are unfair to the people reading it: the agent's four minutes counted as ours, set up left out, one quiet week taken for a term, and a plan to drop the check.
+- The lines that stay are the honest ones: the check and the fixes counted, the time moved onto heads of department counted, the work kept on Pair, and a modest claim with a date to look again. It links back to step 3's slide 10.
+- A content check holds the toy to four lines to change and keeps those six as fine. It failed with the plan to drop the check turned to fine.
+
+Try it: #/toys/hours
+
 ## v0.155 (16 Dec 2026): missed a session? Its slides, and how long they take
 
 - For a leader called away from a session (audit 153, F135). Afterwards, Today moved straight on to the next session, and offered the practice task for a step we never heard taught. The slides waited two taps away, on Every session, and nothing said so.

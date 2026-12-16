@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Fourteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Fifteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -327,6 +327,50 @@ Fine: The count matches, and blank replies belong outside the themes.
 
 ### The one action for meetings: try a fortnightly department meeting for a term, then ask staff again.
 Fine: It points one theme to one action, as the prompt asked, and it goes back to staff to see whether it helped.
+
+## Did the handover save time, once the check is counted?
+
+Id: hours
+Name: Time saved, checks and all
+Step: 3
+Kind: flag
+Lines: The note
+Taught in: #/slides/move3/10
+Time: About 5 minutes
+
+A Vice Principal handed the weekly staff bulletin to an agent. It gathers the notices that heads of department send in, and lays them out on one page. After the first week, the Vice Principal wrote a short note to the school leadership team on the time saved. Here it is, line by line; the school and its numbers are made up.
+
+A saving that leaves out the checking is like a timetable that forgets the walk between blocks. It looks fine on paper, and runs late all week. Which lines would we change, so that the note is fair to the people reading it? Tap each one, then check.
+
+### Putting the bulletin together used to take me about two hours every Friday.
+Fine: It says what the task took before, so we have something to compare with.
+
+### This week the agent did it in four minutes, so we save almost two hours a week.
+Change: Four minutes is the agent's time. Ours counts the prompt, the check and the fixes, so we add those up before we claim a saving.
+
+### It runs on Pair, since the notices are internal and some name colleagues.
+Fine: Internal notices are official work, so they go to Pair or AIBots, on a government device, and never into a free account.
+
+### I read every notice against what the heads of department sent, which took 25 minutes.
+Fine: The check is counted, and it is the part of the work that stays with us.
+
+### Setting it up took an afternoon, but that is done, so it does not count.
+Change: Setting up is part of the cost. We count it, spread over the weeks the tool serves us.
+
+### It dropped one notice and moved a date, and fixing both took ten minutes.
+Fine: Fixes are part of the cost, and naming them tells us what to check next week.
+
+### It was a quiet week with few notices, so the saving should hold all term.
+Change: One quiet week tells us little about a busy one. Let's time three or four ordinary weeks before we say it holds.
+
+### Heads of department now fill in a short form for each notice, which takes each of them a few minutes more.
+Fine: It counts the time moved onto colleagues, which step 5 asks of every tool we build.
+
+### Once it gets two weeks right, we can drop the check.
+Change: The check is what keeps the saving safe. We may read a sample of notices as trust grows, and someone still reads the bulletin before it goes out.
+
+### So far it saves me about an hour a week, and I will time it again after four more weeks.
+Fine: The claim is modest, counts the check, and names when we look again.
 
 ## What would the Governor change in this skill?
 
