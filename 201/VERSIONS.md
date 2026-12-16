@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.167 (16 Dec 2026): a case for step 2, three trials and three answers
+
+- For the time poor sceptic who hears that a tool saves time (audit 163, F143). Step 2, Experiment, had no example case, and its filter on the examples page said 0.
+- Now it has one: three UK government trials of the same AI tool, Microsoft 365 Copilot. Asking users gave 26 minutes saved a day. A comparison with 3,549 staff at DWP gave 19 minutes. DBT found no clear gain in productivity, and some tasks took longer.
+- The case asks us to run a fair test before we tell colleagues a tool saves time, and pairs with toy problem A3. The figures come through search summaries of the government's own reports, and the case says so.
+- A new content check fails if any step has no case, or a case loses a field its card shows or a linked source; it failed on v0.166 on step 2.
+
+Try it: #/examples/move2
+
 ## v0.166 (16 Dec 2026): step 1 teaches MOE's four Learns
 
 - For the teacher on the receiving end, and the parent who asks what the rules are (audit 163, F141). Step 1's line on the steps page promised MOE's four Learns as national context, and no slide, page or check taught them.

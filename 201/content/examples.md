@@ -18,6 +18,20 @@ Pairs with: The parent letter skill from the 101: a skill sets the voice, but th
 Sources: [The Lancet Digital Health, 2024: The effect of using a large language model to respond to patient messages (free copy)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11829255/)
 Checked: 12 Dec 2026, by web search. Open the source once to confirm the figures.
 
+## Three government trials of the same AI tool find three different answers
+
+Kind: Beyond schools
+Sector: Public sector
+Organisation: The UK Civil Service. A trial across government, and trials at the Department for Business and Trade (DBT) and the Department for Work and Pensions (DWP), of Microsoft 365 Copilot, 2024 to 2025.
+Step: 2
+Agent does: Copilot drafted and summarised emails, documents and meeting notes inside the office tools staff already used.
+Human checks: Staff checked each draft themselves before using it. Each trial then checked the tool in its own way: by asking users, or by comparing them with colleagues who went without it.
+Went wrong: Nothing broke, yet the answers differ. The trial across government asked users, and they reported 26 minutes saved a day. DWP compared 3,549 staff with colleagues without the tool, and estimated 19 minutes. DBT found small savings but no evidence of better productivity. Scheduling took longer with the tool, and staff saw it make things up.
+Like school work: Before we tell colleagues that a tool saves time, we run a fair test. We time the task before and after, or beside a colleague who does it without the tool, and we look at the quality too.
+Pairs with: Toy problem A3, Did the handover save time, once the check is counted?
+Sources: [Microsoft 365 Copilot Experiment: Cross Government Findings Report (GOV.UK)](https://www.gov.uk/government/publications/microsoft-365-copilot-experiment-cross-government-findings-report/microsoft-365-copilot-experiment-cross-government-findings-report-html); [An Evaluation of DWP's Microsoft 365 Copilot Trial (GOV.UK)](https://www.gov.uk/government/publications/an-evaluation-of-dwps-microsoft-copilot-365-trial/an-evaluation-of-dwps-microsoft-365-copilot-trial); [The Evaluation of the M365 Copilot Pilot in DBT (GOV.UK)](https://assets.publishing.service.gov.uk/media/68adbe409e1cebdd2c96a19d/dbt-microsoft-365-copilot-evaluation.pdf)
+Checked: 16 Dec 2026, by web search, through search summaries of the government's own reports, since GOV.UK would not open from here. Open them once to confirm the figures.
+
 ## An advice charity's AI drafts answers, and supervisors approve them before advisers use them
 
 Kind: Beyond schools

@@ -585,6 +585,24 @@ export const REVIEW = (() => {
   else pass('national step 1 teaches MOE\'s four Learns and its rules for pupils, linked to MOE');
 }
 
+// ---------- every step has a case (v0.167, audit 163, F143) ----------
+// Step 2's filter on the examples page said 0 from the start, and its page said it had none. Each step now keeps at
+// least one case, every case keeps the fields its card shows, and its sources and the date we checked them.
+
+{
+  const bad = [];
+  const cases = readFileSync(join(APP, 'content/examples.md'), 'utf8').replace(/\r/g, '').split(/^## /m).slice(1)
+    .map((s) => ({ title: s.split('\n')[0].trim(), f: Object.fromEntries([...s.matchAll(/^([A-Z][A-Za-z ]{0,30}):\s+(.+)$/gm)].map(([, k, v]) => [k, v.trim()])) }));
+  for (const n of [1, 2, 3, 4, 5]) if (!cases.some((c) => c.f.Step === String(n))) bad.push(`no example sits on step ${n}, so its filter says 0`);
+  for (const { title, f } of cases) {
+    const miss = ['Kind', 'Step', 'Agent does', 'Human checks', 'Went wrong', 'Like school work', 'Sources', 'Checked'].filter((k) => !f[k]);
+    if (miss.length) bad.push(`"${title}" has no ${miss.join(', ')}`);
+    else if (!/\]\(https:\/\/[^)\s]+\)/.test(f.Sources)) bad.push(`"${title}" links no source`);
+  }
+  if (bad.length) fail('examples every step has a case, with its sources and the date we checked it', bad);
+  else pass('examples every step has a case, with its sources and the date we checked it');
+}
+
 // ---------- every question for Harman reaches the questions waiting (v0.107) ----------
 // v0.104 to v0.106 wrote "New in v0.104 (audit 103, F95)." and the review list, which reads "New in v0.104." only,
 // never showed those four questions; nothing failed, since the review check read them the same way.
