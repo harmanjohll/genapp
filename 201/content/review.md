@@ -129,6 +129,7 @@ Needed: first session
 
 - Are these the courses you would point leaders to, before and after?
 - Please open each link once.
+- New in v0.161. The page adds AI Fluency for Educators, and Today offers the page once everything is done (audit 158, F139). All three courses come from Anthropic, which makes Claude. Shall we keep them, or look for one from MOE or another provider as well?
 
 ## journal.md
 
