@@ -138,7 +138,7 @@ export async function followFlow() {
     await openScreen(p, '#/course');
     const { groups, tasks, toys, decks } = await p.evaluate(async () => {
       const sched = await (await import('./assets/schedule.js')).loadSchedule();
-      const { decksFor } = await import('./assets/slides.js');
+      const { decksFor } = await import('./assets/schedule.js');
       const prac = await (await import('./assets/practice.js')).loadPractice();
       const play = await (await import('./assets/toys.js')).loadToys();
       return {
@@ -384,7 +384,7 @@ export async function weightFlow() {
     // (v0.60, audit 56, F57), so the next creep shows sooner. It came down to 210 KB once the plans and the showcase
     // cards loaded only when opened (v0.143), from 229.7 to 202.3.
     if (kb > 210) problems.push(`Today loads ${kb.toFixed(0)} KB before a tap, over the 210 KB line`);
-    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams|plans|showcase|qr)\.js|(scored|record|pictures|review|live)\.css)$/.test(u));
+    const early = got.map(([u]) => u).filter((u) => /^assets\/((live|sync|tablemap|pptx|journal|review|runsheet|record|reset|toys|diagrams|plans|showcase|qr|slides)\.js|(scored|record|pictures|review|live)\.css)$/.test(u));
     if (early.length) problems.push(`Today loads ${early.join(', ')}, which only their own screens use`);
     got.length = 0;
     await p.click('.card.next a[href="#/live"]');

@@ -5,7 +5,7 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, sections, safePath } from './md.js';
-import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage } from './schedule.js';
+import { loadSchedule, todayISO, formatDate, daysBetween, inDays, standing, moveLabel, text, showcaseStage, decksFor, BUILD, slideWords } from './schedule.js';
 import { practice, wirePractice, loadPractice, furtherOpened } from './practice.js';
 import { calendar as calendarScreen, wireCalendar, calendarState, changeLine } from './calendar.js';
 import { keep, wireKeep, backupLine } from './keep.js';
@@ -62,7 +62,6 @@ const MAP_KIN = () => [import('./slides.js'), import('./toys.js'), import('./dia
 const mapModule = lazy(() => Promise.all([import('./map.js'), import('./minds.js'), ...MAP_KIN()]).then(([m]) => m));
 const mindsModule = lazy(() => Promise.all([import('./minds.js'), import('./map.js'), ...MAP_KIN()]).then(([m]) => m));
 const slides = styled('pictures', async (rest, c) => (await slidesModule()).slides(rest, c));
-const decksFor = async (session) => (await slidesModule()).decksFor(session);
 const journal = async (rest, c) => (await journalModule()).journal(rest, c);
 const review = styled('review', async (rest, c) => (await reviewModule()).review(rest, c));
 const runsheet = async (part, c) => (await runsheetModule()).runsheet(part, c);
@@ -134,12 +133,18 @@ const LIVE = new Set(['live', 'screen', 'host']);
 // then its pages, then the words module and its file (v0.146, audit 143, F128). Now the screen asks for those at once,
 // beside its module. Each goes through the same shared fetch the screen uses, so none comes twice.
 // A slide's deck is asked for once the list of decks names it, so an address with no such deck asks for nothing missing.
+const PICTURED = ['content/schedule.md', 'content/moves.md', 'content/minds.md', 'content/toys.md', 'content/checks.md', 'content/diagrams.md'];
 const AHEAD = {
   toys: () => ['content/toys.md', 'content/moves.md', 'content/schedule.md'],
   slides: () => ['content/sessions/index.md'],
+  minds: () => PICTURED,
+  map: () => [...PICTURED, 'content/map.md', 'content/runsheet.md', 'content/practice.md', 'content/sessions/index.md'],
 };
+// The mind maps and the course at a glance read every step's deck: asked for once the list of decks is in.
+const STEP_DECKS = new Set(['minds', 'map']);
 function ahead(name, rest) {
   for (const path of AHEAD[name]?.() || []) text(path).catch(() => {});
+  if (STEP_DECKS.has(name)) text('content/sessions/index.md').then((src) => { for (const [, c] of src.matchAll(/\((move\d+)\.md\)/g)) text(`content/sessions/${c}.md`).catch(() => {}); }, () => {});
   const code = name === 'slides' && safePath((rest || '').split('/')[0] || '');
   if (code) text('content/sessions/index.md').then((src) => { if (src.includes(`(${code}.md)`)) text(`content/sessions/${code}.md`).catch(() => {}); }, () => {});
   if (TERMS.has(name)) {
@@ -225,6 +230,8 @@ const toysSoon = () => { text('content/toys.md').catch(() => {}); toysModule().c
 async function today() {
   loadPractice().catch(() => {});
   if (!store.get('group')) toysSoon();
+  // With a group, the list of decks comes beside the schedule, for the slides of a session day or of the one just held.
+  else text('content/sessions/index.md').catch(() => {});
   const data = await loadSchedule();
   const g = data.groups[store.get('group')];
   if (!g) return pickGroup(data, true, await weeksAsk());
@@ -328,9 +335,8 @@ async function catchUp(g, day, s) {
   if (s.state !== 'before') return '';
   const held = g.sessions.filter((x) => x.date && x.date < day).sort((a, b) => a.date.localeCompare(b.date)).pop();
   if (!held) return '';
-  const m = await slidesModule();
-  const decks = (await m.decksFor(held)).filter((d) => d.code !== m.BUILD);
-  const words = (await Promise.all(decks.map((d) => text(`content/sessions/${d.code}.md`).then(m.slideWords).catch(() => 0)))).reduce((a, b) => a + b, 0);
+  const decks = (await decksFor(held)).filter((d) => d.code !== BUILD);
+  const words = (await Promise.all(decks.map((d) => text(`content/sessions/${d.code}.md`).then(slideWords).catch(() => 0)))).reduce((a, b) => a + b, 0);
   if (!decks.length || !words) return '';
   const mins = Math.max(1, Math.round(words / 200));
   const links = decks.map((d) => `<a href="#/slides/${esc(d.code)}/1">${esc(d.meta || d.title)}</a>`);

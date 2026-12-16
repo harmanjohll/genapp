@@ -14,17 +14,9 @@
 
 import { store } from './store.js';
 import { esc, inline, render as renderMd, safePath } from './md.js';
-import { loadSchedule, todayISO, text } from './schedule.js';
+import { loadSchedule, todayISO, text, loadDecks, BUILD } from './schedule.js';
 
 const deckCache = new Map();
-
-export async function loadDecks() {
-  const src = await text('content/sessions/index.md');
-  const page = renderMd(src, 'sessions');
-  const decks = [...src.matchAll(/^\s*[-*]\s+\[([^\]]+)\]\(([a-z0-9_]+)\.md\)(?:\s*[:,]\s*(.*))?$/gm)]
-    .map(([, title, code, meta]) => ({ title, code, meta: meta || '' }));
-  return { page, decks };
-}
 
 export async function loadDeck(code) {
   if (deckCache.has(code)) return deckCache.get(code);
@@ -43,14 +35,6 @@ export async function loadDeck(code) {
   const deck = { code, title: head.title || code, fields: head.fields, slides };
   deckCache.set(code, deck);
   return deck;
-}
-
-// What a leader reads on a deck's slides, in words: everything above each slide's Notes, less the lines that set a
-// timer, draw a picture or name an answer. Today gives a session just held a reading time from it (v0.155).
-export function slideWords(src) {
-  return String(src || '').replace(/\r/g, '').split(/^---[ \t]*$/m).slice(1)
-    .map((c) => c.split(/^Notes:/m)[0].split('\n').filter((l) => !/^(Time|Picture|Answer):/.test(l)).join(' '))
-    .join(' ').replace(/\]\([^)]*\)/g, ']').split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length;
 }
 
 function parseSlide(chunk) {
@@ -115,22 +99,8 @@ export function slideMinutes(text) {
   return n >= 1 && n <= 60 ? n : 0;
 }
 
-// The decks for a session: one per move it works on, if that deck is written, after any deck that is not
-// a move's and whose label is a word in the session's name (the opening deck, for "Chat 1: opening").
-// A session that works on a move ends with build time (v0.31): a full day's afternoon, or a coffee chat's last half hour.
-const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export async function decksFor(session) {
-  if (!session) return [];
-  const { decks } = await loadDecks().catch(() => ({ decks: [] }));
-  const named = decks.filter((d) => !/^move\d+$/.test(d.code) && d.code !== BUILD && d.meta && new RegExp(`\\b${escRe(d.meta.trim())}\\b`, 'i').test(session.name));
-  const byMove = session.moves.map((m) => decks.find((d) => d.code === `move${m.n}`));
-  const build = byMove.some(Boolean) ? decks.filter((d) => d.code === BUILD) : [];
-  return [...named, ...byMove, ...build].filter(Boolean);
-}
-
 // Where the console can carry on from a deck's last slide: the next deck in the index's order, and build time,
 // since a full day builds in the afternoon whichever deck the morning ends on. Build time ends a session, so it offers neither.
-export const BUILD = 'build';
 export function carryOn(decks, code) {
   const at = decks.findIndex((d) => d.code === code);
   if (at < 0 || code === BUILD) return { next: null, build: null };

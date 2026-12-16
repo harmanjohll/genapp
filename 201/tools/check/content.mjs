@@ -98,7 +98,8 @@ for (const file of [...walk(APP, '.md'), ...walk(join(APP, 'content'), '.csv')])
   // Every deck asks first at least once (v0.36, audit 35, F43), so a leader meets one in the first hour.
   for (const [file, k] of Object.entries(asksIn)) if (!k) bad.push(`${file} has no Ask first slide; every deck asks first at least once`);
   // From the last slide of a deck the console offers the next deck, and build time (v0.31); build time offers neither.
-  const { carryOn, BUILD } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const { carryOn } = await import(pathToFileURL(join(APP, 'assets/slides.js')).href);
+  const { BUILD } = await import(pathToFileURL(join(APP, 'assets/schedule.js')).href);
   const order = [...readFileSync(join(APP, 'content/sessions/index.md'), 'utf8').matchAll(/^- \[[^\]]+\]\(([a-z0-9]+)\.md\)/gm)].map((m) => ({ code: m[1] }));
   if (!order.some((d) => d.code === BUILD)) bad.push('the session index does not list the build time slides');
   for (const [i, d] of order.entries()) {
