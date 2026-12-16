@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.142 (16 Dec 2026): a place for what happened at school
+
+- For a leader with ten minutes, in the two weeks between chats (a walk through Today from Chat 2 to Chat 3, on a phone). Each chat asks us to try last chat's build at school, and bring one thing that worked and one that did not. Today offered no place to keep it, and two weeks is long enough to forget.
+- Now, under that Before line, Today offers the learning log, which asks what we tried and what happened, so it is ready to bring. It shows wherever a Before line asks us to try something at school; Day 3's, which asks a colleague, does not get it.
+- The practice task line read as one phrase, "Try the practice task for step 1 About 15 minutes", and so did Go further. Both now read as a sentence: "Try the practice task for step 1, about 15 minutes."
+- The Today flow holds the log between Chat 2 and Chat 3, and its absence on Day 3's eve; it failed with the line taken out.
+
+Try it: #/today
+
 ## v0.141 (15 Dec 2026): could they say no?
 
 - For a leader about to ask a colleague to test their tool (audit 138, what the round found). Step 5 teaches that a request from us is hard to turn down, and v0.139 and v0.140 put that into the ask. Nothing let us practise it.

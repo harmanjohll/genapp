@@ -49,6 +49,11 @@ export async function todayMenuFlow() {
     });
     if (!asked || bring?.says !== `Before we start today: ${asked}`) problems.push(`on Chat 1's own day, Today says ${JSON.stringify(bring?.says)}; want "Before we start today: ${asked}"`);
     else if (!bring.order) problems.push("on Chat 1's own day, what to bring is not between the buttons and the learning log");
+    // Between sessions, a Before line that asks us to try something at school has the learning log beside it, which
+    // asks what we tried and what happened (v0.142). Not on Day 3's eve, whose Before line asks a colleague instead.
+    const between = async (q) => { await openScreen(p, q); await p.waitForFunction(() => !document.querySelector('main[aria-busy]')); return p.locator('.card.next .log-between a[href="#/journal/log"]').count(); };
+    if (!(await between(`?group=chats&on=${dayAfter(DATES.chats[1])}#/today`))) problems.push('between Chat 2 and Chat 3, Today does not offer a learning log for what happened at school');
+    if (await between(`?group=days&on=${dayAfter(DATES.days[2], -1)}#/today`)) problems.push("on Day 3's eve, whose Before line asks a colleague, Today offers the learning log for what happened at school");
     await openScreen(p, `?group=chats&on=${DATES.chats[1]}#/today`);
     await p.waitForFunction(() => !document.querySelector('main[aria-busy]'));
     if (await p.locator('a[href="#/slides/opening/1"]').count()) problems.push('Today on Chat 2 offers the opening slides');

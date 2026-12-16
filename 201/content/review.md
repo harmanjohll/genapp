@@ -16,6 +16,7 @@ Needed: first session
 - New in v0.99. This page is public, and each place will soon sit beside its date and time. Once the venues are known, shall it name them, or say In your invitation?
 - Once a session's name is set, please keep it, since leaders' calendars know each session by its name.
 - New in v0.84. The day after a session, Today now leads with the steps it works on, each with its next thing, two at most, before the coming session's. Is that the order you want?
+- New in v0.142. Between sessions, where a Before line asks us to try something at school, Today now offers the learning log under it, so what happened is ready to bring. Is that the nudge you want between chats?
 - New in v0.139. Day 3 and Chat 6 now ask our colleague whether the build saved them time or added to their load, as step 5's slide does, and say a no helps as much as a yes. Is that how you want it asked?
 - New in v0.138. On a session's own day, Today now keeps what that session asked us to bring, under the buttons, for anyone who opens the app at lunch before a 2.30pm chat. Is that where you want it?
 - New in v0.119. Every session, and the screen where a leader picks a group, now say what the weeks between sessions ask. It is about 100 minutes for the certificate, added up from the task times. Is that a promise you are happy to make?
