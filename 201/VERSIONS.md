@@ -2,6 +2,17 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.161 (16 Dec 2026): the optional courses, checked again and offered
+
+- For a leader who has done everything (audit 158, F139). The optional courses are the deepest material we point to, yet they sat four taps from Today, under About the course. Their page said fourteen lessons, about four hours, and that we had not confirmed whether either course was free.
+- Now, with every step done, Today offers three ways to keep going, and the third is an optional course, free and a few hours each.
+- The page gives each course's length and cost as listed on 16 Dec 2026: AI Fluency has twelve lessons, three to four hours, with a certificate; all three are free. We read these through search summaries, since the course pages would not open from here, and the page says so, with a link to each source.
+- It adds AI Fluency for Educators, on Coursera, about three hours: the same four habits, taken into course design and assignments. It says the agent skills course works in Claude Code, so it suits a leader who has put a tool live.
+- A question for Harman: all three courses come from Anthropic. Shall we keep them, or look for one from MOE or another provider as well?
+- Today's follow flow now wants the three ways, the courses among them; it failed on v0.160 on both dates it tries.
+
+Try it: #/read/course/further
+
 ## v0.160 (16 Dec 2026): the last slide of a deck carries on
 
 - For a leader reading ahead, or catching up on a session they missed (audit 158, F138). Read on a phone, every deck ended with Back and Done, and Done went to Today. The next deck was four taps away, through Menu and Session slides, and no last slide named the step's practice task.

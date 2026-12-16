@@ -13,4 +13,4 @@ What the course is, how it runs, and what you will have at the end.
 - [Know where your data goes](data.md): What is safe to use, and where sensitive work goes
 - [Words we use](../words.md): Plain meanings for agent, skill, connector and the rest
 - [Examples from beyond schools](#/examples): AI at work elsewhere, and where a person checks it
-- [Go further: optional courses](further.md): Before or after, if you would like more
+- [Go further: optional courses](further.md): Before, alongside or after, if you would like more
