@@ -624,6 +624,7 @@ function mapSetup(h) {
     <details class="how map-setup" id="map-setup"${mapOpen ? ' open' : ''}>
       <summary>Table map and helpers</summary>
       <p>Tell us how many tables the room has and who helps, and the screen view shows which tables each helper looks after. Tables are shared out in order. The names stay on this laptop; the room's phones and the relay only ever see table and helper numbers.</p>
+      <p>Each helper can read what the slides ask of them on their own phone, before the session. It sits under Session slides, as what the slides ask of table helpers.</p>
       <form id="map-form" novalidate>
         <label class="field-label" for="map-tables">Tables, from 1 to ${MOST_TABLES}</label>
         <input id="map-tables" name="tables" type="number" inputmode="numeric" min="1" max="${MOST_TABLES}" value="${map.tables}">

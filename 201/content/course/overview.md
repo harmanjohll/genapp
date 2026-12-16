@@ -28,4 +28,4 @@ The app in your hand remembers your choices on your phone, the way a bookmark ke
 
 ## Who it is for
 
-Principals and Vice Principals in Singapore. Most of us will have done the 101, Leading with AI. If you are further along, we may ask you to help at your table; thank you in advance.
+Principals and Vice Principals in Singapore. Most of us will have done the 101, Leading with AI. If you are further along, we may ask you to help at your table; thank you in advance. [What the slides ask of table helpers](#/slides/helpers) is gathered on one screen, so you can read it before the session.
