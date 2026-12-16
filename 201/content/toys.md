@@ -4,7 +4,7 @@ Status: PROVISIONAL
 
 Pass mark: 4 of 5
 
-Twelve small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
+Thirteen small problems, each about five minutes, on made up material, so we can get a few wrong and no harm is done. Some practise a call straight from the slides. Others hand us something new to judge, such as a note after a breach, a draft in our own voice or an agent's summary. We decide what to change before it goes any further. Each one is scored. Four in five right is a pass, and we can try as often as we like.
 
 Like the knowledge checks, each try is kept on this phone with its date and score, and nobody else sees it. Each answer says why, and links back to where we learn it.
 
@@ -503,6 +503,49 @@ Why: Every change takes a few minutes to publish too, so we wait, then reload.
 ### The duty roster tool is live, with this term's duties and staff names
 Goes: 5
 Why: Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down and treat it as a breach, as step 1 sets out. Then we rebuild it with made up names, and keep the roster itself on Pair or AIBots.
+
+## Can everyone use it?
+
+Id: read
+Name: Easy for everyone to read
+Step: 5
+Kind: flag
+Lines: The tool's screen
+Taught in: #/slides/move5/6
+Time: About 5 minutes
+
+A Head of Department built a CCA points tally to share with colleagues. Here is its one screen, line by line; the tool and its details are made up. The colleague who gets the link may have older eyes, a screen reader, or only a phone. A screen that only some of us can read is like a notice pinned too high on the staffroom board.
+
+Which lines would we change, so that every colleague can read and use it? Tap each one, then check.
+
+The reading details were checked on 16 Dec 2026, through search summaries of W3C's guides to [contrast](https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum) and [colour](https://www.w3.org/WAI/WCAG21/Understanding/use-of-color).
+
+### Its first line says what it adds up, and that it takes made up names and numbers only.
+Fine: A colleague knows what it is for, and what never goes in, since they never sat through step 1 with us.
+
+### The words are pale grey on white, so the screen looks clean.
+Change: Pale grey on white is hard to read, most of all in sunlight or with older eyes. W3C's guide asks for a contrast of at least 4.5 to 1 for ordinary text, so we pick dark words on a light screen.
+
+### Each box has its name above it, such as Points for leadership.
+Fine: A colleague knows what goes where, and a screen reader says the name when the box is reached.
+
+### A wrong entry turns its box red, with no words.
+Change: Red alone tells nothing to a colleague who cannot see red, and a screen reader hears nothing at all. We add words that say what to fix, such as "Please type a number from 0 to 10."
+
+### The words are small, so the whole tally fits on one screen without scrolling.
+Change: Small words save a scroll and cost the reading. We use large text, as step 5's prompt asks, and let the screen scroll.
+
+### Every button works by keyboard as well as by tap.
+Fine: Some colleagues use a keyboard, or a switch, and never a mouse. Step 5's prompt asks for nothing that needs a mouse.
+
+### The total shows as a large number, with the words Total points beside it.
+Fine: The number is easy to see, and its words say what it is, so nobody has to guess.
+
+### The help shows only when we hold the mouse over a small question mark.
+Change: A phone has no mouse to hold over anything, and a keyboard cannot reach it. We put the help in words on the screen, or behind a button.
+
+### We tried it with the phone's text set larger, and nothing ran off the screen.
+Fine: It is the test step 5's slide asks for, before we put it live.
 
 ## Could they say no?
 

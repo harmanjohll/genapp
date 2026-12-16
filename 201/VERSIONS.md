@@ -2,6 +2,16 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.147 (16 Dec 2026): can everyone use it?
+
+- For a leader about to share a tool with colleagues (audit 143, what the round found). Since v0.110, step 5 asks every tool to be easy to read, and to be tried with the phone's text set larger. Nothing let us practise spotting what makes a screen hard to read.
+- Now a thirteenth toy problem, H2, Can everyone use it?, gives a Head of Department's CCA points tally, line by line. We mark the lines that shut a colleague out: pale grey words, red with no words, small text to save a scroll, and help that needs a mouse.
+- Each line says why, and the contrast line cites W3C's guide. It links back to step 5's slide 6, where we build. Like every toy problem, each try is kept on this phone with its date and score, and shows on Your record.
+- The index, step 5's mind map and the course at a glance pick it up. Step 5's later toys now read H3, Could they say no?, and H4, The showcase turn.
+- A content check holds the toy to four lines to change, pale words and red with no words among them, with the data line and the larger text test kept as fine. It failed with the pale line taken out.
+
+Try it: #/toys/read
+
 ## v0.146 (16 Dec 2026): a toy problem or a slide opens sooner on slow wifi
 
 - For a leader on slow wifi, opening a toy problem or a slide from a link (audit 143, F128). Once the app itself had arrived, a toy problem waited on four more rounds of files, one after another, and a slide on five. Each round costs about half a second on slow wifi.
