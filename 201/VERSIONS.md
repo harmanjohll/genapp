@@ -2,6 +2,15 @@
 
 Newest first. The footer of every page shows the version at the top of this list. A version with the line "Nothing a leader sees changes." on its own is behind the scenes: the review list counts it under What is new, rather than list it (v0.121).
 
+## v0.148 (16 Dec 2026): larger text keeps the header to one row
+
+- For a leader who sets the phone's text larger (audit 143, kept for Harman's answers; none had come). Since v0.144, Menu stays on the screen at large text by taking a row of its own under the course's name. That cost every screen a row before its first words.
+- Now, when the text grows that large, the name steps aside and the 201 mark stays, with Menu beside it. The header is 78 pixels tall at one and a half times the text, from 140, and 103 at twice, from 224. A screen reader still hears the full name on the link.
+- At the usual text size nothing changes, on a 320 pixel phone too. To see it, set the phone's text larger and open Today.
+- The large text flow now fails if Menu drops under the mark, or if the name is gone at the usual size. It failed on v0.147 on every screen it opens.
+
+Try it: #/today
+
 ## v0.147 (16 Dec 2026): can everyone use it?
 
 - For a leader about to share a tool with colleagues (audit 143, what the round found). Since v0.110, step 5 asks every tool to be easy to read, and to be tried with the phone's text set larger. Nothing let us practise spotting what makes a screen hard to read.
