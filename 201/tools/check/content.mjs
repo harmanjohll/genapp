@@ -473,6 +473,15 @@ export const REVIEW = (() => {
   const practice = readFileSync(join(APP, 'content/practice.md'), 'utf8');
   practice.split('\n').forEach((l, i) => { if (YES_IN_WAITING.test(l)) bad.push(`practice.md line ${i + 1} asks a colleague a question that invites a polite yes`); });
   if (!/a no helps as much as a yes/.test(practice)) bad.push('step 5\'s practice task no longer tells us to say that a no helps as much as a yes');
+  // v0.141: a toy problem practises the ask. Its draft holds lines that make a no hard to say, and the ask both ways.
+  const ask = readFileSync(join(APP, 'content/toys.md'), 'utf8').replace(/\r/g, '').split(/^## /m).find((s) => /^Id: ask$/m.test(s)) || '';
+  const lines = ask.split(/^### /m).slice(1).map((l) => ({ text: l.split('\n')[0], change: /^Change: /m.test(l) }));
+  if (!/^Step: 5$/m.test(ask) || !/^Kind: flag$/m.test(ask)) bad.push('the toy problem on the ask to a tester (Id: ask) is gone, or no longer a flag on step 5');
+  else {
+    if (lines.filter((l) => l.change).length < 4) bad.push('the toy problem on the ask has fewer than four lines to change');
+    if (!lines.some((l) => !l.change && /saved you time or added to your load/.test(l.text))) bad.push('the toy problem on the ask no longer keeps the ask both ways as a fine line');
+    if (!lines.some((l) => l.change && /appraisal/.test(l.text))) bad.push('the toy problem on the ask no longer asks us to take appraisal out');
+  }
   if (bad.length) fail('content  the ask to a colleague makes no a fine answer', bad);
   else pass('content  the ask to a colleague makes no a fine answer');
 }
