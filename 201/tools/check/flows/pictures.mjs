@@ -498,3 +498,55 @@ export async function spacingFlow() {
   if (problems.length) fail(name, problems);
   else pass(name);
 }
+
+// ---------- large text and page zoom (v0.144, audit 143, F126) ----------
+// A reader with older eyes enlarges a phone's page in one of two ways: a larger text size, or the browser's page zoom,
+// which leaves fewer CSS pixels across. At 200% either way, no screen may scroll sideways, the Menu button stays on
+// the screen, and a slide bar that wraps onto more rows stops sticking to the foot of the screen, which it would half
+// cover. The skip link hides above the page until it has focus. At 150% text, Menu ran 8px past the edge on every
+// screen, and at 200% it ran 141px.
+export async function largeTextFlow() {
+  const problems = [];
+  const screens = ['#/today', '#/menu', '#/slides/move5/8', '#/slides/move3/2', '#/slides/build/4', '#/practice/move5', '#/toys/ask', '#/toys/data', '#/checks/move1', '#/review', '#/record',
+    '#/plans', '#/journal', '#/showcase', '#/keep', '#/schedule', '#/course', '#/map', '#/minds/move3'];
+  let bars = 0;
+  for (const [mode, viewport] of [['text at 200%', { width: 390, height: 844 }], ['page zoom at 200%', { width: 195, height: 422 }]]) {
+    // The test's own style is inline, which the page's policy blocks, as it should; this context alone lets it through.
+    const ctx = await newContext({ viewport, bypassCSP: true });
+    await ctx.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('201:group', JSON.stringify('chats')); } });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => problems.push(`page error: ${e.message}`));
+    for (const at of screens) {
+      try {
+        await openScreen(p, at);
+        if (mode.startsWith('text')) await p.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+        await p.waitForTimeout(150);
+        const r = await p.evaluate(() => {
+          const menu = document.querySelector('#menu-link').getBoundingClientRect();
+          const bar = document.querySelector('.slide-nav');
+          const button = bar?.querySelector('.button');
+          return {
+            sideways: document.documentElement.scrollWidth - innerWidth,
+            menuPast: Math.round(menu.right - innerWidth),
+            skipShows: document.activeElement?.classList.contains('skip') ? 0 : Math.round(document.querySelector('.skip').getBoundingClientRect().bottom),
+            bar: bar && { wraps: bar.offsetHeight > 2 * button.offsetHeight, position: getComputedStyle(bar).position },
+          };
+        });
+        if (r.sideways > 0) problems.push(`${mode}, ${at} scrolls ${r.sideways}px sideways`);
+        if (r.menuPast > 0) problems.push(`${mode}, ${at}: Menu runs ${r.menuPast}px past the edge`);
+        if (r.skipShows > 0) problems.push(`${mode}, ${at}: ${r.skipShows}px of Skip to the page shows before it has focus`);
+        if (r.bar) {
+          bars++;
+          if (r.bar.wraps && r.bar.position === 'sticky') problems.push(`${mode}, ${at}: the slide bar wraps onto more rows and still sticks to the foot of the screen`);
+        }
+      } catch (e) {
+        problems.push(`${mode}, ${at}: ${e.message.split('\n')[0]}`);
+      }
+    }
+    await ctx.close();
+  }
+  if (bars < 6) problems.push(`only ${bars} slide bars were measured; the slides may not have drawn`);
+  const name = `flow     text at 200% and page zoom at 200%: ${screens.length} screens each, Menu stays on screen, a wrapped slide bar lets go`;
+  if (problems.length) fail(name, problems);
+  else pass(name);
+}
