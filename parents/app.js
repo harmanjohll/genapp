@@ -400,14 +400,22 @@ document.addEventListener('input', e => {
 addEventListener('hashchange', route);
 
 /* ---------- start ---------- */
+function setDay(on) {
+  const ok = on && /^\d{4}-\d\d-\d\d$/.test(on);
+  today = ok ? D(on) : new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  cur = where(); S.term = cur.t.id; S.heart = cur.t.focus[0]; S.showPast = false;
+  const inp = $('#on'); if (inp) { inp.value = ok ? on : ''; $('[data-act=backtoday]').hidden = !ok; }
+}
+document.addEventListener('change', e => { if (e.target.id !== 'on') return; const v = e.target.value; try { v ? sessionStorage.setItem('bps.on', v) : sessionStorage.removeItem('bps.on'); } catch {} setDay(v); location.hash === '#term' || !location.hash ? (render(), scrollTo(0, 0)) : (location.hash = 'term'); });
+ACT.backtoday = () => { try { sessionStorage.removeItem('bps.on'); } catch {} setDay(''); render(); scrollTo(0, 0); };
 async function start() {
   const P = new URLSearchParams(location.search);
   try {
     const draft = P.has('draft') && localStorage.getItem('bps.draft');
     C = draft ? JSON.parse(draft) : await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
   } catch (err) { $('#main').innerHTML = '<div class="loading">We could not open the year just now. Please try again in a moment.</div>'; return; }
-  const on = P.get('on'); today = on && /^\d{4}-\d\d-\d\d$/.test(on) ? D(on) : new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  cur = where(); S.term = cur.t.id; S.heart = cur.t.focus[0];
+  let on = P.get('on'); try { on = on || sessionStorage.getItem('bps.on'); } catch {}
+  setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');
   $('[data-urgent-note]').textContent = C.meta.emergency;
   $('[data-build]').textContent = `Beatty Parents' Space ${C.meta.year}, build ${C.meta.build}` + (P.has('draft') ? ' (draft preview)' : '');
