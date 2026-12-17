@@ -30,10 +30,14 @@ const ICON = {
   phone: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/></svg>'
 };
 
-let C, today, cur;
+let C, today, cur, U = [], API = false;
+let seenAt = store.get('seen', 0);
+const evKey = e => e.d + '|' + e.t;
+const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
 const S = {
   view: 'term', term: 1, levels: store.get('levels', []), done: store.get('done', {}),
-  cat: 'all', heart: 'H', q: '', vg: 'all', showPast: false, qi: 0
+  cat: 'all', heart: 'H', q: '', vg: 'all', showPast: false, qi: 0,
+  saved: store.get('saved', []), hidden: store.get('hidden', []), pulsed: store.get('pulsed', {}), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
 
@@ -169,11 +173,11 @@ function evRow(ev, nextId) {
   const tile = single ? `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`
     : `<b class="rg">${a.getDate()}${a.getMonth() !== b.getMonth() ? ' ' + MON[a.getMonth()] : ''} to ${b.getDate()}</b><span>${MON[b.getMonth()]}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta"><span class="c">${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${k === 'past' ? '' : label}</span></summary>
-    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button></div></details>`;
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta"><span class="c">${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
+    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved to my dates' : 'Save to my dates'}</button></div></details>`;
 }
 function evList(evs, opts = {}) {
-  const list = evs.filter(e => lvOk(e.lv) && (S.cat === 'all' || e.c === S.cat)).sort((x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y));
+  const list = evs.filter(e => S.cat === 'saved' ? S.saved.includes(evKey(e)) : lvOk(e.lv) && (S.cat === 'all' || e.c === S.cat)).sort((x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y));
   if (!list.length) return `<p class="empty">Nothing in this view. Try another filter, or choose All levels.</p>`;
   const next = C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
   let shown = list, hidden = 0;
@@ -184,13 +188,30 @@ function evList(evs, opts = {}) {
 }
 function catChips(evs) {
   const have = Object.keys(CATS).filter(c => evs.some(e => e.c === c && lvOk(e.lv)));
-  return `<div class="chips" role="group" aria-label="Filter dates">${[['all', 'Everything'], ...have.map(c => [c, CATS[c]])].map(([v, l]) => `<button class="chip" data-act="cat" data-v="${v}" aria-pressed="${S.cat === v}">${l}</button>`).join('')}</div>`;
+  return `<div class="chips" role="group" aria-label="Filter dates">${[['all', 'Everything'], ...(evs.some(e => S.saved.includes(evKey(e))) ? [['saved', '★ My dates']] : []), ...have.map(c => [c, CATS[c]])].map(([v, l]) => `<button class="chip" data-act="cat" data-v="${v}" aria-pressed="${S.cat === v}">${l}</button>`).join('')}</div>`;
 }
 
 function nextUp() {
   const up = C.events.filter(e => lvOk(e.lv) && evEnd(e) >= today).sort((x, y) => D(x.d) - D(y.d)).slice(0, 4);
   if (!up.length) return '';
   return `<section class="sec rise" style="--i:1;margin-bottom:0"><div class="kicker">Coming up${S.levels.length ? ' for ' + lvLabel(S.levels) : ''}</div><div class="nextup">${up.map(e => { const [k, l] = rel(e); return `<button class="card nu c-${e.c} ${k}" data-act="openev" data-v="${C.events.indexOf(e)}"><small>${l}</small><b>${esc(e.t)}</b><span>${range(e)}${e.lv ? ' · ' + lvLabel(e.lv) : ''}</span></button>`; }).join('')}</div></section>`;
+}
+
+/* updates from the school and our community */
+const GRP = { school: ['School leaders', 'SL'], psg: ['Parents Support Group', 'PSG'], alumni: ['Alumni', 'AL'] };
+const isNew = u => u.at && Date.parse(u.at) > seenAt;
+const ago = at => { const n = days(new Date(Date.parse(at)), new Date()); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? `${n} days ago` : range({ d: at.slice(0, 10) }); };
+function banner() {
+  const u = U.find(x => x.urgent && lvOk(x.levels) && !S.hidden.includes(x.id)); if (!u) return '';
+  return `<div class="urgentbar" role="alert"><div class="wrap"><b>${esc(u.title)}</b><p>${esc(u.body[0])}</p><span>${esc(u.byline || GRP[u.group][0])} · ${ago(u.at)}</span><button data-act="hide" data-v="${u.id}" aria-label="Dismiss this notice">Got it</button></div></div>`;
+}
+function latest(i) {
+  const list = U.filter(u => lvOk(u.levels) && !u.urgent).slice(0, 3); if (!list.length) return '';
+  return `<section class="sec rise" style="--i:${i}"><div class="kicker">Latest</div><div class="latest">${list.map(u => `<a class="card lt v-${u.group}" href="#voices">${isNew(u) ? '<em>New</em>' : ''}<small>${GRP[u.group][0]} · ${ago(u.at)}</small><b>${esc(u.title)}</b><span>${esc(u.body[0])}</span></a>`).join('')}</div></section>`;
+}
+function pulse(t) {
+  if (!API) return '';
+  return `<section class="sec"><div class="card pulse" data-pulse="${t.id}">${S.pulsed[t.id] ? '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>' : `<h3>Was the Term ${t.id} guide useful to you?</h3><div class="pulsebtns"><button class="btn" data-act="pulse" data-v="3">Yes</button><button class="btn" data-act="pulse" data-v="2">Somewhat</button><button class="btn" data-act="pulse" data-v="1">Not yet</button></div><p class="hint">Anonymous. We read every response.</p>`}</div></section>`;
 }
 
 /* reinforce at home */
@@ -224,14 +245,16 @@ function deck(t) {
 function viewTerm() {
   const t = term(S.term), evs = C.events.filter(e => termOf(e) === t);
   const isNow = cur.kind === 'in' && cur.t === t;
-  return hero(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
+  return banner() + hero(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
     ${nextUp()}
+    ${latest(1)}
     ${message(t, 2)}
     ${t.actions.every(x => x.know) ? '' : actions(t, 3)}
     ${sec(3, 'Term ' + t.id + ' at a glance', 'Key dates', S.levels.length ? `Showing dates for ${lvLabel(S.levels)}, and for everyone.` : 'Choose your child\'s level above to see only what applies.', catChips(evs) + `<div data-dates>${evList(evs, { fold: isNow })}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
     ${t.actions.every(x => x.know) ? actions(t, 4) : ''}
     ${sec(4, 'Partnering at home', 'Reinforce at home', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`)}
     <section class="sec rise" style="--i:5">${deck(t)}</section>
+    ${pulse(t)}
   </div>`;
 }
 
@@ -242,7 +265,7 @@ function viewYear() {
   ${levelBar()}<div class="wrap">
     <div class="rise" style="--i:1;margin-top:14px">${catChips(C.events)}</div>
     ${S.cat === 'all' || S.cat === 'hbl' ? `<div class="card hbl rise" style="--i:2"><h3>Home Based Learning days</h3><div class="ds">${hd.map(d => `<span class="${d < today ? 'past' : ''}">${d.getDate()} ${MON[d.getMonth()]}</span>`).join('')}</div></div>` : ''}
-    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && e.c === S.cat && lvOk(e.lv))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open guide</button></div>
+    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open guide</button></div>
       ${evList(C.events.filter(e => termOf(e) === t))}</div>`).join('')}
   </div>`;
 }
@@ -300,17 +323,46 @@ function viewFind() {
 }
 
 function viewVoices() {
-  const G = { school: ['School leaders', 'SL'], psg: ['Parents Support Group', 'PSG'], alumni: ['Alumni', 'AL'] };
+  const G = GRP;
   const items = [
+    ...U.filter(u => lvOk(u.levels)).map(u => ({ group: u.group, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, fresh: isNew(u), pin: u.pin })),
     ...C.terms.map(t => ({ group: 'school', date: t.start, title: `Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}`, by: 'Mr Harman Johll, Principal', body: t.message })),
     ...C.voices
-  ].filter(v => S.vg === 'all' || v.group === S.vg).sort((a, b) => D(b.date) - D(a.date));
-  const slot = (g, text) => (S.vg === 'all' || S.vg === g) && !C.voices.some(v => v.group === g)
+  ].filter(v => S.vg === 'all' || v.group === S.vg).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || D(b.date) - D(a.date));
+  const has = g => C.voices.some(v => v.group === g) || U.some(u => u.group === g);
+  const slot = (g, text) => (S.vg === 'all' || S.vg === g) && !has(g)
     ? `<div class="card voice slot v-${g}"><div class="who"><span class="badge">${G[g][1]}</span><div><b>${G[g][0]}</b><span>A space kept for you</span></div></div><p>${text}</p></div>` : '';
+  if (U.length) { seenAt = Date.now(); store.set('seen', seenAt); $('.tabs [data-tab=voices]').classList.remove('dot'); }
   return `<div class="wrap"><div class="pagehead rise"><h1>Voices of our community</h1><p>It takes a community to raise a Beattyian. Here our school leaders, our Parents Support Group and our alumni speak in their own voice.</p></div>
     <div class="chips rise" style="--i:1">${[['all', 'Everyone'], ...Object.entries(G).map(([k, v]) => [k, v[0]])].map(([v, l]) => `<button class="chip" data-act="vg" data-v="${v}" aria-pressed="${S.vg === v}">${l}</button>`).join('')}</div>
     <div class="sec">${slot('alumni', 'Our alumni will share here: where Beatty took them, and what they would tell a Beattyian today.')}${slot('psg', 'Our Parents Support Group will share here: parent to parent notes, workshops, and ways to be involved.')}
-    ${items.map((v, i) => `<article class="card voice v-${v.group} rise" style="--i:${i + 2}"><div class="who"><span class="badge">${G[v.group][1]}</span><div><b>${esc(v.by)}</b><span>${G[v.group][0]} · ${range({ d: v.date }, 1)} ${D(v.date).getFullYear()}</span></div></div><h3>${esc(v.title)}</h3><p>${esc(v.body[0])}</p>${v.body.length > 1 ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${v.body.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}</article>`).join('')}</div></div>`;
+    ${items.map((v, i) => `<article class="card voice v-${v.group} rise" style="--i:${Math.min(i, 8) + 2}"><div class="who"><span class="badge">${G[v.group][1]}</span><div><b>${esc(v.by)}</b><span>${G[v.group][0]} · ${range({ d: v.date }, 1)} ${D(v.date).getFullYear()}</span></div>${v.fresh ? '<em class="newtag">New</em>' : ''}${v.pin ? '<em class="newtag pin">Pinned</em>' : ''}</div><h3>${esc(v.title)}</h3><p>${esc(v.body[0])}</p>${v.body.length > 1 ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${v.body.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}</article>`).join('')}</div></div>`;
+}
+
+/* ---------- my space: what this device remembers, and carrying it to another ---------- */
+const snapshot = () => ({ levels: S.levels, done: S.done, saved: S.saved, hidden: S.hidden, pulsed: S.pulsed, anon: S.anon, big: document.documentElement.classList.contains('big') });
+let pushT;
+function persist() {
+  const st = snapshot(); for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon', 'big']) store.set(k, st[k]);
+  store.set('t', Date.now());
+  if (API && S.code) { clearTimeout(pushT); pushT = setTimeout(() => api('sync.save', { code: S.code, state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
+}
+function adopt(st) {
+  if (!st) return; S.levels = st.levels || []; S.done = st.done || {}; S.saved = st.saved || []; S.hidden = st.hidden || []; S.pulsed = st.pulsed || {}; if (st.anon) S.anon = st.anon;
+  document.documentElement.classList.toggle('big', !!st.big);
+  for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon']) store.set(k, S[k]); store.set('big', !!st.big); store.set('t', st.t || Date.now());
+}
+function sheet() {
+  const n = Object.keys(S.done).length;
+  $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My space</h2><p class="sub">What this device remembers for you. No sign in, no name, no contact details.</p>
+    <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${v}</button>`).join('')}</div></div>
+    <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
+    <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
+    ${API ? `<div class="row"><b>Use this on another phone</b>${S.code
+      ? `<p>Your code. Enter it on the other device, under My space.</p><output class="code">${esc(S.code)}</output><div><button class="btn" data-act="copycode">Copy code</button> <button class="linkbtn" data-act="unlink">Stop sharing from this device</button></div>`
+      : `<p>Create a code to carry your levels, ticks and saved dates to another phone, or to share them with your spouse. The code holds only those choices.</p><div><button class="btn solid" data-act="newcode">Create my code</button></div>
+         <form data-codeform><label for="codein">I already have a code</label><div class="codein"><input id="codein" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-12345"><button class="btn">Use it</button></div><p class="err" role="alert"></p></form>`}</div>` : ''}
+    <div class="row"><button class="linkbtn" data-act="forget">Clear everything this device remembers</button></div>`;
 }
 
 /* ---------- render ---------- */
@@ -353,14 +405,14 @@ function ics(ev) {
 
 /* ---------- actions ---------- */
 const ACT = {
-  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); store.set('levels', S.levels); S.cat = 'all'; render(false); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
+  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); S.cat = 'all'; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
   term(v) { S.term = +v; S.cat = 'all'; S.showPast = false; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
   cat(v) { S.cat = v; render(false); },
   showpast() { S.showPast = true; render(false); },
   heart(v) { S.heart = v; S.qi = 0; render(false); const p = $('.hpanel'); if (p && p.getBoundingClientRect().top > innerHeight * .7) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); },
   vg(v) { S.vg = v; render(false); },
   done(v, el) {
-    S.done[v] = !S.done[v]; if (!S.done[v]) delete S.done[v]; store.set('done', S.done);
+    S.done[v] = !S.done[v]; if (!S.done[v]) delete S.done[v]; persist(); if (API) api('noted', { id: v, anon: S.anon, on: !!S.done[v] }).catch(() => {});
     const card = el.closest('.act'), box = el.closest('[data-acts]'); card.classList.toggle('done', !!S.done[v]); el.setAttribute('aria-pressed', !!S.done[v]);
     const all = $$('.act', box), n = all.filter(c => c.classList.contains('done')).length, know = box.dataset.know;
     $('[data-prog]', box).textContent = `${n} of ${all.length} ${know ? 'noted' : 'done'}`; $('.bar i', box).style.setProperty('--w', n / all.length * 100 + '%');
@@ -369,7 +421,20 @@ const ACT = {
   cal(v) { ics(C.events[+v]); },
   openact(v, el) { const o = el.closest('.act').classList.toggle('open'); el.setAttribute('aria-expanded', o); },
   openev(v) { const ev = C.events[+v], t = termOf(ev); S.term = t.id; S.cat = 'all'; S.showPast = true; render(false); const row = $(`[data-ev="${v}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } },
-  textsize() { const b = document.documentElement.classList.toggle('big'); store.set('big', b); toast(b ? 'Larger text' : 'Standard text'); },
+  textsize() { const b = document.documentElement.classList.toggle('big'); persist(); toast(b ? 'Larger text' : 'Standard text'); if ($('#me').open) sheet(); },
+  save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (S.cat === 'saved' && !S.saved.length) S.cat = 'all'; render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
+  hide(v) { S.hidden.push(v); persist(); render(false); },
+  me() { sheet(); $('#me').showModal(); },
+  closeme() { $('#me').close(); },
+  async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
+  copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
+  unlink() { S.code = ''; store.set('code', ''); sheet(); toast('This device no longer shares its choices'); },
+  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
+  pulse(v, el) {
+    const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
+    if (v === 'send' || v === 'skip') { api('pulse', { term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
+    box.dataset.score = v; box.innerHTML = `<h3>${v === '3' ? 'Glad it helped. Anything we should add?' : 'What would make it more useful?'}</h3><textarea maxlength="280" rows="3" aria-label="Your suggestion, optional" placeholder="Optional, up to 280 characters. Please do not include names."></textarea><div class="pulsebtns"><button class="btn solid" data-act="pulse" data-v="send">Send</button><button class="btn" data-act="pulse" data-v="skip">Skip</button></div>`;
+  },
   sss(v, el) { const bs = $$('button', el.parentNode), n = (+v + 1) % 3; bs.forEach((b, i) => b.classList.toggle('on', i === n)); },
   nextq(v, el) { const d = el.closest('.deck'), t = term(+d.dataset.deck); S.qi = (S.qi + 1) % t.ask.length; const q = $('blockquote', d); q.textContent = t.ask[S.qi]; q.classList.remove('flip'); void q.offsetWidth; q.classList.add('flip'); $$('.dots i', d).forEach((x, i) => x.classList.toggle('on', i === S.qi)); },
   ground(v, el) {
@@ -398,6 +463,13 @@ document.addEventListener('input', e => {
   const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim');
 });
 addEventListener('hashchange', route);
+document.addEventListener('submit', async e => {
+  if (!e.target.matches('[data-codeform]')) return; e.preventDefault();
+  const code = $('#codein').value.trim().toLowerCase(), err = $('.err', e.target);
+  try { const r = await api('sync&code=' + encodeURIComponent(code)); adopt(r.state); S.code = code; store.set('code', code); sheet(); render(false); toast('Your choices are here now'); }
+  catch (x) { err.textContent = x.message; }
+});
+$('#me').addEventListener('click', e => { if (e.target.id === 'me') e.target.close(); });
 
 /* ---------- start ---------- */
 function setDay(on) {
@@ -412,14 +484,22 @@ async function start() {
   const P = new URLSearchParams(location.search);
   try {
     const draft = P.has('draft') && localStorage.getItem('bps.draft');
-    C = draft ? JSON.parse(draft) : await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
+    if (draft) C = JSON.parse(draft);
+    else {
+      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.content) { C = j.content; U = j.updates || []; API = true; } } catch {}
+      if (!C) C = await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
+    }
   } catch (err) { $('#main').innerHTML = '<div class="loading">We could not open the year just now. Please try again in a moment.</div>'; return; }
   let on = P.get('on'); try { on = on || sessionStorage.getItem('bps.on'); } catch {}
   setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');
   $('[data-urgent-note]').textContent = C.meta.emergency;
   $('[data-build]').textContent = `Beatty Parents' Space ${C.meta.year}, build ${C.meta.build}` + (P.has('draft') ? ' (draft preview)' : '');
+  if (!S.anon) { S.anon = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('anon', S.anon); }
+  if (API && S.code) { try { const r = await api('sync&code=' + encodeURIComponent(S.code)); if ((r.state.t || 0) > store.get('t', 0)) adopt(r.state); } catch (e) { if (/could not find/.test(e.message)) { S.code = ''; store.set('code', ''); } } }
+  if (U.some(isNew)) $('.tabs [data-tab=voices]').classList.add('dot');
   route();
+  if ('serviceWorker' in navigator && !P.has('draft') && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 start();
 })();
