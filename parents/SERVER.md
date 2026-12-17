@@ -37,7 +37,7 @@ The server speaks the current Singpass login protocol (the FAPI 2.0 Authenticati
 ```php
 <?php return [
   'singpass' => ['issuer' => 'THE SINGPASS ADDRESS FROM THE PORTAL', 'client_id' => 'THE CLIENT ID FROM THE PORTAL'],
-  // 'password_login' => true,   // keep passwords working beside Singpass during the changeover
+  // 'password_login' => false,  // passwords stay open for any account not yet linked to Singpass; set false to close them outright
   // 'base' => 'https://your.address/parents/api',   // only if the host sits behind a proxy that hides its real address
 ];
 ```
@@ -48,7 +48,7 @@ Test in the Singpass staging environment before production. Three points to conf
 - The first school leader: setup key plus Singpass.
 - Every other staff member: a leader adds them under People and sends the one time invitation link (7 days). They log in with Singpass once and the account is linked. No list of NRICs is needed.
 - Parents: under Access, a leader chooses. "Anyone with the address": parents read at once, and may log in so their choices follow them. "Beatty parents only": Singpass, then the parents' code once. Singpass proves who a person is, not whose parent they are; the code, sent through Parents Gateway, supplies that. Renew it each year.
-- With "Beatty parents only", the server closes `content/2026.json` beside the page (an `.htaccess` file, so Apache or LiteSpeed hosting). The same file in a public repository or on GitHub Pages stays readable: host only on the PHP server if the content must be private.
+- With "Beatty parents only", the server moves `content/2026.json` out of the web folder into the data folder, on any kind of host, and puts it back if the space reopens. The same file in a public repository or on GitHub Pages stays readable: host only on the PHP server if the content must be private.
 
 **Checking it yourself**
 ```bash
@@ -77,7 +77,9 @@ All are `api/?r=<route>`, JSON in and out. Errors come back as `{ "error": "a se
 | `user.save` POST | leader | Add or change a person; at least one leader always remains |
 
 ## Safeguards
-- Passwords: `password_hash`, minimum 10 characters. Sign in is limited to 8 tries in 15 minutes for each visitor.
+- Passwords: `password_hash`, minimum 10 characters. Eight wrong tries for one email from one address pause sign in for 15 minutes; correct sign ins are never counted. Switching Singpass on never locks out an account that still depends on a password.
+- A changed password, role or Singpass link ends that person's open sessions. No session lasts beyond 12 hours.
+- If the host sits behind a proxy or CDN, every visitor appears to share one address; the limits are set generously for that, but tell the host to pass the real visitor address.
 - Sessions: cookie is HttpOnly, SameSite Lax (Singpass must be able to return the browser), Secure on HTTPS; ends after 8 hours idle. Every staff change needs the session's own token in an `X-CSRF` header.
 - Every public route is rate limited. Visitors are told apart by a salted hash of their address, kept for a day at most.
 - Writes take a file lock, so two people saving at once cannot lose work.

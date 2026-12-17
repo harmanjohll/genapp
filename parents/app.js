@@ -34,10 +34,12 @@ let C, today, cur, U = [], API = false, AUTH = {}, SHELL = null;
 let seenAt = store.get('seen', 0);
 const evKey = e => e.d + '|' + e.t;
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
+/* What a device or the server hands back is shaped before it is trusted or drawn. */
+const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
-  view: 'term', term: 1, levels: store.get('levels', []), done: store.get('done', {}),
+  view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
   cat: 'all', heart: 'H', q: '', vg: 'all', showPast: false, qi: 0,
-  saved: store.get('saved', []), hidden: store.get('hidden', []), pulsed: store.get('pulsed', {}), code: store.get('code', ''), anon: store.get('anon', '')
+  saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
 
@@ -58,7 +60,8 @@ function where() {
 const termOf = ev => { let r = C.terms[0]; for (const t of C.terms) if (D(ev.d) >= D(t.start)) r = t; return r; };
 const evEnd = ev => D(ev.e || ev.d);
 const lvOk = x => !x || !x.length || !S.levels.length || x.some(l => S.levels.includes(l));
-const lvLabel = lv => !lv || !lv.length ? '' : lv.length === 1 ? 'Sec ' + lv[0] : (lv[lv.length - 1] - lv[0] === lv.length - 1 && lv.length > 2 ? `Sec ${lv[0]} to ${lv[lv.length - 1]}` : 'Sec ' + lv.slice(0, -1).join(', ') + ' and ' + lv[lv.length - 1]);
+const lvLabel = lv => { lv = (lv || []).map(Number).filter(n => n >= 1 && n <= 5); return lvText(lv); };
+const lvText = lv => !lv.length ? '' : lv.length === 1 ? 'Sec ' + lv[0] : (lv[lv.length - 1] - lv[0] === lv.length - 1 && lv.length > 2 ? `Sec ${lv[0]} to ${lv[lv.length - 1]}` : 'Sec ' + lv.slice(0, -1).join(', ') + ' and ' + lv[lv.length - 1]);
 function range(ev, long) {
   const a = D(ev.d), b = evEnd(ev), m = long ? MONTH : MON;
   if (+a === +b) return `${long ? DAY[a.getDay()] + ' ' : ''}${a.getDate()} ${m[a.getMonth()]}`;
@@ -354,7 +357,7 @@ function persist() {
   else if (API && S.code) { clearTimeout(pushT); pushT = setTimeout(() => api('sync.save', { code: S.code, state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
 }
 function adopt(st) {
-  if (!st) return; S.levels = st.levels || []; S.done = st.done || {}; S.saved = st.saved || []; S.hidden = st.hidden || []; S.pulsed = st.pulsed || {}; if (st.anon) S.anon = st.anon;
+  if (!st) return; S.levels = shape.levels(st.levels); S.done = shape.set(st.done); S.saved = shape.list(st.saved); S.hidden = shape.list(st.hidden); S.pulsed = shape.set(st.pulsed); if (typeof st.anon === 'string' && st.anon) S.anon = st.anon;
   document.documentElement.classList.toggle('big', !!st.big);
   for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon']) store.set(k, S[k]); store.set('big', !!st.big); store.set('t', st.t || Date.now());
 }
@@ -442,7 +445,7 @@ const ACT = {
   async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
   copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
   unlink() { S.code = ''; store.set('code', ''); sheet(); toast('This device no longer shares its choices'); },
-  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
+  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
   pulse(v, el) {
     const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
     if (v === 'send' || v === 'skip') { api('pulse', { term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
@@ -476,7 +479,7 @@ document.addEventListener('input', e => {
   const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim');
 });
 addEventListener('hashchange', route);
-const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.includes('/api/')) await c.delete(r); } } catch {} };
+const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); await c.delete('api-state'); for (const r of await c.keys()) if (r.url.includes('/api/')) await c.delete(r); } } catch {} };
 document.addEventListener('submit', async e => {
   if (e.target.matches('[data-joinform]')) { e.preventDefault(); const err = $('.err', e.target); try { await api('parent.join', { code: $('#joinin').value }); location.reload(); } catch (x) { err.textContent = x.message; } return; }
   if (!e.target.matches('[data-codeform]')) return; e.preventDefault();
@@ -514,7 +517,12 @@ async function start() {
     const draft = P.has('draft') && localStorage.getItem('bps.draft');
     if (draft) C = JSON.parse(draft);
     else {
-      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.auth) { API = true; AUTH = j.auth; SHELL = j.shell || null; C = j.content; U = j.updates || []; if (j.mine && (j.mine.t || 0) > store.get('t', 0)) adopt(j.mine); else if (AUTH.in && !j.mine) setTimeout(persist, 0); } } catch {}
+      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.auth) { API = true; AUTH = j.auth; SHELL = j.shell || null; C = j.content; U = j.updates || []; if (AUTH.in) {
+          const owner = store.get('owner', ''), fresh = owner !== AUTH.tag;                    // first time this account is seen on this device
+          if (fresh && owner) adopt({});                                                       // another parent's choices were here: do not mix them
+          if (j.mine && (fresh || (j.mine.t || 0) > store.get('t', 0))) adopt(j.mine);         // on a first sign in, what the account already holds wins
+          store.set('owner', AUTH.tag); if (!j.mine) setTimeout(persist, 0);
+        } } } catch {}
       if (!C && !SHELL) C = await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
     }
   } catch (err) { $('#main').innerHTML = '<div class="loading">We could not open the year just now. Please try again in a moment.</div>'; return; }

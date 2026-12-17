@@ -73,7 +73,7 @@ function jwe_decrypt(string $jwe, string $privatePem): string {
   $lv = fn(string $s) => pack('N', strlen($s)) . $s; $bits = (int) $m[1];
   $kek = substr(hash('sha256', pack('N', 1) . $z . $lv($alg) . $lv(isset($h['apu']) ? b64d($h['apu']) : '') . $lv(isset($h['apv']) ? b64d($h['apv']) : '') . pack('N', $bits), true), 0, intdiv($bits, 8));
   $cek = aes_unwrap($kek, b64d($p[1])); $iv = b64d($p[2]); $ct = b64d($p[3]); $tag = b64d($p[4]); $aad = $p[0];
-  if ($enc === 'A256GCM') { if (strlen($cek) !== 32) throw new SpError('Bad key'); $pt = openssl_decrypt($ct, 'aes-256-gcm', $cek, OPENSSL_RAW_DATA, $iv, $tag, $aad); }
+  if ($enc === 'A256GCM') { if (strlen($cek) !== 32 || strlen($tag) !== 16 || strlen($iv) !== 12) throw new SpError('Bad key'); $pt = openssl_decrypt($ct, 'aes-256-gcm', $cek, OPENSSL_RAW_DATA, $iv, $tag, $aad); }
   elseif ($enc === 'A256CBC-HS512') {
     if (strlen($cek) !== 64) throw new SpError('Bad key');
     $want = substr(hash_hmac('sha512', $aad . $iv . $ct . pack('J', strlen($aad) * 8), substr($cek, 0, 32), true), 0, 32);
@@ -144,19 +144,18 @@ function sp_dpop(string $pem, string $method, string $url, ?string $nonce = null
   return jws_sign(['typ' => 'dpop+jwt', 'alg' => 'ES256', 'jwk' => ec_public_jwk($pem)], $cl, $pem);
 }
 /* A POST that proves possession of the session's key, and answers once if Singpass asks for a fresh nonce. */
-function sp_post(string $url, array $form, string $dpopPem): array {
-  $r = sp_http('POST', $url, ['DPoP' => sp_dpop($dpopPem, 'POST', $url)], $form);
-  if (($r['json']['error'] ?? '') === 'use_dpop_nonce' && !empty($r['headers']['dpop-nonce'])) $r = sp_http('POST', $url, ['DPoP' => sp_dpop($dpopPem, 'POST', $url, $r['headers']['dpop-nonce'])], $form);
+function sp_post(string $url, callable $form, string $dpopPem): array {
+  $r = sp_http('POST', $url, ['DPoP' => sp_dpop($dpopPem, 'POST', $url)], $form());
+  if (($r['json']['error'] ?? '') === 'use_dpop_nonce' && !empty($r['headers']['dpop-nonce'])) $r = sp_http('POST', $url, ['DPoP' => sp_dpop($dpopPem, 'POST', $url, $r['headers']['dpop-nonce'])], $form());   // a fresh assertion each time
   return $r;
 }
 /* Step 1. Returns [where to send the browser, what to remember until it comes back]. */
 function sp_begin(): array {
   $c = sp_cfg() ?? throw new SpError('Singpass is not set up'); $d = sp_discovery();
   $flow = ['state' => b64u(random_bytes(32)), 'nonce' => b64u(random_bytes(32)), 'verifier' => b64u(random_bytes(48)), 'dpop' => ec_new(), 'redirect' => sp_redirect_uri(), 'at' => time()];
-  $form = ['response_type' => 'code', 'client_id' => $c['client_id'], 'redirect_uri' => $flow['redirect'], 'scope' => $c['scope'], 'state' => $flow['state'], 'nonce' => $flow['nonce'],
+  $form = fn() => ['response_type' => 'code', 'client_id' => $c['client_id'], 'redirect_uri' => $flow['redirect'], 'scope' => $c['scope'], 'state' => $flow['state'], 'nonce' => $flow['nonce'],
     'code_challenge' => b64u(hash('sha256', $flow['verifier'], true)), 'code_challenge_method' => 'S256',
-    'client_assertion_type' => 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', 'client_assertion' => sp_assertion($c)];
-  if ($c['context']) $form['authentication_context_type'] = $c['context'];
+    'client_assertion_type' => 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', 'client_assertion' => sp_assertion($c)] + ($c['context'] ? ['authentication_context_type' => $c['context']] : []);
   $r = sp_post($d['pushed_authorization_request_endpoint'], $form, $flow['dpop']);
   if (empty($r['json']['request_uri'])) { error_log('Singpass PAR refused: ' . substr($r['raw'], 0, 300)); throw new SpError('Singpass did not accept the request'); }
   return [$d['authorization_endpoint'] . '?' . http_build_query(['client_id' => $c['client_id'], 'request_uri' => $r['json']['request_uri']]), $flow];
@@ -166,7 +165,7 @@ function sp_finish(array $flow, string $code, string $state): string {
   $c = sp_cfg() ?? throw new SpError('Singpass is not set up'); $d = sp_discovery();
   if (time() - ($flow['at'] ?? 0) > 600) throw new SpError('That took too long. Please try again.');
   if (!hash_equals($flow['state'] ?? '', $state)) throw new SpError('The reply did not match the request');
-  $r = sp_post($d['token_endpoint'], ['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => $flow['redirect'], 'code_verifier' => $flow['verifier'], 'client_id' => $c['client_id'],
+  $r = sp_post($d['token_endpoint'], fn() => ['grant_type' => 'authorization_code', 'code' => $code, 'redirect_uri' => $flow['redirect'], 'code_verifier' => $flow['verifier'], 'client_id' => $c['client_id'],
     'client_assertion_type' => 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer', 'client_assertion' => sp_assertion($c)], $flow['dpop']);
   $tok = $r['json']['id_token'] ?? null; if (!is_string($tok)) { error_log('Singpass token refused: ' . substr($r['raw'], 0, 300)); throw new SpError('Singpass did not confirm the sign in'); }
   $jws = substr_count($tok, '.') === 4 ? jwe_decrypt($tok, sp_keys()['enc']['pem']) : throw new SpError('The token was not encrypted as expected');

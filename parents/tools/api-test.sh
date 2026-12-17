@@ -17,6 +17,9 @@ ok "contributor added"           "$(curl -s -b $CJ -X POST -H "$J" -H "X-CSRF: $
 R2=$(curl -s -c "$T/c2" -X POST -H "$J" "$A?r=login" -d '{"email":"p@b.sg","password":"0123456789ab"}'); C2=$(echo "$R2" | sed 's/.*"csrf":"\([a-f0-9]*\)".*/\1/')
 ok "contributor cannot publish"  "$(curl -s -b "$T/c2" -X POST -H "$J" -H "X-CSRF: $C2" "$A?r=update.save" -d '{"title":"x","body":["y"],"status":"published"}')" 'error'
 ok "contributor cannot add people" "$(curl -s -b "$T/c2" -X POST -H "$J" -H "X-CSRF: $C2" "$A?r=user.save" -d '{"name":"Z","email":"z@b.sg","password":"0123456789ab"}')" 'error'
+for i in 1 2 3 4 5 6 7 8 9 10; do LAST=$(curl -s -X POST -H "$J" "$A?r=login" -d '{"email":"l@b.sg","password":"0123456789ab"}'); done
+ok "ten correct sign ins are never locked out" "$LAST" '"role":"leader"'
+ok "saved ticks keep their shape"  "$(curl -s -X POST -H "$J" "$A?r=sync.new" -d '{"state":{"levels":["<b>",2,9],"done":{}}}' | sed 's/.*"code":"\([^"]*\)".*/\1/' | xargs -I{} curl -s "$A?r=sync&code={}")" '"levels":\[2\],"done":{}'
 ok "wrong password refused"      "$(curl -s -X POST -H "$J" "$A?r=login" -d '{"email":"l@b.sg","password":"nope"}')" 'error'
 curl -s "$A?r=state" | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo json_encode(["content"=>$d["content"],"base"=>$d["v"]]);' > "$T/pub.json"
 ok "content publishes"           "$(curl -s -b $CJ -X POST -H "$J" -H "X-CSRF: $CS" "$A?r=content.publish" -d @"$T/pub.json")" '"v":1'

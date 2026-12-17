@@ -28,6 +28,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 0.4 | 17 December 2026 | An independent audit and its fifteen fixes: ticks now persist for signed in parents, nobody is locked out when Singpass is switched on, a full disk cannot damage a data file, sessions end on a changed role or link, shared addresses are not throttled together, the content file is moved out of reach in members mode. Singpass is offered on the open page |
 | 0.3 | 17 December 2026 | Access via Singpass, for parents and staff, with only a keyed hash kept. Staff join by a one time invitation link. School leaders choose who may read: anyone, or Beatty parents only (Singpass plus a parents' code). An audit pass: refused changes no longer write, safer cookies and links, a content security policy |
 | 0.2 | 17 December 2026 | The server and what it allows: staff sign in with roles, updates and an urgent banner, approval for PSG and alumni pieces, publishing with history, anonymous insights. For parents: My space, saved dates, a code to carry choices between devices, a usefulness pulse, home screen install and offline reading |
 | 0.1 | 17 December 2026 | First build, from the Term 1 and Term 2 letters and the Term 2, 3 and 4 guides for 2026. Term guides, year view, HEART, Find, Voices, Studio |

@@ -208,8 +208,8 @@ document.addEventListener('click', async e => {
     else if (d.do === 'newuser') { editing = { role: 'contributor', group: 'psg', active: true }; draw(); }
     else if (d.do === 'cancel') { editing = null; draw(); }
     else if (d.do === 'delupdate') { if (confirm('Remove this piece for good?')) { await api('update.delete', { id: editing.id }); editing = null; await refresh(); draw(); } }
-    else if (d.do === 'logout') { await api('logout', {}); me = null; gate('login'); }
-  } catch (x) { if (x.code === 401) return gate('login', 'Please sign in again.'); toast(x.message); const m = $('#pubmsg'); if (m && d.do === 'publish') { m.className = 'msgline bad'; m.textContent = x.message; } }
+    else if (d.do === 'logout') { await api('logout', {}); me = null; localStorage.removeItem('bps.draft'); localStorage.removeItem('bps.draftv'); gate('login'); }
+  } catch (x) { if (x.code === 401) { localStorage.removeItem('bps.draft'); localStorage.removeItem('bps.draftv'); return gate('login', 'Please sign in again.'); } toast(x.message); const m = $('#pubmsg'); if (m && d.do === 'publish') { m.className = 'msgline bad'; m.textContent = x.message; } }
 });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), msg = $('.msgline', f), go = e.submitter && e.submitter.value;

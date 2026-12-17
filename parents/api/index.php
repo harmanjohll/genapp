@@ -11,6 +11,7 @@ const API = '0.3';
 $cfg = ['data' => __DIR__ . '/data', 'seed' => __DIR__ . '/../content/2026.json'];
 if (is_file(__DIR__ . '/config.php')) $cfg = array_merge($cfg, (array) require __DIR__ . '/config.php');
 if (getenv('BPS_DATA')) $cfg['data'] = getenv('BPS_DATA');
+date_default_timezone_set($cfg['timezone'] ?? 'Asia/Singapore');
 define('DATA', rtrim($cfg['data'], '/'));
 define('SEED', $cfg['seed']);
 require __DIR__ . '/singpass.php';
@@ -38,13 +39,17 @@ function get(string $n, $def = null) {
   $v = json_decode($s, true); return $v === null ? $def : $v;
 }
 function put(string $n, $v): void {
-  $f = path($n); $t = $f . '.' . bin2hex(random_bytes(4)) . '.tmp';
-  file_put_contents($t, GUARD . json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); rename($t, $f);
+  $f = path($n); $t = $f . '.' . bin2hex(random_bytes(4)) . '.tmp'; $j = json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+  if ($j === false) fail('That could not be saved.', 500); $d = GUARD . $j;
+  /* A full disk must never replace a good file with a short one. */
+  if (@file_put_contents($t, $d) !== strlen($d) || !@rename($t, $f)) { @unlink($t); fail('The server could not save just now. Nothing was changed.', 500); }
 }
 /* Read, change and write one file under a lock, so two people saving at once cannot lose work. */
 function mutate(string $n, $def, callable $fn) {
   $l = fopen(DATA . '/' . str_replace('/', '_', $n) . '.lock', 'c'); flock($l, LOCK_EX);
-  try { $v = get($n, $def); $r = $fn($v); if (!(is_array($r) && (isset($r['error']) || isset($r['clash'])))) put($n, $v); return $r; } finally { flock($l, LOCK_UN); fclose($l); }
+  try {
+    $f = path($n); if (is_file($f) && filesize($f) > 0) { $raw = substr((string) file_get_contents($f), strlen(GUARD)); if ($raw !== 'null' && json_decode($raw, true) === null) fail('A data file on the server is damaged. Nothing was changed. Please restore it from a backup.', 500); }
+    $v = get($n, $def); $r = $fn($v); if (!(is_array($r) && (isset($r['error']) || isset($r['clash'])))) put($n, $v); return $r; } finally { flock($l, LOCK_UN); fclose($l); }
 }
 
 /* ---------- plumbing ---------- */
@@ -60,9 +65,22 @@ function str($v, int $max, bool $need = false): string {
 }
 function paras($v, int $max = 12): array { $o = []; foreach ((array) $v as $p) { $p = str($p, 1500); if ($p !== '') $o[] = $p; } return array_slice($o, 0, $max); }
 function levels($v): array { $o = []; foreach ((array) $v as $n) { $n = (int) $n; if ($n >= 1 && $n <= 5) $o[$n] = $n; } sort($o); return array_values($o); }
-function who(): string { return substr(hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . get('secret', '')), 0, 16); }
-function rate(string $bucket, int $max, int $secs, ?string $key = null): void {
+function who(): string {
+  $ip = $_SERVER['REMOTE_ADDR'] ?? ''; $bin = @inet_pton($ip); if ($bin !== false && strlen($bin) === 16) $ip = bin2hex(substr($bin, 0, 8));   // one IPv6 household, not one address
+  return substr(hash('sha256', $ip . get('secret', '')), 0, 16);
+}
+/* Shapes a parent's saved choices: nothing but what the page itself writes is ever stored or sent back. */
+/* Stored choices come back from disk as plain arrays: an empty set must still leave as {} and not []. */
+function sendState($s) { if (!is_array($s)) return null; foreach (['done', 'pulsed'] as $k) $s[$k] = (object) ($s[$k] ?? []); return $s; }
+function cleanState($s): array {
+  $s = is_array($s) ? $s : []; $set = function ($v, int $max): object { $o = []; foreach ((array) $v as $k => $x) { if (count($o) >= $max) break; if ($x) $o[mb_substr((string) $k, 0, 40)] = 1; } return (object) $o; };
+  $list = function ($v, int $max, int $len): array { $o = []; foreach ((array) $v as $x) if (is_string($x) && $x !== '' && count($o) < $max) $o[] = mb_substr($x, 0, $len); return $o; };
+  return ['levels' => levels($s['levels'] ?? []), 'done' => $set($s['done'] ?? [], 400), 'pulsed' => $set($s['pulsed'] ?? [], 20), 'saved' => $list($s['saved'] ?? [], 300, 200), 'hidden' => $list($s['hidden'] ?? [], 100, 40),
+    'anon' => preg_replace('/[^A-Za-z0-9-]/', '', mb_substr(is_string($s['anon'] ?? null) ? $s['anon'] : '', 0, 64)), 'big' => !empty($s['big']), 't' => (int) min(max((float) ($s['t'] ?? 0), 0), (microtime(true) + 60) * 1000)];
+}
+function rate(string $bucket, int $max, int $secs, ?string $key = null, bool $count = true): void {
   $k = $bucket . ':' . ($key ?? who()); $now = time();
+  if (!$count) { if (count(array_filter(get('rate', [])[$k] ?? [], fn($t) => $t > $now - $secs)) >= $max) fail('Too many tries. Please wait a little and try again.', 429); return; }
   $ok = mutate('rate', [], function (&$r) use ($k, $max, $secs, $now) {
     foreach ($r as $key => $hits) { $r[$key] = array_values(array_filter($hits, fn($t) => $t > $now - 86400)); if (!$r[$key]) unset($r[$key]); }
     $recent = array_filter($r[$k] ?? [], fn($t) => $t > $now - $secs);
@@ -83,12 +101,12 @@ function session(): void {
   session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
   ini_set('session.use_strict_mode', '1'); ini_set('session.gc_maxlifetime', '28800'); ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '100');
   session_start();
-  if (isset($_SESSION['seen']) && time() - $_SESSION['seen'] > 28800) { $_SESSION = []; }
-  $_SESSION['seen'] = time();
+  if ((isset($_SESSION['seen']) && time() - $_SESSION['seen'] > 28800) || (isset($_SESSION['born']) && time() - $_SESSION['born'] > 43200)) { $_SESSION = []; }
+  $_SESSION['seen'] = time(); $_SESSION['born'] ??= time();
 }
 function user(): ?array {
   if (!isset($_COOKIE['bps'])) return null; session(); $id = $_SESSION['uid'] ?? null; if (!$id) return null;
-  foreach (get('users', []) as $u) if ($u['id'] === $id && !empty($u['active'])) return $u;
+  foreach (get('users', []) as $u) if ($u['id'] === $id && !empty($u['active']) && ($u['sv'] ?? 0) === ($_SESSION['sv'] ?? 0)) return $u;
   return null;
 }
 function staff(?string $role = null): array {
@@ -98,8 +116,12 @@ function staff(?string $role = null): array {
   return $u;
 }
 function pub(array $u): array { return ['id' => $u['id'], 'name' => $u['name'], 'email' => $u['email'] ?? '', 'role' => $u['role'], 'group' => $u['group'], 'active' => !empty($u['active']), 'linked' => !empty($u['sp']), 'invited' => !empty($u['invite']) && $u['invite']['until'] > time()]; }
-function signIn(array $u): void { session(); session_regenerate_id(true); unset($_SESSION['sp']); $_SESSION['uid'] = $u['id']; $_SESSION['csrf'] = bin2hex(random_bytes(16)); audit('Signed in', $u); }
-function passwords(): bool { global $cfg; return (bool) ($cfg['password_login'] ?? !sp_cfg()); }
+function signIn(array $u): void { session(); session_regenerate_id(true); unset($_SESSION['sp']); $_SESSION['born'] = time(); $_SESSION['uid'] = $u['id']; $_SESSION['sv'] = $u['sv'] ?? 0; $_SESSION['csrf'] = bin2hex(random_bytes(16)); audit('Signed in', $u); }
+function passwords(): bool {
+  global $cfg; if (isset($cfg['password_login'])) return (bool) $cfg['password_login']; if (!sp_cfg()) return true;
+  foreach (get('users', []) as $u) if (!empty($u['active']) && !empty($u['hash']) && empty($u['sp'])) return true;   // nobody is locked out by switching Singpass on
+  return false;
+}
 
 /* ---------- parents: an account is a keyed hash of the Singpass identifier, and nothing else ---------- */
 function pidOf(string $sub): string { return substr(hash_hmac('sha256', $sub, (string) get('secret', '')), 0, 32); }
@@ -118,9 +140,15 @@ function goodPassword(string $p): void { if (mb_strlen($p) < 10) fail('Choose a 
 /* ---------- content ---------- */
 function content(): array {
   $c = get('content');
-  if (!$c) { $seed = json_decode((string) @file_get_contents(SEED), true); if (!$seed) fail('No content has been published yet', 503); $c = ['v' => 0, 'at' => date('c'), 'by' => 'Seed file', 'note' => 'From the content file', 'content' => $seed]; }
+  if (!$c) { $seed = json_decode((string) (@file_get_contents(SEED) ?: @file_get_contents(DATA . '/seed-kept.json')), true); if (!$seed) fail('No content has been published yet', 503); $c = ['v' => 0, 'at' => date('c'), 'by' => 'Seed file', 'note' => 'From the content file', 'content' => $seed]; }
   return $c;
 }
+/* Members only: the content file must not sit beside the page, on any kind of host. It is kept in the data folder and put back if the space reopens. */
+function sealSeed(): bool {
+  if (!is_file(SEED)) return true; $c = content(); if (!get('content')) put('content', $c);
+  return @rename(SEED, DATA . '/seed-kept.json') || (@copy(SEED, DATA . '/seed-kept.json') && @unlink(SEED));
+}
+function unsealSeed(): void { if (!is_file(SEED) && is_file(DATA . '/seed-kept.json')) @rename(DATA . '/seed-kept.json', SEED) || @copy(DATA . '/seed-kept.json', SEED); }
 function liveUpdates(): array {
   $today = date('Y-m-d'); $o = [];
   foreach (get('updates', []) as $u) if ($u['status'] === 'published' && (empty($u['until']) || $u['until'] >= $today)) { unset($u['byId'], $u['note'], $u['status']); $o[] = $u; }
@@ -140,9 +168,10 @@ switch ($r) {
 case 'state':
   $c = content(); $day = date('Y-m-d');
   mutate('opens', [], function (&$o) use ($day) { $o[$day] = ($o[$day] ?? 0) + 1; if (count($o) > 120) $o = array_slice($o, -120, null, true); });
-  $set = settings(); $pid = parentId(); $member = $set['access'] !== 'members' || isMember($pid);
-  $o = ['api' => API, 'v' => $c['v'], 'at' => $c['at'], 'auth' => ['singpass' => (bool) sp_cfg(), 'access' => $set['access'], 'in' => (bool) $pid, 'member' => $member, 'csrf' => $pid ? $_SESSION['pcsrf'] ?? null : null]];
-  if ($pid) $o['mine'] = get('parents', [])[$pid]['state'] ?? null;
+  $set = settings(); if ($set['access'] === 'members' && is_file(SEED)) sealSeed();   // an upload may have put it back
+  $pid = parentId(); $member = $set['access'] !== 'members' || isMember($pid);
+  $o = ['api' => API, 'v' => $c['v'], 'at' => $c['at'], 'auth' => ['singpass' => (bool) sp_cfg(), 'access' => $set['access'], 'in' => (bool) $pid, 'tag' => $pid ? substr(hash('sha256', 'tag' . $pid), 0, 10) : null, 'member' => $member, 'csrf' => $pid ? $_SESSION['pcsrf'] ?? null : null]];
+  if ($pid) $o['mine'] = sendState(get('parents', [])[$pid]['state'] ?? null);
   if ($member) $o += ['content' => $c['content'], 'updates' => liveUpdates()];
   else { $mt = $c['content']['meta']; $o += ['content' => null, 'updates' => [], 'shell' => ['year' => $mt['year'], 'build' => $mt['build'], 'school' => $mt['school'], 'emergency' => $mt['emergency']]]; }
   out($o);
@@ -164,13 +193,13 @@ case 'sp.begin':
     foreach (get('users', []) as $u) if (!empty($u['invite']) && hash_equals($u['invite']['hash'], $h) && $u['invite']['until'] > time() && !empty($u['active'])) $ok = true;
     if (!$ok) fail('That invitation is no longer valid. Please ask a school leader for a new one.', 403); $extra['invite'] = $h;
   }
-  try { [$url, $flow] = sp_begin(); } catch (SpError $e) { fail($e->getMessage() . '. Please try again in a moment.', 502); }
+  try { [$url, $flow] = sp_begin(); } catch (SpError $e) { fail($e->getMessage() . '. Please try again in a moment.', 502); } catch (Throwable $e) { error_log('Singpass begin failed: ' . $e->getMessage()); fail('Singpass could not be reached. Please try again in a moment.', 502); }
   session(); $_SESSION['sp'] = $flow + $extra + ['as' => $as]; out(['url' => $url]);
 case 'sp.cb':
   $flow = null; if (isset($_COOKIE['bps'])) { session(); $flow = $_SESSION['sp'] ?? null; unset($_SESSION['sp']); }
   $page = ($flow['as'] ?? 'parent') === 'parent' ? 'index.html' : 'studio.html';
   if (!$flow || !isset($_GET['code'], $_GET['state']) || !is_string($_GET['code']) || !is_string($_GET['state'])) go($page, isset($_GET['error']) ? 'cancelled' : 'failed');
-  try { $pid = pidOf(sp_finish($flow, $_GET['code'], $_GET['state'])); } catch (SpError $e) { error_log('Singpass sign in failed: ' . $e->getMessage()); go($page, 'failed'); }
+  try { $pid = pidOf(sp_finish($flow, $_GET['code'], $_GET['state'])); } catch (Throwable $e) { error_log('Singpass sign in failed: ' . $e->getMessage()); go($page, 'failed'); }
   if ($flow['as'] === 'parent') {
     mutate('parents', [], function (&$ps) use ($pid) { if (!isset($ps[$pid])) $ps[$pid] = ['first' => date('Y-m-d'), 't' => 0, 'state' => null, 'epoch' => 0]; $ps[$pid]['seen'] = date('Y-m-d'); });
     session_regenerate_id(true); $_SESSION['pid'] = $pid; $_SESSION['pcsrf'] = bin2hex(random_bytes(16)); go($page, 'ok');
@@ -192,7 +221,7 @@ case 'sp.cb':
 
 /* ===== a parent's own account ===== */
 case 'parent.save':
-  $need('POST'); $pid = parentNeed(); rate('psave', 400, 3600, $pid); $st = body()['state'] ?? []; if (!is_array($st) || strlen((string) json_encode($st)) > 20000) fail('Too much to save');
+  $need('POST'); $pid = parentNeed(); rate('psave', 400, 3600, $pid); $st = cleanState(body()['state'] ?? []);
   mutate('parents', [], function (&$ps) use ($pid, $st) { if (isset($ps[$pid])) { $ps[$pid]['state'] = $st; $ps[$pid]['t'] = time(); } });
   out(['ok' => true]);
 case 'parent.join':
@@ -208,7 +237,7 @@ case 'parent.forget':
 /* ===== a parent's saved choices, carried between devices by a code. No names, no contact details. ===== */
 case 'sync.new': case 'sync.save': case 'sync':
   $words = ['amber','anchor','arte','atlas','banyan','beacon','bee','bloom','brave','bridge','bright','calm','cedar','clover','comet','coral','crest','dawn','delta','dream','ember','fern','field','flame','forest','garden','gentle','glow','gold','grace','harbour','harmony','heart','hive','honey','honour','island','jade','kind','lantern','leaf','light','lotus','maple','meadow','mindful','navy','north','oak','ocean','orchid','path','pearl','quiet','river','skill','spark','steady','stone','summit','sunrise','thrive','together','willow'];
-  $clean = function ($s): array { $s = is_array($s) ? $s : []; $j = json_encode($s); if (strlen($j) > 20000) fail('Too much to save'); return $s; };
+  $clean = fn($s): array => cleanState($s);
   if ($r === 'sync.new') { $need('POST'); rate('syncnew', 60, 3600); $b = body();
     $code = mutate('sync', [], function (&$all) use ($words, $b, $clean) {
       $cut = time() - 400 * 86400; foreach ($all as $k => $row) if (($row['t'] ?? 0) < $cut) unset($all[$k]);
@@ -216,7 +245,7 @@ case 'sync.new': case 'sync.save': case 'sync':
       $all[$code] = ['t' => time(), 'state' => $clean($b['state'] ?? [])]; return $code; });
     out(['code' => $code]); }
   $code = strtolower(str($m === 'GET' ? ($_GET['code'] ?? '') : (body()['code'] ?? ''), 60));
-  if ($r === 'sync') { rate('syncget', 120, 3600); $row = get('sync', [])[$code] ?? null; if (!$row) fail('We could not find that code. Please check it and try again.', 404); out(['state' => $row['state'], 't' => $row['t']]); }
+  if ($r === 'sync') { rate('syncget', 120, 3600); $row = get('sync', [])[$code] ?? null; if (!$row) fail('We could not find that code. Please check it and try again.', 404); out(['state' => sendState($row['state']), 't' => $row['t']]); }
   $need('POST'); rate('syncsave', 240, 3600); $b = body();
   $ok = mutate('sync', [], function (&$all) use ($code, $b, $clean) { if (!isset($all[$code])) return false; $all[$code] = ['t' => time(), 'state' => $clean($b['state'] ?? [])]; return true; });
   $ok ? out(['ok' => true]) : fail('We could not find that code.', 404);
@@ -245,18 +274,19 @@ case 'setup':
   session(); session_regenerate_id(true); $_SESSION['uid'] = $u['id']; $_SESSION['csrf'] = bin2hex(random_bytes(16));
   out(['user' => pub($u), 'csrf' => $_SESSION['csrf']]);
 case 'login':
-  $need('POST'); rate('login', 8, 900); if (!passwords()) fail('Please sign in with Singpass.', 403); $b = body(); $email = strtolower(str($b['email'] ?? '', 120)); $found = null;
+  $need('POST'); if (!passwords()) fail('Please sign in with Singpass.', 403); $b = body(); $email = strtolower(str($b['email'] ?? '', 120)); $found = null;
+  $lk = substr(hash('sha256', $email), 0, 12) . who(); rate('login', 8, 900, $lk, false); rate('loginall', 300, 900, null, false);
   foreach (get('users', []) as $u) if ($email !== '' && ($u['email'] ?? '') === $email && !empty($u['hash'])) $found = $u;
   $hash = $found['hash'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG';
-  if (!password_verify((string) ($b['password'] ?? ''), $hash) || !$found || empty($found['active'])) fail('That email and password do not match.', 401);
+  if (!password_verify((string) ($b['password'] ?? ''), $hash) || !$found || empty($found['active'])) { rate('login', 8, 900, $lk); rate('loginall', 300, 900); fail('That email and password do not match.', 401); }
   signIn($found);
   out(['user' => pub($found), 'csrf' => $_SESSION['csrf']]);
 case 'logout':
   $need('POST'); session(); $_SESSION = []; session_destroy(); out(['ok' => true]);
 case 'password':
   $need('POST'); $me = staff(); $b = body(); if (!passwords()) fail('Passwords are not used here.', 403); if (!password_verify((string) ($b['old'] ?? ''), $me['hash'] ?? '')) fail('Your current password is not right.', 403); goodPassword((string) ($b['new'] ?? ''));
-  mutate('users', [], function (&$us) use ($me, $b) { foreach ($us as &$u) if ($u['id'] === $me['id']) $u['hash'] = password_hash((string) $b['new'], PASSWORD_DEFAULT); });
-  audit('Changed their password', $me); out(['ok' => true]);
+  mutate('users', [], function (&$us) use ($me, $b) { foreach ($us as &$u) if ($u['id'] === $me['id']) { $u['hash'] = password_hash((string) $b['new'], PASSWORD_DEFAULT); $u['sv'] = ($u['sv'] ?? 0) + 1; } });
+  $_SESSION['sv'] = ($me['sv'] ?? 0) + 1; audit('Changed their password', $me); out(['ok' => true]);
 
 /* ===== staff: everything the Studio shows ===== */
 case 'staff':
@@ -321,13 +351,14 @@ case 'user.save':
   $res = mutate('users', [], function (&$us) use ($b, $me) {
     $pw = passwords(); $id = str($b['id'] ?? '', 20); $email = strtolower(str($b['email'] ?? '', 120, $pw)); $i = null; $link = null;
     foreach ($us as $k => $u) { if ($u['id'] === $id) $i = $k; elseif ($email !== '' && ($u['email'] ?? '') === $email) return ['error' => 'Someone already signs in with that email.']; }
-    $u = $i === null ? ['id' => uid(), 'created' => date('c')] : $us[$i];
+    $u = $i === null ? ['id' => uid(), 'created' => date('c')] : $us[$i]; $was = [$u['role'] ?? '', !empty($u['hash']) ? $u['hash'] : ''];
     $u['name'] = str($b['name'] ?? '', 80, true); $u['email'] = $email;
     $u['role'] = in_array($b['role'] ?? '', ROLES, true) ? $b['role'] : 'contributor'; $u['group'] = in_array($b['group'] ?? '', GROUPS, true) ? $b['group'] : 'school';
     $u['active'] = !isset($b['active']) || !empty($b['active']);
     if ($u['id'] === $me['id']) { $u['role'] = 'leader'; $u['active'] = true; }
     $word = (string) ($b['password'] ?? ''); if ($pw && ($i === null || $word !== '')) { goodPassword($word); $u['hash'] = password_hash($word, PASSWORD_DEFAULT); }
-    if (sp_cfg() && ($i === null || !empty($b['invite']))) { $tok = bin2hex(random_bytes(20)); $u['invite'] = ['hash' => hash('sha256', $tok), 'until' => time() + 7 * 86400]; if (!empty($b['invite'])) unset($u['sp']); $link = dirname(sp_base()) . '/studio.html?invite=' . $tok; }
+    if (sp_cfg() && ($i === null || !empty($b['invite']))) { $tok = bin2hex(random_bytes(20)); $u['invite'] = ['hash' => hash('sha256', $tok), 'until' => time() + 7 * 86400]; if (!empty($b['invite'])) { unset($u['sp']); $u['sv'] = ($u['sv'] ?? 0) + 1; } $link = dirname(sp_base()) . '/studio.html?invite=' . $tok; }
+    if ($i !== null && $u['id'] !== $me['id'] && $was !== [$u['role'], $u['hash'] ?? '']) $u['sv'] = ($u['sv'] ?? 0) + 1;   // a changed role or password ends their open sessions
     if ($i === null) $us[] = $u; else $us[$i] = $u;
     $leaders = array_filter($us, fn($x) => $x['role'] === 'leader' && !empty($x['active'])); if (!$leaders) return ['error' => 'At least one school leader must remain.'];
     return ['user' => pub($u), 'new' => $i === null, 'link' => $link];
@@ -347,7 +378,8 @@ case 'settings.save':
   });
   if ($set['access'] === 'members' && !sp_cfg()) { mutate('settings', [], function (&$s) { $s['access'] = 'open'; }); fail('Singpass must be set up before the space can be limited to members.'); }
   /* The content file must not stay readable beside the page when the space is limited to members. */
-  $guard = dirname(SEED) . '/.htaccess'; if ($set['access'] === 'members') @file_put_contents($guard, "Require all denied\n"); else @unlink($guard);
+  if ($set['access'] === 'members') { if (!sealSeed()) { mutate('settings', [], function (&$s) { $s['access'] = 'open'; }); fail('The server could not move the content file out of public reach, so the space stays open. Ask whoever manages the hosting to make the content folder writable.', 500); } }
+  else unsealSeed();
   audit(!empty($b['clear']) ? 'Asked every parent to enter the code again' : (!empty($b['newcode']) ? 'Changed the parents\' code' : 'Set who may read: ' . ($set['access'] === 'members' ? 'Beatty parents only' : 'anyone with the address')), $me);
   out(['settings' => ['access' => $set['access'], 'join' => $set['join']]]);
 
