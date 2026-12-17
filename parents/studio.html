@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Studio · Beatty Parents' Space</title>
+<link rel="stylesheet" href="app.css">
+<style>
+body{padding-bottom:40px}
+.st{display:grid;gap:20px;max-width:1240px;margin:0 auto;padding:16px}
+@media(min-width:1000px){.st{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.pv{position:sticky;top:70px}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .sp{flex:1}
+.item{padding:0;margin-bottom:8px;overflow:hidden}
+.item>summary{list-style:none;cursor:pointer;padding:11px 14px;display:flex;gap:10px;align-items:center;font-weight:700}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary small{font-weight:400;color:var(--mute);margin-left:auto;white-space:nowrap}
+.item[open]>summary{border-bottom:1px solid var(--line);background:var(--soft)}
+.form{padding:14px;display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:.84rem;font-weight:700;color:var(--mute)}
+.form input,.form textarea,.form select{font:inherit;padding:9px 11px;border:1.500px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.form textarea{min-height:110px;resize:vertical}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .lv{display:flex;gap:6px;flex-wrap:wrap}
+.form .lv label{display:flex;flex-direction:row;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:#fff;font-weight:400;color:var(--ink)}
+.form .lv input{width:auto}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.warn{border-color:var(--red);color:var(--red)}.btn.warn:hover{background:var(--red);color:#fff}
+.pv iframe{width:100%;height:740px;border:10px solid var(--navy);border-radius:34px;background:#fff}
+.note{font-size:.88rem;color:var(--mute)}
+.flag{background:#FFF7C2;border:1px solid #E9D75A;border-radius:12px;padding:10px 14px;font-size:.9rem}
+.pv select,.pv input{font:inherit;font-size:.85rem;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.saved{font-size:.82rem;color:#3F7563;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="brand-text"><b>Beatty</b> <span>Parents' Space · Studio</span></span></a></header>
+<div class="st">
+  <div>
+    <div class="pagehead" style="padding-top:8px"><h1>Studio</h1><p>For the school leadership team. Edit what parents see, check it on the phone preview, then download the content file to publish. Your draft stays on this device until you publish.</p></div>
+    <div class="chips" id="cols"></div>
+    <div class="chips" id="terms"></div>
+    <div class="bar" style="margin:12px 0"><button class="btn solid" id="add">Add</button><span class="saved" id="saved"></span><span class="sp"></span><button class="btn" id="dl">Download content file</button><button class="btn warn" id="reset">Discard draft</button></div>
+    <div id="flag"></div>
+    <div id="list"></div>
+    <p class="note">To publish: download the content file and replace <code>parents/content/2026.json</code> with it. Until a sign in is added, publishing goes through whoever maintains the site.</p>
+  </div>
+  <div class="pv"><div class="bar" style="margin-bottom:8px"><b>Phone preview</b><span class="sp"></span><select id="pvview"><option value="term">This term</option><option value="year">Year</option><option value="heart">HEART</option><option value="find">Find</option><option value="voices">Voices</option></select><input type="date" id="pvdate" title="Preview as if today were"></div><iframe id="pv" title="Preview"></iframe></div>
+</div>
+<script>
+(() => {
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
+const COLS = {
+  events: { name: 'Key dates', get: C => C.events, title: x => x.t, sub: x => x.d + (x.e ? ' to ' + x.e : ''), blank: () => ({ d: '', t: 'New date', c: 'event' }), sort: (a, b) => a.d.localeCompare(b.d),
+    f: [['t', 'What is happening'], ['d', 'Date', 'date'], ['e', 'Last day, if more than one', 'date'], ['tm', 'Start time, optional', 'time'], ['te', 'End time, optional', 'time'], ['c', 'Kind', CATS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['n', 'Note for parents', 'area']] },
+  actions: { name: 'Notices', term: 1, get: (C, t) => t.actions, title: x => x.title, sub: x => x.tag, blank: () => ({ id: 'n' + Date.now(), title: 'New notice', body: '', tag: '' }),
+    f: [['title', 'Headline'], ['body', 'Detail', 'area'], ['tag', 'Short tag, e.g. By 1 Apr'], ['levels', 'Levels (leave empty for everyone)', 'lv'], ['know', 'This is to note, not to do', 'check']] },
+  message: { name: 'Principal\'s message', term: 1, single: t => t, title: () => 'Message for this term', f: [['message', 'One paragraph per block; leave a blank line between paragraphs', 'paras'], ['summary', 'One line for the Reinforce at home section'], ['ask', 'Questions to ask your child, one per line', 'lines']] },
+  voices: { name: 'Voices', get: C => C.voices, title: x => x.title, sub: x => x.group, blank: () => ({ group: 'psg', title: 'New piece', by: '', date: new Date().toISOString().slice(0, 10), body: [''] }),
+    f: [['group', 'Who is speaking', { school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' }], ['title', 'Headline'], ['by', 'Name and role'], ['date', 'Date', 'date'], ['body', 'One paragraph per block', 'paras']] },
+  tasks: { name: 'Quick answers', get: C => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), q: 'New question', where: '', a: '', keys: '' }),
+    f: [['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for']] },
+  topics: { name: 'Good to know', get: C => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: 'Partnership', t: 'New topic', b: [''], k: '' }),
+    f: [['g', 'Group'], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['k', 'Other words parents might search for']] }
+};
+let C, col = 'events', tid = 1, open = -1, tm;
+const term = () => C.terms.find(t => t.id === tid);
+const items = () => COLS[col].single ? [COLS[col].single(term())] : COLS[col].get(C, term());
+
+function field(x, [k, label, type], i) {
+  const v = x[k], id = `f${i}${k}`;
+  if (type === 'lv') return `<label>${label}</label><div class="lv">${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" data-i="${i}" data-k="${k}" data-lv="${n}" ${v && v.includes(n) ? 'checked' : ''}>Sec ${n}</label>`).join('')}</div>`;
+  if (type === 'check') return `<label style="flex-direction:row;display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-i="${i}" data-k="${k}" data-check ${v ? 'checked' : ''}>${label}</label>`;
+  if (type === 'area') return `<label>${label}<textarea data-i="${i}" data-k="${k}">${esc(v)}</textarea></label>`;
+  if (type === 'paras' || type === 'lines') return `<label>${label}<textarea data-i="${i}" data-k="${k}" data-join="${type}" style="min-height:${type === 'paras' ? 220 : 120}px">${esc((v || []).join(type === 'paras' ? '\n\n' : '\n'))}</textarea></label>`;
+  if (typeof type === 'object') return `<label>${label}<select data-i="${i}" data-k="${k}">${Object.entries(type).map(([a, b]) => `<option value="${a}" ${a === v ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
+  return `<label>${label}<input type="${type || 'text'}" data-i="${i}" data-k="${k}" value="${esc(v)}"></label>`;
+}
+function draw() {
+  $('#cols').innerHTML = Object.entries(COLS).map(([k, c]) => `<button class="chip" data-col="${k}" aria-pressed="${k === col}">${c.name}</button>`).join('');
+  $('#terms').innerHTML = COLS[col].term ? C.terms.map(t => `<button class="chip" data-term="${t.id}" aria-pressed="${t.id === tid}">Term ${t.id}</button>`).join('') : '';
+  $('#add').style.display = COLS[col].single ? 'none' : '';
+  const c = COLS[col], list = items();
+  $('#list').innerHTML = list.map((x, i) => `<details class="card item" data-i="${i}" ${c.single || i === open ? 'open' : ''}><summary>${esc(c.title(x))}<small>${esc(c.sub ? c.sub(x) || '' : '')}</small></summary><div class="form">${c.f.map(f => field(x, f, i)).join('')}
+    ${c.single ? '' : `<div class="rowbtns"><button class="btn" data-up="${i}">Move up</button><button class="btn warn" data-del="${i}">Remove</button></div>`}</div></details>`).join('') || '<p class="empty">Nothing here yet. Add the first one.</p>';
+  check();
+}
+function check() {
+  const bad = []; const walk = (v, path) => { if (typeof v === 'string') { if (/[\u2013\u2014]|[A-Za-z]-[A-Za-z]/.test(v) && !/^https?:|^\d{4}-/.test(v) && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(v)) bad.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => k === 'id' || walk(w, path + k)); };
+  walk(C, '');
+  const live = term().actions.length;
+  $('#flag').innerHTML = (bad.length ? `<p class="flag"><b>House style:</b> ${bad.length} ${bad.length === 1 ? 'entry has' : 'entries have'} a hyphen or dash. First: "${esc(bad[0])}…"</p>` : '') + (col === 'actions' && live > 7 ? `<p class="flag">Term ${tid} has ${live} notices. Parents read the first few; consider keeping it to seven.</p>` : '');
+}
+function save() {
+  localStorage.setItem('bps.draft', JSON.stringify(C)); $('#saved').textContent = 'Draft saved on this device';
+  clearTimeout(tm); tm = setTimeout(preview, 500); check();
+}
+function preview() { const d = $('#pvdate').value; $('#pv').src = `index.html?draft=1${d ? '&on=' + d : ''}&r=${Date.now()}#${$('#pvview').value}`; }
+
+document.addEventListener('input', e => {
+  const el = e.target; if (el.dataset.i == null) return; const x = items()[+el.dataset.i], k = el.dataset.k;
+  if (el.dataset.lv) { const s = new Set(x[k] || []); el.checked ? s.add(+el.dataset.lv) : s.delete(+el.dataset.lv); s.size ? x[k] = [...s].sort() : delete x[k]; }
+  else if (el.dataset.check != null) { el.checked ? x[k] = true : delete x[k]; }
+  else if (el.dataset.join) x[k] = el.value.split(el.dataset.join === 'paras' ? /\n\s*\n/ : /\n/).map(s => s.trim()).filter(Boolean);
+  else if (el.value === '' && ['e', 'tm', 'te', 'tel'].includes(k)) delete x[k]; else x[k] = el.value;
+  save();
+});
+document.addEventListener('toggle', e => { if (e.target.matches('.item') && e.target.open) open = +e.target.dataset.i; }, true);
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.col) { col = t.dataset.col; open = -1; draw(); }
+  else if (t.dataset.term) { tid = +t.dataset.term; open = -1; draw(); }
+  else if (t.dataset.del != null) { if (confirm('Remove this entry?')) { items().splice(+t.dataset.del, 1); open = -1; save(); draw(); } }
+  else if (t.dataset.up != null) { const i = +t.dataset.up, a = items(); if (i > 0) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; open = i - 1; save(); draw(); } }
+  else if (t.id === 'add') { const a = items(); a.unshift(COLS[col].blank()); open = 0; save(); draw(); }
+  else if (t.id === 'dl') { if (COLS.events.sort) C.events.sort(COLS.events.sort); C.meta.updated = new Date().toISOString().slice(0, 10); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' })); a.download = '2026.json'; a.click(); }
+  else if (t.id === 'reset') { if (confirm('Discard your draft and return to what is published?')) { localStorage.removeItem('bps.draft'); load(true); } }
+});
+$('#pvview').onchange = preview; $('#pvdate').onchange = preview;
+async function load(fresh) {
+  const d = !fresh && localStorage.getItem('bps.draft');
+  C = d ? JSON.parse(d) : await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
+  $('#saved').textContent = d ? 'Continuing your saved draft' : ''; localStorage.setItem('bps.draft', JSON.stringify(C)); draw(); preview();
+}
+load();
+})();
+</script>
+</body>
+</html>
