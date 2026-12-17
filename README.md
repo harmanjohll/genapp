@@ -16,6 +16,7 @@ The E21CC Log and Paths are two separate apps. Each has its own folder, address,
 | App | Open | What it is |
 | --- | --- | --- |
 | AI and Leadership 201 (working title) | [`201/`](201/) | A course for school leaders on leading with AI, and the app that runs it. In build: nothing to share yet. See [`201/CLAUDE.md`](201/CLAUDE.md) |
+| Parents' Space | [`parents/`](parents/) (parents), [`parents/studio.html`](parents/studio.html) (school leaders) | The year in one place for Beatty parents, beside Parents Gateway: each term's guide, every date, the HEART arc, quick answers and community voices. See [`parents/README.md`](parents/README.md) |
 | Sports Desk | [`sports/`](sports/) | A multi school sports programme: roster, training calendars, competitions, attendance, results, contacts, key dates and budget, with how to use clips and four themes. Prototype with made up data; see [`sports/README.md`](sports/README.md), and [`sports/BACKEND.md`](sports/BACKEND.md) for the server brief |
 | Haze Ops | [`ops/`](ops/) | Live NEA readings matched to MOE's school haze measures for each band |
 | House System | [`houses/decide.html`](houses/decide.html), [`houses/`](houses/) | BTY house system design: the decision dashboard, the evidence, and the working papers |

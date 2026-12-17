@@ -1,0 +1,34 @@
+# Beatty Parents' Space
+
+The year in one place for Beatty parents, beside Parents Gateway. Parents Gateway sends; this space holds: the term's guide, every date, the HEART arc, quick answers, and the voices of our community.
+
+Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school leaders).
+
+## How it is put together
+| File | What it does |
+| --- | --- |
+| `content/2026.json` | Everything a parent reads: terms, messages, notices, dates, quick answers, topics, voices. The only file that changes during the year |
+| `index.html`, `app.css`, `app.js` | The page. No build step, no sign in, no tracking. A parent's level and ticks stay on their own device |
+| `studio.html`, `studio.js` | The Studio. With the server: sign in, roles, updates with approval, publishing with history, people, insights. Without it: edit, preview, download the content file |
+| `api/singpass.php`, `api/callback.php`, `api/jwks.php` | Sign in with Singpass, written without libraries, and the two addresses Singpass needs |
+| `api/index.php` | The server: plain PHP, data kept as files in `api/data/` (never committed). See [`SERVER.md`](SERVER.md) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Lets parents add the space to their home screen and read the last guide with no signal |
+| `tools/check.mjs` | Checks the content file: dates, kinds, levels, and the house style (no hyphens or dashes in parent facing text) |
+| `assets/footer-band.jpg` | The school's watercolour footer band, resized, otherwise untouched |
+
+## Working on it
+- Run `node parents/tools/check.mjs` before every push. It must say PASS. If the server changed, also run `bash parents/tools/api-test.sh`.
+- The page must keep working with no server (GitHub Pages serves it that way): every server feature hides itself when `api/` does not answer.
+- The server stores nothing that identifies a parent: no NRIC, no name, no contact. A Singpass login is kept only as a keyed hash. Keep it so.
+- If sign in changed, also run the Singpass journey (`tools/singpass-test.mjs`, steps in `SERVER.md`).
+- To see the page as if it were another day, add `?on=2026-07-30` to the address.
+- Content comes from the school's own letters and term guides. Do not invent a date, a name or a link; leave it out and ask.
+- HEART colours and the stave come from the school's 2026 deck. Navy, yellow and red stay the base.
+
+## Log
+| Build | Date | What changed |
+| --- | --- | --- |
+| 0.4 | 17 December 2026 | An independent audit and its fifteen fixes: ticks now persist for signed in parents, nobody is locked out when Singpass is switched on, a full disk cannot damage a data file, sessions end on a changed role or link, shared addresses are not throttled together, the content file is moved out of reach in members mode. Singpass is offered on the open page |
+| 0.3 | 17 December 2026 | Access via Singpass, for parents and staff, with only a keyed hash kept. Staff join by a one time invitation link. School leaders choose who may read: anyone, or Beatty parents only (Singpass plus a parents' code). An audit pass: refused changes no longer write, safer cookies and links, a content security policy |
+| 0.2 | 17 December 2026 | The server and what it allows: staff sign in with roles, updates and an urgent banner, approval for PSG and alumni pieces, publishing with history, anonymous insights. For parents: My space, saved dates, a code to carry choices between devices, a usefulness pulse, home screen install and offline reading |
+| 0.1 | 17 December 2026 | First build, from the Term 1 and Term 2 letters and the Term 2, 3 and 4 guides for 2026. Term guides, year view, HEART, Find, Voices, Studio |
