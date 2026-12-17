@@ -61,8 +61,8 @@ function str($v, int $max, bool $need = false): string {
 function paras($v, int $max = 12): array { $o = []; foreach ((array) $v as $p) { $p = str($p, 1500); if ($p !== '') $o[] = $p; } return array_slice($o, 0, $max); }
 function levels($v): array { $o = []; foreach ((array) $v as $n) { $n = (int) $n; if ($n >= 1 && $n <= 5) $o[$n] = $n; } sort($o); return array_values($o); }
 function who(): string { return substr(hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . get('secret', '')), 0, 16); }
-function rate(string $bucket, int $max, int $secs): void {
-  $k = $bucket . ':' . who(); $now = time();
+function rate(string $bucket, int $max, int $secs, ?string $key = null): void {
+  $k = $bucket . ':' . ($key ?? who()); $now = time();
   $ok = mutate('rate', [], function (&$r) use ($k, $max, $secs, $now) {
     foreach ($r as $key => $hits) { $r[$key] = array_values(array_filter($hits, fn($t) => $t > $now - 86400)); if (!$r[$key]) unset($r[$key]); }
     $recent = array_filter($r[$k] ?? [], fn($t) => $t > $now - $secs);
@@ -111,7 +111,7 @@ function parentNeed(): string {
   if (!hash_equals($_SESSION['pcsrf'] ?? '', $_SERVER['HTTP_X_CSRF'] ?? '')) fail('Please reload the page and try again.', 403);
   return $pid;
 }
-function joinCode(): string { $w = ['bee', 'hive', 'honey', 'arte', 'skill', 'heart', 'navy', 'gold', 'crest', 'dream', 'grace', 'thrive']; return $w[random_int(0, 11)] . '-' . $w[random_int(0, 11)] . '-' . random_int(1000, 9999); }
+function joinCode(): string { $w = ['amber', 'anchor', 'arte', 'atlas', 'banyan', 'beacon', 'bee', 'bloom', 'brave', 'bridge', 'bright', 'calm', 'cedar', 'clover', 'comet', 'coral', 'crest', 'dawn', 'delta', 'dream', 'ember', 'fern', 'field', 'flame', 'forest', 'garden', 'gentle', 'glow', 'gold', 'grace', 'harbour', 'harmony', 'heart', 'hive', 'honey', 'honour', 'island', 'jade', 'kind', 'lantern', 'leaf', 'light', 'lotus', 'maple', 'meadow', 'mindful', 'navy', 'north', 'oak', 'ocean', 'orchid', 'path', 'pearl', 'quiet', 'river', 'skill', 'spark', 'steady', 'stone', 'summit', 'sunrise', 'thrive', 'together', 'willow']; return $w[random_int(0, 63)] . '-' . $w[random_int(0, 63)] . '-' . random_int(10000, 99999); }
 function go(string $page, string $flag): never { header('Content-Type: text/html; charset=utf-8'); header('Location: ../' . $page . '?signin=' . $flag, true, 302); exit; }
 function goodPassword(string $p): void { if (mb_strlen($p) < 10) fail('Choose a password of at least 10 characters'); }
 
@@ -151,7 +151,7 @@ case 'state':
 case 'jwks':
   header('Cache-Control: public, max-age=3600'); out(sp_public_jwks());
 case 'sp.begin':
-  $need('POST'); rate('spbegin', 20, 900); if (!sp_cfg()) fail('Singpass sign in is not set up yet.', 503); $b = body();
+  $need('POST'); rate('spbegin', 400, 900); if (!sp_cfg()) fail('Singpass sign in is not set up yet.', 503); $b = body();
   $as = in_array($b['as'] ?? '', ['parent', 'staff', 'setup', 'invite'], true) ? $b['as'] : 'parent'; $extra = [];
   if ($as === 'setup') {
     rate('setup', 8, 3600); if (get('users', [])) fail('Setup is already complete', 403);
@@ -192,11 +192,11 @@ case 'sp.cb':
 
 /* ===== a parent's own account ===== */
 case 'parent.save':
-  $need('POST'); $pid = parentNeed(); rate('psave', 400, 3600); $st = body()['state'] ?? []; if (!is_array($st) || strlen((string) json_encode($st)) > 20000) fail('Too much to save');
+  $need('POST'); $pid = parentNeed(); rate('psave', 400, 3600, $pid); $st = body()['state'] ?? []; if (!is_array($st) || strlen((string) json_encode($st)) > 20000) fail('Too much to save');
   mutate('parents', [], function (&$ps) use ($pid, $st) { if (isset($ps[$pid])) { $ps[$pid]['state'] = $st; $ps[$pid]['t'] = time(); } });
   out(['ok' => true]);
 case 'parent.join':
-  $need('POST'); $pid = parentNeed(); rate('join', 10, 3600); $set = settings(); $code = strtolower(preg_replace('/\s+/', '', str(body()['code'] ?? '', 40)));
+  $need('POST'); $pid = parentNeed(); rate('join', 8, 3600, $pid); $set = settings(); $code = strtolower(preg_replace('/\s+/', '', str(body()['code'] ?? '', 40)));
   if ($set['join'] === '' || !hash_equals($set['join'], $code)) fail('That code is not right. It is in the message the school sent through Parents Gateway.', 403);
   mutate('parents', [], function (&$ps) use ($pid, $set) { if (isset($ps[$pid])) $ps[$pid]['epoch'] = $set['epoch']; });
   out(['ok' => true]);
@@ -209,25 +209,25 @@ case 'parent.forget':
 case 'sync.new': case 'sync.save': case 'sync':
   $words = ['amber','anchor','arte','atlas','banyan','beacon','bee','bloom','brave','bridge','bright','calm','cedar','clover','comet','coral','crest','dawn','delta','dream','ember','fern','field','flame','forest','garden','gentle','glow','gold','grace','harbour','harmony','heart','hive','honey','honour','island','jade','kind','lantern','leaf','light','lotus','maple','meadow','mindful','navy','north','oak','ocean','orchid','path','pearl','quiet','river','skill','spark','steady','stone','summit','sunrise','thrive','together','willow'];
   $clean = function ($s): array { $s = is_array($s) ? $s : []; $j = json_encode($s); if (strlen($j) > 20000) fail('Too much to save'); return $s; };
-  if ($r === 'sync.new') { $need('POST'); rate('syncnew', 6, 3600); $b = body();
+  if ($r === 'sync.new') { $need('POST'); rate('syncnew', 60, 3600); $b = body();
     $code = mutate('sync', [], function (&$all) use ($words, $b, $clean) {
       $cut = time() - 400 * 86400; foreach ($all as $k => $row) if (($row['t'] ?? 0) < $cut) unset($all[$k]);
       do { $code = $words[random_int(0, 63)] . '-' . $words[random_int(0, 63)] . '-' . $words[random_int(0, 63)] . '-' . random_int(10000, 99999); } while (isset($all[$code]));
       $all[$code] = ['t' => time(), 'state' => $clean($b['state'] ?? [])]; return $code; });
     out(['code' => $code]); }
   $code = strtolower(str($m === 'GET' ? ($_GET['code'] ?? '') : (body()['code'] ?? ''), 60));
-  if ($r === 'sync') { rate('syncget', 30, 3600); $row = get('sync', [])[$code] ?? null; if (!$row) fail('We could not find that code. Please check it and try again.', 404); out(['state' => $row['state'], 't' => $row['t']]); }
+  if ($r === 'sync') { rate('syncget', 120, 3600); $row = get('sync', [])[$code] ?? null; if (!$row) fail('We could not find that code. Please check it and try again.', 404); out(['state' => $row['state'], 't' => $row['t']]); }
   $need('POST'); rate('syncsave', 240, 3600); $b = body();
   $ok = mutate('sync', [], function (&$all) use ($code, $b, $clean) { if (!isset($all[$code])) return false; $all[$code] = ['t' => time(), 'state' => $clean($b['state'] ?? [])]; return true; });
   $ok ? out(['ok' => true]) : fail('We could not find that code.', 404);
 
 /* ===== anonymous signals back to the school ===== */
 case 'noted':
-  $need('POST'); rate('noted', 120, 3600); $b = body(); $id = str($b['id'] ?? '', 40, true); $anon = substr(hash('sha256', str($b['anon'] ?? '', 64, true)), 0, 12); $on = !empty($b['on']);
+  $need('POST'); rate('noted', 2000, 3600); $b = body(); $id = str($b['id'] ?? '', 40, true); $anon = substr(hash('sha256', str($b['anon'] ?? '', 64, true)), 0, 12); $on = !empty($b['on']);
   mutate('noted', [], function (&$n) use ($id, $anon, $on) { $set = array_flip($n[$id] ?? []); if ($on) $set[$anon] = 1; else unset($set[$anon]); $n[$id] = array_keys($set); if (count($n) > 400) $n = array_slice($n, -400, null, true); });
   out(['ok' => true]);
 case 'pulse':
-  $need('POST'); rate('pulse', 4, 86400); $b = body(); $score = (int) ($b['score'] ?? 0); if ($score < 1 || $score > 3) fail('Bad request');
+  $need('POST'); rate('pulse', 200, 86400); $b = body(); $score = (int) ($b['score'] ?? 0); if ($score < 1 || $score > 3) fail('Bad request');
   mutate('pulse', [], function (&$p) use ($b, $score) { array_unshift($p, ['at' => date('Y-m-d'), 'term' => (int) ($b['term'] ?? 0), 'score' => $score, 'note' => str($b['note'] ?? '', 280)]); $p = array_slice($p, 0, 3000); });
   out(['ok' => true]);
 

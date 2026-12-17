@@ -27,20 +27,20 @@ const errs = []; let n = 0; const ok = (name, cond, extra = '') => { console.log
   ok('password sign in is closed when Singpass is on', /Singpass/.test(pwd.error || ''));
   // 4 parent sign in and state follows
   const A = await mk(400, 2); await A.goto(B + 'index.html?on=2026-07-06'); await A.waitForSelector('[data-act=me]'); await A.click('[data-act=me]'); await A.waitForTimeout(300); await A.screenshot({ path: SP + '/o3-myspace.png' });
-  await A.click('[data-act=spin]'); await singpass(A, 'uuid-parent-0004');
+  await A.click('#me [data-act=spin]'); await singpass(A, 'uuid-parent-0004');
   ok('parent signed in', await A.evaluate(async () => (await (await fetch('api/?r=state')).json()).auth.in));
   await A.click('[data-act=level][data-v="3"]'); await A.waitForTimeout(1600);
-  const A2 = await mk(400); await A2.goto(B + 'index.html'); await A2.waitForSelector('[data-act=me]'); await A2.click('[data-act=me]'); await A2.click('[data-act=spin]'); await singpass(A2, 'uuid-parent-0004');
+  const A2 = await mk(400); await A2.goto(B + 'index.html'); await A2.waitForSelector('[data-act=me]'); await A2.click('[data-act=me]'); await A2.click('#me [data-act=spin]'); await singpass(A2, 'uuid-parent-0004');
   ok('choices follow the parent to a second device', (await A2.evaluate(() => localStorage.getItem('bps.levels'))) === '[3]');
   await A2.click('[data-act=me]'); await A2.waitForTimeout(300); await A2.screenshot({ path: SP + '/o3-signedin.png' });
   // 5 members only
   await L.click('[data-tab=access]'); await L.click('input[value=members]'); await L.waitForTimeout(900); await L.screenshot({ path: SP + '/o3-access.png' });
-  const code = (await L.textContent('.linkout')).trim(); ok('parents code made', /^[a-z]+-[a-z]+-\d{4}$/.test(code), code);
+  const code = (await L.textContent('.linkout')).trim(); ok('parents code made', /^[a-z]+-[a-z]+-\d{5}$/.test(code), code);
   ok('content file is closed beside the page', fs.existsSync(CONTENT));
   const G = await mk(400, 2); await G.goto(B + 'index.html'); await G.waitForSelector('.gatecard'); await G.screenshot({ path: SP + '/o3-gate.png' });
   const st = await G.evaluate(async () => (await (await fetch('api/?r=state')).json())); ok('no content for a stranger', st.content === null && !st.updates.length);
   await G.click('[data-act=spin]'); await singpass(G, 'uuid-parent-0005'); await G.waitForSelector('[data-joinform]');
-  await G.fill('#joinin', 'bee-bee-0000'); await G.click('[data-joinform] button'); await G.waitForTimeout(600); ok('wrong code refused', /not right/.test(await G.textContent('.err')));
+  await G.fill('#joinin', 'bee-bee-00000'); await G.click('[data-joinform] button'); await G.waitForTimeout(600); ok('wrong code refused', /not right/.test(await G.textContent('.err')));
   await G.screenshot({ path: SP + '/o3-join.png' });
   await G.fill('#joinin', code); await G.click('[data-joinform] button'); await G.waitForSelector('.hero', { timeout: 8000 }).catch(() => {}); ok('right code opens the space', !!(await G.$('.hero')));
   await A.reload(); await A.waitForTimeout(1200); ok('a parent who has not entered the code now meets the door', !!(await A.$('[data-joinform]')));

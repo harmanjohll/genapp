@@ -396,3 +396,4 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gatecard p{line-height:1.55}
 .gatecard .hint{color:#6b6f85;font-size:.9rem;margin-top:14px}
 .gatecard label{display:block;font-weight:700;margin:14px 0 6px}
+.spcard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-left:5px solid #F4333D}.spcard h3{margin:0 0 4px}.spcard p{margin:0;color:var(--mute);font-size:.95rem;max-width:46ch}.spbtns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}

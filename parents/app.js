@@ -201,6 +201,11 @@ function nextUp() {
 const GRP = { school: ['School leaders', 'SL'], psg: ['Parents Support Group', 'PSG'], alumni: ['Alumni', 'AL'] };
 const isNew = u => u.at && Date.parse(u.at) > seenAt;
 const ago = at => { const n = days(new Date(Date.parse(at)), new Date()); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n < 7 ? `${n} days ago` : range({ d: at.slice(0, 10) }); };
+/* Singpass, offered on the open page: never a wall, always a choice */
+function spInvite() {
+  if (!API || !AUTH.singpass || AUTH.in || store.get('nosp', false)) return '';
+  return `<section class="sec"><div class="card spcard"><div><h3>Keep your dates on every device</h3><p>Log in with Singpass and your levels, ticks and saved dates follow you. We do not receive your NRIC, your name or your contact details.</p></div><div class="spbtns"><button class="btn sp" data-act="spin">Log in with Singpass</button><button class="linkbtn" data-act="nosp">Not now</button></div></div></section>`;
+}
 function banner() {
   const u = U.find(x => x.urgent && lvOk(x.levels) && !S.hidden.includes(x.id)); if (!u) return '';
   return `<div class="urgentbar" role="alert"><div class="wrap"><b>${esc(u.title)}</b><p>${esc(u.body[0])}</p><span>${esc(u.byline || GRP[u.group][0])} · ${ago(u.at)}</span><button data-act="hide" data-v="${u.id}" aria-label="Dismiss this notice">Got it</button></div></div>`;
@@ -246,7 +251,7 @@ function viewTerm() {
   const t = term(S.term), evs = C.events.filter(e => termOf(e) === t);
   const isNow = cur.kind === 'in' && cur.t === t;
   return banner() + hero(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
-    ${nextUp()}
+    ${nextUp()}${spInvite()}
     ${latest(1)}
     ${message(t, 2)}
     ${t.actions.every(x => x.know) ? '' : actions(t, 3)}
@@ -430,6 +435,7 @@ const ACT = {
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
   async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
+  nosp() { store.set('nosp', true); render(false); },
   async spout() { try { await api('parent.out', {}); } catch {} await dropCache(); location.reload(); },
   async spforget() { if (!confirm('Delete your saved choices from the school\'s server and sign out? What this device remembers stays until you clear it.')) return; try { await api('parent.forget', {}); } catch (e) { return toast(e.message); } await dropCache(); location.reload(); },
   closeme() { $('#me').close(); },
