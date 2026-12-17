@@ -383,3 +383,16 @@ dialog#me::backdrop{background:rgba(0,12,83,.45);backdrop-filter:blur(3px)}
 .pulse h3{font-size:1.1rem;margin-bottom:12px}
 .pulsebtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .pulse textarea{width:100%;font:inherit;border:1.500px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
+
+/* ---------- build 0.3: Singpass and the door ---------- */
+.btn.sp{background:#F4333D;border-color:#F4333D;color:#fff;font-weight:700}
+.btn.sp:hover{background:#d92730;border-color:#d92730}
+.btn.sp:disabled{opacity:.7}
+body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
+.gate{min-height:62vh;display:grid;place-items:center;padding:28px 16px;background:linear-gradient(160deg,#000C53,#101F85)}
+.gatecard{background:var(--paper,#FBF8F1);border-radius:22px;padding:28px 24px;max-width:460px;box-shadow:0 18px 50px rgba(0,0,0,.28);border-top:6px solid #FFE200}
+.gatecard h1{font-family:Georgia,serif;color:#000C53;font-size:1.7rem;line-height:1.2;margin:.2em 0 .5em}
+.gatecard .eyebrow{color:#6b6f85;font-weight:700;margin:0;font-size:.9rem}
+.gatecard p{line-height:1.55}
+.gatecard .hint{color:#6b6f85;font-size:.9rem;margin-top:14px}
+.gatecard label{display:block;font-weight:700;margin:14px 0 6px}

@@ -1,4 +1,4 @@
-/* Beatty Parents' Space. One content file in, one page out. No tracking, no sign in. */
+/* Beatty Parents' Space. One content file in, one page out. No tracking. Sign in, where offered, is by Singpass and keeps no personal details. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -30,10 +30,10 @@ const ICON = {
   phone: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/></svg>'
 };
 
-let C, today, cur, U = [], API = false;
+let C, today, cur, U = [], API = false, AUTH = {}, SHELL = null;
 let seenAt = store.get('seen', 0);
 const evKey = e => e.d + '|' + e.t;
-const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
+const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
 const S = {
   view: 'term', term: 1, levels: store.get('levels', []), done: store.get('done', {}),
   cat: 'all', heart: 'H', q: '', vg: 'all', showPast: false, qi: 0,
@@ -295,7 +295,7 @@ function hl(s) {
 }
 const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s.includes(t)); };
 const taskHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body"><p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
-const topicHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
+const topicHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
   if (!TOK.length) {
@@ -345,7 +345,8 @@ let pushT;
 function persist() {
   const st = snapshot(); for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon', 'big']) store.set(k, st[k]);
   store.set('t', Date.now());
-  if (API && S.code) { clearTimeout(pushT); pushT = setTimeout(() => api('sync.save', { code: S.code, state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
+  if (API && AUTH.in) { clearTimeout(pushT); pushT = setTimeout(() => api('parent.save', { state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
+  else if (API && S.code) { clearTimeout(pushT); pushT = setTimeout(() => api('sync.save', { code: S.code, state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
 }
 function adopt(st) {
   if (!st) return; S.levels = st.levels || []; S.done = st.done || {}; S.saved = st.saved || []; S.hidden = st.hidden || []; S.pulsed = st.pulsed || {}; if (st.anon) S.anon = st.anon;
@@ -354,11 +355,14 @@ function adopt(st) {
 }
 function sheet() {
   const n = Object.keys(S.done).length;
-  $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My space</h2><p class="sub">What this device remembers for you. No sign in, no name, no contact details.</p>
+  $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My space</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${v}</button>`).join('')}</div></div>
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
-    ${API ? `<div class="row"><b>Use this on another phone</b>${S.code
+    ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
+      ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
+      : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
+    ${API && !AUTH.singpass ? `<div class="row"><b>Use this on another phone</b>${S.code
       ? `<p>Your code. Enter it on the other device, under My space.</p><output class="code">${esc(S.code)}</output><div><button class="btn" data-act="copycode">Copy code</button> <button class="linkbtn" data-act="unlink">Stop sharing from this device</button></div>`
       : `<p>Create a code to carry your levels, ticks and saved dates to another phone, or to share them with your spouse. The code holds only those choices.</p><div><button class="btn solid" data-act="newcode">Create my code</button></div>
          <form data-codeform><label for="codein">I already have a code</label><div class="codein"><input id="codein" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-12345"><button class="btn">Use it</button></div><p class="err" role="alert"></p></form>`}</div>` : ''}
@@ -425,6 +429,9 @@ const ACT = {
   save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (S.cat === 'saved' && !S.saved.length) S.cat = 'all'; render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
+  async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
+  async spout() { try { await api('parent.out', {}); } catch {} await dropCache(); location.reload(); },
+  async spforget() { if (!confirm('Delete your saved choices from the school\'s server and sign out? What this device remembers stays until you clear it.')) return; try { await api('parent.forget', {}); } catch (e) { return toast(e.message); } await dropCache(); location.reload(); },
   closeme() { $('#me').close(); },
   async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
   copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
@@ -463,13 +470,28 @@ document.addEventListener('input', e => {
   const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim');
 });
 addEventListener('hashchange', route);
+const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.includes('/api/')) await c.delete(r); } } catch {} };
 document.addEventListener('submit', async e => {
+  if (e.target.matches('[data-joinform]')) { e.preventDefault(); const err = $('.err', e.target); try { await api('parent.join', { code: $('#joinin').value }); location.reload(); } catch (x) { err.textContent = x.message; } return; }
   if (!e.target.matches('[data-codeform]')) return; e.preventDefault();
   const code = $('#codein').value.trim().toLowerCase(), err = $('.err', e.target);
   try { const r = await api('sync&code=' + encodeURIComponent(code)); adopt(r.state); S.code = code; store.set('code', code); sheet(); render(false); toast('Your choices are here now'); }
   catch (x) { err.textContent = x.message; }
 });
 $('#me').addEventListener('click', e => { if (e.target.id === 'me') e.target.close(); });
+
+/* ---------- the door, when the school limits the space to Beatty parents ---------- */
+function gate() {
+  document.body.classList.add('gated');
+  $('[data-urgent-note]').textContent = SHELL.emergency; $('[data-build]').textContent = `Beatty Parents' Space ${SHELL.year}, build ${SHELL.build}`;
+  $('#main').innerHTML = `<section class="gate"><div class="gatecard rise"><p class="eyebrow">Beatty Secondary School</p><h1>A space for the parents of our Beattyians</h1>
+    ${AUTH.in ? `<p>One last step, once only. Enter the parents' code from the message we sent through Parents Gateway.</p>
+      <form data-joinform><label for="joinin">Parents' code</label><div class="codein"><input id="joinin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-1234" required><button class="btn solid">Enter</button></div><p class="err" role="alert"></p></form>
+      <p class="hint"><button class="linkbtn" data-act="spout">Sign out</button></p>`
+    : `<p>The term guides, key dates and messages here are for Beatty parents. Please log in with Singpass to come in.</p>
+      <div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>
+      <p class="hint">Singpass confirms it is you each time. We do not receive your NRIC, your name or your contact details.</p>`}</div></section>`;
+}
 
 /* ---------- start ---------- */
 function setDay(on) {
@@ -486,10 +508,13 @@ async function start() {
     const draft = P.has('draft') && localStorage.getItem('bps.draft');
     if (draft) C = JSON.parse(draft);
     else {
-      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.content) { C = j.content; U = j.updates || []; API = true; } } catch {}
-      if (!C) C = await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
+      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.auth) { API = true; AUTH = j.auth; SHELL = j.shell || null; C = j.content; U = j.updates || []; if (j.mine && (j.mine.t || 0) > store.get('t', 0)) adopt(j.mine); else if (AUTH.in && !j.mine) setTimeout(persist, 0); } } catch {}
+      if (!C && !SHELL) C = await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
     }
   } catch (err) { $('#main').innerHTML = '<div class="loading">We could not open the year just now. Please try again in a moment.</div>'; return; }
+  const flag = P.get('signin');
+  if (flag) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast({ ok: AUTH.in ? 'You are signed in' : 'Sign in did not complete. Please try again.', cancelled: 'Sign in was cancelled' }[flag] || 'Sign in did not complete. Please try again.'), 400); }
+  if (!C) return gate();
   let on = P.get('on'); try { on = on || sessionStorage.getItem('bps.on'); } catch {}
   setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');

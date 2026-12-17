@@ -8,6 +8,7 @@ const app = $('#app');
 const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const GROUPS = { school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
 const STATUS = { draft: 'Draft', submitted: 'Awaiting approval', published: 'Published', returned: 'Returned' };
+let SPM = { singpass: false, password: true }, newLink = '';
 let csrf = '', me = null, D = null, C = null, live = false, tab = 'updates', col = 'events', tid = 1, open = -1, editing = null, tm;
 
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf }, body: JSON.stringify(body) } : { cache: 'no-store' })
@@ -17,15 +18,22 @@ const when = s => s ? new Date(s).toLocaleString('en-SG', { day: 'numeric', mont
 const lead = () => !live || (me && me.role === 'leader');
 
 /* ---------- the gate ---------- */
+const FLAGS = { unknown: 'Your Singpass is not linked to a Studio account. Please ask a school leader for an invitation link.', used: 'That invitation is no longer valid. Please ask a school leader for a new one.', taken: 'Your Singpass is already linked to another Studio account.', failed: 'Sign in did not complete. Please try again.', cancelled: 'Sign in was cancelled.' };
 function gate(kind, err = '') {
-  $('#who').textContent = '';
-  const f = kind === 'setup'
-    ? `<h1>Set up the Studio</h1><p>This is the first visit. Create the first school leader. The setup key is in the file <code>api/data/setup-key.txt.php</code> on the server, so only someone with access to the hosting can do this.</p>
-       <label>Setup key<input name="key" required autocomplete="off"></label><label>Your name<input name="name" required></label><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password, at least 10 characters<input name="password" type="password" minlength="10" required autocomplete="new-password"></label>`
-    : `<h1>Sign in</h1><p>For school leaders, and for our Parents Support Group and alumni contributors.</p>
-       <label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label>`;
-  app.innerHTML = `<form class="card gate form" data-gate="${kind}">${f}<p class="msgline bad" role="alert">${esc(err)}</p><button class="btn solid">${kind === 'setup' ? 'Create and sign in' : 'Sign in'}</button><p class="note">Parents do not sign in. <a href="index.html">Go to the Parents' Space</a>.</p></form>`;
-  $('input', app).focus();
+  $('#who').textContent = ''; const sp = SPM.singpass, pw = SPM.password;
+  const spBtn = label => `<button class="btn sp" type="button" data-sp="${kind}">${label}</button>`;
+  let f;
+  if (kind === 'setup') f = `<h1>Set up the Studio</h1><p>This is the first visit. Create the first school leader. The setup key is in the file <code>api/data/setup-key.txt.php</code> on the server, so only someone with access to the hosting can do this.</p>
+       <label>Setup key<input name="key" required autocomplete="off"></label><label>Your name<input name="name" required></label>
+       ${sp ? '' : '<label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password, at least 10 characters<input name="password" type="password" minlength="10" required autocomplete="new-password"></label>'}`;
+  else if (kind === 'invite') f = `<h1>Welcome to the Studio</h1><p>A school leader has invited you. Log in with Singpass once to link your account; after that, Singpass is how you sign in.</p>`;
+  else f = `<h1>Sign in</h1><p>For school leaders, and for our Parents Support Group and alumni contributors.</p>
+       ${sp && !pw ? '' : '<label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label>'}`;
+  const btn = kind === 'setup' ? (sp ? spBtn('Continue with Singpass') : '<button class="btn solid">Create and sign in</button>')
+    : kind === 'invite' ? spBtn('Log in with Singpass')
+    : (sp ? spBtn('Log in with Singpass') : '') + (sp && !pw ? '' : ' <button class="btn solid">Sign in</button>');
+  app.innerHTML = `<form class="card gate form" data-gate="${kind}">${f}<p class="msgline bad" role="alert">${esc(err)}</p><div class="rowbtns">${btn}</div>${sp ? '<p class="note">Singpass confirms it is you. The Studio does not receive your NRIC.</p>' : ''}<p class="note"><a href="index.html">Go to the Parents\' Space</a></p></form>`;
+  const i = $('input', app); if (i) i.focus();
 }
 
 /* ---------- content editor (the collections) ---------- */
@@ -101,13 +109,16 @@ function viewUpdates() {
 function viewPeople() {
   const e = editing;
   const form = e ? `<form class="card form" data-userform style="margin-bottom:16px"><h2 style="font-size:1.15rem">${e.id ? 'Change this person' : 'Add a person'}</h2>
-    <div class="pair"><label>Name<input name="name" required value="${esc(e.name || '')}"></label><label>Email, used to sign in<input name="email" type="email" required value="${esc(e.email || '')}"></label></div>
+    <div class="pair"><label>Name<input name="name" required value="${esc(e.name || '')}"></label><label>${D.singpass.password ? 'Email, used to sign in' : 'Email, optional'}<input name="email" type="email" ${D.singpass.password ? 'required' : ''} value="${esc(e.email || '')}"></label></div>
     <div class="pair"><label>Role<select name="role"><option value="contributor" ${e.role !== 'leader' ? 'selected' : ''}>Contributor: writes, a leader approves</option><option value="leader" ${e.role === 'leader' ? 'selected' : ''}>School leader: publishes and manages</option></select></label>
     <label>Speaks for<select name="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}" ${k === e.group ? 'selected' : ''}>${v}</option>`).join('')}</select></label></div>
-    <label>${e.id ? 'New password (leave empty to keep the current one)' : 'First password, at least 10 characters. Share it in person; they can change it after signing in'}<input name="password" type="text" minlength="10" ${e.id ? '' : 'required'} autocomplete="off"></label>
-    ${e.id ? `<div class="checks"><label><input type="checkbox" name="active" ${e.active ? 'checked' : ''}>Can sign in</label></div>` : ''}
+    ${D.singpass.password ? `<label>${e.id ? 'New password (leave empty to keep the current one)' : 'First password, at least 10 characters. Share it in person; they can change it after signing in'}<input name="password" type="text" minlength="10" ${e.id ? '' : 'required'} autocomplete="off"></label>` : ''}
+    ${D.singpass.on && !e.id ? '<p class="note">Saving creates an invitation link, valid for 7 days. Send it to this person; they log in with Singpass once to link their account.</p>' : ''}
+    ${e.id ? `<div class="checks"><label><input type="checkbox" name="active" ${e.active ? 'checked' : ''}>Can sign in</label>${D.singpass.on ? '<label><input type="checkbox" name="invite">Issue a new invitation link (removes their current Singpass link)</label>' : ''}</div>` : ''}
     <p class="msgline bad" role="alert"></p><div class="rowbtns"><button class="btn solid">Save</button><button class="btn" type="button" data-do="cancel">Cancel</button></div></form>` : `<div class="bar" style="margin-bottom:14px"><button class="btn solid" data-do="newuser">Add a person</button></div>`;
-  return `<div style="max-width:820px">${form}<div class="card panel"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Speaks for</th><th></th></tr>${D.users.map(u => `<tr><td>${esc(u.name)}${u.active ? '' : ' <span class="pill returned">Cannot sign in</span>'}</td><td>${esc(u.email)}</td><td>${u.role === 'leader' ? 'School leader' : 'Contributor'}</td><td>${GROUPS[u.group]}</td><td><button class="linkbtn" style="padding:0" data-user="${u.id}">Change</button></td></tr>`).join('')}</table></div></div>`;
+  const link = newLink ? `<div class="card panel" style="margin-bottom:16px;border-left:5px solid #FFE200"><h2>Invitation link</h2><p>Send this to the person privately. It works once, for 7 days, and is not shown again.</p><output class="linkout">${esc(newLink)}</output><div class="rowbtns"><button class="btn" data-do="copylink">Copy link</button><button class="btn" data-do="donelink">Done</button></div></div>` : '';
+  const sps = u => !D.singpass.on ? '' : u.linked ? ' <span class="pill published">Singpass linked</span>' : u.invited ? ' <span class="pill submitted">Invitation sent</span>' : ' <span class="pill">Not linked</span>';
+  return `<div style="max-width:820px">${link}${form}<div class="card panel"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Speaks for</th><th></th></tr>${D.users.map(u => `<tr><td>${esc(u.name)}${sps(u)}${u.active ? '' : ' <span class="pill returned">Cannot sign in</span>'}</td><td>${esc(u.email)}</td><td>${u.role === 'leader' ? 'School leader' : 'Contributor'}</td><td>${GROUPS[u.group]}</td><td><button class="linkbtn" style="padding:0" data-user="${u.id}">Change</button></td></tr>`).join('')}</table></div></div>`;
 }
 
 /* ---------- insights ---------- */
@@ -117,27 +128,43 @@ function viewInsights() {
   const noted = Object.entries(I.noted).filter(([id]) => titles[id]).sort((a, b) => b[1] - a[1]);
   const byTerm = {}; I.pulse.forEach(p => { const k = p.term || 0; byTerm[k] = byTerm[k] || [0, 0, 0, 0]; byTerm[k][p.score]++; });
   const notes = I.pulse.filter(p => p.note);
-  return `<div style="max-width:900px"><div class="stats"><div class="card stat"><b>${total}</b><span>opens in the last ${opens.length} days</span></div><div class="card stat"><b>${I.pulse.length}</b><span>responses to "Was this useful?"</span></div><div class="card stat"><b>${I.synced}</b><span>families carrying their choices between devices</span></div><div class="card stat"><b>${D.updates.filter(u => u.status === 'submitted').length}</b><span>pieces awaiting approval</span></div></div>
-    <p class="note" style="margin-bottom:14px">Every figure here is anonymous. The space stores no parent's name, contact or device identity.</p>
+  return `<div style="max-width:900px"><div class="stats"><div class="card stat"><b>${total}</b><span>opens in the last ${opens.length} days</span></div><div class="card stat"><b>${I.pulse.length}</b><span>responses to "Was this useful?"</span></div><div class="card stat"><b>${D.singpass.on ? I.accounts : I.synced}</b><span>${D.singpass.on ? 'parents signed in with Singpass' : 'families carrying their choices between devices'}</span></div><div class="card stat"><b>${D.updates.filter(u => u.status === 'submitted').length}</b><span>pieces awaiting approval</span></div></div>
+    <p class="note" style="margin-bottom:14px">Every figure here is anonymous. The space stores no parent's NRIC, name, contact or device identity.</p>
     <div class="card panel"><h2>Opens, day by day</h2>${opens.length ? `<div class="spark">${opens.map(([d, n]) => `<div style="height:${n / max * 100}%" title="${d}: ${n}"></div>`).join('')}</div>` : '<p class="note">No visits recorded yet.</p>'}</div>
     <div class="card panel"><h2>Notices parents have ticked</h2>${noted.length ? `<table><tr><th>Notice</th><th>Term</th><th style="text-align:right">Families</th></tr>${noted.map(([id, n]) => `<tr><td>${esc(titles[id][0])}</td><td>${titles[id][1]}</td><td class="n">${n}</td></tr>`).join('')}</table>` : '<p class="note">No ticks yet.</p>'}</div>
     <div class="card panel"><h2>Was the guide useful?</h2>${Object.keys(byTerm).length ? `<table><tr><th>Term</th><th style="text-align:right">Yes</th><th style="text-align:right">Somewhat</th><th style="text-align:right">Not yet</th></tr>${Object.entries(byTerm).map(([t, s]) => `<tr><td>Term ${t}</td><td class="n">${s[3]}</td><td class="n">${s[2]}</td><td class="n">${s[1]}</td></tr>`).join('')}</table>` : '<p class="note">No responses yet.</p>'}
       ${notes.length ? `<h2 style="margin-top:16px">What parents said</h2><table>${notes.slice(0, 40).map(p => `<tr><td style="white-space:nowrap">${p.at} · Term ${p.term}</td><td>${esc(p.note)}</td></tr>`).join('')}</table>` : ''}</div>
     <div class="card panel"><h2>Recent activity in the Studio</h2><table>${D.audit.map(a => `<tr><td style="white-space:nowrap">${when(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.what)}</td></tr>`).join('')}</table></div></div>`;
 }
+function viewAccess() {
+  const A = D.settings, P = D.singpass, I = D.insights, mem = A.access === 'members';
+  return `<div style="max-width:820px">
+    <div class="card panel"><h2>Who may read the Parents' Space</h2>
+      <div class="choice"><label><input type="radio" name="access" value="open" ${mem ? '' : 'checked'}><span><b>Anyone with the address</b>Parents read at once. Singpass, where set up, is offered so that their saved choices follow them between devices.</span></label>
+      <label><input type="radio" name="access" value="members" ${mem ? 'checked' : ''} ${P.on ? '' : 'disabled'}><span><b>Beatty parents only</b>A parent logs in with Singpass, then enters the parents' code once. ${P.on ? '' : 'Needs Singpass to be set up first.'}</span></label></div>
+      <p class="note">Singpass proves a person is who they say they are; it cannot say whose parent they are. The parents' code, sent through Parents Gateway, is what ties a Singpass login to Beatty. No list of parents or NRICs is kept here.</p></div>
+    ${P.on ? `<div class="card panel"><h2>The parents' code</h2>${A.join ? `<output class="linkout" style="font-size:1.2rem;text-align:center">${esc(A.join)}</output>` : '<p class="note">No code yet. One is created when you limit the space to Beatty parents.</p>'}
+      <p><b>${I.members}</b> ${I.members === 1 ? 'parent has' : 'parents have'} entered the current code. <b>${I.accounts}</b> have signed in with Singpass.</p>
+      <div class="rowbtns"><button class="btn" data-do="newcode">Change the code</button><button class="btn warn" data-do="clearmembers">Ask every parent to enter the code again</button></div>
+      <p class="note">Changing the code does not remove parents who are already in. Asking everyone to enter it again does: do this at the start of each year, after the new code has gone out.</p></div>` : ''}
+    <div class="card panel"><h2>Singpass</h2><p>${P.on ? `<span class="pill published">Set up</span> Client <code>${esc(P.client)}</code> at <code>${esc(P.issuer)}</code>` : '<span class="pill returned">Not set up</span> Until it is, staff sign in with a password and parents are not asked to sign in.'}</p>
+      <p class="note">To register this site in the Singpass Developer Portal, give these two addresses. Then put the client ID and the Singpass address into <code>api/config.php</code>. The steps are in SERVER.md.</p>
+      <table><tr><td>Redirect URL</td><td><code>${esc(P.redirect)}</code></td></tr><tr><td>JWKS URL</td><td><code>${esc(P.jwks)}</code></td></tr><tr><td>Scope</td><td><code>openid</code> only</td></tr></table></div></div>`;
+}
 function viewAccount() {
+  if (!D.singpass.password) return `<div style="max-width:520px"><div class="card panel"><h2>Your account</h2><p>You sign in with Singpass. There is no password to keep.</p></div><div class="bar" style="margin-top:16px"><button class="btn warn" data-do="logout">Sign out</button></div></div>`;
   return `<div style="max-width:520px"><form class="card form" data-pwform><h2 style="font-size:1.15rem">Change your password</h2><label>Current password<input name="old" type="password" required autocomplete="current-password"></label><label>New password, at least 10 characters<input name="new" type="password" minlength="10" required autocomplete="new-password"></label><p class="msgline" role="alert"></p><div class="rowbtns"><button class="btn solid">Change password</button></div></form>
     <div class="bar" style="margin-top:16px"><button class="btn warn" data-do="logout">Sign out</button></div></div>`;
 }
 
 /* ---------- frame ---------- */
 function draw() {
-  const tabs = !live ? [['content', 'Content']] : lead() ? [['updates', 'Updates'], ['content', 'Content'], ['people', 'People'], ['insights', 'Insights'], ['account', 'Account']] : [['updates', 'My pieces'], ['account', 'Account']];
+  const tabs = !live ? [['content', 'Content']] : lead() ? [['updates', 'Updates'], ['content', 'Content'], ['people', 'People'], ['access', 'Access'], ['insights', 'Insights'], ['account', 'Account']] : [['updates', 'My pieces'], ['account', 'Account']];
   if (!tabs.some(t => t[0] === tab)) tab = tabs[0][0];
   const waiting = live && lead() ? D.updates.filter(u => u.status === 'submitted').length : 0;
   $('#who').textContent = live ? `${me.name} · ${me.role === 'leader' ? 'School leader' : GROUPS[me.group]}` : 'Working without a server';
   app.innerHTML = `<div class="nav">${tabs.map(([k, l]) => `<button data-tab="${k}" ${k === tab ? 'aria-current="page"' : ''}>${l}${k === 'updates' && waiting ? `<i>${waiting}</i>` : ''}${k === 'content' && dirty() ? '<i>●</i>' : ''}</button>`).join('')}</div>` +
-    ({ updates: viewUpdates, content: viewContent, people: viewPeople, insights: viewInsights, account: viewAccount })[tab]();
+    ({ updates: viewUpdates, content: viewContent, people: viewPeople, access: viewAccess, insights: viewInsights, account: viewAccount })[tab]();
   if (tab === 'content') preview();
 }
 async function refresh() { D = await api('staff'); me = D.user; const d = localStorage.getItem('bps.draft'), base = +localStorage.getItem('bps.draftv'); C = d && base === D.v ? JSON.parse(d) : structuredClone(D.content); localStorage.setItem('bps.draft', JSON.stringify(C)); localStorage.setItem('bps.draftv', D.v); }
@@ -151,11 +178,20 @@ document.addEventListener('input', e => {
   else if (el.value === '' && ['e', 'tm', 'te', 'tel'].includes(k)) delete x[k]; else x[k] = el.value;
   saveDraft();
 });
-document.addEventListener('change', e => { if (e.target.id === 'pvview' || e.target.id === 'pvdate') preview(); });
+document.addEventListener('change', async e => {
+  if (e.target.id === 'pvview' || e.target.id === 'pvdate') preview();
+  if (e.target.name === 'access' && e.target.type === 'radio') { const v = e.target.value; try { if (v === 'members' && !confirm('Limit the space to Beatty parents? Every parent will need to log in with Singpass and enter the parents\' code before they can read anything.')) return draw(); await api('settings.save', { access: v }); await refresh(); draw(); toast(v === 'members' ? 'Only Beatty parents can read now.' : 'Anyone with the address can read now.'); } catch (x) { toast(x.message); draw(); } }
+});
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('#list .item') && e.target.open) open = +e.target.dataset.i; }, true);
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
   try {
+    if (d.sp) { const f = t.closest('form'), v = Object.fromEntries(new FormData(f)); if (d.sp === 'setup' && !f.reportValidity()) return; t.disabled = true;
+      try { location.href = (await api('sp.begin', { as: d.sp === 'login' ? 'staff' : d.sp, key: v.key, name: v.name, token: new URLSearchParams(location.search).get('invite') })).url; } catch (x) { t.disabled = false; $('.msgline', f).textContent = x.message; } return; }
+    if (d.do === 'copylink') { await navigator.clipboard.writeText(newLink); return toast('Link copied'); }
+    if (d.do === 'donelink') { newLink = ''; return draw(); }
+    if (d.do === 'newcode') { if (confirm('Change the parents\' code? Parents already in stay in; new parents will need the new code.')) { await api('settings.save', { newcode: true }); await refresh(); draw(); } return; }
+    if (d.do === 'clearmembers') { if (confirm('Ask every parent to enter the code again? Send the code through Parents Gateway first.')) { await api('settings.save', { clear: true }); await refresh(); draw(); } return; }
     if (d.tab) { tab = d.tab; editing = null; draw(); }
     else if (d.col) { col = d.col; open = -1; draw(); }
     else if (d.term) { tid = +d.term; open = -1; draw(); }
@@ -183,7 +219,7 @@ document.addEventListener('submit', async e => {
       await api('update.save', { id: editing.id, title: v.title, body: v.body.split(/\n\s*\n/), byline: v.byline, until: v.until, levels: $$('[name=lv]:checked', f).map(x => +x.value), group: v.group, note: v.note, pin: !!v.pin, urgent: !!v.urgent, status: go });
       editing = null; await refresh(); draw(); toast({ published: 'Published. Parents see it now.', submitted: 'Sent to a school leader for approval.', returned: 'Returned to the writer.', draft: 'Saved as a draft.' }[go]);
     }
-    else if (f.matches('[data-userform]')) { await api('user.save', { ...v, id: editing.id, active: editing.id ? !!v.active : true }); editing = null; await refresh(); draw(); toast('Saved.'); }
+    else if (f.matches('[data-userform]')) { const r = await api('user.save', { ...v, invite: !!v.invite, id: editing.id, active: editing.id ? !!v.active : true }); newLink = r.link || ''; editing = null; await refresh(); draw(); toast('Saved.'); }
     else if (f.matches('[data-pwform]')) { await api('password', v); f.reset(); msg.className = 'msgline ok'; msg.textContent = 'Your password is changed.'; }
   } catch (x) { if (msg) { msg.className = 'msgline bad'; msg.textContent = x.message; } else toast(x.message); }
 });
@@ -194,8 +230,12 @@ async function loadStatic(fresh) { const d = !fresh && localStorage.getItem('bps
 (async () => {
   let m; try { m = await api('me'); } catch { m = null; }
   if (!m) { live = false; tab = 'content'; await loadStatic(); return draw(); }
-  live = true; csrf = m.csrf || '';
-  if (m.setup) return gate('setup'); if (!m.user) return gate('login');
+  live = true; csrf = m.csrf || ''; SPM = { singpass: !!m.singpass, password: m.password !== false };
+  const q = new URLSearchParams(location.search), flag = q.get('signin'), inv = q.get('invite');
+  if (flag) history.replaceState(null, '', location.pathname);
+  if (m.setup) return gate('setup', flag && flag !== 'ok' ? FLAGS[flag] || FLAGS.failed : '');
+  if (!m.user) return gate(inv ? 'invite' : 'login', flag && flag !== 'ok' ? FLAGS[flag] || FLAGS.failed : '');
+  if (inv) history.replaceState(null, '', location.pathname);
   me = m.user; await refresh(); draw();
 })();
 })();
