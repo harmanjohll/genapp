@@ -420,7 +420,7 @@ function guideCard(g) {
 const LVL = /^(?:G[123]\s*)+$/;
 function guideParts(g) {
   const parts = [{ h: '', lines: [] }];
-  (g.body || []).forEach(l => { l = String(l).trim(); if (!l) return; if (l[0] === '#') parts.push({ h: l.replace(/^#+\s*/, ''), lines: [] }); else parts[parts.length - 1].lines.push(l); });
+  (g.body || []).forEach(l => { l = String(l).trim(); if (!l) return; if (l[0] === '#') { const [h, ico] = l.replace(/^#+\s*/, '').split(' | '); parts.push({ h, ico, lines: [] }); } else parts[parts.length - 1].lines.push(l); });
   return parts.filter(p => p.h || p.lines.length);
 }
 function guideLines(lines) {
@@ -428,7 +428,8 @@ function guideLines(lines) {
   const isRow = l => l.includes(' | ') && !/^\d+\.\s/.test(l);
   while (i < lines.length) {
     const l = lines[i];
-    if (/^\{[a-z]+(:[a-z0-9]+)?\}$/.test(l)) { i++; const [n, k] = l.slice(1, -1).split(':'); out += window.WG ? WG.html(n, k) : ''; }
+    if (/^=\s/.test(l)) out += `<div class="gstats" data-study>${take(/^=\s/).map((x, n) => { const [v, lab, ring] = x.slice(2).split(' | '); return `<div class="gstat" style="--i:${n}">${ring ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" style="--p:${+ring || 0}"/></svg>` : ''}<b data-count="${esc(v)}">${esc(v)}</b><span>${esc(lab || '')}</span></div>`; }).join('')}</div>`;
+    else if (/^\{[a-z]+(:[a-z0-9]+)?\}$/.test(l)) { i++; const [n, k] = l.slice(1, -1).split(':'); out += window.WG ? WG.html(n, k) : ''; }
     else if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
     else if (/^\*\s/.test(l)) out += `<ul class="gpoints">${take(/^\*\s/).map(x => `<li>${esc(x.slice(2))}</li>`).join('')}</ul>`;
     else if (/^~\s/.test(l)) { i++; out += `<div class="gflow" data-study>${l.slice(2).split(' > ').map((x, n) => `<span style="--i:${n}">${esc(x.trim())}</span>`).join('<i aria-hidden="true"></i>')}</div>`; }
@@ -445,23 +446,24 @@ function guideLines(lines) {
   }
   return out;
 }
+const gico = p => p.ico && window.WG ? WG.icon(p.ico) : '';
 function viewGuide() {
   const g = GUIDES().find(x => x.id === S.guide);
   if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#library">Go to the Library</a></p></div></div>`;
   const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
   const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
-  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#library">Library</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}</div>`;
+  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#library">Library</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
     return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
       <div class="gbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k + 1}" aria-label="Step ${k + 1} of ${n}">${parts.map((_, j) => `<button data-act="gi" data-v="${j}" class="${j < k ? 'past' : j === k ? 'now' : ''}" aria-label="Go to step ${j + 1}"></button>`).join('')}</div>
-      <section class="card gsec gstage" aria-live="polite"><div class="gnum"><b>${k + 1}</b><span>of ${n}</span></div><h2>${esc(p.h)}</h2>${guideLines(p.lines)}</section>
+      <section class="card gsec gstage in" aria-live="polite"><div class="gnum"><b>${k + 1}</b><span>of ${n}</span></div><h2>${gico(p)}${esc(p.h)}</h2>${guideLines(p.lines)}</section>
       <div class="gnav">${k ? `<button class="btn" data-act="gi" data-v="${k - 1}">Back</button>` : '<span></span>'}${k < n - 1 ? `<button class="btn solid" data-act="gi" data-v="${k + 1}">Next: ${esc(parts[k + 1].h)}</button>` : `<a class="btn solid" href="#term">Done. Take me home</a>`}</div></div>`;
   }
   return `<div class="wrap guide">${head}${intro ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
     ${levels ? `<div class="glv rise" style="--i:2"><span>Show what is offered at</span><div class="chips">${[['', 'All levels'], ['G1', 'G1'], ['G2', 'G2'], ['G3', 'G3']].map(([v, l]) => `<button class="chip" data-act="gl" data-v="${v}" aria-pressed="${S.gl === v}">${l}</button>`).join('')}</div></div>` : ''}
     ${parts.length > 2 ? `<nav class="gtoc rise" style="--i:2" aria-label="In this guide">${parts.map((p, j) => `<button data-act="gjump" data-v="${j}">${esc(p.h)}</button>`).join('')}</nav>` : ''}
-    ${parts.map((p, j) => `<section class="card gsec rise" id="g${j}" style="--i:${Math.min(j, 6) + 3}"><h2>${esc(p.h)}</h2>${guideLines(p.lines)}</section>`).join('')}
+    ${parts.map((p, j) => `<section class="card gsec" id="g${j}" data-study><h2>${gico(p)}${esc(p.h)}</h2>${guideLines(p.lines)}</section>`).join('')}
     <p class="fine" style="margin-top:18px">This guide is for understanding. Anything that needs your reply, and anything about your own child, reaches you through Parents Gateway or your child's teachers.</p></div>`;
 }
 
@@ -525,8 +527,11 @@ function render(anim = true) {
 function watch() {
   const els = $$('[data-study]'); if (!els.length) return;
   if (!('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .35 });
-  els.forEach(e => io.observe(e));
+  // On a guide, a diagram plays when it is reached and plays again when it is come back to. Elsewhere, once.
+  if (watch.io) watch.io.disconnect();
+  const io = watch.io = new IntersectionObserver(es => es.forEach(e => { const again = e.target.closest('.guide');
+    if (e.isIntersecting) { e.target.classList.add('in'); if (!again) io.unobserve(e.target); } else if (again && !e.rootBounds) return; else if (again) e.target.classList.remove('in'); }), { rootMargin: '-10% 0px -14% 0px', threshold: .15 });
+  requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
 function route() {
   const [h, id] = location.hash.slice(1).split('/');
