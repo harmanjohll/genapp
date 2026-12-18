@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "0.6",
+  "build": "0.8",
   "updated": "2026-12-18",
   "theme": [
    "Deepening Connections",
@@ -779,26 +779,29 @@
     1
    ],
    "term": 1,
-   "note": "Seven short steps for a new Beatty parent, from the first notification to the first conversation with a teacher.",
+   "note": "Eight short steps for a new Beatty parent, from the first notification to the first conversation with a teacher.",
    "keys": "new parent orientation first day start welcome sec 1 secondary one",
    "body": [
-    "Welcome to the Beatty family. Secondary school asks more of a child, and of a parent, than primary school did. These seven steps cover what to set up, what to expect and who to speak to. Take them at your own pace.",
+    "Welcome to the Beatty family. Secondary school asks more of a child, and of a parent, than primary school did. These eight steps cover what to set up, what to expect and who to speak to. Take them at your own pace.",
     "# Set up Parents Gateway",
     "Parents Gateway is how we reach you. Letters, announcements and consent forms arrive there, and some need your reply.",
-    "1. Check that the app is on your phone | Log in with Singpass and make sure notifications are switched on.",
-    "2. Look for your child under Beatty Secondary School | If your child does not appear, call the General Office on 6256 9108.",
-    "3. Use Student Absence when your child is unwell | Give the reason and attach the medical certificate or your letter.",
+    "1. Have Singpass ready | Singpass with two step verification is needed. The Singpass Helpdesk is on 6643 0555.",
+    "2. Download the Parents Gateway app | From the App Store or Google Play. Allow notifications.",
+    "3. Log in once with Singpass | Tap Retrieve to bring in your child's information, then Done.",
+    "4. Look for your child under Beatty Secondary School | If your child does not appear, call the General Office on 6256 9108.",
+    "5. Use Student Absence when your child is unwell | Give the reason and attach the medical certificate or your letter.",
     "> This space sits beside Parents Gateway. It keeps the year in one place, so you can find a date, a message or an answer without scrolling back.",
     "# Understand how your child will learn",
     "There are no streams. Under Full Subject Based Banding, your child takes each subject at the level that suits them, and that level can change over time.",
     "~ One form class, mixed > Each subject at G1, G2 or G3 > Levels can change as your child grows",
     "[Read the Full SBB guide](#guide/fsbb)",
     "# Prepare the learning device",
-    "Every secondary student owns a school prescribed Personal Learning Device under the National Digital Literacy Programme.",
+    "Every secondary student owns a school prescribed Personal Learning Device under the National Digital Literacy Programme. At Beatty, it is an iPad with a pencil and keyboard case.",
     "1. Indicate your intent to purchase | Parents of Secondary 1 students receive a Parents Gateway notification for this.",
     "2. Decide whether to use Edusave | Complete Question 7 of the Standing Order Form. It needs Singpass; hardcopy forms are available from the Form Teacher.",
     "3. Choose the after school settings | The Device Management Application keeps the device safer. You choose among the options through the Option Form, using Singpass.",
     "> The default sleep hours start at 10.30pm, to help our students put the device down and sleep earlier.",
+    "[Read the learning device guide](#guide/device)",
     "# Know the school day",
     "* Attendance is compulsory. Every absence needs a valid reason, with a medical certificate or a parent's letter. Up to five parent's letters are accepted each semester, each excusing one day.",
     "* Mobile phones and smartwatches are not used during school hours. Phones go into the class handphone lockers from the start to the end of the day.",
@@ -814,12 +817,18 @@
     "2. If the matter needs more attention | Email the Assistant Year Head or Year Head.",
     "3. For anything urgent, or if you are unsure | Call the General Office on 6256 9108. We will point you the right way.",
     "[Find more quick answers](#find)",
+    "# Find your child's place",
+    "Every student takes part in one Co Curricular Activity. It is where many friendships, and much of a child's sense of belonging, are formed.",
+    "[See the CCAs at Beatty](#guide/cca)",
+    "After lessons, our students have a safe place to study, play and be with friends.",
+    "[Read about care and support](#guide/care)",
     "# Walk the journey with your child",
     "Our mission is to nurture Adaptive Thinkers, Agile Learners and Active Contributors. Our values are DREAM: Discipline, Resilience, Empathy, Adaptability and Mindfulness.",
     "The year's theme gives you a shared language at home. Each term carries a letter and a question you can ask your child.",
     "[See this year's theme](#heart)",
     "All our Secondary 1 students also begin NEXUS@BTY, our signature programme.",
-    "[Read about NEXUS@BTY](#guide/nexus)"
+    "[Read about NEXUS@BTY](#guide/nexus)",
+    "[See the four years ahead](#guide/fouryears)"
    ]
   },
   {
@@ -838,18 +847,19 @@
     "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. The Posting Group decides the level at which your child starts most subjects.",
     "> A Posting Group is a starting point. It is not a stream, and it does not decide where your child finishes.",
     "# One class, many strengths",
-    "Form classes are mixed: students from different Posting Groups learn and grow together.",
-    "A set of subjects, called the Common Curriculum, is taken together as a form class. MOE describes this as about one third of curriculum time.",
-    "* Art",
-    "* Character and Citizenship Education",
-    "* Design and Technology",
-    "* Food and Consumer Education",
-    "* Music",
+    "Watch one cohort. For a subject, students sort into classes by level. For everything else, they come back together as a form class.",
+    "{mix}",
+    "At Beatty, the form class learns these together:",
+    "* Art, Music, Design and Technology, Food and Consumer Education",
     "* Physical Education",
+    "* Character and Citizenship Education and Form Teacher Guidance",
+    "* The Applied Learning Programme and assembly programmes",
+    "MOE describes the common curriculum as about one third of curriculum time.",
     "# G1, G2, G3: the level that fits",
     "English Language, Mother Tongue Language, Mathematics and Science are each taken at G1, G2 or G3. G3 is the most demanding.",
-    "1. At Secondary 1 | A child who did well in a subject at the PSLE can take that subject at a more demanding level from the start.",
-    "2. From Secondary 2 | Geography, History and Literature in English can also be taken at a more demanding level.",
+    "{pick:al}",
+    "1. At Secondary 1 | The PSLE result in each subject decides the starting level, as above.",
+    "2. From Secondary 2 | Geography, History and Literature in English can also be taken at a more demanding level, by students who meet the criteria for that subject in Secondary 1 and show a positive attitude and strong commitment.",
     "3. Along the way | A level can be adjusted, up or down, as your child's learning shows what fits. Your child's teachers will speak with you before any change.",
     "# Lower secondary subjects at Beatty",
     "English Language | G1 G2 G3",
@@ -866,6 +876,7 @@
     "Students no longer sit separate O Level and N Level examinations. From 2027, students sit a common national examination and receive a common national certificate, which records each subject at the level it was taken.",
     "Admission to post secondary institutions takes the subject levels into account. This is why the mix of levels matters more than any label.",
     "[Read MOE's guide to Full SBB](https://www.moe.gov.sg/psle-fsbb/full-subject-based-banding/main)",
+    "[See the four years ahead](#guide/fouryears)",
     "# What you can do at home",
     "* Ask about subjects, not labels. \"Which subject stretched you this week?\" opens more than \"Which group are you in?\"",
     "* Treat a change of level as information, not a verdict. It tells us what fits now.",
@@ -880,78 +891,939 @@
    "lv": [
     2
    ],
-   "note": "What Beatty offers at Secondary 3 and 4, at which levels, and how to have the conversation before the choice.",
+   "note": "Build a combination basket by basket, see what each choice brings with it, and where each mix of levels can lead.",
    "keys": "subject options combination streaming sec 3 upper secondary pure combined science humanities a maths poa nfs",
    "body": [
-    "Towards the end of Secondary 2, your child chooses the subjects to take in upper secondary. It is one of the first big decisions a young person makes about their own learning. Our part, and yours, is to help them choose with open eyes.",
-    "~ Know what is offered > Know yourself > Explore where it leads > Choose",
-    "# Languages and Mathematics",
-    "English Language | G1 G2 G3",
-    "Mother Tongue Language | G1 G2 G3 | Chinese, Malay or Tamil Language at Beatty. Other Mother Tongue Languages are taught outside school, at G2 or G3.",
-    "Higher Mother Tongue | G3 | Higher Chinese, Higher Malay or Higher Tamil Language.",
-    "Mathematics | G1 G2 G3",
-    "Additional Mathematics | G3",
-    "# Sciences",
-    "Physics | G3 | Taken with Chemistry.",
-    "Chemistry | G3 | Taken with Physics or with Biology.",
-    "Biology | G3 | Taken with Chemistry.",
-    "Science (Physics, Chemistry) | G2 G3",
-    "Science (Chemistry, Biology) | G3",
-    "Science | G1",
-    "> Pure Sciences come as a pair: Chemistry with Physics, or Chemistry with Biology. Combined Sciences count as one subject.",
-    "# Humanities",
-    "Humanities (Social Studies, Geography) | G2 G3",
-    "Humanities (Social Studies, History) | G2 G3",
-    "Geography | G3",
-    "Literature in English | G3",
-    "> Social Studies at G1 is taken without an examination.",
-    "# Other subjects",
-    "Art | G2 G3",
-    "Design and Technology | G2",
-    "Nutrition and Food Science | G2 G3",
-    "Principles of Accounts | G3",
-    "Computing | G1 G3 | G1 at Beatty, first for students without a fifth subject. G3 at another school or centre.",
-    "Music | G3 | At another school or centre.",
-    "Also on the timetable: Physical Education, and Character and Citizenship Education.",
+    "Towards the end of Secondary 2, your child chooses the subjects to take in upper secondary. Three questions frame the choice: where am I going, what choices are open to me, and how do I get there? Our part, and yours, is to help them choose with open eyes.",
+    "~ Know yourself > Know the baskets > See where it leads > Choose",
+    "# Build a combination",
+    "Subjects sit in baskets. Your child takes one from each, so subjects in the same basket cannot be taken together. Tap to try a combination and see what follows.",
+    "{options}",
+    "# Seven, not eight",
+    "From the 2028 Joint Admissions Exercise, admission to Junior College uses five subjects, not six: the score moves from L1R5 to L1R4. Success is not about taking the most subjects. It is about choosing the right number.",
+    "{pick:eight}",
+    "# Taking a subject at a more demanding level",
+    "1. If your child already takes a subject at a more demanding level | Continue at that level, provided the subject is passed and your child is promoted.",
+    "2. If your child wants to start at a more demanding level in Secondary 3 | 75% or more in that subject, in school results, opens G3 for a G2 student and G2 for a G1 student.",
+    "3. For Humanities | Your child first takes the compulsory Humanities at a level that is comfortable. A second, contrasting Humanities subject at G2 or G3 depends on readiness. Where the academic criterion is not met, we may look at attitude and disposition, case by case.",
+    "# Where each mix of levels can lead",
+    "The mix of levels matters more than any label. Tap a mix to see the routes it opens after secondary school.",
+    "{pick:routes}",
+    "* Polytechnic: a net ELR2B2 score of 26 points or better, and the entry requirements of the course.",
+    "* Millennia Institute: an L1R4 score of 20 or better, before bonus points.",
+    "* ITE: Nitec and Higher Nitec courses, Technical Diplomas and Work Study Diplomas.",
+    "[Explore the routes in Paths](../pathways/)",
     "# The conversation before the choice",
-    "1. Start with interest and strength | Which subjects does your child lose track of time in? Which ones do the results say they are ready for?",
-    "2. Look at where each choice leads | Some post secondary courses ask for particular subjects. It is easier to keep a door open now than to reopen it later.",
-    "3. Try combinations together | Paths lets your child lay out subjects and see the roads they open. Nothing is sent to the school; the plan stays on the phone.",
-    "4. Speak to the teachers | Subject teachers know how your child learns. Form Teachers see the whole picture.",
-    "[Open Paths](../pathways/)",
-    "# Dates and steps for this year",
-    "> The dates of the subject options exercise, the combinations on offer and how places are decided will be shared with Secondary 2 parents through Parents Gateway, and added to this guide."
+    "1. Enjoyment and usefulness, both | Subjects a child enjoys bring engagement and better results. Useful subjects open doors. Weigh the two together.",
+    "2. Look back at lower secondary | Which subjects did your child enjoy, and do well in?",
+    "3. Read the Subject Options Booklet | It sets out the requirements, the expectations and the routes that follow from each subject.",
+    "4. Speak to the right person | Form Teachers see the whole child. Subject Teachers know aptitude in a subject. The ECG Counsellor knows the routes after secondary school.",
+    "> Being with friends is not a reason to choose a subject. Classes are formed by combination, and a new class is a chance to make new connections.",
+    "# How the exercise runs",
+    "1. Term 1 | A briefing for Secondary 2 parents at the Parent Engagement Session.",
+    "2. October | A briefing for students on the Subject Options Form, then choices are submitted online over a few days.",
+    "3. Early November | Results are released.",
+    "4. Within the week | Appeals are submitted. Each is reviewed on vacancies, academic suitability and the student's overall profile.",
+    "5. Mid November | Appeal results are released.",
+    "> The 2027 dates will be added here once confirmed, and will reach Secondary 2 parents through Parents Gateway.",
+    "Changing subjects in Secondary 3 or 4 is strongly discouraged, because of the content a child would have to catch up on. It is considered only in exceptional circumstances.",
+    "> Choose the path that allows your child to shine, not the one that burns them out."
    ]
   },
   {
    "id": "nexus",
    "title": "NEXUS@BTY: our signature programme",
    "for": "know",
-   "note": "What every Beattyian does in NX101 and NX201, and where NX301 and NX302 take selected Secondary 3 students.",
-   "keys": "nexus nx101 nx201 nx301 nx302 applied learning stem ai inquiry project signature programme",
+   "note": "A four year journey that brings the world to our students: what every Beattyian does, and where NX301 and NX302 take selected Secondary 3 students.",
+   "keys": "nexus nx101 nx201 nx301 nx302 internationalisation industry attachment exchange overseas japan bali korea conference signature programme",
    "body": [
-    "NEXUS@BTY is a journey that sparks discovery, carefully curated and diligently designed. It brings subjects together through computational science, so that our students learn to think across boundaries. It is how our mission, nurturing Adaptive Thinkers, Agile Learners and Active Contributors, shows up on the timetable.",
-    "~ NX101 Critical Cornerstones > NX201 Constructive Curiosities > NX301 and NX302 Creative Connections",
-    "# What NEXUS grows in a Beattyian",
-    "1. Critical, creative and user centred | Discerning decision makers, inventive problem solvers and empathetic communicators.",
-    "2. Learning how to learn | Joyful explorers, purposeful navigators and reflective knowledge builders.",
-    "3. Driven to serve and add value | Impactful changemakers, compassionate connectors and community builders.",
-    "# NX101: Critical Cornerstones",
-    "The Critical Inquiry Project. For all students.",
-    "Foundational thinking skills, built by connecting Geography, Mathematics and Applied Learning.",
-    "# NX201: Constructive Curiosities",
-    "STEM Playgrounds. For all students.",
-    "Design thinking and computational thinking, exploring how Mathematics, the Sciences and Artificial Intelligence connect, with a particular focus on generative AI.",
-    "> Every student who takes part in NX101 and NX201 receives certification.",
-    "# NX301 and NX302: Creative Connections",
-    "For selected Secondary 3 students. Here, learning is carried beyond the school through industrial or international exchanges.",
-    "Students are awarded a certificate of Merit or Distinction.",
-    "> This year's NX301 and NX302 offerings, and how students are selected, will be added here once confirmed. Details reach Secondary 3 parents through Parents Gateway.",
+    "Every Beattyian has latent gifts. Given the right opportunities and time, these grow into talents that can be shared with the community. NEXUS@BTY is how we make this belief real: a four year learning journey that connects every Beattyian to the world beyond the classroom.",
+    "~ Sec 1: NX101 > Sec 2: NX201 > Sec 3: NX301 or NX302 > Sec 4: NEXUS@BTY Conference",
+    "# Three conditions in every NEXUS experience",
+    "Students grow most when they learn alongside, and receive feedback from, communities beyond school.",
+    "1. An authentic audience | Students present their work to people who care about the outcome: industry professionals, international peers, local communities and parents.",
+    "2. Structured reflection | Students use tools and routines to process their experiences and track their own growth.",
+    "3. Contextual stretch | Every module places students in a setting that asks more of them than the classroom can.",
+    "# Secondary 1: NX101 Critical Cornerstones",
+    "For all students.",
+    "An inquiry project that spans Geography, Mathematics and Applied Learning. Students learn to ask good questions, evaluate evidence and communicate findings with confidence.",
+    "# Secondary 2: NX201 Constructive Curiosities",
+    "For all students.",
+    "Students build design thinking and computational thinking as they explore Mathematics, the Sciences, Aesthetics and Artificial Intelligence, with a focus on generative AI.",
+    "# Secondary 3: NX301 Internationalisation",
+    "For selected students. Inquiry anchored in a discipline, carried out with international partners through exchanges.",
+    "{globe}",
+    "> Up to 124 Secondary 3 students go on an exchange each year: the figure we shared at our 2026 Open House.",
+    "# Secondary 3: NX302 Industry Attachment",
+    "For selected students. They work on real projects as contributors, mentored over months by professionals.",
+    "{sgmap}",
+    "> 40 to 50 Secondary 3 students take up an attachment each year.",
+    "[Read the NX301 and NX302 Modules Handbook](https://isomer-user-content.by.gov.sg/657/3748ddf3-c325-4d8b-9644-3709489600fd/NEXUS@BTY%202026_NX%20301%20and%20302%20Modules%20Handbook.pdf)",
+    "> How students are selected for NX301 and NX302, and this year's dates, reach Secondary 3 parents through Parents Gateway.",
+    "# Secondary 4: the NEXUS@BTY Conference",
+    "The journey culminates in a showcase for the whole school each January. Students present their work to teachers, parents, peers, industry partners and international guests.",
+    "# Making growth visible",
+    "NEXUS assesses both the work students produce and the dispositions they show along the way. Students also reflect regularly on their own progress, so growth is visible to them, not just to their teachers.",
+    "* Certificates of Distinction, Merit and Participation",
+    "* The EAGLES 21CC Award",
+    "* The Low Cheng Lum NEXUS Award for Civic, Cultural and Global Literacy, the programme's highest honour",
     "# Ask your child",
     "* What problem is your group working on, and who is it for?",
     "* What did you try that did not work? What did you change?",
     "* Where did two subjects meet in a way you did not expect?"
    ]
+  },
+  {
+   "id": "fouryears",
+   "title": "Four years at Beatty, at a glance",
+   "for": "child",
+   "note": "What each year is for: the theme, the service project, the career guidance and the NEXUS module, level by level.",
+   "keys": "cce via values in action ecg education career guidance level theme journey sec 1 2 3 4 5 course discovery work attachment eae",
+   "body": [
+    "A Beattyian's years with us are designed as one journey. Each level has a theme, and the programmes of that year serve it. Knowing the theme of your child's year gives you a way into the conversation at home.",
+    "~ Sec 1: Understanding self > Sec 2: Valuing others > Sec 3: Contributing to the community > Sec 4 and 5: Embracing national and global challenges",
+    "# Secondary 1: Understanding self",
+    "We hope for a positive and committed student with a strong sense of belonging to the school.",
+    "1. Values in Action | Care and respect for the environment: being an advocate and raising environmental awareness in school.",
+    "2. Education and Career Guidance | Self awareness: discovering learning styles and work values.",
+    "3. NEXUS@BTY | NX101 Critical Cornerstones, an inquiry project across Geography, Mathematics and Applied Learning.",
+    "# Secondary 2: Valuing others",
+    "We hope for a team player who values others and shows creativity and critical thinking in solving problems.",
+    "1. Values in Action | Understanding and serving the needs of the elderly in the neighbourhood, with our community partners.",
+    "2. Education and Career Guidance | Exploring careers and making informed subject choices, including Course Discovery Day.",
+    "3. NEXUS@BTY | NX201 Constructive Curiosities, with a focus on generative AI.",
+    "[Read the guide to choosing subjects](#guide/subjects)",
+    "# Secondary 3: Contributing to the community",
+    "We hope for a confident leader who cares for others and contributes actively to the community.",
+    "1. Values in Action | As a class, students identify an area of concern, then plan and carry out a project to address it.",
+    "2. Education and Career Guidance | Exploring and planning: learning journeys to institutions of higher learning and industries, and the Work Attachment Programme.",
+    "3. NEXUS@BTY | For selected students, NX301 Internationalisation or NX302 Industry Attachment.",
+    "# Secondary 4 and 5: Embracing national and global challenges",
+    "We hope for a global citizen who is a leader with integrity, rooted to Singapore.",
+    "1. Values in Action | Reflecting on and responding to the needs of the national and global community.",
+    "2. Education and Career Guidance | Planning and deciding on post secondary education: ECG Day, talks and workshops on Early Admissions, polytechnic open house visits and interviewing skills.",
+    "3. NEXUS@BTY | The NEXUS@BTY Conference each January.",
+    "# How character is taught",
+    "Character and Citizenship Education has curriculum time every Wednesday and on some Thursdays, one hour a lesson. Our model is Head, Heart and Hand: we teach the values, engage the will to do right, and give our students the chance to practise.",
+    "~ Head: know > Heart: care > Hand: act",
+    "# Ask your child",
+    "* What is your level's theme this year, and where have you seen it in school?",
+    "* Who did your class serve, and what did you learn from them?",
+    "* What is one job you learnt about that you had never heard of?"
+   ]
+  },
+  {
+   "id": "cca",
+   "title": "Co Curricular Activities at Beatty",
+   "for": "child",
+   "note": "The CCAs we offer, the one rule about changing, and how CCA counts when your child leaves us.",
+   "keys": "cca co curricular activity leaps bonus points uniformed group band sports performing arts club ncc npcc ncdcc scouts",
+   "body": [
+    "CCAs are an integral part of a holistic education. Through CCA, our students discover their interests and talents, and forge friendships with schoolmates from diverse backgrounds as they learn, play and grow together.",
+    "> Every student takes part in one CCA.",
+    "# Uniformed Groups",
+    "* Boys' Brigade",
+    "* National Cadet Corps (NCC)",
+    "* National Civil Defence Cadet Corps (NCDCC)",
+    "* National Police Cadet Corps (NPCC)",
+    "* Scouts",
+    "# Performing Arts",
+    "* Chinese Orchestra",
+    "* Choir",
+    "* Concert Band",
+    "* Drama Club",
+    "* Malay Dance",
+    "* Modern Dance",
+    "# Sports and Games",
+    "* Badminton",
+    "* Canoeing",
+    "* Football",
+    "* Volleyball",
+    "* Wushu",
+    "# Clubs and Societies",
+    "* Infocomm Club",
+    "# Choosing, and staying",
+    "> Students in the school band, NCC, NPCC or NCDCC do not change CCA during their secondary school years, except for medical reasons. It is worth choosing with care.",
+    "# How CCA counts",
+    "~ Take part, year after year > Attainment is recognised at graduation > Bonus points for admission",
+    "At the end of the graduating year, your child's attainment in CCA is recognised under LEAPS 2.0. This translates into bonus points that can be used for admission to Junior Colleges, Polytechnics and the Institute of Technical Education.",
+    "[Read the LEAPS 2.0 guide](https://isomer-user-content.by.gov.sg/657/93a2d887-88b5-48e7-b665-138ccaeacf86/LEAPS%202.pdf)",
+    "# Ask your child",
+    "* What did you get better at this month?",
+    "* Who in your CCA do you look up to, and why?"
+   ]
+  },
+  {
+   "id": "device",
+   "title": "The learning device: buying, settings and repairs",
+   "for": "know",
+   "lv": [
+    1
+   ],
+   "note": "What the school prescribed iPad bundle costs, the after school options you control, and what to do if it breaks or is lost.",
+   "keys": "pld ipad personal learning device ndlp dma jamf price cost edusave insurance warranty repair lost asiapac helpdesk",
+   "body": [
+    "Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. It is used with the Singapore Student Learning Space and other tools to personalise learning, and to build the digital skills our students need.",
+    "~ Indicate intent in Parents Gateway > Pay, with Edusave if you wish > Choose after school settings > Learn",
+    "# What we have selected",
+    "The Apple iPad, 11 inch (A16), in the Enhanced Bundle. Prices are as at December 2026.",
+    "iPad, 128GB | With three years of Apple Care for Schools and three years of insurance: $680.00",
+    "Upgrade to four years of warranty and insurance | $19.00",
+    "Apple Pencil (USB C) | $96.00",
+    "Logitech Keyboard Case (Rugged Combo 4) | $115.00",
+    "Total | $910.00 before GST. $991.90 with GST.",
+    "> Students may use funds from their Edusave Account to pay for the device.",
+    "# Buying it",
+    "1. Read the Parents Gateway notification | It carries the details of the purchase.",
+    "2. Indicate your intent to purchase | Parents without Singpass or Parents Gateway can ask the Form Teacher for the hardcopy letter.",
+    "3. To use Edusave | Complete Question 7 of the Standing Order Form.",
+    "# After school settings: your choice",
+    "The Device Management Application is installed on every device to provide a safer digital learning environment and to prevent misuse. For after school hours, parents choose among three options: the Default Option, Option A or Option B.",
+    "* The school will tell you how to make your first choice.",
+    "* You can ask to change your option later. Requests are processed once a term.",
+    "* Apps that you or your child install after school hours are disabled during school hours.",
+    "[Ask to change your option](https://go.gov.sg/btysschangeofdmaoptions)",
+    "# If the device is faulty or damaged",
+    "This applies to devices bought through the school's bulk tender.",
+    "1. Contact the AsiaPac Helpdesk to log a case | Have the brand and model, the serial number, your name and contact number ready.",
+    "2. Follow the Helpdesk's advice | You may be asked to bring the device to the service centre.",
+    "Or use the collection service in school, once every two weeks:",
+    "1. Hand the device to the School Based Helpdesk | A case is logged and the school arranges collection.",
+    "2. The device is repaired | Depending on parts, it returns on the next collection day. If the damage is not under warranty, AsiaPac will ask for your consent to claim from insurance.",
+    "3. Your child is told when to collect it | From the School Based Helpdesk.",
+    "# If the device is lost",
+    "1. Make a police report and inform the school | The report is needed for any insurance claim.",
+    "2. The school locks the device remotely | So that it cannot be used.",
+    "3. Contact AsiaPac | If the loss is covered by the insurance, they will advise you on the claim.",
+    "> Insurance covers damage or loss from fire, lightning, power surges, accidents such as a spill or a drop, theft by forcible entry, and robbery: two repairs or one replacement.",
+    "# Parenting in a digital age",
+    "[Parenting for Wellness: toolbox for parents](https://go.gov.sg/pfw-toolbox-for-parents)",
+    "[More on the school website](https://www.beattysec.moe.edu.sg/resources/ndlp/)"
+   ]
+  },
+  {
+   "id": "care",
+   "title": "Care, support and partnership",
+   "for": "school",
+   "note": "How we approach discipline, the safe place our students have after school, and how parents can join in.",
+   "keys": "after school engagement ase cabin synergy drop in discipline student management psg parent support group family matters triple p parenting workshop",
+   "body": [
+    "A child learns best when they feel safe, known and connected. This is the work of the whole school, and it is work we share with you.",
+    "# Discipline, as we see it",
+    "We take a positive and proactive approach. Discipline is an educative process: every student has the capacity to manage themselves and to treat others with respect and responsibility.",
+    "~ Aware of self > Accountable for own actions > Responsible to others",
+    "Guided by DREAM, we hope for students who reflect and build good habits, who know that their words and actions affect others, and who see their part in a respectful culture.",
+    "# After school: a place to be",
+    "Our After School Engagement Programme offers enriching activities and support beyond lesson hours, in a safe and caring environment.",
+    "Cabin Synergy@Beatty is a drop in centre within the school, where students can be with friends after school. There are games tables, consoles and board games.",
+    "Monday to Thursday | 2.45pm to 5.00pm",
+    "Friday | 1.00pm to 5.00pm",
+    "* Academic support: the Homework Café and the Study Support programme",
+    "* Competitions within the school: board games and sports",
+    "* Workshops on craft, soft skills and life skills",
+    "* Values in Action activities and the Bully Free Campaign",
+    "# Family Matters@School",
+    "We partner the Ministry of Social and Family Development to offer parenting talks and workshops, conducted by trained instructors and professional counsellors.",
+    "Under this, the school runs the Positive Parenting Programme (Triple P). Parents of Secondary 1 and 2 students receive an invitation each January asking about their parenting needs.",
+    "# The Parent Support Group",
+    "Our PSG is a group of parents who believe that a thriving school community is built on the involvement and support of parents. There is no membership fee.",
+    "1. Engage | Looking after a parent's own wellbeing, through sessions, resources and discussion.",
+    "2. Encourage | Bonding between parent and child, through events and activities.",
+    "3. Enrich | Workshops and tea sessions, where parents connect, share and support one another.",
+    "[Join the PSG, on the school website](https://www.beattysec.moe.edu.sg/our-community/psg/)",
+    "[Hear from our PSG and alumni](#voices)"
+   ]
+  },
+  {
+   "id": "learn",
+   "title": "How a Beattyian learns",
+   "for": "child",
+   "note": "Learning to learn: the three habits we teach, and three questions that help at the study table.",
+   "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework",
+   "body": [
+    "We want every Beattyian to be an Agile Learner: a young person who knows how to learn, and who can therefore keep learning long after school. This is taught, practised and reflected on. It is not left to chance.",
+    "# Three pillars",
+    "1. Acquisition | Taking in knowledge and skills well, with methods grounded in the science of learning and the good use of feedback.",
+    "2. Application | Using what is learnt in real contexts, across subjects, on issues that matter locally and globally.",
+    "3. Metacognition | Thinking about one's own thinking: reflecting, setting goals and adjusting. We use the GROW model for this.",
+    "# The Beattyians' Learning Practice",
+    "Every lesson asks three things of a student.",
+    "~ Prepare > Participate > Process",
+    "# At the study table",
+    "You do not need to know the subject to help. These three questions follow the same practice.",
+    "* Before: what do you already know about this, and what are you trying to find out?",
+    "* During: where did you get stuck, and what did you try?",
+    "* After: what would you do differently next time?"
+   ]
   }
- ]
+ ],
+ "sets": {
+  "home": {
+   "name": "Beatty Secondary School",
+   "lat": 1.3405,
+   "lon": 103.8496
+  },
+  "sgmap": {
+   "w": 1086,
+   "h": 800,
+   "x0": 515,
+   "lon0": 103.83,
+   "kx": 2050,
+   "y0": 85,
+   "lat0": 1.468,
+   "ky": 2078
+  },
+  "exchanges": [
+   {
+    "short": "Mihara, Japan",
+    "code": "NX301 · Japan",
+    "name": "Science Research Exchange, Mihara",
+    "what": "Research in the sciences with our partner school in Mihara, Hiroshima.",
+    "who": "10 to 12 Secondary 3 students",
+    "lat": 34.4,
+    "lon": 133.08,
+    "col": "#EC5A5F"
+   },
+   {
+    "short": "Mutsuzawa, Japan",
+    "code": "NX301 · Japan",
+    "name": "Science and Mathematics Research Exchange, Mutsuzawa",
+    "what": "Research in science and mathematics with Mutsuzawa High School.",
+    "who": "10 to 12 Secondary 3 students",
+    "lat": 35.43,
+    "lon": 140.32,
+    "col": "#B5D334"
+   },
+   {
+    "short": "Seoul, South Korea",
+    "code": "NX301 · South Korea",
+    "name": "A.I. Research Exchange",
+    "what": "Research in artificial intelligence with middle schools in South Korea.",
+    "who": "8 to 10 Secondary 3 students",
+    "lat": 37.56,
+    "lon": 126.97,
+    "col": "#D64FA0"
+   },
+   {
+    "short": "Auckland, New Zealand",
+    "code": "NX301 · New Zealand",
+    "name": "Leadership in Sustainability",
+    "what": "Leadership in sustainability, with Aorere College.",
+    "who": "8 to 10 Secondary 3 students",
+    "lat": -36.98,
+    "lon": 174.85,
+    "col": "#2BB3A8"
+   },
+   {
+    "short": "Bali: Geography",
+    "code": "NX301 · Indonesia",
+    "name": "Geographical Investigation, Bali",
+    "what": "Our geographers read a real volcanic landscape.",
+    "who": "All Secondary 3 Geography students",
+    "lat": -8.67,
+    "lon": 115.22,
+    "col": "#F28C28"
+   },
+   {
+    "short": "Bali: Literature",
+    "code": "NX301 · Indonesia",
+    "name": "Reimagining Shakespeare, Bali",
+    "what": "A literature immersion across cultures.",
+    "who": "All Secondary 3 Literature students",
+    "lat": -8.3,
+    "lon": 115.6,
+    "col": "#FFB36B"
+   },
+   {
+    "short": "Hanoi, Vietnam",
+    "code": "NX301 · Vietnam",
+    "name": "Ecostewardship Exchange",
+    "what": "Caring for the environment, learnt alongside partners in Hanoi.",
+    "who": "16 to 20 Secondary 3 students",
+    "lat": 21.03,
+    "lon": 105.85,
+    "col": "#8E7CFF"
+   },
+   {
+    "short": "Estonia, online",
+    "code": "NX301 · Estonia",
+    "name": "Digital Citizenship and Smart Nations",
+    "what": "A virtual exchange with partners in Estonia.",
+    "who": "12 to 20 Secondary 3 students",
+    "lat": 59.43,
+    "lon": 24.75,
+    "col": "#7FD3F7"
+   }
+  ],
+  "attachments": [
+   {
+    "short": "Rockwell Automation",
+    "kind": "NX302 · Industry",
+    "name": "Rockwell Automation",
+    "what": "An attachment with a global industrial automation company, in Tuas.",
+    "lat": 1.342,
+    "lon": 103.642,
+    "col": "#FFE200"
+   },
+   {
+    "short": "A*STAR",
+    "kind": "NX302 · Research",
+    "name": "A*STAR",
+    "what": "An attachment in a research laboratory.",
+    "lat": 1.2991,
+    "lon": 103.7877,
+    "col": "#7FD3F7"
+   },
+   {
+    "short": "Pacific International Lines",
+    "kind": "NX302 · Maritime",
+    "name": "Pacific International Lines",
+    "what": "An attachment with the shipping line.",
+    "lat": 1.279,
+    "lon": 103.8478,
+    "col": "#F5F0E8"
+   },
+   {
+    "short": "Berita Harian",
+    "kind": "NX302 · Media",
+    "name": "Berita Harian (SPH)",
+    "what": "An attachment in the newsroom, a street away from school.",
+    "lat": 1.3393,
+    "lon": 103.8525,
+    "col": "#EC3237",
+    "dx": 2.4,
+    "dy": -2.2
+   },
+   {
+    "short": "Tamil Murasu",
+    "kind": "NX302 · Media",
+    "name": "Tamil Murasu (SPH)",
+    "what": "An attachment in the newsroom, a street away from school.",
+    "lat": 1.3393,
+    "lon": 103.8525,
+    "col": "#A77BEA",
+    "dx": 2.4,
+    "dy": 2.6
+   },
+   {
+    "short": "ITE College Central",
+    "kind": "NX302 · Engineering",
+    "name": "ITE College Central",
+    "what": "An attachment in mechatronics.",
+    "lat": 1.3775,
+    "lon": 103.8564,
+    "col": "#2BB3A8"
+   }
+  ],
+  "pick": {
+   "al": {
+    "ask": "If, in English, Mathematics, Science or Mother Tongue at the PSLE, my child",
+    "then": "then, in that subject",
+    "items": [
+     {
+      "if": "scored AL 5 or better, at Standard level",
+      "then": [
+       "May take the subject at G3"
+      ],
+      "note": "This applies to students in Posting Groups 1 and 2."
+     },
+     {
+      "if": "scored AL 6, at Standard level",
+      "then": [
+       "May take the subject at G2"
+      ],
+      "note": "This applies to students in Posting Group 1."
+     },
+     {
+      "if": "scored AL A, at Foundation level",
+      "then": [
+       "May take the subject at G2"
+      ],
+      "note": "This applies to students in Posting Group 1."
+     },
+     {
+      "if": "is in Posting Group 3",
+      "then": [
+       "Takes all subjects at G3, whatever the AL score in each subject"
+      ]
+     }
+    ]
+   },
+   "eight": {
+    "ask": "If my child takes",
+    "then": "then",
+    "items": [
+     {
+      "if": "7 subjects",
+      "then": [
+       "There is room to replace a weaker subject when the L1R4 score is computed",
+       "Interests can be deepened",
+       "The stretch is balanced, without excessive pressure",
+       "It is still manageable with CCA, leadership and enrichment"
+      ]
+     },
+     {
+      "if": "8 subjects",
+      "warn": true,
+      "then": [
+       "There is no added advantage for JC or polytechnic admission: L1R4 still uses five subjects",
+       "The workload rises, and so does the risk of burnout",
+       "There is less time for CCA, personal growth and rest",
+       "Overall performance may suffer if a child is stretched too thin"
+      ],
+      "note": "Requests for an eighth subject are rare, and are considered only for students who consistently show strong results and manage themselves well."
+     }
+    ]
+   },
+   "routes": {
+    "ask": "If my child takes at least",
+    "then": "then these routes are open",
+    "all": [
+     "Higher Nitec, 3 years",
+     "Higher Nitec, 2 years",
+     "NAFA Foundation Programme",
+     "Arts Institutions",
+     "Polytechnic Foundation Programme",
+     "Polytechnic, Year 1",
+     "Millennia Institute",
+     "Junior College"
+    ],
+    "items": [
+     {
+      "if": "5 subjects at G3",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Arts Institutions",
+       "Polytechnic Foundation Programme",
+       "Polytechnic, Year 1",
+       "Millennia Institute",
+       "Junior College"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "4 subjects at G3 and 1 at G2",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Arts Institutions",
+       "Polytechnic Foundation Programme",
+       "Polytechnic, Year 1"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "5 subjects at G2",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Polytechnic Foundation Programme"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "4 subjects at G1",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years"
+      ],
+      "note": "Students with four G1 subjects join Year 1 of Higher Nitec, and may be offered the accelerated pathway of about two years if they meet the academic requirements in their first semester."
+     }
+    ]
+   }
+  },
+  "options": {
+   "fine": "The criteria are those shared with the 2026 Secondary 2 cohort; they are reviewed each year. A class may not be offered if ten or fewer students choose it. Nothing you tap here is saved or sent.",
+   "profiles": [
+    {
+     "id": "g3",
+     "label": "Mostly G3",
+     "n": "7 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language"
+     ]
+    },
+    {
+     "id": "g2",
+     "label": "Mostly G2",
+     "n": "6 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language"
+     ]
+    },
+    {
+     "id": "g1",
+     "label": "Mostly G1",
+     "n": "5 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language",
+      "Computing",
+      "Science"
+     ],
+     "say": "Humanities is also taken at G1; Social Studies at G1 has no examination. G1 Science asks for 50% or more in G1 Science."
+    }
+   ],
+   "baskets": [
+    {
+     "id": "hum",
+     "name": "Humanities",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "h3g",
+       "name": "Social Studies with Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "h3h",
+       "name": "Social Studies with History",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "h2g",
+       "name": "Social Studies with Geography",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      },
+      {
+       "id": "h2h",
+       "name": "Social Studies with History",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sci",
+     "name": "Science",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "chem",
+       "name": "Chemistry",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "chem"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics."
+      },
+      {
+       "id": "scp3",
+       "name": "Science (Physics, Chemistry)",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "scb3",
+       "name": "Science (Chemistry, Biology)",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "scp2",
+       "name": "Science (Physics, Chemistry)",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "s6",
+     "name": "One more: a science, a humanity or a coursework subject",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "phy",
+       "name": "Physics",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics."
+      },
+      {
+       "id": "bio",
+       "name": "Biology",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics, and 60% or more in G3 English."
+      },
+      {
+       "id": "geo",
+       "name": "Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "60% or more in G3 Geography and in G3 English."
+      },
+      {
+       "id": "lit",
+       "name": "Literature in English",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "65% or more in G3 Literature, and 60% or more in G3 English."
+      },
+      {
+       "id": "art3",
+       "name": "Art",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Art."
+      },
+      {
+       "id": "nfs3",
+       "name": "Nutrition and Food Science",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Food and Consumer Education. Each teaching group takes up to 20 students."
+      },
+      {
+       "id": "comp3",
+       "name": "Computing",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "Taught at another school or centre."
+      },
+      {
+       "id": "art2",
+       "name": "Art",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Art."
+      },
+      {
+       "id": "dt2",
+       "name": "Design and Technology",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Design and Technology and 50% or more in Science, subject to teachers' recommendations. Each teaching group takes up to 20 students."
+      },
+      {
+       "id": "nfs2",
+       "name": "Nutrition and Food Science",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Food and Consumer Education. Each teaching group takes up to 20 students."
+      }
+     ]
+    },
+    {
+     "id": "s7",
+     "name": "Mathematics or business",
+     "for": [
+      "g3"
+     ],
+     "items": [
+      {
+       "id": "amath",
+       "name": "Additional Mathematics",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "amath"
+       ],
+       "need": "70% or more in G3 Mathematics."
+      },
+      {
+       "id": "poa",
+       "name": "Principles of Accounts",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "50% or more in G3 English and in G3 Mathematics."
+      }
+     ]
+    },
+    {
+     "id": "plus",
+     "name": "An eighth subject",
+     "optional": true,
+     "for": [
+      "g3"
+     ],
+     "items": [
+      {
+       "id": "p_geo",
+       "name": "Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy"
+       ],
+       "need": "60% or more in G3 Geography and in G3 English."
+      },
+      {
+       "id": "p_lit",
+       "name": "Literature in English",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy"
+       ],
+       "need": "65% or more in G3 Literature, and 60% or more in G3 English."
+      },
+      {
+       "id": "p_bio",
+       "name": "Biology",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy",
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics, and 60% or more in G3 English."
+      },
+      {
+       "id": "p_art3",
+       "name": "Art",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Art."
+      },
+      {
+       "id": "p_nfs3",
+       "name": "Nutrition and Food Science",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Food and Consumer Education."
+      },
+      {
+       "id": "p_art2",
+       "name": "Art",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Art."
+      },
+      {
+       "id": "p_dt2",
+       "name": "Design and Technology",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Design and Technology and 50% or more in Science, subject to teachers' recommendations."
+      },
+      {
+       "id": "p_nfs2",
+       "name": "Nutrition and Food Science",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Food and Consumer Education."
+      }
+     ]
+    }
+   ]
+  }
+ }
 }
