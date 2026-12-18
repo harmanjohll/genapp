@@ -7,7 +7,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const app = $('#app');
 const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const GROUPS = { school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
-const KINDS = { video: 'Video', image: 'Infographic or picture', html: 'Interactive page (HTML)', pdf: 'Document (PDF)', link: 'Link to another site' }, FORS = { child: 'Engage their child', school: 'Engage the school', know: 'Stay informed' };
+const KINDS = { video: 'Video', image: 'Infographic or picture', html: 'Interactive page (HTML)', pdf: 'Document (PDF)', link: 'Link to another site', app: 'Another app of ours, such as Paths' }, FORS = { child: 'Engage their child', school: 'Engage the school', know: 'Stay informed' };
 const STATUS = { draft: 'Draft', submitted: 'Awaiting approval', published: 'Published', returned: 'Returned' };
 let SPM = { singpass: false, password: true }, newLink = '';
 let csrf = '', me = null, D = null, C = null, live = false, tab = 'updates', col = 'events', tid = 1, open = -1, editing = null, tm, yr = +localStorage.getItem('bps.sy') || 0, YS = [];
@@ -50,6 +50,9 @@ const COLS = {
       : [['word', 'The word this letter stands for'], ['q', 'The question it asks our students'], ['lede', 'What it means, in a sentence or two', 'area']] },
   library: { name: 'Library', get: () => C.library, title: x => x.title, sub: x => KINDS[x.kind] || '', blank: () => ({ title: 'New item', kind: 'video', src: '', for: 'know', note: '' }),
     f: [['title', 'Title'], ['kind', 'Format', KINDS], ['src', 'Address: a YouTube, Vimeo or other https link, or upload a file below', 'src'], ['for', 'Helps a parent', FORS], ['term', 'Show on this term\'s page', { '': 'No, library only', 1: 'Term 1', 2: 'Term 2', 3: 'Term 3', 4: 'Term 4' }], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['note', 'One line on why it is worth a parent\'s time', 'area']] },
+  guides: { name: 'Guides', get: () => (C.guides = C.guides || []), title: x => x.title, sub: x => x.walk ? 'Step by step' : 'Guide', blank: () => ({ id: 'g' + Date.now(), title: 'New guide', for: 'know', note: '', body: ['# First heading', 'A paragraph.'] }),
+    f: [['title', 'Title'], ['note', 'One line on why it is worth a parent\'s time', 'area'], ['for', 'Helps a parent', FORS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['term', 'Show on this term\'s page', { '': 'No, library only', 1: 'Term 1', 2: 'Term 2', 3: 'Term 3', 4: 'Term 4' }], ['walk', 'Show one heading at a time, as a step by step walk', 'check'],
+      ['body', 'The guide, one line at a time. Start a line with # for a heading; 1. for a step (add | and the detail); * for a point; > for a note that stands out; ~ First > Then > Last for a flow. A subject row is Name | G1 G2 G3 | note. A button is [Label](address).', 'lines'], ['keys', 'Other words parents might search for']] },
   tasks: { name: 'Quick answers', get: () => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), q: 'New question', where: '', a: '', keys: '' }),
     f: [['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for']] },
   topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: 'Partnership', t: 'New topic', b: [''], k: '' }),
@@ -68,7 +71,7 @@ function field(x, [k, label, type], i) {
   return `<label>${label}<input type="${type || 'text'}" data-i="${i}" data-k="${k}" value="${esc(v)}"></label>`;
 }
 function styleFlags() {
-  const bad = []; const walk = v => { if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v) && !/^https?:/.test(v))) bad.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => ['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation'].includes(k) || walk(w)); };
+  const bad = []; const walk = v => { if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v.replace(/\]\([^)]*\)$/, '')) && !/^https?:/.test(v))) bad.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => ['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation'].includes(k) || walk(w)); };
   walk(C); return bad;
 }
 const dirty = () => live && D && JSON.stringify(C) !== JSON.stringify(D.content);

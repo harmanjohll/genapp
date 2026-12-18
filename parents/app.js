@@ -39,7 +39,7 @@ const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: 
 const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
-  cat: 'all', heart: 'H', q: '', vg: 'all', lf: 'all', showPast: false, qi: 0,
+  cat: 'all', heart: 'H', q: '', vg: 'all', lf: 'all', guide: '', gi: 0, gl: '', showPast: false, qi: 0,
   saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
@@ -332,10 +332,11 @@ function findBody() {
   const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv))).sort((a, b) => D(a.d) - D(b.d));
   const msgs = C.terms.filter(t => hit(t.message.join(' '), t.actions.map(a => a.title + ' ' + a.body).join(' ')));
   const libs = LIB().filter(x => hit(x.title, x.note || '', KIND[x.kind] || ''));
-  const n = tasks.length + topics.length + evs.length + msgs.length + libs.length;
+  const gds = GUIDES().filter(g => hit(g.title, g.note || '', (g.body || []).join(' '), g.keys || ''));
+  const n = tasks.length + topics.length + evs.length + msgs.length + libs.length + gds.length;
   if (!n) return `<p class="empty" style="margin-top:18px">Nothing found for "${esc(S.q)}". Try a shorter word, or call the General Office on ${esc(C.meta.school.tel)}.</p>`;
   return `<p class="count">${n} ${n === 1 ? 'result' : 'results'}</p>
-    ${libs.length ? `<div class="group">Library</div><div class="lib">` + libs.map(libCard).join('') + '</div>' : ''}
+    ${libs.length + gds.length ? `<div class="group">Library</div><div class="lib">` + gds.map(guideCard).join('') + libs.map(libCard).join('') + '</div>' : ''}
     ${tasks.length ? `<div class="group">Quick answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') : ''}
     ${topics.length ? `<div class="group">Good to know</div>` + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
     ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') : ''}
@@ -367,43 +368,100 @@ function viewVoices() {
 }
 
 /* ---------- the library: every format in one place, sorted by what a parent wants to do with it ---------- */
-const KIND = { video: 'Video', image: 'Infographic', html: 'Interactive', pdf: 'Document', link: 'Link' };
+const KIND = { video: 'Video', image: 'Infographic', html: 'Interactive', pdf: 'Document', link: 'Link', app: 'App', guide: 'Guide' };
 const FOR = { child: 'With my child', school: 'With the school', know: 'Good to know' };
-const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>' };
+const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>', app: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750h6.500"/></svg>', guide: '<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg>' };
 /* A source is either a file of our own (a path with no scheme) or an https address. Nothing else is ever opened. */
 const safeSrc = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(u)) ? u : '';
-const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && lvOk(x.lv));
+const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && x.kind !== 'guide' && lvOk(x.lv));
+const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && lvOk(g.lv));
 const embed = u => { let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0'; m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : ''; };
 function libCard(x) {
   const i = C.library.indexOf(x);
   return `<button class="card libcard k-${x.kind}" data-act="openlib" data-v="${i}">${x.kind === 'image' ? `<span class="thumb"><img src="${esc(safeSrc(x.src))}" alt="" loading="lazy"></span>` : `<span class="thumb ico">${KICON[x.kind]}</span>`}<span class="what"><small>${KIND[x.kind]}${x.lv && x.lv.length ? ' · ' + lvLabel(x.lv) : ''}</small><b>${esc(x.title)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</span></button>`;
 }
 function shelf(t) {
-  const list = LIB().filter(x => +x.term === t.id); if (!list.length) return '';
-  return sec(4, 'Watch and explore', 'For this term', '', `<div class="lib">${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#library">See the whole library</a></p>`);
+  const list = LIB().filter(x => +x.term === t.id), gs = GUIDES().filter(g => +g.term === t.id); if (!list.length && !gs.length) return '';
+  return sec(4, 'Watch and explore', 'For this term', '', `<div class="lib">${gs.map(guideCard).join('')}${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#library">See the whole library</a></p>`);
 }
 function viewLibrary() {
-  const all = LIB(), list = all.filter(x => S.lf === 'all' || x.for === S.lf);
+  const all = LIB(), list = all.filter(x => S.lf === 'all' || x.for === S.lf), gs = GUIDES().filter(g => S.lf === 'all' || g.for === S.lf);
   const slot = (k, text) => `<div class="card voice slot"><div class="who"><span class="badge">${KICON[k]}</span><div><b>${KIND[k]}</b><span>A place is kept</span></div></div><p>${text}</p></div>`;
-  return `<div class="wrap"><div class="pagehead rise"><h1>Library</h1><p>Everything we share with parents, in one place: short videos, infographics, interactive guides and documents. Sorted by what you want to do with it.</p></div>
+  return `<div class="wrap"><div class="pagehead rise"><h1>Library</h1><p>Everything we share with parents, in one place: guides, short videos, infographics, interactives and documents. Sorted by what you want to do with it.</p></div>
     <div class="chips rise" style="--i:1">${[['all', 'Everything'], ...Object.entries(FOR)].map(([v, l]) => `<button class="chip" data-act="lf" data-v="${v}" aria-pressed="${S.lf === v}">${l}</button>`).join('')}</div>
-    <div class="sec">${list.length ? `<div class="lib">${list.map(libCard).join('')}</div>` : all.length ? '<p class="empty">Nothing under this heading yet.</p>'
+    ${gs.length ? `<div class="sec"><div class="group">Guides, made for a phone</div><div class="lib">${gs.map(guideCard).join('')}</div></div>` : ''}
+    <div class="sec">${list.length ? `${gs.length ? '<div class="group">Watch, read and explore</div>' : ''}<div class="lib">${list.map(libCard).join('')}</div>` : gs.length ? '' : all.length ? '<p class="empty">Nothing under this heading yet.</p>'
       : slot('video', 'Short films will sit here: a walk through a school day, how a programme works, a message worth hearing in person.') + slot('image', 'Infographics will sit here: one page that makes a process or a pathway plain.') + slot('html', 'Interactive guides will sit here: something you and your child can explore together.')}</div>
     <p class="fine" style="margin-top:18px">Forms, consent and anything that needs your reply stay in Parents Gateway. This library is for reading, watching and exploring.</p></div>`;
 }
 function openLib(x) {
   const src = x && safeSrc(x.src); if (!src) return;
   const out = () => void window.open(src, '_blank', 'noopener');
+  if (x.kind === 'app' && /^https:/.test(src)) return out();
   if (x.kind === 'link' || (x.kind === 'pdf' && /iP(hone|ad)|Android/.test(navigator.userAgent))) return out();
   const em = x.kind === 'video' ? embed(src) : '';
   const body = x.kind === 'video' ? (em ? `<iframe src="${esc(em)}" title="${esc(x.title)}" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : (/^https:/.test(src) && !/\.(mp4|webm)(\?|$)/i.test(src) ? '' : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`))
     : x.kind === 'image' ? `<div class="pic"><img src="${esc(src)}" alt="${esc(x.title)}"></div>`
     : x.kind === 'html' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" sandbox="allow-scripts allow-popups"></iframe>`
+    : x.kind === 'app' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" allow="clipboard-write; web-share"></iframe>`
     : `<iframe src="${esc(src)}" title="${esc(x.title)}"></iframe>`;
   if (!body) return out();
   const v = $('#viewer'); v.className = 'k-' + x.kind;
-  v.innerHTML = `<div class="vbar"><b>${esc(x.title)}</b><a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a><button class="x" data-act="closelib" aria-label="Close">×</button></div><div class="vbody">${body}</div>${x.note ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
+  v.innerHTML = `<div class="vbar"><b>${esc(x.title)}</b><a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a><button class="x" data-act="closelib" aria-label="Close">×</button></div><div class="vbody">${body}</div>${x.note && x.kind !== 'app' ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
   v.showModal();
+}
+
+/* ---------- guides: evergreen pages, written as plain lines, drawn for a phone ----------
+   A guide's body is a list of lines:  # Heading   |   1. Step | detail   |   Name | G1 G2 G3 | note
+   * point   |   > a note that stands out   |   ~ First > Then > Last   |   [Label](address)   |   anything else is a paragraph. */
+function guideCard(g) {
+  return `<a class="card libcard k-guide" href="#guide/${g.id}"><span class="thumb ico">${KICON.guide}</span><span class="what"><small>${g.walk ? 'Step by step' : 'Guide'}${g.lv && g.lv.length ? ' · ' + lvLabel(g.lv) : ''}</small><b>${esc(g.title)}</b>${g.note ? `<i>${esc(g.note)}</i>` : ''}</span></a>`;
+}
+const LVL = /^(?:G[123]\s*)+$/;
+function guideParts(g) {
+  const parts = [{ h: '', lines: [] }];
+  (g.body || []).forEach(l => { l = String(l).trim(); if (!l) return; if (l[0] === '#') parts.push({ h: l.replace(/^#+\s*/, ''), lines: [] }); else parts[parts.length - 1].lines.push(l); });
+  return parts.filter(p => p.h || p.lines.length);
+}
+function guideLines(lines) {
+  let out = '', i = 0; const take = re => { const a = []; while (i < lines.length && re.test(lines[i])) a.push(lines[i++]); return a; };
+  const isRow = l => l.includes(' | ') && !/^\d+\.\s/.test(l);
+  while (i < lines.length) {
+    const l = lines[i];
+    if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
+    else if (/^\*\s/.test(l)) out += `<ul class="gpoints">${take(/^\*\s/).map(x => `<li>${esc(x.slice(2))}</li>`).join('')}</ul>`;
+    else if (/^~\s/.test(l)) { i++; out += `<div class="gflow" data-study>${l.slice(2).split(' > ').map((x, n) => `<span style="--i:${n}">${esc(x.trim())}</span>`).join('<i aria-hidden="true"></i>')}</div>`; }
+    else if (/^>\s/.test(l)) { i++; out += `<p class="gnote">${esc(l.slice(2))}</p>`; }
+    else if (/^\[[^\]]+\]\([^)]+\)$/.test(l)) {
+      i++; const [, label, addr] = l.match(/^\[([^\]]+)\]\(([^)]+)\)$/), li = (C.library || []).findIndex(x => x.src === addr);
+      out += li >= 0 ? `<p><button class="btn solid" data-act="openlib" data-v="${li}">${esc(label)}</button></p>` : addr[0] === '#' ? `<p><a class="btn solid" href="${esc(addr)}">${esc(label)}</a></p>` : safeSrc(addr) ? `<p><a class="btn" href="${esc(addr)}" target="_blank" rel="noopener">${esc(label)}</a></p>` : '';
+    }
+    else if (isRow(l)) {
+      const rows = []; while (i < lines.length && isRow(lines[i])) rows.push(lines[i++].split(' | ').map(x => x.trim()));
+      out += `<div class="grows" data-study>${rows.map(([name, lv, note], n) => { const has = LVL.test(lv || ''), tags = has ? lv.split(/\s+/) : [], off = S.gl && has && !tags.includes(S.gl); return `<div class="grow${off ? ' off' : ''}" style="--i:${Math.min(n, 12)}"><b>${esc(name)}</b>${has ? `<span class="lvls">${['G1', 'G2', 'G3'].map(t => `<em class="${tags.includes(t) ? 'on' : ''}${S.gl === t ? ' pick' : ''}">${t}</em>`).join('')}</span>` : ''}${(has ? note : lv || note) ? `<i>${esc(has ? note : [lv, note].filter(Boolean).join(' '))}</i>` : ''}</div>`; }).join('')}</div>`;
+    }
+    else { i++; out += `<p>${esc(l)}</p>`; }
+  }
+  return out;
+}
+function viewGuide() {
+  const g = GUIDES().find(x => x.id === S.guide);
+  if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#library">Go to the Library</a></p></div></div>`;
+  const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
+  const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
+  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#library">Library</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}</div>`;
+  if (g.walk) {
+    const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
+    return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
+      <div class="gbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k + 1}" aria-label="Step ${k + 1} of ${n}">${parts.map((_, j) => `<button data-act="gi" data-v="${j}" class="${j < k ? 'past' : j === k ? 'now' : ''}" aria-label="Go to step ${j + 1}"></button>`).join('')}</div>
+      <section class="card gsec gstage" aria-live="polite"><div class="gnum"><b>${k + 1}</b><span>of ${n}</span></div><h2>${esc(p.h)}</h2>${guideLines(p.lines)}</section>
+      <div class="gnav">${k ? `<button class="btn" data-act="gi" data-v="${k - 1}">Back</button>` : '<span></span>'}${k < n - 1 ? `<button class="btn solid" data-act="gi" data-v="${k + 1}">Next: ${esc(parts[k + 1].h)}</button>` : `<a class="btn solid" href="#term">Done. Take me home</a>`}</div></div>`;
+  }
+  return `<div class="wrap guide">${head}${intro ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
+    ${levels ? `<div class="glv rise" style="--i:2"><span>Show what is offered at</span><div class="chips">${[['', 'All levels'], ['G1', 'G1'], ['G2', 'G2'], ['G3', 'G3']].map(([v, l]) => `<button class="chip" data-act="gl" data-v="${v}" aria-pressed="${S.gl === v}">${l}</button>`).join('')}</div></div>` : ''}
+    ${parts.length > 2 ? `<nav class="gtoc rise" style="--i:2" aria-label="In this guide">${parts.map((p, j) => `<button data-act="gjump" data-v="${j}">${esc(p.h)}</button>`).join('')}</nav>` : ''}
+    ${parts.map((p, j) => `<section class="card gsec rise" id="g${j}" style="--i:${Math.min(j, 6) + 3}"><h2>${esc(p.h)}</h2>${guideLines(p.lines)}</section>`).join('')}
+    <p class="fine" style="margin-top:18px">This guide is for understanding. Anything that needs your reply, and anything about your own child, reaches you through Parents Gateway or your child's teachers.</p></div>`;
 }
 
 /* ---------- notifications: asked for, never assumed ---------- */
@@ -450,13 +508,13 @@ function sheet() {
 }
 
 /* ---------- render ---------- */
-const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, library: viewLibrary, find: viewFind, voices: viewVoices };
+const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, library: viewLibrary, guide: viewGuide, find: viewFind, voices: viewVoices };
 function render(anim = true) {
   timers.forEach(clearInterval); timers = [];
   const main = $('#main'), y = scrollY;
   main.classList.toggle('noanim', !anim);
   main.innerHTML = VIEWS[S.view]();
-  $$('.tabs a').forEach(a => a.dataset.tab === S.view ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('.tabs a').forEach(a => a.dataset.tab === (S.view === 'guide' ? 'library' : S.view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const t = term(S.term), k = S.view === 'heart' ? S.heart : t.focus[0];
   document.documentElement.style.setProperty('--acc', HC[k][0]);
   waves(); watch();
@@ -469,8 +527,8 @@ function watch() {
   els.forEach(e => io.observe(e));
 }
 function route() {
-  const h = location.hash.slice(1).split('/')[0];
-  S.view = VIEWS[h] ? h : 'term';
+  const [h, id] = location.hash.slice(1).split('/');
+  S.view = VIEWS[h] ? h : 'term'; if (h === 'guide' && S.guide !== id) { S.guide = id; S.gi = 0; S.gl = ''; }
   render(); scrollTo(0, 0);
 }
 function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -512,6 +570,9 @@ const ACT = {
   lf(v) { S.lf = v; render(false); },
   openlib(v) { openLib(C.library[+v]); },
   closelib() { $('#viewer').close(); },
+  gl(v) { S.gl = v; render(false); },
+  gi(v) { S.gi = +v; render(); const b = $('.gbar'); if (b) scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - 90), behavior: reduce ? 'auto' : 'smooth' }); },
+  gjump(v) { const e = $('#g' + v); if (e) e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); },
   async push(v, el) { el.disabled = true; try { if (store.get('push', false)) { await pushOff(); toast('Notifications stopped'); } else { await pushOn(); toast('You will be told when there is something new'); } } catch (e) { toast(e.message); } sheet(); },
   year(v) { try { v ? sessionStorage.setItem('bps.y', v) : sessionStorage.removeItem('bps.y'); sessionStorage.removeItem('bps.on'); } catch {} location.href = location.pathname; },
   async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
