@@ -118,25 +118,14 @@ function stave(sel) {
     <defs><clipPath id="played"><rect x="0" y="0" width="${clipW}" height="232"/></clipPath></defs>
     ${lines}<g clip-path="url(#played)">${bright}</g>${bars}${notes}${bee}</svg></div>`;
 }
-/* 2027: the Möbius hive under a night sky. The emblem only; the letters of the year sit in the term buttons beneath it. */
-function hive() {
-  const W = 720, H = 250, cx = 360;
-  const band = i => ({ y: 212 - 35 * i, rx: [150, 142, 124, 98, 66][i], ry: 20 });
-  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const stars = Array.from({ length: 70 }, () => `<circle class="star" cx="${(rnd() * W).toFixed(0)}" cy="${(rnd() * H * .9).toFixed(0)}" r="${(.5 + rnd() * 1.5).toFixed(1)}" style="--d:${(rnd() * 4).toFixed(1)}s"/>`).join('');
-  const twist = b => { let d = ''; for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2; d += `${i ? 'L' : 'M'}${(cx + b.rx * .94 * Math.sin(t)).toFixed(1)} ${(b.y + b.ry * .82 * Math.sin(2 * t)).toFixed(1)}`; } return d + 'Z'; };
-  const bands = [0, 1, 2, 3, 4].map(i => { const b = band(i); return `<ellipse cx="${cx}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" class="rim"/><path d="${twist(b)}" class="twist"/><ellipse cx="${cx}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" class="glide" pathLength="100" style="--d:${i * .7}s"/>`; }).join('');
-  const bee = (x, y, k, d) => `<g transform="translate(${x},${y}) scale(${k})"><g class="bee" style="animation-delay:${d}s"><ellipse class="wing" cx="-2" cy="-7" rx="5" ry="7" fill="#fff" opacity=".8"/><ellipse class="wing" cx="4" cy="-7" rx="4" ry="6" fill="#fff" opacity=".6"/><ellipse cx="0" cy="0" rx="9" ry="6.500" fill="#FFE200"/><path d="M-3-6v12M2-6.300v12.600" stroke="#000C53" stroke-width="2.400"/><circle cx="7" cy="-1" r="1.200" fill="#000C53"/></g></g>`;
-  return `<div class="stave hive"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Our emblem for ${C.meta.year}: a hive of golden bands rising under a night sky, with bees around it.">
-    <defs><radialGradient id="neb" cx="50%" cy="100%" r="62%"><stop offset="0" stop-color="#F6A83A" stop-opacity=".5"/><stop offset=".45" stop-color="#3B5BD9" stop-opacity=".22"/><stop offset="1" stop-color="#000C53" stop-opacity="0"/></radialGradient>
-    <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#F6A83A"/><stop offset=".5" stop-color="#FFE592"/><stop offset="1" stop-color="#F6A83A"/></linearGradient>
-    <filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <rect width="${W}" height="${H}" fill="url(#neb)"/>${stars}${bands}
-    <path d="M${cx - 18} ${H - 4}v-12a18 18 0 0 1 36 0v12z" fill="#050a2e" stroke="url(#gold)" stroke-width="1.500"/>
-    ${bee(170, 150, 1.3, 0)}${bee(545, 92, 1.1, .6)}${bee(470, 196, .8, 1.1)}${bee(250, 58, .8, .3)}</svg></div>`;
+/* A year whose emblem is a picture, not a score: the school's own artwork, moving, with the still beneath it while it loads. */
+function emblemHero() {
+  const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = safeSrc(e.animation);
+  return `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no"></iframe>` : ''}</div></div>`;
 }
 function waves() {
   cancelAnimationFrame(raf);
+  $$('.artbox iframe').forEach(f => f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 350), { once: true }));
   const ps = $$('.stave .ln'); if (!ps.length) return;
   const draw = t => {
     ps.forEach((p, i) => {
@@ -160,11 +149,11 @@ function hero(t) {
   else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}.`;
   else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}.`;
   else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term's guide stays here to look back on.`;
-  return `<section class="hero${C.meta.hero === 'hive' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
+  return `<section class="hero${C.meta.hero === 'emblem' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
     <p class="eyebrow rise">Term ${t.id}${isNow ? ` · Week ${w.wk} of ${w.total}` : ''} <i>${esc(t.label)} ${C.meta.year}</i></p>
     <h1>${title}</h1>
     <p class="hq rise" style="--i:2">${hs.map(h => esc(h.q)).join(' ')}</p>
-    ${C.meta.hero === 'hive' ? hive() : stave(t)}
+    ${C.meta.hero === 'emblem' ? emblemHero() : stave(t)}
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${x.focus.map(lw).join(' · ')}</span></button>`).join('')}</div>
     <p class="status">${status}</p>
   </div></section>`;
@@ -302,7 +291,7 @@ function viewYear() {
 
 function emblem() {
   const e = C.meta.emblem, src = e && safeSrc(e.image); if (!src) return '';
-  const i = (C.library || []).findIndex(x => x.kind === 'html' && /animation/.test(x.src));
+  const i = (C.library || []).findIndex(x => x.src === e.animation);
   return `<figure class="emblem"><img src="${esc(src)}" alt="${esc(e.alt || '')}" loading="lazy">${i >= 0 ? `<figcaption><button class="btn solid" data-act="openlib" data-v="${i}">See it move</button></figcaption>` : ''}</figure>`;
 }
 function viewHeart() {

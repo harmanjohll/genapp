@@ -46,9 +46,10 @@
   ],
   "emblem": {
    "image": "media/2027/theme.webp",
-   "alt": "A golden hive made of Möbius strips rising from a nebula, with bees around it, between the words Deepening Connections and Inspiring Possibilities"
+   "alt": "A golden hive made of Möbius strips rising from a nebula, with bees around it, between the words Deepening Connections and Inspiring Possibilities",
+   "animation": "media/2027/theme-animation.html"
   },
-  "hero": "hive"
+  "hero": "emblem"
  },
  "heart": [
   {
