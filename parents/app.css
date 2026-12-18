@@ -422,3 +422,20 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .yearnote{margin:18px 0 0;padding:14px 18px;border-left:5px solid #FFE200;color:var(--navy);font-size:.95rem}
 .emblem{margin:0 0 16px;border-radius:20px;overflow:hidden;background:#0a1238;position:relative}.emblem img{display:block;width:100%;max-width:560px;margin:0 auto}.emblem figcaption{text-align:center;padding:4px 0 18px}.emblem .btn.solid{background:#FFE200;color:#000C53;border-color:#FFE200}
 #viewer.k-html{background:#0a1238}
+
+/* ---------- the 2027 header: the hive under a night sky ---------- */
+.hero.night{background:radial-gradient(120% 90% at 50% 100%,#1a2a7a 0,#0a1246 45%,#050a2e 100%)}
+.hive .star{fill:#fff;opacity:.5;animation:twinkle 3.6s ease-in-out infinite;animation-delay:var(--d)}
+.hive .band{cursor:pointer}
+.hive .rim{fill:none;stroke:url(#gold);stroke-width:3;opacity:.26;transition:opacity .5s,stroke-width .5s}
+.hive .twist{fill:none;stroke:url(#gold);stroke-width:1.4;opacity:.2;transition:opacity .5s}
+.hive .band.lit .rim{opacity:.85;stroke-width:4}.hive .band.lit .twist{opacity:.6}
+.hive .band.on .rim{opacity:1;stroke-width:5.500;filter:drop-shadow(0 0 6px #F6A83A)}
+.hive .glide{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:7 93;opacity:.9;filter:url(#soft);animation:glide 6s linear infinite;animation-delay:var(--d)}
+.hive .lead{stroke:#fff;opacity:.22;stroke-dasharray:2 4}
+.hive .dot{opacity:.9}.hive .band.on .dot{opacity:1}
+.hive .ltr{font-family:var(--serif);font-weight:700;fill:#fff;pointer-events:none}
+.hive .word{font-family:var(--serif);font-size:19px;fill:#fff;opacity:.6;pointer-events:none}.hive .band.on .word{opacity:1;font-weight:700;fill:#FFE592}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+@keyframes glide{to{stroke-dashoffset:-100}}
+@media (prefers-reduced-motion:reduce){.hive .star,.hive .glide{animation:none}}

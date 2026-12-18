@@ -118,6 +118,40 @@ function stave(sel) {
     <defs><clipPath id="played"><rect x="0" y="0" width="${clipW}" height="232"/></clipPath></defs>
     ${lines}<g clip-path="url(#played)">${bright}</g>${bars}${notes}${bee}</svg></div>`;
 }
+/* 2027: the Möbius hive under a night sky. One band of the hive for each letter, from the ground (the first) to the stars (the last). */
+function hive(sel) {
+  const W = 720, H = 336, cx = 360, n = C.heart.length, w = cur, inYear = today.getFullYear() === C.meta.year;
+  const band = i => ({ y: 276 - 43 * i, rx: [200, 190, 166, 132, 88][i] ?? 88, ry: 25 });
+  const lit = h => today.getFullYear() > C.meta.year || (inYear && (w.kind === 'after' || D(term(h.term).start) <= today));
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const stars = Array.from({ length: 80 }, () => { const x = rnd() * W, y = rnd() * H * .86, r = .5 + rnd() * 1.5; return `<circle class="star" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" style="--d:${(rnd() * 4).toFixed(1)}s"/>`; }).join('');
+  const loop = (b, k) => { let d = ''; for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2; d += `${i ? 'L' : 'M'}${(cx + b.rx * .94 * Math.sin(t)).toFixed(1)} ${(b.y + b.ry * k * Math.sin(2 * t)).toFixed(1)}`; } return d + 'Z'; };
+  const bands = C.heart.map((h, i) => {
+    const b = band(i), on = sel.focus.includes(h.k), L = lit(h), side = i % 2 ? 1 : -1, x = cx + side * (b.rx + 58);
+    return `<g class="band ${L ? 'lit' : ''} ${on ? 'on' : ''}" data-act="term" data-v="${h.term}" role="button" tabindex="0" aria-label="${esc(h.word || h.k)}, Term ${h.term}">
+      <ellipse cx="${cx}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" class="rim"/><path d="${loop(b, .82)}" class="twist"/>
+      ${L ? `<ellipse cx="${cx}" cy="${b.y}" rx="${b.rx}" ry="${b.ry}" class="glide" pathLength="100" style="--d:${i * .7}s"/>` : ''}
+      <line x1="${cx + side * b.rx}" x2="${x - side * 22}" y1="${b.y}" y2="${b.y}" class="lead"/>
+      <circle cx="${x}" cy="${b.y}" r="${on ? 24 : 18}" class="dot" fill="${HC[h.k][on ? 0 : 1]}" stroke="#fff" stroke-width="${on ? 2.500 : 0}"/>
+      <text x="${x}" y="${b.y + (on ? 9 : 7)}" text-anchor="middle" font-size="${on ? 26 : 19}" class="ltr">${h.k}</text>
+      <text x="${x + side * (on ? 34 : 27)}" y="${b.y + 6}" text-anchor="${side > 0 ? 'start' : 'end'}" class="word">${esc(h.word || '')}</text></g>`;
+  }).join('');
+  let bee = '';
+  if (inYear || today.getFullYear() === C.meta.year - 1) {
+    let bx = cx, by = H - 22;                                  // before the year opens, the bee waits at the door of the hive
+    if (inYear && w.kind !== 'before') { if (w.kind === 'after') { bx = cx + 70; by = 26; } else { const i = C.heart.findIndex(h => h.term === w.t.id), b = band(Math.max(0, i)), side = i % 2 ? 1 : -1; bx = cx + side * (b.rx + 58); by = b.y - (w.kind === 'break' ? 40 : 44); } }
+    bee = `<g transform="translate(${bx},${by})"><g class="bee" transform="scale(1.4)"><ellipse class="wing" cx="-2" cy="-7" rx="5" ry="7" fill="#fff" opacity=".8"/><ellipse class="wing" cx="4" cy="-7" rx="4" ry="6" fill="#fff" opacity=".6"/><ellipse cx="0" cy="0" rx="9" ry="6.500" fill="#FFE200"/><path d="M-3-6v12M2-6.300v12.600" stroke="#000C53" stroke-width="2.400"/><circle cx="7" cy="-1" r="1.200" fill="#000C53"/></g>
+      <text x="${bx < cx ? -20 : 20}" y="6" text-anchor="${bx < cx ? 'end' : 'start'}" fill="#FFE200" font-size="18" font-weight="700" font-family="Calibri,Carlito,sans-serif">Today</text></g>`;
+  }
+  const top = band(n - 1), base = band(0);
+  return `<div class="stave hive"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The year as a hive rising to the stars: ${C.heart.map(h => `${esc(h.word || h.k)} in Term ${h.term}`).join(', ')}.">
+    <defs><radialGradient id="neb" cx="50%" cy="100%" r="62%"><stop offset="0" stop-color="#F6A83A" stop-opacity=".5"/><stop offset=".45" stop-color="#3B5BD9" stop-opacity=".22"/><stop offset="1" stop-color="#000C53" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" x2="1"><stop offset="0" stop-color="#F6A83A"/><stop offset=".5" stop-color="#FFE592"/><stop offset="1" stop-color="#F6A83A"/></linearGradient>
+    <filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <rect width="${W}" height="${H}" fill="url(#neb)"/>${stars}
+    <path d="M${cx - base.rx} ${base.y}C${cx - base.rx} ${top.y - 20} ${cx - top.rx - 10} ${top.y - 44} ${cx} ${top.y - 46}S${cx + base.rx} ${top.y - 20} ${cx + base.rx} ${base.y}" fill="#000C53" opacity=".35"/>
+    ${bands}<path d="M${cx - 22} ${H - 6}v-14a22 22 0 0 1 44 0v14z" fill="#050a2e" stroke="url(#gold)" stroke-width="1.500" opacity=".9"/>${bee}</svg></div>`;
+}
 function waves() {
   cancelAnimationFrame(raf);
   const ps = $$('.stave .ln'); if (!ps.length) return;
@@ -143,11 +177,11 @@ function hero(t) {
   else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}.`;
   else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}.`;
   else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term's guide stays here to look back on.`;
-  return `<section class="hero" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
+  return `<section class="hero${C.meta.hero === 'hive' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
     <p class="eyebrow rise">Term ${t.id}${isNow ? ` · Week ${w.wk} of ${w.total}` : ''} <i>${esc(t.label)} ${C.meta.year}</i></p>
     <h1>${title}</h1>
     <p class="hq rise" style="--i:2">${hs.map(h => esc(h.q)).join(' ')}</p>
-    ${stave(t)}
+    ${C.meta.hero === 'hive' ? hive(t) : stave(t)}
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${x.focus.map(lw).join(' · ')}</span></button>`).join('')}</div>
     <p class="status">${status}</p>
   </div></section>`;
