@@ -1,294 +1,1440 @@
 {
-  "meta": {
-    "year": 2026,
-    "build": "0.4",
-    "updated": "2026-12-17",
-    "theme": ["Harmonising Hearts", "Thriving Together"],
-    "school": {
-      "name": "Beatty Secondary School",
-      "address": "1 Toa Payoh North, Singapore 318990",
-      "tel": "6256 9108",
-      "email": "beatty_ss@moe.edu.sg",
-      "socials": [
-        { "name": "Facebook", "url": "https://go.gov.sg/beattyfb" },
-        { "name": "Instagram", "url": "https://go.gov.sg/beattyig" },
-        { "name": "LinkedIn", "url": "https://go.gov.sg/beattyin" }
-      ]
+ "meta": {
+  "year": 2026,
+  "build": "0.5",
+  "updated": "2026-12-18",
+  "theme": [
+   "Harmonising Hearts",
+   "Thriving Together"
+  ],
+  "school": {
+   "name": "Beatty Secondary School",
+   "address": "1 Toa Payoh North, Singapore 318990",
+   "tel": "6256 9108",
+   "email": "beatty_ss@moe.edu.sg",
+   "socials": [
+    {
+     "name": "Facebook",
+     "url": "https://go.gov.sg/beattyfb"
     },
-    "emergency": "Phones are stowed during the school day. Call the General Office and we will connect you to your child as soon as possible."
+    {
+     "name": "Instagram",
+     "url": "https://go.gov.sg/beattyig"
+    },
+    {
+     "name": "LinkedIn",
+     "url": "https://go.gov.sg/beattyin"
+    }
+   ]
   },
-
-  "heart": [
+  "emergency": "Phones are stowed during the school day. Call the General Office and we will connect you to your child as soon as possible.",
+  "frame": "HEART"
+ },
+ "heart": [
+  {
+   "k": "H",
+   "word": "Honour",
+   "q": "What will you stand for?",
+   "term": 1,
+   "lede": "We began the year with honour: how each Beattyian can honour themselves, honour others, and honour what they have been given.",
+   "threads": [
     {
-      "k": "H", "word": "Honour", "q": "What will you stand for?", "term": 1,
-      "lede": "We began the year with honour: how each Beattyian can honour themselves, honour others, and honour what they have been given.",
-      "threads": [
-        { "name": "Self", "head": "Hold yourself to what is right.", "lines": ["Exercise discipline and resilience.", "Envision what you would like to become by the end of this year.", "Reflect on the character you would like to build, and the goals you hope to achieve."], "close": "Be self aware and make good choices." },
-        { "name": "Others", "head": "Help those around you.", "lines": ["Exercise empathy and mindfulness.", "Honour your parents, siblings, teachers, peers.", "In difficult times, be socially aware and manage your thoughts, words and actions."], "close": "Recognise that your choices impact others." },
-        { "name": "Environment", "head": "Harbour gratitude.", "lines": ["Take care of what you have been given.", "Make good use of the opportunities you have.", "Exercise gratitude, and appreciate what others do with and for you."], "close": "" }
-      ]
+     "name": "Self",
+     "head": "Hold yourself to what is right.",
+     "lines": [
+      "Exercise discipline and resilience.",
+      "Envision what you would like to become by the end of this year.",
+      "Reflect on the character you would like to build, and the goals you hope to achieve."
+     ],
+     "close": "Be self aware and make good choices."
     },
     {
-      "k": "E", "word": "Engagement", "q": "What are you willing to show up for?", "term": 2,
-      "lede": "You know what you stand for. To engage is to ask where our attention truly is, how we are present with another, and whether we are occupants or active participants in our spaces and community.",
-      "threads": [
-        { "name": "Self", "head": "Exercise integrity and productive struggle.", "lines": ["Real confidence is built, not borrowed. Sit with the difficulty.", "When you lie to yourself or cheat, you rob yourself of knowing what you are truly capable of.", "Struggle is the chance to exercise discipline, resilience, and adaptability."], "close": "Give yourself the chance to do this!" },
-        { "name": "Others", "head": "Sit with your emotions before you act on them.", "lines": ["When we react, we make mountains out of molehills. Choose how to respond.", "Small disagreements become big conflicts when we stop listening. Exercise Spot Stop Swap."], "close": "Your words and actions leave marks that last longer than you think." },
-        { "name": "Environment", "head": "This IS your classroom. This IS your school.", "lines": ["If not you, then who? Do not wait for someone else to care.", "The state of our spaces reflects the state of our community.", "Seize what is in front of you. Engage your teachers. Take the opportunities you have been given."], "close": "Always take care of what you have." }
-      ]
+     "name": "Others",
+     "head": "Help those around you.",
+     "lines": [
+      "Exercise empathy and mindfulness.",
+      "Honour your parents, siblings, teachers, peers.",
+      "In difficult times, be socially aware and manage your thoughts, words and actions."
+     ],
+     "close": "Recognise that your choices impact others."
     },
     {
-      "k": "A", "word": "Affinity", "q": "Have you let yourself belong?", "term": 3,
-      "lede": "Affinity is about belonging: knowing ourselves honestly, and making room for who we are still becoming.",
-      "threads": []
-    },
-    {
-      "k": "R", "word": "Relatedness", "q": "Who are you walking with?", "term": 3,
-      "lede": "Relatedness is about connection: learning the names and stories of those beside us, and putting down roots in our classes and CCAs. Belonging and the bonds between us are something we build together.",
-      "threads": []
-    },
-    {
-      "k": "T", "word": "Transformation", "q": "Who will you become?", "term": 4,
-      "lede": "We close the year with transformation, of self and others, introspecting on who we are being and who we might become.",
-      "threads": []
+     "name": "Environment",
+     "head": "Harbour gratitude.",
+     "lines": [
+      "Take care of what you have been given.",
+      "Make good use of the opportunities you have.",
+      "Exercise gratitude, and appreciate what others do with and for you."
+     ],
+     "close": ""
     }
-  ],
-
-  "dream": ["Discipline", "Resilience", "Empathy", "Adaptability", "Mindfulness"],
-
-  "terms": [
+   ]
+  },
+  {
+   "k": "E",
+   "word": "Engagement",
+   "q": "What are you willing to show up for?",
+   "term": 2,
+   "lede": "You know what you stand for. To engage is to ask where our attention truly is, how we are present with another, and whether we are occupants or active participants in our spaces and community.",
+   "threads": [
     {
-      "id": 1, "start": "2026-01-02", "end": "2026-03-13", "week1": "2026-01-05", "label": "January to March", "focus": ["H"],
-      "summary": "We start right: learning to learn, learning to live, and honouring self, others and what we have been given.",
-      "message": [
-        "We warmly welcome our Secondary 1 students, and welcome back our Secondary 2 to 5 students to the new school year.",
-        "Our theme this year, Harmonising Hearts, Thriving Together, speaks to becoming even better when we meet one another where we each are. I have shared with our students the concept of Honour, specifically how they can honour themselves, honour others, and honour what they have been given.",
-        "I encourage you to continue this conversation at home. Each child should reflect on who they envision becoming by year's end, the character they wish to build, and the goals they hope to achieve. Daily, they must ask themselves how they are exercising discipline and resilience to honour those aspirations. Honour means practising self awareness: being aware of their own actions and making good choices.",
-        "We develop further by honouring others: parents, siblings, teachers, and peers. We root for one another's success. When facing difficulties, students must exercise social awareness and self management of their thoughts, words, and actions. Recognising choices and making responsible decisions is key.",
-        "Finally, honouring what they have been given means caring for our learning environment and making good use of opportunities provided. Many school spaces have been refreshed, and more international and industry opportunities await. Our children should appreciate what their teachers work hard to offer them.",
-        "As you learn about your child's school experiences, consider asking: \"What did honour look like for you today?\"",
-        "The information that follows will help you support your child's journey as we work together in the spirit of Harmonising Hearts, Thriving Together."
-      ],
-      "actions": [
-        { "id": "t1-pes", "title": "Note your Parent Engagement Session", "body": "Sec 1 on 16 January, Sec 3 on 23 January, Sec 2 on 13 February, Sec 4 and 5 on 6 March. Details come through Parents Gateway nearer each date.", "tag": "Save the date" },
-        { "id": "t1-pld", "title": "Sec 1: indicate your intent to buy the learning device", "body": "You will receive a Parents Gateway notification. To use your child's Edusave, complete Question 7 of the Standing Order Form. No Singpass? Ask the Form Teacher for a hardcopy form.", "tag": "Parents Gateway", "levels": [1] },
-        { "id": "t1-plans", "title": "Look out for the Semester 1 assessment plans", "body": "Every student receives the assessment plans and schedules by Term 1 Week 4. Use them to help your child plan, monitor and evaluate their learning.", "tag": "By Week 4" },
-        { "id": "t1-lock", "title": "A good padlock for the locker", "body": "Phones and smartwatches stay in lockers through the school day. Padlocks and number locks are sold at the school bookshop.", "tag": "This week" },
-        { "id": "t1-decal", "title": "Driving your child to school? Apply for the 2026 car decal", "body": "Only vehicles with the Beatty Secondary 2026 car decal are allowed into the school. The link is in the Term 1 letter on Parents Gateway.", "tag": "If you drive" },
-        { "id": "t1-cycle", "title": "Cycling to school? Submit the acknowledgement form", "body": "Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.", "tag": "By 31 Jan" }
-      ],
-      "home": [
-        { "type": "list", "title": "Learn to Live", "intro": "In Weeks 0 and 1 our students learn to Start Right.", "items": ["Tuning in and journalling, to help with emotional regulation.", "Being ready for learning, daily."] },
-        { "type": "list", "title": "Learn to Learn", "intro": "The three essential elements of a proactive learner.", "items": ["Prepare", "Participate", "Process"], "after": "Students are explicitly taught the skills of making notes, concept mapping, and metacognition." },
-        { "type": "list", "title": "Habits at home on Home Based Learning days", "intro": "Help your child keep good habits while learning from home.", "items": ["Wake up early.", "Take breaks and move around.", "Exercise discipline, independence and self regulation."] }
-      ],
-      "ask": ["What did honour look like for you today?"]
+     "name": "Self",
+     "head": "Exercise integrity and productive struggle.",
+     "lines": [
+      "Real confidence is built, not borrowed. Sit with the difficulty.",
+      "When you lie to yourself or cheat, you rob yourself of knowing what you are truly capable of.",
+      "Struggle is the chance to exercise discipline, resilience, and adaptability."
+     ],
+     "close": "Give yourself the chance to do this!"
     },
     {
-      "id": 2, "start": "2026-03-23", "end": "2026-05-29", "week1": "2026-03-23", "label": "March to May", "focus": ["E"],
-      "summary": "Engagement with self, others and the environment, building on Term 1's Honour.",
-      "message": [
-        "Thank you for working closely with us this past term, especially in reinforcing values and behaviours that we would like to see in our children.",
-        "Our children have certainly stepped up in working towards their holistic learning goals. Many have seized the unique opportunities they are presented with: deeper learning through our parallel curriculum in Lower Secondary and in the respective NEXUS activities, volunteering to be a part of NDP61 and community activities such as the Dementia Friendly Wayfinding Mural Project, as well as being part of various symposia, like the Raffles' Policy Dialogue, STaR Symposium, the Singapore Science and Engineering Fair, to name just a few. I encourage you to continue to nudge them to believe in themselves, and to then have that grit and gumption to seize learning moments and opportunities as they come their way.",
-        "At the same time, I know we can collectively do better in a few areas. Some have let themselves and their peers down with hurtful words or acts, some have been dishonest, and some have taken what they have for granted, including how they treat their spaces, e.g. littering, not clearing up after themselves in the canteen, and leaving their items or valuables lying around. These are behaviours that are not just frowned upon in school; they are poor habits that would not be tolerated in the real world. I believe in being plain and explicit in naming these. Let's work on reinforcing habits that we expect to see in our children, irrespective of where they are or who they are with.",
-        "We started the year by speaking about honour. As we continue to live up to honouring self, others and the environment, I invite you to extend this to how we engage along the same three threads. To engage with self is to ask where our attention truly is and to invest our energies wisely; to engage with others meaningfully is to ask how we are genuinely present with another; and to engage with the environment is to ask whether we are simply occupants or active participants in upkeeping our spaces and community."
-      ],
-      "actions": [
-        { "id": "t2-thermo", "title": "Thermometer ready", "body": "Ensure your child has an oral digital thermometer. Replacements are $5.00 at the bookshop.", "tag": "By 1 Apr" },
-        { "id": "t2-tix", "title": "Buy concert tickets: $10 cash", "body": "Symphony of Dreams II. On sale at the school foyer on 27 March (12.30pm) or 9 April (2.30pm).", "tag": "27 Mar or 9 Apr" },
-        { "id": "t2-report", "title": "Check the Term 1 Progress Report", "body": "Available now on All Ears. Review it before the Parent Teacher Meeting on 29 May.", "tag": "Available now" },
-        { "id": "t2-ptm", "title": "Save the date: Parent Teacher Meeting", "body": "No lessons on 29 May. Attend with your child to meet the Form Teachers.", "tag": "29 May" },
-        { "id": "t2-grad", "title": "Sec 4 and 5: plan ahead", "body": "Coursework timelines for D&T, NFS and Art are running. O Level Mother Tongue written papers are on 2 June.", "tag": "Start now", "levels": [4, 5] }
-      ],
-      "home": [
-        { "type": "sss", "swap": "Replace with constructive thoughts" },
-        { "type": "list", "title": "Phones and devices", "items": ["In class lockers all day, including between lessons and CCA.", "Smartwatches also in lockers.", "Learning devices in lockers during recess.", "Frame it as presence, not punishment."] },
-        { "type": "list", "title": "Attendance", "items": ["A medical certificate or parent's letter for every absence.", "At most 5 parent's letters each semester.", "Submit through Student Absence on Parents Gateway."] },
-        { "type": "list", "title": "Attire", "items": ["Proper school attire, always.", "Girls: one pair of simple gold or silver studs.", "Boys: short hair, clean shaven."], "after": "More information is in the Student Handbook." }
-      ],
-      "ask": ["Where is your attention really going?", "Who did you connect with today?", "What space did you help care for?", "How are you planning your time?"]
+     "name": "Others",
+     "head": "Sit with your emotions before you act on them.",
+     "lines": [
+      "When we react, we make mountains out of molehills. Choose how to respond.",
+      "Small disagreements become big conflicts when we stop listening. Exercise Spot Stop Swap."
+     ],
+     "close": "Your words and actions leave marks that last longer than you think."
     },
     {
-      "id": 3, "start": "2026-06-29", "end": "2026-09-04", "week1": "2026-06-29", "label": "July to September", "focus": ["A", "R"],
-      "summary": "Belonging and connection: have you let yourself belong, and how are you building bonds with those around you?",
-      "message": [
-        "Welcome back. Our HEART journey turns this term to Affinity and Relatedness. Have you let yourself belong, and how are you building bonds with those around you?",
-        "Having stood for something in Term 1 (Honour) and shown up for something in Term 2 (Engagement), Term 3 is about belonging and connection: knowing ourselves honestly, learning the names and stories of those beside us, and putting down roots in our classes and CCAs. Belonging and the bonds between us are something we build together.",
-        "Here's to a fulfilling term ahead."
-      ],
-      "actions": [
-        { "id": "t3-uniform", "title": "2nd uniform, every day", "body": "To manage the heat, students may wear the 2nd uniform on all days, including Mondays.", "tag": "Until further notice", "know": true },
-        { "id": "t3-absence", "title": "Absences: submit on Parents Gateway", "body": "Every absence needs a valid reason (a medical certificate or parent's letter). Up to 5 parent's letters each semester.", "tag": "Parents Gateway", "know": true },
-        { "id": "t3-phones", "title": "Phones and smartwatches stay stowed", "body": "Devices are stowed away whenever students are in school, to support a focused environment.", "tag": "Every day", "know": true },
-        { "id": "t3-hurt", "title": "Hurtful behaviour has no place here", "body": "We consistently remind students that unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through our online incident reporting form.", "tag": "Speak up", "know": true },
-        { "id": "t3-bcrs", "title": "Beverage Container Return Scheme", "body": "From September, all qualifying bottles and cans sold in the canteen carry the 10 cent deposit mark. Students are encouraged to return them at Return Right machines (nearest: Block 201, Toa Payoh North) for a refund, or donate them to school.", "tag": "New", "know": true },
-        { "id": "t3-ndp", "title": "National Day Parade participants", "body": "Around 100 Beattyians continue NDP rehearsals, now in Phase 3, mostly at the Kallang. Let's work together to support our performers, who are working hard as 9 August draws nearer!", "tag": "NDP families", "know": true },
-        { "id": "t3-asp", "title": "Academic support at every level", "body": "The Academic Support Programme continues for the graduating cohort (Sec 4 and 5); attendance at all sessions is required. It ends on 24 September, followed by a week of Blocked Consultations. Sec 1 to 3 students may also book consultations if they need extra support.", "tag": "All levels", "know": true }
-      ],
-      "home": [
-        { "type": "sss", "swap": "Choose a better response" },
-        { "type": "breathing" },
-        { "type": "study" }
-      ],
-      "ask": ["Affinity: have you let yourself belong, and made room for who you're still becoming?", "Whose name, story or quiet struggle did you get to know this week?", "Relatedness: who are you walking with, and did you go beyond your usual circle?", "What did you do to build your class or CCA, rather than wait for it to happen?"]
-    },
-    {
-      "id": 4, "start": "2026-09-14", "end": "2026-11-20", "week1": "2026-09-14", "label": "September to November", "focus": ["T"],
-      "summary": "Transformation: who will you become? Building on Honour, Engagement, Affinity and Relatedness.",
-      "message": [
-        "Welcome back! We have spoken about Honour (what you stand for), Engagement (how you show up), Affinity (making room for others) and Relatedness (walking alongside others). We close the year with Transformation, of self and others, introspecting on who we are being and who we might become.",
-        "If we are to thrive together, we must harmonise how we Honour, Engage, Relate and Transform, for ourselves, one another, our community and our environment; at its HEART, to have affinity and to include.",
-        "As the year closes, we invite everyone to ponder how HEART has been poured into productive struggles, and to give thanks to those who have extended their HEART to us. Let's finish the year strong and keep living out our values. Thank you for continuing to build our Ohana!"
-      ],
-      "actions": [
-        { "id": "t4-uniform", "title": "2nd uniform, every day", "body": "To manage the heat, students may wear the 2nd uniform on all days, including Mondays.", "tag": "Until further notice", "know": true },
-        { "id": "t4-absence", "title": "Absences: submit on Parents Gateway", "body": "Every absence needs a valid reason (a medical certificate or parent's letter). Up to 5 parent's letters each semester, each excusing one day.", "tag": "Parents Gateway", "know": true },
-        { "id": "t4-phones", "title": "Handphones and smartwatches stay stowed", "body": "Devices are stowed away whenever students are in school, to support a focused environment.", "tag": "Every day", "know": true },
-        { "id": "t4-hurt", "title": "Hurtful behaviour has no place here", "body": "We consistently remind students that unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through our online incident reporting form.", "tag": "Speak up", "know": true },
-        { "id": "t4-haze", "title": "Haze management", "body": "Our haze management measures were shared earlier through Parents Gateway. Parents of children with heart or lung conditions, please make sure your child keeps their medication with them at all times.", "tag": "Parents Gateway", "know": true },
-        { "id": "t4-works", "title": "School improvement works", "body": "Designed with students and staff in mind, so everyone can learn, grow and thrive together in a conducive space. CCTVs are being installed across the school (with more to come) to enhance safety and wellbeing; staff and student toilets are being renovated; and LED lights and DC fans are going in for a cooler, more comfortable environment.", "tag": "In progress", "know": true }
-      ],
-      "home": [
-        { "type": "text", "title": "Assessments and intellectual honesty", "paras": ["Our expectations are set out in the Student Handbook. At Beatty, we emphasise living out our values: discipline and resilience for honest, consistent effort, and mindfulness to pause and reflect before choosing.", "Assessments give meaningful feedback on understanding and effort. Intellectual dishonesty of any kind robs students of the productive struggle that builds real learning and confidence.", "Please partner us at home: encourage honest effort, and help your child manage stress through the assessment period."] },
-        { "type": "grounding" },
-        { "type": "breathing" }
-      ],
-      "ask": ["Transformation: who are you becoming, and do your actions match what you said you'd stand for this year?", "What is one way you have grown since the start of the year?", "How are you feeling about the assessments ahead, and what helps you stay calm?", "As this year closes, what will you do differently in the next?"]
+     "name": "Environment",
+     "head": "This IS your classroom. This IS your school.",
+     "lines": [
+      "If not you, then who? Do not wait for someone else to care.",
+      "The state of our spaces reflects the state of our community.",
+      "Seize what is in front of you. Engage your teachers. Take the opportunities you have been given."
+     ],
+     "close": "Always take care of what you have."
     }
-  ],
-
-  "events": [
-    { "d": "2026-01-02", "t": "First day of the school year", "c": "event", "n": "Weeks 0 and 1 are for starting right: Learn to Live and Learn to Learn." },
-    { "d": "2026-01-12", "t": "Student Absence opens on Parents Gateway", "c": "parents", "n": "From Term 1 Week 2 you can submit reasons for absence and attach medical certificates in the Parents Gateway app." },
-    { "d": "2026-01-16", "t": "Sec 1 Parent Engagement Session", "c": "parents", "lv": [1], "n": "Details come through Parents Gateway nearer the date." },
-    { "d": "2026-01-23", "t": "Sec 3 Parent Engagement Session", "c": "parents", "lv": [3], "n": "Details come through Parents Gateway nearer the date." },
-    { "d": "2026-01-26", "e": "2026-01-30", "t": "Assessment plans reach every student", "c": "learning", "n": "Assessment plans and schedules for Semester 1 are given out by Term 1 Week 4. Blended learning also starts this week." },
-    { "d": "2026-01-30", "t": "Home Based Learning Day 1", "c": "hbl", "n": "Subjects follow the timetable of the day. Teachers post instructions in each class subject Team." },
-    { "d": "2026-01-31", "t": "Last day to submit the cycling acknowledgement form", "c": "parents", "n": "For students who cycle to school. Forms are at the General Office." },
-    { "d": "2026-02-03", "e": "2026-02-06", "t": "Sec 1 Cohort Camp", "c": "learning", "lv": [1], "n": "Outdoor Adventure Learning. Part of Apply Learning week." },
-    { "d": "2026-02-02", "e": "2026-02-06", "t": "Sec 2 NEXUS 201: Constructive Curiosities", "c": "learning", "lv": [2], "n": "STEM, with a learning journey to the National Museum of Singapore. Part of Apply Learning week." },
-    { "d": "2026-02-02", "e": "2026-02-06", "t": "Sec 3 MOE OBS Challenge", "c": "learning", "lv": [3], "n": "Part of Apply Learning week." },
-    { "d": "2026-02-02", "e": "2026-02-06", "t": "Sec 4 and 5 Oracy Workshops and Applied Learning Modules", "c": "learning", "lv": [4, 5], "n": "English Language and Literature oracy workshops. Part of Apply Learning week." },
-    { "d": "2026-02-09", "t": "Home Based Learning Day 2", "c": "hbl" },
-    { "d": "2026-02-13", "t": "Sec 2 Parent Engagement Session", "c": "parents", "lv": [2], "n": "Details come through Parents Gateway nearer the date." },
-    { "d": "2026-02-13", "t": "Total Defence Day and Exercise SG Ready", "c": "event", "n": "The school conducts a power disruption simulation for two hours." },
-    { "d": "2026-02-16", "t": "Chinese New Year celebrations", "c": "event", "tm": "07:30", "te": "10:30", "n": "7.30am to 10.30am. All students are dismissed at 10.30am." },
-    { "d": "2026-02-16", "e": "2026-02-27", "t": "Mother Tongue Fortnight", "c": "learning", "n": "A range of activities on the different Mother Tongue languages and the cultures of Singapore." },
-    { "d": "2026-03-06", "t": "Sec 4 and 5 Parent Engagement Session", "c": "parents", "lv": [4, 5], "n": "Details come through Parents Gateway nearer the date." },
-    { "d": "2026-03-13", "t": "Home Based Learning Day 3", "c": "hbl", "n": "Last day of Term 1." },
-
-    { "d": "2026-03-23", "t": "Term 1 Progress Report sent", "c": "parents", "n": "Sent electronically on the first day of Term 2." },
-    { "d": "2026-03-27", "t": "Concert tickets on sale", "c": "event", "tm": "12:30", "n": "Symphony of Dreams II. $10 cash, at the school foyer, 12.30pm." },
-    { "d": "2026-04-02", "t": "Home Based Learning Day 4", "c": "hbl" },
-    { "d": "2026-04-09", "t": "Concert tickets on sale", "c": "event", "tm": "14:30", "n": "Symphony of Dreams II. $10 cash, at the school foyer, 2.30pm." },
-    { "d": "2026-04-16", "t": "Timetable swap", "c": "admin", "n": "Even week Monday timetable until 2.20pm." },
-    { "d": "2026-04-17", "t": "Unity Parade", "c": "event", "n": "Our inaugural uniformed group CCA parade." },
-    { "d": "2026-04-20", "t": "Beatty Mass Run", "c": "event" },
-    { "d": "2026-04-24", "t": "73rd Awards Day and Symphony of Dreams II", "c": "event", "tm": "19:30", "te": "21:15", "n": "Concert from 7.30pm to 9.15pm in the School Hall. Tickets are $10. This is also Home Based Learning Day 5." },
-    { "d": "2026-04-24", "t": "Home Based Learning Day 5", "c": "hbl" },
-    { "d": "2026-04-27", "t": "Home Based Learning Day 6", "c": "hbl" },
-    { "d": "2026-05-06", "t": "Home Based Learning Day 7", "c": "hbl" },
-    { "d": "2026-05-16", "t": "NDP Phase 2 training begins", "c": "event", "n": "Mostly at Kranji Camp III." },
-    { "d": "2026-05-18", "e": "2026-05-22", "t": "Sec 4 and 5 Intensives", "c": "learning", "lv": [4, 5], "n": "G3 Mother Tongue Intensive, and G1 and G2 coursework preparation." },
-    { "d": "2026-05-25", "e": "2026-05-28", "t": "Apply Learning week", "c": "learning", "n": "Sec 1: NEXUS 101, Critical Cornerstones (geographical field work). Sec 2: Education and Career Guidance, aesthetics programmes, learning journey. Sec 3: NEXUS 301 and 302, Creative Connections; Applied Learning Modules at the polytechnics and ITE. Sec 4 and 5: G3 Mother Tongue Programme (3.00pm onwards), G2 coursework." },
-    { "d": "2026-05-29", "t": "Parent Teacher Meeting", "c": "parents", "n": "No lessons. Come with your child to speak with the Form Teachers about progress. Mode of meeting is shared closer to the date." },
-    { "d": "2026-06-02", "t": "O Level Mother Tongue written papers", "c": "exam", "lv": [4, 5] },
-    { "d": "2026-06-03", "e": "2026-06-05", "t": "Sec 4 and 5 academic support", "c": "learning", "lv": [4, 5], "n": "During the June holidays, 3.00pm onwards." },
-    { "d": "2026-06-22", "e": "2026-06-24", "t": "Sec 4 and 5 academic support", "c": "learning", "lv": [4, 5], "n": "During the June holidays, 3.00pm onwards." },
-
-    { "d": "2026-07-02", "t": "Timetable swap", "c": "admin", "n": "Even week Friday timetable until 12.35pm, then odd week Thursday timetable until 2.20pm. After school activities as usual." },
-    { "d": "2026-07-03", "t": "Beatty Sports Carnival", "c": "event" },
-    { "d": "2026-07-04", "t": "Parents Support Group Cluster Workshop", "c": "parents", "n": "A hands on introduction to AI for parents. Details in a separate Parents Gateway announcement." },
-    { "d": "2026-07-06", "t": "Youth Day holiday", "c": "holiday" },
-    { "d": "2026-07-07", "t": "O Level Mother Tongue Listening Comprehension", "c": "exam", "n": "Students not sitting for the examination are dismissed at 1.10pm." },
-    { "d": "2026-07-13", "e": "2026-07-17", "t": "N and O Level Mother Tongue oral examinations", "c": "exam", "lv": [4, 5], "n": "Sec 4 and 5 lessons as usual in the morning on 13 and 17 July; on 14 to 16 July, report only to examination centres per oral schedules." },
-    { "d": "2026-07-14", "e": "2026-07-16", "t": "Home Based Learning Days 8, 9 and 10", "c": "hbl", "n": "During the national oral examinations." },
-    { "d": "2026-08-04", "e": "2026-08-24", "t": "Sec 4 and 5 Preliminary Examination", "c": "exam", "lv": [4, 5], "n": "Refer to the examination schedule for details." },
-    { "d": "2026-08-07", "t": "National Day Commemoration", "c": "event", "n": "Students are dismissed at 10.30am." },
-    { "d": "2026-08-10", "t": "National Day holiday", "c": "holiday" },
-    { "d": "2026-08-11", "t": "Home Based Learning Day 11", "c": "hbl" },
-    { "d": "2026-08-31", "t": "CCA stand down", "c": "admin" },
-    { "d": "2026-09-02", "t": "Home Based Learning Day 12", "c": "hbl" },
-    { "d": "2026-09-03", "t": "Teachers' Day celebrations", "c": "event", "n": "Students are dismissed at 10.30am." },
-    { "d": "2026-09-04", "t": "Teachers' Day holiday", "c": "holiday" },
-    { "d": "2026-09-07", "e": "2026-09-08", "t": "Science practical practice and academic support", "c": "learning", "lv": [4, 5], "n": "7.55am onwards. Sec 4 and 5 G3 Science practical practice; Sec 4 G1 and G2 academic support." },
-
-    { "d": "2026-09-14", "e": "2026-09-24", "t": "N Level written examination", "c": "exam", "lv": [4, 5] },
-    { "d": "2026-09-15", "e": "2026-09-16", "t": "N Level English and Mother Tongue Listening Comprehension", "c": "exam", "n": "Students not sitting for the examination are dismissed at 1.10pm." },
-    { "d": "2026-09-24", "t": "Academic Support Programme ends", "c": "learning", "lv": [4, 5], "n": "Followed by a week of Blocked Consultations." },
-    { "d": "2026-09-24", "e": "2026-10-07", "t": "End of Year Examinations", "c": "exam", "lv": [1, 2, 3] },
-    { "d": "2026-09-25", "t": "Home Based Learning Day 13", "c": "hbl", "lv": [1, 2, 3] },
-    { "d": "2026-09-25", "t": "Sec 4 and 5 Graduation", "c": "event", "lv": [4, 5], "tm": "11:00", "n": "Graduation in the hall at 11.00am; reception at the canteen at 12.30pm." },
-    { "d": "2026-09-30", "e": "2026-10-13", "t": "O Level Science practical examinations", "c": "exam", "lv": [4, 5], "n": "Students should refer to the examination schedule for subject specific dates." },
-    { "d": "2026-10-05", "e": "2026-10-13", "t": "N Level written examination", "c": "exam", "lv": [4, 5] },
-    { "d": "2026-10-08", "t": "Marking Day and Sec 2 medical screening", "c": "admin", "n": "Sec 2 students report for medical screening for OBS; other levels do not need to report." },
-    { "d": "2026-10-09", "t": "Timetable swap", "c": "admin", "n": "Odd week Friday timetable until 12.35pm; after school activities as usual." },
-    { "d": "2026-10-09", "e": "2026-10-15", "t": "End of Year Examination review", "c": "learning", "lv": [1, 2, 3], "n": "Students go through their examination papers in class." },
-    { "d": "2026-10-15", "t": "O Level English and Mother Tongue B Listening Comprehension", "c": "exam", "lv": [4, 5] },
-    { "d": "2026-10-16", "t": "Promotion Day", "c": "admin", "n": "Students do not need to report to school." },
-    { "d": "2026-10-19", "e": "2026-11-10", "t": "O Level written examination", "c": "exam", "lv": [4, 5] },
-    { "d": "2026-10-19", "e": "2026-10-21", "t": "Post examination activities", "c": "learning", "lv": [1, 2, 3] },
-    { "d": "2026-10-22", "t": "Beatty Recognition Day", "c": "event" },
-    { "d": "2026-10-22", "e": "2026-10-27", "t": "Subject Options Exercise", "c": "parents", "lv": [2] },
-    { "d": "2026-10-23", "t": "Sec 1 to 3 Parent Teacher Meeting", "c": "parents", "lv": [1, 2, 3], "n": "An opportunity to speak with your child's Form Teachers about progress." },
-    { "d": "2026-10-26", "e": "2026-10-30", "t": "SEL Workshop, and Sec 1 and 2 FSBB Bridging", "c": "learning", "lv": [1, 2, 3] },
-    { "d": "2026-10-26", "e": "2026-11-02", "t": "Sec 3 Headstart Programme", "c": "learning", "lv": [3], "n": "7.55am onwards, for various subjects." },
-    { "d": "2026-11-03", "e": "2026-11-12", "t": "NX300 outgoing trips", "c": "learning", "lv": [3] },
-    { "d": "2026-11-11", "t": "Prom Night", "c": "event", "lv": [4, 5], "tm": "19:00", "te": "22:00", "n": "SAFRA Toa Payoh, 7pm to 10pm." },
-    { "d": "2026-11-21", "t": "Open House", "c": "event" }
-  ],
-
-  "tasks": [
-    { "id": "absence", "q": "Report my child's absence", "where": "Parents Gateway", "a": "Use Student Absence in the Parents Gateway app to give the reason and attach the medical certificate or your letter. Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day. Absence without a valid reason is treated as truancy.", "keys": "absent sick mc medical certificate leave truancy letter" },
-    { "id": "urgent", "q": "Reach my child urgently during school hours", "where": "General Office, 6256 9108", "a": "Phones are stowed in lockers through the school day. Call the General Office on 6256 9108 and we will connect you to your child as soon as possible.", "tel": "62569108", "keys": "emergency call phone contact urgent" },
-    { "id": "teacher", "q": "Speak to a teacher about my child", "where": "Email, from the school website", "a": "Email addresses of your child's teachers, Assistant Year Head and Year Head are on the school website. Please email the relevant person with your query. For anything else, the General Office will point you the right way.", "keys": "form teacher year head email contact query concern subject" },
-    { "id": "consent", "q": "Give consent or acknowledge a letter", "where": "Parents Gateway", "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This space holds the reference; your replies go through Parents Gateway.", "keys": "consent form acknowledge reply pg" },
-    { "id": "hurt", "q": "Report hurtful behaviour or bullying", "where": "Online incident reporting form", "a": "Unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through the school's online incident reporting form. You can also email your child's Form Teacher or Year Head.", "keys": "bully bullying hurt unkind cyber report incident" },
-    { "id": "dma", "q": "Change the after school settings on my child's learning device", "where": "Option Form, with Singpass", "a": "Submit the Device Management Application Option Form using your Singpass; the link is in the Term 1 letter on Parents Gateway. Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway. From 2026 the default sleep hours start at 10.30pm.", "keys": "dma pld device ipad laptop sleep hours restrictions" },
-    { "id": "pld", "q": "Buy the learning device with Edusave (Sec 1)", "where": "Parents Gateway", "a": "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use your child's Edusave, make sure Question 7 of the Standing Order Form is completed. The form needs Singpass; without it, ask your child's Form Teacher for a hardcopy form.", "keys": "pld device purchase edusave standing order singpass" },
-    { "id": "decal", "q": "Drive my child into school", "where": "Car decal application", "a": "Only vehicles with the Beatty Secondary 2026 car decal are allowed into the school. Apply through the link in the Term 1 letter on Parents Gateway. The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200 for their safety.", "keys": "car decal drive drop off pick up parking gate" },
-    { "id": "cycle", "q": "Let my child cycle to school", "where": "General Office", "a": "The school does not encourage cycling to school. If your child intends to cycle, they must wear a helmet, be competent in safe cycling and know the cycling rules. Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.", "keys": "bicycle bike cycle helmet" },
-    { "id": "visit", "q": "Visit the school", "where": "Main gate, then General Office", "a": "During school hours, enter only by the main gate. Register at the Guard House, then go to the General Office, where our administrative staff will assist you. Please do not go beyond the General Office until the purpose of your visit is ascertained.", "keys": "visitor visit gate guard register office" },
-    { "id": "claim", "q": "Make an insurance claim after an accident", "where": "MOE Group Personal Accident insurance", "a": "The insurance covers accidents during school hours, school related activities, and travel directly to and from school, subject to claim limits. Seeking treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter on Parents Gateway has the coverage details and the online claim procedure.", "keys": "insurance accident claim gpa injury hospital" },
-    { "id": "aa", "q": "Ask about access arrangements for national examinations", "where": "School website, then through the school", "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.", "keys": "access arrangements seab special needs exam support" },
-    { "id": "help", "q": "Something else", "where": "General Office", "a": "Contact our General Office on 6256 9108 or at beatty_ss@moe.edu.sg and we will direct you to the right person.", "tel": "62569108", "keys": "help general office other question" }
-  ],
-
-  "topics": [
-    { "g": "Partnership", "t": "How this space works with Parents Gateway", "b": ["Parents Gateway is our primary communication channel. Letters, announcements, notifications and consent forms reach you there; some need your acknowledgement and some need a response.", "This space sits beside it. It keeps the whole year in one place, so you can find a date, a message or an answer without scrolling back through past notifications."], "k": "pg parents gateway app channel" },
-    { "g": "Partnership", "t": "Parent Engagement Sessions and Parent Teacher Meetings", "b": ["Parent Engagement Sessions: Sec 1 on Friday 16 January, Sec 3 on Friday 23 January, Sec 2 on Friday 13 February, Sec 4 and 5 on Friday 6 March.", "Parent Teacher Meetings are held at the end of Semester 1 (29 May) and Semester 2 (23 October). They are an opportunity to speak with your child's Form Teachers about progress in school. Details such as the mode of meeting are shared closer to the dates."], "k": "ptm pes meeting engagement form teacher" },
-    { "g": "Partnership", "t": "Follow Beatty on social media", "b": ["Our social media platforms give you some insight into the many activities and opportunities at Beatty. A thumbs up or a word of encouragement is always appreciated."], "links": true, "k": "facebook instagram linkedin socials" },
-    { "g": "Partnership", "t": "Photographs and video", "b": ["There will be photography and videography at school activities and events, including Sec 1 Orientation, CCA sessions, school camps and Annual Awards Day. Photographs or video images of you or your child may be used in school publications, the school website, social media platforms and other communication channels. Please contact the General Office if you need more information."], "k": "photo video image consent publication" },
-
-    { "g": "Learning", "t": "No Mid Year Examinations: how progress is reported", "b": ["There are no Mid Year Examinations at any level. Term schedules and timetabling now place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.", "Your child's performance and progress are captured in Progress Reports and Semestral Reports (Mid Year and End of Year). Term 1 and Term 3 Progress Reports are sent electronically on the first day of Term 2 and Term 4.", "Every student receives the Semester 1 assessment plans and schedules by Term 1 Week 4."], "k": "exam mid year report results progress assessment semestral" },
-    { "g": "Learning", "t": "Apply Learning weeks", "b": ["Term 1 Week 5 (2 to 6 February). Sec 1: Cohort Camp (Outdoor Adventure Learning). Sec 2: NEXUS 201, Constructive Curiosities (STEM), and a learning journey to the National Museum of Singapore. Sec 3: MOE OBS Challenge. Sec 4 and 5: oracy workshops and Applied Learning Modules.", "Term 2 Week 10 (25 to 28 May). Sec 1: NEXUS 101, Critical Cornerstones (geographical field work). Sec 2: various learning experiences. Sec 3: NEXUS 301 and 302, Creative Connections (industry attachments and international exchange preparation), and Applied Learning Modules at the polytechnics and ITE. Sec 4 and 5: G3 Mother Tongue Programme and G2 Coursework Programme."], "k": "nexus camp obs learning journey alp apply" },
-    { "g": "Learning", "t": "Academic support for the graduating cohort and Sec 3", "b": ["25 to 29 May, 3.00pm onwards: Sec 4 and 5 G3 Mother Tongue Programme.", "June holidays, 3.00pm onwards: Sec 4 and 5 G1, G2 and G3 academic support.", "7 to 8 September, 7.55am onwards: Sec 4 and 5 G3 Science practical practice; Sec 4 G1 and G2 academic support.", "26 to 30 October and 2 November, 7.55am onwards: Sec 3 Headstart for G1, G2 and G3 (various subjects).", "The Academic Support Programme for Sec 4 and 5 ends on 24 September, followed by a week of Blocked Consultations. Sec 1 to 3 students may also book consultations."], "k": "supplementary remedial asp consultation headstart holiday lessons" },
-    { "g": "Learning", "t": "Blended learning and Home Based Learning days", "b": ["Blended learning is a mix of home based and in school activities, online and offline. It develops your child's ability to be self regulated and self directed. It starts in Term 1 Week 4, supported by the Singapore Student Learning Space and the learning device. Sec 1 students start without needing the device.", "Home Based Learning days in 2026. Term 1: 30 January, 9 February, 13 March. Term 2: 2 April, 24 April, 27 April, 6 May. Term 3: 14, 15 and 16 July (national oral examinations), 11 August, 2 September. Term 4: 25 September.", "Subjects follow the timetable of the day on which the day falls. Subject teachers post instructions in their class subject Teams.", "At home, help your child keep good habits: waking up early, taking breaks and moving around."], "k": "hbl home based learning bl sls teams" },
-    { "g": "Learning", "t": "Access arrangements for national examinations", "b": ["Access arrangements are granted by the Singapore Examinations and Assessment Board to support candidates with specific physical and learning disabilities, without compromising assessment objectives. They are subject to approval and to supporting professional documentation submitted through the school. The school website links to the types, application requirements and deadlines."], "k": "seab aa special needs" },
-
-    { "g": "Devices", "t": "Personal Learning Devices", "b": ["Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. Sec 2 to 5 students already have theirs.", "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use Edusave, complete Question 7 of the Standing Order Form (Singpass needed; hardcopy forms from the Form Teacher)."], "k": "pld ndlp ipad laptop device purchase edusave" },
-    { "g": "Devices", "t": "Device Management Application and sleep hours", "b": ["The Device Management Application is installed on the learning device to provide a safer digital environment. You can choose among options for after school use through the Option Form, using Singpass.", "Changes are activated at the end of the first week of a new school term, and you are told the outcome through Parents Gateway.", "From 2026 the default sleep hours have been brought forward to 10.30pm, to help students manage device use before bedtime and sleep earlier."], "k": "dma sleep hours option form restrictions" },
-    { "g": "Devices", "t": "Mobile phones, smartwatches and lockers", "b": ["Students do not use mobile phones or smartwatches during school hours. Phones go into the class handphone lockers from the start to the end of the day.", "Smartwatches are watches with communicative features (such as messaging, calling or social media) and photo or video capabilities. Fitness trackers are allowed as long as they only tell time and track fitness.", "Valuables stay in lockers. Learning devices go into lockers during recess and whenever students leave the classroom. A good padlock or number lock is needed; these are sold at the school bookshop.", "In an emergency during curriculum time, call the General Office on 6256 9108."], "k": "phone handphone smartwatch locker padlock" },
-
-    { "g": "Character", "t": "DREAM values and sense of self", "b": ["We believe strongly in educating each child to develop their sense of self. This needs a strong foundation in values and in social and emotional competencies.", "Our DREAM values are Discipline, Resilience, Empathy, Adaptability and Mindfulness; we trust that you will reinforce these at home. The competencies students develop include self awareness, self management, relationship management, social awareness and responsible decision making.", "Habits are crucial. Structure and order are fundamental to habits that serve each child for the longer term."], "k": "values character cce sel habits" },
-    { "g": "Character", "t": "School attire and appearance", "b": ["Students wear their school attire properly. Girls may have one pair of simple, matching, gold or silver coloured ear studs. Boys keep short hair and are always clean shaven. The full rules are in the Student Handbook.", "Until further notice, students may wear the 2nd uniform on all days, including Mondays, to manage the heat."], "k": "uniform hair ear studs attire dress shave" },
-    { "g": "Character", "t": "Hurtful behaviours", "b": ["We must learn to support, help and elevate one another. We make mistakes, and it is important to learn from them. Repeated and persistent intent to hurt, that is bullying, will not be tolerated.", "Anyone affected can speak up confidentially through the school's online incident reporting form. Behavioural expectations are in the Student Handbook on our website."], "k": "bullying hurt unkind cyber" },
-    { "g": "Character", "t": "Vaping and smoking", "b": ["Our school takes a firm stand against vaping and smoking. They are serious offences that warrant school based disciplinary actions, in addition to the national penalties imposed by HSA. E vaporisers are illegal in Singapore.", "Resources on the harms of vaping are available on Parent Hub."], "k": "vape vaping smoke cigarette hsa" },
-    { "g": "Character", "t": "Assessments and intellectual honesty", "b": ["Assessments give meaningful feedback on understanding and effort. Intellectual dishonesty of any kind robs students of the productive struggle that builds real learning and confidence.", "Please partner us at home: encourage honest effort, and help your child manage stress through the assessment period."], "k": "cheating honesty exam stress integrity" },
-
-    { "g": "Attendance and safety", "t": "Attendance", "b": ["Attendance in school is compulsory. Every absence needs a valid reason, supported by a medical certificate or a parent's letter. Up to five parent's letters are permitted each semester, each excusing one day. Absence without a valid reason is considered truancy.", "Submit reasons and documents through Student Absence in the Parents Gateway app."], "k": "absent absence mc letter truancy late" },
-    { "g": "Attendance and safety", "t": "Visiting the school", "b": ["During school hours, enter only by the main gate and register at the Guard House before going to the General Office. Please do not go to other parts of the school.", "Our staff have been instructed to stop outsiders and to check on visitors. CCTVs are placed around the school to help keep staff and students safe."], "k": "visitor gate guard cctv security" },
-    { "g": "Attendance and safety", "t": "Coming to school: gates, cars and bicycles", "b": ["Walking or by public transport: during morning peak hours, students enter through Side Gate 2 (near the canteen) or Side Gate 3 (near the field). Page 5 of the Student Handbook has the locations and hours.", "By car: only vehicles with the Beatty Secondary 2026 car decal may enter. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick up at Blk 200.", "By bicycle: not encouraged. A helmet, competency in safe cycling, and a signed Parent's Acknowledgement Form (by 31 January) are required."], "k": "gate car decal drop off cycle bicycle transport bus" },
-    { "g": "Attendance and safety", "t": "Road safety", "b": ["Please remind your child to use designated crossings, not to run for buses or cross in front of or behind stationary buses, to stay alert and keep mobile devices away while crossing, and to obey the school security guards.", "The Kerb Drill: look right, look left, look right again; make sure all vehicles have stopped; raise a hand; cross briskly.", "Riders of e scooters under 16 must be supervised by an adult of at least 21. It is an offence to hold and use a mobile device while riding a bicycle or power assisted bicycle."], "k": "road traffic crossing kerb drill scooter pmd" },
-    { "g": "Attendance and safety", "t": "Haze", "b": ["Our haze management measures were shared through Parents Gateway. Parents of children with heart or lung conditions, please make sure your child keeps their medication with them at all times."], "k": "haze psi air asthma medication" },
-    { "g": "Attendance and safety", "t": "Student insurance", "b": ["The MOE Group Personal Accident insurance covers accidents during school hours, during school related activities, and while travelling directly to and from school, subject to claim limits. Treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter has coverage details and the online claim procedure."], "k": "insurance gpa accident claim" },
-
-    { "g": "Money matters", "t": "School Bill", "b": ["The School Bill is an MOE initiative: a statement of your child's enrichment programmes and school charges. It is separate from school fees paid to MOE (the MOE Bill). Your child no longer needs to bring cash or cheques to school."], "k": "bill fees payment charges enrichment" },
-    { "g": "Money matters", "t": "Canteen prices and paying for food", "b": ["Prices of food and drinks were reviewed for 2026. A standard wholesome meal averages $2.70 for rice and noodles, with some alternatives slightly higher.", "Students can tap and pay with their School Smart Card or EZ Link card. You may also apply for the POSB Smart Buddy card or watch, which lets you set an allowance and guide your child in spending and saving. Cash is still accepted.", "For students on MOE or school based Financial Assistance Schemes, meal subsidies are provided in the School Smart Card or the POSB Smart Buddy Card."], "k": "canteen food price smart buddy posb allowance fas subsidy financial assistance" },
-    { "g": "Money matters", "t": "Beverage Container Return Scheme", "b": ["From September, qualifying bottles and cans sold in the canteen carry the 10 cent deposit mark. Students can return them at Return Right machines (nearest: Block 201, Toa Payoh North) for a refund, or donate them to school."], "k": "bottle can deposit recycle return" }
-  ],
-
-  "voices": [
-    { "group": "psg", "title": "A hands on introduction to AI for parents", "by": "Parents Support Group Cluster Workshop", "date": "2026-07-04", "body": ["The Parents Support Group hosted a cluster workshop for parents on 4 July: a hands on introduction to AI. Details were shared in a separate Parents Gateway announcement."] }
-  ]
+   ]
+  },
+  {
+   "k": "A",
+   "word": "Affinity",
+   "q": "Have you let yourself belong?",
+   "term": 3,
+   "lede": "Affinity is about belonging: knowing ourselves honestly, and making room for who we are still becoming.",
+   "threads": []
+  },
+  {
+   "k": "R",
+   "word": "Relatedness",
+   "q": "Who are you walking with?",
+   "term": 3,
+   "lede": "Relatedness is about connection: learning the names and stories of those beside us, and putting down roots in our classes and CCAs. Belonging and the bonds between us are something we build together.",
+   "threads": []
+  },
+  {
+   "k": "T",
+   "word": "Transformation",
+   "q": "Who will you become?",
+   "term": 4,
+   "lede": "We close the year with transformation, of self and others, introspecting on who we are being and who we might become.",
+   "threads": []
+  }
+ ],
+ "dream": [
+  "Discipline",
+  "Resilience",
+  "Empathy",
+  "Adaptability",
+  "Mindfulness"
+ ],
+ "terms": [
+  {
+   "id": 1,
+   "start": "2026-01-02",
+   "end": "2026-03-13",
+   "week1": "2026-01-05",
+   "label": "January to March",
+   "focus": [
+    "H"
+   ],
+   "summary": "We start right: learning to learn, learning to live, and honouring self, others and what we have been given.",
+   "message": [
+    "We warmly welcome our Secondary 1 students, and welcome back our Secondary 2 to 5 students to the new school year.",
+    "Our theme this year, Harmonising Hearts, Thriving Together, speaks to becoming even better when we meet one another where we each are. I have shared with our students the concept of Honour, specifically how they can honour themselves, honour others, and honour what they have been given.",
+    "I encourage you to continue this conversation at home. Each child should reflect on who they envision becoming by year's end, the character they wish to build, and the goals they hope to achieve. Daily, they must ask themselves how they are exercising discipline and resilience to honour those aspirations. Honour means practising self awareness: being aware of their own actions and making good choices.",
+    "We develop further by honouring others: parents, siblings, teachers, and peers. We root for one another's success. When facing difficulties, students must exercise social awareness and self management of their thoughts, words, and actions. Recognising choices and making responsible decisions is key.",
+    "Finally, honouring what they have been given means caring for our learning environment and making good use of opportunities provided. Many school spaces have been refreshed, and more international and industry opportunities await. Our children should appreciate what their teachers work hard to offer them.",
+    "As you learn about your child's school experiences, consider asking: \"What did honour look like for you today?\"",
+    "The information that follows will help you support your child's journey as we work together in the spirit of Harmonising Hearts, Thriving Together."
+   ],
+   "actions": [
+    {
+     "id": "t1-pes",
+     "title": "Note your Parent Engagement Session",
+     "body": "Sec 1 on 16 January, Sec 3 on 23 January, Sec 2 on 13 February, Sec 4 and 5 on 6 March. Details come through Parents Gateway nearer each date.",
+     "tag": "Save the date"
+    },
+    {
+     "id": "t1-pld",
+     "title": "Sec 1: indicate your intent to buy the learning device",
+     "body": "You will receive a Parents Gateway notification. To use your child's Edusave, complete Question 7 of the Standing Order Form. No Singpass? Ask the Form Teacher for a hardcopy form.",
+     "tag": "Parents Gateway",
+     "levels": [
+      1
+     ]
+    },
+    {
+     "id": "t1-plans",
+     "title": "Look out for the Semester 1 assessment plans",
+     "body": "Every student receives the assessment plans and schedules by Term 1 Week 4. Use them to help your child plan, monitor and evaluate their learning.",
+     "tag": "By Week 4"
+    },
+    {
+     "id": "t1-lock",
+     "title": "A good padlock for the locker",
+     "body": "Phones and smartwatches stay in lockers through the school day. Padlocks and number locks are sold at the school bookshop.",
+     "tag": "This week"
+    },
+    {
+     "id": "t1-decal",
+     "title": "Driving your child to school? Apply for the 2026 car decal",
+     "body": "Only vehicles with the Beatty Secondary 2026 car decal are allowed into the school. The link is in the Term 1 letter on Parents Gateway.",
+     "tag": "If you drive"
+    },
+    {
+     "id": "t1-cycle",
+     "title": "Cycling to school? Submit the acknowledgement form",
+     "body": "Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.",
+     "tag": "By 31 Jan"
+    }
+   ],
+   "home": [
+    {
+     "type": "list",
+     "title": "Learn to Live",
+     "intro": "In Weeks 0 and 1 our students learn to Start Right.",
+     "items": [
+      "Tuning in and journalling, to help with emotional regulation.",
+      "Being ready for learning, daily."
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Learn to Learn",
+     "intro": "The three essential elements of a proactive learner.",
+     "items": [
+      "Prepare",
+      "Participate",
+      "Process"
+     ],
+     "after": "Students are explicitly taught the skills of making notes, concept mapping, and metacognition."
+    },
+    {
+     "type": "list",
+     "title": "Habits at home on Home Based Learning days",
+     "intro": "Help your child keep good habits while learning from home.",
+     "items": [
+      "Wake up early.",
+      "Take breaks and move around.",
+      "Exercise discipline, independence and self regulation."
+     ]
+    }
+   ],
+   "ask": [
+    "What did honour look like for you today?"
+   ]
+  },
+  {
+   "id": 2,
+   "start": "2026-03-23",
+   "end": "2026-05-29",
+   "week1": "2026-03-23",
+   "label": "March to May",
+   "focus": [
+    "E"
+   ],
+   "summary": "Engagement with self, others and the environment, building on Term 1's Honour.",
+   "message": [
+    "Thank you for working closely with us this past term, especially in reinforcing values and behaviours that we would like to see in our children.",
+    "Our children have certainly stepped up in working towards their holistic learning goals. Many have seized the unique opportunities they are presented with: deeper learning through our parallel curriculum in Lower Secondary and in the respective NEXUS activities, volunteering to be a part of NDP61 and community activities such as the Dementia Friendly Wayfinding Mural Project, as well as being part of various symposia, like the Raffles' Policy Dialogue, STaR Symposium, the Singapore Science and Engineering Fair, to name just a few. I encourage you to continue to nudge them to believe in themselves, and to then have that grit and gumption to seize learning moments and opportunities as they come their way.",
+    "At the same time, I know we can collectively do better in a few areas. Some have let themselves and their peers down with hurtful words or acts, some have been dishonest, and some have taken what they have for granted, including how they treat their spaces, e.g. littering, not clearing up after themselves in the canteen, and leaving their items or valuables lying around. These are behaviours that are not just frowned upon in school; they are poor habits that would not be tolerated in the real world. I believe in being plain and explicit in naming these. Let's work on reinforcing habits that we expect to see in our children, irrespective of where they are or who they are with.",
+    "We started the year by speaking about honour. As we continue to live up to honouring self, others and the environment, I invite you to extend this to how we engage along the same three threads. To engage with self is to ask where our attention truly is and to invest our energies wisely; to engage with others meaningfully is to ask how we are genuinely present with another; and to engage with the environment is to ask whether we are simply occupants or active participants in upkeeping our spaces and community."
+   ],
+   "actions": [
+    {
+     "id": "t2-thermo",
+     "title": "Thermometer ready",
+     "body": "Ensure your child has an oral digital thermometer. Replacements are $5.00 at the bookshop.",
+     "tag": "By 1 Apr"
+    },
+    {
+     "id": "t2-tix",
+     "title": "Buy concert tickets: $10 cash",
+     "body": "Symphony of Dreams II. On sale at the school foyer on 27 March (12.30pm) or 9 April (2.30pm).",
+     "tag": "27 Mar or 9 Apr"
+    },
+    {
+     "id": "t2-report",
+     "title": "Check the Term 1 Progress Report",
+     "body": "Available now on All Ears. Review it before the Parent Teacher Meeting on 29 May.",
+     "tag": "Available now"
+    },
+    {
+     "id": "t2-ptm",
+     "title": "Save the date: Parent Teacher Meeting",
+     "body": "No lessons on 29 May. Attend with your child to meet the Form Teachers.",
+     "tag": "29 May"
+    },
+    {
+     "id": "t2-grad",
+     "title": "Sec 4 and 5: plan ahead",
+     "body": "Coursework timelines for D&T, NFS and Art are running. O Level Mother Tongue written papers are on 2 June.",
+     "tag": "Start now",
+     "levels": [
+      4,
+      5
+     ]
+    }
+   ],
+   "home": [
+    {
+     "type": "sss",
+     "swap": "Replace with constructive thoughts"
+    },
+    {
+     "type": "list",
+     "title": "Phones and devices",
+     "items": [
+      "In class lockers all day, including between lessons and CCA.",
+      "Smartwatches also in lockers.",
+      "Learning devices in lockers during recess.",
+      "Frame it as presence, not punishment."
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Attendance",
+     "items": [
+      "A medical certificate or parent's letter for every absence.",
+      "At most 5 parent's letters each semester.",
+      "Submit through Student Absence on Parents Gateway."
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Attire",
+     "items": [
+      "Proper school attire, always.",
+      "Girls: one pair of simple gold or silver studs.",
+      "Boys: short hair, clean shaven."
+     ],
+     "after": "More information is in the Student Handbook."
+    }
+   ],
+   "ask": [
+    "Where is your attention really going?",
+    "Who did you connect with today?",
+    "What space did you help care for?",
+    "How are you planning your time?"
+   ]
+  },
+  {
+   "id": 3,
+   "start": "2026-06-29",
+   "end": "2026-09-04",
+   "week1": "2026-06-29",
+   "label": "July to September",
+   "focus": [
+    "A",
+    "R"
+   ],
+   "summary": "Belonging and connection: have you let yourself belong, and how are you building bonds with those around you?",
+   "message": [
+    "Welcome back. Our HEART journey turns this term to Affinity and Relatedness. Have you let yourself belong, and how are you building bonds with those around you?",
+    "Having stood for something in Term 1 (Honour) and shown up for something in Term 2 (Engagement), Term 3 is about belonging and connection: knowing ourselves honestly, learning the names and stories of those beside us, and putting down roots in our classes and CCAs. Belonging and the bonds between us are something we build together.",
+    "Here's to a fulfilling term ahead."
+   ],
+   "actions": [
+    {
+     "id": "t3-uniform",
+     "title": "2nd uniform, every day",
+     "body": "To manage the heat, students may wear the 2nd uniform on all days, including Mondays.",
+     "tag": "Until further notice",
+     "know": true
+    },
+    {
+     "id": "t3-absence",
+     "title": "Absences: submit on Parents Gateway",
+     "body": "Every absence needs a valid reason (a medical certificate or parent's letter). Up to 5 parent's letters each semester.",
+     "tag": "Parents Gateway",
+     "know": true
+    },
+    {
+     "id": "t3-phones",
+     "title": "Phones and smartwatches stay stowed",
+     "body": "Devices are stowed away whenever students are in school, to support a focused environment.",
+     "tag": "Every day",
+     "know": true
+    },
+    {
+     "id": "t3-hurt",
+     "title": "Hurtful behaviour has no place here",
+     "body": "We consistently remind students that unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through our online incident reporting form.",
+     "tag": "Speak up",
+     "know": true
+    },
+    {
+     "id": "t3-bcrs",
+     "title": "Beverage Container Return Scheme",
+     "body": "From September, all qualifying bottles and cans sold in the canteen carry the 10 cent deposit mark. Students are encouraged to return them at Return Right machines (nearest: Block 201, Toa Payoh North) for a refund, or donate them to school.",
+     "tag": "New",
+     "know": true
+    },
+    {
+     "id": "t3-ndp",
+     "title": "National Day Parade participants",
+     "body": "Around 100 Beattyians continue NDP rehearsals, now in Phase 3, mostly at the Kallang. Let's work together to support our performers, who are working hard as 9 August draws nearer!",
+     "tag": "NDP families",
+     "know": true
+    },
+    {
+     "id": "t3-asp",
+     "title": "Academic support at every level",
+     "body": "The Academic Support Programme continues for the graduating cohort (Sec 4 and 5); attendance at all sessions is required. It ends on 24 September, followed by a week of Blocked Consultations. Sec 1 to 3 students may also book consultations if they need extra support.",
+     "tag": "All levels",
+     "know": true
+    }
+   ],
+   "home": [
+    {
+     "type": "sss",
+     "swap": "Choose a better response"
+    },
+    {
+     "type": "breathing"
+    },
+    {
+     "type": "study"
+    }
+   ],
+   "ask": [
+    "Affinity: have you let yourself belong, and made room for who you're still becoming?",
+    "Whose name, story or quiet struggle did you get to know this week?",
+    "Relatedness: who are you walking with, and did you go beyond your usual circle?",
+    "What did you do to build your class or CCA, rather than wait for it to happen?"
+   ]
+  },
+  {
+   "id": 4,
+   "start": "2026-09-14",
+   "end": "2026-11-20",
+   "week1": "2026-09-14",
+   "label": "September to November",
+   "focus": [
+    "T"
+   ],
+   "summary": "Transformation: who will you become? Building on Honour, Engagement, Affinity and Relatedness.",
+   "message": [
+    "Welcome back! We have spoken about Honour (what you stand for), Engagement (how you show up), Affinity (making room for others) and Relatedness (walking alongside others). We close the year with Transformation, of self and others, introspecting on who we are being and who we might become.",
+    "If we are to thrive together, we must harmonise how we Honour, Engage, Relate and Transform, for ourselves, one another, our community and our environment; at its HEART, to have affinity and to include.",
+    "As the year closes, we invite everyone to ponder how HEART has been poured into productive struggles, and to give thanks to those who have extended their HEART to us. Let's finish the year strong and keep living out our values. Thank you for continuing to build our Ohana!"
+   ],
+   "actions": [
+    {
+     "id": "t4-uniform",
+     "title": "2nd uniform, every day",
+     "body": "To manage the heat, students may wear the 2nd uniform on all days, including Mondays.",
+     "tag": "Until further notice",
+     "know": true
+    },
+    {
+     "id": "t4-absence",
+     "title": "Absences: submit on Parents Gateway",
+     "body": "Every absence needs a valid reason (a medical certificate or parent's letter). Up to 5 parent's letters each semester, each excusing one day.",
+     "tag": "Parents Gateway",
+     "know": true
+    },
+    {
+     "id": "t4-phones",
+     "title": "Handphones and smartwatches stay stowed",
+     "body": "Devices are stowed away whenever students are in school, to support a focused environment.",
+     "tag": "Every day",
+     "know": true
+    },
+    {
+     "id": "t4-hurt",
+     "title": "Hurtful behaviour has no place here",
+     "body": "We consistently remind students that unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through our online incident reporting form.",
+     "tag": "Speak up",
+     "know": true
+    },
+    {
+     "id": "t4-haze",
+     "title": "Haze management",
+     "body": "Our haze management measures were shared earlier through Parents Gateway. Parents of children with heart or lung conditions, please make sure your child keeps their medication with them at all times.",
+     "tag": "Parents Gateway",
+     "know": true
+    },
+    {
+     "id": "t4-works",
+     "title": "School improvement works",
+     "body": "Designed with students and staff in mind, so everyone can learn, grow and thrive together in a conducive space. CCTVs are being installed across the school (with more to come) to enhance safety and wellbeing; staff and student toilets are being renovated; and LED lights and DC fans are going in for a cooler, more comfortable environment.",
+     "tag": "In progress",
+     "know": true
+    }
+   ],
+   "home": [
+    {
+     "type": "text",
+     "title": "Assessments and intellectual honesty",
+     "paras": [
+      "Our expectations are set out in the Student Handbook. At Beatty, we emphasise living out our values: discipline and resilience for honest, consistent effort, and mindfulness to pause and reflect before choosing.",
+      "Assessments give meaningful feedback on understanding and effort. Intellectual dishonesty of any kind robs students of the productive struggle that builds real learning and confidence.",
+      "Please partner us at home: encourage honest effort, and help your child manage stress through the assessment period."
+     ]
+    },
+    {
+     "type": "grounding"
+    },
+    {
+     "type": "breathing"
+    }
+   ],
+   "ask": [
+    "Transformation: who are you becoming, and do your actions match what you said you'd stand for this year?",
+    "What is one way you have grown since the start of the year?",
+    "How are you feeling about the assessments ahead, and what helps you stay calm?",
+    "As this year closes, what will you do differently in the next?"
+   ]
+  }
+ ],
+ "events": [
+  {
+   "d": "2026-01-02",
+   "t": "First day of the school year",
+   "c": "event",
+   "n": "Weeks 0 and 1 are for starting right: Learn to Live and Learn to Learn."
+  },
+  {
+   "d": "2026-01-12",
+   "t": "Student Absence opens on Parents Gateway",
+   "c": "parents",
+   "n": "From Term 1 Week 2 you can submit reasons for absence and attach medical certificates in the Parents Gateway app."
+  },
+  {
+   "d": "2026-01-16",
+   "t": "Sec 1 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    1
+   ],
+   "n": "Details come through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2026-01-23",
+   "t": "Sec 3 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    3
+   ],
+   "n": "Details come through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2026-01-26",
+   "e": "2026-01-30",
+   "t": "Assessment plans reach every student",
+   "c": "learning",
+   "n": "Assessment plans and schedules for Semester 1 are given out by Term 1 Week 4. Blended learning also starts this week."
+  },
+  {
+   "d": "2026-01-30",
+   "t": "Home Based Learning Day 1",
+   "c": "hbl",
+   "n": "Subjects follow the timetable of the day. Teachers post instructions in each class subject Team."
+  },
+  {
+   "d": "2026-01-31",
+   "t": "Last day to submit the cycling acknowledgement form",
+   "c": "parents",
+   "n": "For students who cycle to school. Forms are at the General Office."
+  },
+  {
+   "d": "2026-02-03",
+   "e": "2026-02-06",
+   "t": "Sec 1 Cohort Camp",
+   "c": "learning",
+   "lv": [
+    1
+   ],
+   "n": "Outdoor Adventure Learning. Part of Apply Learning week."
+  },
+  {
+   "d": "2026-02-02",
+   "e": "2026-02-06",
+   "t": "Sec 2 NEXUS 201: Constructive Curiosities",
+   "c": "learning",
+   "lv": [
+    2
+   ],
+   "n": "STEM, with a learning journey to the National Museum of Singapore. Part of Apply Learning week."
+  },
+  {
+   "d": "2026-02-02",
+   "e": "2026-02-06",
+   "t": "Sec 3 MOE OBS Challenge",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "n": "Part of Apply Learning week."
+  },
+  {
+   "d": "2026-02-02",
+   "e": "2026-02-06",
+   "t": "Sec 4 and 5 Oracy Workshops and Applied Learning Modules",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "English Language and Literature oracy workshops. Part of Apply Learning week."
+  },
+  {
+   "d": "2026-02-09",
+   "t": "Home Based Learning Day 2",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-02-13",
+   "t": "Sec 2 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    2
+   ],
+   "n": "Details come through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2026-02-13",
+   "t": "Total Defence Day and Exercise SG Ready",
+   "c": "event",
+   "n": "The school conducts a power disruption simulation for two hours."
+  },
+  {
+   "d": "2026-02-16",
+   "t": "Chinese New Year celebrations",
+   "c": "event",
+   "tm": "07:30",
+   "te": "10:30",
+   "n": "7.30am to 10.30am. All students are dismissed at 10.30am."
+  },
+  {
+   "d": "2026-02-16",
+   "e": "2026-02-27",
+   "t": "Mother Tongue Fortnight",
+   "c": "learning",
+   "n": "A range of activities on the different Mother Tongue languages and the cultures of Singapore."
+  },
+  {
+   "d": "2026-03-06",
+   "t": "Sec 4 and 5 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Details come through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2026-03-13",
+   "t": "Home Based Learning Day 3",
+   "c": "hbl",
+   "n": "Last day of Term 1."
+  },
+  {
+   "d": "2026-03-23",
+   "t": "Term 1 Progress Report sent",
+   "c": "parents",
+   "n": "Sent electronically on the first day of Term 2."
+  },
+  {
+   "d": "2026-03-27",
+   "t": "Concert tickets on sale",
+   "c": "event",
+   "tm": "12:30",
+   "n": "Symphony of Dreams II. $10 cash, at the school foyer, 12.30pm."
+  },
+  {
+   "d": "2026-04-02",
+   "t": "Home Based Learning Day 4",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-04-09",
+   "t": "Concert tickets on sale",
+   "c": "event",
+   "tm": "14:30",
+   "n": "Symphony of Dreams II. $10 cash, at the school foyer, 2.30pm."
+  },
+  {
+   "d": "2026-04-16",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Even week Monday timetable until 2.20pm."
+  },
+  {
+   "d": "2026-04-17",
+   "t": "Unity Parade",
+   "c": "event",
+   "n": "Our inaugural uniformed group CCA parade."
+  },
+  {
+   "d": "2026-04-20",
+   "t": "Beatty Mass Run",
+   "c": "event"
+  },
+  {
+   "d": "2026-04-24",
+   "t": "73rd Awards Day and Symphony of Dreams II",
+   "c": "event",
+   "tm": "19:30",
+   "te": "21:15",
+   "n": "Concert from 7.30pm to 9.15pm in the School Hall. Tickets are $10. This is also Home Based Learning Day 5."
+  },
+  {
+   "d": "2026-04-24",
+   "t": "Home Based Learning Day 5",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-04-27",
+   "t": "Home Based Learning Day 6",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-05-06",
+   "t": "Home Based Learning Day 7",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-05-16",
+   "t": "NDP Phase 2 training begins",
+   "c": "event",
+   "n": "Mostly at Kranji Camp III."
+  },
+  {
+   "d": "2026-05-18",
+   "e": "2026-05-22",
+   "t": "Sec 4 and 5 Intensives",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "G3 Mother Tongue Intensive, and G1 and G2 coursework preparation."
+  },
+  {
+   "d": "2026-05-25",
+   "e": "2026-05-28",
+   "t": "Apply Learning week",
+   "c": "learning",
+   "n": "Sec 1: NEXUS 101, Critical Cornerstones (geographical field work). Sec 2: Education and Career Guidance, aesthetics programmes, learning journey. Sec 3: NEXUS 301 and 302, Creative Connections; Applied Learning Modules at the polytechnics and ITE. Sec 4 and 5: G3 Mother Tongue Programme (3.00pm onwards), G2 coursework."
+  },
+  {
+   "d": "2026-05-29",
+   "t": "Parent Teacher Meeting",
+   "c": "parents",
+   "n": "No lessons. Come with your child to speak with the Form Teachers about progress. Mode of meeting is shared closer to the date."
+  },
+  {
+   "d": "2026-06-02",
+   "t": "O Level Mother Tongue written papers",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2026-06-03",
+   "e": "2026-06-05",
+   "t": "Sec 4 and 5 academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "During the June holidays, 3.00pm onwards."
+  },
+  {
+   "d": "2026-06-22",
+   "e": "2026-06-24",
+   "t": "Sec 4 and 5 academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "During the June holidays, 3.00pm onwards."
+  },
+  {
+   "d": "2026-07-02",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Even week Friday timetable until 12.35pm, then odd week Thursday timetable until 2.20pm. After school activities as usual."
+  },
+  {
+   "d": "2026-07-03",
+   "t": "Beatty Sports Carnival",
+   "c": "event"
+  },
+  {
+   "d": "2026-07-04",
+   "t": "Parents Support Group Cluster Workshop",
+   "c": "parents",
+   "n": "A hands on introduction to AI for parents. Details in a separate Parents Gateway announcement."
+  },
+  {
+   "d": "2026-07-06",
+   "t": "Youth Day holiday",
+   "c": "holiday"
+  },
+  {
+   "d": "2026-07-07",
+   "t": "O Level Mother Tongue Listening Comprehension",
+   "c": "exam",
+   "n": "Students not sitting for the examination are dismissed at 1.10pm."
+  },
+  {
+   "d": "2026-07-13",
+   "e": "2026-07-17",
+   "t": "N and O Level Mother Tongue oral examinations",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Sec 4 and 5 lessons as usual in the morning on 13 and 17 July; on 14 to 16 July, report only to examination centres per oral schedules."
+  },
+  {
+   "d": "2026-07-14",
+   "e": "2026-07-16",
+   "t": "Home Based Learning Days 8, 9 and 10",
+   "c": "hbl",
+   "n": "During the national oral examinations."
+  },
+  {
+   "d": "2026-08-04",
+   "e": "2026-08-24",
+   "t": "Sec 4 and 5 Preliminary Examination",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Refer to the examination schedule for details."
+  },
+  {
+   "d": "2026-08-07",
+   "t": "National Day Commemoration",
+   "c": "event",
+   "n": "Students are dismissed at 10.30am."
+  },
+  {
+   "d": "2026-08-10",
+   "t": "National Day holiday",
+   "c": "holiday"
+  },
+  {
+   "d": "2026-08-11",
+   "t": "Home Based Learning Day 11",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-08-31",
+   "t": "CCA stand down",
+   "c": "admin"
+  },
+  {
+   "d": "2026-09-02",
+   "t": "Home Based Learning Day 12",
+   "c": "hbl"
+  },
+  {
+   "d": "2026-09-03",
+   "t": "Teachers' Day celebrations",
+   "c": "event",
+   "n": "Students are dismissed at 10.30am."
+  },
+  {
+   "d": "2026-09-04",
+   "t": "Teachers' Day holiday",
+   "c": "holiday"
+  },
+  {
+   "d": "2026-09-07",
+   "e": "2026-09-08",
+   "t": "Science practical practice and academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "7.55am onwards. Sec 4 and 5 G3 Science practical practice; Sec 4 G1 and G2 academic support."
+  },
+  {
+   "d": "2026-09-14",
+   "e": "2026-09-24",
+   "t": "N Level written examination",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2026-09-15",
+   "e": "2026-09-16",
+   "t": "N Level English and Mother Tongue Listening Comprehension",
+   "c": "exam",
+   "n": "Students not sitting for the examination are dismissed at 1.10pm."
+  },
+  {
+   "d": "2026-09-24",
+   "t": "Academic Support Programme ends",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Followed by a week of Blocked Consultations."
+  },
+  {
+   "d": "2026-09-24",
+   "e": "2026-10-07",
+   "t": "End of Year Examinations",
+   "c": "exam",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2026-09-25",
+   "t": "Home Based Learning Day 13",
+   "c": "hbl",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2026-09-25",
+   "t": "Sec 4 and 5 Graduation",
+   "c": "event",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "11:00",
+   "n": "Graduation in the hall at 11.00am; reception at the canteen at 12.30pm."
+  },
+  {
+   "d": "2026-09-30",
+   "e": "2026-10-13",
+   "t": "O Level Science practical examinations",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Students should refer to the examination schedule for subject specific dates."
+  },
+  {
+   "d": "2026-10-05",
+   "e": "2026-10-13",
+   "t": "N Level written examination",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2026-10-08",
+   "t": "Marking Day and Sec 2 medical screening",
+   "c": "admin",
+   "n": "Sec 2 students report for medical screening for OBS; other levels do not need to report."
+  },
+  {
+   "d": "2026-10-09",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Odd week Friday timetable until 12.35pm; after school activities as usual."
+  },
+  {
+   "d": "2026-10-09",
+   "e": "2026-10-15",
+   "t": "End of Year Examination review",
+   "c": "learning",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "n": "Students go through their examination papers in class."
+  },
+  {
+   "d": "2026-10-15",
+   "t": "O Level English and Mother Tongue B Listening Comprehension",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2026-10-16",
+   "t": "Promotion Day",
+   "c": "admin",
+   "n": "Students do not need to report to school."
+  },
+  {
+   "d": "2026-10-19",
+   "e": "2026-11-10",
+   "t": "O Level written examination",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2026-10-19",
+   "e": "2026-10-21",
+   "t": "Post examination activities",
+   "c": "learning",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2026-10-22",
+   "t": "Beatty Recognition Day",
+   "c": "event"
+  },
+  {
+   "d": "2026-10-22",
+   "e": "2026-10-27",
+   "t": "Subject Options Exercise",
+   "c": "parents",
+   "lv": [
+    2
+   ]
+  },
+  {
+   "d": "2026-10-23",
+   "t": "Sec 1 to 3 Parent Teacher Meeting",
+   "c": "parents",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "n": "An opportunity to speak with your child's Form Teachers about progress."
+  },
+  {
+   "d": "2026-10-26",
+   "e": "2026-10-30",
+   "t": "SEL Workshop, and Sec 1 and 2 FSBB Bridging",
+   "c": "learning",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2026-10-26",
+   "e": "2026-11-02",
+   "t": "Sec 3 Headstart Programme",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "n": "7.55am onwards, for various subjects."
+  },
+  {
+   "d": "2026-11-03",
+   "e": "2026-11-12",
+   "t": "NX300 outgoing trips",
+   "c": "learning",
+   "lv": [
+    3
+   ]
+  },
+  {
+   "d": "2026-11-11",
+   "t": "Prom Night",
+   "c": "event",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "19:00",
+   "te": "22:00",
+   "n": "SAFRA Toa Payoh, 7pm to 10pm."
+  },
+  {
+   "d": "2026-11-21",
+   "t": "Open House",
+   "c": "event"
+  }
+ ],
+ "tasks": [
+  {
+   "id": "absence",
+   "q": "Report my child's absence",
+   "where": "Parents Gateway",
+   "a": "Use Student Absence in the Parents Gateway app to give the reason and attach the medical certificate or your letter. Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day. Absence without a valid reason is treated as truancy.",
+   "keys": "absent sick mc medical certificate leave truancy letter"
+  },
+  {
+   "id": "urgent",
+   "q": "Reach my child urgently during school hours",
+   "where": "General Office, 6256 9108",
+   "a": "Phones are stowed in lockers through the school day. Call the General Office on 6256 9108 and we will connect you to your child as soon as possible.",
+   "tel": "62569108",
+   "keys": "emergency call phone contact urgent"
+  },
+  {
+   "id": "teacher",
+   "q": "Speak to a teacher about my child",
+   "where": "Email, from the school website",
+   "a": "Email addresses of your child's teachers, Assistant Year Head and Year Head are on the school website. Please email the relevant person with your query. For anything else, the General Office will point you the right way.",
+   "keys": "form teacher year head email contact query concern subject"
+  },
+  {
+   "id": "consent",
+   "q": "Give consent or acknowledge a letter",
+   "where": "Parents Gateway",
+   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This space holds the reference; your replies go through Parents Gateway.",
+   "keys": "consent form acknowledge reply pg"
+  },
+  {
+   "id": "hurt",
+   "q": "Report hurtful behaviour or bullying",
+   "where": "Online incident reporting form",
+   "a": "Unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through the school's online incident reporting form. You can also email your child's Form Teacher or Year Head.",
+   "keys": "bully bullying hurt unkind cyber report incident"
+  },
+  {
+   "id": "dma",
+   "q": "Change the after school settings on my child's learning device",
+   "where": "Option Form, with Singpass",
+   "a": "Submit the Device Management Application Option Form using your Singpass; the link is in the Term 1 letter on Parents Gateway. Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway. From 2026 the default sleep hours start at 10.30pm.",
+   "keys": "dma pld device ipad laptop sleep hours restrictions"
+  },
+  {
+   "id": "pld",
+   "q": "Buy the learning device with Edusave (Sec 1)",
+   "where": "Parents Gateway",
+   "a": "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use your child's Edusave, make sure Question 7 of the Standing Order Form is completed. The form needs Singpass; without it, ask your child's Form Teacher for a hardcopy form.",
+   "keys": "pld device purchase edusave standing order singpass"
+  },
+  {
+   "id": "decal",
+   "q": "Drive my child into school",
+   "where": "Car decal application",
+   "a": "Only vehicles with the Beatty Secondary 2026 car decal are allowed into the school. Apply through the link in the Term 1 letter on Parents Gateway. The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200 for their safety.",
+   "keys": "car decal drive drop off pick up parking gate"
+  },
+  {
+   "id": "cycle",
+   "q": "Let my child cycle to school",
+   "where": "General Office",
+   "a": "The school does not encourage cycling to school. If your child intends to cycle, they must wear a helmet, be competent in safe cycling and know the cycling rules. Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.",
+   "keys": "bicycle bike cycle helmet"
+  },
+  {
+   "id": "visit",
+   "q": "Visit the school",
+   "where": "Main gate, then General Office",
+   "a": "During school hours, enter only by the main gate. Register at the Guard House, then go to the General Office, where our administrative staff will assist you. Please do not go beyond the General Office until the purpose of your visit is ascertained.",
+   "keys": "visitor visit gate guard register office"
+  },
+  {
+   "id": "claim",
+   "q": "Make an insurance claim after an accident",
+   "where": "MOE Group Personal Accident insurance",
+   "a": "The insurance covers accidents during school hours, school related activities, and travel directly to and from school, subject to claim limits. Seeking treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter on Parents Gateway has the coverage details and the online claim procedure.",
+   "keys": "insurance accident claim gpa injury hospital"
+  },
+  {
+   "id": "aa",
+   "q": "Ask about access arrangements for national examinations",
+   "where": "School website, then through the school",
+   "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.",
+   "keys": "access arrangements seab special needs exam support"
+  },
+  {
+   "id": "help",
+   "q": "Something else",
+   "where": "General Office",
+   "a": "Contact our General Office on 6256 9108 or at beatty_ss@moe.edu.sg and we will direct you to the right person.",
+   "tel": "62569108",
+   "keys": "help general office other question"
+  }
+ ],
+ "topics": [
+  {
+   "g": "Partnership",
+   "t": "How this space works with Parents Gateway",
+   "b": [
+    "Parents Gateway is our primary communication channel. Letters, announcements, notifications and consent forms reach you there; some need your acknowledgement and some need a response.",
+    "This space sits beside it. It keeps the whole year in one place, so you can find a date, a message or an answer without scrolling back through past notifications."
+   ],
+   "k": "pg parents gateway app channel"
+  },
+  {
+   "g": "Partnership",
+   "t": "Parent Engagement Sessions and Parent Teacher Meetings",
+   "b": [
+    "Parent Engagement Sessions: Sec 1 on Friday 16 January, Sec 3 on Friday 23 January, Sec 2 on Friday 13 February, Sec 4 and 5 on Friday 6 March.",
+    "Parent Teacher Meetings are held at the end of Semester 1 (29 May) and Semester 2 (23 October). They are an opportunity to speak with your child's Form Teachers about progress in school. Details such as the mode of meeting are shared closer to the dates."
+   ],
+   "k": "ptm pes meeting engagement form teacher"
+  },
+  {
+   "g": "Partnership",
+   "t": "Follow Beatty on social media",
+   "b": [
+    "Our social media platforms give you some insight into the many activities and opportunities at Beatty. A thumbs up or a word of encouragement is always appreciated."
+   ],
+   "links": true,
+   "k": "facebook instagram linkedin socials"
+  },
+  {
+   "g": "Partnership",
+   "t": "Photographs and video",
+   "b": [
+    "There will be photography and videography at school activities and events, including Sec 1 Orientation, CCA sessions, school camps and Annual Awards Day. Photographs or video images of you or your child may be used in school publications, the school website, social media platforms and other communication channels. Please contact the General Office if you need more information."
+   ],
+   "k": "photo video image consent publication"
+  },
+  {
+   "g": "Learning",
+   "t": "No Mid Year Examinations: how progress is reported",
+   "b": [
+    "There are no Mid Year Examinations at any level. Term schedules and timetabling now place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
+    "Your child's performance and progress are captured in Progress Reports and Semestral Reports (Mid Year and End of Year). Term 1 and Term 3 Progress Reports are sent electronically on the first day of Term 2 and Term 4.",
+    "Every student receives the Semester 1 assessment plans and schedules by Term 1 Week 4."
+   ],
+   "k": "exam mid year report results progress assessment semestral"
+  },
+  {
+   "g": "Learning",
+   "t": "Apply Learning weeks",
+   "b": [
+    "Term 1 Week 5 (2 to 6 February). Sec 1: Cohort Camp (Outdoor Adventure Learning). Sec 2: NEXUS 201, Constructive Curiosities (STEM), and a learning journey to the National Museum of Singapore. Sec 3: MOE OBS Challenge. Sec 4 and 5: oracy workshops and Applied Learning Modules.",
+    "Term 2 Week 10 (25 to 28 May). Sec 1: NEXUS 101, Critical Cornerstones (geographical field work). Sec 2: various learning experiences. Sec 3: NEXUS 301 and 302, Creative Connections (industry attachments and international exchange preparation), and Applied Learning Modules at the polytechnics and ITE. Sec 4 and 5: G3 Mother Tongue Programme and G2 Coursework Programme."
+   ],
+   "k": "nexus camp obs learning journey alp apply"
+  },
+  {
+   "g": "Learning",
+   "t": "Academic support for the graduating cohort and Sec 3",
+   "b": [
+    "25 to 29 May, 3.00pm onwards: Sec 4 and 5 G3 Mother Tongue Programme.",
+    "June holidays, 3.00pm onwards: Sec 4 and 5 G1, G2 and G3 academic support.",
+    "7 to 8 September, 7.55am onwards: Sec 4 and 5 G3 Science practical practice; Sec 4 G1 and G2 academic support.",
+    "26 to 30 October and 2 November, 7.55am onwards: Sec 3 Headstart for G1, G2 and G3 (various subjects).",
+    "The Academic Support Programme for Sec 4 and 5 ends on 24 September, followed by a week of Blocked Consultations. Sec 1 to 3 students may also book consultations."
+   ],
+   "k": "supplementary remedial asp consultation headstart holiday lessons"
+  },
+  {
+   "g": "Learning",
+   "t": "Blended learning and Home Based Learning days",
+   "b": [
+    "Blended learning is a mix of home based and in school activities, online and offline. It develops your child's ability to be self regulated and self directed. It starts in Term 1 Week 4, supported by the Singapore Student Learning Space and the learning device. Sec 1 students start without needing the device.",
+    "Home Based Learning days in 2026. Term 1: 30 January, 9 February, 13 March. Term 2: 2 April, 24 April, 27 April, 6 May. Term 3: 14, 15 and 16 July (national oral examinations), 11 August, 2 September. Term 4: 25 September.",
+    "Subjects follow the timetable of the day on which the day falls. Subject teachers post instructions in their class subject Teams.",
+    "At home, help your child keep good habits: waking up early, taking breaks and moving around."
+   ],
+   "k": "hbl home based learning bl sls teams"
+  },
+  {
+   "g": "Learning",
+   "t": "Access arrangements for national examinations",
+   "b": [
+    "Access arrangements are granted by the Singapore Examinations and Assessment Board to support candidates with specific physical and learning disabilities, without compromising assessment objectives. They are subject to approval and to supporting professional documentation submitted through the school. The school website links to the types, application requirements and deadlines."
+   ],
+   "k": "seab aa special needs"
+  },
+  {
+   "g": "Devices",
+   "t": "Personal Learning Devices",
+   "b": [
+    "Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. Sec 2 to 5 students already have theirs.",
+    "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use Edusave, complete Question 7 of the Standing Order Form (Singpass needed; hardcopy forms from the Form Teacher)."
+   ],
+   "k": "pld ndlp ipad laptop device purchase edusave"
+  },
+  {
+   "g": "Devices",
+   "t": "Device Management Application and sleep hours",
+   "b": [
+    "The Device Management Application is installed on the learning device to provide a safer digital environment. You can choose among options for after school use through the Option Form, using Singpass.",
+    "Changes are activated at the end of the first week of a new school term, and you are told the outcome through Parents Gateway.",
+    "From 2026 the default sleep hours have been brought forward to 10.30pm, to help students manage device use before bedtime and sleep earlier."
+   ],
+   "k": "dma sleep hours option form restrictions"
+  },
+  {
+   "g": "Devices",
+   "t": "Mobile phones, smartwatches and lockers",
+   "b": [
+    "Students do not use mobile phones or smartwatches during school hours. Phones go into the class handphone lockers from the start to the end of the day.",
+    "Smartwatches are watches with communicative features (such as messaging, calling or social media) and photo or video capabilities. Fitness trackers are allowed as long as they only tell time and track fitness.",
+    "Valuables stay in lockers. Learning devices go into lockers during recess and whenever students leave the classroom. A good padlock or number lock is needed; these are sold at the school bookshop.",
+    "In an emergency during curriculum time, call the General Office on 6256 9108."
+   ],
+   "k": "phone handphone smartwatch locker padlock"
+  },
+  {
+   "g": "Character",
+   "t": "DREAM values and sense of self",
+   "b": [
+    "We believe strongly in educating each child to develop their sense of self. This needs a strong foundation in values and in social and emotional competencies.",
+    "Our DREAM values are Discipline, Resilience, Empathy, Adaptability and Mindfulness; we trust that you will reinforce these at home. The competencies students develop include self awareness, self management, relationship management, social awareness and responsible decision making.",
+    "Habits are crucial. Structure and order are fundamental to habits that serve each child for the longer term."
+   ],
+   "k": "values character cce sel habits"
+  },
+  {
+   "g": "Character",
+   "t": "School attire and appearance",
+   "b": [
+    "Students wear their school attire properly. Girls may have one pair of simple, matching, gold or silver coloured ear studs. Boys keep short hair and are always clean shaven. The full rules are in the Student Handbook.",
+    "Until further notice, students may wear the 2nd uniform on all days, including Mondays, to manage the heat."
+   ],
+   "k": "uniform hair ear studs attire dress shave"
+  },
+  {
+   "g": "Character",
+   "t": "Hurtful behaviours",
+   "b": [
+    "We must learn to support, help and elevate one another. We make mistakes, and it is important to learn from them. Repeated and persistent intent to hurt, that is bullying, will not be tolerated.",
+    "Anyone affected can speak up confidentially through the school's online incident reporting form. Behavioural expectations are in the Student Handbook on our website."
+   ],
+   "k": "bullying hurt unkind cyber"
+  },
+  {
+   "g": "Character",
+   "t": "Vaping and smoking",
+   "b": [
+    "Our school takes a firm stand against vaping and smoking. They are serious offences that warrant school based disciplinary actions, in addition to the national penalties imposed by HSA. E vaporisers are illegal in Singapore.",
+    "Resources on the harms of vaping are available on Parent Hub."
+   ],
+   "k": "vape vaping smoke cigarette hsa"
+  },
+  {
+   "g": "Character",
+   "t": "Assessments and intellectual honesty",
+   "b": [
+    "Assessments give meaningful feedback on understanding and effort. Intellectual dishonesty of any kind robs students of the productive struggle that builds real learning and confidence.",
+    "Please partner us at home: encourage honest effort, and help your child manage stress through the assessment period."
+   ],
+   "k": "cheating honesty exam stress integrity"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Attendance",
+   "b": [
+    "Attendance in school is compulsory. Every absence needs a valid reason, supported by a medical certificate or a parent's letter. Up to five parent's letters are permitted each semester, each excusing one day. Absence without a valid reason is considered truancy.",
+    "Submit reasons and documents through Student Absence in the Parents Gateway app."
+   ],
+   "k": "absent absence mc letter truancy late"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Visiting the school",
+   "b": [
+    "During school hours, enter only by the main gate and register at the Guard House before going to the General Office. Please do not go to other parts of the school.",
+    "Our staff have been instructed to stop outsiders and to check on visitors. CCTVs are placed around the school to help keep staff and students safe."
+   ],
+   "k": "visitor gate guard cctv security"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Coming to school: gates, cars and bicycles",
+   "b": [
+    "Walking or by public transport: during morning peak hours, students enter through Side Gate 2 (near the canteen) or Side Gate 3 (near the field). Page 5 of the Student Handbook has the locations and hours.",
+    "By car: only vehicles with the Beatty Secondary 2026 car decal may enter. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick up at Blk 200.",
+    "By bicycle: not encouraged. A helmet, competency in safe cycling, and a signed Parent's Acknowledgement Form (by 31 January) are required."
+   ],
+   "k": "gate car decal drop off cycle bicycle transport bus"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Road safety",
+   "b": [
+    "Please remind your child to use designated crossings, not to run for buses or cross in front of or behind stationary buses, to stay alert and keep mobile devices away while crossing, and to obey the school security guards.",
+    "The Kerb Drill: look right, look left, look right again; make sure all vehicles have stopped; raise a hand; cross briskly.",
+    "Riders of e scooters under 16 must be supervised by an adult of at least 21. It is an offence to hold and use a mobile device while riding a bicycle or power assisted bicycle."
+   ],
+   "k": "road traffic crossing kerb drill scooter pmd"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Haze",
+   "b": [
+    "Our haze management measures were shared through Parents Gateway. Parents of children with heart or lung conditions, please make sure your child keeps their medication with them at all times."
+   ],
+   "k": "haze psi air asthma medication"
+  },
+  {
+   "g": "Attendance and safety",
+   "t": "Student insurance",
+   "b": [
+    "The MOE Group Personal Accident insurance covers accidents during school hours, during school related activities, and while travelling directly to and from school, subject to claim limits. Treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter has coverage details and the online claim procedure."
+   ],
+   "k": "insurance gpa accident claim"
+  },
+  {
+   "g": "Money matters",
+   "t": "School Bill",
+   "b": [
+    "The School Bill is an MOE initiative: a statement of your child's enrichment programmes and school charges. It is separate from school fees paid to MOE (the MOE Bill). Your child no longer needs to bring cash or cheques to school."
+   ],
+   "k": "bill fees payment charges enrichment"
+  },
+  {
+   "g": "Money matters",
+   "t": "Canteen prices and paying for food",
+   "b": [
+    "Prices of food and drinks were reviewed for 2026. A standard wholesome meal averages $2.70 for rice and noodles, with some alternatives slightly higher.",
+    "Students can tap and pay with their School Smart Card or EZ Link card. You may also apply for the POSB Smart Buddy card or watch, which lets you set an allowance and guide your child in spending and saving. Cash is still accepted.",
+    "For students on MOE or school based Financial Assistance Schemes, meal subsidies are provided in the School Smart Card or the POSB Smart Buddy Card."
+   ],
+   "k": "canteen food price smart buddy posb allowance fas subsidy financial assistance"
+  },
+  {
+   "g": "Money matters",
+   "t": "Beverage Container Return Scheme",
+   "b": [
+    "From September, qualifying bottles and cans sold in the canteen carry the 10 cent deposit mark. Students can return them at Return Right machines (nearest: Block 201, Toa Payoh North) for a refund, or donate them to school."
+   ],
+   "k": "bottle can deposit recycle return"
+  }
+ ],
+ "voices": [
+  {
+   "group": "psg",
+   "title": "A hands on introduction to AI for parents",
+   "by": "Parents Support Group Cluster Workshop",
+   "date": "2026-07-04",
+   "body": [
+    "The Parents Support Group hosted a cluster workshop for parents on 4 July: a hands on introduction to AI. Details were shared in a separate Parents Gateway announcement."
+   ]
+  }
+ ],
+ "library": []
 }

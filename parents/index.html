@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beatty Parents' Space</title>
 <meta name="claude:search" content="A parent space for Beatty Secondary School that sits beside Parents Gateway. Parents pick their child's level, read each term's guide, see key dates, search quick answers, and practise calming routines with their child. Navy and yellow, with the year drawn as a musical stave of the HEART theme. Also called a parent portal or school term guide.">
@@ -26,7 +26,8 @@
   <nav class="tabs" aria-label="Sections">
     <a href="#term" data-tab="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg><span>This term</span></a>
     <a href="#year" data-tab="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 9.5h14M9 3v4M15 3v4"/></svg><span>Year</span></a>
-    <a href="#heart" data-tab="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-9.7A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7C19.5 15.6 12 20 12 20z"/></svg><span>HEART</span></a>
+    <a href="#heart" data-tab="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-9.7A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7C19.5 15.6 12 20 12 20z"/></svg><span>Theme</span></a>
+    <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5h4v14h-4zM10 5h4v14h-4zM15.500 6.500l3.500-1 3 12.500-3.500 1z"/></svg><span>Library</span></a>
     <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Find</span></a>
     <a href="#voices" data-tab="voices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg><span>Voices</span></a>
   </nav>
@@ -45,10 +46,12 @@
   </a>
   <img class="band" src="assets/footer-band.jpg" alt="Beatty Secondary School. Non Vi Sed Arte. Nurturing Adaptive Thinkers, Agile Learners and Active Contributors." loading="lazy">
   <p class="fine"><span data-build></span> · This space sits beside Parents Gateway; consent and replies stay there. · <a href="studio.html">For school leaders</a></p>
+  <p class="fine" data-years></p>
   <p class="fine travel"><label>See this space as it looks on another day <input type="date" id="on" min="2026-01-01" max="2026-12-31"></label> <button class="linkbtn" data-act="backtoday" hidden>Back to today</button></p>
 </footer>
 
 <dialog id="me" aria-label="My space"><div class="sheet"></div></dialog>
+<dialog id="viewer" aria-label="Library item"></dialog>
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="app.js"></script>
 </body>

@@ -18,7 +18,8 @@ const store = {
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* HEART colours, from the school's own 2026 deck: [on light, on dark] */
-const HC = { H: ['#1F2A6B', '#8C9BFF'], E: ['#B94A22', '#F08A5B'], A: ['#B8322A', '#F4776C'], R: ['#3F7563', '#7CC3AB'], T: ['#96720F', '#E5BC4A'] };
+const PAL = [['#1F2A6B', '#8C9BFF'], ['#B94A22', '#F08A5B'], ['#B8322A', '#F4776C'], ['#3F7563', '#7CC3AB'], ['#96720F', '#E5BC4A']];
+const HC = {};   // letter to colours, filled from the year's own frame
 const HERO = { 1: ['#000C53', '#101F85'], 2: ['#3B1D13', '#7A3520'], 3: ['#47212A', '#234438'], 4: ['#2E230A', '#6B5212'] };
 const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const ICON = {
@@ -30,7 +31,7 @@ const ICON = {
   phone: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2 2A15.500 15.500 0 0 1 4.500 5.500a2 2 0 0 1 2-2z"/></svg>'
 };
 
-let C, today, cur, U = [], API = false, AUTH = {}, SHELL = null;
+let C, today, cur, U = [], API = false, AUTH = {}, SHELL = null, YEARS = [], FRAME = '';
 let seenAt = store.get('seen', 0);
 const evKey = e => e.d + '|' + e.t;
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
@@ -38,7 +39,7 @@ const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: 
 const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
-  cat: 'all', heart: 'H', q: '', vg: 'all', showPast: false, qi: 0,
+  cat: 'all', heart: 'H', q: '', vg: 'all', lf: 'all', showPast: false, qi: 0,
   saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
@@ -46,6 +47,7 @@ let timers = [], raf = 0;
 /* ---------- time ---------- */
 const term = id => C.terms.find(t => t.id === id);
 const letter = k => C.heart.find(h => h.k === k);
+const lw = k => letter(k).word || k;
 function where() {
   const ts = C.terms;
   for (const t of ts) if (today >= D(t.start) && today <= D(t.end)) {
@@ -85,7 +87,8 @@ function levelBar() {
 }
 
 function stave(sel) {
-  const W = 720, ys = { H: 196, E: 164, A: 132, R: 100, T: 68 }, xs = { H: 120, E: 280, A: 398, R: 482, T: 600 };
+  const W = 720, ys = {}, xs = {};
+  C.heart.forEach((h, i) => { ys[h.k] = 196 - 32 * i; const mates = C.heart.filter(x => x.term === h.term), j = mates.indexOf(h); xs[h.k] = 40 + 160 * (h.term - 1) + (mates.length === 1 ? 80 : 38 + 84 * j); });
   const w = cur; let bx = null;
   const ti = C.terms.indexOf(w.t);
   if (today.getFullYear() === C.meta.year) {
@@ -94,7 +97,7 @@ function stave(sel) {
     else if (w.kind === 'after') bx = 680; else bx = 40;
   }
   const clipW = bx == null ? (today.getFullYear() > C.meta.year ? W : 0) : bx;
-  const keys = ['H', 'E', 'A', 'R', 'T'];
+  const keys = C.heart.map(h => h.k);
   const lines = keys.map(k => `<path class="ln" data-y="${ys[k]}" stroke="${HC[k][1]}" stroke-width="1.600" fill="none" opacity=".28"/>`).join('');
   const bright = keys.map(k => `<path class="ln" data-y="${ys[k]}" stroke="${HC[k][1]}" stroke-width="2.600" fill="none" stroke-linecap="round"/>`).join('');
   const bars = [200, 360, 520].map(x => `<line x1="${x}" x2="${x}" y1="60" y2="204" stroke="#fff" opacity=".16"/>`).join('');
@@ -133,7 +136,7 @@ function waves() {
 
 function hero(t) {
   const hs = t.focus.map(letter), w = cur, isNow = w.kind === 'in' && w.t.id === t.id;
-  const title = hs.map((h, i) => `<span class="cap" style="--capc:${HC[h.k][1]};--i:${i}">${h.k}</span>${esc(h.word.slice(1))}`).join(' <em>and</em> ');
+  const title = hs.map((h, i) => `<span class="cap" style="--capc:${HC[h.k][1]};--i:${i}">${h.k}</span>${esc((h.word || '').slice(1))}`).join(' <em>and</em> ') + (hs.some(h => !h.word) ? ` <em>of ${esc(FRAME)}</em>` : '');
   let status;
   const td = `${DAY[today.getDay()]} ${today.getDate()} ${MONTH[today.getMonth()]}`;
   if (w.kind === 'in') status = isNow ? `Today is ${td}.` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
@@ -145,7 +148,7 @@ function hero(t) {
     <h1>${title}</h1>
     <p class="hq rise" style="--i:2">${hs.map(h => esc(h.q)).join(' ')}</p>
     ${stave(t)}
-    <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${x.focus.map(k => letter(k).word).join(' · ')}</span></button>`).join('')}</div>
+    <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${x.focus.map(lw).join(' · ')}</span></button>`).join('')}</div>
     <p class="status">${status}</p>
   </div></section>`;
 }
@@ -219,7 +222,7 @@ function latest(i) {
 }
 function pulse(t) {
   if (!API) return '';
-  return `<section class="sec"><div class="card pulse" data-pulse="${t.id}">${S.pulsed[t.id] ? '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>' : `<h3>Was the Term ${t.id} guide useful to you?</h3><div class="pulsebtns"><button class="btn" data-act="pulse" data-v="3">Yes</button><button class="btn" data-act="pulse" data-v="2">Somewhat</button><button class="btn" data-act="pulse" data-v="1">Not yet</button></div><p class="hint">Anonymous. We read every response.</p>`}</div></section>`;
+  return `<section class="sec"><div class="card pulse" data-pulse="${t.id}">${S.pulsed[C.meta.year + '-' + t.id] ? '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>' : `<h3>Was the Term ${t.id} guide useful to you?</h3><div class="pulsebtns"><button class="btn" data-act="pulse" data-v="3">Yes</button><button class="btn" data-act="pulse" data-v="2">Somewhat</button><button class="btn" data-act="pulse" data-v="1">Not yet</button></div><p class="hint">Anonymous. We read every response.</p>`}</div></section>`;
 }
 
 /* reinforce at home */
@@ -254,14 +257,16 @@ function viewTerm() {
   const t = term(S.term), evs = C.events.filter(e => termOf(e) === t);
   const isNow = cur.kind === 'in' && cur.t === t;
   return banner() + hero(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
+    ${C.meta.note ? `<p class="card yearnote rise">${esc(C.meta.note)}</p>` : ''}
     ${nextUp()}${spInvite()}
     ${latest(1)}
     ${message(t, 2)}
     ${t.actions.every(x => x.know) ? '' : actions(t, 3)}
     ${sec(3, 'Term ' + t.id + ' at a glance', 'Key dates', S.levels.length ? `Showing dates for ${lvLabel(S.levels)}, and for everyone.` : 'Choose your child\'s level above to see only what applies.', catChips(evs) + `<div data-dates>${evList(evs, { fold: isNow })}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
     ${t.actions.every(x => x.know) ? actions(t, 4) : ''}
-    ${sec(4, 'Partnering at home', 'Reinforce at home', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`)}
-    <section class="sec rise" style="--i:5">${deck(t)}</section>
+    ${shelf(t)}
+    ${t.home.length ? sec(4, 'Partnering at home', 'Reinforce at home', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`) : ''}
+    ${t.ask.length ? `<section class="sec rise" style="--i:5">${deck(t)}</section>` : ''}
     ${pulse(t)}
   </div>`;
 }
@@ -273,22 +278,22 @@ function viewYear() {
   ${levelBar()}<div class="wrap">
     <div class="rise" style="--i:1;margin-top:14px">${catChips(C.events)}</div>
     ${S.cat === 'all' || S.cat === 'hbl' ? `<div class="card hbl rise" style="--i:2"><h3>Home Based Learning days</h3><div class="ds">${hd.map(d => `<span class="${d < today ? 'past' : ''}">${d.getDate()} ${MON[d.getMonth()]}</span>`).join('')}</div></div>` : ''}
-    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open guide</button></div>
+    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(lw).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open guide</button></div>
       ${evList(C.events.filter(e => termOf(e) === t))}</div>`).join('')}
   </div>`;
 }
 
 function viewHeart() {
   const h = letter(S.heart), t = term(h.term);
-  return `<section class="hpage"><div class="wrap"><h1 class="rise">Harmonising Hearts<i>Thriving Together</i></h1><p class="rise" style="--i:1">Our theme for ${C.meta.year}, carried by five words across four terms. Each asks our Beattyians a question; each is worth asking at home.</p>
-    <div class="letters rise" style="--i:2" role="tablist">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word)}</span></button>`).join('')}</div></div></section>
+  return `<section class="hpage"><div class="wrap"><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1><p class="rise" style="--i:1">Our theme for ${C.meta.year}, carried by five words across four terms. Each asks our Beattyians a question; each is worth asking at home.</p>
+    <div class="letters rise" style="--i:2" role="tablist">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
   <div class="wrap hpanel" style="--acc:${HC[h.k][0]}">
-    <section class="sec rise" style="--i:3"><div class="kicker">Term ${h.term} · ${esc(t.label)}</div><h2 style="font-size:1.9rem">${esc(h.word)}</h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
+    <section class="sec rise" style="--i:3"><div class="kicker">Term ${h.term} · ${esc(t.label)}</div><h2 style="font-size:1.9rem">${esc(h.word || h.k + ' of ' + FRAME)}</h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
       ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread"><small>${esc(th.name.toUpperCase().split('').join(' '))}</small><h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
     </section>
-    <section class="sec rise" style="--i:4" >${deck(t)}</section>
-    ${sec(5, 'The whole arc', 'Five questions for the year', '', `<div class="arc">${C.heart.map(x => `<button data-act="heart" data-v="${x.k}" style="--lc:${HC[x.k][0]}"><b>${x.k}</b><i>${esc(x.q)}<span>${esc(x.word)} · Term ${x.term}</span></i></button>`).join('')}</div>`)}
-    ${sec(6, 'Our values', 'DREAM', 'HEART is the posture for the year; DREAM is the set of dispositions our students cultivate.', `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
+    ${t.ask.length ? `<section class="sec rise" style="--i:4" >${deck(t)}</section>` : ''}
+    ${sec(5, 'The whole arc', 'Five questions for the year', '', `<div class="arc">${C.heart.map(x => `<button data-act="heart" data-v="${x.k}" style="--lc:${HC[x.k][0]}"><b>${x.k}</b><i>${esc(x.q)}<span>${esc(x.word || 'To come')} · Term ${x.term}</span></i></button>`).join('')}</div>`)}
+    ${sec(6, 'Our values', 'DREAM', `${esc(FRAME)} is the posture for the year; DREAM is the set of dispositions our students cultivate.`, `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
     ${sec(7, 'Practise together', 'Three ways to pause', 'The same routines our students learn in school. A few minutes at home goes a long way.', `<div class="home">${[{ type: 'sss' }, { type: 'breathing' }, { type: 'grounding' }].map(block).join('')}</div>`)}
   </div>`;
 }
@@ -314,13 +319,15 @@ function findBody() {
   const tasks = C.tasks.filter(k => hit(k.q, k.a, k.keys, k.where)), topics = C.topics.filter(k => hit(k.t, k.b.join(' '), k.k, k.g));
   const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv))).sort((a, b) => D(a.d) - D(b.d));
   const msgs = C.terms.filter(t => hit(t.message.join(' '), t.actions.map(a => a.title + ' ' + a.body).join(' ')));
-  const n = tasks.length + topics.length + evs.length + msgs.length;
+  const libs = LIB().filter(x => hit(x.title, x.note || '', KIND[x.kind] || ''));
+  const n = tasks.length + topics.length + evs.length + msgs.length + libs.length;
   if (!n) return `<p class="empty" style="margin-top:18px">Nothing found for "${esc(S.q)}". Try a shorter word, or call the General Office on ${esc(C.meta.school.tel)}.</p>`;
   return `<p class="count">${n} ${n === 1 ? 'result' : 'results'}</p>
+    ${libs.length ? `<div class="group">Library</div><div class="lib">` + libs.map(libCard).join('') + '</div>' : ''}
     ${tasks.length ? `<div class="group">Quick answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') : ''}
     ${topics.length ? `<div class="group">Good to know</div>` + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
     ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') : ''}
-    ${msgs.length ? `<div class="group">Term guides</div>` + msgs.map(t => `<details class="acc"><summary><span>Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}<small>Principal's message and what you need to know</small></span></summary><div class="body">${[...t.message, ...t.actions.map(a => a.title + '. ' + a.body)].filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open the Term ${t.id} guide</button></div></details>`).join('') : ''}`;
+    ${msgs.length ? `<div class="group">Term guides</div>` + msgs.map(t => `<details class="acc"><summary><span>Term ${t.id}: ${t.focus.map(lw).join(' and ')}<small>Principal's message and what you need to know</small></span></summary><div class="body">${[...t.message, ...t.actions.map(a => a.title + '. ' + a.body)].filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open the Term ${t.id} guide</button></div></details>`).join('') : ''}`;
 }
 function viewFind() {
   const sug = ['absence', 'phone', 'PTM', 'HBL', 'uniform', 'exam', 'PLD', 'car decal'];
@@ -334,7 +341,7 @@ function viewVoices() {
   const G = GRP;
   const items = [
     ...U.filter(u => lvOk(u.levels)).map(u => ({ group: u.group, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, fresh: isNew(u), pin: u.pin })),
-    ...C.terms.map(t => ({ group: 'school', date: t.start, title: `Term ${t.id}: ${t.focus.map(k => letter(k).word).join(' and ')}`, by: 'Mr Harman Johll, Principal', body: t.message })),
+    ...C.terms.map(t => ({ group: 'school', date: t.start, title: `Term ${t.id}: ${t.focus.map(lw).join(' and ')}`, by: 'Mr Harman Johll, Principal', body: t.message })),
     ...C.voices
   ].filter(v => S.vg === 'all' || v.group === S.vg).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || D(b.date) - D(a.date));
   const has = g => C.voices.some(v => v.group === g) || U.some(u => u.group === g);
@@ -346,6 +353,57 @@ function viewVoices() {
     <div class="sec">${slot('alumni', 'Our alumni will share here: where Beatty took them, and what they would tell a Beattyian today.')}${slot('psg', 'Our Parents Support Group will share here: parent to parent notes, workshops, and ways to be involved.')}
     ${items.map((v, i) => `<article class="card voice v-${v.group} rise" style="--i:${Math.min(i, 8) + 2}"><div class="who"><span class="badge">${G[v.group][1]}</span><div><b>${esc(v.by)}</b><span>${G[v.group][0]} · ${range({ d: v.date }, 1)} ${D(v.date).getFullYear()}</span></div>${v.fresh ? '<em class="newtag">New</em>' : ''}${v.pin ? '<em class="newtag pin">Pinned</em>' : ''}</div><h3>${esc(v.title)}</h3><p>${esc(v.body[0])}</p>${v.body.length > 1 ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${v.body.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}</article>`).join('')}</div></div>`;
 }
+
+/* ---------- the library: every format in one place, sorted by what a parent wants to do with it ---------- */
+const KIND = { video: 'Video', image: 'Infographic', html: 'Interactive', pdf: 'Document', link: 'Link' };
+const FOR = { child: 'With my child', school: 'With the school', know: 'Good to know' };
+const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>' };
+/* A source is either a file of our own (a path with no scheme) or an https address. Nothing else is ever opened. */
+const safeSrc = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(u)) ? u : '';
+const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && lvOk(x.lv));
+const embed = u => { let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0'; m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : ''; };
+function libCard(x) {
+  const i = C.library.indexOf(x);
+  return `<button class="card libcard k-${x.kind}" data-act="openlib" data-v="${i}">${x.kind === 'image' ? `<span class="thumb"><img src="${esc(safeSrc(x.src))}" alt="" loading="lazy"></span>` : `<span class="thumb ico">${KICON[x.kind]}</span>`}<span class="what"><small>${KIND[x.kind]}${x.lv && x.lv.length ? ' · ' + lvLabel(x.lv) : ''}</small><b>${esc(x.title)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</span></button>`;
+}
+function shelf(t) {
+  const list = LIB().filter(x => +x.term === t.id); if (!list.length) return '';
+  return sec(4, 'Watch and explore', 'For this term', '', `<div class="lib">${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#library">See the whole library</a></p>`);
+}
+function viewLibrary() {
+  const all = LIB(), list = all.filter(x => S.lf === 'all' || x.for === S.lf);
+  const slot = (k, text) => `<div class="card voice slot"><div class="who"><span class="badge">${KICON[k]}</span><div><b>${KIND[k]}</b><span>A place is kept</span></div></div><p>${text}</p></div>`;
+  return `<div class="wrap"><div class="pagehead rise"><h1>Library</h1><p>Everything we share with parents, in one place: short videos, infographics, interactive guides and documents. Sorted by what you want to do with it.</p></div>
+    <div class="chips rise" style="--i:1">${[['all', 'Everything'], ...Object.entries(FOR)].map(([v, l]) => `<button class="chip" data-act="lf" data-v="${v}" aria-pressed="${S.lf === v}">${l}</button>`).join('')}</div>
+    <div class="sec">${list.length ? `<div class="lib">${list.map(libCard).join('')}</div>` : all.length ? '<p class="empty">Nothing under this heading yet.</p>'
+      : slot('video', 'Short films will sit here: a walk through a school day, how a programme works, a message worth hearing in person.') + slot('image', 'Infographics will sit here: one page that makes a process or a pathway plain.') + slot('html', 'Interactive guides will sit here: something you and your child can explore together.')}</div>
+    <p class="fine" style="margin-top:18px">Forms, consent and anything that needs your reply stay in Parents Gateway. This library is for reading, watching and exploring.</p></div>`;
+}
+function openLib(x) {
+  const src = x && safeSrc(x.src); if (!src) return;
+  const out = () => void window.open(src, '_blank', 'noopener');
+  if (x.kind === 'link' || (x.kind === 'pdf' && /iP(hone|ad)|Android/.test(navigator.userAgent))) return out();
+  const em = x.kind === 'video' ? embed(src) : '';
+  const body = x.kind === 'video' ? (em ? `<iframe src="${esc(em)}" title="${esc(x.title)}" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : (/^https:/.test(src) && !/\.(mp4|webm)(\?|$)/i.test(src) ? '' : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`))
+    : x.kind === 'image' ? `<div class="pic"><img src="${esc(src)}" alt="${esc(x.title)}"></div>`
+    : x.kind === 'html' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" sandbox="allow-scripts allow-popups"></iframe>`
+    : `<iframe src="${esc(src)}" title="${esc(x.title)}"></iframe>`;
+  if (!body) return out();
+  const v = $('#viewer'); v.className = 'k-' + x.kind;
+  v.innerHTML = `<div class="vbar"><b>${esc(x.title)}</b><a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a><button class="x" data-act="closelib" aria-label="Close">×</button></div><div class="vbody">${body}</div>${x.note ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
+  v.showModal();
+}
+
+/* ---------- notifications: asked for, never assumed ---------- */
+const canPush = () => API && AUTH.push && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pushOn() {
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Notifications are blocked for this site in your browser settings.');
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64bytes(AUTH.push) });
+  await api('push.sub', { endpoint: sub.endpoint, levels: S.levels }); store.set('push', true);
+}
+async function pushOff() { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) { await api('push.unsub', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } } catch {} store.set('push', false); }
+const calUrl = () => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'api/calendar.php' + (S.levels.length ? '?lv=' + S.levels.join(',') : '');
 
 /* ---------- my space: what this device remembers, and carrying it to another ---------- */
 const snapshot = () => ({ levels: S.levels, done: S.done, saved: S.saved, hidden: S.hidden, pulsed: S.pulsed, anon: S.anon, big: document.documentElement.classList.contains('big') });
@@ -367,6 +425,8 @@ function sheet() {
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${v}</button>`).join('')}</div></div>
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
+    ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
+    ${API && AUTH.access === 'open' ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Subscribe once and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div><a class="btn" href="${esc(calUrl())}">Add to my calendar</a></div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
       : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
@@ -378,7 +438,7 @@ function sheet() {
 }
 
 /* ---------- render ---------- */
-const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, find: viewFind, voices: viewVoices };
+const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, library: viewLibrary, find: viewFind, voices: viewVoices };
 function render(anim = true) {
   timers.forEach(clearInterval); timers = [];
   const main = $('#main'), y = scrollY;
@@ -417,7 +477,7 @@ function ics(ev) {
 
 /* ---------- actions ---------- */
 const ACT = {
-  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); S.cat = 'all'; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
+  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.cat = 'all'; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
   term(v) { S.term = +v; S.cat = 'all'; S.showPast = false; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
   cat(v) { S.cat = v; render(false); },
   showpast() { S.showPast = true; render(false); },
@@ -437,6 +497,11 @@ const ACT = {
   save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (S.cat === 'saved' && !S.saved.length) S.cat = 'all'; render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
+  lf(v) { S.lf = v; render(false); },
+  openlib(v) { openLib(C.library[+v]); },
+  closelib() { $('#viewer').close(); },
+  async push(v, el) { el.disabled = true; try { if (store.get('push', false)) { await pushOff(); toast('Notifications stopped'); } else { await pushOn(); toast('You will be told when there is something new'); } } catch (e) { toast(e.message); } sheet(); },
+  year(v) { try { v ? sessionStorage.setItem('bps.y', v) : sessionStorage.removeItem('bps.y'); sessionStorage.removeItem('bps.on'); } catch {} location.href = location.pathname; },
   async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
   nosp() { store.set('nosp', true); render(false); },
   async spout() { try { await api('parent.out', {}); } catch {} await dropCache(); location.reload(); },
@@ -448,7 +513,7 @@ const ACT = {
   forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
   pulse(v, el) {
     const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
-    if (v === 'send' || v === 'skip') { api('pulse', { term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
+    if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
     box.dataset.score = v; box.innerHTML = `<h3>${v === '3' ? 'Glad it helped. Anything we should add?' : 'What would make it more useful?'}</h3><textarea maxlength="280" rows="3" aria-label="Your suggestion, optional" placeholder="Optional, up to 280 characters. Please do not include names."></textarea><div class="pulsebtns"><button class="btn solid" data-act="pulse" data-v="send">Send</button><button class="btn" data-act="pulse" data-v="skip">Skip</button></div>`;
   },
   sss(v, el) { const bs = $$('button', el.parentNode), n = (+v + 1) % 3; bs.forEach((b, i) => b.classList.toggle('on', i === n)); },
@@ -479,7 +544,7 @@ document.addEventListener('input', e => {
   const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim');
 });
 addEventListener('hashchange', route);
-const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); await c.delete('api-state'); for (const r of await c.keys()) if (r.url.includes('/api/')) await c.delete(r); } } catch {} };
+const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.includes('api-state') || r.url.includes('/api/')) await c.delete(r); } } catch {} };
 document.addEventListener('submit', async e => {
   if (e.target.matches('[data-joinform]')) { e.preventDefault(); const err = $('.err', e.target); try { await api('parent.join', { code: $('#joinin').value }); location.reload(); } catch (x) { err.textContent = x.message; } return; }
   if (!e.target.matches('[data-codeform]')) return; e.preventDefault();
@@ -488,6 +553,7 @@ document.addEventListener('submit', async e => {
   catch (x) { err.textContent = x.message; }
 });
 $('#me').addEventListener('click', e => { if (e.target.id === 'me') e.target.close(); });
+$('#viewer').addEventListener('close', () => { $('#viewer').innerHTML = ''; });
 
 /* ---------- the door, when the school limits the space to Beatty parents ---------- */
 function gate() {
@@ -509,27 +575,46 @@ function setDay(on) {
   cur = where(); S.term = cur.t.id; S.heart = cur.t.focus[0]; S.showPast = false;
   const inp = $('#on'); if (inp) { inp.value = ok ? on : ''; $('[data-act=backtoday]').hidden = !ok; }
 }
-document.addEventListener('change', e => { if (e.target.id !== 'on') return; const v = e.target.value; try { v ? sessionStorage.setItem('bps.on', v) : sessionStorage.removeItem('bps.on'); } catch {} setDay(v); location.hash === '#term' || !location.hash ? (render(), scrollTo(0, 0)) : (location.hash = 'term'); });
-ACT.backtoday = () => { try { sessionStorage.removeItem('bps.on'); } catch {} setDay(''); render(); scrollTo(0, 0); };
+document.addEventListener('change', e => { if (e.target.id !== 'on') return; const v = e.target.value; try { v ? sessionStorage.setItem('bps.on', v) : sessionStorage.removeItem('bps.on'); sessionStorage.removeItem('bps.y'); } catch {} if (!v || +v.slice(0, 4) !== C.meta.year) return location.reload(); setDay(v); location.hash === '#term' || !location.hash ? (render(), scrollTo(0, 0)) : (location.hash = 'term'); });
+ACT.backtoday = () => { try { sessionStorage.removeItem('bps.on'); } catch {} if (new Date().getFullYear() !== C.meta.year) return location.reload(); setDay(''); render(); scrollTo(0, 0); };
 async function start() {
   const P = new URLSearchParams(location.search);
+  let on = P.get('on'); try { on = on || sessionStorage.getItem('bps.on'); } catch {}
+  const day = on && /^\d{4}-\d\d-\d\d$/.test(on) ? D(on) : new Date();
+  let want = +P.get('y') || 0; try { want = want || +sessionStorage.getItem('bps.y') || 0; } catch {}
+  const pick = ys => { const y = day.getFullYear(); return ys.includes(y) ? y : (ys.filter(x => x < y).pop() || ys[0]); };
+  const closed = c => day > D(c.terms[c.terms.length - 1].end);                                // the year's last term is over: look ahead
+  const fromApi = async y => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state' + (y ? '&y=' + y : ''), { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); return j && j.auth ? j : null; };
+  const fromFile = async y => (await fetch(`content/${y}.json`, { cache: 'no-cache' })).json();
+  const take = j => { API = true; AUTH = j.auth; SHELL = j.shell || null; C = j.content; U = j.updates || []; YEARS = j.years || []; };
   try {
     const draft = P.has('draft') && localStorage.getItem('bps.draft');
-    if (draft) C = JSON.parse(draft);
+    if (draft) { C = JSON.parse(draft); YEARS = [C.meta.year]; }
     else {
-      try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000); const r = await fetch('api/?r=state', { signal: ctl.signal }); clearTimeout(tm); const j = r.ok && await r.json(); if (j && j.auth) { API = true; AUTH = j.auth; SHELL = j.shell || null; C = j.content; U = j.updates || []; if (AUTH.in) {
+      let j = null; try { j = await fromApi(want); } catch {}
+      if (j) {
+        take(j);
+        if (!want && C) { let y = pick(YEARS); if (y === j.year && closed(C) && YEARS.includes(y + 1)) y++; if (y !== j.year) { const k = await fromApi(y).catch(() => null); if (k) take(k); } }
+        if (AUTH.in) {
           const owner = store.get('owner', ''), fresh = owner !== AUTH.tag;                    // first time this account is seen on this device
           if (fresh && owner) adopt({});                                                       // another parent's choices were here: do not mix them
           if (j.mine && (fresh || (j.mine.t || 0) > store.get('t', 0))) adopt(j.mine);         // on a first sign in, what the account already holds wins
           store.set('owner', AUTH.tag); if (!j.mine) setTimeout(persist, 0);
-        } } } catch {}
-      if (!C && !SHELL) C = await (await fetch('content/2026.json', { cache: 'no-cache' })).json();
+        }
+      } else {
+        try { YEARS = (await (await fetch('content/years.json', { cache: 'no-cache' })).json()).years; } catch { YEARS = [2026]; }
+        const y = YEARS.includes(want) ? want : pick(YEARS); C = await fromFile(y);
+        if (!want && closed(C) && YEARS.includes(y + 1)) C = await fromFile(y + 1);
+      }
     }
   } catch (err) { $('#main').innerHTML = '<div class="loading">We could not open the year just now. Please try again in a moment.</div>'; return; }
   const flag = P.get('signin');
   if (flag) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast({ ok: AUTH.in ? 'You are signed in' : 'Sign in did not complete. Please try again.', cancelled: 'Sign in was cancelled' }[flag] || 'Sign in did not complete. Please try again.'), 400); }
   if (!C) return gate();
-  let on = P.get('on'); try { on = on || sessionStorage.getItem('bps.on'); } catch {}
+  FRAME = C.meta.frame || 'Theme'; C.heart.forEach((h, i) => { HC[h.k] = PAL[i % PAL.length]; }); C.library = C.library || [];
+  $('.tabs [data-tab=heart] span').textContent = FRAME;
+  const inp = $('#on'); if (inp && YEARS.length) { inp.min = Math.min(...YEARS) + '-01-01'; inp.max = Math.max(...YEARS) + '-12-31'; }
+  $('[data-years]').innerHTML = YEARS.filter(y => y !== C.meta.year).map(y => `<button class="linkbtn" data-act="year" data-v="${y}">${y < C.meta.year ? 'Look back at' : 'Look ahead to'} ${y}</button>`).join(' · ') + (want ? ' · <button class="linkbtn" data-act="year" data-v="">Back to the current year</button>' : '');
   setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');
   $('[data-urgent-note]').textContent = C.meta.emergency;

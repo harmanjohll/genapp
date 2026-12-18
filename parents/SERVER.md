@@ -48,7 +48,7 @@ Test in the Singpass staging environment before production. Three points to conf
 - The first school leader: setup key plus Singpass.
 - Every other staff member: a leader adds them under People and sends the one time invitation link (7 days). They log in with Singpass once and the account is linked. No list of NRICs is needed.
 - Parents: under Access, a leader chooses. "Anyone with the address": parents read at once, and may log in so their choices follow them. "Beatty parents only": Singpass, then the parents' code once. Singpass proves who a person is, not whose parent they are; the code, sent through Parents Gateway, supplies that. Renew it each year.
-- With "Beatty parents only", the server moves `content/2026.json` out of the web folder into the data folder, on any kind of host, and puts it back if the space reopens. The same file in a public repository or on GitHub Pages stays readable: host only on the PHP server if the content must be private.
+- With "Beatty parents only", the server moves each `content/<year>.json` out of the web folder into the data folder, on any kind of host, and puts it back if the space reopens. The same file in a public repository or on GitHub Pages stays readable: host only on the PHP server if the content must be private.
 
 **Checking it yourself**
 ```bash
@@ -57,6 +57,13 @@ FAPI_CLIENT_JWKS_ENDPOINT=http://localhost:8802/api/jwks.php npx mockpass &
 PHP_CLI_SERVER_WORKERS=4 BPS_DATA=/tmp/bps BPS_SP_ISSUER=http://localhost:5156/singpass/v3/fapi BPS_SP_CLIENT=bps-test php -S localhost:8802 -t parents &
 BPS_DATA=/tmp/bps node parents/tools/singpass-test.mjs
 ```
+
+## Years, library, notifications, calendar
+
+- Years. Each school year is its own content and its own version history. `?r=state&y=2027` asks for a year; without `y` the server gives the current calendar year. The page asks for the next year once the last term has closed. Publishing one year never touches another. Studio's "Start next year" makes a draft from the current one.
+- Library files. A leader uploads through Studio (`media.upload`: pictures, PDF, MP4 or WebM, one HTML page; 60 MB at most; raise `upload_max_filesize` and `post_max_size` on the host to match). Files are kept in the data folder under random names and served only through `api/media.php`, which checks membership when the space is for Beatty parents only. HTML and SVG are served sandboxed, so an uploaded page can animate and respond but cannot read the space or a parent's session. Long videos are better placed on YouTube or Vimeo and linked.
+- Notifications. Web Push with a key pair the server makes for itself (`push-keys`). A parent turns it on per device; the server keeps the device's push address and chosen levels, nothing else. A leader ticks "Notify parents" when publishing an update. The nudge carries no content: the device then asks the server what is new. Needs https and PHP curl. On an iPhone the parent must first add the space to the Home Screen. Not yet proven on real devices.
+- Calendar. `api/calendar.php` is a feed a phone's calendar can subscribe to (`?lv=1,2` for levels). It carries this year and the next. It is closed when the space is for Beatty parents only; parents there add dates one by one.
 
 ## Routes
 All are `api/?r=<route>`, JSON in and out. Errors come back as `{ "error": "a sentence a person can read" }`.
