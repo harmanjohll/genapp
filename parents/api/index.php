@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Singpass identifier: no NRIC, no name, no contact details. Staff have roles; parents have saved choices.
  * Call it as api/?r=<route>. The contract is described in parents/SERVER.md.
  */
-const API = '0.8';
+const API = '0.9';
 $cfg = ['data' => __DIR__ . '/data', 'seed' => __DIR__ . '/../content/2026.json'];
 if (is_file(__DIR__ . '/config.php')) $cfg = array_merge($cfg, (array) require __DIR__ . '/config.php');
 if (getenv('BPS_DATA')) $cfg['data'] = getenv('BPS_DATA');

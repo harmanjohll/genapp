@@ -165,9 +165,86 @@
     io ? io.observe(el) : el.firstChild.classList.add('in'); live.push(() => io && io.disconnect());
   }
 
+  /* ---------- icons: drawn in line, a stroke at a time, when their section is reached ---------- */
+  const IC = {
+    phone: 'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM10.5 18h3',
+    class: 'M3 20v-1.500a3.500 3.500 0 0 1 7 0V20M6.500 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM14 20v-1.500a3.500 3.500 0 0 1 7 0V20M17.500 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+    tablet: 'M5 3.500h11A1.500 1.500 0 0 1 17.500 5v14a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19V5A1.500 1.500 0 0 1 5 3.500zM20.500 6v9l-1 2.500-1-2.500V6z',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.500 2',
+    chart: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+    chat: 'M4 5h16v11H10l-4 4v-4H4z',
+    people: 'M12 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM5 20a7 7 0 0 1 14 0',
+    heart: 'M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.500 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z',
+    basket: 'M3 9h18l-2 11H5zM8 9l4-6 4 6M9 13v4M12 13v4M15 13v4',
+    scale: 'M12 4v16M6 20h12M4 8h16M4 8l-2 6a3 3 0 0 0 6 0zM20 8l-2 6a3 3 0 0 0 6 0z',
+    stairs: 'M3 20h5v-4h5v-4h5V8h3M15 4l3-1 1 3',
+    road: 'M9 21 11 3M15 21 13 3M12 6v2M12 11v2M12 16v2M4 21h16',
+    calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2',
+    globe: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+    pin: 'M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+    stage: 'M3 5h18v10H3zM8 20h8M12 15v5M8 9l3 2 5-4',
+    eye: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    trophy: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',
+    flag: 'M5 21V4M5 5c4-2 6 2 10 0v8c-4 2-6-2-10 0',
+    music: 'M9 18V5l10-2v13M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
+    ball: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8l3.500 2.500-1.300 4h-4.400l-1.300-4zM12 3v5M20.500 9.500l-5 1M17.500 19l-3.300-4.500M6.500 19l3.300-4.500M3.500 9.500l5 1',
+    code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M13.500 5l-3 14',
+    cart: 'M3 4h2l2.500 11h10l2-8H6.500M9 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM17 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2z',
+    settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+    tool: 'M14.500 6a4 4 0 0 0 5 5l-9 9a2.100 2.100 0 0 1-3-3l9-9a4 4 0 0 0-2-2z',
+    search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500l5 5',
+    shield: 'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2.500 2.500L15.500 10',
+    home: 'M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6',
+    bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.700.800 1 1.500 1 2.500h6c0-1 .300-1.700 1-2.500A6 6 0 0 0 12 3z',
+    loop: 'M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18 3v4h-4M6 21v-4h4',
+    book: 'M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13',
+    star: 'M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z',
+    ask: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.400-1 1-1 1.700M12 16.500v.500',
+    leaf: 'M5 19c0-9 5-14 15-14 0 10-5 15-14 14M5 19l8-8',
+    up: 'M12 20V5M6 11l6-6 6 6',
+    hands: 'M12 8a3 3 0 1 0-6 0c0 3 6 6 6 6s6-3 6-6a3 3 0 1 0-6 0M4 16l4 4h8l4-4'
+  };
+  const icon = n => IC[n] ? `<span class="gico" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="${IC[n]}"/></svg></span>` : '';
+
+  /* ---------- a small moving scene at the head of a guide ---------- */
+  const bee = (x, y, c = '') => `<g class="bee ${c}" transform="translate(${x} ${y})"><ellipse class="wing" cx="-2" cy="-6" rx="5" ry="3.500"/><ellipse class="wing w2" cx="4" cy="-6" rx="5" ry="3.500"/><ellipse cx="0" cy="0" rx="8" ry="5.500" fill="#FFE200"/><path d="M-2-5v10M3-5v10" stroke="#000C53" stroke-width="2"/><circle cx="6.500" cy="-1" r="1" fill="#000C53"/></g>`;
+  const ART = {
+    path: () => `<path class="trail" d="M10 70 C60 20 90 100 140 60 S220 20 250 60 310 90 350 30" pathLength="1"/>${[[10, 70], [58, 50], [104, 74], [140, 60], [196, 36], [250, 60], [300, 70], [350, 30]].map(([x, y], i) => `<circle class="stop" cx="${x}" cy="${y}" r="6" style="--i:${i}"/>`).join('')}<g class="fly">${bee(0, 0)}</g>`,
+    levels: () => `${[0, 1, 2].map(i => `<rect class="bar lv${i + 1}" x="${70 + i * 80}" y="${68 - i * 22}" width="60" height="${22 + i * 22}" rx="8" style="--i:${i}"/><text x="${100 + i * 80}" y="${84 - i * 11}" text-anchor="middle">G${i + 1}</text>`).join('')}<g class="hop">${bee(100, 50)}</g>`,
+    baskets: () => `${[0, 1, 2, 3].map(i => `<path class="bk" d="M${42 + i * 76} 58h52l-6 30h-40z"/><circle class="drop lv${i % 3 + 1}" cx="${68 + i * 76}" cy="20" r="9" style="--i:${i}"/>`).join('')}`,
+    world: () => `<circle class="orb" cx="180" cy="50" r="38"/><ellipse class="ring" cx="180" cy="50" rx="38" ry="13"/><ellipse class="ring r2" cx="180" cy="50" rx="13" ry="38"/><circle class="sat" cx="180" cy="50" r="5"/><circle class="sat s2" cx="180" cy="50" r="4"/>${[0, 1, 2].map(i => `<circle class="ping" cx="190" cy="56" r="4" style="--i:${i}"/>`).join('')}<circle cx="190" cy="56" r="4" fill="#FFE200"/>`,
+    stairs: () => `${[0, 1, 2, 3].map(i => `<rect class="bar step" x="${60 + i * 62}" y="${74 - i * 17}" width="62" height="${18 + i * 17}" style="--i:${i}"/><text x="${91 + i * 62}" y="${88 - i * 17 + (i * 17) / 2}" text-anchor="middle">Sec ${i + 1}</text>`).join('')}<g class="climb">${bee(0, 0)}</g>`,
+    play: () => `<circle class="bounce" cx="80" cy="30" r="13"/><path class="shade" d="M62 92h36"/><g class="sway"><path class="note" d="M170 78V34l34-8v42"/><circle class="nh" cx="162" cy="78" r="8"/><circle class="nh" cx="196" cy="68" r="8"/></g><path class="pole" d="M270 92V18"/><path class="wave" d="M270 20c18-10 28 10 48 0v30c-20 10-30-10-48 0z"/>`,
+    tablet: () => `<rect class="slab" x="110" y="14" width="140" height="74" rx="9"/><path class="ink" d="M128 66c14-30 26 10 40-12s22 4 34-10 20 6 30-8" pathLength="1"/><g class="pen"><path d="M0 0l8-20 6 2-8 20z" fill="#FFE200"/></g>`,
+    care: () => `<circle class="pp" cx="140" cy="40" r="11"/><path class="pp" d="M120 86a20 20 0 0 1 40 0"/><circle class="pp" cx="222" cy="46" r="8"/><path class="pp" d="M207 86a15 15 0 0 1 30 0"/><path class="beat" d="M181 44s-11-7-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 8-11 15-11 15z"/>`,
+    cycle: () => `<circle class="track" cx="180" cy="52" r="36" pathLength="1"/>${['Prepare', 'Participate', 'Process'].map((t, i) => { const a = (-90 + i * 120) * Math.PI / 180, x = 180 + 36 * Math.cos(a), y = 52 + 36 * Math.sin(a); return `<circle class="node" cx="${x}" cy="${y}" r="8" style="--i:${i}"/><text x="${x + (i === 0 ? 0 : i === 1 ? 50 : -50)}" y="${y + (i === 0 ? -14 : 4)}" text-anchor="middle">${t}</text>`; }).join('')}<g class="spin">${bee(180, 16)}</g>`
+  };
+  const art = n => ART[n] ? `<div class="gart a-${n}" aria-hidden="true"><svg viewBox="0 0 360 100" preserveAspectRatio="xMidYMid meet">${ART[n]()}</svg></div>` : '';
+
+  /* ---------- motion that keeps going: numbers that count, flows that pass the light along ---------- */
+  function motion() {
+    if (!('IntersectionObserver' in window)) return;
+    const timers = new Map();
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const el = e.target;
+      if (el.classList.contains('gstats') && e.isIntersecting) el.querySelectorAll('[data-count]').forEach(b => {
+        const full = b.dataset.count, m = full.match(/\d[\d,]*(\.\d+)?/); if (!m || still) return (b.textContent = full);
+        const end = parseFloat(m[0].replace(/,/g, '')), dec = (m[1] || '').length ? m[1].length - 1 : 0, t0 = performance.now();
+        const tick = now => { const k = Math.min(1, (now - t0) / 1100), v = end * (1 - Math.pow(1 - k, 3)); b.textContent = full.replace(m[0], v.toFixed(dec)); if (k < 1) requestAnimationFrame(tick); else b.textContent = full; };
+        requestAnimationFrame(tick); });
+      if (el.classList.contains('gflow')) {
+        clearInterval(timers.get(el)); const sp = [...el.querySelectorAll('span')]; sp.forEach(x => x.classList.remove('lit'));
+        if (e.isIntersecting && !still) { let i = 0; const go = () => { sp.forEach((x, n) => x.classList.toggle('lit', n === i)); i = (i + 1) % sp.length; }; timers.set(el, setInterval(go, 1100)); setTimeout(go, 700); }
+      }
+    }), { rootMargin: '-8% 0px -12% 0px', threshold: .2 });
+    document.querySelectorAll('.gstats,.gflow').forEach(el => io.observe(el));
+    live.push(() => { io.disconnect(); timers.forEach(t => clearInterval(t)); });
+  }
+
   const KINDS = { pick, options, mix, globe, sgmap };
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
-    mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); }
+    icon, art,
+    mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); motion(); }
   };
 })();
