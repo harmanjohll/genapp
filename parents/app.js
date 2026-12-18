@@ -292,6 +292,7 @@ function viewHeart() {
       ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread"><small>${esc(th.name.toUpperCase().split('').join(' '))}</small><h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
     </section>
     ${t.ask.length ? `<section class="sec rise" style="--i:4" >${deck(t)}</section>` : ''}
+    ${(C.meta.symbols || []).length ? sec(5, 'Our emblem for ' + C.meta.year, 'What the symbols say', '', `<div class="threads">${C.meta.symbols.map(s => `<div class="card thread"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`) : ''}
     ${sec(5, 'The whole arc', 'Five questions for the year', '', `<div class="arc">${C.heart.map(x => `<button data-act="heart" data-v="${x.k}" style="--lc:${HC[x.k][0]}"><b>${x.k}</b><i>${esc(x.q)}<span>${esc(x.word || 'To come')} · Term ${x.term}</span></i></button>`).join('')}</div>`)}
     ${sec(6, 'Our values', 'DREAM', `${esc(FRAME)} is the posture for the year; DREAM is the set of dispositions our students cultivate.`, `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
     ${sec(7, 'Practise together', 'Three ways to pause', 'The same routines our students learn in school. A few minutes at home goes a long way.', `<div class="home">${[{ type: 'sss' }, { type: 'breathing' }, { type: 'grounding' }].map(block).join('')}</div>`)}

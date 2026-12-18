@@ -27,8 +27,9 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 
 ## Still to come from the school, for 2027
 
-- What each letter of REACH stands for, the question it asks, and the theme line. Until then the letters show "To come". The letter to term mapping (R, E, A and C, H) is a placeholder.
-- The principal's four messages for 2027 are drafts in his voice, with no school facts in them. Review before the year opens.
+- REACH (Root, Explore, Aspire, Connect, Hope), the theme line, the HEART to REACH bridge and the symbolism are final, from the school's theme handoff. The five guiding questions, the Know, Grow, Sow lines and the Root cards are the school's drafts: sign off before the year opens.
+- Which term carries two letters is undecided (Term 3 or Term 4). The file has Aspire and Connect in Term 3.
+- The principal's four messages for 2027 are drafts in his voice. Review before the year opens.
 - Term dates are from the MOE school calendar as reported by third party sites. Confirm against moe.gov.sg, then add school dates.
 - Quick answers and Good to know were carried from 2026 with the dated lines removed. Review each for 2027.
 
