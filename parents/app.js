@@ -428,7 +428,8 @@ function guideLines(lines) {
   const isRow = l => l.includes(' | ') && !/^\d+\.\s/.test(l);
   while (i < lines.length) {
     const l = lines[i];
-    if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
+    if (/^\{[a-z]+(:[a-z0-9]+)?\}$/.test(l)) { i++; const [n, k] = l.slice(1, -1).split(':'); out += window.WG ? WG.html(n, k) : ''; }
+    else if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
     else if (/^\*\s/.test(l)) out += `<ul class="gpoints">${take(/^\*\s/).map(x => `<li>${esc(x.slice(2))}</li>`).join('')}</ul>`;
     else if (/^~\s/.test(l)) { i++; out += `<div class="gflow" data-study>${l.slice(2).split(' > ').map((x, n) => `<span style="--i:${n}">${esc(x.trim())}</span>`).join('<i aria-hidden="true"></i>')}</div>`; }
     else if (/^>\s/.test(l)) { i++; out += `<p class="gnote">${esc(l.slice(2))}</p>`; }
@@ -508,6 +509,7 @@ function sheet() {
 }
 
 /* ---------- render ---------- */
+window.BPS = { content: () => C };
 const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, library: viewLibrary, guide: viewGuide, find: viewFind, voices: viewVoices };
 function render(anim = true) {
   timers.forEach(clearInterval); timers = [];
@@ -517,7 +519,7 @@ function render(anim = true) {
   $$('.tabs a').forEach(a => a.dataset.tab === (S.view === 'guide' ? 'library' : S.view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const t = term(S.term), k = S.view === 'heart' ? S.heart : t.focus[0];
   document.documentElement.style.setProperty('--acc', HC[k][0]);
-  waves(); watch();
+  waves(); watch(); if (window.WG) WG.mount();
   if (!anim) scrollTo(0, y);
 }
 function watch() {

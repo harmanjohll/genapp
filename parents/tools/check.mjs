@@ -28,6 +28,10 @@ guides.forEach((g, i) => {
   (g.body || []).forEach(l => { const m = l.match(/^\[[^\]]+\]\(([^)]+)\)$/); if (!m) return; const a = m[1];
     ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
   ok(!g.lv || g.lv.every(n => n >= 1 && n <= 5), `guide ${g.id}: levels`);
+  (g.body || []).forEach(l => { const m = l.match(/^\{([a-z]+)(?::([a-z0-9]+))?\}$/); if (!m) return; const S = C.sets || {};
+    ok(['pick', 'options', 'mix', 'globe', 'sgmap'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`);
+    ok(m[1] !== 'pick' || (S.pick && S.pick[m[2]]), `guide ${g.id}: nothing to pick from, ${l}`); ok(m[1] !== 'options' || S.options, `guide ${g.id}: no baskets`);
+    ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
 C.terms.forEach((t, i) => { ok(t.start.startsWith(String(C.meta.year)) && (!i || t.start > C.terms[i - 1].end), `term ${t.id}: order`); ok(isDate(t.start) && isDate(t.end) && t.start < t.end, `term ${t.id}: dates`); ok(t.message.length, `term ${t.id}: no message`); ok(t.focus.every(k => C.heart.some(h => h.k === k)), `term ${t.id}: focus`); });
 const ids = [...C.terms.flatMap(t => t.actions.map(a => a.id)), ...C.tasks.map(t => t.id)];
@@ -35,7 +39,7 @@ ok(new Set(ids).size === ids.length, 'duplicate ids');
 // House style: no hyphens or dashes in anything a parent reads.
 const walk = (v, path) => {
   if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v.replace(/\]\([^)]*\)$/, '')) && !/^https?:/.test(v))) bad.push(`house style, ${path}: "${v.slice(0, 70)}"`); }
-  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation'].includes(k)) walk(w, `${path}/${k}`);
+  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation', 'col', 'tags', 'for'].includes(k)) walk(w, `${path}/${k}`);
 };
 walk(C, '');
 if (bad.length) { console.log(`FAIL ${file}\n` + bad.join('\n')); fail = true; continue; }

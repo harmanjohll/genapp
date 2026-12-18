@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "0.7",
+  "build": "0.8",
   "updated": "2026-12-18",
   "theme": [
    "Deepening Connections",
@@ -847,17 +847,18 @@
     "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. The Posting Group decides the level at which your child starts most subjects.",
     "> A Posting Group is a starting point. It is not a stream, and it does not decide where your child finishes.",
     "# One class, many strengths",
-    "Form classes are mixed: students from different Posting Groups learn and grow together.",
-    "A set of subjects, called the Common Curriculum, is taken together as a form class. MOE describes this as about one third of curriculum time.",
-    "* Art",
-    "* Character and Citizenship Education",
-    "* Design and Technology",
-    "* Food and Consumer Education",
-    "* Music",
+    "Watch one cohort. For a subject, students sort into classes by level. For everything else, they come back together as a form class.",
+    "{mix}",
+    "At Beatty, the form class learns these together:",
+    "* Art, Music, Design and Technology, Food and Consumer Education",
     "* Physical Education",
+    "* Character and Citizenship Education and Form Teacher Guidance",
+    "* The Applied Learning Programme and assembly programmes",
+    "MOE describes the common curriculum as about one third of curriculum time.",
     "# G1, G2, G3: the level that fits",
     "English Language, Mother Tongue Language, Mathematics and Science are each taken at G1, G2 or G3. G3 is the most demanding.",
-    "1. At Secondary 1 | A child who did well in a subject at the PSLE can take that subject at a more demanding level from the start.",
+    "{pick:al}",
+    "1. At Secondary 1 | The PSLE result in each subject decides the starting level, as above.",
     "2. From Secondary 2 | Geography, History and Literature in English can also be taken at a more demanding level, by students who meet the criteria for that subject in Secondary 1 and show a positive attitude and strong commitment.",
     "3. Along the way | A level can be adjusted, up or down, as your child's learning shows what fits. Your child's teachers will speak with you before any change.",
     "# Lower secondary subjects at Beatty",
@@ -890,47 +891,43 @@
    "lv": [
     2
    ],
-   "note": "What Beatty offers at Secondary 3 and 4, at which levels, and how to have the conversation before the choice.",
+   "note": "Build a combination basket by basket, see what each choice brings with it, and where each mix of levels can lead.",
    "keys": "subject options combination streaming sec 3 upper secondary pure combined science humanities a maths poa nfs",
    "body": [
-    "Towards the end of Secondary 2, your child chooses the subjects to take in upper secondary. It is one of the first big decisions a young person makes about their own learning. Our part, and yours, is to help them choose with open eyes.",
-    "~ Know what is offered > Know yourself > Explore where it leads > Choose",
-    "# Languages and Mathematics",
-    "English Language | G1 G2 G3",
-    "Mother Tongue Language | G1 G2 G3 | Chinese, Malay or Tamil Language at Beatty. Other Mother Tongue Languages are taught outside school, at G2 or G3.",
-    "Higher Mother Tongue | G3 | Higher Chinese, Higher Malay or Higher Tamil Language.",
-    "Mathematics | G1 G2 G3",
-    "Additional Mathematics | G3",
-    "# Sciences",
-    "Physics | G3 | Taken with Chemistry.",
-    "Chemistry | G3 | Taken with Physics or with Biology.",
-    "Biology | G3 | Taken with Chemistry.",
-    "Science (Physics, Chemistry) | G2 G3",
-    "Science (Chemistry, Biology) | G3",
-    "Science | G1",
-    "> Pure Sciences come as a pair: Chemistry with Physics, or Chemistry with Biology. Combined Sciences count as one subject.",
-    "# Humanities",
-    "Humanities (Social Studies, Geography) | G2 G3",
-    "Humanities (Social Studies, History) | G2 G3",
-    "Geography | G3",
-    "Literature in English | G3",
-    "> Social Studies at G1 is taken without an examination.",
-    "# Other subjects",
-    "Art | G2 G3",
-    "Design and Technology | G2",
-    "Nutrition and Food Science | G2 G3",
-    "Principles of Accounts | G3",
-    "Computing | G1 G3 | G1 at Beatty, first for students without a fifth subject. G3 at another school or centre.",
-    "Music | G3 | At another school or centre.",
-    "Also on the timetable: Physical Education, and Character and Citizenship Education.",
+    "Towards the end of Secondary 2, your child chooses the subjects to take in upper secondary. Three questions frame the choice: where am I going, what choices are open to me, and how do I get there? Our part, and yours, is to help them choose with open eyes.",
+    "~ Know yourself > Know the baskets > See where it leads > Choose",
+    "# Build a combination",
+    "Subjects sit in baskets. Your child takes one from each, so subjects in the same basket cannot be taken together. Tap to try a combination and see what follows.",
+    "{options}",
+    "# Seven, not eight",
+    "From the 2028 Joint Admissions Exercise, admission to Junior College uses five subjects, not six: the score moves from L1R5 to L1R4. Success is not about taking the most subjects. It is about choosing the right number.",
+    "{pick:eight}",
+    "# Taking a subject at a more demanding level",
+    "1. If your child already takes a subject at a more demanding level | Continue at that level, provided the subject is passed and your child is promoted.",
+    "2. If your child wants to start at a more demanding level in Secondary 3 | 75% or more in that subject, in school results, opens G3 for a G2 student and G2 for a G1 student.",
+    "3. For Humanities | Your child first takes the compulsory Humanities at a level that is comfortable. A second, contrasting Humanities subject at G2 or G3 depends on readiness. Where the academic criterion is not met, we may look at attitude and disposition, case by case.",
+    "# Where each mix of levels can lead",
+    "The mix of levels matters more than any label. Tap a mix to see the routes it opens after secondary school.",
+    "{pick:routes}",
+    "* Polytechnic: a net ELR2B2 score of 26 points or better, and the entry requirements of the course.",
+    "* Millennia Institute: an L1R4 score of 20 or better, before bonus points.",
+    "* ITE: Nitec and Higher Nitec courses, Technical Diplomas and Work Study Diplomas.",
+    "[Explore the routes in Paths](../pathways/)",
     "# The conversation before the choice",
-    "1. Start with interest and strength | Which subjects does your child lose track of time in? Which ones do the results say they are ready for?",
-    "2. Look at where each choice leads | Some post secondary courses ask for particular subjects. It is easier to keep a door open now than to reopen it later.",
-    "3. Try combinations together | Paths lets your child lay out subjects and see the roads they open. Nothing is sent to the school; the plan stays on the phone.",
-    "4. Speak to the teachers | Subject teachers know how your child learns. Form Teachers see the whole picture.",
-    "[Open Paths](../pathways/)",
-    "# Dates and steps for this year",
-    "> The dates of the subject options exercise, the combinations on offer and how places are decided will be shared with Secondary 2 parents through Parents Gateway, and added to this guide."
+    "1. Enjoyment and usefulness, both | Subjects a child enjoys bring engagement and better results. Useful subjects open doors. Weigh the two together.",
+    "2. Look back at lower secondary | Which subjects did your child enjoy, and do well in?",
+    "3. Read the Subject Options Booklet | It sets out the requirements, the expectations and the routes that follow from each subject.",
+    "4. Speak to the right person | Form Teachers see the whole child. Subject Teachers know aptitude in a subject. The ECG Counsellor knows the routes after secondary school.",
+    "> Being with friends is not a reason to choose a subject. Classes are formed by combination, and a new class is a chance to make new connections.",
+    "# How the exercise runs",
+    "1. Term 1 | A briefing for Secondary 2 parents at the Parent Engagement Session.",
+    "2. October | A briefing for students on the Subject Options Form, then choices are submitted online over a few days.",
+    "3. Early November | Results are released.",
+    "4. Within the week | Appeals are submitted. Each is reviewed on vacancies, academic suitability and the student's overall profile.",
+    "5. Mid November | Appeal results are released.",
+    "> The 2027 dates will be added here once confirmed, and will reach Secondary 2 parents through Parents Gateway.",
+    "Changing subjects in Secondary 3 or 4 is strongly discouraged, because of the content a child would have to catch up on. It is considered only in exceptional circumstances.",
+    "> Choose the path that allows your child to shine, not the one that burns them out."
    ]
   },
   {
@@ -955,20 +952,12 @@
     "Students build design thinking and computational thinking as they explore Mathematics, the Sciences, Aesthetics and Artificial Intelligence, with a focus on generative AI.",
     "# Secondary 3: NX301 Internationalisation",
     "For selected students. Inquiry anchored in a discipline, carried out with international partners through exchanges.",
-    "* Hiroshima and Mihara City, Japan",
-    "* Mutsuzawa, Japan",
-    "* Auckland, New Zealand",
-    "* Seoul, South Korea",
-    "* Bali, Indonesia",
-    "* Hanoi, Vietnam",
-    "* Estonia, through a virtual exchange",
+    "{globe}",
+    "> Up to 124 Secondary 3 students go on an exchange each year: the figure we shared at our 2026 Open House.",
     "# Secondary 3: NX302 Industry Attachment",
     "For selected students. They work on real projects as contributors, mentored over months by professionals.",
-    "* Rockwell Automation",
-    "* Pacific International Lines",
-    "* A*STAR",
-    "* Berita Harian and Tamil Murasu (SPH)",
-    "* ITE College Central",
+    "{sgmap}",
+    "> 40 to 50 Secondary 3 students take up an attachment each year.",
     "[Read the NX301 and NX302 Modules Handbook](https://isomer-user-content.by.gov.sg/657/3748ddf3-c325-4d8b-9644-3709489600fd/NEXUS@BTY%202026_NX%20301%20and%20302%20Modules%20Handbook.pdf)",
     "> How students are selected for NX301 and NX302, and this year's dates, reach Secondary 3 parents through Parents Gateway.",
     "# Secondary 4: the NEXUS@BTY Conference",
@@ -1167,5 +1156,674 @@
     "* After: what would you do differently next time?"
    ]
   }
- ]
+ ],
+ "sets": {
+  "home": {
+   "name": "Beatty Secondary School",
+   "lat": 1.3405,
+   "lon": 103.8496
+  },
+  "sgmap": {
+   "w": 1086,
+   "h": 800,
+   "x0": 515,
+   "lon0": 103.83,
+   "kx": 2050,
+   "y0": 85,
+   "lat0": 1.468,
+   "ky": 2078
+  },
+  "exchanges": [
+   {
+    "short": "Mihara, Japan",
+    "code": "NX301 · Japan",
+    "name": "Science Research Exchange, Mihara",
+    "what": "Research in the sciences with our partner school in Mihara, Hiroshima.",
+    "who": "10 to 12 Secondary 3 students",
+    "lat": 34.4,
+    "lon": 133.08,
+    "col": "#EC5A5F"
+   },
+   {
+    "short": "Mutsuzawa, Japan",
+    "code": "NX301 · Japan",
+    "name": "Science and Mathematics Research Exchange, Mutsuzawa",
+    "what": "Research in science and mathematics with Mutsuzawa High School.",
+    "who": "10 to 12 Secondary 3 students",
+    "lat": 35.43,
+    "lon": 140.32,
+    "col": "#B5D334"
+   },
+   {
+    "short": "Seoul, South Korea",
+    "code": "NX301 · South Korea",
+    "name": "A.I. Research Exchange",
+    "what": "Research in artificial intelligence with middle schools in South Korea.",
+    "who": "8 to 10 Secondary 3 students",
+    "lat": 37.56,
+    "lon": 126.97,
+    "col": "#D64FA0"
+   },
+   {
+    "short": "Auckland, New Zealand",
+    "code": "NX301 · New Zealand",
+    "name": "Leadership in Sustainability",
+    "what": "Leadership in sustainability, with Aorere College.",
+    "who": "8 to 10 Secondary 3 students",
+    "lat": -36.98,
+    "lon": 174.85,
+    "col": "#2BB3A8"
+   },
+   {
+    "short": "Bali: Geography",
+    "code": "NX301 · Indonesia",
+    "name": "Geographical Investigation, Bali",
+    "what": "Our geographers read a real volcanic landscape.",
+    "who": "All Secondary 3 Geography students",
+    "lat": -8.67,
+    "lon": 115.22,
+    "col": "#F28C28"
+   },
+   {
+    "short": "Bali: Literature",
+    "code": "NX301 · Indonesia",
+    "name": "Reimagining Shakespeare, Bali",
+    "what": "A literature immersion across cultures.",
+    "who": "All Secondary 3 Literature students",
+    "lat": -8.3,
+    "lon": 115.6,
+    "col": "#FFB36B"
+   },
+   {
+    "short": "Hanoi, Vietnam",
+    "code": "NX301 · Vietnam",
+    "name": "Ecostewardship Exchange",
+    "what": "Caring for the environment, learnt alongside partners in Hanoi.",
+    "who": "16 to 20 Secondary 3 students",
+    "lat": 21.03,
+    "lon": 105.85,
+    "col": "#8E7CFF"
+   },
+   {
+    "short": "Estonia, online",
+    "code": "NX301 · Estonia",
+    "name": "Digital Citizenship and Smart Nations",
+    "what": "A virtual exchange with partners in Estonia.",
+    "who": "12 to 20 Secondary 3 students",
+    "lat": 59.43,
+    "lon": 24.75,
+    "col": "#7FD3F7"
+   }
+  ],
+  "attachments": [
+   {
+    "short": "Rockwell Automation",
+    "kind": "NX302 · Industry",
+    "name": "Rockwell Automation",
+    "what": "An attachment with a global industrial automation company, in Tuas.",
+    "lat": 1.342,
+    "lon": 103.642,
+    "col": "#FFE200"
+   },
+   {
+    "short": "A*STAR",
+    "kind": "NX302 · Research",
+    "name": "A*STAR",
+    "what": "An attachment in a research laboratory.",
+    "lat": 1.2991,
+    "lon": 103.7877,
+    "col": "#7FD3F7"
+   },
+   {
+    "short": "Pacific International Lines",
+    "kind": "NX302 · Maritime",
+    "name": "Pacific International Lines",
+    "what": "An attachment with the shipping line.",
+    "lat": 1.279,
+    "lon": 103.8478,
+    "col": "#F5F0E8"
+   },
+   {
+    "short": "Berita Harian",
+    "kind": "NX302 · Media",
+    "name": "Berita Harian (SPH)",
+    "what": "An attachment in the newsroom, a street away from school.",
+    "lat": 1.3393,
+    "lon": 103.8525,
+    "col": "#EC3237",
+    "dx": 2.4,
+    "dy": -2.2
+   },
+   {
+    "short": "Tamil Murasu",
+    "kind": "NX302 · Media",
+    "name": "Tamil Murasu (SPH)",
+    "what": "An attachment in the newsroom, a street away from school.",
+    "lat": 1.3393,
+    "lon": 103.8525,
+    "col": "#A77BEA",
+    "dx": 2.4,
+    "dy": 2.6
+   },
+   {
+    "short": "ITE College Central",
+    "kind": "NX302 · Engineering",
+    "name": "ITE College Central",
+    "what": "An attachment in mechatronics.",
+    "lat": 1.3775,
+    "lon": 103.8564,
+    "col": "#2BB3A8"
+   }
+  ],
+  "pick": {
+   "al": {
+    "ask": "If, in English, Mathematics, Science or Mother Tongue at the PSLE, my child",
+    "then": "then, in that subject",
+    "items": [
+     {
+      "if": "scored AL 5 or better, at Standard level",
+      "then": [
+       "May take the subject at G3"
+      ],
+      "note": "This applies to students in Posting Groups 1 and 2."
+     },
+     {
+      "if": "scored AL 6, at Standard level",
+      "then": [
+       "May take the subject at G2"
+      ],
+      "note": "This applies to students in Posting Group 1."
+     },
+     {
+      "if": "scored AL A, at Foundation level",
+      "then": [
+       "May take the subject at G2"
+      ],
+      "note": "This applies to students in Posting Group 1."
+     },
+     {
+      "if": "is in Posting Group 3",
+      "then": [
+       "Takes all subjects at G3, whatever the AL score in each subject"
+      ]
+     }
+    ]
+   },
+   "eight": {
+    "ask": "If my child takes",
+    "then": "then",
+    "items": [
+     {
+      "if": "7 subjects",
+      "then": [
+       "There is room to replace a weaker subject when the L1R4 score is computed",
+       "Interests can be deepened",
+       "The stretch is balanced, without excessive pressure",
+       "It is still manageable with CCA, leadership and enrichment"
+      ]
+     },
+     {
+      "if": "8 subjects",
+      "warn": true,
+      "then": [
+       "There is no added advantage for JC or polytechnic admission: L1R4 still uses five subjects",
+       "The workload rises, and so does the risk of burnout",
+       "There is less time for CCA, personal growth and rest",
+       "Overall performance may suffer if a child is stretched too thin"
+      ],
+      "note": "Requests for an eighth subject are rare, and are considered only for students who consistently show strong results and manage themselves well."
+     }
+    ]
+   },
+   "routes": {
+    "ask": "If my child takes at least",
+    "then": "then these routes are open",
+    "all": [
+     "Higher Nitec, 3 years",
+     "Higher Nitec, 2 years",
+     "NAFA Foundation Programme",
+     "Arts Institutions",
+     "Polytechnic Foundation Programme",
+     "Polytechnic, Year 1",
+     "Millennia Institute",
+     "Junior College"
+    ],
+    "items": [
+     {
+      "if": "5 subjects at G3",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Arts Institutions",
+       "Polytechnic Foundation Programme",
+       "Polytechnic, Year 1",
+       "Millennia Institute",
+       "Junior College"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "4 subjects at G3 and 1 at G2",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Arts Institutions",
+       "Polytechnic Foundation Programme",
+       "Polytechnic, Year 1"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "5 subjects at G2",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years",
+       "NAFA Foundation Programme",
+       "Polytechnic Foundation Programme"
+      ],
+      "note": "Each route has its own entry score and subject requirements."
+     },
+     {
+      "if": "4 subjects at G1",
+      "then": [
+       "Higher Nitec, 3 years",
+       "Higher Nitec, 2 years"
+      ],
+      "note": "Students with four G1 subjects join Year 1 of Higher Nitec, and may be offered the accelerated pathway of about two years if they meet the academic requirements in their first semester."
+     }
+    ]
+   }
+  },
+  "options": {
+   "fine": "The criteria are those shared with the 2026 Secondary 2 cohort; they are reviewed each year. A class may not be offered if ten or fewer students choose it. Nothing you tap here is saved or sent.",
+   "profiles": [
+    {
+     "id": "g3",
+     "label": "Mostly G3",
+     "n": "7 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language"
+     ]
+    },
+    {
+     "id": "g2",
+     "label": "Mostly G2",
+     "n": "6 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language"
+     ]
+    },
+    {
+     "id": "g1",
+     "label": "Mostly G1",
+     "n": "5 subjects",
+     "fixed": [
+      "English Language",
+      "Mathematics",
+      "Mother Tongue Language",
+      "Computing",
+      "Science"
+     ],
+     "say": "Humanities is also taken at G1; Social Studies at G1 has no examination. G1 Science asks for 50% or more in G1 Science."
+    }
+   ],
+   "baskets": [
+    {
+     "id": "hum",
+     "name": "Humanities",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "h3g",
+       "name": "Social Studies with Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "h3h",
+       "name": "Social Studies with History",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "h2g",
+       "name": "Social Studies with Geography",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      },
+      {
+       "id": "h2h",
+       "name": "Social Studies with History",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sci",
+     "name": "Science",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "chem",
+       "name": "Chemistry",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "chem"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics."
+      },
+      {
+       "id": "scp3",
+       "name": "Science (Physics, Chemistry)",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "scb3",
+       "name": "Science (Chemistry, Biology)",
+       "lv": 3,
+       "for": [
+        "g3"
+       ]
+      },
+      {
+       "id": "scp2",
+       "name": "Science (Physics, Chemistry)",
+       "lv": 2,
+       "for": [
+        "g2"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "s6",
+     "name": "One more: a science, a humanity or a coursework subject",
+     "for": [
+      "g3",
+      "g2"
+     ],
+     "items": [
+      {
+       "id": "phy",
+       "name": "Physics",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics."
+      },
+      {
+       "id": "bio",
+       "name": "Biology",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics, and 60% or more in G3 English."
+      },
+      {
+       "id": "geo",
+       "name": "Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "60% or more in G3 Geography and in G3 English."
+      },
+      {
+       "id": "lit",
+       "name": "Literature in English",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "65% or more in G3 Literature, and 60% or more in G3 English."
+      },
+      {
+       "id": "art3",
+       "name": "Art",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Art."
+      },
+      {
+       "id": "nfs3",
+       "name": "Nutrition and Food Science",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Food and Consumer Education. Each teaching group takes up to 20 students."
+      },
+      {
+       "id": "comp3",
+       "name": "Computing",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "Taught at another school or centre."
+      },
+      {
+       "id": "art2",
+       "name": "Art",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Art."
+      },
+      {
+       "id": "dt2",
+       "name": "Design and Technology",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Design and Technology and 50% or more in Science, subject to teachers' recommendations. Each teaching group takes up to 20 students."
+      },
+      {
+       "id": "nfs2",
+       "name": "Nutrition and Food Science",
+       "lv": 2,
+       "for": [
+        "g3",
+        "g2"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Food and Consumer Education. Each teaching group takes up to 20 students."
+      }
+     ]
+    },
+    {
+     "id": "s7",
+     "name": "Mathematics or business",
+     "for": [
+      "g3"
+     ],
+     "items": [
+      {
+       "id": "amath",
+       "name": "Additional Mathematics",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "amath"
+       ],
+       "need": "70% or more in G3 Mathematics."
+      },
+      {
+       "id": "poa",
+       "name": "Principles of Accounts",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "need": "50% or more in G3 English and in G3 Mathematics."
+      }
+     ]
+    },
+    {
+     "id": "plus",
+     "name": "An eighth subject",
+     "optional": true,
+     "for": [
+      "g3"
+     ],
+     "items": [
+      {
+       "id": "p_geo",
+       "name": "Geography",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy"
+       ],
+       "need": "60% or more in G3 Geography and in G3 English."
+      },
+      {
+       "id": "p_lit",
+       "name": "Literature in English",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy"
+       ],
+       "need": "65% or more in G3 Literature, and 60% or more in G3 English."
+      },
+      {
+       "id": "p_bio",
+       "name": "Biology",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "afterphy",
+        "pure2"
+       ],
+       "need": "70% or more in G3 Science and in G3 Mathematics, and 60% or more in G3 English."
+      },
+      {
+       "id": "p_art3",
+       "name": "Art",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Art."
+      },
+      {
+       "id": "p_nfs3",
+       "name": "Nutrition and Food Science",
+       "lv": 3,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "70% or more in Food and Consumer Education."
+      },
+      {
+       "id": "p_art2",
+       "name": "Art",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Art."
+      },
+      {
+       "id": "p_dt2",
+       "name": "Design and Technology",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Design and Technology and 50% or more in Science, subject to teachers' recommendations."
+      },
+      {
+       "id": "p_nfs2",
+       "name": "Nutrition and Food Science",
+       "lv": 2,
+       "for": [
+        "g3"
+       ],
+       "tags": [
+        "course"
+       ],
+       "need": "60% or more in Food and Consumer Education."
+      }
+     ]
+    }
+   ]
+  }
+ }
 }
