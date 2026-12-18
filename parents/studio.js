@@ -7,9 +7,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const app = $('#app');
 const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const GROUPS = { school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
+const KINDS = { video: 'Video', image: 'Infographic or picture', html: 'Interactive page (HTML)', pdf: 'Document (PDF)', link: 'Link to another site' }, FORS = { child: 'Engage their child', school: 'Engage the school', know: 'Stay informed' };
 const STATUS = { draft: 'Draft', submitted: 'Awaiting approval', published: 'Published', returned: 'Returned' };
 let SPM = { singpass: false, password: true }, newLink = '';
-let csrf = '', me = null, D = null, C = null, live = false, tab = 'updates', col = 'events', tid = 1, open = -1, editing = null, tm;
+let csrf = '', me = null, D = null, C = null, live = false, tab = 'updates', col = 'events', tid = 1, open = -1, editing = null, tm, yr = +localStorage.getItem('bps.sy') || 0, YS = [];
 
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': csrf }, body: JSON.stringify(body) } : { cache: 'no-store' })
   .then(async x => { const j = await x.json().catch(() => null); if (!j) throw new Error('The server did not answer.'); if (!x.ok) { const e = new Error(j.error || 'Something went wrong.'); e.code = x.status; throw e; } return j; });
@@ -42,7 +43,13 @@ const COLS = {
     f: [['t', 'What is happening'], ['d', 'Date', 'date'], ['e', 'Last day, if more than one', 'date'], ['tm', 'Start time, optional', 'time'], ['te', 'End time, optional', 'time'], ['c', 'Kind', CATS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['n', 'Note for parents', 'area']] },
   actions: { name: 'Notices', term: 1, get: t => t.actions, title: x => x.title, sub: x => x.tag, blank: () => ({ id: 'n' + Date.now(), title: 'New notice', body: '', tag: '' }),
     f: [['title', 'Headline'], ['body', 'Detail', 'area'], ['tag', 'Short tag, e.g. By 1 Apr'], ['levels', 'Levels (leave empty for everyone)', 'lv'], ['know', 'This is to note, not to do', 'check']] },
-  message: { name: 'Principal\'s message', term: 1, single: t => t, title: () => 'Message for this term', f: [['message', 'One paragraph per block; leave a blank line between paragraphs', 'paras'], ['summary', 'One line for the Reinforce at home section'], ['ask', 'Questions to ask your child, one per line', 'lines']] },
+  message: { name: 'Principal\'s message', term: 1, single: t => t, title: () => 'Message for this term', f: [['message', 'One paragraph per block; leave a blank line between paragraphs', 'paras'], ['summary', 'One line for the Reinforce at home section'], ['ask', 'Questions to ask your child, one per line', 'lines'],
+    ['start', 'First day of term', 'date'], ['end', 'Last day of term', 'date'], ['week1', 'Monday of Week 1', 'date'], ['label', 'Months, e.g. January to March'], ['focus', 'Letters of the year\'s theme carried this term, one per line', 'lines']] },
+  theme: { name: 'Theme', fixed: 1, get: () => [C.meta, ...C.heart], title: x => x === C.meta ? 'The year\'s theme' : `${x.k}: ${x.word || 'to come'}`, sub: x => x === C.meta ? x.frame : 'Term ' + x.term,
+    fx: x => x === C.meta ? [['frame', 'The five letters, e.g. REACH'], ['theme', 'Theme, in one or two lines', 'lines'], ['note', 'A line at the top of the home page, e.g. while a new year is being prepared. Leave empty for none', 'area']]
+      : [['word', 'The word this letter stands for'], ['q', 'The question it asks our students'], ['lede', 'What it means, in a sentence or two', 'area']] },
+  library: { name: 'Library', get: () => C.library, title: x => x.title, sub: x => KINDS[x.kind] || '', blank: () => ({ title: 'New item', kind: 'video', src: '', for: 'know', note: '' }),
+    f: [['title', 'Title'], ['kind', 'Format', KINDS], ['src', 'Address: a YouTube, Vimeo or other https link, or upload a file below', 'src'], ['for', 'Helps a parent', FORS], ['term', 'Show on this term\'s page', { '': 'No, library only', 1: 'Term 1', 2: 'Term 2', 3: 'Term 3', 4: 'Term 4' }], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['note', 'One line on why it is worth a parent\'s time', 'area']] },
   tasks: { name: 'Quick answers', get: () => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), q: 'New question', where: '', a: '', keys: '' }),
     f: [['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for']] },
   topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: 'Partnership', t: 'New topic', b: [''], k: '' }),
@@ -54,9 +61,10 @@ function field(x, [k, label, type], i) {
   const v = x[k];
   if (type === 'lv') return `<label>${label}</label><div class="lv">${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" data-i="${i}" data-k="${k}" data-lv="${n}" ${v && v.includes(n) ? 'checked' : ''}>Sec ${n}</label>`).join('')}</div>`;
   if (type === 'check') return `<div class="checks"><label><input type="checkbox" data-i="${i}" data-k="${k}" data-check ${v ? 'checked' : ''}>${label}</label></div>`;
+  if (type === 'src') return `<label>${label}<input type="text" data-i="${i}" data-k="${k}" value="${esc(v)}"></label>${live ? `<label class="note">Upload a file (picture, PDF, MP4 or WebM video, or a single HTML page; up to 60 MB)<input type="file" data-upload="${i}" accept=".jpg,.jpeg,.png,.webp,.gif,.svg,.pdf,.mp4,.webm,.html,.htm"></label>` : '<p class="note">Uploading needs the server. Here, put the file in parents/media and type its path, e.g. media/guide.pdf.</p>'}`;
   if (type === 'area') return `<label>${label}<textarea data-i="${i}" data-k="${k}">${esc(v)}</textarea></label>`;
   if (type === 'paras' || type === 'lines') return `<label>${label}<textarea data-i="${i}" data-k="${k}" data-join="${type}" style="min-height:${type === 'paras' ? 220 : 120}px">${esc((v || []).join(type === 'paras' ? '\n\n' : '\n'))}</textarea></label>`;
-  if (typeof type === 'object') return `<label>${label}<select data-i="${i}" data-k="${k}">${Object.entries(type).map(([a, b]) => `<option value="${a}" ${a === v ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
+  if (typeof type === 'object') return `<label>${label}<select data-i="${i}" data-k="${k}">${Object.entries(type).map(([a, b]) => `<option value="${a}" ${a == (v ?? '') ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`;
   return `<label>${label}<input type="${type || 'text'}" data-i="${i}" data-k="${k}" value="${esc(v)}"></label>`;
 }
 function styleFlags() {
@@ -64,24 +72,27 @@ function styleFlags() {
   walk(C); return bad;
 }
 const dirty = () => live && D && JSON.stringify(C) !== JSON.stringify(D.content);
+const uniq = a => [...new Set(a)].sort();
 function viewContent() {
   const c = COLS[col], list = items(), bad = styleFlags(), n = term().actions.length;
   return `<div class="cols two"><div>
+    ${YS.length > 1 || live ? `<div class="chips">${YS.map(y => `<button class="chip" data-year="${y}" aria-pressed="${y === C.meta.year}">${y}</button>`).join('')}${YS.includes(C.meta.year + 1) || !YS.includes(C.meta.year) ? '' : `<button class="chip" data-do="nextyear">Start ${C.meta.year + 1}</button>`}</div>` : ''}
     <div class="chips">${Object.entries(COLS).map(([k, x]) => `<button class="chip" data-col="${k}" aria-pressed="${k === col}">${x.name}</button>`).join('')}</div>
     ${c.term ? `<div class="chips">${C.terms.map(t => `<button class="chip" data-term="${t.id}" aria-pressed="${t.id === tid}">Term ${t.id}</button>`).join('')}</div>` : ''}
-    <div class="bar" style="margin:12px 0">${c.single ? '' : '<button class="btn solid" data-do="add">Add</button>'}<span class="sp"></span>
+    <div class="bar" style="margin:12px 0">${c.single || c.fixed ? '' : '<button class="btn solid" data-do="add">Add</button>'}<span class="sp"></span>
       ${live ? `<input id="pubnote" placeholder="What changed? (optional)" style="font:inherit;padding:8px 12px;border:1.500px solid var(--line);border-radius:99px;min-width:200px"><button class="btn solid" data-do="publish" ${dirty() ? '' : 'disabled'}>Publish to parents</button>` : ''}
       <button class="btn" data-do="download">Download file</button><button class="btn warn" data-do="discard">Discard draft</button></div>
-    <p class="msgline ${dirty() ? 'bad' : 'ok'}" id="pubmsg">${live ? (dirty() ? 'You have changes that parents cannot see yet.' : `Parents see version ${D.v}, published ${when(D.at)} by ${esc(D.by)}.`) : 'No server here: download the content file and replace parents/content/2026.json to publish.'}</p>
+    <p class="msgline ${dirty() ? 'bad' : 'ok'}" id="pubmsg">${live ? (dirty() ? 'You have changes that parents cannot see yet.' : D.v ? `Parents see version ${D.v}, published ${when(D.at)} by ${esc(D.by)}.` : `${C.meta.year} has not been published yet.`) : 'No server here: download the content file and replace parents/content/' + C.meta.year + '.json to publish.'}</p>
     ${bad.length ? `<p class="flag"><b>House style:</b> ${bad.length} ${bad.length === 1 ? 'entry has' : 'entries have'} a hyphen or dash. First: "${esc(bad[0])}…"</p>` : ''}
     ${col === 'actions' && n > 7 ? `<p class="flag">Term ${tid} has ${n} notices. Parents read the first few; consider keeping it to seven.</p>` : ''}
-    <div id="list">${list.map((x, i) => `<details class="card item" data-i="${i}" ${c.single || i === open ? 'open' : ''}><summary>${esc(c.title(x))}<small>${esc(c.sub ? c.sub(x) || '' : '')}</small></summary><div class="form">${c.f.map(f => field(x, f, i)).join('')}
-      ${c.single ? '' : `<div class="rowbtns"><button class="btn" data-up="${i}">Move up</button><button class="btn warn" data-del="${i}">Remove</button></div>`}</div></details>`).join('') || '<p class="empty">Nothing here yet. Add the first one.</p>'}</div>
+    <div id="list">${list.map((x, i) => `<details class="card item" data-i="${i}" ${c.single || i === open ? 'open' : ''}><summary>${esc(c.title(x))}<small>${esc(c.sub ? c.sub(x) || '' : '')}</small></summary><div class="form">${(c.fx ? c.fx(x) : c.f).map(f => field(x, f, i)).join('')}
+      ${c.single || c.fixed ? '' : `<div class="rowbtns"><button class="btn" data-up="${i}">Move up</button><button class="btn warn" data-del="${i}">Remove</button></div>`}</div></details>`).join('') || '<p class="empty">Nothing here yet. Add the first one.</p>'}</div>
     ${live && D.versions && D.versions.length ? `<div class="card panel" style="margin-top:20px"><h2>History</h2><table>${D.versions.slice(0, 12).map(v => `<tr><td>Version ${v.v}</td><td>${when(v.at)}</td><td>${esc(v.by)}</td><td>${esc(v.note || '')}</td><td>${v.v === D.v ? '<span class="pill published">Live</span>' : `<button class="linkbtn" data-restore="${v.v}" style="padding:0">Bring back</button>`}</td></tr>`).join('')}</table><p class="note">Bringing back a version loads it as your draft. Parents see it only after you publish.</p></div>` : ''}
   </div>
-  <div class="pv"><div class="bar" style="margin-bottom:8px"><b>Phone preview of your draft</b><span class="sp"></span><select id="pvview"><option value="term">This term</option><option value="year">Year</option><option value="heart">HEART</option><option value="find">Find</option></select><input type="date" id="pvdate" title="Preview as if today were"></div><iframe id="pv" title="Preview"></iframe></div></div>`;
+  <div class="pv"><div class="bar" style="margin-bottom:8px"><b>Phone preview of your draft</b><span class="sp"></span><select id="pvview"><option value="term">This term</option><option value="year">Year</option><option value="heart">Theme</option><option value="library">Library</option><option value="find">Find</option></select><input type="date" id="pvdate" title="Preview as if today were"></div><iframe id="pv" title="Preview"></iframe></div></div>`;
 }
-function saveDraft() { localStorage.setItem('bps.draft', JSON.stringify(C)); clearTimeout(tm); tm = setTimeout(preview, 500); const b = $('[data-do=publish]'); if (b) { b.disabled = !dirty(); const m = $('#pubmsg'); m.className = 'msgline ' + (dirty() ? 'bad' : 'ok'); if (dirty()) m.textContent = 'You have changes that parents cannot see yet.'; } }
+function saveDraft() { const fr = [...(C.meta.frame || '')]; if (fr.length === C.heart.length && new Set(fr).size === fr.length && fr.some((k, i) => k !== C.heart[i].k)) { const old = C.heart.map(h => h.k); C.heart.forEach((h, i) => { h.k = fr[i]; }); C.terms.forEach(t => { t.focus = t.focus.map(k => fr[old.indexOf(k)] || k); }); }
+  C.heart.forEach(h => { const t = C.terms.find(t => (t.focus || []).includes(h.k)); if (t) h.term = t.id; }); localStorage.setItem('bps.draft', JSON.stringify(C)); clearTimeout(tm); tm = setTimeout(preview, 500); const b = $('[data-do=publish]'); if (b) { b.disabled = !dirty(); const m = $('#pubmsg'); m.className = 'msgline ' + (dirty() ? 'bad' : 'ok'); if (dirty()) m.textContent = 'You have changes that parents cannot see yet.'; } }
 function preview() { const f = $('#pv'); if (!f) return; const d = $('#pvdate').value; f.src = `index.html?draft=1${d ? '&on=' + d : ''}&r=${Date.now()}#${$('#pvview').value}`; }
 
 /* ---------- updates ---------- */
@@ -96,7 +107,7 @@ function viewUpdates() {
       <div class="pair"><label>Signed as<input name="byline" maxlength="100" value="${esc(e.byline || me.name)}" placeholder="Name and role"></label><label>Stop showing after (optional)<input name="until" type="date" value="${esc(e.until || '')}"></label></div>
       <label>For which levels (leave empty for everyone)</label><div class="lv">${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" name="lv" value="${n}" ${(e.levels || []).includes(n) ? 'checked' : ''}>Sec ${n}</label>`).join('')}</div>
       ${isLead ? `<div class="pair"><label>Speaking as<select name="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}" ${k === (e.group || me.group) ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Note to the writer, if returning<input name="note" maxlength="300" value="${esc(e.note || '')}"></label></div>
-      <div class="checks"><label><input type="checkbox" name="pin" ${e.pin ? 'checked' : ''}>Pin to the top</label><label><input type="checkbox" name="urgent" ${e.urgent ? 'checked' : ''}>Urgent: show as a red banner on every page</label></div>` : ''}
+      <div class="checks"><label><input type="checkbox" name="pin" ${e.pin ? 'checked' : ''}>Pin to the top</label><label><input type="checkbox" name="urgent" ${e.urgent ? 'checked' : ''}>Urgent: show as a red banner on every page</label><label><input type="checkbox" name="notify">Notify parents who have turned notifications on</label></div><p class="note">A notification is a nudge to open this space. Anything that needs a reply or an acknowledgement still goes out through Parents Gateway.</p>` : ''}
       <p class="msgline bad" role="alert"></p>
       <div class="rowbtns">${isLead ? `<button class="btn solid" name="go" value="published">${e.status === 'published' ? 'Save changes' : e.status === 'submitted' ? 'Approve and publish' : 'Publish to parents'}</button>${e.id && e.byId !== me.id && e.status !== 'published' ? '<button class="btn" name="go" value="returned">Return to writer</button>' : ''}<button class="btn" name="go" value="draft">${e.status === 'published' ? 'Take down to draft' : 'Save as draft'}</button>`
         : `<button class="btn solid" name="go" value="submitted">Send for approval</button><button class="btn" name="go" value="draft">Save as draft</button>`}
@@ -167,19 +178,26 @@ function draw() {
     ({ updates: viewUpdates, content: viewContent, people: viewPeople, access: viewAccess, insights: viewInsights, account: viewAccount })[tab]();
   if (tab === 'content') preview();
 }
-async function refresh() { D = await api('staff'); me = D.user; const d = localStorage.getItem('bps.draft'), base = +localStorage.getItem('bps.draftv'); C = d && base === D.v ? JSON.parse(d) : structuredClone(D.content); localStorage.setItem('bps.draft', JSON.stringify(C)); localStorage.setItem('bps.draftv', D.v); }
+async function refresh() { D = await api('staff' + (yr ? '&y=' + yr : '')); me = D.user; YS = D.years || [D.content.meta.year]; let d = localStorage.getItem('bps.draft'), base = +localStorage.getItem('bps.draftv'); d = d && JSON.parse(d);
+  if (d && !YS.includes(d.meta.year) && d.meta.year === yr) { D.content = null; D.v = 0; D.versions = []; C = d; YS = uniq([...YS, yr]); } else C = d && base === D.v && d.meta.year === D.content.meta.year ? d : structuredClone(D.content);
+  C.library = C.library || []; if (D.content) D.content.library = D.content.library || []; localStorage.setItem('bps.draft', JSON.stringify(C)); localStorage.setItem('bps.draftv', D.v); }
 
 /* ---------- events ---------- */
 document.addEventListener('input', e => {
-  const el = e.target; if (el.dataset.i == null) return; const x = items()[+el.dataset.i], k = el.dataset.k;
+  const el = e.target; if (el.dataset.i == null || el.type === 'file') return; const x = items()[+el.dataset.i], k = el.dataset.k;
   if (el.dataset.lv) { const s = new Set(x[k] || []); el.checked ? s.add(+el.dataset.lv) : s.delete(+el.dataset.lv); s.size ? x[k] = [...s].sort() : delete x[k]; }
   else if (el.dataset.check != null) { el.checked ? x[k] = true : delete x[k]; }
   else if (el.dataset.join) x[k] = el.value.split(el.dataset.join === 'paras' ? /\n\s*\n/ : /\n/).map(s => s.trim()).filter(Boolean);
-  else if (el.value === '' && ['e', 'tm', 'te', 'tel'].includes(k)) delete x[k]; else x[k] = el.value;
+  else if (el.dataset.upload != null) return;
+  else if (el.value === '' && ['e', 'tm', 'te', 'tel', 'term', 'note'].includes(k) && x !== C.meta) delete x[k]; else x[k] = k === 'frame' ? el.value.toUpperCase().replace(/[^A-Z]/g, '') : el.value;
   saveDraft();
 });
 document.addEventListener('change', async e => {
   if (e.target.id === 'pvview' || e.target.id === 'pvdate') preview();
+  if (e.target.dataset.upload != null && e.target.files[0]) { const el = e.target, f = el.files[0], x = items()[+el.dataset.upload];
+    if (f.size > 60 * 1048576) return toast('That file is over 60 MB. A long video is better placed on YouTube and linked here.');
+    try { toast('Uploading…'); const fd = new FormData(); fd.append('file', f); const r = await fetch('api/?r=media.upload', { method: 'POST', headers: { 'X-CSRF': csrf }, body: fd }), j = await r.json().catch(() => null); if (!r.ok || !j) throw new Error(j && j.error || 'The upload did not go through.');
+      x.src = j.src; x.kind = j.kind; if (!x.title || x.title === 'New item') x.title = j.name; open = +el.dataset.upload; saveDraft(); draw(); toast('Uploaded. Publish to let parents see it.'); } catch (z) { toast(z.message); } }
   if (e.target.name === 'access' && e.target.type === 'radio') { const v = e.target.value; try { if (v === 'members' && !confirm('Limit the space to Beatty parents? Every parent will need to log in with Singpass and enter the parents\' code before they can read anything.')) return draw(); await api('settings.save', { access: v }); await refresh(); draw(); toast(v === 'members' ? 'Only Beatty parents can read now.' : 'Anyone with the address can read now.'); } catch (x) { toast(x.message); draw(); } }
 });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('#list .item') && e.target.open) open = +e.target.dataset.i; }, true);
@@ -194,6 +212,13 @@ document.addEventListener('click', async e => {
     if (d.do === 'clearmembers') { if (confirm('Ask every parent to enter the code again? Send the code through Parents Gateway first.')) { await api('settings.save', { clear: true }); await refresh(); draw(); } return; }
     if (d.tab) { tab = d.tab; editing = null; draw(); }
     else if (d.col) { col = d.col; open = -1; draw(); }
+    else if (d.year) { if (+d.year === C.meta.year || (dirty() && !confirm('You have changes to ' + C.meta.year + ' that are not published. Leave them behind?'))) return; yr = +d.year; localStorage.setItem('bps.sy', yr); localStorage.removeItem('bps.draft'); open = -1; live ? await refresh() : await loadStatic(true); draw(); }
+    else if (d.do === 'nextyear') { const y = C.meta.year + 1; if (!confirm(`Start ${y} from ${C.meta.year}? Quick answers and Good to know are carried over for you to review. Dates, notices, messages and the theme start empty. Parents see nothing until you publish.`)) return;
+      const shift = s => { const t = new Date(s + 'T12:00'); t.setDate(t.getDate() + 364); return t.toISOString().slice(0, 10); };
+      C = { ...structuredClone(C), events: [], voices: [], library: [] }; C.meta = { ...C.meta, year: y, theme: [''], note: `${y} is being prepared.` };
+      C.heart.forEach(h => { h.word = ''; h.q = ''; h.lede = ''; h.threads = []; });
+      C.terms.forEach(t => { t.start = shift(t.start); t.end = shift(t.end); t.week1 = shift(t.week1); t.message = ['To be written.']; t.actions = []; t.ask = []; t.summary = ''; t.home = t.home.filter(b => ['sss', 'breathing', 'grounding', 'study'].includes(b.type)); });
+      yr = y; localStorage.setItem('bps.sy', y); YS = uniq([...YS, y]); if (live) { D.content = null; D.v = 0; D.versions = []; localStorage.setItem('bps.draftv', 0); } tid = 1; col = 'theme'; saveDraft(); draw(); toast(`${y} is your draft. Set the term dates first.`); }
     else if (d.term) { tid = +d.term; open = -1; draw(); }
     else if (d.del != null) { if (confirm('Remove this entry?')) { items().splice(+d.del, 1); open = -1; saveDraft(); draw(); } }
     else if (d.up != null) { const i = +d.up, a = items(); if (i > 0) { [a[i - 1], a[i]] = [a[i], a[i - 1]]; open = i - 1; saveDraft(); draw(); } }
@@ -201,9 +226,9 @@ document.addEventListener('click', async e => {
     else if (d.user) { editing = structuredClone(D.users.find(u => u.id === d.user)); draw(); scrollTo(0, 0); }
     else if (d.restore) { const v = await api('content.version&v=' + d.restore); C = v.content; saveDraft(); draw(); toast(`Version ${d.restore} is now your draft. Publish to make it live.`); }
     else if (d.do === 'add') { items().unshift(COLS[col].blank()); open = 0; saveDraft(); draw(); }
-    else if (d.do === 'download') { C.events.sort((a, b) => a.d.localeCompare(b.d)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' })); a.download = '2026.json'; a.click(); }
+    else if (d.do === 'download') { C.events.sort((a, b) => a.d.localeCompare(b.d)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(C, null, 2)], { type: 'application/json' })); a.download = C.meta.year + '.json'; a.click(); }
     else if (d.do === 'discard') { if (confirm('Discard your draft and return to what parents see now?')) { localStorage.removeItem('bps.draft'); live ? await refresh() : await loadStatic(true); draw(); } }
-    else if (d.do === 'publish') { t.disabled = true; C.events.sort((a, b) => a.d.localeCompare(b.d)); await api('content.publish', { content: C, base: D.v, note: $('#pubnote').value }); localStorage.removeItem('bps.draft'); await refresh(); draw(); toast('Published. Parents see it now.'); }
+    else if (d.do === 'publish') { t.disabled = true; C.events.sort((a, b) => a.d.localeCompare(b.d)); await api('content.publish', { content: C, base: D.v, note: $('#pubnote').value }); yr = C.meta.year; localStorage.removeItem('bps.draft'); await refresh(); draw(); toast('Published. Parents see it now.'); }
     else if (d.do === 'newupdate') { editing = { title: '', body: [], levels: [], group: me.group, status: 'draft' }; draw(); }
     else if (d.do === 'newuser') { editing = { role: 'contributor', group: 'psg', active: true }; draw(); }
     else if (d.do === 'cancel') { editing = null; draw(); }
@@ -212,12 +237,12 @@ document.addEventListener('click', async e => {
   } catch (x) { if (x.code === 401) { localStorage.removeItem('bps.draft'); localStorage.removeItem('bps.draftv'); return gate('login', 'Please sign in again.'); } toast(x.message); const m = $('#pubmsg'); if (m && d.do === 'publish') { m.className = 'msgline bad'; m.textContent = x.message; } }
 });
 document.addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target, v = Object.fromEntries(new FormData(f)), msg = $('.msgline', f), go = e.submitter && e.submitter.value;
+  e.preventDefault(); let sent; const f = e.target, v = Object.fromEntries(new FormData(f)), msg = $('.msgline', f), go = e.submitter && e.submitter.value;
   try {
     if (f.dataset.gate) { const r = await api(f.dataset.gate, v); csrf = r.csrf; me = r.user; live = true; await refresh(); draw(); }
     else if (f.matches('[data-upform]')) {
-      await api('update.save', { id: editing.id, title: v.title, body: v.body.split(/\n\s*\n/), byline: v.byline, until: v.until, levels: $$('[name=lv]:checked', f).map(x => +x.value), group: v.group, note: v.note, pin: !!v.pin, urgent: !!v.urgent, status: go });
-      editing = null; await refresh(); draw(); toast({ published: 'Published. Parents see it now.', submitted: 'Sent to a school leader for approval.', returned: 'Returned to the writer.', draft: 'Saved as a draft.' }[go]);
+      await api('update.save', { id: editing.id, title: v.title, body: v.body.split(/\n\s*\n/), byline: v.byline, until: v.until, levels: $$('[name=lv]:checked', f).map(x => +x.value), group: v.group, note: v.note, pin: !!v.pin, urgent: !!v.urgent, notify: !!v.notify, status: go }).then(r => { sent = r && r.notified; });
+      editing = null; await refresh(); draw(); toast({ published: 'Published. Parents see it now.' + (sent != null ? ` Notified ${sent} ${sent === 1 ? 'device' : 'devices'}.` : ''), submitted: 'Sent to a school leader for approval.', returned: 'Returned to the writer.', draft: 'Saved as a draft.' }[go]);
     }
     else if (f.matches('[data-userform]')) { const r = await api('user.save', { ...v, invite: !!v.invite, id: editing.id, active: editing.id ? !!v.active : true }); newLink = r.link || ''; editing = null; await refresh(); draw(); toast('Saved.'); }
     else if (f.matches('[data-pwform]')) { await api('password', v); f.reset(); msg.className = 'msgline ok'; msg.textContent = 'Your password is changed.'; }
@@ -226,7 +251,9 @@ document.addEventListener('submit', async e => {
 addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
 
 /* ---------- start ---------- */
-async function loadStatic(fresh) { const d = !fresh && localStorage.getItem('bps.draft'); C = d ? JSON.parse(d) : await (await fetch('content/2026.json', { cache: 'no-cache' })).json(); localStorage.setItem('bps.draft', JSON.stringify(C)); }
+async function loadStatic(fresh) { const d = !fresh && localStorage.getItem('bps.draft'); try { YS = (await (await fetch('content/years.json', { cache: 'no-cache' })).json()).years; } catch { YS = [2026]; }
+  if (!YS.includes(yr)) yr = YS.includes(new Date().getFullYear()) ? new Date().getFullYear() : YS[YS.length - 1];
+  C = d && JSON.parse(d).meta.year === yr ? JSON.parse(d) : await (await fetch(`content/${yr}.json`, { cache: 'no-cache' })).json(); C.library = C.library || []; localStorage.setItem('bps.draft', JSON.stringify(C)); }
 (async () => {
   let m; try { m = await api('me'); } catch { m = null; }
   if (!m) { live = false; tab = 'content'; await loadStatic(); return draw(); }

@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Singpass identifier: no NRIC, no name, no contact details. Staff have roles; parents have saved choices.
  * Call it as api/?r=<route>. The contract is described in parents/SERVER.md.
  */
-const API = '0.3';
+const API = '0.5';
 $cfg = ['data' => __DIR__ . '/data', 'seed' => __DIR__ . '/../content/2026.json'];
 if (is_file(__DIR__ . '/config.php')) $cfg = array_merge($cfg, (array) require __DIR__ . '/config.php');
 if (getenv('BPS_DATA')) $cfg['data'] = getenv('BPS_DATA');
@@ -27,7 +27,7 @@ header('Cache-Control: no-store');
 /* ---------- storage ---------- */
 function boot(): void {
   if (!is_dir(DATA)) @mkdir(DATA, 0700, true);
-  foreach (['sessions', 'versions'] as $d) if (!is_dir(DATA . "/$d")) @mkdir(DATA . "/$d", 0700, true);
+  foreach (['sessions', 'versions', 'media'] as $d) if (!is_dir(DATA . "/$d")) @mkdir(DATA . "/$d", 0700, true);
   if (!is_file(DATA . '/.htaccess')) @file_put_contents(DATA . '/.htaccess', "Require all denied\nDeny from all\n");
   if (!is_file(DATA . '/secret.php')) put('secret', bin2hex(random_bytes(32)));
   if (!get('users', []) && !is_file(DATA . '/setup-key.txt.php')) @file_put_contents(DATA . '/setup-key.txt.php', GUARD . bin2hex(random_bytes(12)) . "\n");
@@ -138,17 +138,59 @@ function go(string $page, string $flag): never { header('Content-Type: text/html
 function goodPassword(string $p): void { if (mb_strlen($p) < 10) fail('Choose a password of at least 10 characters'); }
 
 /* ---------- content ---------- */
-function content(): array {
-  $c = get('content');
-  if (!$c) { $seed = json_decode((string) (@file_get_contents(SEED) ?: @file_get_contents(DATA . '/seed-kept.json')), true); if (!$seed) fail('No content has been published yet', 503); $c = ['v' => 0, 'at' => date('c'), 'by' => 'Seed file', 'note' => 'From the content file', 'content' => $seed]; }
+/* One content file for each school year. The year's theme (HEART in 2026, REACH in 2027) lives inside its file. */
+function years(): array {
+  $ys = []; foreach (array_merge(glob(dirname(SEED) . '/[0-9][0-9][0-9][0-9].json') ?: [], glob(DATA . '/seed-[0-9][0-9][0-9][0-9].json') ?: [], glob(DATA . '/content-[0-9][0-9][0-9][0-9].php') ?: []) as $f) if (preg_match('/(\d{4})\.(json|php)$/', $f, $m)) $ys[(int) $m[1]] = 1;
+  ksort($ys); return array_keys($ys);
+}
+function year(): int {
+  $ys = years(); if (!$ys) fail('No content has been published yet', 503); $y = (int) ($_GET['y'] ?? 0); if (in_array($y, $ys, true)) return $y;
+  $now = (int) date('Y'); if (in_array($now, $ys, true)) return $now; $past = array_filter($ys, fn($x) => $x < $now); return $past ? max($past) : $ys[0];
+}
+function content(int $y): array {
+  $c = get("content-$y");
+  if (!$c) { $seed = json_decode((string) (@file_get_contents(dirname(SEED) . "/$y.json") ?: @file_get_contents(DATA . "/seed-$y.json")), true); if (!$seed) fail('No content has been published yet', 503); $c = ['v' => 0, 'at' => date('c'), 'by' => 'Seed file', 'note' => 'From the content file', 'content' => $seed]; }
   return $c;
 }
 /* Members only: the content file must not sit beside the page, on any kind of host. It is kept in the data folder and put back if the space reopens. */
 function sealSeed(): bool {
-  if (!is_file(SEED)) return true; $c = content(); if (!get('content')) put('content', $c);
-  return @rename(SEED, DATA . '/seed-kept.json') || (@copy(SEED, DATA . '/seed-kept.json') && @unlink(SEED));
+  $ok = true; foreach (glob(dirname(SEED) . '/[0-9][0-9][0-9][0-9].json') ?: [] as $f) { $to = DATA . '/seed-' . basename($f); $ok = (@rename($f, $to) || (@copy($f, $to) && @unlink($f))) && $ok; }
+  return $ok;
 }
-function unsealSeed(): void { if (!is_file(SEED) && is_file(DATA . '/seed-kept.json')) @rename(DATA . '/seed-kept.json', SEED) || @copy(DATA . '/seed-kept.json', SEED); }
+function unsealSeed(): void { foreach (glob(DATA . '/seed-[0-9][0-9][0-9][0-9].json') ?: [] as $f) { $to = dirname(SEED) . '/' . substr(basename($f), 5); if (!is_file($to)) @rename($f, $to) || @copy($f, $to); } }
+function sealed(): bool { return !glob(dirname(SEED) . '/[0-9][0-9][0-9][0-9].json'); }
+/* ---------- notifications: a nudge with no content in it. The device then asks the server what is new. ---------- */
+function pushKeys(): array { $k = get('pushkeys'); if ($k) return $k; return mutate('pushkeys', null, function (&$k) { if (!$k) $k = ['pem' => ec_new()]; return $k; }); }
+function pushKey(): string { $j = ec_public_jwk(pushKeys()['pem']); return b64u("\x04" . b64d($j['x']) . b64d($j['y'])); }
+function pushHost(string $url): ?string {
+  global $cfg; $u = parse_url($url); $h = strtolower($u['host'] ?? ''); if ($h === '') return null;
+  $extra = array_filter(array_map('trim', explode(',', (string) (getenv('BPS_PUSH_HOSTS') ?: ($cfg['push_hosts'] ?? '')))));
+  if (in_array($h . (isset($u['port']) ? ':' . $u['port'] : ''), $extra, true)) return $u['scheme'] . '://' . $h . (isset($u['port']) ? ':' . $u['port'] : '');
+  if (($u['scheme'] ?? '') !== 'https' || isset($u['port']) || !preg_match('/(^|\.)(googleapis\.com|push\.apple\.com|mozilla\.com|notify\.windows\.com)$/', $h)) return null;   // only the real push services, so the server can never be pointed elsewhere
+  return 'https://' . $h;
+}
+function pushAll(array $levels): int {
+  if (!function_exists('curl_multi_init')) return 0; @set_time_limit(180);
+  $subs = get('push', []); $pem = pushKeys()['pem']; $pub = pushKey(); $jwt = []; $sent = 0; $gone = [];
+  $school = content(year())['content']['meta']['school']['email'] ?? 'school@example.sg';
+  $todo = array_filter($subs, fn($s) => !$levels || empty($s['lv']) || array_intersect($levels, $s['lv']));
+  foreach (array_chunk($todo, 40, true) as $batch) {
+    $mh = curl_multi_init(); $hs = [];
+    foreach ($batch as $id => $s) {
+      $aud = pushHost($s['e']); if (!$aud) { $gone[] = $id; continue; }
+      $jwt[$aud] ??= jws_sign(['typ' => 'JWT', 'alg' => 'ES256'], ['aud' => $aud, 'exp' => time() + 12 * 3600, 'sub' => 'mailto:' . $school], $pem);
+      $c = curl_init($s['e']); curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => '', CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_HTTPHEADER => ['TTL: 86400', 'Urgency: normal', 'Content-Length: 0', 'Authorization: vapid t=' . $jwt[$aud] . ', k=' . $pub]]);
+      curl_multi_add_handle($mh, $c); $hs[$id] = $c;
+    }
+    do { curl_multi_exec($mh, $run); if ($run) curl_multi_select($mh, 1); } while ($run);
+    foreach ($hs as $id => $c) { $code = (int) curl_getinfo($c, CURLINFO_RESPONSE_CODE); if ($code >= 200 && $code < 300) $sent++; elseif ($code === 404 || $code === 410) $gone[] = $id; curl_multi_remove_handle($mh, $c); curl_close($c); }
+    curl_multi_close($mh);
+  }
+  if ($gone) mutate('push', [], function (&$p) use ($gone) { foreach ($gone as $id) unset($p[$id]); });
+  return $sent;
+}
+function icsText(string $s): string { return str_replace(["\\", ';', ',', "\n"], ["\\\\", '\\;', '\\,', '\\n'], $s); }
 function liveUpdates(): array {
   $today = date('Y-m-d'); $o = [];
   foreach (get('updates', []) as $u) if ($u['status'] === 'published' && (empty($u['until']) || $u['until'] >= $today)) { unset($u['byId'], $u['note'], $u['status']); $o[] = $u; }
@@ -159,18 +201,18 @@ function liveUpdates(): array {
 boot();
 $r = preg_replace('/[^a-z.]/', '', $_GET['r'] ?? ''); $m = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($m !== 'GET' && $m !== 'POST') fail('Not allowed', 405);
-if ($m === 'POST' && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) fail('Send JSON', 415);
+if ($m === 'POST' && $r !== 'media.upload' && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) fail('Send JSON', 415);
 $need = fn(string $want) => $m === $want || fail('Not allowed', 405);
 
 switch ($r) {
 
 /* ===== what every parent's page asks for ===== */
 case 'state':
-  $c = content(); $day = date('Y-m-d');
+  $y = year(); $c = content($y); $day = date('Y-m-d');
   mutate('opens', [], function (&$o) use ($day) { $o[$day] = ($o[$day] ?? 0) + 1; if (count($o) > 120) $o = array_slice($o, -120, null, true); });
-  $set = settings(); if ($set['access'] === 'members' && is_file(SEED)) sealSeed();   // an upload may have put it back
+  $set = settings(); if ($set['access'] === 'members' && !sealed()) sealSeed();   // an upload may have put it back
   $pid = parentId(); $member = $set['access'] !== 'members' || isMember($pid);
-  $o = ['api' => API, 'v' => $c['v'], 'at' => $c['at'], 'auth' => ['singpass' => (bool) sp_cfg(), 'access' => $set['access'], 'in' => (bool) $pid, 'tag' => $pid ? substr(hash('sha256', 'tag' . $pid), 0, 10) : null, 'member' => $member, 'csrf' => $pid ? $_SESSION['pcsrf'] ?? null : null]];
+  $o = ['api' => API, 'year' => $y, 'years' => years(), 'v' => $c['v'], 'at' => $c['at'], 'auth' => ['push' => function_exists('curl_multi_init') ? pushKey() : null, 'singpass' => (bool) sp_cfg(), 'access' => $set['access'], 'in' => (bool) $pid, 'tag' => $pid ? substr(hash('sha256', 'tag' . $pid), 0, 10) : null, 'member' => $member, 'csrf' => $pid ? $_SESSION['pcsrf'] ?? null : null]];
   if ($pid) $o['mine'] = sendState(get('parents', [])[$pid]['state'] ?? null);
   if ($member) $o += ['content' => $c['content'], 'updates' => liveUpdates()];
   else { $mt = $c['content']['meta']; $o += ['content' => null, 'updates' => [], 'shell' => ['year' => $mt['year'], 'build' => $mt['build'], 'school' => $mt['school'], 'emergency' => $mt['emergency']]]; }
@@ -250,6 +292,45 @@ case 'sync.new': case 'sync.save': case 'sync':
   $ok = mutate('sync', [], function (&$all) use ($code, $b, $clean) { if (!isset($all[$code])) return false; $all[$code] = ['t' => time(), 'state' => $clean($b['state'] ?? [])]; return true; });
   $ok ? out(['ok' => true]) : fail('We could not find that code.', 404);
 
+/* ===== notifications on this device, and a calendar a phone can subscribe to ===== */
+case 'push.sub': case 'push.unsub':
+  $need('POST'); rate('push', 600, 3600); $b = body(); $e = str($b['endpoint'] ?? '', 600, true); $id = substr(hash('sha256', $e), 0, 24);
+  if ($r === 'push.unsub') { mutate('push', [], function (&$p) use ($id) { unset($p[$id]); }); out(['ok' => true]); }
+  if (!pushHost($e)) fail('This browser cannot receive notifications from the space.');
+  mutate('push', [], function (&$p) use ($id, $e, $b) { if (count($p) < 8000 || isset($p[$id])) $p[$id] = ['e' => $e, 'lv' => levels($b['levels'] ?? []), 't' => date('Y-m-d')]; });
+  out(['ok' => true]);
+case 'cal':
+  if (settings()['access'] === 'members') { http_response_code(403); header('Content-Type: text/plain; charset=utf-8'); echo 'The calendar is available inside the space.'; exit; }
+  $lv = levels(explode(',', (string) ($_GET['lv'] ?? ''))); $from = (int) date('Y') - (date('n') < 2 ? 1 : 0); $L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beatty Secondary School//Parents Space//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Beatty key dates' . ($lv ? ' (Sec ' . implode(', ', $lv) . ')' : ''), 'X-WR-TIMEZONE:Asia/Singapore', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
+  foreach (years() as $yy) { if ($yy < $from) continue; foreach (content($yy)['content']['events'] ?? [] as $ev) {
+    if ($lv && !empty($ev['lv']) && !array_intersect($lv, $ev['lv'])) continue; if (!preg_match('/^\d{4}-\d\d-\d\d$/', $ev['d'] ?? '')) continue;
+    $d = str_replace('-', '', $ev['d']); $L[] = 'BEGIN:VEVENT'; $L[] = 'UID:' . substr(hash('sha256', $ev['d'] . '|' . $ev['t']), 0, 20) . '@beatty-parents'; $L[] = 'DTSTAMP:' . gmdate('Ymd\\THis\\Z');
+    if (preg_match('/^\d\d:\d\d$/', $ev['tm'] ?? '') && empty($ev['e'])) { $L[] = 'DTSTART;TZID=Asia/Singapore:' . $d . 'T' . str_replace(':', '', $ev['tm']) . '00'; $te = preg_match('/^\d\d:\d\d$/', $ev['te'] ?? '') ? $ev['te'] : date('H:i', strtotime($ev['tm']) + 3600); $L[] = 'DTEND;TZID=Asia/Singapore:' . $d . 'T' . str_replace(':', '', $te) . '00'; }
+    else { $L[] = 'DTSTART;VALUE=DATE:' . $d; $L[] = 'DTEND;VALUE=DATE:' . date('Ymd', strtotime(($ev['e'] ?? $ev['d']) . ' +1 day')); }
+    $L[] = 'SUMMARY:' . icsText((string) $ev['t']); if (!empty($ev['n'])) $L[] = 'DESCRIPTION:' . icsText((string) $ev['n']); $L[] = 'END:VEVENT';
+  } }
+  $L[] = 'END:VCALENDAR'; header('Content-Type: text/calendar; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo implode("\r\n", $L) . "\r\n"; exit;
+
+/* ===== the library's files: video, infographic, document, interactive page ===== */
+case 'media.upload':
+  $need('POST'); $me = staff('leader'); $f = $_FILES['file'] ?? null;
+  if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK) fail(in_array($f['error'] ?? 0, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 'That file is larger than this server accepts. For a long video, put it on YouTube and paste the link.' : 'The file did not arrive. Please try again.');
+  $ext = strtolower(pathinfo((string) $f['name'], PATHINFO_EXTENSION)); if ($ext === 'jpeg') $ext = 'jpg'; if ($ext === 'htm') $ext = 'html';
+  $kinds = ['jpg' => 'image', 'png' => 'image', 'webp' => 'image', 'gif' => 'image', 'svg' => 'image', 'pdf' => 'pdf', 'mp4' => 'video', 'webm' => 'video', 'html' => 'html'];
+  if (!isset($kinds[$ext])) fail('That kind of file is not accepted. Use JPG, PNG, WEBP, GIF, SVG, PDF, MP4, WEBM or HTML.'); if ($f['size'] > 60 * 1048576) fail('That file is over 60 MB. For a long video, put it on YouTube and paste the link.');
+  $name = bin2hex(random_bytes(6)) . '.' . $ext; if (!@move_uploaded_file($f['tmp_name'], DATA . '/media/' . $name)) fail('The server could not keep the file.', 500);
+  audit('Added a file to the library: ' . str((string) $f['name'], 80), $me); out(['src' => 'api/media.php?f=' . $name, 'kind' => $kinds[$ext], 'name' => str((string) $f['name'], 120)]);
+case 'media':
+  $n = (string) ($_GET['f'] ?? ''); if (!preg_match('/^[a-f0-9]{12}\.(jpg|png|webp|gif|svg|pdf|mp4|webm|html)$/', $n, $mm) || !is_file($file = DATA . '/media/' . $n)) { http_response_code(404); exit; }
+  if (settings()['access'] === 'members' && !isMember(parentId())) { http_response_code(403); exit; }
+  $types = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml', 'pdf' => 'application/pdf', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'html' => 'text/html; charset=utf-8'];
+  header('Content-Type: ' . $types[$mm[1]]); header('Cache-Control: private, max-age=86400'); header('Accept-Ranges: bytes');
+  /* An uploaded page or drawing may run its own scripts, but walled off: it can never read this site's sessions or data. */
+  if ($mm[1] === 'html' || $mm[1] === 'svg') header("Content-Security-Policy: sandbox allow-scripts allow-popups; default-src 'self' 'unsafe-inline' data: blob: https:");
+  $size = filesize($file); $a = 0; $z = $size - 1;
+  if (preg_match('/^bytes=(\d*)-(\d*)$/', $_SERVER['HTTP_RANGE'] ?? '', $rg) && ($rg[1] !== '' || $rg[2] !== '')) { if ($rg[1] === '') { $a = max(0, $size - (int) $rg[2]); } else { $a = (int) $rg[1]; if ($rg[2] !== '') $z = min($z, (int) $rg[2]); } if ($a > $z) { http_response_code(416); header("Content-Range: bytes */$size"); exit; } http_response_code(206); header("Content-Range: bytes $a-$z/$size"); }
+  header('Content-Length: ' . ($z - $a + 1)); if ($m === 'HEAD') exit; $h = fopen($file, 'rb'); fseek($h, $a); $left = $z - $a + 1; while ($left > 0 && !feof($h)) { $chunk = fread($h, (int) min(262144, $left)); echo $chunk; $left -= strlen($chunk); flush(); } exit;
+
 /* ===== anonymous signals back to the school ===== */
 case 'noted':
   $need('POST'); rate('noted', 2000, 3600); $b = body(); $id = str($b['id'] ?? '', 40, true); $anon = substr(hash('sha256', str($b['anon'] ?? '', 64, true)), 0, 12); $on = !empty($b['on']);
@@ -257,7 +338,7 @@ case 'noted':
   out(['ok' => true]);
 case 'pulse':
   $need('POST'); rate('pulse', 200, 86400); $b = body(); $score = (int) ($b['score'] ?? 0); if ($score < 1 || $score > 3) fail('Bad request');
-  mutate('pulse', [], function (&$p) use ($b, $score) { array_unshift($p, ['at' => date('Y-m-d'), 'term' => (int) ($b['term'] ?? 0), 'score' => $score, 'note' => str($b['note'] ?? '', 280)]); $p = array_slice($p, 0, 3000); });
+  mutate('pulse', [], function (&$p) use ($b, $score) { array_unshift($p, ['at' => date('Y-m-d'), 'y' => (int) ($b['y'] ?? 0), 'term' => (int) ($b['term'] ?? 0), 'score' => $score, 'note' => str($b['note'] ?? '', 280)]); $p = array_slice($p, 0, 3000); });
   out(['ok' => true]);
 
 /* ===== staff: signing in ===== */
@@ -290,12 +371,12 @@ case 'password':
 
 /* ===== staff: everything the Studio shows ===== */
 case 'staff':
-  $me = staff(); $lead = $me['role'] === 'leader'; $c = content();
+  $me = staff(); $lead = $me['role'] === 'leader'; $y = year(); $c = content($y);
   $ups = array_values(array_filter(get('updates', []), fn($u) => $lead || $u['byId'] === $me['id']));
-  $o = ['user' => pub($me), 'singpass' => ['on' => (bool) sp_cfg(), 'password' => passwords()], 'v' => $c['v'], 'at' => $c['at'], 'by' => $c['by'], 'content' => $c['content'], 'updates' => $ups];
+  $o = ['user' => pub($me), 'singpass' => ['on' => (bool) sp_cfg(), 'password' => passwords()], 'year' => $y, 'years' => years(), 'v' => $c['v'], 'at' => $c['at'], 'by' => $c['by'], 'content' => $c['content'], 'updates' => $ups];
   if ($lead) {
     $noted = array_map('count', get('noted', [])); $pulse = get('pulse', []);
-    $o += ['users' => array_map('pub', get('users', [])), 'versions' => get('versions', []), 'audit' => array_slice(get('audit', []), 0, 60),
+    $o += ['users' => array_map('pub', get('users', [])), 'versions' => get("versions-$y", []), 'pushsubs' => count(get('push', [])), 'audit' => array_slice(get('audit', []), 0, 60),
       'insights' => ['opens' => array_slice(get('opens', []), -30, null, true), 'noted' => $noted, 'pulse' => array_slice($pulse, 0, 200), 'synced' => count(get('sync', []))]];
     $set = settings(); $ps = get('parents', []); $spc = sp_cfg();
     $o['insights'] += ['accounts' => count($ps), 'members' => count(array_filter($ps, fn($p) => ($p['epoch'] ?? 0) === $set['epoch']))];
@@ -308,19 +389,19 @@ case 'staff':
 case 'content.publish':
   $need('POST'); $me = staff('leader'); $b = body(); $new = $b['content'] ?? null;
   if (!is_array($new) || !is_array($new['terms'] ?? null) || !is_array($new['events'] ?? null) || !is_array($new['meta'] ?? null) || count($new['terms']) < 1) fail('That content is incomplete, so it was not published.');
-  $base = (int) ($b['base'] ?? -1);
-  $res = mutate('content', null, function (&$c) use ($new, $me, $b, $base) {
-    $cur = $c ?: content(); if ($base !== (int) $cur['v']) return ['clash' => $cur['by']];
-    put('versions/v' . $cur['v'], $cur);
+  $base = (int) ($b['base'] ?? -1); $y = (int) ($new['meta']['year'] ?? 0); if ($y < 2020 || $y > 2100) fail('That content does not say which year it is for.');
+  $res = mutate("content-$y", null, function (&$c) use ($new, $me, $b, $base, $y) {
+    $cur = $c ?: (in_array($y, years(), true) ? content($y) : ['v' => 0, 'by' => 'nobody']); if ($base !== (int) $cur['v']) return ['clash' => $cur['by']];
+    if (isset($cur['content'])) put("versions/$y-v" . $cur['v'], $cur);
     $new['meta']['updated'] = date('Y-m-d');
     $c = ['v' => $cur['v'] + 1, 'at' => date('c'), 'by' => $me['name'], 'note' => str($b['note'] ?? '', 200), 'content' => $new]; return ['v' => $c['v']];
   });
   if (isset($res['clash'])) fail($res['clash'] . ' published a newer version while you were editing. Reload to see it, then make your change again.', 409);
-  $c = get('content');
-  mutate('versions', [], function (&$vs) use ($c) { array_unshift($vs, ['v' => $c['v'], 'at' => $c['at'], 'by' => $c['by'], 'note' => $c['note']]); foreach (array_slice($vs, 40) as $old) @unlink(path('versions/v' . $old['v'])); $vs = array_slice($vs, 0, 40); });
-  audit('Published content, version ' . $c['v'] . ($c['note'] ? ': ' . $c['note'] : ''), $me); out(['v' => $c['v'], 'at' => $c['at']]);
+  $c = get("content-$y");
+  mutate("versions-$y", [], function (&$vs) use ($c, $y) { array_unshift($vs, ['v' => $c['v'], 'at' => $c['at'], 'by' => $c['by'], 'note' => $c['note']]); foreach (array_slice($vs, 40) as $old) @unlink(path("versions/$y-v" . $old['v'])); $vs = array_slice($vs, 0, 40); });
+  audit("Published $y content, version " . $c['v'] . ($c['note'] ? ': ' . $c['note'] : ''), $me); out(['v' => $c['v'], 'at' => $c['at']]);
 case 'content.version':
-  $me = staff('leader'); $v = (int) ($_GET['v'] ?? -1); $c = get('versions/v' . $v); if (!$c) fail('That version is no longer kept.', 404); out($c);
+  $me = staff('leader'); $v = (int) ($_GET['v'] ?? -1); $y = year(); $c = get("versions/$y-v" . $v); if (!$c) fail('That version is no longer kept.', 404); out($c);
 
 /* ===== staff: updates and community voices ===== */
 case 'update.save':
@@ -339,6 +420,7 @@ case 'update.save':
     $u['status'] = $want; if ($i === null) array_unshift($all, $u); else $all[$i] = $u; return ['update' => $u];
   });
   if (isset($res['error'])) fail($res['error'], 403);
+  if ($lead && $want === 'published' && !empty($b['notify'])) { $res['notified'] = pushAll($res['update']['levels']); audit('Notified ' . $res['notified'] . ' devices: ' . $res['update']['title'], $me); }
   audit(ucfirst($want) . ' update: ' . $res['update']['title'], $me); out($res);
 case 'update.delete':
   $need('POST'); $me = staff(); $id = str(body()['id'] ?? '', 20);

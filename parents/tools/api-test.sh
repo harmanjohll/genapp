@@ -28,4 +28,28 @@ SC=$(curl -s -X POST -H "$J" "$A?r=sync.new" -d '{"state":{"levels":[2]}}'); COD
 ok "sync code round trip"        "$(curl -s "$A?r=sync&code=$CODE")" '"levels":\[2\]'
 ok "unknown code refused"        "$(curl -s "$A?r=sync&code=not-a-real-code-00000")" 'error'
 ok "data folder is closed"       "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORT/api/data/users.php")" '404'
+# years, library files, calendar, notifications
+ok "every year is listed"        "$(curl -s "$A?r=state")" '"years":\[2026,2027\]'
+ok "a year can be asked for"     "$(curl -s "$A?r=state&y=2027")" '"frame":"REACH"'
+ok "one year's publish leaves the other" "$(curl -s "$A?r=state&y=2027")" '"v":0'
+printf '<h1>hi</h1><script>document.title=1</script>' > "$T/a.html"; printf '%%PDF-1.4 test' > "$T/a.pdf"; printf 'MZ' > "$T/a.exe"
+UP=$(curl -s -b $CJ -H "X-CSRF: $CS" -F "file=@$T/a.html" "$A?r=media.upload"); ok "leader uploads a page" "$UP" '"kind":"html"'
+SRC=$(echo "$UP" | sed 's/.*"src":"\([^"]*\)".*/\1/' | sed 's/\\//g')
+ok "an uploaded page is sandboxed" "$(curl -s -D - -o /dev/null "http://localhost:$PORT/$SRC")" 'Content-Security-Policy: sandbox'
+ok "uploads are not served raw"  "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORT/api/data/media/$(basename "${SRC#*f=}")")" '404'
+ok "other file types refused"    "$(curl -s -b $CJ -H "X-CSRF: $CS" -F "file=@$T/a.exe" "$A?r=media.upload")" 'error'
+ok "upload without sign in refused" "$(curl -s -F "file=@$T/a.pdf" "$A?r=media.upload")" 'error'
+ok "path tricks refused"         "$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$PORT/api/media.php?f=../users.php")" '404'
+CAL=$(curl -s "http://localhost:$PORT/api/calendar.php?lv=1"); ok "calendar feed" "$CAL" 'BEGIN:VEVENT'; ok "calendar carries next year" "$CAL" 'DTSTART;VALUE=DATE:2027'
+ok "push needs a real push service" "$(curl -s -X POST -H "$J" "$A?r=push.sub" -d '{"endpoint":"https://example.com/x"}')" 'error'
+ok "push key is offered"         "$(curl -s "$A?r=state")" '"push":"B'
+kill $PID; mkdir "$T/fake"; printf '<?php file_put_contents(getenv("LOG"), ($_SERVER["HTTP_AUTHORIZATION"] ?? "none") . " " . $_SERVER["REQUEST_URI"] . "\\n", FILE_APPEND); http_response_code($_SERVER["REQUEST_URI"] === "/gone" ? 410 : 201);' > "$T/fake/r.php"
+LOG="$T/push.log" php -S localhost:8793 "$T/fake/r.php" >/dev/null 2>&1 & P2=$!
+BPS_PUSH_HOSTS=localhost:8793 BPS_DATA="$T/data" PHP_CLI_SERVER_WORKERS=2 php -S localhost:$PORT -t . >/dev/null 2>&1 & PID=$!; trap 'kill $PID $P2 2>/dev/null; rm -rf "$T"' EXIT; sleep 1
+curl -s -X POST -H "$J" "$A?r=push.sub" -d '{"endpoint":"http://localhost:8793/sec1","levels":[1]}' >/dev/null; curl -s -X POST -H "$J" "$A?r=push.sub" -d '{"endpoint":"http://localhost:8793/sec4","levels":[4]}' >/dev/null; curl -s -X POST -H "$J" "$A?r=push.sub" -d '{"endpoint":"http://localhost:8793/gone"}' >/dev/null
+ok "notify reaches the right devices" "$(curl -s -b $CJ -X POST -H "$J" -H "X-CSRF: $CS" "$A?r=update.save" -d '{"title":"Sec 1 note","body":["Hi"],"levels":[1],"status":"published","notify":true}')" '"notified":1'
+ok "the nudge is signed, and empty" "$(cat "$T/push.log")" 'vapid t=ey.* /sec1'
+ok "other levels are left alone" "$(grep -c sec4 "$T/push.log")" '^0$'
+ok "dead devices are dropped"    "$(curl -s -b $CJ "$A?r=staff")" '"pushsubs":2'
+ok "publishing without notify sends nothing" "$(curl -s -b $CJ -X POST -H "$J" -H "X-CSRF: $CS" "$A?r=update.save" -d '{"title":"Quiet","body":["Hi"],"status":"published"}' | grep -c notified)" '^0$'
 [ $bad = 0 ] && echo "PASS" || { echo "FAILED"; exit 1; }

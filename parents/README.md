@@ -7,7 +7,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## How it is put together
 | File | What it does |
 | --- | --- |
-| `content/2026.json` | Everything a parent reads: terms, messages, notices, dates, quick answers, topics, voices. The only file that changes during the year |
+| `content/<year>.json` | Everything a parent reads for one school year: theme and its letters, terms, messages, notices, dates, quick answers, topics, voices, library. `content/years.json` lists the years |
 | `index.html`, `app.css`, `app.js` | The page. No build step, no sign in, no tracking. A parent's level and ticks stay on their own device |
 | `studio.html`, `studio.js` | The Studio. With the server: sign in, roles, updates with approval, publishing with history, people, insights. Without it: edit, preview, download the content file |
 | `api/singpass.php`, `api/callback.php`, `api/jwks.php` | Sign in with Singpass, written without libraries, and the two addresses Singpass needs |
@@ -25,9 +25,17 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 - Content comes from the school's own letters and term guides. Do not invent a date, a name or a link; leave it out and ask.
 - HEART colours and the stave come from the school's 2026 deck. Navy, yellow and red stay the base.
 
+## Still to come from the school, for 2027
+
+- What each letter of REACH stands for, the question it asks, and the theme line. Until then the letters show "To come". The letter to term mapping (R, E, A and C, H) is a placeholder.
+- The principal's four messages for 2027 are drafts in his voice, with no school facts in them. Review before the year opens.
+- Term dates are from the MOE school calendar as reported by third party sites. Confirm against moe.gov.sg, then add school dates.
+- Quick answers and Good to know were carried from 2026 with the dated lines removed. Review each for 2027.
+
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 0.5 | 18 December 2026 | Built around the parent's visit. One content file per school year, with the year's five letter frame read from the file: HEART is 2026, REACH is 2027 (placeholders until the school supplies the words). The space moves to the new year by itself once the last term closes, and the year before stays to look back on. A Library for every format: video, infographic, interactive page, document, link, sorted by what a parent wants to do. Notifications a parent turns on for a device, and a calendar feed a phone can subscribe to. Studio gains years, the theme, the Library with uploads, term dates, and a notify option |
 | 0.4 | 17 December 2026 | An independent audit and its fifteen fixes: ticks now persist for signed in parents, nobody is locked out when Singpass is switched on, a full disk cannot damage a data file, sessions end on a changed role or link, shared addresses are not throttled together, the content file is moved out of reach in members mode. Singpass is offered on the open page |
 | 0.3 | 17 December 2026 | Access via Singpass, for parents and staff, with only a keyed hash kept. Staff join by a one time invitation link. School leaders choose who may read: anyone, or Beatty parents only (Singpass plus a parents' code). An audit pass: refused changes no longer write, safer cookies and links, a content security policy |
 | 0.2 | 17 December 2026 | The server and what it allows: staff sign in with roles, updates and an urgent banner, approval for PSG and alumni pieces, publishing with history, anonymous insights. For parents: My space, saved dates, a code to carry choices between devices, a usefulness pulse, home screen install and offline reading |
