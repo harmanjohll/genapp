@@ -27,7 +27,7 @@ ok(new Set(ids).size === ids.length, 'duplicate ids');
 // House style: no hyphens or dashes in anything a parent reads.
 const walk = (v, path) => {
   if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v) && !/^https?:/.test(v))) bad.push(`house style, ${path}: "${v.slice(0, 70)}"`); }
-  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url'].includes(k)) walk(w, `${path}/${k}`);
+  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image'].includes(k)) walk(w, `${path}/${k}`);
 };
 walk(C, '');
 if (bad.length) { console.log(`FAIL ${file}\n` + bad.join('\n')); fail = true; continue; }

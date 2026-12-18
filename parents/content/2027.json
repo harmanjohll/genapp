@@ -43,7 +43,11 @@
     "name": "The stardust and nebulae",
     "text": "They remind us that we are made of stardust, with all we need already within us; connections spark from within and with others, and new possibilities take shape."
    }
-  ]
+  ],
+  "emblem": {
+   "image": "media/2027/theme.webp",
+   "alt": "A golden hive made of Möbius strips rising from a nebula, with bees around it, between the words Deepening Connections and Inspiring Possibilities"
+  }
  },
  "heart": [
   {
@@ -731,5 +735,29 @@
   }
  ],
  "voices": [],
- "library": []
+ "library": [
+  {
+   "title": "Our 2027 theme, in motion",
+   "kind": "html",
+   "src": "media/2027/theme-animation.html",
+   "for": "know",
+   "term": 1,
+   "note": "Light travels the Möbius hive, stars spark, and the bees take flight. Twelve seconds, on a loop."
+  },
+  {
+   "title": "Deepening Connections, Inspiring Possibilities",
+   "kind": "image",
+   "src": "media/2027/theme.webp",
+   "for": "know",
+   "note": "The emblem for our 74th year: seven large bees and four small ones."
+  },
+  {
+   "title": "Welcome to Beatty 2027",
+   "kind": "html",
+   "src": "media/2027/welcome-assembly.html",
+   "for": "child",
+   "term": 1,
+   "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them."
+  }
+ ]
 }
