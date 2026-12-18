@@ -4,8 +4,8 @@
   "build": "0.5",
   "updated": "2026-12-18",
   "theme": [
-   "REACH",
-   "The full theme will be shared as the year begins"
+   "Deepening Connections",
+   "Inspiring Possibilities"
   ],
   "school": {
    "name": "Beatty Secondary School",
@@ -29,48 +29,170 @@
   },
   "emergency": "Phones are stowed during the school day. Call the General Office and we will connect you to your child as soon as possible.",
   "frame": "REACH",
-  "note": "This is an early view of 2027. Term dates follow the MOE school calendar; school dates and the meaning of REACH will be added as they are confirmed."
+  "note": "This is an early view of 2027. Term dates follow the MOE school calendar; school dates will be added as they are confirmed.",
+  "symbols": [
+   {
+    "name": "The Möbius hive",
+    "text": "One continuous surface, with no inside and no outside. Rising as one hive, every connection runs through the whole of who we are."
+   },
+   {
+    "name": "The seven large bees and four smaller ones",
+    "text": "They mark our 74th year: each Beattyian at work, carrying what we learn from one to another."
+   },
+   {
+    "name": "The stardust and nebulae",
+    "text": "They remind us that we are made of stardust, with all we need already within us; connections spark from within and with others, and new possibilities take shape."
+   }
+  ],
+  "emblem": {
+   "image": "media/2027/theme.webp",
+   "alt": "A golden hive made of Möbius strips rising from a nebula, with bees around it, between the words Deepening Connections and Inspiring Possibilities"
+  }
  },
  "heart": [
   {
    "k": "R",
-   "word": "",
-   "q": "",
+   "word": "Root",
+   "q": "What keeps you grounded?",
    "term": 1,
-   "lede": "The word for this letter, and the question it asks of our Beattyians, will be shared here as the year unfolds.",
-   "threads": []
+   "lede": "Honour roots us in who we are and where we come from. The hive is our home.",
+   "threads": [
+    {
+     "name": "Know",
+     "head": "Know where you come from.",
+     "lines": [
+      "Your family, your stories, the values you were raised with.",
+      "Be honest about what shapes you, and what you want to keep."
+     ],
+     "close": "Exercise mindfulness."
+    },
+    {
+     "name": "Grow",
+     "head": "Grow from it.",
+     "lines": [
+      "Roots are not walls. Draw strength from where you started, then stretch.",
+      "Small steps, every day, even when it is hard."
+     ],
+     "close": "Exercise discipline and resilience."
+    },
+    {
+     "name": "Sow",
+     "head": "Sow what you stand for.",
+     "lines": [
+      "What you do here takes root in others. Be the senior you wished you had.",
+      "Leave Beatty better than you found it."
+     ],
+     "close": "Exercise empathy."
+    }
+   ]
   },
   {
    "k": "E",
-   "word": "",
-   "q": "",
+   "word": "Explore",
+   "q": "What are you curious enough to try?",
    "term": 2,
-   "lede": "The word for this letter, and the question it asks of our Beattyians, will be shared here as the year unfolds.",
-   "threads": []
+   "lede": "Engagement sends us out to explore. The bees fly out to discover.",
+   "threads": [
+    {
+     "name": "Know",
+     "head": "Know what sparks you.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Grow",
+     "head": "Grow by trying.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Sow",
+     "head": "Sow what you find.",
+     "lines": [],
+     "close": ""
+    }
+   ]
   },
   {
    "k": "A",
-   "word": "",
-   "q": "",
+   "word": "Aspire",
+   "q": "What are you reaching for?",
    "term": 3,
-   "lede": "The word for this letter, and the question it asks of our Beattyians, will be shared here as the year unfolds.",
-   "threads": []
+   "lede": "Affinity lifts us to aspire, for ourselves and for one another. The stars draw us upward.",
+   "threads": [
+    {
+     "name": "Know",
+     "head": "Know what you want.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Grow",
+     "head": "Grow towards it.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Sow",
+     "head": "Sow belief in others.",
+     "lines": [],
+     "close": ""
+    }
+   ]
   },
   {
    "k": "C",
-   "word": "",
-   "q": "",
+   "word": "Connect",
+   "q": "Who will you go deeper with?",
    "term": 3,
-   "lede": "The word for this letter, and the question it asks of our Beattyians, will be shared here as the year unfolds.",
-   "threads": []
+   "lede": "Relatedness deepens how we connect. The Möbius strip joins us as one.",
+   "threads": [
+    {
+     "name": "Know",
+     "head": "Know people: listen first.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Grow",
+     "head": "Grow the bond.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Sow",
+     "head": "Sow care.",
+     "lines": [],
+     "close": ""
+    }
+   ]
   },
   {
    "k": "H",
-   "word": "",
-   "q": "",
+   "word": "Hope",
+   "q": "What will you help make possible?",
    "term": 4,
-   "lede": "The word for this letter, and the question it asks of our Beattyians, will be shared here as the year unfolds.",
-   "threads": []
+   "lede": "Transformation gives us reason to hope. The nebulae are where new stars are born.",
+   "threads": [
+    {
+     "name": "Know",
+     "head": "Know what’s worth hoping for.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Grow",
+     "head": "Grow it when it’s hard.",
+     "lines": [],
+     "close": ""
+    },
+    {
+     "name": "Sow",
+     "head": "Sow hope where it’s thin.",
+     "lines": [],
+     "close": ""
+    }
+   ]
   }
  ],
  "dream": [
@@ -90,11 +212,11 @@
    "focus": [
     "R"
    ],
-   "summary": "We begin well: routines, goals, and a strong start to the year.",
+   "summary": "We root: knowing where we come from, growing from it, and starting the year well.",
    "message": [
     "We warmly welcome our Secondary 1 students and their families to the Beatty family, and welcome back our Secondary 2 to 5 students to a new school year.",
-    "In 2026, HEART gave us a common language: Honour, Engagement, Affinity, Relatedness and Transformation. This year, we build on it with REACH. I will share what each letter asks of our Beattyians as the terms unfold, and what it could look like at home.",
-    "The first weeks set the tone. Routines, sleep, and how each day begins matter more than we often think. I encourage you to help your child start right, and to ask about the goals they are setting for themselves.",
+    "Our theme this year is Deepening Connections, Inspiring Possibilities. It grows out of 2026, when HEART gave us a common language. This year we REACH: to Root, to Explore, to Aspire, to Connect and to Hope. Each picks up where a HEART value left off, and we begin with Root: Honour roots us in who we are and where we come from.",
+    "The first weeks set the tone. Routines, sleep, and how each day begins matter more than we often think. I encourage you to help your child start right, and to ask them what keeps them grounded: their family, their stories, and the values they were raised with.",
     "This space keeps the year in one place for you. Parents Gateway remains where letters, consent forms and notifications reach you. Thank you for your partnership."
    ],
    "actions": [
@@ -120,6 +242,7 @@
     }
    ],
    "ask": [
+    "What keeps you grounded?",
     "What is one goal you have set for yourself this year?",
     "What would a good start look like for you this term?",
     "Who would you like to get to know better?"
@@ -134,7 +257,7 @@
    "focus": [
     "E"
    ],
-   "summary": "We sustain what we started: attendance, time, and steady effort.",
+   "summary": "We explore: trying what sparks our curiosity, and sustaining steady effort.",
    "message": [
     "Thank you for your partnership through Term 1.",
     "Term 2 is where consistency counts. The novelty of a new year has passed, and what remains is habit: attending well, managing time, and giving steady effort to learning and to one another.",
@@ -152,6 +275,7 @@
     }
    ],
    "ask": [
+    "What are you curious enough to try?",
     "What is going well for you in school right now?",
     "What is proving difficult, and who can you turn to?",
     "How are you planning your time this week?"
@@ -167,7 +291,7 @@
     "A",
     "C"
    ],
-   "summary": "We stretch: beyond the familiar, and towards one another.",
+   "summary": "We aspire and connect: reaching higher, for ourselves and for one another.",
    "message": [
     "Welcome back to Semester 2. I hope the June break gave your family time to rest and to reconnect.",
     "The second half of the year asks more of our Beattyians. For our graduating students, the national examinations draw near. For every student, it is a time to stretch beyond what is familiar: in learning, in friendships, and in service to others.",
@@ -188,6 +312,8 @@
     }
    ],
    "ask": [
+    "What are you reaching for?",
+    "Who will you go deeper with?",
     "What would you like to do better in the second half of the year?",
     "Who did you help this week, and who helped you?",
     "What are you looking forward to?"
@@ -202,7 +328,7 @@
    "focus": [
     "H"
    ],
-   "summary": "We finish well: honest effort, calm, and care for one another.",
+   "summary": "We hope: finishing well, with honest effort, calm, and care for one another.",
    "message": [
     "We enter the final term of the year. Let us finish well.",
     "Assessments matter, and so does how our Beattyians carry themselves through them: with honest effort, with calm, and with care for one another. Please help your child keep a steady routine, and remind them that their worth is not a grade.",
@@ -219,6 +345,7 @@
     }
    ],
    "ask": [
+    "What will you help make possible?",
     "What is one way you have grown since January?",
     "How are you feeling about the assessments ahead, and what helps you stay calm?",
     "What will you carry into next year?"
@@ -608,5 +735,29 @@
   }
  ],
  "voices": [],
- "library": []
+ "library": [
+  {
+   "title": "Our 2027 theme, in motion",
+   "kind": "html",
+   "src": "media/2027/theme-animation.html",
+   "for": "know",
+   "term": 1,
+   "note": "Light travels the Möbius hive, stars spark, and the bees take flight. Twelve seconds, on a loop."
+  },
+  {
+   "title": "Deepening Connections, Inspiring Possibilities",
+   "kind": "image",
+   "src": "media/2027/theme.webp",
+   "for": "know",
+   "note": "The emblem for our 74th year: seven large bees and four small ones."
+  },
+  {
+   "title": "Welcome to Beatty 2027",
+   "kind": "html",
+   "src": "media/2027/welcome-assembly.html",
+   "for": "child",
+   "term": 1,
+   "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them."
+  }
+ ]
 }

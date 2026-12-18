@@ -68,7 +68,7 @@ function field(x, [k, label, type], i) {
   return `<label>${label}<input type="${type || 'text'}" data-i="${i}" data-k="${k}" value="${esc(v)}"></label>`;
 }
 function styleFlags() {
-  const bad = []; const walk = v => { if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v) && !/^https?:/.test(v))) bad.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => ['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url'].includes(k) || walk(w)); };
+  const bad = []; const walk = v => { if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v) && !/^https?:/.test(v))) bad.push(v.slice(0, 60)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => ['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image'].includes(k) || walk(w)); };
   walk(C); return bad;
 }
 const dirty = () => live && D && JSON.stringify(C) !== JSON.stringify(D.content);
