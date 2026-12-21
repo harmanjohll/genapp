@@ -581,3 +581,51 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gart .spin{transform-origin:180px 52px;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.guide .gsec[data-study],.gstat{opacity:1;transform:none;transition:none}.gico path{stroke-dashoffset:0}.gico,.gflow i,.gsteps::after,.gart *{animation:none!important}.gstat circle+circle{stroke-dashoffset:calc(100 - var(--p));transition:none}}
 @media print{.guide .gsec[data-study],.gstat{opacity:1;transform:none}.gico path{stroke-dashoffset:0}.gart{display:none}}
+
+/* ---------- build 1.0: the crest leads, what to do comes first, the theme sits lower ---------- */
+.brand-mark img{height:36px;width:auto;display:block}
+.mast{background:#fff;border-bottom:1px solid var(--line)}
+.mast-in{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center;padding-top:20px;padding-bottom:16px}
+.mast .crest{width:62px;height:auto;display:block}
+.mast .eyebrow{color:var(--mute);margin:0 0 2px}
+.mast h1{font-size:clamp(1.7rem,7vw,2.3rem)}
+.mast h1 i{font-style:normal;font-weight:400;color:var(--mute);font-size:.6em}
+.mast .status{color:var(--mute);margin:4px 0 0;font-size:.9rem}
+.pgline{grid-column:1/-1;margin:10px 0 0;padding:10px 14px;background:var(--soft);border-left:5px solid var(--yellow);border-radius:10px;font-size:.93rem;color:var(--ink)}
+.mast .termpick{grid-column:1/-1;margin-top:10px}
+.mast .termpick button{background:var(--soft);color:var(--mute)}
+.mast .termpick button b{color:var(--navy)}
+.mast .termpick button:hover{background:var(--line)}
+.mast .termpick button[aria-selected=true]{background:var(--navy);color:rgba(255,255,255,.82);transform:none}
+.mast .termpick button[aria-selected=true] b{color:#fff}
+.levelbar{position:static;padding:10px 0 6px}
+.levelbar .levels{flex-wrap:wrap;overflow:visible}
+.levels .chip{padding:6px 11px}
+.hero.lower{margin-top:36px}
+.hero .h1{color:#fff;font-size:clamp(2.1rem,9vw,3.4rem);letter-spacing:-.01em}
+.hero .h1 .cap{color:var(--capc);display:inline-block;animation:cap .9s var(--ease) both;animation-delay:calc(var(--i,0)*120ms + 150ms)}
+.hero .h1 em{font-weight:400;font-size:.55em;opacity:.8;padding:0 .15em}
+.hero .more{color:var(--yellow);font-weight:700;white-space:nowrap}
+.lt,.post{--vc:var(--navy)}
+.post{padding:16px 18px;margin-bottom:12px;border-left:5px solid var(--vc)}
+.post>small{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--mute);font-size:.8rem;font-weight:700;margin-bottom:6px}
+.post h3{font-size:1.15rem;margin-bottom:6px}
+.post p{color:var(--mute)}
+.post .by{font-size:.88rem;margin-bottom:6px}
+.post .hint{margin:10px 0 0}
+.p-newsletter{--vc:#3F7563}.p-notice{--vc:#EC3237}.p-message{--vc:#96720F}
+.calsub{padding:16px 18px;margin:14px 0 4px}
+.calsub h3{font-size:1.1rem;margin-bottom:4px}
+.calsub p{color:var(--mute);font-size:.93rem}
+.calsub .btn{margin:2px 6px 4px 0}
+a.search.fake{display:flex;align-items:center;gap:10px;text-decoration:none;border:2px solid var(--navy);border-radius:99px;background:#fff;padding:13px 18px;color:#6d7188;box-shadow:var(--shadow);margin:14px 0 6px}
+a.search.fake svg{position:static;translate:none;flex:none}
+.gloss{margin:0}
+.gloss div{padding:11px 4px;border-bottom:1px solid var(--line)}
+.gloss dt{font-weight:700;color:var(--navy)}
+.gloss dd{margin:2px 0 0;color:var(--mute)}
+details.study summary{cursor:pointer;font-family:var(--serif);font-weight:700;color:var(--navy);font-size:1.05rem}
+details.study[open] summary{margin-bottom:10px}
+.libcard small .newtag{margin-left:4px}
+@media print{.mast .termpick{display:none}}
+.chips{flex-wrap:wrap;overflow:visible}

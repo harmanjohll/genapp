@@ -33,6 +33,16 @@ const ICON = {
 
 let C, today, cur, U = [], API = false, AUTH = {}, SHELL = null, YEARS = [], FRAME = '';
 let seenAt = store.get('seen', 0);
+/* What is new since the last visit: the device remembers the day it was last here, nothing more. */
+const nowIso = iso(new Date());
+let visit = store.get('visit', null);
+if (!visit || typeof visit.last !== 'string') visit = { last: nowIso, prev: iso(new Date(Date.now() - 14 * 864e5)) };
+else if (visit.last !== nowIso) visit = { last: nowIso, prev: visit.last };
+store.set('visit', visit);
+const okDay = s => /^\d{4}-\d\d-\d\d$/.test(s || '');
+const fresh = d => okDay(d) && d >= visit.prev && D(d) <= today;
+/* An item may carry a first day (from) and a last day (until). Outside them it is not shown. */
+const inWin = x => (!okDay(x.from) || D(x.from) <= today) && (!okDay(x.until) || D(x.until) >= today);
 const evKey = e => e.d + '|' + e.t;
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
 /* What a device or the server hands back is shaped before it is trusted or drawn. */
@@ -74,7 +84,7 @@ function rel(ev) {
   if (b < today) return ['past', 'Done'];
   if (a <= today) return ['live', +a === +b ? 'Today' : 'On now'];
   const n = days(today, a);
-  return ['up', n === 1 ? 'Tomorrow' : n < 14 ? `In ${n} days` : n < 60 ? `In ${Math.round(n / 7)} weeks` : `In ${Math.round(n / 30)} months`];
+  return ['up', n === 1 ? 'Tomorrow' : n <= 14 ? `In ${n} days` : ''];
 }
 
 /* ---------- pieces ---------- */
@@ -83,7 +93,7 @@ const sec = (i, kicker, title, sub, body, cls = '') =>
 
 function levelBar() {
   const b = (v, l) => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${v === 0 ? !S.levels.length : S.levels.includes(v)}">${l}</button>`;
-  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span>My child is in</span>${[1, 2, 3, 4, 5].map(n => b(n, 'Sec ' + n)).join('')}${b(0, 'All levels')}</div></div></div>`;
+  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span>${S.levels.length ? 'Showing' : 'My child is in'}</span>${[1, 2, 3, 4, 5].map(n => b(n, 'Sec ' + n)).join('')}${b(0, 'All')}</div></div></div>`;
 }
 
 function stave(sel) {
@@ -121,7 +131,7 @@ function stave(sel) {
 /* A year whose emblem is a picture, not a score: the school's own artwork, moving, with the still beneath it while it loads. */
 function emblemHero() {
   const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = safeSrc(e.animation);
-  return `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no"></iframe>` : ''}</div></div>`;
+  return `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe>` : ''}</div></div>`;
 }
 function waves() {
   cancelAnimationFrame(raf);
@@ -140,22 +150,33 @@ function waves() {
   raf = requestAnimationFrame(loop);
 }
 
-function hero(t) {
-  const hs = t.focus.map(letter), w = cur, isNow = w.kind === 'in' && w.t.id === t.id;
-  const title = hs.map((h, i) => `<span class="cap" style="--capc:${HC[h.k][1]};--i:${i}">${h.k}</span>${esc((h.word || '').slice(1))}`).join(' <em>and</em> ') + (hs.some(h => !h.word) ? ` <em>of ${esc(FRAME)}</em>` : '');
-  let status;
+/* The top of the home page: the crest, the day, and the one line on Parents Gateway. */
+function mast(t) {
+  const w = cur, isNow = w.kind === 'in' && w.t.id === t.id;
   const td = `${DAY[today.getDay()]} ${today.getDate()} ${MONTH[today.getMonth()]}`;
-  if (w.kind === 'in') status = isNow ? `Today is ${td}.` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
+  let status;
+  if (w.kind === 'in') status = isNow ? `Today is ${td}. Term ${t.id}, Week ${w.wk} of ${w.total}.` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
   else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}.`;
   else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}.`;
-  else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term's guide stays here to look back on.`;
-  return `<section class="hero${C.meta.hero === 'emblem' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
-    <p class="eyebrow rise">Term ${t.id}${isNow ? ` · Week ${w.wk} of ${w.total}` : ''} <i>${esc(t.label)} ${C.meta.year}</i></p>
-    <h1>${title}</h1>
-    <p class="hq rise" style="--i:2">${hs.map(h => esc(h.q)).join(' ')}</p>
+  else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term stays here to look back on.`;
+  const span = x => { const a = D(x.start), b = D(x.end); return `${MON[a.getMonth()]} to ${MON[b.getMonth()]}`; };
+  return `<section class="mast"><div class="wrap mast-in">
+    <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="128" height="183">
+    <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Parents' Space <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
+    <p class="pgline"><b>Parents Gateway</b> remains the school's main channel: it is where we write to you, and where you reply. This space keeps the year in one place, so you can look things up.</p>
+    <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${span(x)}</span></button>`).join('')}</div>
+  </div></section>`;
+}
+/* The year's theme, lower on the page: the term's word, its question, and the emblem. */
+function themeBand(t) {
+  const hs = t.focus.map(letter);
+  const title = hs.map((h, i) => `<span class="cap" style="--capc:${HC[h.k][1]};--i:${i}">${h.k}</span>${esc((h.word || '').slice(1))}`).join(' <em>and</em> ') + (hs.some(h => !h.word) ? ` <em>of ${esc(FRAME)}</em>` : '');
+  return `<section class="hero lower${C.meta.hero === 'emblem' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
+    <p class="eyebrow">Our theme for ${C.meta.year} <i>${esc(C.meta.theme.filter(Boolean).join(', '))}</i></p>
+    <h2 class="h1">${title}</h2>
+    <p class="hq">${hs.map(h => esc(h.q)).join(' ')}</p>
     ${C.meta.hero === 'emblem' ? emblemHero() : stave(t)}
-    <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${x.focus.map(lw).join(' · ')}</span></button>`).join('')}</div>
-    <p class="status">${status}</p>
+    <p class="status">This is the word our Beattyians carry in Term ${t.id}. <a class="more" href="#heart">About this year's theme</a></p>
   </div></section>`;
 }
 
@@ -206,7 +227,7 @@ function catChips(evs) {
 function nextUp() {
   const up = C.events.filter(e => lvOk(e.lv) && evEnd(e) >= today).sort((x, y) => D(x.d) - D(y.d)).slice(0, 4);
   if (!up.length) return '';
-  return `<section class="sec rise" style="--i:1;margin-bottom:0"><div class="kicker">Coming up${S.levels.length ? ' for ' + lvLabel(S.levels) : ''}</div><div class="nextup">${up.map(e => { const [k, l] = rel(e); return `<button class="card nu c-${e.c} ${k}" data-act="openev" data-v="${C.events.indexOf(e)}"><small>${l}</small><b>${esc(e.t)}</b><span>${range(e)}${e.lv ? ' · ' + lvLabel(e.lv) : ''}</span></button>`; }).join('')}</div></section>`;
+  return `<section class="sec rise" style="--i:1;margin-bottom:0"><div class="kicker">Coming up${S.levels.length ? ' for ' + lvLabel(S.levels) : ''}</div><div class="nextup">${up.map(e => { const [k, l] = rel(e); return `<button class="card nu c-${e.c} ${k}" data-act="openev" data-v="${C.events.indexOf(e)}">${l ? `<small>${l}</small>` : ''}<b>${esc(e.t)}</b><span>${range(e)}${e.lv ? ' · ' + lvLabel(e.lv) : ''}</span></button>`; }).join('')}</div></section>`;
 }
 
 /* updates from the school and our community */
@@ -222,9 +243,29 @@ function banner() {
   const u = U.find(x => x.urgent && lvOk(x.levels) && !S.hidden.includes(x.id)); if (!u) return '';
   return `<div class="urgentbar" role="alert"><div class="wrap"><b>${esc(u.title)}</b><p>${esc(u.body[0])}</p><span>${esc(u.byline || GRP[u.group][0])} · ${ago(u.at)}</span><button data-act="hide" data-v="${u.id}" aria-label="Dismiss this notice">Got it</button></div></div>`;
 }
-function latest(i) {
-  const list = U.filter(u => lvOk(u.levels) && !u.urgent).slice(0, 3); if (!list.length) return '';
-  return `<section class="sec rise" style="--i:${i}"><div class="kicker">Latest</div><div class="latest">${list.map(u => `<a class="card lt v-${u.group}" href="#voices">${isNew(u) ? '<em>New</em>' : ''}<small>${GRP[u.group][0]} · ${ago(u.at)}</small><b>${esc(u.title)}</b><span>${esc(u.body[0])}</span></a>`).join('')}</div></section>`;
+/* Everything dated that the school has put out, newest first. Nothing shows before its day. */
+const LK = { letter: 'Letter', newsletter: 'Newsletter', notice: 'Notice', message: 'Principal\'s message', school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
+const LKS = { letter: 'Letters', newsletter: 'Newsletters', notice: 'Notices', message: 'Principal\'s messages', school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
+function posts() {
+  const out = [];
+  (C.letters || []).forEach((x, i) => { if (x && x.title && okDay(x.date) && ['letter', 'newsletter', 'notice'].includes(x.kind) && D(okDay(x.from) ? x.from : x.date) <= today && lvOk(x.lv))
+    out.push({ k: x.kind, date: x.date, title: x.title, note: x.note || '', body: x.body || [], src: safeSrc(x.src), lv: x.lv, pg: okDay(x.pg) ? x.pg : '', until: okDay(x.until) ? x.until : '', li: i, fresh: fresh(okDay(x.from) ? x.from : x.date) }); });
+  C.terms.forEach((t, i) => { if (D(t.start) <= today || (i === 0 && cur.kind === 'before')) out.push({ k: 'message', date: t.start, title: `Term ${t.id}: a message from the Principal`, by: 'Mr Harman Johll, Principal', body: t.message, note: '' }); });
+  (C.voices || []).forEach(v => { if (v && GRP[v.group] && okDay(v.date) && D(v.date) <= today) out.push({ k: v.group, date: v.date, title: v.title, by: v.by, body: v.body || [], note: '', fresh: fresh(v.date) }); });
+  U.filter(u => lvOk(u.levels) && !u.urgent).forEach(u => out.push({ k: u.group, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, note: '', fresh: isNew(u), pin: u.pin }));
+  return out.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.date.localeCompare(a.date));
+}
+function newFrom(i) {
+  const list = posts().filter(p => p.k !== 'message' && (p.until ? D(p.until) >= today : days(D(p.date), today) <= 45)).slice(0, 3); if (!list.length) return '';
+  return sec(i, 'New from the school', 'Letters and updates', '', `<div class="latest">${list.map(p => `<a class="card lt v-${p.k} p-${p.k}" href="#letters">${p.fresh ? '<em>New</em>' : ''}<small>${LK[p.k]}${p.lv && p.lv.length ? ' · ' + lvLabel(p.lv) : ''} · ${range({ d: p.date })}</small><b>${esc(p.title)}</b><span>${esc(p.note || p.body[0] || '')}</span></a>`).join('')}</div><p><a class="linkbtn" href="#letters">See all letters and updates</a></p>`);
+}
+function postCard(p, i) {
+  const lead = p.note || p.body[0] || '', rest = p.note ? p.body : p.body.slice(1);
+  return `<article class="card post v-${p.k} p-${p.k} rise" style="--i:${Math.min(i, 8) + 2}"><small>${LK[p.k]}${p.lv && p.lv.length ? ' · ' + lvLabel(p.lv) : ''} · ${range({ d: p.date }, 1)} ${D(p.date).getFullYear()}${p.fresh ? ' <em class="newtag">New</em>' : ''}${p.pin ? ' <em class="newtag pin">Pinned</em>' : ''}</small>
+    <h3>${S.q ? hl(p.title) : esc(p.title)}</h3>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${lead ? `<p>${S.q ? hl(lead) : esc(lead)}</p>` : ''}
+    ${rest.length ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${rest.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>` : ''}
+    ${p.src ? `<p style="margin:8px 0 0"><button class="btn solid" data-act="openletter" data-v="${p.li}">Open the ${LK[p.k].toLowerCase()}</button></p>` : ''}
+    ${p.pg ? `<p class="hint">Sent on Parents Gateway on ${range({ d: p.pg }, 1)}. Consent and replies stay there.</p>` : ''}</article>`;
 }
 function pulse(t) {
   if (!API) return '';
@@ -245,9 +286,9 @@ function block(b) {
     <div class="ground" data-ground>${[[4, 'things you can see'], [3, 'things you can feel'], [2, 'things you can smell'], [1, 'thing you can taste']].map(([n, t]) => `<button data-act="ground" data-n="${n}" data-c="0"><b>${n}</b><span>${t}</span><i>${'<u></u>'.repeat(n)}</i></button>`).join('')}</div><p class="hint" data-ground-msg>Worth practising at home.</p></div>`;
   if (b.type === 'study') {
     const rows = [['Calmness', 3.700, 2.600], ['Focus in class', 3.800, 3.100], ['Coping with exam stress', 3.500, 2.700]];
-    return `<div class="card blk study" data-study><h3>Box breathing helps: the numbers</h3><div class="legend"><span><i></i>Practised box breathing</span><span><i class="g"></i>Did not practise</span></div>
+    return `<details class="card blk study" data-study><summary>Does box breathing help? See the numbers</summary><div class="legend"><span><i></i>Practised box breathing</span><span><i class="g"></i>Did not practise</span></div>
       ${rows.map(([l, a, c]) => `<div class="row"><div class="lab">${l}<span><b>${a.toFixed(1)}</b> vs ${c.toFixed(1)}</span></div><div class="b" style="--w:${a / 5 * 100}%"></div><div class="b g" style="--w:${c / 5 * 100}%"></div></div>`).join('')}
-      <p class="hint">Averages on a scale of 1 to 5. Students who practised box breathing rated themselves higher on every measure and reported less anxiety. Local study: Lim Bee Leng (2024), London Metropolitan University.</p></div>`;
+      <p class="hint">Averages on a scale of 1 to 5. Students who practised box breathing rated themselves higher on every measure and reported less anxiety. Local study: Lim Bee Leng (2024), London Metropolitan University.</p></details>`;
   }
   return '';
 }
@@ -261,30 +302,40 @@ function deck(t) {
 /* ---------- views ---------- */
 function viewTerm() {
   const t = term(S.term), evs = C.events.filter(e => termOf(e) === t);
-  const isNow = cur.kind === 'in' && cur.t === t;
-  return banner() + hero(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
+  const isNow = cur.kind === 'in' && cur.t === t, todo = !t.actions.every(x => x.know);
+  return banner() + mast(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
     ${C.meta.note ? `<p class="card yearnote rise">${esc(C.meta.note)}</p>` : ''}
     ${nextUp()}${spInvite()}
-    ${latest(1)}
-    ${message(t, 2)}
-    ${t.actions.every(x => x.know) ? '' : actions(t, 3)}
-    ${sec(3, 'Term ' + t.id + ' at a glance', 'Key dates', S.levels.length ? `Showing dates for ${lvLabel(S.levels)}, and for everyone.` : 'Choose your child\'s level above to see only what applies.', catChips(evs) + `<div data-dates>${evList(evs, { fold: isNow })}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
-    ${t.actions.every(x => x.know) ? actions(t, 4) : ''}
+    ${todo ? actions(t, 2) : ''}
+    ${newFrom(2)}
+    ${sec(3, 'Term ' + t.id, 'Key dates', S.levels.length ? `Showing dates for ${lvLabel(S.levels)}, and for everyone.` : 'Choose your child\'s level above to see only what applies.', catChips(evs) + `<div data-dates>${evList(evs, { fold: isNow })}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
+    ${todo ? '' : actions(t, 4)}
     ${shelf(t)}
-    ${t.home.length ? sec(4, 'Partnering at home', 'Reinforce at home', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`) : ''}
+    ${message(t, 4)}
+  </div>${themeBand(t)}<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
+    ${t.home.length ? sec(4, 'At home', 'Practise together', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`) : ''}
     ${t.ask.length ? `<section class="sec rise" style="--i:5">${deck(t)}</section>` : ''}
     ${pulse(t)}
   </div>`;
 }
 
+/* Key dates in a phone's own calendar. With no server, the files in calendar/ are subscribed to as they are. */
+const calFile = n => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'calendar/' + (n ? 'sec' + n : 'all') + '.ics';
+const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">Subscribe</a>` : '')
+  : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">Subscribe${n ? ' for Sec ' + n : ''}</a>`).join(' ');
+function calCard(i) {
+  const b = calBtns();
+  return `<div class="card calsub rise" style="--i:${i}"><h3>Put these dates in your phone's calendar</h3><p>${b ? 'Subscribe once. Every key date then sits in your own calendar and updates itself when the school adds or changes a date. Reminders follow your calendar\'s own settings.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="btn" data-act="calall">${ICON.cal}Download the dates instead</button></div></div>`;
+}
+
 function viewYear() {
   const hbl = C.events.filter(e => e.c === 'hbl' && lvOk(e.lv));
   const hd = []; hbl.forEach(e => { for (let d = D(e.d); d <= evEnd(e); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) hd.push(d); });
-  return `<div class="wrap"><div class="pagehead rise"><h1>The year at a glance</h1><p>Every date we have shared for ${C.meta.year}, in one place. Tap a date for details, or add it to your own calendar.</p></div></div>
-  ${levelBar()}<div class="wrap">
+  return `<div class="wrap"><div class="pagehead rise"><h1>Calendar</h1><p>Every date we have shared for ${C.meta.year}. Tap a date for details.</p></div></div>
+  ${levelBar()}<div class="wrap">${calCard(1)}
     <div class="rise" style="--i:1;margin-top:14px">${catChips(C.events)}</div>
-    ${S.cat === 'all' || S.cat === 'hbl' ? `<div class="card hbl rise" style="--i:2"><h3>Home Based Learning days</h3><div class="ds">${hd.map(d => `<span class="${d < today ? 'past' : ''}">${d.getDate()} ${MON[d.getMonth()]}</span>`).join('')}</div></div>` : ''}
-    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(lw).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open guide</button></div>
+    ${hd.length && (S.cat === 'all' || S.cat === 'hbl') ? `<div class="card hbl rise" style="--i:2"><h3>Home Based Learning days</h3><div class="ds">${hd.map(d => `<span class="${d < today ? 'past' : ''}">${d.getDate()} ${MON[d.getMonth()]}</span>`).join('')}</div></div>` : ''}
+    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(lw).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open term</button></div>
       ${evList(C.events.filter(e => termOf(e) === t))}</div>`).join('')}
   </div>`;
 }
@@ -305,7 +356,7 @@ function viewHeart() {
     ${t.ask.length ? `<section class="sec rise" style="--i:4" >${deck(t)}</section>` : ''}
     ${(C.meta.symbols || []).length ? sec(5, 'Our emblem for ' + C.meta.year, 'What the symbols say', '', `${emblem()}<div class="threads">${C.meta.symbols.map(s => `<div class="card thread"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`) : ''}
     ${sec(5, 'The whole arc', 'Five questions for the year', '', `<div class="arc">${C.heart.map(x => `<button data-act="heart" data-v="${x.k}" style="--lc:${HC[x.k][0]}"><b>${x.k}</b><i>${esc(x.q)}<span>${esc(x.word || 'To come')} · Term ${x.term}</span></i></button>`).join('')}</div>`)}
-    ${sec(6, 'Our values', 'DREAM', `${esc(FRAME)} is the posture for the year; DREAM is the set of dispositions our students cultivate.`, `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
+    ${sec(6, 'Our values, every year', 'DREAM', `${esc(FRAME)} is our theme for ${C.meta.year}. DREAM is the five values our Beattyians practise every year.`, `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
     ${sec(7, 'Practise together', 'Three ways to pause', 'The same routines our students learn in school. A few minutes at home goes a long way.', `<div class="home">${[{ type: 'sss' }, { type: 'breathing' }, { type: 'grounding' }].map(block).join('')}</div>`)}
   </div>`;
 }
@@ -321,50 +372,47 @@ function hl(s) {
 const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s.includes(t)); };
 const taskHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body"><p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
 const topicHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
+const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
-  if (!TOK.length) {
-    const groups = [...new Set(C.topics.map(t => t.g))];
-    return `${sec(1, 'Quick answers', 'I need to…', 'Each answer tells you where to go and what happens next.', C.tasks.map(k => taskHtml(k)).join(''))}
-      ${sec(2, 'Good to know', 'The handbook, in brief', 'What we shared in our letters this year, by topic. The Student Handbook on the school website has the full detail.', groups.map(g => `<div class="group">${g}</div>` + C.topics.filter(t => t.g === g).map(k => topicHtml(k)).join('')).join(''))}`;
-  }
+  if (!TOK.length) return `${sec(1, 'Most asked', 'I need to…', 'Each answer tells you where to go and what happens next.', C.tasks.slice(0, 5).map(k => taskHtml(k)).join('') + '<p><a class="linkbtn" href="#howto">See every answer and guide under How to</a></p>')}`;
   const tasks = C.tasks.filter(k => hit(k.q, k.a, k.keys, k.where)), topics = C.topics.filter(k => hit(k.t, k.b.join(' '), k.k, k.g));
   const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv))).sort((a, b) => D(a.d) - D(b.d));
-  const msgs = C.terms.filter(t => hit(t.message.join(' '), t.actions.map(a => a.title + ' ' + a.body).join(' ')));
-  const libs = LIB().filter(x => hit(x.title, x.note || '', KIND[x.kind] || ''));
+  const ps = posts().filter(p => hit(p.title, p.note, p.body.join(' '), LK[p.k], p.by || ''));
+  const acts = C.terms.filter(t => hit(t.actions.map(a => a.title + ' ' + a.body).join(' ')));
+  const libs = LIB().filter(x => hit(x.title, x.note || '', x.label || KIND[x.kind] || ''));
   const gds = GUIDES().filter(g => hit(g.title, g.note || '', (g.body || []).join(' '), g.keys || ''));
-  const n = tasks.length + topics.length + evs.length + msgs.length + libs.length + gds.length;
+  const words = (C.glossary || []).filter(g => hit(g.t, g.m, g.k || ''));
+  const n = tasks.length + topics.length + evs.length + ps.length + acts.length + libs.length + gds.length + words.length;
   if (!n) return `<p class="empty" style="margin-top:18px">Nothing found for "${esc(S.q)}". Try a shorter word, or call the General Office on ${esc(C.meta.school.tel)}.</p>`;
   return `<p class="count">${n} ${n === 1 ? 'result' : 'results'}</p>
-    ${libs.length + gds.length ? `<div class="group">Library</div><div class="lib">` + gds.map(guideCard).join('') + libs.map(libCard).join('') + '</div>' : ''}
+    ${words.length ? `<div class="group">Words we use</div>` + glossHtml(words) : ''}
     ${tasks.length ? `<div class="group">Quick answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') : ''}
-    ${topics.length ? `<div class="group">Good to know</div>` + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
+    ${libs.length + gds.length ? `<div class="group">Guides and things to watch</div><div class="lib">` + gds.map(guideCard).join('') + libs.map(libCard).join('') + '</div>' : ''}
+    ${topics.length ? `<div class="group">Routines and rules</div>` + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
     ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') : ''}
-    ${msgs.length ? `<div class="group">Term guides</div>` + msgs.map(t => `<details class="acc"><summary><span>Term ${t.id}: ${t.focus.map(lw).join(' and ')}<small>Principal's message and what you need to know</small></span></summary><div class="body">${[...t.message, ...t.actions.map(a => a.title + '. ' + a.body)].filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open the Term ${t.id} guide</button></div></details>`).join('') : ''}`;
+    ${ps.length ? `<div class="group">Letters and updates</div>` + ps.map(postCard).join('') : ''}
+    ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
 function viewFind() {
-  const sug = ['absence', 'phone', 'PTM', 'HBL', 'uniform', 'exam', 'PLD', 'car decal'];
-  return `<div class="wrap"><div class="pagehead rise"><h1>Find what you need</h1>
-    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Try &quot;absence&quot; or &quot;Sec 3 camp&quot;" aria-label="Search this space" value="${esc(S.q)}"></div>
+  const sug = ['absence', 'phone', 'teacher', 'home based learning', 'uniform', 'exam', 'device', 'car decal'];
+  return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Try &quot;absence&quot; or &quot;uniform&quot;" aria-label="Search this space" value="${esc(S.q)}"></div>
     <div class="chips">${sug.map(s => `<button class="chip" data-act="sug" data-v="${s}">${s}</button>`).join('')}</div></div>
     <div data-find>${findBody()}</div></div>`;
 }
 
-function viewVoices() {
-  const G = GRP;
-  const items = [
-    ...U.filter(u => lvOk(u.levels)).map(u => ({ group: u.group, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, fresh: isNew(u), pin: u.pin })),
-    ...C.terms.map(t => ({ group: 'school', date: t.start, title: `Term ${t.id}: ${t.focus.map(lw).join(' and ')}`, by: 'Mr Harman Johll, Principal', body: t.message })),
-    ...C.voices
-  ].filter(v => S.vg === 'all' || v.group === S.vg).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || D(b.date) - D(a.date));
-  const has = g => C.voices.some(v => v.group === g) || U.some(u => u.group === g);
-  const slot = (g, text) => (S.vg === 'all' || S.vg === g) && !has(g)
-    ? `<div class="card voice slot v-${g}"><div class="who"><span class="badge">${G[g][1]}</span><div><b>${G[g][0]}</b><span>A space kept for you</span></div></div><p>${text}</p></div>` : '';
-  if (U.length) { seenAt = Date.now(); store.set('seen', seenAt); $('.tabs [data-tab=voices]').classList.remove('dot'); }
-  return `<div class="wrap"><div class="pagehead rise"><h1>Voices of our community</h1><p>It takes a community to raise a Beattyian. Here our school leaders, our Parents Support Group and our alumni speak in their own voice.</p></div>
-    <div class="chips rise" style="--i:1">${[['all', 'Everyone'], ...Object.entries(G).map(([k, v]) => [k, v[0]])].map(([v, l]) => `<button class="chip" data-act="vg" data-v="${v}" aria-pressed="${S.vg === v}">${l}</button>`).join('')}</div>
-    <div class="sec">${slot('alumni', 'Our alumni will share here: where Beatty took them, and what they would tell a Beattyian today.')}${slot('psg', 'Our Parents Support Group will share here: parent to parent notes, workshops, and ways to be involved.')}
-    ${items.map((v, i) => `<article class="card voice v-${v.group} rise" style="--i:${Math.min(i, 8) + 2}"><div class="who"><span class="badge">${G[v.group][1]}</span><div><b>${esc(v.by)}</b><span>${G[v.group][0]} · ${range({ d: v.date }, 1)} ${D(v.date).getFullYear()}</span></div>${v.fresh ? '<em class="newtag">New</em>' : ''}${v.pin ? '<em class="newtag pin">Pinned</em>' : ''}</div><h3>${esc(v.title)}</h3><p>${esc(v.body[0])}</p>${v.body.length > 1 ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${v.body.slice(1).map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}</article>`).join('')}</div></div>`;
+/* Letters and updates: what the school has sent, kept by term. Parents Gateway sends; this keeps. */
+function viewLetters() {
+  const all = posts(), kinds = Object.keys(LK).filter(k => all.some(p => p.k === k));
+  if (S.vg !== 'all' && !kinds.includes(S.vg)) S.vg = 'all';
+  const list = all.filter(p => S.vg === 'all' || p.k === S.vg);
+  store.set('lseen', nowIso); if (U.length) { seenAt = Date.now(); store.set('seen', seenAt); } const tb = $('.tabs [data-tab=letters]'); if (tb) tb.classList.remove('dot');
+  const byTerm = C.terms.slice().reverse().map(t => [t, list.filter(p => termOf({ d: p.date }) === t)]).filter(([, l]) => l.length);
+  return `<div class="wrap"><div class="pagehead rise"><h1>Letters and updates</h1><p>What the school has sent this year, kept by term so that you need not scroll back. Each letter reaches you on Parents Gateway first; consent and replies stay there.</p></div>
+    ${kinds.length > 1 ? `<div class="chips rise" style="--i:1">${[['all', 'Everything'], ...kinds.map(k => [k, LKS[k]])].map(([v, l]) => `<button class="chip" data-act="vg" data-v="${v}" aria-pressed="${S.vg === v}">${l}</button>`).join('')}</div>` : ''}
+    ${byTerm.length ? byTerm.map(([t, l]) => `<div class="sec"><div class="group">Term ${t.id} · ${esc(t.label)}</div>${l.map(postCard).join('')}</div>`).join('') : `<p class="empty" style="margin-top:18px">Letters and newsletters for ${C.meta.year} will be kept here as they go out on Parents Gateway.</p>`}
+  </div>`;
 }
 
 /* ---------- the library: every format in one place, sorted by what a parent wants to do with it ---------- */
@@ -373,26 +421,34 @@ const FOR = { child: 'With my child', school: 'With the school', know: 'Good to 
 const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>', app: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750h6.500"/></svg>', guide: '<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg>' };
 /* A source is either a file of our own (a path with no scheme) or an https address. Nothing else is ever opened. */
 const safeSrc = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(u)) ? u : '';
-const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && x.kind !== 'guide' && lvOk(x.lv));
-const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && lvOk(g.lv));
+const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && x.kind !== 'guide' && lvOk(x.lv) && inWin(x));
+const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && lvOk(g.lv) && inWin(g));
+const srcKind = u => /\.pdf(\?|$)/i.test(u) ? 'pdf' : /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u) ? 'image' : embed(u) || /\.(mp4|webm)(\?|$)/i.test(u) ? 'video' : /^https:/.test(u) ? 'link' : /\.html?(\?|$)/i.test(u) ? 'html' : 'pdf';
 const embed = u => { let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0'; m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : ''; };
 function libCard(x) {
   const i = C.library.indexOf(x);
-  return `<button class="card libcard k-${x.kind}" data-act="openlib" data-v="${i}">${x.kind === 'image' ? `<span class="thumb"><img src="${esc(safeSrc(x.src))}" alt="" loading="lazy"></span>` : `<span class="thumb ico">${KICON[x.kind]}</span>`}<span class="what"><small>${KIND[x.kind]}${x.lv && x.lv.length ? ' · ' + lvLabel(x.lv) : ''}</small><b>${esc(x.title)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</span></button>`;
+  return `<button class="card libcard k-${x.kind}" data-act="openlib" data-v="${i}">${x.kind === 'image' ? `<span class="thumb"><img src="${esc(safeSrc(x.src))}" alt="" loading="lazy"></span>` : `<span class="thumb ico">${KICON[x.kind]}</span>`}<span class="what"><small>${esc(x.label || KIND[x.kind])}${x.lv && x.lv.length ? ' · ' + lvLabel(x.lv) : ''}${fresh(x.added) ? ' <em class="newtag">New</em>' : ''}</small><b>${esc(x.title)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</span></button>`;
 }
 function shelf(t) {
   const list = LIB().filter(x => +x.term === t.id), gs = GUIDES().filter(g => +g.term === t.id); if (!list.length && !gs.length) return '';
-  return sec(4, 'Watch and explore', 'For this term', '', `<div class="lib">${gs.map(guideCard).join('')}${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#library">See the whole library</a></p>`);
+  return sec(4, 'Useful this term', 'Guides and things to watch', '', `<div class="lib">${gs.map(guideCard).join('')}${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#howto">See everything under How to</a></p>`);
 }
-function viewLibrary() {
-  const all = LIB(), list = all.filter(x => S.lf === 'all' || x.for === S.lf), gs = GUIDES().filter(g => S.lf === 'all' || g.for === S.lf);
-  const slot = (k, text) => `<div class="card voice slot"><div class="who"><span class="badge">${KICON[k]}</span><div><b>${KIND[k]}</b><span>A place is kept</span></div></div><p>${text}</p></div>`;
-  return `<div class="wrap"><div class="pagehead rise"><h1>Library</h1><p>Everything we share with parents, in one place: guides, short videos, infographics, interactives and documents. Sorted by what you want to do with it.</p></div>
-    <div class="chips rise" style="--i:1">${[['all', 'Everything'], ...Object.entries(FOR)].map(([v, l]) => `<button class="chip" data-act="lf" data-v="${v}" aria-pressed="${S.lf === v}">${l}</button>`).join('')}</div>
-    ${gs.length ? `<div class="sec"><div class="group">Guides, made for a phone</div><div class="lib">${gs.map(guideCard).join('')}</div></div>` : ''}
-    <div class="sec">${list.length ? `${gs.length ? '<div class="group">Watch, read and explore</div>' : ''}<div class="lib">${list.map(libCard).join('')}</div>` : gs.length ? '' : all.length ? '<p class="empty">Nothing under this heading yet.</p>'
-      : slot('video', 'Short films will sit here: a walk through a school day, how a programme works, a message worth hearing in person.') + slot('image', 'Infographics will sit here: one page that makes a process or a pathway plain.') + slot('html', 'Interactive guides will sit here: something you and your child can explore together.')}</div>
-    <p class="fine" style="margin-top:18px">Forms, consent and anything that needs your reply stay in Parents Gateway. This library is for reading, watching and exploring.</p></div>`;
+/* How to: the answers, the guides, the routines and the words, in one place. */
+function viewHowto() {
+  const gs = GUIDES(), lib = LIB(), groups = [...new Set(C.topics.map(t => t.g))], gl = C.glossary || [];
+  const tabs = [['all', 'Everything'], ['answers', 'I need to…'], ...(gs.length ? [['guides', 'Guides']] : []), ['rules', 'Routines and rules'], ['media', 'Watch and explore'], ...(gl.length ? [['words', 'Words we use']] : [])];
+  if (!tabs.some(([v]) => v === S.lf)) S.lf = 'all';
+  const on = k => S.lf === 'all' || S.lf === k;
+  TOK = [];
+  return `<div class="wrap"><div class="pagehead rise"><h1>How to</h1><p>How things work at Beatty, in plain terms: what to do, where to go and whom to ask.</p>
+      <a class="search fake" href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search this space</span></a></div>
+    <div class="chips rise" style="--i:1">${tabs.map(([v, l]) => `<button class="chip" data-act="lf" data-v="${v}" aria-pressed="${S.lf === v}">${l}</button>`).join('')}</div>
+    ${on('answers') ? sec(1, 'Quick answers', 'I need to…', 'Each answer tells you where to go and what happens next.', C.tasks.map(k => taskHtml(k)).join('')) : ''}
+    ${on('guides') && gs.length ? sec(2, 'Guides', 'How it works', 'Each guide takes one topic and walks you through it.', `<div class="lib">${gs.map(guideCard).join('')}</div>`) : ''}
+    ${on('rules') ? sec(3, 'Routines and rules', 'The handbook, in brief', 'By topic. The Student Handbook on the school website has the full detail.', groups.map(g => `<div class="group">${esc(g)}</div>` + C.topics.filter(t => t.g === g).map(k => topicHtml(k)).join('')).join('')) : ''}
+    ${on('media') ? sec(4, 'Watch and explore', 'From the school', '', `<div class="lib"><a class="card libcard k-guide" href="#heart"><span class="thumb ico">${KICON.html}</span><span class="what"><small>Our theme for ${C.meta.year}</small><b>${esc(C.meta.theme.filter(Boolean).join(', ') || FRAME)}</b><i>What ${esc(FRAME)} stands for, with a question to ask at home each term.</i></span></a>${lib.map(libCard).join('')}</div>`) : ''}
+    ${on('words') && gl.length ? sec(5, 'Words we use', 'A short glossary', 'School life comes with its own short forms. Here is what each one means.', glossHtml(gl)) : ''}
+    <p class="fine" style="margin-top:18px">Forms, consent and anything that needs your reply stay in Parents Gateway.</p></div>`;
 }
 function openLib(x) {
   const src = x && safeSrc(x.src); if (!src) return;
@@ -449,10 +505,10 @@ function guideLines(lines) {
 const gico = p => p.ico && window.WG ? WG.icon(p.ico) : '';
 function viewGuide() {
   const g = GUIDES().find(x => x.id === S.guide);
-  if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#library">Go to the Library</a></p></div></div>`;
+  if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#howto">Go to How to</a></p></div></div>`;
   const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
   const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
-  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#library">Library</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
+  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#howto">How to</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
     return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
@@ -494,12 +550,12 @@ function adopt(st) {
 }
 function sheet() {
   const n = Object.keys(S.done).length;
-  $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My space</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
+  $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My settings</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${v}</button>`).join('')}</div></div>
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
-    ${API && AUTH.access === 'open' ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Subscribe once and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div><a class="btn" href="${esc(calUrl())}">Add to my calendar</a></div></div>` : ''}
+    ${calBtns() ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Subscribe once and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div>${calBtns()}</div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
       : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
@@ -512,13 +568,14 @@ function sheet() {
 
 /* ---------- render ---------- */
 window.BPS = { content: () => C };
-const VIEWS = { term: viewTerm, year: viewYear, heart: viewHeart, library: viewLibrary, guide: viewGuide, find: viewFind, voices: viewVoices };
+const VIEWS = { term: viewTerm, year: viewYear, letters: viewLetters, howto: viewHowto, find: viewFind, heart: viewHeart, guide: viewGuide };
+const ALIAS = { library: 'howto', voices: 'letters', now: 'term', calendar: 'year', search: 'find' }, TABOF = { guide: 'howto', heart: 'term' };
 function render(anim = true) {
   timers.forEach(clearInterval); timers = [];
   const main = $('#main'), y = scrollY;
   main.classList.toggle('noanim', !anim);
   main.innerHTML = VIEWS[S.view]();
-  $$('.tabs a').forEach(a => a.dataset.tab === (S.view === 'guide' ? 'library' : S.view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $$('.tabs a').forEach(a => a.dataset.tab === (TABOF[S.view] || S.view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const t = term(S.term), k = S.view === 'heart' ? S.heart : t.focus[0];
   document.documentElement.style.setProperty('--acc', HC[k][0]);
   waves(); watch(); if (window.WG) WG.mount();
@@ -534,21 +591,21 @@ function watch() {
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
 function route() {
-  const [h, id] = location.hash.slice(1).split('/');
+  let [h, id] = location.hash.slice(1).split('/'); h = ALIAS[h] || h;
   S.view = VIEWS[h] ? h : 'term'; if (h === 'guide' && S.guide !== id) { S.guide = id; S.gi = 0; S.gl = ''; }
   render(); scrollTo(0, 0);
 }
 function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
 
 /* ---------- calendar file ---------- */
-function ics(ev) {
-  const f = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, a = D(ev.d), b = evEnd(ev);
-  let when;
-  if (ev.tm) { const end = ev.te || `${pad(Math.min(23, +ev.tm.slice(0, 2) + 1))}:${ev.tm.slice(3)}`; when = `DTSTART;TZID=Asia/Singapore:${f(a)}T${ev.tm.replace(':', '')}00\r\nDTEND;TZID=Asia/Singapore:${f(b)}T${end.replace(':', '')}00`; }
-  else { const n = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1); when = `DTSTART;VALUE=DATE:${f(a)}\r\nDTEND;VALUE=DATE:${f(n)}`; }
-  const x = s => String(s || '').replace(/([,;\\])/g, '\\$1');
-  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty Parents Space', 'BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t)}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + (ev.n || ''))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a2.download = ev.t.replace(/[^\w]+/g, ' ').trim() + '.ics'; a2.click();
+function ics(list, name) {
+  const f = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`, x = s => String(s || '').replace(/([,;\\])/g, '\\$1');
+  const one = ev => { const a = D(ev.d), b = evEnd(ev); let when;
+    if (ev.tm) { const end = ev.te || `${pad(Math.min(23, +ev.tm.slice(0, 2) + 1))}:${ev.tm.slice(3)}`; when = `DTSTART;TZID=Asia/Singapore:${f(a)}T${ev.tm.replace(':', '')}00\r\nDTEND;TZID=Asia/Singapore:${f(b)}T${end.replace(':', '')}00`; }
+    else { const n = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1); when = `DTSTART;VALUE=DATE:${f(a)}\r\nDTEND;VALUE=DATE:${f(n)}`; }
+    return ['BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t)}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + (ev.n || ''))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT'].join('\r\n'); };
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty Parents Space', ...list.map(one), 'END:VCALENDAR'].join('\r\n');
+  const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a2.download = name.replace(/[^\w]+/g, ' ').trim() + '.ics'; a2.click();
   setTimeout(() => URL.revokeObjectURL(a2.href), 2000); toast('Saved. Open the file to add it to your calendar.');
 }
 
@@ -567,7 +624,9 @@ const ACT = {
     $('[data-prog]', box).textContent = `${n} of ${all.length} ${know ? 'noted' : 'done'}`; $('.bar i', box).style.setProperty('--w', n / all.length * 100 + '%');
     $('[data-alldone]', box).innerHTML = n === all.length ? `<p class="alldone">All caught up for Term ${box.dataset.acts}. Thank you for partnering us.</p>` : '';
   },
-  cal(v) { ics(C.events[+v]); },
+  cal(v) { const ev = C.events[+v]; ics([ev], ev.t); },
+  calall() { const l = C.events.filter(e => lvOk(e.lv) && evEnd(e) >= today); if (!l.length) return toast('There are no dates ahead to save.'); ics(l, 'Beatty key dates ' + C.meta.year); },
+  openletter(v) { const x = (C.letters || [])[+v], src = x && safeSrc(x.src); if (src) openLib({ kind: srcKind(src), src, title: x.title }); },
   openact(v, el) { const o = el.closest('.act').classList.toggle('open'); el.setAttribute('aria-expanded', o); },
   openev(v) { const ev = C.events[+v], t = termOf(ev); S.term = t.id; S.cat = 'all'; S.showPast = true; render(false); const row = $(`[data-ev="${v}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } },
   textsize() { const b = document.documentElement.classList.toggle('big'); persist(); toast(b ? 'Larger text' : 'Standard text'); if ($('#me').open) sheet(); },
@@ -590,7 +649,7 @@ const ACT = {
   async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
   copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
   unlink() { S.code = ''; store.set('code', ''); sheet(); toast('This device no longer shares its choices'); },
-  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
+  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp', 'visit', 'lseen'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
   pulse(v, el) {
     const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
@@ -638,7 +697,7 @@ $('#viewer').addEventListener('close', () => { $('#viewer').innerHTML = ''; });
 /* ---------- the door, when the school limits the space to Beatty parents ---------- */
 function gate() {
   document.body.classList.add('gated');
-  $('[data-urgent-note]').textContent = SHELL.emergency; $('[data-build]').textContent = `Beatty Parents' Space ${SHELL.year}, build ${SHELL.build}`;
+  $('[data-urgent-note]').textContent = SHELL.emergency; $('[data-build]').textContent = `Beatty Parents' Space ${SHELL.year}`;
   $('#main').innerHTML = `<section class="gate"><div class="gatecard rise"><p class="eyebrow">Beatty Secondary School</p><h1>A space for the parents of our Beattyians</h1>
     ${AUTH.in ? `<p>One last step, once only. Enter the parents' code from the message we sent through Parents Gateway.</p>
       <form data-joinform><label for="joinin">Parents' code</label><div class="codein"><input id="joinin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-1234" required><button class="btn solid">Enter</button></div><p class="err" role="alert"></p></form>
@@ -692,16 +751,15 @@ async function start() {
   if (flag) { history.replaceState(null, '', location.pathname + location.hash); setTimeout(() => toast({ ok: AUTH.in ? 'You are signed in' : 'Sign in did not complete. Please try again.', cancelled: 'Sign in was cancelled' }[flag] || 'Sign in did not complete. Please try again.'), 400); }
   if (!C) return gate();
   FRAME = C.meta.frame || 'Theme'; C.heart.forEach((h, i) => { HC[h.k] = PAL[i % PAL.length]; }); C.library = C.library || [];
-  $('.tabs [data-tab=heart] span').textContent = FRAME;
   const inp = $('#on'); if (inp && YEARS.length) { inp.min = Math.min(...YEARS) + '-01-01'; inp.max = Math.max(...YEARS) + '-12-31'; }
   $('[data-years]').innerHTML = YEARS.filter(y => y !== C.meta.year).map(y => `<button class="linkbtn" data-act="year" data-v="${y}">${y < C.meta.year ? 'Look back at' : 'Look ahead to'} ${y}</button>`).join(' · ') + (want ? ' · <button class="linkbtn" data-act="year" data-v="">Back to the current year</button>' : '');
   setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');
   $('[data-urgent-note]').textContent = C.meta.emergency;
-  $('[data-build]').textContent = `Beatty Parents' Space ${C.meta.year}, build ${C.meta.build}` + (P.has('draft') ? ' (draft preview)' : '');
+  $('[data-build]').textContent = (okDay(C.meta.updated) ? `Updated ${D(C.meta.updated).getDate()} ${MONTH[D(C.meta.updated).getMonth()]} ${C.meta.updated.slice(0, 4)}` : `Beatty Parents' Space ${C.meta.year}`) + (P.has('draft') ? ' (draft preview)' : '');
   if (!S.anon) { S.anon = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('anon', S.anon); }
   if (API && S.code) { try { const r = await api('sync&code=' + encodeURIComponent(S.code)); if ((r.state.t || 0) > store.get('t', 0)) adopt(r.state); } catch (e) { if (/could not find/.test(e.message)) { S.code = ''; store.set('code', ''); } } }
-  if (U.some(isNew)) $('.tabs [data-tab=voices]').classList.add('dot');
+  if (posts().some(p => p.fresh) && store.get('lseen', '') !== nowIso) $('.tabs [data-tab=letters]').classList.add('dot');
   route();
   if ('serviceWorker' in navigator && !P.has('draft') && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

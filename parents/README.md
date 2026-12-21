@@ -1,22 +1,27 @@
 # Beatty Parents' Space
 
-The year in one place for Beatty parents, beside Parents Gateway. Parents Gateway sends; this space holds: the term's guide, every date, the HEART arc, quick answers, and the voices of our community.
+How to do Beatty, in one place for parents, beside Parents Gateway. Parents Gateway remains the school's main channel: it sends, and parents reply there. This space keeps: what to do now, every date, the letters and newsletters by term, plain answers and guides, and the year's theme. The page says so at the top of the home page and in the footer.
 
 Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school leaders).
 
 ## How it is put together
 | File | What it does |
 | --- | --- |
-| `content/<year>.json` | Everything a parent reads for one school year: theme and its letters, terms, messages, notices, dates, quick answers, topics, voices, library. `content/years.json` lists the years |
+| `content/<year>.json` | Everything a parent reads for one school year: theme and its letters, terms, messages, notices, dates, quick answers, topics, voices, library, guides, `letters` (letters, newsletters and notices) and `glossary`. `content/years.json` lists the years |
+| `calendar/*.ics` | The calendar files a parent's phone subscribes to: one for everyone and one for each level. Made by `tools/calendar.mjs` from the dates; never edited by hand |
 | `index.html`, `app.css`, `app.js` | The page. No build step, no sign in, no tracking. A parent's level and ticks stay on their own device |
 | `studio.html`, `studio.js` | The Studio. With the server: sign in, roles, updates with approval, publishing with history, people, insights. Without it: edit, preview, download the content file |
 | `api/singpass.php`, `api/callback.php`, `api/jwks.php` | Sign in with Singpass, written without libraries, and the two addresses Singpass needs |
 | `api/index.php` | The server: plain PHP, data kept as files in `api/data/` (never committed). See [`SERVER.md`](SERVER.md) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Lets parents add the space to their home screen and read the last guide with no signal |
-| `tools/check.mjs` | Checks the content file: dates, kinds, levels, and the house style (no hyphens or dashes in parent facing text) |
+| `tools/check.mjs` | Checks the content file: dates, kinds, levels, letters, the house style (no hyphens or dashes in parent facing text), and that the calendar files match the dates |
+| `assets/crest.png` | The school crest, a copy of the one the E21CC Log uses |
 | `assets/footer-band.jpg` | The school's watercolour footer band, resized, otherwise untouched |
 
 ## Working on it
+- The page has five sections: Now (`#term`), Calendar (`#year`), Letters (`#letters`), How to (`#howto`) and Search (`#find`). The theme page (`#heart`) is reached from the home page and from How to. Old addresses (`#library`, `#voices`) still open the right section.
+- After any change to the dates, run `node parents/tools/calendar.mjs`. The check fails if the calendar files are out of date.
+- Time: a letter shows from its date (or `from`), stays on the home page for 45 days (or to `until`), and is always kept under Letters. A library item or guide with `from` or `until` shows only between them. A term's message from the Principal shows once the term begins. Everything is in the public file, so nothing confidential goes in ahead of its day.
 - Run `node parents/tools/check.mjs` before every push. It must say PASS. If the server changed, also run `bash parents/tools/api-test.sh`.
 - The page must keep working with no server (GitHub Pages serves it that way): every server feature hides itself when `api/` does not answer.
 - The server stores nothing that identifies a parent: no NRIC, no name, no contact. A Singpass login is kept only as a keyed hash. Keep it so.
@@ -43,6 +48,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.0 | 21 December 2026 | Rebuilt around what a parent comes for. The home page opens with the crest, the day, and one line that Parents Gateway remains the school's main channel; then what is coming up, what to do, new letters and key dates. The theme sits lower on the page and keeps its own page. Five sections in place of six: Now, Calendar, Letters, How to, Search. Letters is new: letters, newsletters and notices by term, each with its date, levels, a one line summary, the file, and the day it went out on Parents Gateway; the Principal's term messages and community pieces sit there too, and none shows before its day. How to brings the quick answers, guides, handbook topics, things to watch and a new glossary (Words we use) together. Calendar files a phone can subscribe to with no server, by level, plus a download of all dates. A New mark for what has arrived since the last visit. Countdowns only within two weeks. Plain labels for library items. The level picker wraps and no longer hides Sec 5. Out of the parent's page: the build number, the see another day control (the Studio preview has it), the level reminder as an action, the empty community placeholders. The Studio gains forms for letters and for the glossary, and first and last days for library items and guides. The server and sign in parts are untouched and untested against the new `letters` and `glossary` keys. |
 | 0.8 | 18 December 2026 | Guides that can be played with (`widgets.js`). A guide line such as `{options}` or `{pick:routes}` places a moving part drawn from `sets` in the year's file. Subject baskets: one choice from each basket, with what each choice brings with it or closes, and what each subject asks for. If and then pickers: PSLE result to starting level, seven subjects or eight, a mix of levels to the routes it opens. A class sorting animation for Full SBB. A globe for the NX301 exchanges and a Singapore map for the NX302 attachments, each place tappable. Content drawn from the school's Subject Options briefing and FAQ and from The Beatty Experience (facts and two map outlines only). Nothing a parent taps is kept. |
 | 0.9 | 18 December 2026 | Motion in the guides. Each section now appears when a parent reaches it and plays again on return (before, every section had already played at page load). Each guide opens with a moving scene (`art` on the guide). A heading may carry an icon that draws itself (`# Heading | icon`). A line such as `= 124 | label | 48` shows a number that counts up, with an optional ring. Flows pass a light along; steps carry a travelling marker. All of it stands still for a parent who has asked their phone for less motion. The `art` key and the icon names have no Studio form yet. |
 | 0.7 | 18 December 2026 | Guides filled from the school website. Five new: Four years at Beatty at a glance (level themes, Values in Action, career guidance and NEXUS by level), Co Curricular Activities, The learning device (bundle and prices, after school options, repairs, loss), Care, support and partnership (discipline approach, after school engagement, Family Matters, the Parent Support Group), How a Beattyian learns. NEXUS@BTY rewritten from the current page: the four year journey, NX301 destinations, NX302 partners, the conference, recognition, with a link to the modules handbook. The Secondary 1 walk gains a step and the school's own Parents Gateway set up. |

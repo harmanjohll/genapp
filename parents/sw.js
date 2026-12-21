@@ -1,6 +1,6 @@
 /* Beatty Parents' Space: keeps the last guide readable with no signal. */
-const CACHE = 'bps-0.9';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'widgets.js', 'assets/footer-band.jpg', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'bps-1.0';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'widgets.js', 'assets/footer-band.jpg', 'assets/crest.png', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => e.waitUntil((async () => {
   let title = "Beatty Parents' Space", body = 'There is something new from the school.', tag = 'bps';
   try { const j = await (await fetch('api/?r=state', { cache: 'no-store' })).json(), u = (j.updates || [])[0]; if (u) { title = u.title; body = (u.body || [])[0] || body; tag = u.id; } } catch {}
-  await self.registration.showNotification(title, { body: body.slice(0, 180), tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#voices' } });
+  await self.registration.showNotification(title, { body: body.slice(0, 180), tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#letters' } });
 })()));
 self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil((async () => {
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }), url = new URL(e.notification.data.url, self.registration.scope).href;

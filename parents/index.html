@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beatty Parents' Space</title>
-<meta name="claude:search" content="A parent space for Beatty Secondary School that sits beside Parents Gateway. Parents pick their child's level, read each term's guide, see key dates, search quick answers, and practise calming routines with their child. Navy and yellow, with the year drawn as a musical stave of the HEART theme. Also called a parent portal or school term guide.">
-<meta name="description" content="Beatty Secondary School: the year in one place for parents, beside Parents Gateway.">
+<meta name="claude:search" content="A parent space for Beatty Secondary School that sits beside Parents Gateway. Parents pick their child's level, see what to do this week, key dates, letters and newsletters by term, and plain answers and guides on how things work at Beatty. Navy and yellow, with the school crest. Also called a parent portal or school guide for parents.">
+<meta name="description" content="Beatty Secondary School: how things work, key dates and letters in one place for parents, beside Parents Gateway.">
 <meta name="theme-color" content="#000C53">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000C53'/%3E%3Cpath d='M16 24s-8-4.6-8-10.2A4.6 4.6 0 0 1 16 11a4.6 4.6 0 0 1 8 2.8C24 19.4 16 24 16 24z' fill='%23FFE200'/%3E%3C/svg%3E">
 <link rel="manifest" href="manifest.webmanifest">
@@ -18,20 +18,17 @@
 
 <header class="top">
   <a class="brand" href="#term" aria-label="Beatty Parents' Space, home">
-    <span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="8" fill="#000C53"/><path d="M16 24.5s-8.5-4.9-8.5-10.8A4.8 4.8 0 0 1 16 10.6a4.8 4.8 0 0 1 8.5 3.1c0 5.9-8.5 10.8-8.5 10.8z" fill="#FFE200"/></svg>
-    </span>
+    <span class="brand-mark" aria-hidden="true"><img src="assets/crest.png" alt="" width="128" height="183"></span>
     <span class="brand-text"><b>Beatty</b> <span>Parents' Space</span></span>
   </a>
   <nav class="tabs" aria-label="Sections">
-    <a href="#term" data-tab="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg><span>This term</span></a>
-    <a href="#year" data-tab="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 9.5h14M9 3v4M15 3v4"/></svg><span>Year</span></a>
-    <a href="#heart" data-tab="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-9.7A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7C19.5 15.6 12 20 12 20z"/></svg><span>Theme</span></a>
-    <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5h4v14h-4zM10 5h4v14h-4zM15.500 6.500l3.500-1 3 12.500-3.500 1z"/></svg><span>Library</span></a>
-    <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Find</span></a>
-    <a href="#voices" data-tab="voices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-4 4v-4H4z"/></svg><span>Voices</span></a>
+    <a href="#term" data-tab="term"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg><span>Now</span></a>
+    <a href="#year" data-tab="year"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 9.5h14M9 3v4M15 3v4"/></svg><span>Calendar</span></a>
+    <a href="#letters" data-tab="letters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500h17v11.500h-17zM3.500 7l8.500 6.500L20.500 7"/></svg><span>Letters</span></a>
+    <a href="#howto" data-tab="howto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg><span>How to</span></a>
+    <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><span>Search</span></a>
   </nav>
-  <button class="aa" type="button" data-act="me" aria-label="My space: levels, text size and saved choices"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span>My space</span></button>
+  <button class="aa" type="button" data-act="me" aria-label="My settings: my child's level, text size and saved choices"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg><span>My settings</span></button>
 </header>
 
 <main id="main" tabindex="-1" aria-live="off">
@@ -45,13 +42,12 @@
     <em data-urgent-note></em>
   </a>
   <img class="band" src="assets/footer-band.jpg" alt="Beatty Secondary School. Non Vi Sed Arte. Nurturing Adaptive Thinkers, Agile Learners and Active Contributors." loading="lazy">
-  <p class="fine"><span data-build></span> · This space sits beside Parents Gateway; consent and replies stay there. · <a href="studio.html">For school leaders</a></p>
+  <p class="fine"><span data-build></span> · Parents Gateway remains the school's main channel; consent and replies stay there. · <a href="studio.html">For school leaders</a></p>
   <p class="fine" data-years></p>
-  <p class="fine travel"><label>See this space as it looks on another day <input type="date" id="on" min="2026-01-01" max="2026-12-31"></label> <button class="linkbtn" data-act="backtoday" hidden>Back to today</button></p>
 </footer>
 
-<dialog id="me" aria-label="My space"><div class="sheet"></div></dialog>
-<dialog id="viewer" aria-label="Library item"></dialog>
+<dialog id="me" aria-label="My settings"><div class="sheet"></div></dialog>
+<dialog id="viewer" aria-label="Viewer"></dialog>
 <div class="toast" role="status" aria-live="polite"></div>
 <script src="widgets.js"></script>
 <script src="app.js"></script>

@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "0.9",
-  "updated": "2026-12-18",
+  "build": "1.0",
+  "updated": "2026-12-21",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -227,12 +227,6 @@
      "title": "Look out for the Term 1 letter",
      "body": "The letter with the key dates and arrangements for the year reaches you through Parents Gateway. This space will carry the same dates once the letter is out.",
      "tag": "Parents Gateway"
-    },
-    {
-     "id": "27t1-level",
-     "title": "Choose your child's level in this space",
-     "body": "Open My space and choose the level, or levels, of your children. Dates and updates are then sorted for you.",
-     "tag": "This space"
     }
    ],
    "home": [
@@ -744,14 +738,16 @@
    "src": "media/2027/theme-animation.html",
    "for": "know",
    "term": 1,
-   "note": "Light travels the Möbius hive, stars spark, and the bees take flight. Twelve seconds, on a loop."
+   "note": "Light travels the Möbius hive, stars spark, and the bees take flight. Twelve seconds, on a loop.",
+   "label": "Animation, 12 seconds"
   },
   {
    "title": "Deepening Connections, Inspiring Possibilities",
    "kind": "image",
    "src": "media/2027/theme.webp",
    "for": "know",
-   "note": "The emblem for our 74th year: seven large bees and four small ones."
+   "note": "The emblem for our 74th year: seven large bees and four small ones.",
+   "label": "Picture"
   },
   {
    "title": "Welcome to Beatty 2027",
@@ -759,14 +755,16 @@
    "src": "media/2027/welcome-assembly.html",
    "for": "child",
    "term": 1,
-   "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them."
+   "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them.",
+   "label": "Slides from assembly"
   },
   {
    "title": "Paths",
    "kind": "app",
    "src": "../pathways/",
    "for": "child",
-   "note": "Our planning tool for subjects and the roads they open. Try it with your child. It is private: nothing is sent to the school."
+   "note": "Our planning tool for subjects and the roads they open. Try it with your child. It is private: nothing is sent to the school.",
+   "label": "Planning tool"
   }
  ],
  "guides": [
@@ -1852,5 +1850,113 @@
     }
    ]
   }
- }
+ },
+ "letters": [],
+ "glossary": [
+  {
+   "t": "Parents Gateway",
+   "m": "The app that is our main channel to parents. Letters, announcements and consent forms reach you there; some need your acknowledgement and some need a response.",
+   "k": "pg app"
+  },
+  {
+   "t": "PLD",
+   "m": "Personal Learning Device. The school prescribed device that every secondary student owns under the National Digital Literacy Programme. At Beatty, it is an iPad with a pencil and keyboard case.",
+   "k": "ipad device tablet"
+  },
+  {
+   "t": "DMA",
+   "m": "Device Management Application. It is installed on the learning device to provide a safer digital environment. You choose among options for after school use through the Option Form, using Singpass.",
+   "k": "device settings sleep hours"
+  },
+  {
+   "t": "HBL",
+   "m": "Home Based Learning. Days when students learn from home, as part of blended learning: a mix of home based and in school activities, online and offline.",
+   "k": "home learning blended"
+  },
+  {
+   "t": "PES",
+   "m": "Parent Engagement Session. Held by level in Term 1.",
+   "k": "meet teachers briefing"
+  },
+  {
+   "t": "PTM",
+   "m": "Parent Teacher Meeting. Held at the end of each semester, to speak with your child's Form Teachers about progress in school.",
+   "k": "meet teachers"
+  },
+  {
+   "t": "Full SBB",
+   "m": "Full Subject Based Banding. There are no streams. Your child takes each subject at the level that suits them, and that level can change over time.",
+   "k": "fsbb banding streams express normal"
+  },
+  {
+   "t": "G1, G2, G3",
+   "m": "The three subject levels under Full Subject Based Banding. A child can take different subjects at different levels.",
+   "k": "levels banding"
+  },
+  {
+   "t": "Posting Group",
+   "m": "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. It decides the level at which your child starts most subjects. It is a starting point, not a stream.",
+   "k": "pg1 pg2 pg3 psle"
+  },
+  {
+   "t": "CCA",
+   "m": "Co Curricular Activity. At the end of the graduating year, your child's attainment in CCA is recognised under LEAPS 2.0.",
+   "k": "cocurricular sports clubs uniformed groups"
+  },
+  {
+   "t": "LEAPS 2.0",
+   "m": "How attainment in CCA is recognised at graduation. It translates into bonus points that can be used for admission to Junior Colleges, Polytechnics and the Institute of Technical Education.",
+   "k": "cca bonus points"
+  },
+  {
+   "t": "NEXUS@BTY",
+   "m": "Our signature programme: a four year learning journey that connects every Beattyian to the world beyond the classroom.",
+   "k": "nexus signature programme"
+  },
+  {
+   "t": "NX101 and NX201",
+   "m": "The NEXUS@BTY modules for all students: NX101 Critical Cornerstones in Secondary 1, and NX201 Constructive Curiosities in Secondary 2.",
+   "k": "nexus modules"
+  },
+  {
+   "t": "NX301",
+   "m": "Internationalisation, a NEXUS@BTY module for selected Secondary 3 students: inquiry anchored in a discipline, carried out with international partners through exchanges.",
+   "k": "nexus exchange overseas"
+  },
+  {
+   "t": "NX302",
+   "m": "Industry Attachment, a NEXUS@BTY module for selected Secondary 3 students: they work on real projects, mentored over months by professionals.",
+   "k": "nexus attachment industry"
+  },
+  {
+   "t": "DREAM",
+   "m": "Our school values: Discipline, Resilience, Empathy, Adaptability and Mindfulness.",
+   "k": "values"
+  },
+  {
+   "t": "REACH",
+   "m": "The five words of our 2027 theme: Root, Explore, Aspire, Connect and Hope. Each term carries one or two of them.",
+   "k": "theme"
+  },
+  {
+   "t": "Spot, Stop, Swap",
+   "m": "The routine our students use before they respond: name the emotion, pause and calm down, then choose a better response.",
+   "k": "sss routine emotions"
+  },
+  {
+   "t": "VIA",
+   "m": "Values in Action. The service project each level takes on.",
+   "k": "service community"
+  },
+  {
+   "t": "ECG",
+   "m": "Education and Career Guidance. The ECG Counsellor knows the routes after secondary school.",
+   "k": "career counsellor"
+  },
+  {
+   "t": "PSG",
+   "m": "Parent Support Group. A group of parents who believe that a thriving school community is built on the involvement and support of parents. There is no membership fee.",
+   "k": "parents volunteer"
+  }
+ ]
 }
