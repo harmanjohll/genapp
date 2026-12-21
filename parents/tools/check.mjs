@@ -1,7 +1,8 @@
 // Checks for the Parents' Space content file. Run: node parents/tools/check.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { readdirSync, existsSync } from 'node:fs';
+import { build } from './calendar.mjs';
 const dir = fileURLToPath(new URL('../content/', import.meta.url));
 const files = readdirSync(dir).filter(f => /^\d{4}\.json$/.test(f)).sort();
 const listed = JSON.parse(readFileSync(dir + 'years.json', 'utf8')).years;
@@ -26,23 +27,36 @@ ok(new Set(gids).size === gids.length, 'guide ids repeat');
 guides.forEach((g, i) => {
   ok(/^[a-z0-9]+$/.test(g.id || '') && g.title && fors.includes(g.for), `guide ${i}: id, title or for`); ok(Array.isArray(g.body) && g.body.some(l => l[0] === '#'), `guide ${g.id}: needs a body with a heading`);
   (g.body || []).forEach(l => { const m = l.match(/^\[[^\]]+\]\(([^)]+)\)$/); if (!m) return; const a = m[1];
-    ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
+    ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices|letters|howto)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
   ok(!g.lv || g.lv.every(n => n >= 1 && n <= 5), `guide ${g.id}: levels`);
   (g.body || []).forEach(l => { const m = l.match(/^\{([a-z]+)(?::([a-z0-9]+))?\}$/); if (!m) return; const S = C.sets || {};
     ok(['pick', 'options', 'mix', 'globe', 'sgmap'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`);
     ok(m[1] !== 'pick' || (S.pick && S.pick[m[2]]), `guide ${g.id}: nothing to pick from, ${l}`); ok(m[1] !== 'options' || S.options, `guide ${g.id}: no baskets`);
     ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
+const win = (x, what) => { ok(!x.from || isDate(x.from), `${what}: first day shown`); ok(!x.until || isDate(x.until), `${what}: last day shown`); ok(!x.from || !x.until || x.from <= x.until, `${what}: shown until a day before it starts`); };
+C.library.forEach((x, i) => { win(x, `library ${i}`); ok(!x.added || isDate(x.added), `library ${i}: date added`); }); guides.forEach(g => win(g, `guide ${g.id}`));
+// Letters and newsletters: dated, and each has something to read, a summary or the file itself.
+const letters = C.letters || [];
+letters.forEach((x, i) => {
+  ok(x.title && ['letter', 'newsletter', 'notice'].includes(x.kind), `letter ${i}: title or kind`); ok(isDate(x.date) && x.date.startsWith(String(C.meta.year)), `letter ${i}: date ${x.date}`);
+  ok(x.note || (x.body && x.body.length) || x.src, `letter ${i}: nothing to read`); ok(!x.src || /^https:\/\//.test(x.src) || (/^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(x.src) && existsSync(new URL('../' + x.src, import.meta.url))), `letter ${i}: file not found, ${x.src}`);
+  ok(!x.pg || isDate(x.pg), `letter ${i}: Parents Gateway date`); ok(!x.lv || x.lv.every(n => n >= 1 && n <= 5), `letter ${i}: levels`); win(x, `letter ${i}`);
+});
+(C.glossary || []).forEach((g, i) => ok(g.t && g.m, `glossary ${i}: needs the word and its meaning`));
 C.terms.forEach((t, i) => { ok(t.start.startsWith(String(C.meta.year)) && (!i || t.start > C.terms[i - 1].end), `term ${t.id}: order`); ok(isDate(t.start) && isDate(t.end) && t.start < t.end, `term ${t.id}: dates`); ok(t.message.length, `term ${t.id}: no message`); ok(t.focus.every(k => C.heart.some(h => h.k === k)), `term ${t.id}: focus`); });
 const ids = [...C.terms.flatMap(t => t.actions.map(a => a.id)), ...C.tasks.map(t => t.id)];
 ok(new Set(ids).size === ids.length, 'duplicate ids');
 // House style: no hyphens or dashes in anything a parent reads.
 const walk = (v, path) => {
   if (typeof v === 'string') { if (/[\u2013\u2014]/.test(v) || (/[A-Za-z]-[A-Za-z]/.test(v.replace(/\]\([^)]*\)$/, '')) && !/^https?:/.test(v))) bad.push(`house style, ${path}: "${v.slice(0, 70)}"`); }
-  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation', 'col', 'tags', 'for'].includes(k)) walk(w, `${path}/${k}`);
+  else if (v && typeof v === 'object') for (const [k, w] of Object.entries(v)) if (!['id', 'd', 'e', 'start', 'end', 'week1', 'updated', 'url', 'src', 'image', 'animation', 'col', 'tags', 'for', 'date', 'from', 'until', 'pg', 'added'].includes(k)) walk(w, `${path}/${k}`);
 };
 walk(C, '');
 if (bad.length) { console.log(`FAIL ${file}\n` + bad.join('\n')); fail = true; continue; }
-console.log(`PASS ${file}: ${C.events.length} dates, ${C.terms.length} terms, ${C.tasks.length} quick answers, ${C.topics.length} topics, ${C.voices.length} voices, ${C.library.length} library, ${guides.length} guides, frame ${C.meta.frame}`);
+console.log(`PASS ${file}: ${C.events.length} dates, ${C.terms.length} terms, ${C.tasks.length} quick answers, ${C.topics.length} topics, ${C.voices.length} voices, ${C.library.length} library, ${guides.length} guides, ${letters.length} letters, ${(C.glossary || []).length} glossary, frame ${C.meta.frame}`);
 }
+// The calendar files a phone subscribes to must match the dates in the content files.
+const cal = build(), stale = Object.keys(cal).filter(f => { try { return readFileSync(new URL('../calendar/' + f, import.meta.url), 'utf8') !== cal[f]; } catch { return true; } });
+if (stale.length) { console.log('FAIL calendar: ' + stale.join(', ') + ' out of date. Run: node parents/tools/calendar.mjs'); fail = true; } else console.log(`PASS calendar: ${Object.keys(cal).length} files match the dates`);
 if (fail) process.exit(1);
