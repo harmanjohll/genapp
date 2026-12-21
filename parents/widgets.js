@@ -98,6 +98,162 @@
     place(); if (!still) { auto(); live.push(() => clearInterval(t)); }
   }
 
+  /* ---------- short films: a few scenes that play in turn, each with one plain caption ----------
+     Each film places its actors (data-a) for every scene; the page moves them, and the caption says what is happening.
+     It plays when it comes into view, pauses when it leaves, and stands still, scene by scene, for a parent who asks for less motion. */
+  const put = (scr, m) => { for (const [id, v] of Object.entries(m)) { const a = scr.querySelector(`[data-a="${id}"]`); if (!a) continue;
+    if (v.x != null) a.style.left = v.x + '%'; if (v.y != null) a.style.top = v.y + '%';
+    a.style.opacity = v.o == null ? 1 : v.o; a.className = a.dataset.b + (v.c ? ' ' + v.c : ''); if (v.t != null) a.textContent = v.t; a.style.transitionDelay = (v.d || 0) + 'ms'; } };
+  const actor = (id, base, inner = '', style = '') => `<div data-a="${id}" data-b="${base}" class="${base}"${style ? ` style="${style}"` : ''}>${inner}</div>`;
+  const span = (k, n) => 3 + (100 - 6) / n * k, wide = n => (100 - 6) / n - 1.4;
+  const zone = (id, k, n, top, h, label, low) => actor(id, 'fz' + (low ? ' low' : ''), label ? `<span>${E(label)}</span>` : '', `left:${span(k, n) + .7}%;top:${top}%;width:${wide(n)}%;height:${h}%`);
+
+  /* A day in one child's timetable: the form class, then each subject at its own level. */
+  const DAY = { subs: [['ma', 'Mathematics', 3], ['en', 'English Language', 2], ['sc', 'Science', 2]], n: 16 };
+  const dayLv = (i, k) => ((i * (k + 2) + k + (i >> 2)) % 3) + 1;
+  function dayPos(scene) {
+    const m = {}, sub = scene === 1 ? 0 : scene === 2 ? 1 : scene === 4 ? 2 : -1, kids = [...Array(DAY.n).keys()];
+    if (sub < 0) {
+      const order = [...kids.slice(0, 4), 'me', ...kids.slice(4)];
+      order.forEach((k, j) => { const v = { x: 9 + (j % 9) * 10.2, y: 21 + Math.floor(j / 9) * 14, d: j * 14 }; if (k === 'me') { m.me = { ...v, c: '' }; m.tag = { x: v.x, y: v.y - 10 }; } else m['k' + k] = { ...v, c: '' }; });
+      m.zf = { o: 1, c: 'side hot' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: .35 }; }); m.sub = { o: 0, x: 50, y: 50 };
+    } else {
+      const [, name, mine] = DAY.subs[sub], count = [0, 0, 0, 0];
+      const at = (l, d) => { const j = count[l]++; return { x: span(l - 1, 3) + wide(3) / 2 + .7 + ((j % 4) - 1.5) * 6.6, y: 70 + Math.floor(j / 4) * 9.5, d }; };
+      m.me = { ...at(mine, 0), c: '' }; m.tag = { x: m.me.x, y: m.me.y - 10 };
+      kids.forEach(k => { const l = dayLv(k, sub); m['k' + k] = { ...at(l, 60 + k * 14), c: 'lv' + l }; });
+      m.zf = { o: .35, c: 'side' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: 1, c: l === mine ? 'hot' : '' }; }); m.sub = { o: 1, x: 50, y: 49, t: name };
+    }
+    return m;
+  }
+
+  /* Then and now: three streams, then one mixed form class, then each subject at its own level. */
+  const THEN = { n: 24, stream: i => i < 10 ? 0 : i < 18 ? 1 : 2, lv: (i, k) => ((i * (k ? 7 : 5) + (k ? 2 : 1) + (i >> 3)) % 3) + 1 };
+  function thenPos(scene) {
+    const m = {}, count = [0, 0, 0], names = ['Express', 'Normal (Academic)', 'Normal (Technical)'];
+    for (let i = 0; i < THEN.n; i++) {
+      const col = scene < 2 ? THEN.stream(i) : i % 3, j = count[col]++;
+      m['k' + i] = { x: span(col, 3) + wide(3) / 2 + .7 + ((j % 3) - 1) * 8.4, y: 33 + Math.floor(j / 3) * 15, d: scene === 2 ? i * 22 : scene > 2 ? i * 12 : 0,
+        c: scene < 3 ? 'st' + THEN.stream(i) : 'lv' + THEN.lv(i, scene - 3) };
+    }
+    [0, 1, 2].forEach(k => { m['z' + k] = { o: scene === 1 ? .4 : 1, c: scene === 0 ? 'wall' : '' }; m['l' + k] = { o: scene === 1 ? 0 : 1, t: scene < 2 ? names[k] : 'Class ' + (k + 1) }; });
+    return m;
+  }
+
+  /* One subject's level, year by year: it can move up, and it can move down. */
+  const YRX = [28, 47, 66, 84], ROWY = { 3: 24, 2: 50, 1: 76 }, SCI = [2, 2, 3, 3], MAT = [3, 3, 3, 2];
+  function changePos(scene) {
+    const yr = [0, 1, 1, 2, 3][scene], m = {};
+    const place = (id, lvls, off) => { const l = lvls[yr]; m[id] = { x: YRX[yr], y: ROWY[l] + off, c: 'lv' + l + (id === 'sci' && scene === 2 ? ' ask' : '') };
+      for (let y = 0; y < 4; y++) m['g' + id + y] = { x: YRX[y], y: ROWY[lvls[y]] + off, o: y < yr ? .55 : 0, c: 'lv' + lvls[y] }; };
+    place('sci', SCI, -6); place('mat', MAT, 6);
+    for (let y = 0; y < 4; y++) m['c' + y] = { c: y === yr ? 'now' : '' };
+    return m;
+  }
+
+  /* From the PSLE to the first day: the Posting Group, then the starting level, subject by subject. */
+  const ENX = [27, 47, 67, 87], ENS = ['English Language', 'Mother Tongue', 'Mathematics', 'Science'];
+  function entryPos(scene) {
+    const m = { me: scene === 0 ? { x: 13, y: 36 } : { x: 64, y: 36 } };
+    [1, 2, 3].forEach(g => { m['d' + g] = { o: scene === 0 || g === 2 ? 1 : .4, c: scene > 0 && g === 2 ? 'hot' : '' }; });
+    ENS.forEach((_, k) => { const up = k === 2 && scene >= 3; m['s' + k] = { x: ENX[k], y: scene < 2 ? 70 : up ? 52 : 70, o: scene < 2 ? 0 : 1, c: up ? 'lv3' + (scene === 3 ? ' ask' : '') : 'lv2', d: scene === 2 ? k * 160 : 0 }; });
+    [1, 2, 3].forEach(l => { m['r' + l] = { o: scene < 2 ? .3 : 1 }; });
+    return m;
+  }
+
+  /* Where it leads: every subject at its own level, one examination, one certificate, and the routes after. */
+  const LDX = [14, 38, 62, 86], LDS = [['English Language', 2], ['Mother Tongue', 2], ['Mathematics', 3], ['Science', 3]], LDR = ['Junior College', 'Millennia Institute', 'Polytechnic', 'ITE'];
+  function leadsPos(scene) {
+    const m = {};
+    LDS.forEach((_, k) => { m['s' + k] = scene === 1 ? { x: 50, y: 46, o: 0, d: k * 140 } : scene === 0 ? { x: LDX[k], y: 12, o: 1 } : { x: LDX[k], y: 12, o: .35 }; });
+    m.ex = { o: scene === 1 ? 1 : 0, c: scene === 1 ? 'ask' : '' }; m.ce = { o: scene >= 2 ? 1 : 0 };
+    LDR.forEach((_, k) => { m['r' + k] = { o: scene >= 3 ? 1 : 0, y: scene >= 3 ? 89 : 96, c: scene === 4 ? 'hot' : '', d: scene === 3 ? k * 150 : 0 }; });
+    return m;
+  }
+
+  const FILMS = {
+    day: { title: 'A day in one child\'s timetable', pos: dayPos,
+      set: () => actor('zf', 'fz side', '<span>Form class</span>', 'left:3%;top:4%;width:94%;height:38%') + [1, 2, 3].map(l => zone('z' + l, l - 1, 3, 54, 42, 'G' + l, true)).join('')
+        + [...Array(DAY.n).keys()].map(k => actor('k' + k, 'fa fdot')).join('') + actor('me', 'fa fme') + actor('tag', 'fa ftag', 'Your child') + actor('sub', 'fa fsub'),
+      steps: [
+        { cap: "Morning. Your child begins the day with the form class: one class, with classmates of every strength." },
+        { cap: "Mathematics. Each student goes to the class at their level for this subject. Your child is strong here, and takes it at G3." },
+        { cap: "English Language. A different subject, a different mix. Your child takes English at G2." },
+        { cap: "Physical Education. Back together as a form class, as for Art, Music and Character and Citizenship Education." },
+        { cap: "Science. The classes form again by level. Your child is at G2 here." },
+        { cap: "One form class, many strengths. Each subject at the level that fits your child." }
+      ] },
+    then: { title: 'From streams to Full SBB', pos: thenPos,
+      set: () => [0, 1, 2].map(k => zone('z' + k, k, 3, 14, 82) + actor('l' + k, 'fa ftxt fhead', '', `left:${span(k, 3) + wide(3) / 2 + .7}%;top:8%`)).join('') + [...Array(THEN.n).keys()].map(k => actor('k' + k, 'fa fdot')).join(''),
+      steps: [
+        { cap: "Before 2024, students were placed in one of three streams: Express, Normal (Academic) or Normal (Technical), each with its own classes." },
+        { cap: "From the 2024 Secondary 1 cohort, the streams are gone." },
+        { cap: "Now students of every strength share one form class." },
+        { cap: "For a subject, each student takes it at G1, G2 or G3, at the level that fits." },
+        { cap: "And the next subject can be at another level. A child is not one level." }
+      ] },
+    change: { title: 'A level can change over time', pos: changePos,
+      set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
+        + YRX.map((x, y) => actor('c' + y, 'fa fyear', 'Sec ' + (y + 1), `left:${x}%;top:93%`)).join('')
+        + ['sci', 'mat'].map(id => [0, 1, 2, 3].map(y => actor('g' + id + y, 'fa fghost')).join('')).join('') + actor('sci', 'fa fpill', 'Science') + actor('mat', 'fa fpill', 'Mathematics'),
+      steps: [
+        { cap: "For example: in Secondary 1, Science starts at G2 and Mathematics at G3, set by the PSLE results." },
+        { cap: "In Secondary 2, both carry on at those levels while your child grows." },
+        { cap: "Along the way, Science shows it can go further. Your child's teachers will speak with you before any change." },
+        { cap: "In Secondary 3, Science moves up to G3." },
+        { cap: "A level can move down too, when that fits better. Treat it as information, not a verdict: it tells us what fits now." }
+      ] },
+    entry: { title: 'From the PSLE to the first day', pos: entryPos,
+      set: () => actor('ps', 'fa fbox', 'PSLE Score', 'left:13%;top:15%') + [1, 2, 3].map(g => actor('d' + g, 'fa fbox', 'Posting Group ' + g, `left:${21 + g * 21.5}%;top:15%`)).join('')
+        + actor('me', 'fa fme') + [3, 2, 1].map(l => actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${l === 3 ? 52 : l === 2 ? 70 : 88}%`)).join('')
+        + ENS.map((n, k) => actor('s' + k, 'fa fchip', E(n))).join(''),
+      steps: [
+        { cap: "After the PSLE, the PSLE Score places your child in Posting Group 1, 2 or 3." },
+        { cap: "Say your child is in Posting Group 2." },
+        { cap: "The Posting Group decides the level at which most subjects start. In Posting Group 2, that is G2." },
+        { cap: "A strong subject can start higher. With AL 5 or better in Mathematics at Standard level, your child may take Mathematics at G3." },
+        { cap: "So Secondary 1 begins with a mix of levels, set subject by subject. A Posting Group is a starting point, not a stream." }
+      ] },
+    leads: { title: 'Where it leads', pos: leadsPos,
+      set: () => LDS.map(([n, l], k) => actor('s' + k, 'fa fchip lv' + l, `${E(n)}<b>G${l}</b>`)).join('')
+        + actor('ex', 'fa fexam', 'Common national examination', 'left:50%;top:46%')
+        + actor('ce', 'fa fcert', `<small>National certificate</small>${LDS.map(([n, l]) => `<span><i>${E(n)}</i><b class="lv${l}">G${l}</b></span>`).join('')}`, 'left:50%;top:51%')
+        + LDR.map((r, k) => actor('r' + k, 'fa froute', E(r), `left:${LDX[k]}%`)).join(''),
+      steps: [
+        { cap: "Through secondary school, each subject is taken at its own level." },
+        { cap: "From 2027, students sit a common national examination. There are no longer separate O Level and N Level examinations." },
+        { cap: "Each student receives one national certificate, which records each subject at the level it was taken." },
+        { cap: "Admission to post secondary institutions takes the subject levels into account." },
+        { cap: "This is why the mix of levels matters more than any label." }
+      ] }
+  };
+  const dur = c => Math.min(7400, 2600 + c.length * 42);
+  function film(el, key) {
+    const F = FILMS[key]; if (!F) return;
+    const s = ST['film' + key] = ST['film' + key] || { i: 0, on: false, done: false, seen: false }, n = F.steps.length;
+    el.innerHTML = `<figure class="wfilm f-${key}"><figcaption class="wft">${E(F.title)}</figcaption>
+      <div class="wscreen nt" aria-hidden="true">${F.set()}</div>
+      <p class="wfcap" aria-live="polite"></p>
+      <div class="wfbar"><button type="button" class="wfplay" data-f="play"></button><div class="wfdots">${F.steps.map((_, i) => `<button type="button" data-f="${i}" aria-label="Scene ${i + 1} of ${n}"></button>`).join('')}</div></div>
+      <details class="wftext"><summary>Read it as text</summary><ol>${F.steps.map(x => `<li>${E(x.cap)}</li>`).join('')}</ol></details></figure>`;
+    const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wfcap'), btn = el.querySelector('.wfplay'), dots = [...el.querySelectorAll('.wfdots button')];
+    let t = 0, vis = false;
+    const show = () => {
+      put(scr, F.pos(s.i)); cap.textContent = F.steps[s.i].cap;
+      dots.forEach((d, i) => { d.className = i < s.i ? 'past' : i === s.i ? 'now' + (s.on && vis ? ' run' : '') : ''; d.style.setProperty('--dur', dur(F.steps[s.i].cap) + 'ms'); i === s.i ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'); });
+      btn.textContent = still ? (s.i < n - 1 ? 'Next scene' : 'Start again') : s.on ? 'Pause' : s.done ? 'Play again' : s.i ? 'Play on' : 'Play';
+    };
+    const next = () => { clearTimeout(t); if (!s.on || !vis) return; t = setTimeout(() => { if (s.i < n - 1) { s.i++; show(); next(); } else { s.on = false; s.done = true; show(); } }, dur(F.steps[s.i].cap)); };
+    el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; clearTimeout(t);
+      if (b.dataset.f === 'play') { if (still) { s.i = s.i < n - 1 ? s.i + 1 : 0; } else if (s.done) { s.i = 0; s.done = false; s.on = true; } else s.on = !s.on; }
+      else { s.i = +b.dataset.f; s.on = false; s.done = false; }
+      show(); next(); };
+    show(); requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove('nt')));
+    if (still || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !s.seen) { s.seen = true; s.on = true; } show(); next(); }, { threshold: .55 });
+    io.observe(scr); live.push(() => { io.disconnect(); clearTimeout(t); });
+  }
+
   /* ---------- places: a card for whichever one is tapped ---------- */
   const placeCard = x => x ? `<div class="wcard"><small>${E(x.code || x.kind || '')}</small><h4>${E(x.name)}</h4><p>${E(x.what)}</p>${x.who ? `<p class="wwho">${E(x.who)}</p>` : ''}</div>` : '';
   const chips = (list, sel) => `<div class="wplaces">${list.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === sel}"><i style="background:${E(x.col)}"></i>${E(x.short)}</button>`).join('')}</div>`;
@@ -241,7 +397,7 @@
     live.push(() => { io.disconnect(); timers.forEach(t => clearInterval(t)); });
   }
 
-  const KINDS = { pick, options, mix, globe, sgmap };
+  const KINDS = { pick, options, mix, globe, sgmap, film };
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
     icon, art,

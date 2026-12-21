@@ -8,6 +8,13 @@ const files = readdirSync(dir).filter(f => /^\d{4}\.json$/.test(f)).sort();
 const listed = JSON.parse(readFileSync(dir + 'years.json', 'utf8')).years;
 let fail = files.map(f => +f.slice(0, 4)).join() !== listed.join();
 if (fail) console.log('FAIL\nyears.json does not list the content files: ' + files.join(', '));
+// The films are drawn in widgets.js; their captions are parent facing text, so the house style holds there too.
+const WJS = readFileSync(new URL('../widgets.js', import.meta.url), 'utf8');
+const FILMS = [...WJS.slice(WJS.indexOf('const FILMS = {')).matchAll(/^    ([a-z]+): \{ title:/gm)].map(x => x[1]);
+const caps = [...WJS.matchAll(/\{ cap: "([^"]*)" \}/g)].map(x => x[1]);
+const capBad = caps.filter(c => /[\u2013\u2014]/.test(c) || /[A-Za-z]-[A-Za-z]/.test(c));
+if (!FILMS.length || !caps.length || capBad.length) { console.log('FAIL films\n' + (capBad.length ? capBad.map(c => 'house style, film caption: "' + c.slice(0, 70) + '"').join('\n') : 'no films found in widgets.js')); fail = true; }
+else console.log(`PASS films: ${FILMS.length} films, ${caps.length} captions (${FILMS.join(', ')})`);
 for (const file of files) {
 const C = JSON.parse(readFileSync(dir + file, 'utf8'));
 const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
@@ -30,7 +37,7 @@ guides.forEach((g, i) => {
     ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices|letters|howto)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
   ok(!g.lv || g.lv.every(n => n >= 1 && n <= 5), `guide ${g.id}: levels`);
   (g.body || []).forEach(l => { const m = l.match(/^\{([a-z]+)(?::([a-z0-9]+))?\}$/); if (!m) return; const S = C.sets || {};
-    ok(['pick', 'options', 'mix', 'globe', 'sgmap'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`);
+    ok(['pick', 'options', 'mix', 'globe', 'sgmap', 'film'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`); ok(m[1] !== 'film' || FILMS.includes(m[2]), `guide ${g.id}: no such film, ${l}`);
     ok(m[1] !== 'pick' || (S.pick && S.pick[m[2]]), `guide ${g.id}: nothing to pick from, ${l}`); ok(m[1] !== 'options' || S.options, `guide ${g.id}: no baskets`);
     ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
