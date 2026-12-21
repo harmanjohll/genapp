@@ -370,7 +370,11 @@ function hl(s) {
   return out.replace(re, '<mark>$1</mark>');
 }
 const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s.includes(t)); };
-const taskHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body"><p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
+/* A quick answer can carry a real recording (video), or steps that play as a short how to film. */
+const stepSay = l => { const p = String(l).split(' | '); return p[2] || p[1] || p[0]; };
+const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline preload="none"></video>${(k.steps || []).length ? `<ol class="howsteps">${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol>` : ''}`
+  : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
+const taskHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body"><p>${hl(k.a)}</p>${taskMedia(k)}${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
 const topicHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
 const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
@@ -395,7 +399,7 @@ function findBody() {
     ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
 function viewFind() {
-  const sug = ['absence', 'phone', 'teacher', 'home based learning', 'uniform', 'exam', 'device', 'car decal'];
+  const sug = ['absence', 'Parents Gateway', 'phone', 'teacher', 'home based learning', 'uniform', 'device', 'calendar'];
   return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
     <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Try &quot;absence&quot; or &quot;uniform&quot;" aria-label="Search this space" value="${esc(S.q)}"></div>
     <div class="chips">${sug.map(s => `<button class="chip" data-act="sug" data-v="${s}">${s}</button>`).join('')}</div></div>
@@ -680,7 +684,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-act]')) { e.preventDefault(); ACT[e.target.dataset.act](e.target.dataset.v, e.target); } });
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return; S.q = e.target.value;
-  const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim');
+  const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim'); if (window.WG) WG.mount();
 });
 addEventListener('hashchange', route);
 const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.includes('api-state') || r.url.includes('/api/')) await c.delete(r); } } catch {} };

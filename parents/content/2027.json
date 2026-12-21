@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.1",
+  "build": "1.2",
   "updated": "2026-12-21",
   "theme": [
    "Deepening Connections",
@@ -432,7 +432,14 @@
    "q": "Report my child's absence",
    "where": "Parents Gateway",
    "a": "Use Student Absence in the Parents Gateway app to give the reason and attach the medical certificate or your letter. Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day. Absence without a valid reason is treated as truancy.",
-   "keys": "absent sick mc medical certificate leave truancy letter"
+   "keys": "absent sick mc medical certificate leave truancy letter",
+   "steps": [
+    "Parents Gateway | Open the app | Open the Parents Gateway app.",
+    "Parents Gateway | Student Absence | Choose Student Absence.",
+    "Parents Gateway | Give the reason | Give the reason for the absence.",
+    "Parents Gateway | Attach the certificate or letter | Attach the medical certificate or your letter."
+   ],
+   "done": "Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day."
   },
   {
    "id": "urgent",
@@ -454,7 +461,27 @@
    "q": "Give consent or acknowledge a letter",
    "where": "Parents Gateway",
    "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This space holds the reference; your replies go through Parents Gateway.",
-   "keys": "consent form acknowledge reply pg"
+   "keys": "consent form acknowledge reply pg",
+   "steps": [
+    "Parents Gateway | A letter arrives | Letters, announcements and consent forms all arrive in Parents Gateway.",
+    "Parents Gateway | See what it asks | Some need your acknowledgement, and some need a response.",
+    "Parents Gateway | Reply there | Acknowledge or respond in Parents Gateway."
+   ],
+   "done": "Your reply goes through Parents Gateway. This space keeps the reference, to look up later."
+  },
+  {
+   "id": "pg",
+   "q": "Set up Parents Gateway",
+   "where": "Parents Gateway app, with Singpass",
+   "a": "Parents Gateway is how we reach you: letters, announcements and consent forms arrive there, and some need your reply. You need Singpass with two step verification; the Singpass Helpdesk is on 6643 0555. Download the app from the App Store or Google Play, allow notifications, and log in once with Singpass. Tap Retrieve to bring in your child's information, then Done. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
+   "keys": "pg parents gateway app install download setup set up login singpass retrieve notifications new parent",
+   "steps": [
+    "Singpass | Have Singpass ready | Have Singpass ready, with two step verification. The Singpass Helpdesk is on 6643 0555.",
+    "App Store or Google Play | Download Parents Gateway | Download the Parents Gateway app, and allow notifications.",
+    "Parents Gateway | Log in with Singpass | Log in once with Singpass. Tap Retrieve to bring in your child's information, then Done.",
+    "Parents Gateway | Find Beatty Secondary School | Look for your child under Beatty Secondary School. If your child does not appear, call the General Office on 6256 9108."
+   ],
+   "done": "Letters, announcements and consent forms now reach you in Parents Gateway."
   },
   {
    "id": "hurt",
@@ -468,21 +495,41 @@
    "q": "Change the after school settings on my child's learning device",
    "where": "Option Form, with Singpass",
    "a": "Submit the Device Management Application Option Form using your Singpass; the link is in the Term 1 letter on Parents Gateway. Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway. The default sleep hours start at 10.30pm.",
-   "keys": "dma pld device ipad laptop sleep hours restrictions"
+   "keys": "dma pld device ipad laptop sleep hours restrictions",
+   "steps": [
+    "Parents Gateway | Open the Term 1 letter | Open the Term 1 letter on Parents Gateway.",
+    "Option Form | Follow the link | Follow its link to the Device Management Application Option Form.",
+    "Singpass | Log in with Singpass | Log in with your Singpass.",
+    "Option Form | Choose an option | Choose the Default Option, Option A or Option B, and submit."
+   ],
+   "done": "Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway."
   },
   {
    "id": "pld",
    "q": "Buy the learning device with Edusave (Sec 1)",
    "where": "Parents Gateway",
    "a": "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use your child's Edusave, make sure Question 7 of the Standing Order Form is completed. The form needs Singpass; without it, ask your child's Form Teacher for a hardcopy form.",
-   "keys": "pld device purchase edusave standing order singpass"
+   "keys": "pld device purchase edusave standing order singpass",
+   "steps": [
+    "Parents Gateway | Look for the notification | Parents of Sec 1 and newly admitted students receive a Parents Gateway notification.",
+    "Parents Gateway | Indicate your intent | Indicate your intent to purchase the device.",
+    "Standing Order Form | Question 7, for Edusave | To pay with your child's Edusave, complete Question 7 of the Standing Order Form.",
+    "Singpass | Log in with Singpass | The form needs Singpass."
+   ],
+   "done": "No Singpass? Ask your child's Form Teacher for a hardcopy form."
   },
   {
    "id": "decal",
    "q": "Drive my child into school",
    "where": "Car decal application",
    "a": "Only vehicles with the current Beatty Secondary car decal are allowed into the school. Apply through the link in the Term 1 letter on Parents Gateway. The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200 for their safety.",
-   "keys": "car decal drive drop off pick up parking gate"
+   "keys": "car decal drive drop off pick up parking gate",
+   "steps": [
+    "Parents Gateway | Open the Term 1 letter | Open the Term 1 letter on Parents Gateway.",
+    "Car decal application | Apply through the link | Apply through its car decal link.",
+    "School gate | Drive in with the decal | Only vehicles with the current Beatty Secondary car decal are allowed into the school."
+   ],
+   "done": "The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200."
   },
   {
    "id": "cycle",
@@ -511,6 +558,21 @@
    "where": "School website, then through the school",
    "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.",
    "keys": "access arrangements seab special needs exam support"
+  },
+  {
+   "id": "calendar",
+   "q": "Put the school's dates in my phone's calendar",
+   "where": "Calendar, in this space",
+   "a": "Open Calendar in this space, choose your child's level, and tap Subscribe. Your phone asks to add the calendar; agree. The key dates then sit in your own calendar and update themselves when the school adds or changes a date. If your phone does not offer to subscribe, Download the dates instead saves them once.",
+   "keys": "calendar subscribe dates phone google apple outlook ics reminders key dates",
+   "steps": [
+    "This space | Open Calendar | Open Calendar in this space.",
+    "This space | Choose the level | Choose your child's level.",
+    "This space | Tap Subscribe | Tap Subscribe.",
+    "Your phone | Agree to add it | Your phone asks to add the calendar. Agree."
+   ],
+   "done": "The key dates now keep themselves up to date in your calendar.",
+   "video": "media/films/calendar.mp4"
   },
   {
    "id": "help",
@@ -788,6 +850,7 @@
     "3. Log in once with Singpass | Tap Retrieve to bring in your child's information, then Done.",
     "4. Look for your child under Beatty Secondary School | If your child does not appear, call the General Office on 6256 9108.",
     "5. Use Student Absence when your child is unwell | Give the reason and attach the medical certificate or your letter.",
+    "{howto:pg}",
     "> This space sits beside Parents Gateway. It keeps the year in one place, so you can find a date, a message or an answer without scrolling back.",
     "# Understand how your child will learn | class",
     "There are no streams. Under Full Subject Based Banding, your child takes each subject at the level that suits them, and that level can change over time.",

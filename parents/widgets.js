@@ -172,47 +172,47 @@
   }
 
   const FILMS = {
-    day: { title: 'A day in one child\'s timetable', pos: dayPos,
+    day: { title: 'A day in one child\'s timetable', pos: dayPos, loopTo: 1,
       set: () => actor('zf', 'fz side', '<span>Form class</span>', 'left:3%;top:4%;width:94%;height:38%') + [1, 2, 3].map(l => zone('z' + l, l - 1, 3, 54, 42, 'G' + l, true)).join('')
         + [...Array(DAY.n).keys()].map(k => actor('k' + k, 'fa fdot')).join('') + actor('me', 'fa fme') + actor('tag', 'fa ftag', 'Your child') + actor('sub', 'fa fsub'),
       steps: [
-        { cap: "Morning. Your child begins the day with the form class: one class, with classmates of every strength." },
-        { cap: "Mathematics. Each student goes to the class at their level for this subject. Your child is strong here, and takes it at G3." },
-        { cap: "English Language. A different subject, a different mix. Your child takes English at G2." },
-        { cap: "Physical Education. Back together as a form class, as for Art, Music and Character and Citizenship Education." },
-        { cap: "Science. The classes form again by level. Your child is at G2 here." },
-        { cap: "One form class, many strengths. Each subject at the level that fits your child." }
+        { cap: "Morning. Your child begins the day with the form class: one class, with classmates of every strength.", sub: "Morning: the form class, every strength together." },
+        { cap: "Mathematics. Each student goes to the class at their level for this subject. Your child is strong here, and takes it at G3.", sub: "Mathematics: each to their level. Your child, G3." },
+        { cap: "English Language. A different subject, a different mix. Your child takes English at G2.", sub: "English: a new mix. Your child, G2." },
+        { cap: "Physical Education. Back together as a form class, as for Art, Music and Character and Citizenship Education.", sub: "PE: back together as a form class." },
+        { cap: "Science. The classes form again by level. Your child is at G2 here.", sub: "Science: by level again. Your child, G2." },
+        { cap: "One form class, many strengths. Each subject at the level that fits your child.", sub: "One form class, many strengths." }
       ] },
     then: { title: 'From streams to Full SBB', pos: thenPos,
       set: () => [0, 1, 2].map(k => zone('z' + k, k, 3, 14, 82) + actor('l' + k, 'fa ftxt fhead', '', `left:${span(k, 3) + wide(3) / 2 + .7}%;top:8%`)).join('') + [...Array(THEN.n).keys()].map(k => actor('k' + k, 'fa fdot')).join(''),
       steps: [
-        { cap: "Before 2024, students were placed in one of three streams: Express, Normal (Academic) or Normal (Technical), each with its own classes." },
-        { cap: "From the 2024 Secondary 1 cohort, the streams are gone." },
-        { cap: "Now students of every strength share one form class." },
-        { cap: "For a subject, each student takes it at G1, G2 or G3, at the level that fits." },
-        { cap: "And the next subject can be at another level. A child is not one level." }
+        { cap: "Before 2024, students were placed in one of three streams: Express, Normal (Academic) or Normal (Technical), each with its own classes.", sub: "Before 2024: three streams, each in its own classes." },
+        { cap: "From the 2024 Secondary 1 cohort, the streams are gone.", sub: "From the 2024 Sec 1 cohort, the streams are gone." },
+        { cap: "Now students of every strength share one form class.", sub: "Now: one form class, every strength together." },
+        { cap: "For a subject, each student takes it at G1, G2 or G3, at the level that fits.", sub: "Each subject at G1, G2 or G3." },
+        { cap: "And the next subject can be at another level. A child is not one level.", sub: "The next subject, another level." }
       ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
         + YRX.map((x, y) => actor('c' + y, 'fa fyear', 'Sec ' + (y + 1), `left:${x}%;top:93%`)).join('')
         + ['sci', 'mat'].map(id => [0, 1, 2, 3].map(y => actor('g' + id + y, 'fa fghost')).join('')).join('') + actor('sci', 'fa fpill', 'Science') + actor('mat', 'fa fpill', 'Mathematics'),
       steps: [
-        { cap: "For example: in Secondary 1, Science starts at G2 and Mathematics at G3, set by the PSLE results." },
-        { cap: "In Secondary 2, both carry on at those levels while your child grows." },
-        { cap: "Along the way, Science shows it can go further. Your child's teachers will speak with you before any change." },
-        { cap: "In Secondary 3, Science moves up to G3." },
-        { cap: "A level can move down too, when that fits better. Treat it as information, not a verdict: it tells us what fits now." }
+        { cap: "For example: in Secondary 1, Science starts at G2 and Mathematics at G3, set by the PSLE results.", sub: "Sec 1: Science at G2, Mathematics at G3." },
+        { cap: "In Secondary 2, both carry on at those levels while your child grows.", sub: "Sec 2: both carry on." },
+        { cap: "Along the way, Science shows it can go further. Your child's teachers will speak with you before any change.", sub: "Teachers speak with you before any change." },
+        { cap: "In Secondary 3, Science moves up to G3.", sub: "Sec 3: Science moves up to G3." },
+        { cap: "A level can move down too, when that fits better. Treat it as information, not a verdict: it tells us what fits now.", sub: "Sec 4: a level can move down too." }
       ] },
     entry: { title: 'From the PSLE to the first day', pos: entryPos,
       set: () => actor('ps', 'fa fbox', 'PSLE Score', 'left:13%;top:15%') + [1, 2, 3].map(g => actor('d' + g, 'fa fbox', 'Posting Group ' + g, `left:${21 + g * 21.5}%;top:15%`)).join('')
         + actor('me', 'fa fme') + [3, 2, 1].map(l => actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${l === 3 ? 52 : l === 2 ? 70 : 88}%`)).join('')
         + ENS.map((n, k) => actor('s' + k, 'fa fchip', E(n))).join(''),
       steps: [
-        { cap: "After the PSLE, the PSLE Score places your child in Posting Group 1, 2 or 3." },
-        { cap: "Say your child is in Posting Group 2." },
-        { cap: "The Posting Group decides the level at which most subjects start. In Posting Group 2, that is G2." },
-        { cap: "A strong subject can start higher. With AL 5 or better in Mathematics at Standard level, your child may take Mathematics at G3." },
-        { cap: "So Secondary 1 begins with a mix of levels, set subject by subject. A Posting Group is a starting point, not a stream." }
+        { cap: "After the PSLE, the PSLE Score places your child in Posting Group 1, 2 or 3.", sub: "The PSLE Score places your child in a Posting Group." },
+        { cap: "Say your child is in Posting Group 2.", sub: "Say, Posting Group 2." },
+        { cap: "The Posting Group decides the level at which most subjects start. In Posting Group 2, that is G2.", sub: "Most subjects start at G2." },
+        { cap: "A strong subject can start higher. With AL 5 or better in Mathematics at Standard level, your child may take Mathematics at G3.", sub: "AL 5 or better in Mathematics: G3 is open." },
+        { cap: "So Secondary 1 begins with a mix of levels, set subject by subject. A Posting Group is a starting point, not a stream.", sub: "A starting point, not a stream." }
       ] },
     leads: { title: 'Where it leads', pos: leadsPos,
       set: () => LDS.map(([n, l], k) => actor('s' + k, 'fa fchip lv' + l, `${E(n)}<b>G${l}</b>`)).join('')
@@ -220,39 +220,64 @@
         + actor('ce', 'fa fcert', `<small>National certificate</small>${LDS.map(([n, l]) => `<span><i>${E(n)}</i><b class="lv${l}">G${l}</b></span>`).join('')}`, 'left:50%;top:51%')
         + LDR.map((r, k) => actor('r' + k, 'fa froute', E(r), `left:${LDX[k]}%`)).join(''),
       steps: [
-        { cap: "Through secondary school, each subject is taken at its own level." },
-        { cap: "From 2027, students sit a common national examination. There are no longer separate O Level and N Level examinations." },
-        { cap: "Each student receives one national certificate, which records each subject at the level it was taken." },
-        { cap: "Admission to post secondary institutions takes the subject levels into account." },
-        { cap: "This is why the mix of levels matters more than any label." }
+        { cap: "Through secondary school, each subject is taken at its own level.", sub: "Each subject at its own level." },
+        { cap: "From 2027, students sit a common national examination. There are no longer separate O Level and N Level examinations.", sub: "From 2027: one common national examination." },
+        { cap: "Each student receives one national certificate, which records each subject at the level it was taken.", sub: "One certificate, each subject at its level." },
+        { cap: "Admission to post secondary institutions takes the subject levels into account.", sub: "Admission looks at the levels." },
+        { cap: "This is why the mix of levels matters more than any label.", sub: "The mix matters more than any label." }
       ] }
   };
-  const dur = c => Math.min(7400, 2600 + c.length * 42);
+  /* How to, as a film: the steps of a quick answer, one card at a time, with a marker travelling the road. */
+  const trackX = (k, n) => n < 2 ? 50 : 10 + 80 * k / (n - 1);
+  function howtoFilm(id) {
+    const t = ((window.BPS && BPS.content().tasks) || []).find(x => x.id === id); if (!t || !(t.steps || []).length) return null;
+    const st = t.steps.map(l => { const [w, d, say] = String(l).split(' | ').map(x => x.trim()); return { w: d ? w : '', d: d || w, cap: say || d || w }; });
+    if (t.done) st.push({ w: '', d: 'Done', cap: t.done, end: true });
+    const n = st.length;
+    return { title: t.q, how: true, steps: st.map(x => ({ cap: x.cap })),
+      set: () => st.map((x, k) => actor('h' + k, 'fa fcard' + (x.end ? ' end' : ''), `${x.end ? '<i class="fnum">&#10003;</i>' : `<i class="fnum">${k + 1}</i>`}${x.w ? `<em>${E(x.w)}</em>` : ''}<b>${E(x.d)}</b>`)).join('')
+        + '<div class="ftrack"></div>' + st.map((x, k) => actor('t' + k, 'fa fstop', '', `left:${trackX(k, n)}%;top:88%`)).join('') + actor('mk', 'fa fme'),
+      pos: sc => { const m = {}; st.forEach((_, k) => { const dl = k - sc; m['h' + k] = { x: 50 + dl * 66, y: 43, o: Math.abs(dl) > 1 ? 0 : dl ? .45 : 1, c: dl ? '' : 'on' }; m['t' + k] = { c: k <= sc ? 'lit' : '' }; }); m.mk = { x: trackX(sc, n), y: 88 }; return m; } };
+  }
+  const getFilm = key => key.startsWith('howto:') ? howtoFilm(key.slice(6)) : FILMS[key];
+  const sub = st => st.sub || st.cap;
+  const dur = st => Math.min(6200, 2300 + sub(st).length * 34);
+  /* The video copies made by tools/films.mjs, for saving or for a Parents Gateway post. */
+  let FILES = null;
+  const files = () => FILES || (FILES = fetch('media/films/films.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+  const fileKey = key => key.replace(':', '-');
+  const REC = () => !!window.FILM_REC;
   function film(el, key) {
-    const F = FILMS[key]; if (!F) return;
-    const s = ST['film' + key] = ST['film' + key] || { i: 0, on: false, done: false, seen: false }, n = F.steps.length;
-    el.innerHTML = `<figure class="wfilm f-${key}"><figcaption class="wft">${E(F.title)}</figcaption>
-      <div class="wscreen nt" aria-hidden="true">${F.set()}</div>
-      <p class="wfcap" aria-live="polite"></p>
-      <div class="wfbar"><button type="button" class="wfplay" data-f="play"></button><div class="wfdots">${F.steps.map((_, i) => `<button type="button" data-f="${i}" aria-label="Scene ${i + 1} of ${n}"></button>`).join('')}</div></div>
-      <details class="wftext"><summary>Read it as text</summary><ol>${F.steps.map(x => `<li>${E(x.cap)}</li>`).join('')}</ol></details></figure>`;
-    const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wfcap'), btn = el.querySelector('.wfplay'), dots = [...el.querySelectorAll('.wfdots button')];
-    let t = 0, vis = false;
+    const F = getFilm(key); if (!F) return;
+    const s = ST['film' + key] = ST['film' + key] || { i: 0, on: true }, n = F.steps.length, rec = REC();
+    el.innerHTML = `<figure class="wfilm${F.how ? ' how' : ''}">${rec ? '' : `<figcaption class="wft">${E(F.how ? 'How to, in a short film' : F.title)}</figcaption>`}
+      <div class="wplayer"><div class="wscreen nt" aria-hidden="true">${F.set()}</div>
+      ${still || rec ? '' : '<button type="button" class="wfpause" data-f="play"></button>'}
+      <p class="wsubs" aria-live="${still ? 'polite' : 'off'}"></p></div>
+      ${still && !rec ? '<div class="wfbar"><button type="button" class="btn" data-f="back">Back</button><span class="wfn"></span><button type="button" class="btn solid" data-f="next">Next</button></div>' : ''}
+      ${rec ? '' : `<div class="wfmore"><details class="wftext"><summary>Read it as text</summary><ol>${F.steps.map(x => `<li>${E(x.cap)}</li>`).join('')}</ol></details><a class="wfsave" hidden download>Save as a video</a></div>`}</figure>`;
+    const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wsubs'), btn = el.querySelector('.wfpause'), num = el.querySelector('.wfn');
+    [...scr.querySelectorAll('[data-a]')].forEach((a, i) => a.style.setProperty('--b', i % 7));
+    let t = 0, vis = rec;
     const show = () => {
-      put(scr, F.pos(s.i)); cap.textContent = F.steps[s.i].cap;
-      dots.forEach((d, i) => { d.className = i < s.i ? 'past' : i === s.i ? 'now' + (s.on && vis ? ' run' : '') : ''; d.style.setProperty('--dur', dur(F.steps[s.i].cap) + 'ms'); i === s.i ? d.setAttribute('aria-current', 'step') : d.removeAttribute('aria-current'); });
-      btn.textContent = still ? (s.i < n - 1 ? 'Next scene' : 'Start again') : s.on ? 'Pause' : s.done ? 'Play again' : s.i ? 'Play on' : 'Play';
+      put(scr, F.pos(s.i)); cap.textContent = still ? F.steps[s.i].cap : sub(F.steps[s.i]);
+      if (num) num.textContent = `${s.i + 1} of ${n}`;
+      if (btn) { btn.classList.toggle('off', !s.on); btn.setAttribute('aria-label', s.on ? 'Pause the film' : 'Play the film'); }
+      el.querySelector('.wplayer').classList.toggle('paused', !s.on);
     };
-    const next = () => { clearTimeout(t); if (!s.on || !vis) return; t = setTimeout(() => { if (s.i < n - 1) { s.i++; show(); next(); } else { s.on = false; s.done = true; show(); } }, dur(F.steps[s.i].cap)); };
-    el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; clearTimeout(t);
-      if (b.dataset.f === 'play') { if (still) { s.i = s.i < n - 1 ? s.i + 1 : 0; } else if (s.done) { s.i = 0; s.done = false; s.on = true; } else s.on = !s.on; }
-      else { s.i = +b.dataset.f; s.on = false; s.done = false; }
+    const next = () => { clearTimeout(t); if (still || !s.on || !vis) return;
+      t = setTimeout(() => { if (s.i < n - 1) s.i++; else if (rec) { window.FILM_DONE = true; return; } else s.i = F.loopTo || 0; show(); next(); }, dur(F.steps[s.i]) + (rec && s.i === n - 1 ? 1200 : 0)); };
+    el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
+      if (f === 'play') s.on = !s.on; else if (f === 'next') s.i = (s.i + 1) % n; else if (f === 'back') s.i = (s.i + n - 1) % n;
       show(); next(); };
+    if (!rec) files().then(m => { const x = m[fileKey(key)], a = el.querySelector('.wfsave'); if (x && a) { a.href = x.src; a.hidden = false; a.textContent = `Save as a video (${x.s} seconds)`; } });
     show(); requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove('nt')));
+    if (rec) { window.FILM_START = () => { s.i = 0; s.on = true; show(); next(); }; return; }
     if (still || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !s.seen) { s.seen = true; s.on = true; } show(); next(); }, { threshold: .55 });
+    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; next(); }, { threshold: .5 });
     io.observe(scr); live.push(() => { io.disconnect(); clearTimeout(t); });
   }
+  function howto(el, key) { film(el, 'howto:' + key); }
 
   /* ---------- places: a card for whichever one is tapped ---------- */
   const placeCard = x => x ? `<div class="wcard"><small>${E(x.code || x.kind || '')}</small><h4>${E(x.name)}</h4><p>${E(x.what)}</p>${x.who ? `<p class="wwho">${E(x.who)}</p>` : ''}</div>` : '';
@@ -397,10 +422,10 @@
     live.push(() => { io.disconnect(); timers.forEach(t => clearInterval(t)); });
   }
 
-  const KINDS = { pick, options, mix, globe, sgmap, film };
+  const KINDS = { pick, options, mix, globe, sgmap, film, howto };
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
-    icon, art,
+    icon, art, film: getFilm, dur, sub,
     mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); motion(); }
   };
 })();

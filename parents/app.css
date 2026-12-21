@@ -686,3 +686,45 @@ details.study[open] summary{margin-bottom:10px}
 .ftxt.fhead{white-space:normal;width:30%;font-size:.68rem;line-height:1.15}
 .fchip{width:19%}
 .fz.side>span{text-align:left;left:10px}
+
+/* ---------- films that play like video: continuous, looping, with subtitles ---------- */
+.wplayer{position:relative;border-radius:16px;overflow:hidden;background:#000C53;box-shadow:var(--shadow)}
+.wplayer .wscreen{border:0;border-radius:0}
+.wsubs{margin:0!important;background:#000C53;color:#fff;font-weight:700;font-size:.96rem;line-height:1.35;padding:10px 16px;min-height:3.7em;display:flex;align-items:center;justify-content:center;text-align:center}
+.wscreen .fa{transition:left 1.25s var(--ease),top 1.25s var(--ease),opacity .7s,background-color .7s,box-shadow .6s,scale .7s var(--ease)}
+.wscreen .fdot,.wscreen .fme,.wscreen .fpill,.wscreen .fchip,.wscreen .fcard.on,.wscreen .froute.hot{animation:fbob 2.8s ease-in-out infinite;animation-delay:calc(var(--b,0) * -.4s)}
+@keyframes fbob{50%{translate:0 -3px}}
+.wplayer.paused .wscreen *{animation-play-state:paused}
+.wfpause{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,12,83,.72);z-index:9;display:grid;place-items:center}
+.wfpause::before{content:"";width:10px;height:13px;border-left:3.5px solid #fff;border-right:3.5px solid #fff;box-sizing:border-box}
+.wfpause.off::before{width:0;height:0;border-right:0;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.wfmore{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
+.wfsave{font-weight:700;font-size:.88rem;color:var(--navy);padding:6px 0}
+.wfn{font-size:.85rem;color:var(--mute);flex:1;text-align:center}
+.wfbar{margin-top:10px}
+.wfilm.how .wscreen{height:232px}
+.fcard{width:62%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 12px;display:grid;gap:8px;justify-items:center;text-align:center;scale:.84;box-shadow:0 6px 18px rgba(0,12,83,.1)}
+.fcard.on{scale:1;border-color:var(--navy)}
+.fnum{width:42px;height:42px;border-radius:50%;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-style:normal;font-size:1.2rem}
+.fcard.end .fnum{background:#1E9E57;color:#fff}
+.fcard em{font-style:normal;background:var(--yellow);color:var(--navy);border-radius:99px;padding:2px 10px;font-size:.72rem;font-weight:800}
+.fcard b{font-family:var(--serif);color:var(--navy);font-size:1.06rem;line-height:1.25}
+.ftrack{position:absolute;left:10%;right:10%;top:88%;border-top:2px dashed #D9D2C2}
+.fstop{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #D9D2C2}
+.fstop.lit{background:var(--navy);border-color:var(--navy)}
+.howvid{display:block;width:100%;max-height:70vh;background:#000C53;border-radius:14px;margin:4px 0 10px}
+.howsteps{margin:0 0 10px;padding-left:20px;display:grid;gap:4px}
+/* one film on its own page (film.html), and the same page as recorded into a video */
+.filmpage{padding:0;background:var(--paper)}
+.filmpage main{max-width:560px;margin:0 auto;padding:18px 16px}
+.fhead{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.fhead img{height:58px;width:auto}
+.fhead small{display:block;color:var(--mute);font-weight:700;font-size:.8rem}
+.fhead h1{font-size:1.45rem}
+html.rec .filmpage main{padding:22px 20px}
+html.rec .wsubs{font-size:1.08rem;min-height:4.2em}
+html.rec .wscreen{height:300px}
+html.rec .wfilm.how .wscreen{height:300px}
+html.rec .ffoot{display:block}
+.ffoot{display:none;text-align:center;color:var(--mute);font-size:.8rem;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.wscreen .fa{transition:none}}
