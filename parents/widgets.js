@@ -119,24 +119,11 @@
       m.zf = { o: 1, c: 'side hot' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: .35 }; }); m.sub = { o: 0, x: 50, y: 50 };
     } else {
       const [, name, mine] = DAY.subs[sub], count = [0, 0, 0, 0];
-      const at = (l, d) => { const j = count[l]++; return { x: span(l - 1, 3) + wide(3) / 2 + .7 + ((j % 4) - 1.5) * 6.6, y: 70 + Math.floor(j / 4) * 9.5, d }; };
+      const at = (l, d) => { const j = count[l]++; return { x: span(3 - l, 3) + wide(3) / 2 + .7 + ((j % 4) - 1.5) * 6.6, y: 70 + Math.floor(j / 4) * 9.5, d }; };
       m.me = { ...at(mine, 0), c: '' }; m.tag = { x: m.me.x, y: m.me.y - 10 };
       kids.forEach(k => { const l = dayLv(k, sub); m['k' + k] = { ...at(l, 60 + k * 14), c: 'lv' + l }; });
       m.zf = { o: .35, c: 'side' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: 1, c: l === mine ? 'hot' : '' }; }); m.sub = { o: 1, x: 50, y: 49, t: name };
     }
-    return m;
-  }
-
-  /* Then and now: three streams, then one mixed form class, then each subject at its own level. */
-  const THEN = { n: 24, stream: i => i < 10 ? 0 : i < 18 ? 1 : 2, lv: (i, k) => ((i * (k ? 7 : 5) + (k ? 2 : 1) + (i >> 3)) % 3) + 1 };
-  function thenPos(scene) {
-    const m = {}, count = [0, 0, 0], names = ['Express', 'Normal (Academic)', 'Normal (Technical)'];
-    for (let i = 0; i < THEN.n; i++) {
-      const col = scene < 2 ? THEN.stream(i) : i % 3, j = count[col]++;
-      m['k' + i] = { x: span(col, 3) + wide(3) / 2 + .7 + ((j % 3) - 1) * 8.4, y: 33 + Math.floor(j / 3) * 15, d: scene === 2 ? i * 22 : scene > 2 ? i * 12 : 0,
-        c: scene < 3 ? 'st' + THEN.stream(i) : 'lv' + THEN.lv(i, scene - 3) };
-    }
-    [0, 1, 2].forEach(k => { m['z' + k] = { o: scene === 1 ? .4 : 1, c: scene === 0 ? 'wall' : '' }; m['l' + k] = { o: scene === 1 ? 0 : 1, t: scene < 2 ? names[k] : 'Class ' + (k + 1) }; });
     return m;
   }
 
@@ -172,25 +159,16 @@
   }
 
   const FILMS = {
-    day: { title: 'A day in one child\'s timetable', pos: dayPos, loopTo: 1,
-      set: () => actor('zf', 'fz side', '<span>Form class</span>', 'left:3%;top:4%;width:94%;height:38%') + [1, 2, 3].map(l => zone('z' + l, l - 1, 3, 54, 42, 'G' + l, true)).join('')
+    day: { title: 'One form class, then each to their level', pos: dayPos, loopTo: 1,
+      set: () => actor('zf', 'fz side', '<span>Form class</span>', 'left:3%;top:4%;width:94%;height:38%') + [3, 2, 1].map(l => zone('z' + l, 3 - l, 3, 54, 42, 'G' + l, true)).join('')
         + [...Array(DAY.n).keys()].map(k => actor('k' + k, 'fa fdot')).join('') + actor('me', 'fa fme') + actor('tag', 'fa ftag', 'Your child') + actor('sub', 'fa fsub'),
       steps: [
-        { cap: "Morning. Your child begins the day with the form class: one class, with classmates of every strength.", sub: "Morning: the form class, every strength together." },
-        { cap: "Mathematics. Each student goes to the class at their level for this subject. Your child is strong here, and takes it at G3.", sub: "Mathematics: each to their level. Your child, G3." },
+        { cap: "Morning. Your child starts the day in the form class: one mixed class, with classmates of every strength.", sub: "The form class: one mixed class." },
+        { cap: "Mathematics. The form class splits up, and each student goes to a G3, G2 or G1 class for this subject. Your child is strong here, and takes it at G3.", sub: "Mathematics: off to G3, G2 or G1. Your child, G3." },
         { cap: "English Language. A different subject, a different mix. Your child takes English at G2.", sub: "English: a new mix. Your child, G2." },
-        { cap: "Physical Education. Back together as a form class, as for Art, Music and Character and Citizenship Education.", sub: "PE: back together as a form class." },
+        { cap: "Physical Education. Back together as a form class. Art, Music, Design and Technology, Food and Consumer Education, and Character and Citizenship Education are taken together too.", sub: "PE, Art, Music, CCE: together as a form class." },
         { cap: "Science. The classes form again by level. Your child is at G2 here.", sub: "Science: by level again. Your child, G2." },
         { cap: "One form class, many strengths. Each subject at the level that fits your child.", sub: "One form class, many strengths." }
-      ] },
-    then: { title: 'From streams to Full SBB', pos: thenPos,
-      set: () => [0, 1, 2].map(k => zone('z' + k, k, 3, 14, 82) + actor('l' + k, 'fa ftxt fhead', '', `left:${span(k, 3) + wide(3) / 2 + .7}%;top:8%`)).join('') + [...Array(THEN.n).keys()].map(k => actor('k' + k, 'fa fdot')).join(''),
-      steps: [
-        { cap: "Before 2024, students were placed in one of three streams: Express, Normal (Academic) or Normal (Technical), each with its own classes.", sub: "Before 2024: three streams, each in its own classes." },
-        { cap: "From the 2024 Secondary 1 cohort, the streams are gone.", sub: "From the 2024 Sec 1 cohort, the streams are gone." },
-        { cap: "Now students of every strength share one form class.", sub: "Now: one form class, every strength together." },
-        { cap: "For a subject, each student takes it at G1, G2 or G3, at the level that fits.", sub: "Each subject at G1, G2 or G3." },
-        { cap: "And the next subject can be at another level. A child is not one level.", sub: "The next subject, another level." }
       ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
@@ -212,7 +190,7 @@
         { cap: "Say your child is in Posting Group 2.", sub: "Say, Posting Group 2." },
         { cap: "The Posting Group decides the level at which most subjects start. In Posting Group 2, that is G2.", sub: "Most subjects start at G2." },
         { cap: "A strong subject can start higher. With AL 5 or better in Mathematics at Standard level, your child may take Mathematics at G3.", sub: "AL 5 or better in Mathematics: G3 is open." },
-        { cap: "So Secondary 1 begins with a mix of levels, set subject by subject. A Posting Group is a starting point, not a stream.", sub: "A starting point, not a stream." }
+        { cap: "So Secondary 1 begins with a mix of levels, set subject by subject. A Posting Group is only a starting point.", sub: "A Posting Group is only a starting point." }
       ] },
     leads: { title: 'Where it leads', pos: leadsPos,
       set: () => LDS.map(([n, l], k) => actor('s' + k, 'fa fchip lv' + l, `${E(n)}<b>G${l}</b>`)).join('')

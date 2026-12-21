@@ -140,7 +140,6 @@ main{outline:0;min-height:70vh}
 .ev summary:hover{background:rgba(0,12,83,.035)}
 .tile{border-radius:12px;background:var(--soft);text-align:center;padding:6px 2px;font-family:var(--serif);color:var(--navy);line-height:1.05;border-top:4px solid var(--cc,var(--navy))}
 .tile b{display:block;font-size:1.18rem}
-.tile b.rg{font-size:.86rem;padding:2px 0}
 .tile span{font-size:.7rem;font-family:var(--sans);color:var(--mute)}
 .ev h3{font-family:var(--sans);font-size:1rem;color:var(--ink);font-weight:700}
 .ev .meta{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:3px;font-size:.74rem}
@@ -171,12 +170,12 @@ main{outline:0;min-height:70vh}
 .blk ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
 .blk li{padding-left:18px;position:relative}
 .blk li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
-.sss{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.sss button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px;text-align:center;display:grid;gap:3px;justify-items:center;transition:all .35s var(--ease);opacity:.55}
-.sss button b{font-family:var(--serif);font-size:1.1rem;color:var(--navy)}
-.sss button span{font-size:.8rem;color:var(--mute)}
-.sss button svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sss button.on{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,#fff);transform:translateY(-4px);box-shadow:var(--shadow)}
+.sss{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0;padding:0;counter-reset:s}
+.sss li{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 6px 10px;text-align:center;display:grid;gap:3px;justify-items:center;align-content:start}
+.sss li+li::before{content:"";position:absolute;left:-8px;top:24px;width:7px;height:7px;border-right:2px solid var(--acc);border-top:2px solid var(--acc);transform:translateX(-1px) rotate(45deg)}
+.sss li b{font-family:var(--serif);font-size:1.1rem;color:var(--navy)}
+.sss li span{font-size:.8rem;color:var(--mute);line-height:1.3}
+.sss li svg{width:30px;height:30px;fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hint{font-size:.82rem;color:var(--mute);margin:10px 0 0}
 
 .breath{display:grid;justify-items:center;gap:12px;padding-top:6px}
@@ -192,14 +191,11 @@ main{outline:0;min-height:70vh}
 .steps4 div b{display:block;color:var(--navy);font-family:var(--serif);font-size:.95rem}
 .steps4 div.on{background:var(--acc);color:#fff}.steps4 div.on b{color:#fff}
 
-.ground{display:grid;gap:8px;margin-top:10px}
-.ground button{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;transition:all .35s var(--ease)}
-.ground button b{font-family:var(--serif);font-size:1.6rem;color:var(--acc);text-align:center}
-.ground button span{color:var(--mute)}
-.ground button i{display:flex;gap:4px}
-.ground button i u{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s,transform .3s var(--ease)}
-.ground button i u.f{background:var(--acc);transform:scale(1.25)}
-.ground button.fin{background:color-mix(in srgb,var(--acc) 8%,#fff);border-color:var(--acc)}
+.ground{list-style:none;display:grid;gap:6px;margin:10px 0 0;padding:0}
+.ground li{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 4px}
+.ground li:last-child{border-bottom:0}
+.ground li b{font-family:var(--serif);font-size:1.5rem;color:var(--acc);text-align:center}
+.ground li span{color:var(--ink)}
 
 .study .row{margin:12px 0}
 .study .lab{display:flex;justify-content:space-between;font-weight:700;font-size:.95rem;color:var(--ink)}
@@ -728,3 +724,24 @@ html.rec .wfilm.how .wscreen{height:300px}
 html.rec .ffoot{display:block}
 .ffoot{display:none;text-align:center;color:var(--mute);font-size:.8rem;margin-top:14px}
 @media(prefers-reduced-motion:reduce){.wscreen .fa{transition:none}}
+/* A flow is something to read, not to press: light boxes, so they never pass for buttons. */
+.gflow span{background:#fff;color:#000C53;border:1.5px solid #D9DCEA;border-radius:10px;font-weight:600;box-shadow:none}
+.gflow span:last-of-type{background:#FFF6B0;border-color:#F0D800;color:#000C53}
+.gflow.in span.lit{background:#FFF6B0;color:#000C53;border-color:#F0D800;transform:none;box-shadow:none}
+.gflow.in span.lit~span:last-of-type,.gflow.in:has(.lit) span:last-of-type:not(.lit){background:#fff;color:#000C53;border-color:#D9DCEA}
+/* Sections of a guide: all in view, no sideways scrolling. */
+.gtoc{flex-wrap:wrap;overflow:visible}
+.ev .meta .rg{background:none;color:var(--ink);padding-left:0}
+.blk .sss li,.blk .ground li{padding-left:6px}
+.blk .ground li{padding-left:4px}
+.blk .sss li:first-child::before,.blk .ground li::before{display:none}
+.blk .sss li+li::before{left:-8px;top:24px;width:7px;height:7px;border-radius:0;background:none;border-right:2px solid var(--acc);border-top:2px solid var(--acc);transform:translateX(-1px) rotate(45deg)}
+/* A flow reads as a numbered path down the page, not as buttons. */
+.gflow{counter-reset:f}
+.gflow span,.gflow span:last-of-type,.gflow.in span.lit~span:last-of-type,.gflow.in:has(.lit) span:last-of-type:not(.lit){counter-increment:f;background:none;border:0;border-left:3px solid #D9DCEA;border-radius:0;text-align:left;place-items:center start;padding:6px 4px 6px 40px;position:relative;font-weight:650;color:#000C53}
+.gflow span::before{content:counter(f);position:absolute;left:10px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#000C53;color:#FFE200;font:700 .78rem/22px var(--sans);text-align:center}
+.gflow span:last-of-type{border-left-color:#F0D800}
+.gflow.in span.lit{background:none;border-left-color:#F0D800}
+.gflow.in span.lit::before{background:#FFE200;color:#000C53}
+.gflow i{display:none}
+.gflow{flex-direction:column;gap:2px}.gflow span{flex:none}

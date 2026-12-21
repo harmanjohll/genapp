@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.2",
+  "build": "1.3",
   "updated": "2026-12-21",
   "theme": [
    "Deepening Connections",
@@ -563,12 +563,12 @@
    "id": "calendar",
    "q": "Put the school's dates in my phone's calendar",
    "where": "Calendar, in this space",
-   "a": "Open Calendar in this space, choose your child's level, and tap Subscribe. Your phone asks to add the calendar; agree. The key dates then sit in your own calendar and update themselves when the school adds or changes a date. If your phone does not offer to subscribe, Download the dates instead saves them once.",
+   "a": "Open Calendar in this space, choose your child's level, and tap Add to my phone's calendar. Your phone asks to add the calendar; agree. The key dates then sit in your own calendar and update themselves when the school adds or changes a date. If your phone does not offer to subscribe, Download the dates instead saves them once.",
    "keys": "calendar subscribe dates phone google apple outlook ics reminders key dates",
    "steps": [
     "This space | Open Calendar | Open Calendar in this space.",
     "This space | Choose the level | Choose your child's level.",
-    "This space | Tap Subscribe | Tap Subscribe.",
+    "This space | Tap Add to my phone's calendar | Tap Add to my phone's calendar.",
     "Your phone | Agree to add it | Your phone asks to add the calendar. Agree."
    ],
    "done": "The key dates now keep themselves up to date in your calendar.",
@@ -853,7 +853,7 @@
     "{howto:pg}",
     "> This space sits beside Parents Gateway. It keeps the year in one place, so you can find a date, a message or an answer without scrolling back.",
     "# Understand how your child will learn | class",
-    "There are no streams. Under Full Subject Based Banding, your child takes each subject at the level that suits them, and that level can change over time.",
+    "Under Full Subject Based Banding, your child learns in one form class of mixed strengths, and takes each subject at the level that suits them. That level can change over time.",
     "~ One form class, mixed > Each subject at G1, G2 or G3 > Levels can change as your child grows",
     "[Read the Full SBB guide](#guide/fsbb)",
     "# Prepare the learning device | tablet",
@@ -900,28 +900,28 @@
    "lv": [
     1
    ],
-   "note": "No streams, one form class, and each subject at the level that fits your child. How it works at Beatty.",
+   "note": "One form class of mixed strengths, and each subject at the level that fits your child. How it works at Beatty.",
    "keys": "fsbb full sbb subject based banding g1 g2 g3 posting group stream express normal sec",
    "body": [
-    "Full Subject Based Banding, or Full SBB, replaced the Express, Normal (Academic) and Normal (Technical) streams from the 2024 Secondary 1 cohort. The idea is simple: a child is not one level. A child can be strong in one subject and still growing in another, and the timetable should respect that.",
+    "Under Full Subject Based Banding, or Full SBB, your child belongs to one form class, with classmates of every strength, and takes each subject at the level that fits: G1, G2 or G3. A child can be strong in one subject and still growing in another, and the timetable respects that.",
     "= 3 | subject levels: G1, G2, G3",
     "= 1 | form class, mixed",
-    "= 0 | streams",
     "~ Posting Group at entry > Each subject at G1, G2 or G3 > Levels can change over time > One national certificate",
-    "{film:then}",
-    "# What a Posting Group is, and is not | pin",
-    "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. The Posting Group decides the level at which your child starts most subjects.",
-    "> A Posting Group is a starting point. It is not a stream, and it does not decide where your child finishes.",
-    "{film:entry}",
     "# One class, many strengths | class",
-    "Follow one child through a school day. For a subject, students sort into classes by level. For everything else, they come back together as a form class.",
+    "Your child spends the day in a form class of mixed strengths. For a subject set by level, the class splits up: each student goes to a G3, G2 or G1 class for that lesson, then comes back. Watch one child's day.",
     "{film:day}",
-    "At Beatty, the form class learns these together:",
+    "At Beatty, the form class learns these together, as one mixed class:",
     "* Art, Music, Design and Technology, Food and Consumer Education",
     "* Physical Education",
     "* Character and Citizenship Education and Form Teacher Guidance",
+    "* NEXUS@BTY",
     "* The Applied Learning Programme and assembly programmes",
     "MOE describes the common curriculum as about one third of curriculum time.",
+    "These are taken by level, in G1, G2 or G3 classes: English Language, Mother Tongue Language, Mathematics and Science. Geography, History and Literature in English have levels too, as the list further down shows.",
+    "# What a Posting Group is | pin",
+    "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. The Posting Group decides the level at which your child starts most subjects.",
+    "> A Posting Group is a starting point. It does not decide where your child finishes.",
+    "{film:entry}",
     "# G1, G2, G3: the level that fits | scale",
     "English Language, Mother Tongue Language, Mathematics and Science are each taken at G1, G2 or G3. G3 is the most demanding.",
     "{pick:al}",
@@ -1952,7 +1952,7 @@
   },
   {
    "t": "Full SBB",
-   "m": "Full Subject Based Banding. There are no streams. Your child takes each subject at the level that suits them, and that level can change over time.",
+   "m": "Full Subject Based Banding. Your child learns in one form class of mixed strengths, and takes each subject at the level that suits them, G1, G2 or G3. That level can change over time.",
    "k": "fsbb banding streams express normal"
   },
   {
@@ -1962,7 +1962,7 @@
   },
   {
    "t": "Posting Group",
-   "m": "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. It decides the level at which your child starts most subjects. It is a starting point, not a stream.",
+   "m": "Students enter secondary school through Posting Group 1, 2 or 3, based on the PSLE Score. It decides the level at which your child starts most subjects. It is a starting point only.",
    "k": "pg1 pg2 pg3 psle"
   },
   {
