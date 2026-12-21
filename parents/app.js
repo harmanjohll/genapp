@@ -203,10 +203,9 @@ function actions(t, i) {
 
 function evRow(ev, nextId) {
   const [k, label] = rel(ev), a = D(ev.d), b = evEnd(ev), single = +a === +b;
-  const tile = single ? `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`
-    : `<b class="rg">${a.getDate()}${a.getMonth() !== b.getMonth() ? ' ' + MON[a.getMonth()] : ''} to ${b.getDate()}</b><span>${MON[b.getMonth()]}</span>`;
+  const tile = `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta"><span class="c">${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}<span class="c">${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
     <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved to my dates' : 'Save to my dates'}</button></div></details>`;
 }
 function evList(evs, opts = {}) {
@@ -276,14 +275,14 @@ function pulse(t) {
 function block(b) {
   if (b.type === 'list') return `<div class="card blk"><h3>${esc(b.title)}</h3>${b.intro ? `<p>${esc(b.intro)}</p>` : ''}<ul>${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${b.after ? `<p class="hint">${esc(b.after)}</p>` : ''}</div>`;
   if (b.type === 'text') return `<div class="card blk wide"><h3>${esc(b.title)}</h3>${b.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
-  if (b.type === 'sss') return `<div class="card blk wide"><h3>Spot · Stop · Swap</h3><p>The routine our students use before they respond. Tap through it with your child.</p>
-    <div class="sss" data-sss>${[['spot', 'Spot', 'Name the emotion'], ['stop', 'Stop', 'Pause and calm down'], ['swap', 'Swap', b.swap || 'Choose a better response']].map(([i, t, s], n) => `<button data-act="sss" data-v="${n}" class="${n === 0 ? 'on' : ''}">${ICON[i]}<b>${t}</b><span>${esc(s)}</span></button>`).join('')}</div></div>`;
+  if (b.type === 'sss') return `<div class="card blk wide"><h3>Spot · Stop · Swap</h3><p>The routine our students use before they respond. Talk it through with your child, in this order.</p>
+    <ol class="sss">${[['spot', 'Spot', 'Name the emotion'], ['stop', 'Stop', 'Pause and calm down'], ['swap', 'Swap', b.swap || 'Choose a better response']].map(([i, t, s]) => `<li>${ICON[i]}<b>${t}</b><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
   if (b.type === 'breathing') return `<div class="card blk"><h3>Box breathing</h3><p>Our Mindfulness practice, the M in DREAM. It powers the Stop: four counts in, hold, out, hold.</p>
     <div class="breath" data-breath><div class="box idle p3"><div class="orb"></div><div class="dot"></div></div><div class="phase" aria-live="polite">Ready when you are</div>
     <button class="btn solid" data-act="breath">Breathe with me</button>
     <div class="steps4">${['In', 'Hold', 'Out', 'Hold'].map(x => `<div><b>${x}</b>4 sec</div>`).join('')}</div></div></div>`;
-  if (b.type === 'grounding') return `<div class="card blk"><h3>4 · 3 · 2 · 1 grounding</h3><p>This term's strategy: a quiet way to settle and refocus. Tap as you name each one.</p>
-    <div class="ground" data-ground>${[[4, 'things you can see'], [3, 'things you can feel'], [2, 'things you can smell'], [1, 'thing you can taste']].map(([n, t]) => `<button data-act="ground" data-n="${n}" data-c="0"><b>${n}</b><span>${t}</span><i>${'<u></u>'.repeat(n)}</i></button>`).join('')}</div><p class="hint" data-ground-msg>Worth practising at home.</p></div>`;
+  if (b.type === 'grounding') return `<div class="card blk"><h3>Grounding: 4, 3, 2, 1</h3><p>This term's strategy, a quiet way to settle and refocus. Slowly, out loud or in your head, name:</p>
+    <ul class="ground">${[[4, 'things you can see'], [3, 'things you can feel'], [2, 'things you can smell'], [1, 'thing you can taste']].map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul><p class="hint">Try it together at home, before it is needed.</p></div>`;
   if (b.type === 'study') {
     const rows = [['Calmness', 3.700, 2.600], ['Focus in class', 3.800, 3.100], ['Coping with exam stress', 3.500, 2.700]];
     return `<details class="card blk study" data-study><summary>Does box breathing help? See the numbers</summary><div class="legend"><span><i></i>Practised box breathing</span><span><i class="g"></i>Did not practise</span></div>
@@ -321,11 +320,11 @@ function viewTerm() {
 
 /* Key dates in a phone's own calendar. With no server, the files in calendar/ are subscribed to as they are. */
 const calFile = n => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'calendar/' + (n ? 'sec' + n : 'all') + '.ics';
-const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">Subscribe</a>` : '')
-  : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">Subscribe${n ? ' for Sec ' + n : ''}</a>`).join(' ');
+const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">${ICON.cal}Add to my phone's calendar</a>` : '')
+  : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + n + ')' : ''}</a>`).join(' ');
 function calCard(i) {
   const b = calBtns();
-  return `<div class="card calsub rise" style="--i:${i}"><h3>Put these dates in your phone's calendar</h3><p>${b ? 'Subscribe once. Every key date then sits in your own calendar and updates itself when the school adds or changes a date. Reminders follow your calendar\'s own settings.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="btn" data-act="calall">${ICON.cal}Download the dates instead</button></div></div>`;
+  return `<div class="card calsub rise" style="--i:${i}"><h3>Put these dates in your phone's calendar</h3><p>${b ? 'Tap the button and your phone asks whether to add the school\'s dates as a calendar. Say yes, once. Every key date then sits in your own calendar, and when the school adds or changes a date, your calendar changes too. Reminders follow your calendar\'s own settings.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="btn" data-act="calall">Download a copy that does not update</button></div></div>`;
 }
 
 function viewYear() {
@@ -559,7 +558,7 @@ function sheet() {
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
-    ${calBtns() ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Subscribe once and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div>${calBtns()}</div></div>` : ''}
+    ${calBtns() ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Add it once, and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div>${calBtns()}</div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
       : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
@@ -590,8 +589,8 @@ function watch() {
   if (!('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
   // On a guide, a diagram plays when it is reached and plays again when it is come back to. Elsewhere, once.
   if (watch.io) watch.io.disconnect();
-  const io = watch.io = new IntersectionObserver(es => es.forEach(e => { const again = e.target.closest('.guide');
-    if (e.isIntersecting) { e.target.classList.add('in'); if (!again) io.unobserve(e.target); } else if (again && !e.rootBounds) return; else if (again) e.target.classList.remove('in'); }), { rootMargin: '-10% 0px -14% 0px', threshold: .15 });
+  const io = watch.io = new IntersectionObserver(es => es.forEach(e => { const again = e.target.closest('.guide') && !e.target.classList.contains('gsec');
+    if (e.isIntersecting) { e.target.classList.add('in'); if (!again) io.unobserve(e.target); } else if (again && !e.rootBounds) return; else if (again) e.target.classList.remove('in'); }), { rootMargin: '-10% 0px -14% 0px', threshold: 0 });
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
 function route() {
@@ -659,14 +658,7 @@ const ACT = {
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
     box.dataset.score = v; box.innerHTML = `<h3>${v === '3' ? 'Glad it helped. Anything we should add?' : 'What would make it more useful?'}</h3><textarea maxlength="280" rows="3" aria-label="Your suggestion, optional" placeholder="Optional, up to 280 characters. Please do not include names."></textarea><div class="pulsebtns"><button class="btn solid" data-act="pulse" data-v="send">Send</button><button class="btn" data-act="pulse" data-v="skip">Skip</button></div>`;
   },
-  sss(v, el) { const bs = $$('button', el.parentNode), n = (+v + 1) % 3; bs.forEach((b, i) => b.classList.toggle('on', i === n)); },
   nextq(v, el) { const d = el.closest('.deck'), t = term(+d.dataset.deck); S.qi = (S.qi + 1) % t.ask.length; const q = $('blockquote', d); q.textContent = t.ask[S.qi]; q.classList.remove('flip'); void q.offsetWidth; q.classList.add('flip'); $$('.dots i', d).forEach((x, i) => x.classList.toggle('on', i === S.qi)); },
-  ground(v, el) {
-    const n = +el.dataset.n; let c = +el.dataset.c; if (c >= n) return; c++; el.dataset.c = c;
-    $$('u', el).forEach((u, i) => u.classList.toggle('f', i < c)); el.classList.toggle('fin', c >= n);
-    const box = el.closest('[data-ground]'), fin = $$('button', box).every(b => +b.dataset.c >= +b.dataset.n);
-    if (fin) { $('[data-ground-msg]', box.parentNode).textContent = 'Settled. Notice how you feel now.'; setTimeout(() => { $$('button', box).forEach(b => { b.dataset.c = 0; b.classList.remove('fin'); $$('u', b).forEach(u => u.classList.remove('f')); }); }, 4000); }
-  },
   breath(v, el) {
     const w = el.closest('[data-breath]'), box = $('.box', w), ph = $('.phase', w), orb = $('.orb', w), st = $$('.steps4 div', w);
     if (w._t) { clearInterval(w._t); w._t = 0; box.className = 'box idle p3'; ph.textContent = 'Well done. Ready when you are'; orb.textContent = ''; st.forEach(s => s.classList.remove('on')); el.textContent = 'Breathe with me'; return; }

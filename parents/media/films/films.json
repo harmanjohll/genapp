@@ -1,11 +1,7 @@
 {
  "day": {
   "src": "media/films/day.mp4",
-  "s": 24
- },
- "then": {
-  "src": "media/films/then.mp4",
-  "s": 20
+  "s": 23
  },
  "change": {
   "src": "media/films/change.mp4",
@@ -45,7 +41,7 @@
  },
  "howto-calendar": {
   "src": "media/films/howto-calendar.mp4",
-  "s": 19
+  "s": 20
  },
  "calendar": {
   "src": "media/films/calendar.mp4",

@@ -90,7 +90,7 @@ async function calendar(name) {
     await page.locator('.tabs [data-tab=year]').click(); await clear(); await page.waitForTimeout(1500);
     await say('2. Choose your child\'s level.'); await page.waitForTimeout(900); await ring('.levels [data-v="1"]'); await page.waitForTimeout(1100);
     await page.locator('.levels [data-v="1"]').click(); await clear(); await page.waitForTimeout(1500);
-    await say('3. Tap Subscribe.'); await page.waitForTimeout(800); await ring('.calsub a.btn'); await page.waitForTimeout(2600);
+    await say('3. Tap Add to my phone\'s calendar.'); await page.waitForTimeout(800); await ring('.calsub a.btn'); await page.waitForTimeout(2600);
     await say('4. Your phone asks to add the calendar. Agree, and the dates keep themselves up to date.'); await page.waitForTimeout(3800);
   });
   await ctx.close(); return encode(name, shot, .7);
