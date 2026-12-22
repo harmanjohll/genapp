@@ -794,6 +794,20 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
+UID:2027-10-13MarkingDaystudentsstayhome@beatty
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20271013
+DTEND;VALUE=DATE:20271014
+SUMMARY:Beatty: Marking Day (students stay home)
+DESCRIPTION:Students do not report to school.
+LOCATION:Beatty Secondary School
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Beatty: Marking Day (students stay home)
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
 UID:2027-10-14EndofYearExaminationreview@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271014
@@ -805,6 +819,21 @@ LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Beatty: End of Year Examination review
+TRIGGER:-PT15H
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-10-22PromotionDaystudentsstayhome@beatty
+DTSTAMP:20261222T000000Z
+DTSTART;VALUE=DATE:20271022
+DTEND;VALUE=DATE:20271023
+SUMMARY:Beatty: Promotion Day (students stay home)
+DESCRIPTION:Students do not report to school. Sec 4 and 5 students with a
+ n SEC paper that day still report for it.
+LOCATION:Beatty Secondary School
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Beatty: Promotion Day (students stay home)
 TRIGGER:-PT15H
 END:VALARM
 END:VEVENT

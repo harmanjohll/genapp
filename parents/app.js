@@ -328,11 +328,11 @@ const offDay = d => d.getDay() % 6 === 0 || C.events.some(e => e.c === 'holiday'
 const onDay = (e, d) => D(e.d) <= d && evEnd(e) >= d && (e.c === 'holiday' || !e.e || +D(e.d) === +d || +evEnd(e) === +d || !offDay(d));
 function monthGrid(m, evs) {
   const y = C.meta.year, n = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
-  const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = kinds.includes('holiday');
+  const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = on.some(e => e.c === 'holiday' || e.off);
     const cls = `dc ${off ? 'off' : ''} ${d.getDay() % 6 === 0 ? 'we' : ''} ${+d === +today ? 'now' : ''}`, dots = `<b>${i}</b><span class="dots">${kinds.filter(c => c !== 'holiday').slice(0, 4).map(c => `<i class="c-${c}"></i>`).join('')}</span>`;
     return on.length ? `<button class="${cls}" data-act="day" data-v="${k}" aria-pressed="${S.day === k}" aria-label="${range({ d: k }, 1)}: ${esc(on.map(e => e.t).join('; '))}">${dots}</button>` : `<span class="${cls}">${dots}</span>`; };
   return `<div class="mgrid"><div class="mdays" aria-hidden="true">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="mcells">${'<span></span>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>
-    ${evs.some(e => e.c === 'holiday') ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
+    ${evs.some(e => e.c === 'holiday' || e.off) ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
 }
 function viewYear() {
   const m = calMonth(), a = new Date(C.meta.year, m, 1), b = new Date(C.meta.year, m + 1, 0), all = C.events.filter(picked).sort(byDay), inM = all.filter(e => D(e.d) <= b && evEnd(e) >= a);
@@ -354,10 +354,13 @@ function viewYear() {
 function viewHeart() {
   const h = letter(S.heart);
   return `<section class="hpage"><div class="wrap"><p class="eyebrow">Our theme for ${C.meta.year}</p><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1>
+    ${C.meta.idea && C.meta.idea.head ? `<p class="idea"><b>${esc(C.meta.idea.head)}</b>${esc(C.meta.idea.text || '')}</p>` : ''}
     <div class="letters rise" style="--i:2" role="tablist" aria-label="The five words of the theme">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
   <div class="wrap hpanel" style="--acc:${HC[h.k][0]}">
     <section class="sec rise" style="--i:3"><h2 style="font-size:1.9rem">${esc(h.word || h.k + ' of ' + FRAME)} <small class="tno">Term ${h.term}</small></h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
       ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread">${th.head.startsWith(th.name) ? '' : `<small>${esc(th.name)}</small>`}<h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
+      ${h.home ? `<div class="card athome"><h3>${glyph('chat')}Try this at home</h3><p>${esc(h.home)}</p></div>` : ''}
+      ${h.value ? `<p class="hval">Our value for this word: <b>${esc(h.value)}</b></p>` : ''}
     </section>
     ${(C.meta.symbols || []).length ? sec(4, 'Our emblem', '', `<div class="emblem">${emblemHero()}</div>${folds(C.meta.symbols.map((s, i) => fold('sym' + i, s.ico || 'star', esc(s.name), '', `<p>${esc(s.text)}</p>`)).join(''))}`) : ''}
     ${sec(5, 'DREAM, our values every year', '', `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
