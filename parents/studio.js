@@ -56,14 +56,15 @@ const COLS = {
   guides: { name: 'Guides', get: () => (C.guides = C.guides || []), title: x => x.title, sub: x => x.walk ? 'Step by step' : 'Guide', blank: () => ({ id: 'g' + Date.now(), title: 'New guide', for: 'know', note: '', body: ['# First heading', 'A paragraph.'] }),
     f: [['title', 'Title'], ['note', 'One line on why it is worth a parent\'s time', 'area'], ['for', 'Helps a parent', FORS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['term', 'Show on this term\'s page', { '': 'No, library only', 1: 'Term 1', 2: 'Term 2', 3: 'Term 3', 4: 'Term 4' }], ['walk', 'Show one heading at a time, as a step by step walk', 'check'],
       ['body', 'The guide, one line at a time. Start a line with # for a heading; 1. for a step (add | and the detail); * for a point; > for a note that stands out; ~ First > Then > Last for a flow. A subject row is Name | G1 G2 G3 | note. A button is [Label](address).', 'lines'], ['keys', 'Other words parents might search for'], ['from', 'First day shown, optional', 'date'], ['until', 'Last day shown, optional', 'date']] },
-  tasks: { name: 'Quick answers', get: () => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), q: 'New question', where: '', a: '', keys: '' }),
-    f: [['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for'],
+  tasks: { name: 'Quick answers', get: () => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), g: gnames()[0] || '', q: 'New question', where: '', a: '', keys: '' }),
+    fx: () => [['g', 'Topic it sits under', gmap()], ['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer. If there is a film, only what the film does not already say', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for'],
       ['steps', 'Steps for the how to film, one per line, as: Where | Words on the card | What the subtitle says. Leave empty for no film', 'lines'], ['done', 'Last card of the film, after the steps, optional', 'area'], ['video', 'A real screen recording instead of the film: upload it below (MP4), or give its path', 'src']] },
-  topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: 'Partnership', t: 'New topic', b: [''], k: '' }),
-    f: [['g', 'Group'], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['k', 'Other words parents might search for']] },
+  topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: gnames()[0] || '', t: 'New topic', b: [''], k: '' }),
+    fx: () => [['g', 'Topic it sits under', gmap()], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['k', 'Other words parents might search for']] },
   glossary: { name: 'Words we use', get: () => (C.glossary = C.glossary || []), title: x => x.t, sub: x => (x.m || '').slice(0, 60), blank: () => ({ t: 'New word', m: '', k: '' }),
     f: [['t', 'The word or short form'], ['m', 'What it means, in a sentence or two', 'area'], ['k', 'Other words parents might search for']] }
 };
+const gnames = () => [...new Set([...(C.groups || []).map(g => g.name), ...C.tasks.map(t => t.g), ...C.topics.map(t => t.g)])].filter(Boolean), gmap = () => Object.fromEntries(gnames().map(n => [n, n]));
 const term = () => C.terms.find(t => t.id === tid);
 const items = () => COLS[col].single ? [COLS[col].single(term())] : COLS[col].get(term());
 function field(x, [k, label, type], i) {

@@ -21,6 +21,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PAL = [['#1F2A6B', '#8C9BFF'], ['#B94A22', '#F08A5B'], ['#B8322A', '#F4776C'], ['#3F7563', '#7CC3AB'], ['#96720F', '#E5BC4A']];
 const HC = {};   // letter to colours, filled from the year's own frame
 const HERO = { 1: ['#000C53', '#101F85'], 2: ['#3B1D13', '#7A3520'], 3: ['#47212A', '#234438'], 4: ['#2E230A', '#6B5212'] };
+const CICO = { exam: 'pen', hbl: 'home', parents: 'people', learning: 'bulb', event: 'star', holiday: 'sun', admin: 'swap' };
 const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const ICON = {
   cal: '<svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9.500h14M9 3v4M15 3v4M12 12.500v5M9.500 15h5"/></svg>',
@@ -49,7 +50,7 @@ const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: 
 const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
-  cat: 'all', heart: 'H', q: '', vg: 'all', lf: 'all', guide: '', gi: 0, gl: '', showPast: false, qi: 0,
+  cat: 'all', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
   saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
@@ -88,12 +89,16 @@ function rel(ev) {
 }
 
 /* ---------- pieces ---------- */
-const sec = (i, kicker, title, sub, body, cls = '') =>
-  `<section class="sec rise ${cls}" style="--i:${i}">${kicker ? `<div class="kicker">${esc(kicker)}</div>` : ''}<h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : '<p class="sub"></p>'}${body}</section>`;
+const glyph = n => window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
+const sec = (i, title, sub, body, cls = '') =>
+  `<section class="sec rise ${cls}" style="--i:${i}"><h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
+/* One accordion, used everywhere: an icon, a title, a line on what is inside. Its key keeps it open when the page is redrawn. */
+const fold = (key, ico, title, sub, body, o = {}) => `<details class="fold ${o.cls || ''}" data-k="${esc(key)}" ${o.open ? 'open' : ''}><summary>${ico ? `<span class="fi">${glyph(ico)}</span>` : ''}<span class="ft"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></summary><div class="fbody">${body}</div></details>`;
+const folds = inner => `<div class="card folds">${inner}</div>`;
 
 function levelBar() {
-  const b = (v, l) => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${v === 0 ? !S.levels.length : S.levels.includes(v)}">${l}</button>`;
-  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span>${S.levels.length ? 'Showing' : 'My child is in'}</span>${[1, 2, 3, 4, 5].map(n => b(n, 'Sec ' + n)).join('')}${b(0, 'All')}</div></div></div>`;
+  const b = (v, l) => `<button class="chip" data-act="level" data-v="${v}" aria-label="${v ? 'Sec ' + v : 'All levels'}" aria-pressed="${v === 0 ? !S.levels.length : S.levels.includes(v)}">${l}</button>`;
+  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span><i>My child is in </i>Sec</span>${[1, 2, 3, 4, 5].map(n => b(n, n)).join('')}${b(0, 'All')}</div></div></div>`;
 }
 
 function stave(sel) {
@@ -128,10 +133,10 @@ function stave(sel) {
     <defs><clipPath id="played"><rect x="0" y="0" width="${clipW}" height="232"/></clipPath></defs>
     ${lines}<g clip-path="url(#played)">${bright}</g>${bars}${notes}${bee}</svg></div>`;
 }
-/* A year whose emblem is a picture, not a score: the school's own artwork, moving, with the still beneath it while it loads. */
+/* A year whose emblem is a picture, not a score: the school's own artwork, moving in place, with the still beneath it while it loads. */
 function emblemHero() {
-  const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = safeSrc(e.animation);
-  return `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe>` : ''}</div></div>`;
+  const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = reduce ? '' : safeSrc(e.animation);
+  return img || anim ? `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe>` : ''}</div></div>` : '';
 }
 function waves() {
   cancelAnimationFrame(raf);
@@ -163,70 +168,64 @@ function mast(t) {
   return `<section class="mast"><div class="wrap mast-in">
     <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="128" height="183">
     <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Parents' Space <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
-    <p class="pgline"><b>Parents Gateway</b> remains the school's main channel: it is where we write to you, and where you reply. This space keeps the year in one place, so you can look things up.</p>
+    <p class="pgline">${glyph('phone')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This space is for looking things up.</span></p>
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${span(x)}</span></button>`).join('')}</div>
   </div></section>`;
 }
-/* The year's theme, lower on the page: the term's word, its question, and the emblem. */
+/* The year's theme, lower on the page: the term's word, the emblem, and the questions to ask at home. */
+const asks = t => { const own = t.focus.map(k => letter(k).q); return [...new Set([...(t.ask || []).some(q => own.includes(q)) ? [] : own, ...(t.ask || [])])].filter(Boolean); };
 function themeBand(t) {
-  const hs = t.focus.map(letter);
+  const hs = t.focus.map(letter), qs = asks(t); S.qi = S.qi % (qs.length || 1);
   const title = hs.map((h, i) => `<span class="cap" style="--capc:${HC[h.k][1]};--i:${i}">${h.k}</span>${esc((h.word || '').slice(1))}`).join(' <em>and</em> ') + (hs.some(h => !h.word) ? ` <em>of ${esc(FRAME)}</em>` : '');
   return `<section class="hero lower${C.meta.hero === 'emblem' ? ' night' : ''}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><div class="hero-in">
     <p class="eyebrow">Our theme for ${C.meta.year} <i>${esc(C.meta.theme.filter(Boolean).join(', '))}</i></p>
     <h2 class="h1">${title}</h2>
-    <p class="hq">${hs.map(h => esc(h.q)).join(' ')}</p>
     ${C.meta.hero === 'emblem' ? emblemHero() : stave(t)}
-    <p class="status">This is the word our Beattyians carry in Term ${t.id}. <a class="more" href="#heart">About this year's theme</a></p>
-  </div></section>`;
-}
-
-function message(t, i) {
-  const [first, ...rest] = t.message;
-  return `<section class="sec rise" style="--i:${i}"><div class="card msg" style="--acc:${HC[t.focus[0]][0]}">
-    <div class="kicker">A message from the Principal</div>
-    <p class="first">${esc(first)}</p>
-    ${rest.length ? `<details><summary><span>Read the full message</span></summary><div class="more">${rest.map(p => `<p>${esc(p)}</p>`).join('')}</div></details>` : ''}
-    <p class="sign"><b>Mr Harman Johll</b>, Principal · <i>Non Vi Sed Arte</i></p>
+    ${qs.length ? `<div class="askq" data-deck="${t.id}"><small>${glyph('chat')}Ask your child</small><blockquote aria-live="polite">${esc(qs[S.qi])}</blockquote>${qs.length > 1 ? `<button class="btn" data-act="nextq">${glyph('loop')}Another question</button>` : ''}</div>` : ''}
+    <a class="more" href="#heart">What ${esc(FRAME)} means${glyph('right')}</a>
   </div></section>`;
 }
 
 function actions(t, i) {
   const list = t.actions.filter(a => lvOk(a.levels)); if (!list.length) return '';
   const know = list.every(a => a.know), n = list.filter(a => S.done[a.id]).length;
-  const body = `<div class="prog"><span data-prog>${n} of ${list.length} ${know ? 'noted' : 'done'}</span><div class="bar"><i style="--w:${n / list.length * 100}%"></i></div></div>
+  const body = `<div class="prog" ${list.length < 3 ? 'hidden' : ''}><span data-prog>${n} of ${list.length} ${know ? 'noted' : 'done'}</span><div class="bar"><i style="--w:${n / list.length * 100}%"></i></div></div>
     <div class="acts">${list.map(a => `<article class="card act ${know ? 'compact' : ''} ${S.done[a.id] ? 'done' : ''}" data-id="${a.id}">
       <h3>${know ? `<button data-act="openact" aria-expanded="false">${esc(a.title)}</button>` : esc(a.title)}</h3><p>${esc(a.body)}</p>${a.tag ? `<span class="tag">${esc(a.tag)}</span>` : ''}
       <button class="tick" data-act="done" data-v="${a.id}" aria-pressed="${!!S.done[a.id]}" aria-label="${know ? 'Noted' : 'Done'}: ${esc(a.title)}">${ICON.tick}</button></article>`).join('')}</div>
     <div data-alldone>${n === list.length ? `<p class="alldone">All caught up for Term ${t.id}. Thank you for partnering us.</p>` : ''}</div>`;
-  return sec(i, know ? 'For your attention' : 'For your action', know ? 'What you need to know' : 'What you need to do', know ? 'Tap a line to read more, and tick it once noted. Your ticks stay on this device.' : 'Tick each one off as you go; your ticks stay on this device.', `<div data-acts="${t.id}" data-know="${know ? 1 : ''}">${body}</div>`);
+  return sec(i, know ? 'What you need to know' : 'What you need to do', '', `<div data-acts="${t.id}" data-know="${know ? 1 : ''}">${body}</div>`);
 }
 
 function evRow(ev, nextId) {
   const [k, label] = rel(ev), a = D(ev.d), b = evEnd(ev), single = +a === +b;
   const tile = `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}<span class="c">${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
-    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved to my dates' : 'Save to my dates'}</button></div></details>`;
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
+    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved' : 'Save'}</button></div></details>`;
 }
-function evList(evs, opts = {}) {
-  const list = evs.filter(e => S.cat === 'saved' ? S.saved.includes(evKey(e)) : lvOk(e.lv) && (S.cat === 'all' || e.c === S.cat)).sort((x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y));
-  if (!list.length) return `<p class="empty">Nothing in this view. Try another filter, or choose All levels.</p>`;
-  const next = C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
-  let shown = list, hidden = 0;
-  if (opts.fold && !S.showPast) { const past = list.filter(e => evEnd(e) < today); if (past.length > 2 && past.length < list.length) { hidden = past.length; shown = list.filter(e => evEnd(e) >= today); } }
-  let out = hidden ? `<button class="linkbtn" data-act="showpast">Show ${hidden} earlier dates this term</button>` : '', m = -1;
-  for (const e of shown) { const mm = D(e.d).getMonth(); if (mm !== m) { m = mm; out += `<div class="month">${MONTH[m]}</div>`; } out += evRow(e, next); }
+const nextEv = () => C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
+const byDay = (x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y);
+function evRows(list) {
+  const next = nextEv(); let out = '', m = -1;
+  for (const e of list) { const mm = D(e.d).getMonth(); if (mm !== m) { m = mm; out += `<div class="month">${MONTH[m]}</div>`; } out += evRow(e, next); }
   return out;
+}
+function evList(evs) {
+  const list = evs.filter(e => S.cat === 'saved' ? S.saved.includes(evKey(e)) : lvOk(e.lv) && (S.cat === 'all' || e.c === S.cat)).sort(byDay);
+  return list.length ? evRows(list) : `<p class="empty">Nothing in this view. Try another filter, or choose All levels.</p>`;
+}
+/* On the home page: what is next, with the rest of the term folded away. The Calendar has every date. */
+function termDates(t) {
+  const list = C.events.filter(e => termOf(e) === t && lvOk(e.lv)).sort(byDay), gone = list.filter(e => evEnd(e) < today), ahead = list.filter(e => evEnd(e) >= today);
+  if (!list.length) return `<p class="empty">No dates shared for this term yet.</p>`;
+  if (!ahead.length) return evRows(gone);
+  const top = ahead.length > 7 ? ahead.slice(0, 5) : ahead, rest = ahead.slice(top.length);
+  return evRows(top) + (rest.length ? fold('later' + t.id, 'calendar', 'Later this term', `${rest.length} more dates`, evRows(rest), { cls: 'plain' }) : '') + (gone.length ? fold('gone' + t.id, 'clock', 'Earlier this term', `${gone.length} ${gone.length === 1 ? 'date' : 'dates'}`, evRows(gone), { cls: 'plain' }) : '');
 }
 function catChips(evs) {
   const have = Object.keys(CATS).filter(c => evs.some(e => e.c === c && lvOk(e.lv)));
-  return `<div class="chips" role="group" aria-label="Filter dates">${[['all', 'Everything'], ...(evs.some(e => S.saved.includes(evKey(e))) ? [['saved', '★ My dates']] : []), ...have.map(c => [c, CATS[c]])].map(([v, l]) => `<button class="chip" data-act="cat" data-v="${v}" aria-pressed="${S.cat === v}">${l}</button>`).join('')}</div>`;
-}
-
-function nextUp() {
-  const up = C.events.filter(e => lvOk(e.lv) && evEnd(e) >= today).sort((x, y) => D(x.d) - D(y.d)).slice(0, 4);
-  if (!up.length) return '';
-  return `<section class="sec rise" style="--i:1;margin-bottom:0"><div class="kicker">Coming up${S.levels.length ? ' for ' + lvLabel(S.levels) : ''}</div><div class="nextup">${up.map(e => { const [k, l] = rel(e); return `<button class="card nu c-${e.c} ${k}" data-act="openev" data-v="${C.events.indexOf(e)}">${l ? `<small>${l}</small>` : ''}<b>${esc(e.t)}</b><span>${range(e)}${e.lv ? ' · ' + lvLabel(e.lv) : ''}</span></button>`; }).join('')}</div></section>`;
+  return `<div class="chips" role="group" aria-label="Filter dates">${[['all', 'Everything'], ...(evs.some(e => S.saved.includes(evKey(e))) ? [['saved', '★ My dates']] : []), ...have.map(c => [c, CATS[c]])].map(([v, l]) => `<button class="chip" data-act="cat" data-v="${v}" aria-pressed="${S.cat === v}">${CICO[v] ? glyph(CICO[v]) : ''}${l}</button>`).join('')}</div>`;
 }
 
 /* updates from the school and our community */
@@ -248,72 +247,64 @@ const LKS = { letter: 'Letters', newsletter: 'Newsletters', notice: 'Notices', m
 function posts() {
   const out = [];
   (C.letters || []).forEach((x, i) => { if (x && x.title && okDay(x.date) && ['letter', 'newsletter', 'notice'].includes(x.kind) && D(okDay(x.from) ? x.from : x.date) <= today && lvOk(x.lv))
-    out.push({ k: x.kind, date: x.date, title: x.title, note: x.note || '', body: x.body || [], src: safeSrc(x.src), lv: x.lv, pg: okDay(x.pg) ? x.pg : '', until: okDay(x.until) ? x.until : '', li: i, fresh: fresh(okDay(x.from) ? x.from : x.date) }); });
-  C.terms.forEach((t, i) => { if (D(t.start) <= today || (i === 0 && cur.kind === 'before')) out.push({ k: 'message', date: t.start, title: `Term ${t.id}: a message from the Principal`, by: 'Mr Harman Johll, Principal', body: t.message, note: '' }); });
-  (C.voices || []).forEach(v => { if (v && GRP[v.group] && okDay(v.date) && D(v.date) <= today) out.push({ k: v.group, date: v.date, title: v.title, by: v.by, body: v.body || [], note: '', fresh: fresh(v.date) }); });
-  U.filter(u => lvOk(u.levels) && !u.urgent).forEach(u => out.push({ k: u.group, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, note: '', fresh: isNew(u), pin: u.pin }));
+    out.push({ k: x.kind, date: x.date, key: 'l' + i, title: x.title, note: x.note || '', body: x.body || [], src: safeSrc(x.src), lv: x.lv, pg: okDay(x.pg) ? x.pg : '', until: okDay(x.until) ? x.until : '', li: i, fresh: fresh(okDay(x.from) ? x.from : x.date) }); });
+  C.terms.forEach((t, i) => { if (D(t.start) <= today || (i === 0 && cur.kind === 'before')) out.push({ k: 'message', key: 'm' + t.id, tid: t.id, date: t.start, title: 'A message from the Principal', by: 'Mr Harman Johll, Principal', body: t.message, note: '' }); });
+  (C.voices || []).forEach((v, i) => { if (v && GRP[v.group] && okDay(v.date) && D(v.date) <= today) out.push({ k: v.group, key: 'v' + i, date: v.date, title: v.title, by: v.by, body: v.body || [], note: '', fresh: fresh(v.date) }); });
+  U.filter(u => lvOk(u.levels) && !u.urgent).forEach(u => out.push({ k: u.group, key: 'u' + u.id, date: u.at.slice(0, 10), title: u.title, by: u.byline || u.by, body: u.body, note: '', fresh: isNew(u), pin: u.pin }));
   return out.sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.date.localeCompare(a.date));
 }
-function newFrom(i) {
-  const list = posts().filter(p => p.k !== 'message' && (p.until ? D(p.until) >= today : days(D(p.date), today) <= 45)).slice(0, 3); if (!list.length) return '';
-  return sec(i, 'New from the school', 'Letters and updates', '', `<div class="latest">${list.map(p => `<a class="card lt v-${p.k} p-${p.k}" href="#letters">${p.fresh ? '<em>New</em>' : ''}<small>${LK[p.k]}${p.lv && p.lv.length ? ' · ' + lvLabel(p.lv) : ''} · ${range({ d: p.date })}</small><b>${esc(p.title)}</b><span>${esc(p.note || p.body[0] || '')}</span></a>`).join('')}</div><p><a class="linkbtn" href="#letters">See all letters and updates</a></p>`);
+const LICO = { letter: 'mail', newsletter: 'news', notice: 'bell', message: 'chat', school: 'flag', psg: 'people', alumni: 'cap' };
+/* On the home page: this term's message and anything recent, each a way into Letters, where it is kept. */
+function newFrom(t, i) {
+  const all = posts(), msg = all.find(p => p.tid === t.id);
+  const list = [...all.filter(p => p.k !== 'message' && (p.until ? D(p.until) >= today : days(D(p.date), today) <= 45)).slice(0, 3), ...(msg ? [msg] : [])]; if (!list.length) return '';
+  return sec(i, 'From the school', '', `${folds(list.map(p => row('a', `href="#letters/${encodeURIComponent(p.key)}"`, LICO[p.k], esc(p.title), esc(p.note || p.body[0] || LK[p.k]), p.fresh ? 'New' : '')).join(''))}`);
 }
-function postCard(p, i) {
-  const lead = p.note || p.body[0] || '', rest = p.note ? p.body : p.body.slice(1);
-  return `<article class="card post v-${p.k} p-${p.k} rise" style="--i:${Math.min(i, 8) + 2}"><small>${LK[p.k]}${p.lv && p.lv.length ? ' · ' + lvLabel(p.lv) : ''} · ${range({ d: p.date }, 1)} ${D(p.date).getFullYear()}${p.fresh ? ' <em class="newtag">New</em>' : ''}${p.pin ? ' <em class="newtag pin">Pinned</em>' : ''}</small>
-    <h3>${S.q ? hl(p.title) : esc(p.title)}</h3>${p.by ? `<p class="by">${esc(p.by)}</p>` : ''}${lead ? `<p>${S.q ? hl(lead) : esc(lead)}</p>` : ''}
-    ${rest.length ? `<details class="acc" style="border:0"><summary><span>Read on</span></summary><div class="body">${rest.map(x => `<p>${esc(x)}</p>`).join('')}</div></details>` : ''}
-    ${p.src ? `<p style="margin:8px 0 0"><button class="btn solid" data-act="openletter" data-v="${p.li}">Open the ${LK[p.k].toLowerCase()}</button></p>` : ''}
-    ${p.pg ? `<p class="hint">Sent on Parents Gateway on ${range({ d: p.pg }, 1)}. Consent and replies stay there.</p>` : ''}</article>`;
+function postCard(p, open) {
+  const text = [p.note, ...p.body].filter(Boolean);
+  return fold('p' + p.key, LICO[p.k], (S.q ? hl(p.title) : esc(p.title)) + (p.fresh ? ' <em class="newtag">New</em>' : '') + (p.pin ? ' <em class="newtag pin">Pinned</em>' : ''), `${p.k === 'message' ? 'Term ' + p.tid : LK[p.k]}${p.lv && p.lv.length ? ' · ' + lvLabel(p.lv) : ''} · ${range({ d: p.date })}`,
+    `${text.map(x => `<p>${S.q ? hl(x) : esc(x)}</p>`).join('')}${p.by ? `<p class="sign"><b>${esc(p.by)}</b>${p.k === 'message' ? ' · <i>Non Vi Sed Arte</i>' : ''}</p>` : ''}
+    ${p.src ? `<p><button class="btn solid" data-act="openletter" data-v="${p.li}">Open the ${LK[p.k].toLowerCase()}</button></p>` : ''}
+    ${p.pg ? `<p class="hint">Sent on Parents Gateway on ${range({ d: p.pg }, 1)}.</p>` : ''}`, { open, cls: 'post' });
 }
 function pulse(t) {
   if (!API) return '';
   return `<section class="sec"><div class="card pulse" data-pulse="${t.id}">${S.pulsed[C.meta.year + '-' + t.id] ? '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>' : `<h3>Was the Term ${t.id} guide useful to you?</h3><div class="pulsebtns"><button class="btn" data-act="pulse" data-v="3">Yes</button><button class="btn" data-act="pulse" data-v="2">Somewhat</button><button class="btn" data-act="pulse" data-v="1">Not yet</button></div><p class="hint">Anonymous. We read every response.</p>`}</div></section>`;
 }
 
-/* reinforce at home */
-function block(b) {
-  if (b.type === 'list') return `<div class="card blk"><h3>${esc(b.title)}</h3>${b.intro ? `<p>${esc(b.intro)}</p>` : ''}<ul>${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${b.after ? `<p class="hint">${esc(b.after)}</p>` : ''}</div>`;
-  if (b.type === 'text') return `<div class="card blk wide"><h3>${esc(b.title)}</h3>${b.paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
-  if (b.type === 'sss') return `<div class="card blk wide"><h3>Spot · Stop · Swap</h3><p>The routine our students use before they respond. Talk it through with your child, in this order.</p>
-    <ol class="sss">${[['spot', 'Spot', 'Name the emotion'], ['stop', 'Stop', 'Pause and calm down'], ['swap', 'Swap', b.swap || 'Choose a better response']].map(([i, t, s]) => `<li>${ICON[i]}<b>${t}</b><span>${esc(s)}</span></li>`).join('')}</ol></div>`;
-  if (b.type === 'breathing') return `<div class="card blk"><h3>Box breathing</h3><p>Our Mindfulness practice, the M in DREAM. It powers the Stop: four counts in, hold, out, hold.</p>
-    <div class="breath" data-breath><div class="box idle p3"><div class="orb"></div><div class="dot"></div></div><div class="phase" aria-live="polite">Ready when you are</div>
-    <button class="btn solid" data-act="breath">Breathe with me</button>
-    <div class="steps4">${['In', 'Hold', 'Out', 'Hold'].map(x => `<div><b>${x}</b>4 sec</div>`).join('')}</div></div></div>`;
-  if (b.type === 'grounding') return `<div class="card blk"><h3>Grounding: 4, 3, 2, 1</h3><p>This term's strategy, a quiet way to settle and refocus. Slowly, out loud or in your head, name:</p>
-    <ul class="ground">${[[4, 'things you can see'], [3, 'things you can feel'], [2, 'things you can smell'], [1, 'thing you can taste']].map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul><p class="hint">Try it together at home, before it is needed.</p></div>`;
+/* reinforce at home: each practice opens in place, and box breathing starts as it opens */
+const PRACTICE = [['sss', 'spot stop swap emotion calm respond anger'], ['breathing', 'box breathing breathe calm stress mindfulness'], ['grounding', 'grounding calm anxiety settle senses']];
+function block(b, open) {
+  const id = 'b' + b.type + (b.title || '').replace(/\W/g, ''), o = { open };
+  if (b.type === 'list') return fold(id, 'home', esc(b.title), '', `${b.intro ? `<p>${esc(b.intro)}</p>` : ''}<ul class="dots2">${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${b.after ? `<p class="hint">${esc(b.after)}</p>` : ''}`, o);
+  if (b.type === 'text') return fold(id, 'book', esc(b.title), '', b.paras.map(p => `<p>${esc(p)}</p>`).join(''), o);
+  if (b.type === 'sss') return fold(id, 'eye', 'Spot, Stop, Swap', 'What our students do before they respond',
+    `<ol class="sss">${[['spot', 'Spot', 'Name the emotion'], ['stop', 'Stop', 'Pause and calm down'], ['swap', 'Swap', b.swap || 'Choose a better response']].map(([i, t, s]) => `<li>${ICON[i]}<b>${t}</b><span>${esc(s)}</span></li>`).join('')}</ol>`, o);
+  if (b.type === 'breathing') return fold(id, 'wind', 'Box breathing', 'Four counts in, hold, out, hold',
+    `<div class="breath" data-breath><div class="box idle p3"><div class="orb"></div><div class="dot"></div></div><div class="phase" aria-live="polite">Ready when you are</div><button class="btn" data-act="breath">Start</button></div>`, o);
+  if (b.type === 'grounding') return fold(id, 'hands', 'Grounding: 4, 3, 2, 1', 'A quiet way to settle and refocus',
+    `<p>Slowly, out loud or in your head, name:</p><ul class="ground">${[[4, 'things you can see'], [3, 'things you can feel'], [2, 'things you can smell'], [1, 'thing you can taste']].map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join('')}</ul>`, o);
   if (b.type === 'study') {
     const rows = [['Calmness', 3.700, 2.600], ['Focus in class', 3.800, 3.100], ['Coping with exam stress', 3.500, 2.700]];
-    return `<details class="card blk study" data-study><summary>Does box breathing help? See the numbers</summary><div class="legend"><span><i></i>Practised box breathing</span><span><i class="g"></i>Did not practise</span></div>
+    return fold(id, 'chart', 'Does box breathing help?', 'What a local study found', `<div class="study" data-study><div class="legend"><span><i></i>Practised box breathing</span><span><i class="g"></i>Did not practise</span></div>
       ${rows.map(([l, a, c]) => `<div class="row"><div class="lab">${l}<span><b>${a.toFixed(1)}</b> vs ${c.toFixed(1)}</span></div><div class="b" style="--w:${a / 5 * 100}%"></div><div class="b g" style="--w:${c / 5 * 100}%"></div></div>`).join('')}
-      <p class="hint">Averages on a scale of 1 to 5. Students who practised box breathing rated themselves higher on every measure and reported less anxiety. Local study: Lim Bee Leng (2024), London Metropolitan University.</p></details>`;
+      <p class="hint">Averages on a scale of 1 to 5. Students who practised box breathing rated themselves higher on every measure and reported less anxiety. Local study: Lim Bee Leng (2024), London Metropolitan University.</p></div>`, o);
   }
   return '';
-}
-function deck(t) {
-  const qs = t.ask; S.qi = S.qi % qs.length;
-  return `<div class="deck" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}" data-deck="${t.id}"><small>Ask your child this week</small>
-    <blockquote>${esc(qs[S.qi])}</blockquote>
-    <div class="row"><div class="dots">${qs.map((_, i) => `<i class="${i === S.qi ? 'on' : ''}"></i>`).join('')}</div>${qs.length > 1 ? `<button class="btn" data-act="nextq">Another question</button>` : ''}</div></div>`;
 }
 
 /* ---------- views ---------- */
 function viewTerm() {
-  const t = term(S.term), evs = C.events.filter(e => termOf(e) === t);
-  const isNow = cur.kind === 'in' && cur.t === t, todo = !t.actions.every(x => x.know);
-  return banner() + mast(t) + levelBar() + `<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
-    ${C.meta.note ? `<p class="card yearnote rise">${esc(C.meta.note)}</p>` : ''}
-    ${nextUp()}${spInvite()}
-    ${todo ? actions(t, 2) : ''}
-    ${newFrom(2)}
-    ${sec(3, 'Term ' + t.id, 'Key dates', S.levels.length ? `Showing dates for ${lvLabel(S.levels)}, and for everyone.` : 'Choose your child\'s level above to see only what applies.', catChips(evs) + `<div data-dates>${evList(evs, { fold: isNow })}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
-    ${todo ? '' : actions(t, 4)}
+  const t = term(S.term), todo = !t.actions.every(x => x.know), acc = `style="--acc:${HC[t.focus[0]][0]}"`;
+  return banner() + mast(t) + levelBar() + `<div class="wrap" ${acc}>
+    ${C.meta.note ? `<p class="yearnote rise">${esc(C.meta.note)}</p>` : ''}
+    ${spInvite()}${todo ? actions(t, 1) : ''}
+    ${sec(2, 'Key dates', '', `<div data-dates>${termDates(t)}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
+    ${todo ? '' : actions(t, 3)}
+    ${newFrom(t, 3)}
     ${shelf(t)}
-    ${message(t, 4)}
-  </div>${themeBand(t)}<div class="wrap" style="--acc:${HC[t.focus[0]][0]}">
-    ${t.home.length ? sec(4, 'At home', 'Practise together', esc(t.summary), `<div class="home">${t.home.map(block).join('')}</div>`) : ''}
-    ${t.ask.length ? `<section class="sec rise" style="--i:5">${deck(t)}</section>` : ''}
+  </div>${themeBand(t)}<div class="wrap" ${acc}>
+    ${t.home.length ? sec(4, 'Practise together', esc(t.summary), folds(t.home.map(b => block(b)).join(''))) : ''}
     ${pulse(t)}
   </div>`;
 }
@@ -324,39 +315,29 @@ const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href
   : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + n + ')' : ''}</a>`).join(' ');
 function calCard(i) {
   const b = calBtns();
-  return `<div class="card calsub rise" style="--i:${i}"><h3>Put these dates in your phone's calendar</h3><p>${b ? 'Tap the button and your phone asks whether to add the school\'s dates as a calendar. Say yes, once. Every key date then sits in your own calendar, and when the school adds or changes a date, your calendar changes too. Reminders follow your calendar\'s own settings.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="btn" data-act="calall">Download a copy that does not update</button></div></div>`;
+  return `<div class="card calsub rise" style="--i:${i}"><p>${b ? 'Add the school\'s dates to your phone once. When a date is added or changed here, your calendar changes too.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="linkbtn" data-act="calall">Download a copy instead</button></div></div>`;
 }
 
 function viewYear() {
-  const hbl = C.events.filter(e => e.c === 'hbl' && lvOk(e.lv));
-  const hd = []; hbl.forEach(e => { for (let d = D(e.d); d <= evEnd(e); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) hd.push(d); });
-  return `<div class="wrap"><div class="pagehead rise"><h1>Calendar</h1><p>Every date we have shared for ${C.meta.year}. Tap a date for details.</p></div></div>
+  const show = t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)));
+  return `<div class="wrap"><div class="pagehead rise"><h1>Calendar</h1></div></div>
   ${levelBar()}<div class="wrap">${calCard(1)}
     <div class="rise" style="--i:1;margin-top:14px">${catChips(C.events)}</div>
-    ${hd.length && (S.cat === 'all' || S.cat === 'hbl') ? `<div class="card hbl rise" style="--i:2"><h3>Home Based Learning days</h3><div class="ds">${hd.map(d => `<span class="${d < today ? 'past' : ''}">${d.getDate()} ${MON[d.getMonth()]}</span>`).join('')}</div></div>` : ''}
-    ${C.terms.filter(t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)))).map((t, i) => `<div class="rise" style="--i:${i + 3}"><div class="termhead" id="t${t.id}" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><div><h2>Term ${t.id}: ${t.focus.map(lw).join(' and ')}</h2><p>${range({ d: t.start, e: t.end })}</p></div><button class="btn" data-act="term" data-v="${t.id}">Open term</button></div>
-      ${evList(C.events.filter(e => termOf(e) === t))}</div>`).join('')}
+    ${C.terms.filter(show).map((t, i) => `<details class="term rise" data-k="t${t.id}" ${D(t.end) >= today || cur.kind === 'after' || S.cat !== 'all' ? 'open' : ''} style="--i:${i + 2}"><summary class="termhead" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr" aria-hidden="true">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><span class="ft"><b>Term ${t.id}</b><small>${range({ d: t.start, e: t.end })}</small></span></summary>
+      ${evList(C.events.filter(e => termOf(e) === t))}</details>`).join('')}
   </div>`;
 }
 
-function emblem() {
-  const e = C.meta.emblem, src = e && safeSrc(e.image); if (!src) return '';
-  const i = (C.library || []).findIndex(x => x.src === e.animation);
-  return `<figure class="emblem"><img src="${esc(src)}" alt="${esc(e.alt || '')}" loading="lazy">${i >= 0 ? `<figcaption><button class="btn solid" data-act="openlib" data-v="${i}">See it move</button></figcaption>` : ''}</figure>`;
-}
 function viewHeart() {
-  const h = letter(S.heart), t = term(h.term);
-  return `<section class="hpage"><div class="wrap"><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1><p class="rise" style="--i:1">Our theme for ${C.meta.year}, carried by five words across four terms. Each asks our Beattyians a question; each is worth asking at home.</p>
-    <div class="letters rise" style="--i:2" role="tablist">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
+  const h = letter(S.heart);
+  return `<section class="hpage"><div class="wrap"><p class="eyebrow">Our theme for ${C.meta.year}</p><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1>
+    <div class="letters rise" style="--i:2" role="tablist" aria-label="The five words of the theme">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
   <div class="wrap hpanel" style="--acc:${HC[h.k][0]}">
-    <section class="sec rise" style="--i:3"><div class="kicker">Term ${h.term} · ${esc(t.label)}</div><h2 style="font-size:1.9rem">${esc(h.word || h.k + ' of ' + FRAME)}</h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
-      ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread"><small>${esc(th.name.toUpperCase().split('').join(' '))}</small><h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
+    <section class="sec rise" style="--i:3"><h2 style="font-size:1.9rem">${esc(h.word || h.k + ' of ' + FRAME)} <small class="tno">Term ${h.term}</small></h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
+      ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread">${th.head.startsWith(th.name) ? '' : `<small>${esc(th.name)}</small>`}<h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
     </section>
-    ${t.ask.length ? `<section class="sec rise" style="--i:4" >${deck(t)}</section>` : ''}
-    ${(C.meta.symbols || []).length ? sec(5, 'Our emblem for ' + C.meta.year, 'What the symbols say', '', `${emblem()}<div class="threads">${C.meta.symbols.map(s => `<div class="card thread"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></div>`).join('')}</div>`) : ''}
-    ${sec(5, 'The whole arc', 'Five questions for the year', '', `<div class="arc">${C.heart.map(x => `<button data-act="heart" data-v="${x.k}" style="--lc:${HC[x.k][0]}"><b>${x.k}</b><i>${esc(x.q)}<span>${esc(x.word || 'To come')} · Term ${x.term}</span></i></button>`).join('')}</div>`)}
-    ${sec(6, 'Our values, every year', 'DREAM', `${esc(FRAME)} is our theme for ${C.meta.year}. DREAM is the five values our Beattyians practise every year.`, `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
-    ${sec(7, 'Practise together', 'Three ways to pause', 'The same routines our students learn in school. A few minutes at home goes a long way.', `<div class="home">${[{ type: 'sss' }, { type: 'breathing' }, { type: 'grounding' }].map(block).join('')}</div>`)}
+    ${(C.meta.symbols || []).length ? sec(4, 'Our emblem', '', `<div class="emblem">${emblemHero()}</div>${folds(C.meta.symbols.map((s, i) => fold('sym' + i, s.ico || 'star', esc(s.name), '', `<p>${esc(s.text)}</p>`)).join(''))}`) : ''}
+    ${sec(5, 'DREAM, our values every year', '', `<div class="dream">${C.dream.map(d => `<span><b>${d[0]}</b>${d.slice(1)}</span>`).join('')}</div>`)}
   </div>`;
 }
 
@@ -371,37 +352,37 @@ function hl(s) {
 const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s.includes(t)); };
 /* A quick answer can carry a real recording (video), or steps that play as a short how to film. */
 const stepSay = l => { const p = String(l).split(' | '); return p[2] || p[1] || p[0]; };
-const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline preload="none"></video>${(k.steps || []).length ? `<ol class="howsteps">${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol>` : ''}`
+const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline preload="none"></video>${(k.steps || []).length ? `<details class="wftext"><summary>Read it as text</summary><ol>${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol></details>` : ''}`
   : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
-const taskHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body"><p>${hl(k.a)}</p>${taskMedia(k)}${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
-const topicHtml = (k, open) => `<details class="acc" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
+const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
+const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
 const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
-  if (!TOK.length) return `${sec(1, 'Most asked', 'I need to…', 'Each answer tells you where to go and what happens next.', C.tasks.slice(0, 5).map(k => taskHtml(k)).join('') + '<p><a class="linkbtn" href="#howto">See every answer and guide under How to</a></p>')}`;
-  const tasks = C.tasks.filter(k => hit(k.q, k.a, k.keys, k.where)), topics = C.topics.filter(k => hit(k.t, k.b.join(' '), k.k, k.g));
+  if (!TOK.length) return `<div class="chips tries"><span>Often looked for</span>${SUG.map(([s, i]) => `<button class="chip" data-act="sug" data-v="${s}">${glyph(i)}${s}</button>`).join('')}</div>`;
+  const tasks = C.tasks.filter(k => hit(k.q, k.a, k.keys || '', k.where, (k.steps || []).join(' '), k.done || '')), topics = C.topics.filter(k => hit(k.t, k.b.join(' '), k.k, k.g));
   const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv))).sort((a, b) => D(a.d) - D(b.d));
   const ps = posts().filter(p => hit(p.title, p.note, p.body.join(' '), LK[p.k], p.by || ''));
   const acts = C.terms.filter(t => hit(t.actions.map(a => a.title + ' ' + a.body).join(' ')));
   const libs = LIB().filter(x => hit(x.title, x.note || '', x.label || KIND[x.kind] || ''));
   const gds = GUIDES().filter(g => hit(g.title, g.note || '', (g.body || []).join(' '), g.keys || ''));
+  const prac = PRACTICE.filter(([, k]) => hit(k)), theme = hit('theme', FRAME, C.meta.theme.join(' '), C.heart.map(h => h.word + ' ' + h.q).join(' '), (C.meta.symbols || []).map(x => x.name).join(' '));
   const words = (C.glossary || []).filter(g => hit(g.t, g.m, g.k || ''));
-  const n = tasks.length + topics.length + evs.length + ps.length + acts.length + libs.length + gds.length + words.length;
+  const n = tasks.length + topics.length + evs.length + ps.length + acts.length + libs.length + gds.length + words.length + prac.length + (theme ? 1 : 0);
   if (!n) return `<p class="empty" style="margin-top:18px">Nothing found for "${esc(S.q)}". Try a shorter word, or call the General Office on ${esc(C.meta.school.tel)}.</p>`;
   return `<p class="count">${n} ${n === 1 ? 'result' : 'results'}</p>
     ${words.length ? `<div class="group">Words we use</div>` + glossHtml(words) : ''}
-    ${tasks.length ? `<div class="group">Quick answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') : ''}
-    ${libs.length + gds.length ? `<div class="group">Guides and things to watch</div><div class="lib">` + gds.map(guideCard).join('') + libs.map(libCard).join('') + '</div>' : ''}
-    ${topics.length ? `<div class="group">Routines and rules</div>` + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
+    ${tasks.length + topics.length ? `<div class="group">Answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
+    ${prac.length ? `<div class="group">Practise together</div>` + folds(prac.map(([type]) => block({ type })).join('')) : ''}
+    ${libs.length + gds.length + theme ? `<div class="group">Guides and things to explore</div>` + libList(gds, [...(theme ? [themeCard()] : []), ...libs]) : ''}
     ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') : ''}
-    ${ps.length ? `<div class="group">Letters and updates</div>` + ps.map(postCard).join('') : ''}
+    ${ps.length ? `<div class="group">Letters</div>` + folds(ps.map(p => postCard(p)).join('')) : ''}
     ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
+const SUG = [['absence', 'clock'], ['Parents Gateway', 'phone'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
 function viewFind() {
-  const sug = ['absence', 'Parents Gateway', 'phone', 'teacher', 'home based learning', 'uniform', 'device', 'calendar'];
   return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
-    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Try &quot;absence&quot; or &quot;uniform&quot;" aria-label="Search this space" value="${esc(S.q)}"></div>
-    <div class="chips">${sug.map(s => `<button class="chip" data-act="sug" data-v="${s}">${s}</button>`).join('')}</div></div>
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="A word is enough" aria-label="Search this space" value="${esc(S.q)}"></div></div>
     <div data-find>${findBody()}</div></div>`;
 }
 
@@ -411,16 +392,15 @@ function viewLetters() {
   if (S.vg !== 'all' && !kinds.includes(S.vg)) S.vg = 'all';
   const list = all.filter(p => S.vg === 'all' || p.k === S.vg);
   store.set('lseen', nowIso); if (U.length) { seenAt = Date.now(); store.set('seen', seenAt); } const tb = $('.tabs [data-tab=letters]'); if (tb) tb.classList.remove('dot');
-  const byTerm = C.terms.slice().reverse().map(t => [t, list.filter(p => termOf({ d: p.date }) === t)]).filter(([, l]) => l.length);
-  return `<div class="wrap"><div class="pagehead rise"><h1>Letters and updates</h1><p>What the school has sent this year, kept by term so that you need not scroll back. Each letter reaches you on Parents Gateway first; consent and replies stay there.</p></div>
-    ${kinds.length > 1 ? `<div class="chips rise" style="--i:1">${[['all', 'Everything'], ...kinds.map(k => [k, LKS[k]])].map(([v, l]) => `<button class="chip" data-act="vg" data-v="${v}" aria-pressed="${S.vg === v}">${l}</button>`).join('')}</div>` : ''}
-    ${byTerm.length ? byTerm.map(([t, l]) => `<div class="sec"><div class="group">Term ${t.id} · ${esc(t.label)}</div>${l.map(postCard).join('')}</div>`).join('') : `<p class="empty" style="margin-top:18px">Letters and newsletters for ${C.meta.year} will be kept here as they go out on Parents Gateway.</p>`}
+  const byTerm = C.terms.slice().reverse().map(t => [t, list.filter(p => termOf({ d: p.date }) === t)]).filter(([, l]) => l.length), first = S.lo || (byTerm[0] && byTerm[0][1][0].key);
+  return `<div class="wrap"><div class="pagehead rise"><h1>Letters</h1><p>What the school has sent this year, kept here so that you need not scroll back.</p></div>
+    ${kinds.length > 1 ? `<div class="chips rise" style="--i:1">${[['all', 'Everything'], ...kinds.map(k => [k, LKS[k]])].map(([v, l]) => `<button class="chip" data-act="vg" data-v="${v}" aria-pressed="${S.vg === v}">${LICO[v] ? glyph(LICO[v]) : ''}${l}</button>`).join('')}</div>` : ''}
+    ${byTerm.length ? byTerm.map(([t, l]) => `<div class="sec"><div class="group">Term ${t.id}</div>${folds(l.map(p => postCard(p, p.key === first)).join(''))}</div>`).join('') : `<p class="empty" style="margin-top:18px">Letters and newsletters for ${C.meta.year} will be kept here as they go out on Parents Gateway.</p>`}
   </div>`;
 }
 
 /* ---------- the library: every format in one place, sorted by what a parent wants to do with it ---------- */
 const KIND = { video: 'Video', image: 'Infographic', html: 'Interactive', pdf: 'Document', link: 'Link', app: 'App', guide: 'Guide' };
-const FOR = { child: 'With my child', school: 'With the school', know: 'Good to know' };
 const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>', app: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750h6.500"/></svg>', guide: '<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg>' };
 /* A source is either a file of our own (a path with no scheme) or an https address. Nothing else is ever opened. */
 const safeSrc = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(u)) ? u : '';
@@ -428,30 +408,25 @@ const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.ki
 const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && lvOk(g.lv) && inWin(g));
 const srcKind = u => /\.pdf(\?|$)/i.test(u) ? 'pdf' : /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u) ? 'image' : embed(u) || /\.(mp4|webm)(\?|$)/i.test(u) ? 'video' : /^https:/.test(u) ? 'link' : /\.html?(\?|$)/i.test(u) ? 'html' : 'pdf';
 const embed = u => { let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0'; m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : ''; };
-function libCard(x) {
-  const i = C.library.indexOf(x);
-  return `<button class="card libcard k-${x.kind}" data-act="openlib" data-v="${i}">${x.kind === 'image' ? `<span class="thumb"><img src="${esc(safeSrc(x.src))}" alt="" loading="lazy"></span>` : `<span class="thumb ico">${KICON[x.kind]}</span>`}<span class="what"><small>${esc(x.label || KIND[x.kind])}${x.lv && x.lv.length ? ' · ' + lvLabel(x.lv) : ''}${fresh(x.added) ? ' <em class="newtag">New</em>' : ''}</small><b>${esc(x.title)}</b>${x.note ? `<i>${esc(x.note)}</i>` : ''}</span></button>`;
-}
+const KGL = { video: 'play', image: 'eye', html: 'play', pdf: 'news', link: 'right', app: 'road' };
+const row = (tag, attrs, ico, title, note, tagText = '') => `<${tag} class="golink" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}${tagText ? ` <em class="lvtag">${tagText}</em>` : ''}</b>${note ? `<small class="two">${note}</small>` : ''}</span>${glyph('right')}</${tag}>`;
+const libCard = x => row('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.title), esc(x.note || ''), (x.lv && x.lv.length ? lvLabel(x.lv) : '') + (fresh(x.added) ? ' New' : ''));
+const libList = (gs, list) => folds(gs.map(guideCard).join('') + list.map(x => typeof x === 'string' ? x : libCard(x)).join(''));
+const themeCard = () => row('a', 'href="#heart"', 'bee', esc(C.meta.theme.filter(Boolean).join(', ') || FRAME), `Our theme for ${C.meta.year}, and what ${esc(FRAME)} stands for.`);
 function shelf(t) {
-  const list = LIB().filter(x => +x.term === t.id), gs = GUIDES().filter(g => +g.term === t.id); if (!list.length && !gs.length) return '';
-  return sec(4, 'Useful this term', 'Guides and things to watch', '', `<div class="lib">${gs.map(guideCard).join('')}${list.map(libCard).join('')}</div><p><a class="linkbtn" href="#howto">See everything under How to</a></p>`);
+  const list = LIB().filter(x => +x.term === t.id), gs = GUIDES().filter(g => +g.term === t.id);
+  return list.length + gs.length ? sec(4, 'Useful this term', '', libList(gs, list)) : '';
 }
-/* How to: the answers, the guides, the routines and the words, in one place. */
+/* How to: every answer once, under its topic; then the guides. */
 function viewHowto() {
-  const gs = GUIDES(), lib = LIB(), groups = [...new Set(C.topics.map(t => t.g))], gl = C.glossary || [];
-  const tabs = [['all', 'Everything'], ['answers', 'I need to…'], ...(gs.length ? [['guides', 'Guides']] : []), ['rules', 'Routines and rules'], ['media', 'Watch and explore'], ...(gl.length ? [['words', 'Words we use']] : [])];
-  if (!tabs.some(([v]) => v === S.lf)) S.lf = 'all';
-  const on = k => S.lf === 'all' || S.lf === k;
   TOK = [];
-  return `<div class="wrap"><div class="pagehead rise"><h1>How to</h1><p>How things work at Beatty, in plain terms: what to do, where to go and whom to ask.</p>
-      <a class="search fake" href="#find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><span>Search this space</span></a></div>
-    <div class="chips rise" style="--i:1">${tabs.map(([v, l]) => `<button class="chip" data-act="lf" data-v="${v}" aria-pressed="${S.lf === v}">${l}</button>`).join('')}</div>
-    ${on('answers') ? sec(1, 'Quick answers', 'I need to…', 'Each answer tells you where to go and what happens next.', C.tasks.map(k => taskHtml(k)).join('')) : ''}
-    ${on('guides') && gs.length ? sec(2, 'Guides', 'How it works', 'Each guide takes one topic and walks you through it.', `<div class="lib">${gs.map(guideCard).join('')}</div>`) : ''}
-    ${on('rules') ? sec(3, 'Routines and rules', 'The handbook, in brief', 'By topic. The Student Handbook on the school website has the full detail.', groups.map(g => `<div class="group">${esc(g)}</div>` + C.topics.filter(t => t.g === g).map(k => topicHtml(k)).join('')).join('')) : ''}
-    ${on('media') ? sec(4, 'Watch and explore', 'From the school', '', `<div class="lib"><a class="card libcard k-guide" href="#heart"><span class="thumb ico">${KICON.html}</span><span class="what"><small>Our theme for ${C.meta.year}</small><b>${esc(C.meta.theme.filter(Boolean).join(', ') || FRAME)}</b><i>What ${esc(FRAME)} stands for, with a question to ask at home each term.</i></span></a>${lib.map(libCard).join('')}</div>`) : ''}
-    ${on('words') && gl.length ? sec(5, 'Words we use', 'A short glossary', 'School life comes with its own short forms. Here is what each one means.', glossHtml(gl)) : ''}
-    <p class="fine" style="margin-top:18px">Forms, consent and anything that needs your reply stay in Parents Gateway.</p></div>`;
+  const all = [...C.tasks, ...C.topics], known = (C.groups || []).filter(g => all.some(x => x.g === g.name)), gl = C.glossary || [];
+  const groups = [...known, ...[...new Set(all.map(x => x.g || 'Other questions'))].filter(n => !known.some(g => g.name === n)).map(name => ({ name, ico: 'ask' }))];
+  const inside = g => { const q = C.tasks.filter(t => (t.g || 'Other questions') === g.name), r = C.topics.filter(t => (t.g || 'Other questions') === g.name), n = q.length + r.length;
+    return fold('g' + g.name, g.ico, esc(g.name), esc(g.note || `${n} ${n === 1 ? 'answer' : 'answers'}`), q.map(k => taskHtml(k)).join('') + r.map(k => topicHtml(k)).join(''), { cls: 'nest' }); };
+  return `<div class="wrap"><div class="pagehead rise"><h1>How to</h1><p>What to do, where to go and whom to ask.</p></div>
+    <div class="rise" style="--i:1">${folds(groups.map(inside).join('') + (gl.length ? fold('gloss', 'ask', 'Words we use', `${gl.length} short forms, explained`, glossHtml(gl)) : ''))}</div>
+    ${sec(2, 'Guides and things to explore', '', libList(GUIDES(), [themeCard(), ...LIB()]))}</div>`;
 }
 function openLib(x) {
   const src = x && safeSrc(x.src); if (!src) return;
@@ -473,9 +448,7 @@ function openLib(x) {
 /* ---------- guides: evergreen pages, written as plain lines, drawn for a phone ----------
    A guide's body is a list of lines:  # Heading   |   1. Step | detail   |   Name | G1 G2 G3 | note
    * point   |   > a note that stands out   |   ~ First > Then > Last   |   [Label](address)   |   anything else is a paragraph. */
-function guideCard(g) {
-  return `<a class="card libcard k-guide" href="#guide/${g.id}"><span class="thumb ico">${KICON.guide}</span><span class="what"><small>${g.walk ? 'Step by step' : 'Guide'}${g.lv && g.lv.length ? ' · ' + lvLabel(g.lv) : ''}</small><b>${esc(g.title)}</b>${g.note ? `<i>${esc(g.note)}</i>` : ''}</span></a>`;
-}
+const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), g.lv && g.lv.length ? lvLabel(g.lv) : '');
 const LVL = /^(?:G[123]\s*)+$/;
 function guideParts(g) {
   const parts = [{ h: '', lines: [] }];
@@ -511,7 +484,7 @@ function viewGuide() {
   if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#howto">Go to How to</a></p></div></div>`;
   const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
   const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
-  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#howto">How to</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">For parents of ${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
+  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#howto">How to</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
     return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
@@ -521,9 +494,7 @@ function viewGuide() {
   }
   return `<div class="wrap guide">${head}${intro ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
     ${levels ? `<div class="glv rise" style="--i:2"><span>Show what is offered at</span><div class="chips">${[['', 'All levels'], ['G1', 'G1'], ['G2', 'G2'], ['G3', 'G3']].map(([v, l]) => `<button class="chip" data-act="gl" data-v="${v}" aria-pressed="${S.gl === v}">${l}</button>`).join('')}</div></div>` : ''}
-    ${parts.length > 2 ? `<nav class="gtoc rise" style="--i:2" aria-label="In this guide">${parts.map((p, j) => `<button data-act="gjump" data-v="${j}">${esc(p.h)}</button>`).join('')}</nav>` : ''}
-    ${parts.map((p, j) => `<section class="card gsec" id="g${j}" data-study><h2>${gico(p)}${esc(p.h)}</h2>${guideLines(p.lines)}</section>`).join('')}
-    <p class="fine" style="margin-top:18px">This guide is for understanding. Anything that needs your reply, and anything about your own child, reaches you through Parents Gateway or your child's teachers.</p></div>`;
+    ${parts.map((p, j) => `<details class="card gsec" data-k="s${j}" data-study ${j === 0 || parts.length < 3 ? 'open' : ''}><summary><h2>${gico(p)}<span>${esc(p.h)}</span></h2></summary><div class="gbody">${guideLines(p.lines)}</div></details>`).join('')}</div>`;
 }
 
 /* ---------- notifications: asked for, never assumed ---------- */
@@ -558,7 +529,6 @@ function sheet() {
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
-    ${calBtns() ? `<div class="row"><b>Key dates in my phone's calendar</b><p>Add it once, and every key date${S.levels.length ? ' for ' + lvLabel(S.levels) : ''} appears in your own calendar, and stays up to date.</p><div>${calBtns()}</div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
       : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
@@ -576,13 +546,21 @@ const ALIAS = { library: 'howto', voices: 'letters', now: 'term', calendar: 'yea
 function render(anim = true) {
   timers.forEach(clearInterval); timers = [];
   const main = $('#main'), y = scrollY;
-  main.classList.toggle('noanim', !anim);
+  // Redrawn in place, every accordion stays as the parent left it.
+  const kept = anim ? null : new Map($$('details[data-k]', main).map(d => [d.dataset.k, d.open]));
+  main.classList.toggle('noanim', !anim); document.body.dataset.view = S.view;
   main.innerHTML = VIEWS[S.view]();
+  if (kept) $$('details[data-k]', main).forEach(d => { if (kept.has(d.dataset.k)) d.open = kept.get(d.dataset.k); });
   $$('.tabs a').forEach(a => a.dataset.tab === (TABOF[S.view] || S.view) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const t = term(S.term), k = S.view === 'heart' ? S.heart : t.focus[0];
   document.documentElement.style.setProperty('--acc', HC[k][0]);
-  waves(); watch(); if (window.WG) WG.mount();
+  waves(); watch(); if (window.WG) WG.mount(); crestWatch();
   if (!anim) scrollTo(0, y);
+}
+/* The crest leads the home page, so the bar carries it only once the large one has scrolled away. */
+function crestWatch() {
+  if (crestWatch.io) crestWatch.io.disconnect(); const c = $('.mast .crest'); document.body.classList.toggle('crested', !!c);
+  if (c && 'IntersectionObserver' in window) (crestWatch.io = new IntersectionObserver(([e]) => document.body.classList.toggle('crested', e.isIntersecting), { rootMargin: '-60px 0px 0px' })).observe(c);
 }
 function watch() {
   const els = $$('[data-study]'); if (!els.length) return;
@@ -596,7 +574,8 @@ function watch() {
 function route() {
   let [h, id] = location.hash.slice(1).split('/'); h = ALIAS[h] || h;
   S.view = VIEWS[h] ? h : 'term'; if (h === 'guide' && S.guide !== id) { S.guide = id; S.gi = 0; S.gl = ''; }
-  render(); scrollTo(0, 0);
+  S.lo = h === 'letters' && id ? decodeURIComponent(id) : ''; if (S.lo) S.vg = 'all';
+  render(); const at = S.lo && $(`[data-k="p${CSS.escape(S.lo)}"]`); if (at) at.scrollIntoView({ block: 'center' }); else scrollTo(0, 0);
 }
 function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
 
@@ -615,9 +594,8 @@ function ics(list, name) {
 /* ---------- actions ---------- */
 const ACT = {
   level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.cat = 'all'; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
-  term(v) { S.term = +v; S.cat = 'all'; S.showPast = false; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
+  term(v) { S.term = +v; S.cat = 'all'; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
   cat(v) { S.cat = v; render(false); },
-  showpast() { S.showPast = true; render(false); },
   heart(v) { S.heart = v; S.qi = 0; render(false); const p = $('.hpanel'); if (p && p.getBoundingClientRect().top > innerHeight * .7) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); },
   vg(v) { S.vg = v; render(false); },
   done(v, el) {
@@ -631,17 +609,14 @@ const ACT = {
   calall() { const l = C.events.filter(e => lvOk(e.lv) && evEnd(e) >= today); if (!l.length) return toast('There are no dates ahead to save.'); ics(l, 'Beatty key dates ' + C.meta.year); },
   openletter(v) { const x = (C.letters || [])[+v], src = x && safeSrc(x.src); if (src) openLib({ kind: srcKind(src), src, title: x.title }); },
   openact(v, el) { const o = el.closest('.act').classList.toggle('open'); el.setAttribute('aria-expanded', o); },
-  openev(v) { const ev = C.events[+v], t = termOf(ev); S.term = t.id; S.cat = 'all'; S.showPast = true; render(false); const row = $(`[data-ev="${v}"]`); if (row) { row.open = true; row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } },
   textsize() { const b = document.documentElement.classList.toggle('big'); persist(); toast(b ? 'Larger text' : 'Standard text'); if ($('#me').open) sheet(); },
   save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (S.cat === 'saved' && !S.saved.length) S.cat = 'all'; render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
-  lf(v) { S.lf = v; render(false); },
   openlib(v) { openLib(C.library[+v]); },
   closelib() { $('#viewer').close(); },
   gl(v) { S.gl = v; render(false); },
   gi(v) { S.gi = +v; render(); const b = $('.gbar'); if (b) scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - 90), behavior: reduce ? 'auto' : 'smooth' }); },
-  gjump(v) { const e = $('#g' + v); if (e) e.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); },
   async push(v, el) { el.disabled = true; try { if (store.get('push', false)) { await pushOff(); toast('Notifications stopped'); } else { await pushOn(); toast('You will be told when there is something new'); } } catch (e) { toast(e.message); } sheet(); },
   year(v) { try { v ? sessionStorage.setItem('bps.y', v) : sessionStorage.removeItem('bps.y'); sessionStorage.removeItem('bps.on'); } catch {} location.href = location.pathname; },
   async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
@@ -658,13 +633,14 @@ const ACT = {
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
     box.dataset.score = v; box.innerHTML = `<h3>${v === '3' ? 'Glad it helped. Anything we should add?' : 'What would make it more useful?'}</h3><textarea maxlength="280" rows="3" aria-label="Your suggestion, optional" placeholder="Optional, up to 280 characters. Please do not include names."></textarea><div class="pulsebtns"><button class="btn solid" data-act="pulse" data-v="send">Send</button><button class="btn" data-act="pulse" data-v="skip">Skip</button></div>`;
   },
-  nextq(v, el) { const d = el.closest('.deck'), t = term(+d.dataset.deck); S.qi = (S.qi + 1) % t.ask.length; const q = $('blockquote', d); q.textContent = t.ask[S.qi]; q.classList.remove('flip'); void q.offsetWidth; q.classList.add('flip'); $$('.dots i', d).forEach((x, i) => x.classList.toggle('on', i === S.qi)); },
+  nextq(v, el) { const d = el.closest('[data-deck]'), qs = asks(term(+d.dataset.deck)); S.qi = (S.qi + 1) % qs.length; const q = $('blockquote', d); q.textContent = qs[S.qi]; q.classList.remove('flip'); void q.offsetWidth; q.classList.add('flip'); },
   breath(v, el) {
-    const w = el.closest('[data-breath]'), box = $('.box', w), ph = $('.phase', w), orb = $('.orb', w), st = $$('.steps4 div', w);
-    if (w._t) { clearInterval(w._t); w._t = 0; box.className = 'box idle p3'; ph.textContent = 'Well done. Ready when you are'; orb.textContent = ''; st.forEach(s => s.classList.remove('on')); el.textContent = 'Breathe with me'; return; }
+    const w = el.closest('[data-breath]') || el, box = $('.box', w), ph = $('.phase', w), orb = $('.orb', w), btn = $('button', w);
+    const stop = say => { clearInterval(w._t); w._t = 0; box.className = 'box idle p3'; ph.textContent = say; orb.textContent = ''; btn.textContent = 'Start again'; };
+    if (w._t) return stop('Ready when you are');
     const names = ['Breathe in', 'Hold', 'Breathe out', 'Hold']; let s = 0;
-    const tick = () => { const p = Math.floor(s / 4) % 4, c = 4 - (s % 4); if (s % 4 === 0) { box.className = 'box p' + p; ph.textContent = names[p]; st.forEach((x, i) => x.classList.toggle('on', i === p)); } orb.textContent = c; s++; if (s >= 64) ACT.breath(v, el); };
-    el.textContent = 'Stop'; tick(); w._t = setInterval(tick, 1000); timers.push(w._t);
+    const tick = () => { if (!w.isConnected) return clearInterval(w._t); if (s >= 64) return stop('Well done'); const p = Math.floor(s / 4) % 4; if (s % 4 === 0) { box.className = 'box p' + p; ph.textContent = names[p]; } orb.textContent = 4 - (s % 4); s++; };
+    btn.textContent = 'Stop'; w._t = setInterval(tick, 1000); tick(); timers.push(w._t);
   },
   sug(v) { S.q = v; render(false); const q = $('#q'); if (q) q.focus(); },
   clearq() { S.q = ''; render(false); $('#q').focus(); }
@@ -678,6 +654,10 @@ document.addEventListener('input', e => {
   if (e.target.id !== 'q') return; S.q = e.target.value;
   const box = $('[data-find]'); box.innerHTML = findBody(); $('#main').classList.add('noanim'); if (window.WG) WG.mount();
 });
+// Box breathing starts when its accordion opens and stops when it closes. Printing opens every accordion.
+document.addEventListener('toggle', e => { const w = e.target.matches && e.target.matches('details') && $(':scope > .fbody > [data-breath]', e.target); if (w && e.target.open !== !!w._t) ACT.breath('', w); }, true);
+addEventListener('beforeprint', () => $$('#main details:not([open])').forEach(d => { d.open = true; d.dataset.shut = 1; }));
+addEventListener('afterprint', () => $$('#main details[data-shut]').forEach(d => { d.open = false; delete d.dataset.shut; }));
 addEventListener('hashchange', route);
 const dropCache = async () => { try { for (const k of await caches.keys()) if (k.startsWith('bps-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.includes('api-state') || r.url.includes('/api/')) await c.delete(r); } } catch {} };
 document.addEventListener('submit', async e => {
@@ -707,7 +687,7 @@ function gate() {
 function setDay(on) {
   const ok = on && /^\d{4}-\d\d-\d\d$/.test(on);
   today = ok ? D(on) : new Date(); today = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  cur = where(); S.term = cur.t.id; S.heart = cur.t.focus[0]; S.showPast = false;
+  cur = where(); S.term = cur.t.id; S.heart = cur.t.focus[0];
   const inp = $('#on'); if (inp) { inp.value = ok ? on : ''; $('[data-act=backtoday]').hidden = !ok; }
 }
 document.addEventListener('change', e => { if (e.target.id !== 'on') return; const v = e.target.value; try { v ? sessionStorage.setItem('bps.on', v) : sessionStorage.removeItem('bps.on'); sessionStorage.removeItem('bps.y'); } catch {} if (!v || +v.slice(0, 4) !== C.meta.year) return location.reload(); setDay(v); location.hash === '#term' || !location.hash ? (render(), scrollTo(0, 0)) : (location.hash = 'term'); });
