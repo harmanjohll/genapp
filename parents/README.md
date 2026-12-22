@@ -58,6 +58,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.8 | 22 December 2026 | Set up Parents Gateway is removed, as most parents have the app already: the quick answer, its film, and the first step of Starting Secondary 1, which now has seven steps. The two helplines stay in the glossary entry for Parents Gateway |
 | 1.7 | 22 December 2026 | Reporting an absence is now a drawn story: a child unwell at home, the parent's phone, the certificate going in, the letter crossing the town, and the classroom with the empty seat. One unbroken camera move, 49 seconds |
 | 1.6 | 22 December 2026 | Films play in the page for everyone. A device set to show less motion used to get still scenes with Back and Next; it now gets one large play button, and after that first tap every film plays by itself. The calendar recording starts by itself, silent. The crowd film fits a laptop screen. A returning parent gets the newest build at once, and the saved copy only when there is no signal |
 | 1.5 | 22 December 2026 | The Full SBB film is redrawn as a crowd on the move. Three form classes of twelve, each circle a student coloured by Posting Group (3 navy, 2 red, 1 yellow). The classes stay mixed for CCE, PE, Music, Art, FCE, D&T and ALP; for Mathematics and English each student walks out of the door, along the corridor and into the class at their level, and back. The same three colours now stand for G3, G2 and G1 in every film and picker |

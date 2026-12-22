@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.7",
+  "build": "1.8",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -433,7 +433,7 @@
   {
    "name": "Talking with the school",
    "ico": "chat",
-   "note": "Teachers, consent, Parents Gateway, meetings"
+   "note": "Teachers, consent, calendar"
   },
   {
    "name": "Attendance and school hours",
@@ -511,21 +511,6 @@
     "Parents Gateway | Reply there | Acknowledge or respond in Parents Gateway."
    ],
    "done": "Your reply goes through Parents Gateway. This space keeps the reference, to look up later.",
-   "g": "Talking with the school"
-  },
-  {
-   "id": "pg",
-   "q": "Set up Parents Gateway",
-   "where": "Parents Gateway app, with Singpass",
-   "a": "The Singpass Helpdesk is on 6643 0555. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
-   "keys": "pg parents gateway app install download setup set up login singpass retrieve notifications new parent",
-   "steps": [
-    "Singpass | Have Singpass ready | Have Singpass ready, with two step verification. The Singpass Helpdesk is on 6643 0555.",
-    "App Store or Google Play | Download Parents Gateway | Download the Parents Gateway app, and allow notifications.",
-    "Parents Gateway | Log in with Singpass | Log in once with Singpass. Tap Retrieve to bring in your child's information, then Done.",
-    "Parents Gateway | Find Beatty Secondary School | Look for your child under Beatty Secondary School. If your child does not appear, call the General Office on 6256 9108."
-   ],
-   "done": "Letters, announcements and consent forms now reach you in Parents Gateway.",
    "g": "Talking with the school"
   },
   {
@@ -804,15 +789,10 @@
     1
    ],
    "term": 1,
-   "note": "Eight short steps for a new Beatty parent, from the first notification to the first conversation with a teacher.",
+   "note": "Seven short steps for a new Beatty parent, from how your child will learn to the first conversation with a teacher.",
    "keys": "new parent orientation first day start welcome sec 1 secondary one",
    "body": [
-    "Welcome to the Beatty family. Secondary school asks more of a child, and of a parent, than primary school did. These eight steps cover what to set up, what to expect and who to speak to. Take them at your own pace.",
-    "# Set up Parents Gateway | phone",
-    "Parents Gateway is how we reach you. Letters, announcements and consent forms arrive there, and some need your reply.",
-    "{howto:pg}",
-    "The Singpass Helpdesk is on 6643 0555. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
-    "When your child is unwell, use Student Absence in the same app: give the reason, and attach the medical certificate or your letter.",
+    "Welcome to the Beatty family. Secondary school asks more of a child, and of a parent, than primary school did. These seven steps cover what to prepare, what to expect and who to speak to. Take them at your own pace.",
     "# Understand how your child will learn | class",
     "Under Full Subject Based Banding, your child learns in one form class of mixed strengths, and takes each subject at the level that suits them. That level can change over time.",
     "~ One form class, mixed > Each subject at G1, G2 or G3 > Levels can change as your child grows",
@@ -1882,8 +1862,8 @@
  "glossary": [
   {
    "t": "Parents Gateway",
-   "m": "The app that is our main channel to parents. Letters, announcements and consent forms reach you there; some need your acknowledgement and some need a response.",
-   "k": "pg app"
+   "m": "The app that is our main channel to parents. Letters, announcements and consent forms reach you there; some need your acknowledgement and some need a response. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108. The Singpass Helpdesk is on 6643 0555.",
+   "k": "pg app set up login singpass helpdesk"
   },
   {
    "t": "PLD",
