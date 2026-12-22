@@ -328,11 +328,11 @@ const offDay = d => d.getDay() % 6 === 0 || C.events.some(e => e.c === 'holiday'
 const onDay = (e, d) => D(e.d) <= d && evEnd(e) >= d && (e.c === 'holiday' || !e.e || +D(e.d) === +d || +evEnd(e) === +d || !offDay(d));
 function monthGrid(m, evs) {
   const y = C.meta.year, n = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
-  const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = kinds.includes('holiday');
+  const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = on.some(e => e.c === 'holiday' || e.off);
     const cls = `dc ${off ? 'off' : ''} ${d.getDay() % 6 === 0 ? 'we' : ''} ${+d === +today ? 'now' : ''}`, dots = `<b>${i}</b><span class="dots">${kinds.filter(c => c !== 'holiday').slice(0, 4).map(c => `<i class="c-${c}"></i>`).join('')}</span>`;
     return on.length ? `<button class="${cls}" data-act="day" data-v="${k}" aria-pressed="${S.day === k}" aria-label="${range({ d: k }, 1)}: ${esc(on.map(e => e.t).join('; '))}">${dots}</button>` : `<span class="${cls}">${dots}</span>`; };
   return `<div class="mgrid"><div class="mdays" aria-hidden="true">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="mcells">${'<span></span>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>
-    ${evs.some(e => e.c === 'holiday') ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
+    ${evs.some(e => e.c === 'holiday' || e.off) ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
 }
 function viewYear() {
   const m = calMonth(), a = new Date(C.meta.year, m, 1), b = new Date(C.meta.year, m + 1, 0), all = C.events.filter(picked).sort(byDay), inM = all.filter(e => D(e.d) <= b && evEnd(e) >= a);
