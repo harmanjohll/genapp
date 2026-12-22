@@ -228,7 +228,7 @@
   function film(el, key) {
     const F = getFilm(key); if (!F) return;
     const s = ST['film' + key] = ST['film' + key] || { i: 0, on: true }, n = F.steps.length, rec = REC();
-    el.innerHTML = `<figure class="wfilm${F.how ? ' how' : ''}">${rec ? '' : `<figcaption class="wft">${E(F.how ? 'How to, in a short film' : F.title)}</figcaption>`}
+    el.innerHTML = `<figure class="wfilm${F.how ? ' how' : ''}">${rec ? '' : F.how ? '' : `<figcaption class="wft">${E(F.title)}</figcaption>`}
       <div class="wplayer"><div class="wscreen nt" aria-hidden="true">${F.set()}</div>
       ${still || rec ? '' : '<button type="button" class="wfpause" data-f="play"></button>'}
       <p class="wsubs" aria-live="${still ? 'polite' : 'off'}"></p></div>
@@ -363,6 +363,20 @@
     up: 'M12 20V5M6 11l6-6 6 6',
     hands: 'M12 8a3 3 0 1 0-6 0c0 3 6 6 6 6s6-3 6-6a3 3 0 1 0-6 0M4 16l4 4h8l4-4'
   };
+  Object.assign(IC, {
+    pen: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+    sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4',
+    swap: 'M4 8h15l-3.500-3.500M20 16H5l3.500 3.500',
+    wind: 'M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2',
+    mail: 'M3.500 6.500h17V18h-17zM3.500 7l8.500 6.500L20.500 7',
+    news: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
+    bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4',
+    coin: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.500 9.300c-.5-1-1.400-1.400-2.500-1.400-1.400 0-2.500.7-2.500 2 0 2.800 5.200 1.300 5.200 4.200 0 1.300-1.200 2-2.700 2-1.200 0-2.200-.5-2.700-1.500M12 6.500v11',
+    cap: 'M2.500 9.500 12 5l9.500 4.500L12 14zM6.500 11.500V16c3 2.500 8 2.500 11 0v-4.500M21 10v5',
+    play: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.500l5.500 3.500L10 15.500z',
+    right: 'M9 5l7 7-7 7',
+    bee: 'M12 9c2.500 0 4 2.200 4 5s-1.500 6-4 6-4-3.200-4-6 1.500-5 4-5zM8.300 13h7.400M8.300 16.500h7.400M10 9C6 9 3.500 7 4.500 5s5-.5 7 3.500M14 9c4 0 6.500-2 5.500-4s-5-.5-7 3.500'
+  });
   const icon = n => IC[n] ? `<span class="gico" aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="${IC[n]}"/></svg></span>` : '';
 
   /* ---------- a small moving scene at the head of a guide ---------- */
@@ -403,7 +417,7 @@
   const KINDS = { pick, options, mix, globe, sgmap, film, howto };
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
-    icon, art, film: getFilm, dur, sub,
+    icon, path: n => IC[n] || '', art, film: getFilm, dur, sub,
     mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); motion(); }
   };
 })();

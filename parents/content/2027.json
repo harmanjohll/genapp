@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.3",
-  "updated": "2026-12-21",
+  "build": "1.4",
+  "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -33,15 +33,18 @@
   "symbols": [
    {
     "name": "The Möbius hive",
-    "text": "One continuous surface, with no inside and no outside. Rising as one hive, every connection runs through the whole of who we are."
+    "text": "One continuous surface, with no inside and no outside. Rising as one hive, every connection runs through the whole of who we are.",
+    "ico": "loop"
    },
    {
     "name": "The seven large bees and four smaller ones",
-    "text": "They mark our 74th year: each Beattyian at work, carrying what we learn from one to another."
+    "text": "They mark our 74th year: each Beattyian at work, carrying what we learn from one to another.",
+    "ico": "bee"
    },
    {
     "name": "The stardust and nebulae",
-    "text": "They remind us that we are made of stardust, with all we need already within us; connections spark from within and with others, and new possibilities take shape."
+    "text": "They remind us that we are made of stardust, with all we need already within us; connections spark from within and with others, and new possibilities take shape.",
+    "ico": "star"
    }
   ],
   "emblem": {
@@ -426,20 +429,58 @@
    "n": "From the MOE school calendar."
   }
  ],
+ "groups": [
+  {
+   "name": "Talking with the school",
+   "ico": "chat",
+   "note": "Teachers, consent, Parents Gateway, meetings"
+  },
+  {
+   "name": "Attendance and school hours",
+   "ico": "clock",
+   "note": "Absence, visiting, phones, lockers, attire"
+  },
+  {
+   "name": "Getting to school",
+   "ico": "pin",
+   "note": "Gates, car decal, cycling, road safety"
+  },
+  {
+   "name": "Learning and examinations",
+   "ico": "book",
+   "note": "Progress reports, home based learning, honesty"
+  },
+  {
+   "name": "Learning devices",
+   "ico": "tablet",
+   "note": "Buying with Edusave, after school settings"
+  },
+  {
+   "name": "Character and conduct",
+   "ico": "heart",
+   "note": "DREAM, hurtful behaviour, vaping"
+  },
+  {
+   "name": "Money and insurance",
+   "ico": "coin",
+   "note": "School Bill, canteen, claims"
+  }
+ ],
  "tasks": [
   {
    "id": "absence",
    "q": "Report my child's absence",
    "where": "Parents Gateway",
-   "a": "Use Student Absence in the Parents Gateway app to give the reason and attach the medical certificate or your letter. Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day. Absence without a valid reason is treated as truancy.",
-   "keys": "absent sick mc medical certificate leave truancy letter",
+   "a": "Attendance in school is compulsory, and every absence needs a valid reason; one without is considered truancy. Up to 5 parent's letters are accepted each semester, each excusing one day.",
+   "keys": "absent sick mc medical certificate leave truancy letter absence late",
    "steps": [
     "Parents Gateway | Open the app | Open the Parents Gateway app.",
     "Parents Gateway | Student Absence | Choose Student Absence.",
     "Parents Gateway | Give the reason | Give the reason for the absence.",
     "Parents Gateway | Attach the certificate or letter | Attach the medical certificate or your letter."
    ],
-   "done": "Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day."
+   "done": "Every absence needs a valid reason. Up to 5 parent's letters are accepted each semester, each excusing one day.",
+   "g": "Attendance and school hours"
   },
   {
    "id": "urgent",
@@ -447,33 +488,36 @@
    "where": "General Office, 6256 9108",
    "a": "Phones are stowed in lockers through the school day. Call the General Office on 6256 9108 and we will connect you to your child as soon as possible.",
    "tel": "62569108",
-   "keys": "emergency call phone contact urgent"
+   "keys": "emergency call phone contact urgent",
+   "g": "Attendance and school hours"
   },
   {
    "id": "teacher",
    "q": "Speak to a teacher about my child",
    "where": "Email, from the school website",
    "a": "Email addresses of your child's teachers, Assistant Year Head and Year Head are on the school website. Please email the relevant person with your query. For anything else, the General Office will point you the right way.",
-   "keys": "form teacher year head email contact query concern subject"
+   "keys": "form teacher year head email contact query concern subject",
+   "g": "Talking with the school"
   },
   {
    "id": "consent",
    "q": "Give consent or acknowledge a letter",
    "where": "Parents Gateway",
-   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This space holds the reference; your replies go through Parents Gateway.",
-   "keys": "consent form acknowledge reply pg",
+   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway, and your replies go through it. This space holds the reference.",
+   "keys": "consent form acknowledge reply pg parents gateway app channel",
    "steps": [
     "Parents Gateway | A letter arrives | Letters, announcements and consent forms all arrive in Parents Gateway.",
     "Parents Gateway | See what it asks | Some need your acknowledgement, and some need a response.",
     "Parents Gateway | Reply there | Acknowledge or respond in Parents Gateway."
    ],
-   "done": "Your reply goes through Parents Gateway. This space keeps the reference, to look up later."
+   "done": "Your reply goes through Parents Gateway. This space keeps the reference, to look up later.",
+   "g": "Talking with the school"
   },
   {
    "id": "pg",
    "q": "Set up Parents Gateway",
    "where": "Parents Gateway app, with Singpass",
-   "a": "Parents Gateway is how we reach you: letters, announcements and consent forms arrive there, and some need your reply. You need Singpass with two step verification; the Singpass Helpdesk is on 6643 0555. Download the app from the App Store or Google Play, allow notifications, and log in once with Singpass. Tap Retrieve to bring in your child's information, then Done. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
+   "a": "The Singpass Helpdesk is on 6643 0555. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
    "keys": "pg parents gateway app install download setup set up login singpass retrieve notifications new parent",
    "steps": [
     "Singpass | Have Singpass ready | Have Singpass ready, with two step verification. The Singpass Helpdesk is on 6643 0555.",
@@ -481,89 +525,98 @@
     "Parents Gateway | Log in with Singpass | Log in once with Singpass. Tap Retrieve to bring in your child's information, then Done.",
     "Parents Gateway | Find Beatty Secondary School | Look for your child under Beatty Secondary School. If your child does not appear, call the General Office on 6256 9108."
    ],
-   "done": "Letters, announcements and consent forms now reach you in Parents Gateway."
+   "done": "Letters, announcements and consent forms now reach you in Parents Gateway.",
+   "g": "Talking with the school"
   },
   {
    "id": "hurt",
    "q": "Report hurtful behaviour or bullying",
    "where": "Online incident reporting form",
-   "a": "Unkind or hurtful behaviour, in person or online, is not acceptable. Anyone affected can speak up confidentially through the school's online incident reporting form. You can also email your child's Form Teacher or Year Head.",
-   "keys": "bully bullying hurt unkind cyber report incident"
+   "a": "We must learn to support, help and elevate one another. Unkind or hurtful behaviour, in person or online, is not acceptable, and bullying, the repeated and persistent intent to hurt, will not be tolerated. Anyone affected can speak up confidentially through the school's online incident reporting form. You can also email your child's Form Teacher or Year Head. Behavioural expectations are in the Student Handbook on our website.",
+   "keys": "bully bullying hurt unkind cyber report incident",
+   "g": "Character and conduct"
   },
   {
    "id": "dma",
    "q": "Change the after school settings on my child's learning device",
    "where": "Option Form, with Singpass",
-   "a": "Submit the Device Management Application Option Form using your Singpass; the link is in the Term 1 letter on Parents Gateway. Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway. The default sleep hours start at 10.30pm.",
-   "keys": "dma pld device ipad laptop sleep hours restrictions",
+   "a": "The Device Management Application keeps the learning device safer, and you choose among the options for after school use. Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway. The default sleep hours start at 10.30pm, to help students manage device use before bedtime and sleep earlier.",
+   "keys": "dma pld device ipad laptop sleep hours restrictions option form",
    "steps": [
     "Parents Gateway | Open the Term 1 letter | Open the Term 1 letter on Parents Gateway.",
     "Option Form | Follow the link | Follow its link to the Device Management Application Option Form.",
     "Singpass | Log in with Singpass | Log in with your Singpass.",
     "Option Form | Choose an option | Choose the Default Option, Option A or Option B, and submit."
    ],
-   "done": "Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway."
+   "done": "Changes take effect at the end of the first week of a new school term, and you will be told the outcome through Parents Gateway.",
+   "g": "Learning devices"
   },
   {
    "id": "pld",
    "q": "Buy the learning device with Edusave (Sec 1)",
    "where": "Parents Gateway",
-   "a": "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use your child's Edusave, make sure Question 7 of the Standing Order Form is completed. The form needs Singpass; without it, ask your child's Form Teacher for a hardcopy form.",
-   "keys": "pld device purchase edusave standing order singpass",
+   "a": "Every secondary student owns a school prescribed Personal Learning Device, under the National Digital Literacy Programme. Sec 2 to 5 students already have theirs. Without Singpass, ask your child's Form Teacher for a hardcopy form.",
+   "keys": "pld device purchase edusave standing order singpass ndlp ipad laptop",
    "steps": [
     "Parents Gateway | Look for the notification | Parents of Sec 1 and newly admitted students receive a Parents Gateway notification.",
     "Parents Gateway | Indicate your intent | Indicate your intent to purchase the device.",
     "Standing Order Form | Question 7, for Edusave | To pay with your child's Edusave, complete Question 7 of the Standing Order Form.",
     "Singpass | Log in with Singpass | The form needs Singpass."
    ],
-   "done": "No Singpass? Ask your child's Form Teacher for a hardcopy form."
+   "done": "No Singpass? Ask your child's Form Teacher for a hardcopy form.",
+   "g": "Learning devices"
   },
   {
    "id": "decal",
    "q": "Drive my child into school",
    "where": "Car decal application",
-   "a": "Only vehicles with the current Beatty Secondary car decal are allowed into the school. Apply through the link in the Term 1 letter on Parents Gateway. The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200 for their safety.",
+   "a": "The decal is not transferable and is not a parking label. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick your child up at Blk 200 for their safety.",
    "keys": "car decal drive drop off pick up parking gate",
    "steps": [
     "Parents Gateway | Open the Term 1 letter | Open the Term 1 letter on Parents Gateway.",
     "Car decal application | Apply through the link | Apply through its car decal link.",
     "School gate | Drive in with the decal | Only vehicles with the current Beatty Secondary car decal are allowed into the school."
    ],
-   "done": "The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200."
+   "done": "The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200.",
+   "g": "Getting to school"
   },
   {
    "id": "cycle",
    "q": "Let my child cycle to school",
    "where": "General Office",
-   "a": "The school does not encourage cycling to school. If your child intends to cycle, they must wear a helmet, be competent in safe cycling and know the cycling rules. Collect the Parent's Acknowledgement Form from the General Office.",
-   "keys": "bicycle bike cycle helmet"
+   "a": "The school does not encourage cycling to school. If your child intends to cycle, they must wear a helmet, be competent in safe cycling and know the cycling rules. Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.",
+   "keys": "bicycle bike cycle helmet",
+   "g": "Getting to school"
   },
   {
    "id": "visit",
    "q": "Visit the school",
    "where": "Main gate, then General Office",
-   "a": "During school hours, enter only by the main gate. Register at the Guard House, then go to the General Office, where our administrative staff will assist you. Please do not go beyond the General Office until the purpose of your visit is ascertained.",
-   "keys": "visitor visit gate guard register office"
+   "a": "During school hours, enter only by the main gate. Register at the Guard House, then go to the General Office, where our administrative staff will assist you. Please do not go beyond the General Office until the purpose of your visit is ascertained. Our staff have been instructed to stop outsiders and to check on visitors, and CCTVs are placed around the school to help keep staff and students safe.",
+   "keys": "visitor visit gate guard register office cctv security",
+   "g": "Attendance and school hours"
   },
   {
    "id": "claim",
    "q": "Make an insurance claim after an accident",
    "where": "MOE Group Personal Accident insurance",
    "a": "The insurance covers accidents during school hours, school related activities, and travel directly to and from school, subject to claim limits. Seeking treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter on Parents Gateway has the coverage details and the online claim procedure.",
-   "keys": "insurance accident claim gpa injury hospital"
+   "keys": "insurance accident claim gpa injury hospital",
+   "g": "Money and insurance"
   },
   {
    "id": "aa",
    "q": "Ask about access arrangements for national examinations",
    "where": "School website, then through the school",
-   "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.",
-   "keys": "access arrangements seab special needs exam support"
+   "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities, without compromising what the examination assesses. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.",
+   "keys": "access arrangements seab special needs exam support aa",
+   "g": "Learning and examinations"
   },
   {
    "id": "calendar",
    "q": "Put the school's dates in my phone's calendar",
    "where": "Calendar, in this space",
-   "a": "Open Calendar in this space, choose your child's level, and tap Add to my phone's calendar. Your phone asks to add the calendar; agree. The key dates then sit in your own calendar and update themselves when the school adds or changes a date. If your phone does not offer to subscribe, Download the dates instead saves them once.",
+   "a": "The key dates then sit in your own calendar, and update themselves when the school adds or changes a date. If your phone does not offer to add the calendar, tap Download a copy instead; it saves the dates once and does not update.",
    "keys": "calendar subscribe dates phone google apple outlook ics reminders key dates",
    "steps": [
     "This space | Open Calendar | Open Calendar in this space.",
@@ -572,7 +625,8 @@
     "Your phone | Agree to add it | Your phone asks to add the calendar. Agree."
    ],
    "done": "The key dates now keep themselves up to date in your calendar.",
-   "video": "media/films/calendar.mp4"
+   "video": "media/films/calendar.mp4",
+   "g": "Talking with the school"
   },
   {
    "id": "help",
@@ -580,21 +634,13 @@
    "where": "General Office",
    "a": "Contact our General Office on 6256 9108 or at beatty_ss@moe.edu.sg and we will direct you to the right person.",
    "tel": "62569108",
-   "keys": "help general office other question"
+   "keys": "help general office other question",
+   "g": "Talking with the school"
   }
  ],
  "topics": [
   {
-   "g": "Partnership",
-   "t": "How this space works with Parents Gateway",
-   "b": [
-    "Parents Gateway is our primary communication channel. Letters, announcements, notifications and consent forms reach you there; some need your acknowledgement and some need a response.",
-    "This space sits beside it. It keeps the whole year in one place, so you can find a date, a message or an answer without scrolling back through past notifications."
-   ],
-   "k": "pg parents gateway app channel"
-  },
-  {
-   "g": "Partnership",
+   "g": "Talking with the school",
    "t": "Parent Engagement Sessions and Parent Teacher Meetings",
    "b": [
     "Parent Engagement Sessions are held by level in Term 1, and Parent Teacher Meetings at the end of each semester. They are an opportunity to speak with your child's Form Teachers about progress in school.",
@@ -603,7 +649,7 @@
    "k": "ptm pes meeting engagement form teacher"
   },
   {
-   "g": "Partnership",
+   "g": "Talking with the school",
    "t": "Follow Beatty on social media",
    "b": [
     "Our social media platforms give you some insight into the many activities and opportunities at Beatty. A thumbs up or a word of encouragement is always appreciated."
@@ -612,7 +658,7 @@
    "k": "facebook instagram linkedin socials"
   },
   {
-   "g": "Partnership",
+   "g": "Talking with the school",
    "t": "Photographs and video",
    "b": [
     "There will be photography and videography at school activities and events, including Sec 1 Orientation, CCA sessions, school camps and Annual Awards Day. Photographs or video images of you or your child may be used in school publications, the school website, social media platforms and other communication channels. Please contact the General Office if you need more information."
@@ -620,7 +666,7 @@
    "k": "photo video image consent publication"
   },
   {
-   "g": "Learning",
+   "g": "Learning and examinations",
    "t": "No Mid Year Examinations: how progress is reported",
    "b": [
     "There are no Mid Year Examinations at any level. Term schedules and timetabling now place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
@@ -629,7 +675,7 @@
    "k": "exam mid year report results progress assessment semestral"
   },
   {
-   "g": "Learning",
+   "g": "Learning and examinations",
    "t": "Blended learning and Home Based Learning days",
    "b": [
     "Blended learning is a mix of home based and in school activities, online and offline. It develops your child's ability to be self regulated and self directed.",
@@ -638,34 +684,7 @@
    "k": "hbl home based learning bl sls teams"
   },
   {
-   "g": "Learning",
-   "t": "Access arrangements for national examinations",
-   "b": [
-    "Access arrangements are granted by the Singapore Examinations and Assessment Board to support candidates with specific physical and learning disabilities, without compromising assessment objectives. They are subject to approval and to supporting professional documentation submitted through the school. The school website links to the types, application requirements and deadlines."
-   ],
-   "k": "seab aa special needs"
-  },
-  {
-   "g": "Devices",
-   "t": "Personal Learning Devices",
-   "b": [
-    "Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. Sec 2 to 5 students already have theirs.",
-    "Parents of Sec 1 and newly admitted students receive a Parents Gateway notification to indicate intent to purchase. To use Edusave, complete Question 7 of the Standing Order Form (Singpass needed; hardcopy forms from the Form Teacher)."
-   ],
-   "k": "pld ndlp ipad laptop device purchase edusave"
-  },
-  {
-   "g": "Devices",
-   "t": "Device Management Application and sleep hours",
-   "b": [
-    "The Device Management Application is installed on the learning device to provide a safer digital environment. You can choose among options for after school use through the Option Form, using Singpass.",
-    "Changes are activated at the end of the first week of a new school term, and you are told the outcome through Parents Gateway.",
-    "The default sleep hours start at 10.30pm, to help students manage device use before bedtime and sleep earlier."
-   ],
-   "k": "dma sleep hours option form restrictions"
-  },
-  {
-   "g": "Devices",
+   "g": "Attendance and school hours",
    "t": "Mobile phones, smartwatches and lockers",
    "b": [
     "Students do not use mobile phones or smartwatches during school hours. Phones go into the class handphone lockers from the start to the end of the day.",
@@ -676,7 +695,7 @@
    "k": "phone handphone smartwatch locker padlock"
   },
   {
-   "g": "Character",
+   "g": "Character and conduct",
    "t": "DREAM values and sense of self",
    "b": [
     "We believe strongly in educating each child to develop their sense of self. This needs a strong foundation in values and in social and emotional competencies.",
@@ -686,7 +705,7 @@
    "k": "values character cce sel habits"
   },
   {
-   "g": "Character",
+   "g": "Attendance and school hours",
    "t": "School attire and appearance",
    "b": [
     "Students wear their school attire properly. Girls may have one pair of simple, matching, gold or silver coloured ear studs. Boys keep short hair and are always clean shaven. The full rules are in the Student Handbook."
@@ -694,16 +713,7 @@
    "k": "uniform hair ear studs attire dress shave"
   },
   {
-   "g": "Character",
-   "t": "Hurtful behaviours",
-   "b": [
-    "We must learn to support, help and elevate one another. We make mistakes, and it is important to learn from them. Repeated and persistent intent to hurt, that is bullying, will not be tolerated.",
-    "Anyone affected can speak up confidentially through the school's online incident reporting form. Behavioural expectations are in the Student Handbook on our website."
-   ],
-   "k": "bullying hurt unkind cyber"
-  },
-  {
-   "g": "Character",
+   "g": "Character and conduct",
    "t": "Vaping and smoking",
    "b": [
     "Our school takes a firm stand against vaping and smoking. They are serious offences that warrant school based disciplinary actions, in addition to the national penalties imposed by HSA. E vaporisers are illegal in Singapore.",
@@ -712,7 +722,7 @@
    "k": "vape vaping smoke cigarette hsa"
   },
   {
-   "g": "Character",
+   "g": "Learning and examinations",
    "t": "Assessments and intellectual honesty",
    "b": [
     "Assessments give meaningful feedback on understanding and effort. Intellectual dishonesty of any kind robs students of the productive struggle that builds real learning and confidence.",
@@ -721,35 +731,15 @@
    "k": "cheating honesty exam stress integrity"
   },
   {
-   "g": "Attendance and safety",
-   "t": "Attendance",
+   "g": "Getting to school",
+   "t": "Which gate to use in the morning",
    "b": [
-    "Attendance in school is compulsory. Every absence needs a valid reason, supported by a medical certificate or a parent's letter. Up to five parent's letters are permitted each semester, each excusing one day. Absence without a valid reason is considered truancy.",
-    "Submit reasons and documents through Student Absence in the Parents Gateway app."
+    "During morning peak hours, students who walk or take public transport enter through Side Gate 2 (near the canteen) or Side Gate 3 (near the field). Page 5 of the Student Handbook has the locations and hours."
    ],
-   "k": "absent absence mc letter truancy late"
+   "k": "gate walk bus public transport side gate"
   },
   {
-   "g": "Attendance and safety",
-   "t": "Visiting the school",
-   "b": [
-    "During school hours, enter only by the main gate and register at the Guard House before going to the General Office. Please do not go to other parts of the school.",
-    "Our staff have been instructed to stop outsiders and to check on visitors. CCTVs are placed around the school to help keep staff and students safe."
-   ],
-   "k": "visitor gate guard cctv security"
-  },
-  {
-   "g": "Attendance and safety",
-   "t": "Coming to school: gates, cars and bicycles",
-   "b": [
-    "Walking or by public transport: during morning peak hours, students enter through Side Gate 2 (near the canteen) or Side Gate 3 (near the field). Page 5 of the Student Handbook has the locations and hours.",
-    "By car: only vehicles with the current Beatty Secondary car decal may enter. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick up at Blk 200.",
-    "By bicycle: not encouraged. A helmet, competency in safe cycling, and a signed Parent's Acknowledgement Form (by 31 January) are required."
-   ],
-   "k": "gate car decal drop off cycle bicycle transport bus"
-  },
-  {
-   "g": "Attendance and safety",
+   "g": "Getting to school",
    "t": "Road safety",
    "b": [
     "Please remind your child to use designated crossings, not to run for buses or cross in front of or behind stationary buses, to stay alert and keep mobile devices away while crossing, and to obey the school security guards.",
@@ -759,15 +749,7 @@
    "k": "road traffic crossing kerb drill scooter pmd"
   },
   {
-   "g": "Attendance and safety",
-   "t": "Student insurance",
-   "b": [
-    "The MOE Group Personal Accident insurance covers accidents during school hours, during school related activities, and while travelling directly to and from school, subject to claim limits. Treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter has coverage details and the online claim procedure."
-   ],
-   "k": "insurance gpa accident claim"
-  },
-  {
-   "g": "Money matters",
+   "g": "Money and insurance",
    "t": "School Bill",
    "b": [
     "The School Bill is an MOE initiative: a statement of your child's enrichment programmes and school charges. It is separate from school fees paid to MOE (the MOE Bill). Your child no longer needs to bring cash or cheques to school."
@@ -775,7 +757,7 @@
    "k": "bill fees payment charges enrichment"
   },
   {
-   "g": "Money matters",
+   "g": "Money and insurance",
    "t": "Canteen prices and paying for food",
    "b": [
     "Students can tap and pay with their School Smart Card or EZ Link card. You may also apply for the POSB Smart Buddy card or watch, which lets you set an allowance and guide your child in spending and saving. Cash is still accepted.",
@@ -784,7 +766,7 @@
    "k": "canteen food price smart buddy posb allowance fas subsidy financial assistance"
   },
   {
-   "g": "Money matters",
+   "g": "Money and insurance",
    "t": "Beverage Container Return Scheme",
    "b": [
     "Qualifying bottles and cans sold in the canteen carry the 10 cent deposit mark. Students can return them at Return Right machines (nearest: Block 201, Toa Payoh North) for a refund, or donate them to school."
@@ -794,23 +776,6 @@
  ],
  "voices": [],
  "library": [
-  {
-   "title": "Our 2027 theme, in motion",
-   "kind": "html",
-   "src": "media/2027/theme-animation.html",
-   "for": "know",
-   "term": 1,
-   "note": "Light travels the Möbius hive, stars spark, and the bees take flight. Twelve seconds, on a loop.",
-   "label": "Animation, 12 seconds"
-  },
-  {
-   "title": "Deepening Connections, Inspiring Possibilities",
-   "kind": "image",
-   "src": "media/2027/theme.webp",
-   "for": "know",
-   "note": "The emblem for our 74th year: seven large bees and four small ones.",
-   "label": "Picture"
-  },
   {
    "title": "Welcome to Beatty 2027",
    "kind": "html",
@@ -845,13 +810,9 @@
     "Welcome to the Beatty family. Secondary school asks more of a child, and of a parent, than primary school did. These eight steps cover what to set up, what to expect and who to speak to. Take them at your own pace.",
     "# Set up Parents Gateway | phone",
     "Parents Gateway is how we reach you. Letters, announcements and consent forms arrive there, and some need your reply.",
-    "1. Have Singpass ready | Singpass with two step verification is needed. The Singpass Helpdesk is on 6643 0555.",
-    "2. Download the Parents Gateway app | From the App Store or Google Play. Allow notifications.",
-    "3. Log in once with Singpass | Tap Retrieve to bring in your child's information, then Done.",
-    "4. Look for your child under Beatty Secondary School | If your child does not appear, call the General Office on 6256 9108.",
-    "5. Use Student Absence when your child is unwell | Give the reason and attach the medical certificate or your letter.",
     "{howto:pg}",
-    "> This space sits beside Parents Gateway. It keeps the year in one place, so you can find a date, a message or an answer without scrolling back.",
+    "The Singpass Helpdesk is on 6643 0555. If your child does not appear under Beatty Secondary School, call the General Office on 6256 9108.",
+    "When your child is unwell, use Student Absence in the same app: give the reason, and attach the medical certificate or your letter.",
     "# Understand how your child will learn | class",
     "Under Full Subject Based Banding, your child learns in one form class of mixed strengths, and takes each subject at the level that suits them. That level can change over time.",
     "~ One form class, mixed > Each subject at G1, G2 or G3 > Levels can change as your child grows",
@@ -877,7 +838,7 @@
     "1. About learning or how your child is settling in | Email the Form Teacher or subject teacher. Addresses are on the school website.",
     "2. If the matter needs more attention | Email the Assistant Year Head or Year Head.",
     "3. For anything urgent, or if you are unsure | Call the General Office on 6256 9108. We will point you the right way.",
-    "[Find more quick answers](#find)",
+    "[Find more answers](#howto)",
     "# Find your child's place | flag",
     "Every student takes part in one Co Curricular Activity. It is where many friendships, and much of a child's sense of belonging, are formed.",
     "[See the CCAs at Beatty](#guide/cca)",
@@ -891,7 +852,8 @@
     "[Read about NEXUS@BTY](#guide/nexus)",
     "[See the four years ahead](#guide/fouryears)"
    ],
-   "art": "path"
+   "art": "path",
+   "ico": "flag"
   },
   {
    "id": "fsbb",
@@ -904,9 +866,6 @@
    "keys": "fsbb full sbb subject based banding g1 g2 g3 posting group stream express normal sec",
    "body": [
     "Under Full Subject Based Banding, or Full SBB, your child belongs to one form class, with classmates of every strength, and takes each subject at the level that fits: G1, G2 or G3. A child can be strong in one subject and still growing in another, and the timetable respects that.",
-    "= 3 | subject levels: G1, G2, G3",
-    "= 1 | form class, mixed",
-    "~ Posting Group at entry > Each subject at G1, G2 or G3 > Levels can change over time > One national certificate",
     "# One class, many strengths | class",
     "Your child spends the day in a form class of mixed strengths. For a subject set by level, the class splits up: each student goes to a G3, G2 or G1 class for that lesson, then comes back. Watch one child's day.",
     "{film:day}",
@@ -952,7 +911,8 @@
     "* Explore the road ahead together in Paths, our planning tool.",
     "[Open Paths](../pathways/)"
    ],
-   "art": "levels"
+   "art": "levels",
+   "ico": "class"
   },
   {
    "id": "subjects",
@@ -965,7 +925,6 @@
    "keys": "subject options combination streaming sec 3 upper secondary pure combined science humanities a maths poa nfs",
    "body": [
     "Towards the end of Secondary 2, your child chooses the subjects to take in upper secondary. Three questions frame the choice: where am I going, what choices are open to me, and how do I get there? Our part, and yours, is to help them choose with open eyes.",
-    "~ Know yourself > Know the baskets > See where it leads > Choose",
     "# Build a combination | basket",
     "Subjects sit in baskets. Your child takes one from each, so subjects in the same basket cannot be taken together. Tap to try a combination and see what follows.",
     "= 7 | subjects, mostly G3",
@@ -1004,7 +963,8 @@
     "Changing subjects in Secondary 3 or 4 is strongly discouraged, because of the content a child would have to catch up on. It is considered only in exceptional circumstances.",
     "> Choose the path that allows your child to shine, not the one that burns them out."
    ],
-   "art": "baskets"
+   "art": "baskets",
+   "ico": "basket"
   },
   {
    "id": "nexus",
@@ -1014,7 +974,6 @@
    "keys": "nexus nx101 nx201 nx301 nx302 internationalisation industry attachment exchange overseas japan bali korea conference signature programme",
    "body": [
     "Every Beattyian has latent gifts. Given the right opportunities and time, these grow into talents that can be shared with the community. NEXUS@BTY is how we make this belief real: a four year learning journey that connects every Beattyian to the world beyond the classroom.",
-    "~ Sec 1: NX101 > Sec 2: NX201 > Sec 3: NX301 or NX302 > Sec 4: NEXUS@BTY Conference",
     "# Three conditions in every NEXUS experience | eye",
     "Students grow most when they learn alongside, and receive feedback from, communities beyond school.",
     "1. An authentic audience | Students present their work to people who care about the outcome: industry professionals, international peers, local communities and parents.",
@@ -1050,7 +1009,8 @@
     "* What did you try that did not work? What did you change?",
     "* Where did two subjects meet in a way you did not expect?"
    ],
-   "art": "world"
+   "art": "world",
+   "ico": "globe"
   },
   {
    "id": "fouryears",
@@ -1060,9 +1020,6 @@
    "keys": "cce via values in action ecg education career guidance level theme journey sec 1 2 3 4 5 course discovery work attachment eae",
    "body": [
     "A Beattyian's years with us are designed as one journey. Each level has a theme, and the programmes of that year serve it. Knowing the theme of your child's year gives you a way into the conversation at home.",
-    "= 4 | years, one journey",
-    "= 4 | themes, one for each level",
-    "~ Sec 1: Understanding self > Sec 2: Valuing others > Sec 3: Contributing to the community > Sec 4 and 5: Embracing national and global challenges",
     "# Secondary 1: Understanding self | people",
     "We hope for a positive and committed student with a strong sense of belonging to the school.",
     "1. Values in Action | Care and respect for the environment: being an advocate and raising environmental awareness in school.",
@@ -1092,7 +1049,8 @@
     "* Who did your class serve, and what did you learn from them?",
     "* What is one job you learnt about that you had never heard of?"
    ],
-   "art": "stairs"
+   "art": "stairs",
+   "ico": "stairs"
   },
   {
    "id": "cca",
@@ -1102,7 +1060,6 @@
    "keys": "cca co curricular activity leaps bonus points uniformed group band sports performing arts club ncc npcc ncdcc scouts",
    "body": [
     "CCAs are an integral part of a holistic education. Through CCA, our students discover their interests and talents, and forge friendships with schoolmates from diverse backgrounds as they learn, play and grow together.",
-    "> Every student takes part in one CCA.",
     "= 17 | CCAs to choose from",
     "= 4 | groups",
     "= 1 | CCA for every student",
@@ -1137,7 +1094,8 @@
     "* What did you get better at this month?",
     "* Who in your CCA do you look up to, and why?"
    ],
-   "art": "play"
+   "art": "play",
+   "ico": "ball"
   },
   {
    "id": "device",
@@ -1150,7 +1108,6 @@
    "keys": "pld ipad personal learning device ndlp dma jamf price cost edusave insurance warranty repair lost asiapac helpdesk",
    "body": [
     "Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. It is used with the Singapore Student Learning Space and other tools to personalise learning, and to build the digital skills our students need.",
-    "~ Indicate intent in Parents Gateway > Pay, with Edusave if you wish > Choose after school settings > Learn",
     "# What we have selected | tablet",
     "The Apple iPad, 11 inch (A16), in the Enhanced Bundle. Prices are as at December 2026.",
     "= $991.90 | for the bundle, with GST",
@@ -1188,7 +1145,8 @@
     "[Parenting for Wellness: toolbox for parents](https://go.gov.sg/pfw-toolbox-for-parents)",
     "[More on the school website](https://www.beattysec.moe.edu.sg/resources/ndlp/)"
    ],
-   "art": "tablet"
+   "art": "tablet",
+   "ico": "tablet"
   },
   {
    "id": "care",
@@ -1223,7 +1181,8 @@
     "[Join the PSG, on the school website](https://www.beattysec.moe.edu.sg/our-community/psg/)",
     "[Hear from our PSG and alumni](#voices)"
    ],
-   "art": "care"
+   "art": "care",
+   "ico": "heart"
   },
   {
    "id": "learn",
@@ -1246,7 +1205,8 @@
     "* During: where did you get stuck, and what did you try?",
     "* After: what would you do differently next time?"
    ],
-   "art": "cycle"
+   "art": "cycle",
+   "ico": "bulb"
   }
  ],
  "sets": {
