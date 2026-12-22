@@ -59,6 +59,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.13 | 22 December 2026 | The first assembly talk is cut to under five minutes: seven slides, with the words to say in the notes (N). Three slides are kept as spares and come back with S |
 | 1.12 | 22 December 2026 | Explore, Aspire, Connect and Hope are written in full, each with one thing to try at home and its DREAM value; the assembly slides carry the same five questions |
 | 1.11 | 22 December 2026 | Marking Day and Promotion Day are in the calendar as days students stay home, and are shaded with the days without school. The theme page opens with the idea under REACH, and Root is sharpened there and in the first assembly slides, with one thing to try at home |
 | 1.10 | 22 December 2026 | The 2027 calendar is filled in: 103 dates for parents, from the school's own Outlook calendar and the MOE school calendar, with holidays named as MOE names them (public holiday, school holiday). Dates still to be confirmed carry (TBC) and a footnote. The Calendar page is redrawn: one month at a time, with a grid that marks each kind of date and every day without school, and that month's list beside it; tap a day for that day alone, or choose Whole year for the list by term. Filters by kind can be combined, and work with the child's level. Times now show on the row |
