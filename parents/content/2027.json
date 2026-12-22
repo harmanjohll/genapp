@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.11",
+  "build": "1.12",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -100,83 +100,116 @@
   {
    "k": "E",
    "word": "Explore",
-   "q": "What are you curious enough to try?",
+   "q": "What are you willing to be a beginner at?",
    "term": 2,
    "lede": "Engagement sends us out to explore. The bees fly out to discover.",
    "threads": [
     {
      "name": "Know",
-     "head": "Know what sparks you.",
-     "lines": [],
+     "head": "Know what you do not know.",
+     "lines": [
+      "A frog in a well thinks the sky is small. Climb a little, and look again.",
+      "Ask the question you were too shy to ask."
+     ],
      "close": ""
     },
     {
      "name": "Grow",
-     "head": "Grow by trying.",
-     "lines": [],
+     "head": "Try, fall back, try again.",
+     "lines": [
+      "Everyone who is good at something was once new to it.",
+      "Give it more than one go before you decide it is not for you."
+     ],
      "close": ""
     },
     {
      "name": "Sow",
-     "head": "Sow what you find.",
-     "lines": [],
+     "head": "Bring back what you find.",
+     "lines": [
+      "The bee flies out, and comes home with something for the hive.",
+      "Teach one person what you have just learnt."
+     ],
      "close": ""
     }
-   ]
+   ],
+   "value": "Adaptability",
+   "home": "Try something together that neither of you is good at: a recipe, a game, a song. Let your child see you get it wrong and try again."
   },
   {
    "k": "A",
    "word": "Aspire",
-   "q": "What are you reaching for?",
+   "q": "What are you reaching for, and who is it making you?",
    "term": 3,
    "lede": "Affinity lifts us to aspire, for ourselves and for one another. The stars draw us upward.",
    "threads": [
     {
      "name": "Know",
-     "head": "Know what you want.",
-     "lines": [],
+     "head": "Know what is worth wanting.",
+     "lines": [
+      "Some goals are ours. Some we borrow from the crowd.",
+      "Ask what you would still want if no one were watching."
+     ],
      "close": ""
     },
     {
      "name": "Grow",
-     "head": "Grow towards it.",
-     "lines": [],
+     "head": "Practise it today, in one small way.",
+     "lines": [
+      "An archer needs a target, and also a thousand quiet arrows.",
+      "We become what we repeatedly do. Choose one habit, and keep it."
+     ],
      "close": ""
     },
     {
      "name": "Sow",
-     "head": "Sow belief in others.",
-     "lines": [],
+     "head": "Lift someone as you climb.",
+     "lines": [
+      "Tell a friend what you see in them.",
+      "Share your notes, your time, your encouragement."
+     ],
      "close": ""
     }
-   ]
+   ],
+   "value": "Discipline",
+   "home": "Ask your child whom they admire, and what that person does every day to become who they are. Then share someone you admire."
   },
   {
    "k": "C",
    "word": "Connect",
-   "q": "Who will you go deeper with?",
+   "q": "Who do you see every day, but have not met?",
    "term": 3,
    "lede": "Relatedness deepens how we connect. The Möbius strip joins us as one.",
    "threads": [
     {
      "name": "Know",
-     "head": "Know people: listen first.",
-     "lines": [],
+     "head": "Learn the name, then the story.",
+     "lines": [
+      "Everyone you pass is carrying a story you have not heard.",
+      "Listen to understand before you reply."
+     ],
      "close": ""
     },
     {
      "name": "Grow",
-     "head": "Grow the bond.",
-     "lines": [],
+     "head": "Stay when it gets awkward.",
+     "lines": [
+      "Every friendship has a hard conversation in it. Stay for it, with kindness.",
+      "Say sorry first. Say thank you often."
+     ],
      "close": ""
     },
     {
      "name": "Sow",
-     "head": "Sow care.",
-     "lines": [],
+     "head": "Make room for one more.",
+     "lines": [
+      "Look for the person at the edge of the group, and pull up a chair.",
+      "I am because we are."
+     ],
      "close": ""
     }
-   ]
+   ],
+   "value": "Empathy",
+   "home": "Have one meal with every phone away, yours too. Ask about someone in class your child has yet to speak to."
   },
   {
    "k": "H",
@@ -187,23 +220,34 @@
    "threads": [
     {
      "name": "Know",
-     "head": "Know what’s worth hoping for.",
-     "lines": [],
+     "head": "Know what matters, whatever the result.",
+     "lines": [
+      "Hope is more than expecting things to go well. It is knowing they are worth doing.",
+      "Your worth is not a grade."
+     ],
      "close": ""
     },
     {
      "name": "Grow",
-     "head": "Grow it when it’s hard.",
-     "lines": [],
+     "head": "Do the next small thing.",
+     "lines": [
+      "One page, one question, one good night of sleep.",
+      "When it feels too big, make it smaller and begin."
+     ],
      "close": ""
     },
     {
      "name": "Sow",
-     "head": "Sow hope where it’s thin.",
-     "lines": [],
+     "head": "Start what others will finish.",
+     "lines": [
+      "Plant something whose shade you may never sit in.",
+      "Leave a note, a skill or a kindness for the ones who come after you."
+     ],
      "close": ""
     }
-   ]
+   ],
+   "value": "Resilience",
+   "home": "Tell your child about something you kept doing before you knew it would work out. Then ask what is worth doing this week, whatever the marks say."
   }
  ],
  "dream": [
@@ -280,7 +324,7 @@
     }
    ],
    "ask": [
-    "What are you curious enough to try?",
+    "What are you willing to be a beginner at?",
     "What is going well for you in school right now?",
     "What is proving difficult, and who can you turn to?",
     "How are you planning your time this week?"
@@ -317,8 +361,8 @@
     }
    ],
    "ask": [
-    "What are you reaching for?",
-    "Who will you go deeper with?",
+    "What are you reaching for, and who is it making you?",
+    "Who do you see every day, but have not met?",
     "What would you like to do better in the second half of the year?",
     "Who did you help this week, and who helped you?",
     "What are you looking forward to?"

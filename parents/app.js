@@ -358,7 +358,7 @@ function viewHeart() {
     <div class="letters rise" style="--i:2" role="tablist" aria-label="The five words of the theme">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
   <div class="wrap hpanel" style="--acc:${HC[h.k][0]}">
     <section class="sec rise" style="--i:3"><h2 style="font-size:1.9rem">${esc(h.word || h.k + ' of ' + FRAME)} <small class="tno">Term ${h.term}</small></h2><p class="hq2">${esc(h.q)}</p><p>${esc(h.lede)}</p>
-      ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread">${th.head.startsWith(th.name) ? '' : `<small>${esc(th.name)}</small>`}<h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
+      ${h.threads.length ? `<div class="threads">${h.threads.map(th => `<div class="card thread"><small>${esc(th.name)}</small><h3>${esc(th.head)}</h3>${th.lines.map(l => `<p>${esc(l)}</p>`).join('')}${th.close ? `<p class="close">${esc(th.close)}</p>` : ''}</div>`).join('')}</div>` : ''}
       ${h.home ? `<div class="card athome"><h3>${glyph('chat')}Try this at home</h3><p>${esc(h.home)}</p></div>` : ''}
       ${h.value ? `<p class="hval">Our value for this word: <b>${esc(h.value)}</b></p>` : ''}
     </section>
