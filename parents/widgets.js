@@ -108,24 +108,84 @@
   const span = (k, n) => 3 + (100 - 6) / n * k, wide = n => (100 - 6) / n - 1.4;
   const zone = (id, k, n, top, h, label, low) => actor(id, 'fz' + (low ? ' low' : ''), label ? `<span>${E(label)}</span>` : '', `left:${span(k, n) + .7}%;top:${top}%;width:${wide(n)}%;height:${h}%`);
 
-  /* A day in one child's timetable: the form class, then each subject at its own level. */
-  const DAY = { subs: [['ma', 'Mathematics', 3], ['en', 'English Language', 2], ['sc', 'Science', 2]], n: 16 };
-  const dayLv = (i, k) => ((i * (k + 2) + k + (i >> 2)) % 3) + 1;
-  function dayPos(scene) {
-    const m = {}, sub = scene === 1 ? 0 : scene === 2 ? 1 : scene === 4 ? 2 : -1, kids = [...Array(DAY.n).keys()];
-    if (sub < 0) {
-      const order = [...kids.slice(0, 4), 'me', ...kids.slice(4)];
-      order.forEach((k, j) => { const v = { x: 9 + (j % 9) * 10.2, y: 21 + Math.floor(j / 9) * 14, d: j * 14 }; if (k === 'me') { m.me = { ...v, c: '' }; m.tag = { x: v.x, y: v.y - 10 }; } else m['k' + k] = { ...v, c: '' }; });
-      m.zf = { o: 1, c: 'side hot' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: .35 }; }); m.sub = { o: 0, x: 50, y: 50 };
-    } else {
-      const [, name, mine] = DAY.subs[sub], count = [0, 0, 0, 0];
-      const at = (l, d) => { const j = count[l]++; return { x: span(3 - l, 3) + wide(3) / 2 + .7 + ((j % 4) - 1.5) * 6.6, y: 70 + Math.floor(j / 4) * 9.5, d }; };
-      m.me = { ...at(mine, 0), c: '' }; m.tag = { x: m.me.x, y: m.me.y - 10 };
-      kids.forEach(k => { const l = dayLv(k, sub); m['k' + k] = { ...at(l, 60 + k * 14), c: 'lv' + l }; });
-      m.zf = { o: .35, c: 'side' }; [1, 2, 3].forEach(l => { m['z' + l] = { o: 1, c: l === mine ? 'hot' : '' }; }); m.sub = { o: 1, x: 50, y: 49, t: name };
-    }
-    return m;
-  }
+  /* Three form classes on the move. Every circle is a student, coloured by Posting Group, and walks from room to room:
+     out of the door, along the corridor, and in at the next door. All of it is worked out from the time alone, so it can be paused, recorded or stepped. */
+  const CROWD = (() => {
+    const RX = [6, 124, 242], RW = 112, TOP = [34, 126], BOT = [262, 136], R = 7.4, V = 105, GAP = .19;
+    const MIX = [[3, 1, 2, 3, 2, 3, 1, 2, 1, 2, 3, 1], [2, 3, 1, 1, 3, 2, 2, 1, 3, 3, 1, 2], [1, 2, 3, 2, 1, 3, 3, 2, 1, 2, 1, 3]];   // four of each Posting Group in every form class
+    const kids = MIX.flatMap((m, c) => { const seen = [0, 0, 0, 0]; return m.map((pg, j) => ({ c, j, pg, n: seen[pg]++ })); });
+    // Who takes a subject one level up. For Mathematics, four from PG2 are at G3 and three from PG1 at G2; for English, others are.
+    const up = { ma: k => (k.pg === 2 && (k.n === k.c || (k.c === 1 && k.n === 3))) || (k.pg === 1 && k.n === (k.c + 1) % 4), en: k => (k.pg === 2 && k.n === (k.c + 2) % 4) || (k.pg === 1 && (k.n === (k.c + 3) % 4 || (k.c === 0 && k.n === 0))) };
+    const seat = (room, top, j) => ({ x: RX[room] + RW / 2 + (j % 4 - 1.5) * 23, y: (top ? TOP[0] + 32 : BOT[0] + 24) + Math.floor(j / 4) * (top ? 32 : 25) });
+    const SETS = { form: kids.map(k => ({ room: k.c, top: true, j: k.j })), act: kids.map(k => ({ room: k.c, top: false, j: k.j })) };
+    for (const u of ['ma', 'en']) { const count = [0, 0, 0]; SETS[u] = kids.map(k => { const room = 3 - (k.pg + (up[u](k) ? 1 : 0)); return { room, top: false, j: count[room]++ }; }); }
+    for (const v of Object.values(SETS)) v.forEach(p => Object.assign(p, seat(p.room, p.top, p.j)));
+    // Each student joins the jog at the point of the ring nearest their place, so nobody cuts across.
+    const ring = []; kids.slice(0, 12).map(k => ({ j: k.j, a: Math.atan2(SETS.act[k.j].y - BOT[0] - 50, SETS.act[k.j].x - RX[0] - RW / 2) })).sort((x, y) => x.a - y.a).forEach((k, n) => { ring[k.j] = -Math.PI + (n + .5) * 6.2832 / 12; });
+    // A walk from one place to the next, with its corners rounded.
+    const walk = (a, b, lane) => {
+      const da = RX[a.room] + RW / 2, db = RX[b.room] + RW / 2, ya = a.top ? TOP[0] + TOP[1] : BOT[0], yb = b.top ? TOP[0] + TOP[1] : BOT[0], mid = 190 + lane * 14;
+      let p = [a, { x: da + (a.x - da) * .25, y: ya + (a.top ? -14 : 14) }, { x: da, y: ya }, { x: da, y: mid }, { x: db, y: mid }, { x: db, y: yb }, { x: db + (b.x - db) * .25, y: yb + (b.top ? -14 : 14) }, b];
+      for (let r = 0; r < 3; r++) p = p.flatMap((q, i) => i === p.length - 1 ? [q] : i === 0 ? [q, { x: q.x * .25 + p[1].x * .75, y: q.y * .25 + p[1].y * .75 }] : [{ x: q.x * .75 + p[i + 1].x * .25, y: q.y * .75 + p[i + 1].y * .25 }, { x: q.x * .25 + p[i + 1].x * .75, y: q.y * .25 + p[i + 1].y * .75 }]);
+      const len = [0]; for (let i = 1; i < p.length; i++) len.push(len[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y));
+      return { p, len };
+    };
+    const STOPS = [['form', 0, 4.5], ['act', 10, 18.5], ['form', 24, 25.5], ['ma', 32, 44], ['form', 50.5, 52], ['en', 58.5, 62], ['form', 68.5, 71]], END = 71;
+    const WALKS = STOPS.slice(1).map(([to], i) => { const from = STOPS[i][0], line = [0, 0, 0];
+      // those nearest the door leave first
+      const order = kids.map((_, k) => k).sort((x, y) => { const a = SETS[from][x], b = SETS[from][y]; return a.top ? b.y - a.y || a.x - b.x : a.y - b.y || a.x - b.x; }), out = [];
+      order.forEach(k => { const a = SETS[from][k], b = SETS[to][k]; out[k] = { ...walk(a, b, a.room === b.room ? 1 : (from === 'form' ? a.room : b.room) * 1.6), d: line[a.room]++ * GAP * (a.top ? 1.35 : 1) + a.room * .06 }; });
+      return out; });
+    const pos = (k, t) => {
+      let i = STOPS.length - 1; while (i > 0 && t < STOPS[i - 1][2]) i--;                       // the stop being walked to, or stood at
+      if (t < STOPS[i][1] && i > 0) {
+        const w = WALKS[i - 1][k], L = w.len[w.len.length - 1], room = STOPS[i][1] - STOPS[i - 1][2], T = Math.min(L / V, room - w.d - .1), u = Math.min(1, Math.max(0, (t - STOPS[i - 1][2] - w.d) / T)), g = (u < .5 ? u * u * 2 : 1 - (1 - u) * (1 - u) * 2) * .35 + u * .65, s = g * L;
+        let n = 1; while (n < w.len.length - 1 && w.len[n] < s) n++; const f = (s - w.len[n - 1]) / ((w.len[n] - w.len[n - 1]) || 1), a = w.p[n - 1], b = w.p[n];
+        return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f - (u > 0 && u < 1 ? Math.abs(Math.sin(s / 7)) * 2.2 : 0) };
+      }
+      const [name, from, to] = STOPS[i], p = SETS[name][k], me = kids[k], since = t - from, left = to - t, mixIn = Math.min(1, Math.max(0, Math.min(since, left) / .9));
+      if (name === 'act' && me.c === 0 && t < 14.5) {                                              // PE: a jog round the hall
+        const e = Math.min(1, Math.max(0, Math.min(since, 14.5 - t) / .9)), a = ring[me.j] + since * 6.2832 / 4.5, x = RX[0] + RW / 2 + Math.cos(a) * 43, y = BOT[0] + 62 + Math.sin(a) * 40, z = e * e * (3 - 2 * e);
+        return { x: p.x + (x - p.x) * z, y: p.y + (y - p.y) * z - Math.abs(Math.sin(t * 7 + me.j)) * 2 * z };
+      }
+      if (name === 'act' && me.c === 1 && t < 14.5) return { x: p.x + Math.sin(t * 3.4) * 3 * mixIn, y: p.y - Math.abs(Math.sin(t * 3.4 + me.j % 4)) * 4 * mixIn };   // Music: on the beat
+      return { x: p.x, y: p.y + Math.sin(t * 1.7 + k * 1.3) * .7 };
+    };
+    // Nobody walks through anybody: two who come too close make room for each other. Worked out once for the whole film, then smoothed, so nobody twitches.
+    const HZ = 20, W = 7; let give = null;
+    const makeRoom = () => {
+      const F = Math.ceil(END * HZ) + 1, N = kids.length, raw = new Float32Array(F * N * 2), out = new Float32Array(F * N * 2);
+      for (let f = 0; f < F; f++) { const A = kids.map((_, i) => pos(i, f / HZ)), P = A.map(p => ({ ...p }));
+        for (let r = 0; r < 5; r++) for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const a = P[i], b = P[j], dx = b.x - a.x || .02, dy = b.y - a.y || .02, q = Math.hypot(dx, dy); if (q < 16) { const m = (16 - q) * .25 / q; a.x -= dx * m; a.y -= dy * m; b.x += dx * m; b.y += dy * m; } }
+        P.forEach((p, i) => { raw[(f * N + i) * 2] = p.x - A[i].x; raw[(f * N + i) * 2 + 1] = p.y - A[i].y; }); }
+      for (let f = 0; f < F; f++) for (let i = 0; i < N * 2; i++) { let v = 0, w = 0; for (let d = -W; d <= W; d++) { const g = f + d; if (g < 0 || g >= F) continue; const h = W + 1 - Math.abs(d); v += raw[g * N * 2 + i] * h; w += h; } out[f * N * 2 + i] = v / w; }
+      return out;
+    };
+    const room = (i, t) => { give = give || makeRoom(); const N = kids.length * 2, f = Math.min(t * HZ, Math.ceil(END * HZ) - .001), a = Math.floor(f), u = f - a, g = k => give[a * N + k] * (1 - u) + give[(a + 1) * N + k] * u; return [g(i * 2), g(i * 2 + 1)]; };
+    // What the doors say, and which room is being spoken about.
+    const scene = t => {
+      const low = t < 3.6 ? ['', '', ''] : t < 14.5 ? ['PE', 'Music', 'Art'] : t < 23 ? ['FCE', 'D&T', 'ALP'] : t < 49.5 ? ['G3 Mathematics', 'G2 Mathematics', 'G1 Mathematics'] : t < 68 ? ['G3 English', 'G2 English', 'G1 English'] : ['', '', ''];
+      return { top: t < 4.5 ? 'CCE' : 'Form class', low, hot: t >= 32 && t < 44 ? (t < 36.5 ? 0 : t < 40.5 ? 1 : 2) : -1 };
+    };
+    // A room is a wall with a gap for its door.
+    const wall = (k, top) => { const x = RX[k], [y, h] = top ? TOP : BOT, m = x + RW / 2, d = 13, r = 10, b = y + h;
+      return top ? `M${m + d} ${b}H${x + RW - r}q${r} 0 ${r} ${-r}V${y + r}q0 ${-r} ${-r} ${-r}H${x + r}q${-r} 0 ${-r} ${r}V${b - r}q0 ${r} ${r} ${r}H${m - d}` : `M${m + d} ${y}H${x + RW - r}q${r} 0 ${r} ${r}V${b - r}q0 ${r} ${-r} ${r}H${x + r}q${-r} 0 ${-r} ${-r}V${y + r}q0 ${-r} ${r} ${-r}H${m - d}`; };
+    const svg = () => `<svg class="crowd" viewBox="0 0 360 432">${[0, 1, 2].map(k => `<path class="cw" d="${wall(k, true)}"/><text class="cl" data-t="${k}" x="${RX[k] + RW / 2}" y="${TOP[0] + 15}"></text>`).join('')}<path class="cor" d="M10 211H350"/>
+      ${[0, 1, 2].map(k => `<path class="cw" data-r="${k}" d="${wall(k, false)}"/><text class="cl" data-b="${k}" x="${RX[k] + RW / 2}" y="${BOT[0] + BOT[1] - 9}"></text>`).join('')}
+      ${kids.map((k, i) => `<circle class="pg${k.pg}" data-k="${i}" r="${R}"/>`).join('')}
+      ${[3, 2, 1].map((g, i) => `<circle class="pg${g}" cx="${28 + i * 114}" cy="17" r="6"/><text class="ck" x="${39 + i * 114}" y="21">PG${g} students</text>`).join('')}
+      <text class="cs" x="180" y="421">Three form classes, twelve students in each</text></svg>`;
+    const draw = (el, t) => {
+      const c = el._c || (el._c = { k: [...el.querySelectorAll('[data-k]')], t: [...el.querySelectorAll('[data-t]')], b: [...el.querySelectorAll('[data-b]')], r: [...el.querySelectorAll('[data-r]')] }), sc = scene(t);
+      const P = kids.map((_, i) => { const p = pos(i, t), o = room(i, t); return { x: p.x + o[0], y: p.y + o[1] }; });
+      // Those taking the subject one level up hop while their class is spoken about.
+      if (sc.hot >= 0) kids.forEach((k, i) => { if (SETS.ma[i].room === sc.hot && up.ma(k)) P[i].y -= Math.abs(Math.sin((t - 32) * 4)) * 6 * Math.min(1, t - 32, 44 - t); });
+      c.k.forEach((d, i) => { const p = P[i]; d.setAttribute('cx', p.x.toFixed(1)); d.setAttribute('cy', p.y.toFixed(1)); });
+      const say = (x, v) => { if (x.textContent !== v) x.textContent = v; };
+      c.t.forEach((x, i) => say(x, sc.top === 'CCE' ? `Class ${i + 1}: CCE` : `Form class ${i + 1}`)); c.b.forEach((x, i) => say(x, sc.low[i])); c.r.forEach((x, i) => x.classList.toggle('hot', sc.hot === i));
+    };
+    return { svg, draw, end: END };
+  })();
 
   /* One subject's level, year by year: it can move up, and it can move down. */
   const YRX = [28, 47, 66, 84], ROWY = { 3: 24, 2: 50, 1: 76 }, SCI = [2, 2, 3, 3], MAT = [3, 3, 3, 2];
@@ -159,16 +219,19 @@
   }
 
   const FILMS = {
-    day: { title: 'One form class, then each to their level', pos: dayPos, loopTo: 1,
-      set: () => actor('zf', 'fz side', '<span>Form class</span>', 'left:3%;top:4%;width:94%;height:38%') + [3, 2, 1].map(l => zone('z' + l, 3 - l, 3, 54, 42, 'G' + l, true)).join('')
-        + [...Array(DAY.n).keys()].map(k => actor('k' + k, 'fa fdot')).join('') + actor('me', 'fa fme') + actor('tag', 'fa ftag', 'Your child') + actor('sub', 'fa fsub'),
+    day: { title: 'Mixed classes, then classes by level', clock: CROWD, set: CROWD.svg,
       steps: [
-        { cap: "Morning. Your child starts the day in the form class: one mixed class, with classmates of every strength.", sub: "The form class: one mixed class." },
-        { cap: "Mathematics. The form class splits up, and each student goes to a G3, G2 or G1 class for this subject. Your child is strong here, and takes it at G3.", sub: "Mathematics: off to G3, G2 or G1. Your child, G3." },
-        { cap: "English Language. A different subject, a different mix. Your child takes English at G2.", sub: "English: a new mix. Your child, G2." },
-        { cap: "Physical Education. Back together as a form class. Art, Music, Design and Technology, Food and Consumer Education, and Character and Citizenship Education are taken together too.", sub: "PE, Art, Music, CCE: together as a form class." },
-        { cap: "Science. The classes form again by level. Your child is at G2 here.", sub: "Science: by level again. Your child, G2." },
-        { cap: "One form class, many strengths. Each subject at the level that fits your child.", sub: "One form class, many strengths." }
+        { at: 0, still: 2, cap: "Every form class is a mix of students from Posting Groups 3, 2 and 1. They take Character and Citizenship Education together.", sub: "Every form class is a mix of PG3, PG2 and PG1." },
+        { at: 4.5, still: 12, cap: "For Physical Education, Music and Art, the whole form class goes together. Each class is still a mix.", sub: "For PE, Music and Art, the whole class goes together." },
+        { at: 14.5, still: 17, cap: "It is the same for Food and Consumer Education, Design and Technology, and the Applied Learning Programme.", sub: "The same for FCE, D&T and ALP. Still a mix." },
+        { at: 18.5, still: 25, cap: "Then everyone returns to the form class.", sub: "Then back to the form class." },
+        { at: 25, still: 29, cap: "For Mathematics, students leave their form class and walk to the class at their own level.", sub: "Mathematics: each student walks to their own level." },
+        { at: 32, still: 34, cap: "The G3 Mathematics class has PG3 students, and some PG2 students who are ready for it.", sub: "G3 Mathematics: PG3, with some PG2 students." },
+        { at: 36.5, still: 38, cap: "The G2 Mathematics class has PG2 students, and some PG1 students who are ready for it.", sub: "G2 Mathematics: PG2, with some PG1 students." },
+        { at: 40.5, still: 42, cap: "The G1 Mathematics class, in this example, has PG1 students.", sub: "G1 Mathematics: PG1 students, in this example." },
+        { at: 44, still: 51, cap: "After the lesson, they walk back to their form class.", sub: "After the lesson, back to the form class." },
+        { at: 51.5, still: 60, cap: "For English Language, different students move up. The level is set subject by subject.", sub: "English: different students move up." },
+        { at: 62, still: 70, cap: "And they come back together again, as one form class.", sub: "And back together, as one form class." }
       ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
@@ -236,6 +299,7 @@
       ${rec ? '' : `<div class="wfmore"><details class="wftext"><summary>Read it as text</summary><ol>${F.steps.map(x => `<li>${E(x.cap)}</li>`).join('')}</ol></details><a class="wfsave" hidden download>Save as a video</a></div>`}</figure>`;
     const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wsubs'), btn = el.querySelector('.wfpause'), num = el.querySelector('.wfn');
     [...scr.querySelectorAll('[data-a]')].forEach((a, i) => a.style.setProperty('--b', i % 7));
+    if (F.clock) return clockFilm(el, F, s, { scr, cap, btn, num, rec, key });
     let t = 0, vis = rec;
     const show = () => {
       put(scr, F.pos(s.i)); cap.textContent = still ? F.steps[s.i].cap : sub(F.steps[s.i]);
@@ -248,12 +312,31 @@
     el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
       if (f === 'play') s.on = !s.on; else if (f === 'next') s.i = (s.i + 1) % n; else if (f === 'back') s.i = (s.i + n - 1) % n;
       show(); next(); };
-    if (!rec) files().then(m => { const x = m[fileKey(key)], a = el.querySelector('.wfsave'); if (x && a) { a.href = x.src; a.hidden = false; a.textContent = `Save as a video (${x.s} seconds)`; } });
+    if (!rec) saveLink(el, key);
     show(); requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove('nt')));
     if (rec) { window.FILM_START = () => { s.i = 0; s.on = true; show(); next(); }; return; }
     if (still || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; next(); }, { threshold: .5 });
     io.observe(scr); live.push(() => { io.disconnect(); clearTimeout(t); });
+  }
+  const saveLink = (el, key) => files().then(m => { const x = m[fileKey(key)], a = el.querySelector('.wfsave'); if (x && a) { a.href = x.src; a.hidden = false; a.textContent = `Save as a video (${x.s} seconds)`; } });
+  /* A film that runs on a clock: every frame is drawn from the time, so the circles truly travel. */
+  function clockFilm(el, F, s, { scr, cap, btn, num, rec, key }) {
+    const n = F.steps.length; s.T = s.T || 0; scr.classList.add('tall'); scr.classList.remove('nt');
+    let raf = 0, was = 0, vis = false;
+    const paint = () => {
+      F.clock.draw(scr, still ? F.steps[s.i].still : s.T);
+      const i = still ? s.i : F.steps.reduce((a, x, j) => s.T >= x.at ? j : a, 0), say = still ? F.steps[i].cap : sub(F.steps[i]);
+      if (cap.textContent !== say) cap.textContent = say; if (num) num.textContent = `${i + 1} of ${n}`;
+    };
+    const frame = now => { if (!s.on || !vis) return void (raf = 0); s.T += Math.min(.1, (now - was) / 1000); was = now;
+      if (s.T >= F.clock.end) { if (rec) { s.T = F.clock.end - .01; paint(); window.FILM_DONE = true; return; } s.T = 0; } paint(); raf = requestAnimationFrame(frame); };
+    const go = () => { if (btn) { btn.classList.toggle('off', !s.on); btn.setAttribute('aria-label', s.on ? 'Pause the film' : 'Play the film'); } if (!raf && s.on && vis && (rec || !still)) { was = performance.now(); raf = requestAnimationFrame(frame); } };
+    el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'play') { s.on = !s.on; return go(); } s.i = (s.i + (f === 'next' ? 1 : n - 1)) % n; paint(); };
+    if (rec) { s.T = 0; paint(); window.FILM_START = () => { s.T = 0; s.on = vis = true; go(); }; return; }
+    saveLink(el, key); paint(); go(); if (still || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; go(); }, { threshold: .4 });
+    io.observe(scr); live.push(() => { io.disconnect(); vis = false; cancelAnimationFrame(raf); });
   }
   function howto(el, key) { film(el, 'howto:' + key); }
 
