@@ -100,7 +100,8 @@
 
   /* ---------- short films: a few scenes that play in turn, each with one plain caption ----------
      Each film places its actors (data-a) for every scene; the page moves them, and the caption says what is happening.
-     It plays when it comes into view, pauses when it leaves, and stands still, scene by scene, for a parent who asks for less motion. */
+     It plays when it comes into view and pauses when it leaves. On a device set to show less motion it waits behind one large play button;
+     one tap plays it, and every film after that plays by itself in that browser. */
   const put = (scr, m) => { for (const [id, v] of Object.entries(m)) { const a = scr.querySelector(`[data-a="${id}"]`); if (!a) continue;
     if (v.x != null) a.style.left = v.x + '%'; if (v.y != null) a.style.top = v.y + '%';
     a.style.opacity = v.o == null ? 1 : v.o; a.className = a.dataset.b + (v.c ? ' ' + v.c : ''); if (v.t != null) a.textContent = v.t; a.style.transitionDelay = (v.d || 0) + 'ms'; } };
@@ -221,17 +222,17 @@
   const FILMS = {
     day: { title: 'Mixed classes, then classes by level', clock: CROWD, set: CROWD.svg,
       steps: [
-        { at: 0, still: 2, cap: "Every form class is a mix of students from Posting Groups 3, 2 and 1. They take Character and Citizenship Education together.", sub: "Every form class is a mix of PG3, PG2 and PG1." },
-        { at: 4.5, still: 12, cap: "For Physical Education, Music and Art, the whole form class goes together. Each class is still a mix.", sub: "For PE, Music and Art, the whole class goes together." },
-        { at: 14.5, still: 17, cap: "It is the same for Food and Consumer Education, Design and Technology, and the Applied Learning Programme.", sub: "The same for FCE, D&T and ALP. Still a mix." },
-        { at: 18.5, still: 25, cap: "Then everyone returns to the form class.", sub: "Then back to the form class." },
-        { at: 25, still: 29, cap: "For Mathematics, students leave their form class and walk to the class at their own level.", sub: "Mathematics: each student walks to their own level." },
-        { at: 32, still: 34, cap: "The G3 Mathematics class has PG3 students, and some PG2 students who are ready for it.", sub: "G3 Mathematics: PG3, with some PG2 students." },
-        { at: 36.5, still: 38, cap: "The G2 Mathematics class has PG2 students, and some PG1 students who are ready for it.", sub: "G2 Mathematics: PG2, with some PG1 students." },
-        { at: 40.5, still: 42, cap: "The G1 Mathematics class, in this example, has PG1 students.", sub: "G1 Mathematics: PG1 students, in this example." },
-        { at: 44, still: 51, cap: "After the lesson, they walk back to their form class.", sub: "After the lesson, back to the form class." },
-        { at: 51.5, still: 60, cap: "For English Language, different students move up. The level is set subject by subject.", sub: "English: different students move up." },
-        { at: 62, still: 70, cap: "And they come back together again, as one form class.", sub: "And back together, as one form class." }
+        { at: 0, cap: "Every form class is a mix of students from Posting Groups 3, 2 and 1. They take Character and Citizenship Education together.", sub: "Every form class is a mix of PG3, PG2 and PG1." },
+        { at: 4.5, cap: "For Physical Education, Music and Art, the whole form class goes together. Each class is still a mix.", sub: "For PE, Music and Art, the whole class goes together." },
+        { at: 14.5, cap: "It is the same for Food and Consumer Education, Design and Technology, and the Applied Learning Programme.", sub: "The same for FCE, D&T and ALP. Still a mix." },
+        { at: 18.5, cap: "Then everyone returns to the form class.", sub: "Then back to the form class." },
+        { at: 25, cap: "For Mathematics, students leave their form class and walk to the class at their own level.", sub: "Mathematics: each student walks to their own level." },
+        { at: 32, cap: "The G3 Mathematics class has PG3 students, and some PG2 students who are ready for it.", sub: "G3 Mathematics: PG3, with some PG2 students." },
+        { at: 36.5, cap: "The G2 Mathematics class has PG2 students, and some PG1 students who are ready for it.", sub: "G2 Mathematics: PG2, with some PG1 students." },
+        { at: 40.5, cap: "The G1 Mathematics class, in this example, has PG1 students.", sub: "G1 Mathematics: PG1 students, in this example." },
+        { at: 44, cap: "After the lesson, they walk back to their form class.", sub: "After the lesson, back to the form class." },
+        { at: 51.5, cap: "For English Language, different students move up. The level is set subject by subject.", sub: "English: different students move up." },
+        { at: 62, cap: "And they come back together again, as one form class.", sub: "And back together, as one form class." }
       ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
@@ -288,55 +289,65 @@
   const files = () => FILES || (FILES = fetch('media/films/films.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})));
   const fileKey = key => key.replace(':', '-');
   const REC = () => !!window.FILM_REC;
+  const MOVE = 'bps-films', wantsMotion = () => { try { return localStorage.getItem(MOVE) === '1'; } catch { return false; } };
+  let allowed = !still || wantsMotion();
+  const allow = () => { if (allowed) return; allowed = true; try { localStorage.setItem(MOVE, '1'); } catch {} document.querySelectorAll('.wplayer').forEach(p => p.classList.add('moving')); document.querySelectorAll('.wfpause.first').forEach(b => { b.classList.remove('first'); b.dispatchEvent(new Event('wake')); }); };
   function film(el, key) {
     const F = getFilm(key); if (!F) return;
-    const s = ST['film' + key] = ST['film' + key] || { i: 0, on: true }, n = F.steps.length, rec = REC();
+    const s = ST['film' + key] = ST['film' + key] || { i: 0, on: allowed }, n = F.steps.length, rec = REC();
     el.innerHTML = `<figure class="wfilm${F.how ? ' how' : ''}">${rec ? '' : F.how ? '' : `<figcaption class="wft">${E(F.title)}</figcaption>`}
-      <div class="wplayer"><div class="wscreen nt" aria-hidden="true">${F.set()}</div>
-      ${still || rec ? '' : '<button type="button" class="wfpause" data-f="play"></button>'}
-      <p class="wsubs" aria-live="${still ? 'polite' : 'off'}"></p></div>
-      ${still && !rec ? '<div class="wfbar"><button type="button" class="btn" data-f="back">Back</button><span class="wfn"></span><button type="button" class="btn solid" data-f="next">Next</button></div>' : ''}
+      <div class="wplayer${allowed ? ' moving' : ''}"><div class="wscreen nt" aria-hidden="true">${F.set()}</div>
+      ${rec ? '' : `<button type="button" class="wfpause${s.on ? '' : ' first'}" data-f="play"></button>`}
+      <p class="wsubs" aria-live="off"></p></div>
       ${rec ? '' : `<div class="wfmore"><details class="wftext"><summary>Read it as text</summary><ol>${F.steps.map(x => `<li>${E(x.cap)}</li>`).join('')}</ol></details><a class="wfsave" hidden download>Save as a video</a></div>`}</figure>`;
-    const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wsubs'), btn = el.querySelector('.wfpause'), num = el.querySelector('.wfn');
+    const scr = el.querySelector('.wscreen'), cap = el.querySelector('.wsubs'), btn = el.querySelector('.wfpause');
     [...scr.querySelectorAll('[data-a]')].forEach((a, i) => a.style.setProperty('--b', i % 7));
-    if (F.clock) return clockFilm(el, F, s, { scr, cap, btn, num, rec, key });
+    if (F.clock) return clockFilm(el, F, s, { scr, cap, btn, rec, key });
     let t = 0, vis = rec;
     const show = () => {
-      put(scr, F.pos(s.i)); cap.textContent = still ? F.steps[s.i].cap : sub(F.steps[s.i]);
-      if (num) num.textContent = `${s.i + 1} of ${n}`;
+      put(scr, F.pos(s.i)); cap.textContent = sub(F.steps[s.i]);
       if (btn) { btn.classList.toggle('off', !s.on); btn.setAttribute('aria-label', s.on ? 'Pause the film' : 'Play the film'); }
       el.querySelector('.wplayer').classList.toggle('paused', !s.on);
     };
-    const next = () => { clearTimeout(t); if (still || !s.on || !vis) return;
+    const next = () => { clearTimeout(t); if (!s.on || !vis) return;
       t = setTimeout(() => { if (s.i < n - 1) s.i++; else if (rec) { window.FILM_DONE = true; return; } else s.i = F.loopTo || 0; show(); next(); }, dur(F.steps[s.i]) + (rec && s.i === n - 1 ? 1200 : 0)); };
     el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f;
-      if (f === 'play') s.on = !s.on; else if (f === 'next') s.i = (s.i + 1) % n; else if (f === 'back') s.i = (s.i + n - 1) % n;
+      if (f === 'play') { if (allowed) s.on = !s.on; else allow(); }
       show(); next(); };
     if (!rec) saveLink(el, key);
+    if (btn) btn.addEventListener('wake', () => { s.on = true; show(); next(); });
     show(); requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.remove('nt')));
     if (rec) { window.FILM_START = () => { s.i = 0; s.on = true; show(); next(); }; return; }
-    if (still || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) { vis = true; next(); return; }
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; next(); }, { threshold: .5 });
     io.observe(scr); live.push(() => { io.disconnect(); clearTimeout(t); });
   }
   const saveLink = (el, key) => files().then(m => { const x = m[fileKey(key)], a = el.querySelector('.wfsave'); if (x && a) { a.href = x.src; a.hidden = false; a.textContent = `Save as a video (${x.s} seconds)`; } });
   /* A film that runs on a clock: every frame is drawn from the time, so the circles truly travel. */
-  function clockFilm(el, F, s, { scr, cap, btn, num, rec, key }) {
-    const n = F.steps.length; s.T = s.T || 0; scr.classList.add('tall'); scr.classList.remove('nt');
+  function clockFilm(el, F, s, { scr, cap, btn, rec, key }) {
+    s.T = s.T || 0; scr.classList.add('tall'); scr.classList.remove('nt');
     let raf = 0, was = 0, vis = false;
     const paint = () => {
-      F.clock.draw(scr, still ? F.steps[s.i].still : s.T);
-      const i = still ? s.i : F.steps.reduce((a, x, j) => s.T >= x.at ? j : a, 0), say = still ? F.steps[i].cap : sub(F.steps[i]);
-      if (cap.textContent !== say) cap.textContent = say; if (num) num.textContent = `${i + 1} of ${n}`;
+      F.clock.draw(scr, s.T);
+      const say = sub(F.steps[F.steps.reduce((a, x, j) => s.T >= x.at ? j : a, 0)]);
+      if (cap.textContent !== say) cap.textContent = say;
     };
     const frame = now => { if (!s.on || !vis) return void (raf = 0); s.T += Math.min(.1, (now - was) / 1000); was = now;
       if (s.T >= F.clock.end) { if (rec) { s.T = F.clock.end - .01; paint(); window.FILM_DONE = true; return; } s.T = 0; } paint(); raf = requestAnimationFrame(frame); };
-    const go = () => { if (btn) { btn.classList.toggle('off', !s.on); btn.setAttribute('aria-label', s.on ? 'Pause the film' : 'Play the film'); } if (!raf && s.on && vis && (rec || !still)) { was = performance.now(); raf = requestAnimationFrame(frame); } };
-    el.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; const f = b.dataset.f; if (f === 'play') { s.on = !s.on; return go(); } s.i = (s.i + (f === 'next' ? 1 : n - 1)) % n; paint(); };
+    const go = () => { if (btn) { btn.classList.toggle('off', !s.on); btn.setAttribute('aria-label', s.on ? 'Pause the film' : 'Play the film'); } if (!raf && s.on && vis) { was = performance.now(); raf = requestAnimationFrame(frame); } };
+    el.onclick = e => { if (!e.target.closest('[data-f]')) return; if (allowed) s.on = !s.on; else allow(); go(); };
+    if (btn) btn.addEventListener('wake', () => { s.on = true; go(); });
     if (rec) { s.T = 0; paint(); window.FILM_START = () => { s.T = 0; s.on = vis = true; go(); }; return; }
-    saveLink(el, key); paint(); go(); if (still || !('IntersectionObserver' in window)) return;
+    saveLink(el, key); paint(); go(); if (!('IntersectionObserver' in window)) { vis = true; go(); return; }
     const io = new IntersectionObserver(([e]) => { vis = e.isIntersecting; go(); }, { threshold: .4 });
     io.observe(scr); live.push(() => { io.disconnect(); vis = false; cancelAnimationFrame(raf); });
+  }
+  /* A recording plays in place too: silent, when it comes into view. */
+  function recordings() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && allowed && !v.dataset.held) v.play().catch(() => {}); else if (!e.isIntersecting && !v.paused) { v.dataset.auto = 1; v.pause(); } }), { threshold: .5 });
+    document.querySelectorAll('video.howvid').forEach(v => { v.muted = true; v.onpause = () => { if (!v.dataset.auto && !v.ended) v.dataset.held = 1; delete v.dataset.auto; }; v.onplay = () => { delete v.dataset.held; }; io.observe(v); });
+    live.push(() => io.disconnect());
   }
   function howto(el, key) { film(el, 'howto:' + key); }
 
@@ -501,6 +512,6 @@
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
     icon, path: n => IC[n] || '', art, film: getFilm, dur, sub,
-    mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); motion(); }
+    mount() { live.forEach(f => f()); live = []; document.querySelectorAll('[data-wg]').forEach(el => KINDS[el.dataset.wg](el, el.dataset.key)); motion(); recordings(); }
   };
 })();

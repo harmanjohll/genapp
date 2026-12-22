@@ -1,5 +1,5 @@
 /* Beatty Parents' Space: keeps the last guide readable with no signal. */
-const CACHE = 'bps-1.5';
+const CACHE = 'bps-1.6';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'widgets.js', 'assets/footer-band.jpg', 'assets/crest.png', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -11,10 +11,11 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(e.request).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put('api-state' + (u.searchParams.get('y') || ''), r.clone())); return r.clone(); }).catch(() => caches.match('api-state' + (u.searchParams.get('y') || ''))));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
-    const net = fetch(e.request).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put(e.request, r.clone())); return r.clone(); }).catch(() => hit);
-    return hit || net;
-  }));
+  if (u.pathname.includes('/media/films/')) return;                                                       // films stream straight from the site
+  // The newest page first. The saved copy is for no signal, or when the site takes longer than four seconds.
+  const saved = () => caches.match(e.request, { ignoreSearch: true });
+  const net = fetch(e.request, ...(e.request.mode === 'navigate' ? [] : [{ cache: 'no-cache' }])).then(r => { if (r.status === 200) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; });
+  e.respondWith(Promise.race([net, new Promise((_, no) => setTimeout(no, 4000))]).catch(() => saved().then(hit => hit || net)));
 });
 
 /* A nudge arrives with nothing in it. The device asks the school's server what is new, and shows that. */

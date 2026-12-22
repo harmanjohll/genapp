@@ -588,14 +588,13 @@ details.study[open] summary{margin-bottom:10px}
 .wscreen .ask{animation:fask 1.3s ease-in-out infinite}
 @keyframes fask{50%{box-shadow:0 0 0 7px rgba(255,226,0,.75)}}
 
-.wfbar{display:flex;gap:12px;align-items:center}
 
 @keyframes frun{from{width:0}to{width:100%}}
 .wftext{margin-top:4px;font-size:.88rem;color:var(--mute)}
 .wftext summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
 .wftext ol{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}
-@media(prefers-reduced-motion:reduce){.wscreen *{transition:none!important;animation:none!important}}
-@media print{.wfbar{display:none}.wftext{display:block}.wftext ol{display:grid}}
+@media(prefers-reduced-motion:reduce){.wplayer:not(.moving) .wscreen *{transition:none!important;animation:none!important}}
+@media print{.wftext{display:block}.wftext ol{display:grid}}
 .fz.low>span{top:auto;bottom:5px}
 .fyear{white-space:nowrap}
 .ftxt.fhead{white-space:normal;width:30%;font-size:.68rem;line-height:1.15}
@@ -616,7 +615,6 @@ details.study[open] summary{margin-bottom:10px}
 .wfmore{display:flex;justify-content:space-between;align-items:baseline;gap:4px 14px;flex-wrap:wrap}
 .wfsave{font-weight:700;font-size:.88rem;color:var(--navy);padding:6px 0}
 .wfn{font-size:.85rem;color:var(--mute);flex:1;text-align:center}
-.wfbar{margin-top:10px}
 .wfilm.how .wscreen{height:232px}
 .fcard{width:62%;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 12px;display:grid;gap:8px;justify-items:center;text-align:center;scale:.84;box-shadow:0 6px 18px rgba(0,12,83,.1)}
 .fcard.on{scale:1;border-color:var(--navy)}
@@ -642,7 +640,6 @@ html.rec .wscreen{height:300px}
 html.rec .wfilm.how .wscreen{height:300px}
 html.rec .ffoot{display:block}
 .ffoot{display:none;text-align:center;color:var(--mute);font-size:.8rem;margin-top:14px}
-@media(prefers-reduced-motion:reduce){.wscreen .fa{transition:none}}
 /* A flow is something to read, not to press: light boxes, so they never pass for buttons. */
 .gflow span{background:#fff;color:#000C53;border:1.5px solid #D9DCEA;border-radius:10px;font-weight:600;box-shadow:none}
 .gflow span:last-of-type{background:#FFF6B0;border-color:#F0D800;color:#000C53}
@@ -744,3 +741,7 @@ button.golink{width:100%;border:0;background:none;text-align:left;font:inherit}
 .fdot.lv1,.fghost.lv1{box-shadow:0 0 0 1px #000C53}
 /* pause sits in the caption band, clear of the picture */
 .wfpause{top:auto;bottom:10px;background:rgba(255,255,255,.16)}.wplayer:has(.wfpause) .wsubs{padding-left:52px;padding-right:52px}
+/* the first play, where the device asks for less motion: one large button on the picture */
+.wfpause.first{top:36%;bottom:auto;right:50%;translate:50% 0;width:76px;height:76px;background:var(--navy);box-shadow:0 6px 20px rgba(0,12,83,.35)}.wfpause.first::before{border-left-width:24px;border-top-width:15px;border-bottom-width:15px;margin-left:7px}
+/* the crowd and its caption fit one screen, on a laptop as on a phone */
+html:not(.rec) .wplayer:has(.tall){max-width:max(290px,calc((100vh - 250px)*.83));margin-inline:auto}
