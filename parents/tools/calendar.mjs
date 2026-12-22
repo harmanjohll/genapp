@@ -23,7 +23,7 @@ export function build() {
       lines.push('BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${stamp}`);
       if (ev.tm) { const te = ev.te || `${pad(Math.min(23, +ev.tm.slice(0, 2) + 1))}:${ev.tm.slice(3)}`; lines.push(`DTSTART;TZID=Asia/Singapore:${day(ev.d)}T${ev.tm.replace(':', '')}00`, `DTEND;TZID=Asia/Singapore:${day(end)}T${te.replace(':', '')}00`); }
       else lines.push(`DTSTART;VALUE=DATE:${day(ev.d)}`, `DTEND;VALUE=DATE:${next(end)}`);
-      lines.push(`SUMMARY:${x('Beatty: ' + ev.t + (!n && lv(ev.lv) ? ' (' + lv(ev.lv) + ')' : ''))}`, `DESCRIPTION:${x(ev.n || '')}`, `LOCATION:${x(C.meta.school.name)}`);
+      lines.push(`SUMMARY:${x('Beatty: ' + ev.t + (ev.tbc ? ' (TBC)' : '') + (!n && lv(ev.lv) ? ' (' + lv(ev.lv) + ')' : ''))}`, `DESCRIPTION:${x([ev.n, ev.foot, ev.tbc && C.meta.tbc].filter(Boolean).join(' '))}`, `LOCATION:${x(C.meta.school.name)}`);
       // A reminder at nine in the morning on the day before; a phone may keep it or drop it, by its own settings.
       if (ev.c !== 'holiday') lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${x('Beatty: ' + ev.t)}`, ev.tm ? 'TRIGGER:-P1D' : 'TRIGGER:-PT15H', 'END:VALARM');
       lines.push('END:VEVENT');

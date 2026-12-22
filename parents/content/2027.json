@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.9",
+  "build": "1.10",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -29,7 +29,7 @@
   },
   "emergency": "Phones are stowed during the school day. Call the General Office and we will connect you to your child as soon as possible.",
   "frame": "REACH",
-  "note": "This is an early view of 2027. Term dates follow the MOE school calendar; school dates will be added as they are confirmed.",
+  "note": "Dates follow the MOE school calendar and the school's own calendar for 2027. If a date changes, it changes here too.",
   "symbols": [
    {
     "name": "The Möbius hive",
@@ -52,7 +52,8 @@
    "alt": "A golden hive made of Möbius strips rising from a nebula, with bees around it, between the words Deepening Connections and Inspiring Possibilities",
    "animation": "media/2027/theme-animation.html"
   },
-  "hero": "emblem"
+  "hero": "emblem",
+  "tbc": "(TBC): this date is to be confirmed. We will confirm it at least a week before, or as soon as information is available."
  },
  "heart": [
   {
@@ -228,7 +229,7 @@
     {
      "id": "27t1-letter",
      "title": "Look out for the Term 1 letter",
-     "body": "The letter with the key dates and arrangements for the year reaches you through Parents Gateway. This space will carry the same dates once the letter is out.",
+     "body": "The letter with the key dates and arrangements for the year reaches you through Parents Gateway. The dates for the year are already in the Calendar here.",
      "tag": "Parents Gateway"
     }
    ],
@@ -261,7 +262,7 @@
     "Thank you for your partnership through Term 1.",
     "Term 2 is where consistency counts. The novelty of a new year has passed, and what remains is habit: attending well, managing time, and giving steady effort to learning and to one another.",
     "I encourage you to keep the conversation going at home. Ask your child what is going well, what is proving difficult, and who they turn to when it is.",
-    "Key dates for this term appear here as they are confirmed, and the details reach you through Parents Gateway."
+    "The key dates for this term are in the Calendar, and the details reach you through Parents Gateway."
    ],
    "actions": [],
    "home": [
@@ -353,10 +354,163 @@
  ],
  "events": [
   {
+   "d": "2027-01-01",
+   "t": "New Year's Day (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
    "d": "2027-01-04",
    "t": "First day of the school year",
    "c": "event",
    "n": "From the MOE school calendar. Arrangements for the first day reach you through Parents Gateway."
+  },
+  {
+   "d": "2027-01-07",
+   "t": "Polytechnic open house visits",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "14:00",
+   "te": "18:00",
+   "n": "For Sec 4 and 5 students."
+  },
+  {
+   "d": "2027-01-13",
+   "t": "GCE O Level results",
+   "c": "exam",
+   "tbc": true,
+   "n": "In the afternoon. For the 2026 graduating students."
+  },
+  {
+   "d": "2027-01-15",
+   "t": "Sec 1 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    1
+   ],
+   "tm": "17:00",
+   "te": "20:00",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-01-27",
+   "t": "Experience ITE visit, Sec 3 G2",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "tm": "08:00",
+   "te": "16:30"
+  },
+  {
+   "d": "2027-01-27",
+   "t": "Home Based Learning Day 1",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-01-29",
+   "t": "Sec 3 Parent Teacher Meeting",
+   "c": "parents",
+   "lv": [
+    3
+   ],
+   "tm": "17:30",
+   "te": "20:30",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-02-05",
+   "t": "Chinese New Year celebrations",
+   "c": "event",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-02-06",
+   "e": "2027-02-08",
+   "t": "Chinese New Year (public holiday)",
+   "c": "holiday",
+   "n": "Monday 8 February is also a public holiday, as the second day falls on a Sunday."
+  },
+  {
+   "d": "2027-02-09",
+   "t": "Chinese New Year (school holiday)",
+   "c": "holiday",
+   "n": "A day off in lieu for schools. The General Office is closed."
+  },
+  {
+   "d": "2027-02-11",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Odd week Monday timetable."
+  },
+  {
+   "d": "2027-02-12",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Odd week Friday timetable."
+  },
+  {
+   "d": "2027-02-15",
+   "e": "2027-02-26",
+   "t": "Mother Tongue Fortnight",
+   "c": "learning"
+  },
+  {
+   "d": "2027-02-19",
+   "t": "Sec 2 Parent Engagement Session",
+   "c": "parents",
+   "lv": [
+    2
+   ],
+   "tm": "18:00",
+   "te": "20:00",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-02-20",
+   "t": "Founders' Day celebration",
+   "c": "event",
+   "n": "Held in person, on a Saturday. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-02-26",
+   "t": "Home Based Learning Day 2",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-03-05",
+   "t": "Sec 4 and 5 Parent Teacher Meeting",
+   "c": "parents",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "17:30",
+   "te": "20:30",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-03-09",
+   "t": "Home Based Learning Day 3",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-03-10",
+   "t": "Hari Raya Puasa (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-03-11",
+   "t": "Learning devices (PLD) reach Sec 1 students",
+   "c": "learning",
+   "lv": [
+    1
+   ],
+   "n": "Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-03-12",
@@ -378,10 +532,157 @@
    "n": "From the MOE school calendar."
   },
   {
+   "d": "2027-03-22",
+   "e": "2027-03-25",
+   "t": "Level Activities Week",
+   "c": "learning",
+   "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-03-26",
+   "t": "Good Friday (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-04-13",
+   "t": "Early Admissions Exercise (EAE) workshop",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "14:00",
+   "te": "16:00",
+   "n": "For Sec 4 G3 and Sec 5 students."
+  },
+  {
+   "d": "2027-04-13",
+   "t": "Home Based Learning Day 4",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-04-16",
+   "e": "2027-04-17",
+   "t": "Unity Camp and Parade",
+   "c": "event",
+   "tbc": true,
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-04-23",
+   "t": "Beatty Mass Run",
+   "c": "event"
+  },
+  {
+   "d": "2027-04-30",
+   "t": "Annual Awards Day",
+   "c": "event",
+   "n": "This is also Home Based Learning Day 5. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-04-30",
+   "t": "Home Based Learning Day 5",
+   "c": "hbl",
+   "n": "Annual Awards Day is on the same day."
+  },
+  {
+   "d": "2027-04-30",
+   "t": "Last day of CCA for graduating students",
+   "c": "admin",
+   "lv": [
+    4,
+    5
+   ]
+  },
+  {
+   "d": "2027-05-01",
+   "t": "Labour Day (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-05-03",
+   "t": "Labour Day (school holiday)",
+   "c": "holiday",
+   "n": "A day off in lieu for schools. The General Office is closed."
+  },
+  {
+   "d": "2027-05-04",
+   "t": "Home Based Learning Day 6",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-05-04",
+   "t": "Learning device training for Sec 1",
+   "c": "learning",
+   "lv": [
+    1
+   ],
+   "n": "An online session."
+  },
+  {
+   "d": "2027-05-12",
+   "t": "Sec 3 NRIC registration",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "tm": "13:00",
+   "te": "16:00",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-05-12",
+   "e": "2027-05-21",
+   "t": "Sec 1 and 2 health screening",
+   "c": "learning",
+   "lv": [
+    1,
+    2
+   ],
+   "n": "On 12 to 14, 18, 19 and 21 May. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-05-17",
+   "t": "Hari Raya Haji (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-05-20",
+   "t": "Vesak Day (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-05-24",
+   "e": "2027-05-28",
+   "t": "Level Activities Week",
+   "c": "learning",
+   "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-05-24",
+   "e": "2027-05-28",
+   "t": "Sec 3 OBS",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
    "d": "2027-05-28",
    "t": "Last day of Term 2",
    "c": "event",
    "n": "From the MOE school calendar."
+  },
+  {
+   "d": "2027-05-28",
+   "t": "Parent Teacher Meeting",
+   "c": "parents",
+   "n": "Come and speak with your child's Form Teachers about progress in school. Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-05-29",
@@ -391,16 +692,200 @@
    "n": "From the MOE school calendar."
   },
   {
+   "d": "2027-05-31",
+   "e": "2027-06-03",
+   "t": "Sec 4 and 5 academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "During the June holidays."
+  },
+  {
+   "d": "2027-05-31",
+   "e": "2027-06-04",
+   "t": "NEXUS@BTY trip to Bali",
+   "c": "learning",
+   "n": "For students who have been selected."
+  },
+  {
+   "d": "2027-06-17",
+   "e": "2027-06-26",
+   "t": "NEXUS@BTY trip to New Zealand",
+   "c": "learning",
+   "n": "For students who have been selected."
+  },
+  {
+   "d": "2027-06-22",
+   "e": "2027-06-23",
+   "t": "Sec 4 and 5 academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "During the June holidays."
+  },
+  {
    "d": "2027-06-28",
    "t": "Term 3 begins",
    "c": "event",
    "n": "From the MOE school calendar."
   },
   {
-   "d": "2027-09-03",
-   "t": "Last day of Term 3",
+   "d": "2027-06-29",
+   "e": "2027-06-30",
+   "t": "Sec 2 HPV vaccination",
+   "c": "learning",
+   "lv": [
+    2
+   ],
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-07-02",
+   "t": "Beatty Sports Carnival",
+   "c": "event"
+  },
+  {
+   "d": "2027-07-04",
+   "t": "Youth Day",
+   "c": "holiday",
+   "n": "Youth Day falls on a Sunday. Monday 5 July is the school holiday."
+  },
+  {
+   "d": "2027-07-05",
+   "t": "Youth Day (school holiday)",
+   "c": "holiday",
+   "n": "There is no school."
+  },
+  {
+   "d": "2027-07-12",
+   "e": "2027-07-16",
+   "t": "SEC English and Mother Tongue oral examinations",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "In the afternoon on 12 and 16 July, and through the day on 13 to 15 July. Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-07-13",
+   "t": "Experience ITE visit, Sec 2 G1",
+   "c": "learning",
+   "lv": [
+    2
+   ],
+   "tm": "08:00",
+   "te": "16:30"
+  },
+  {
+   "d": "2027-07-13",
+   "t": "Home Based Learning Day 7",
+   "c": "hbl",
+   "n": "During the SEC oral examinations."
+  },
+  {
+   "d": "2027-07-14",
+   "t": "Home Based Learning Day 8",
+   "c": "hbl",
+   "n": "During the SEC oral examinations."
+  },
+  {
+   "d": "2027-07-15",
+   "t": "Home Based Learning Day 9",
+   "c": "hbl",
+   "n": "During the SEC oral examinations."
+  },
+  {
+   "d": "2027-07-22",
+   "t": "Sec 2 Mother Tongue oral examination",
+   "c": "exam",
+   "lv": [
+    2
+   ],
+   "tm": "15:00",
+   "te": "18:30",
+   "n": "G3 Higher Mother Tongue and G2 Mother Tongue."
+  },
+  {
+   "d": "2027-07-28",
+   "e": "2027-07-29",
+   "t": "Preliminary Examination, English and Mother Tongue",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-08-06",
+   "t": "National Day celebrations",
    "c": "event",
-   "n": "From the MOE school calendar."
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-08-09",
+   "t": "National Day (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-08-10",
+   "t": "Day after National Day (school holiday)",
+   "c": "holiday",
+   "n": "There is no school."
+  },
+  {
+   "d": "2027-08-12",
+   "e": "2027-08-23",
+   "t": "Preliminary Examination",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-08-24",
+   "t": "Sec 1 English oral examination, G3",
+   "c": "exam",
+   "lv": [
+    1
+   ],
+   "tm": "15:00",
+   "te": "18:00"
+  },
+  {
+   "d": "2027-08-30",
+   "t": "CCA stand down for Sec 1 to 3",
+   "c": "admin",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2027-09-01",
+   "t": "Home Based Learning Day 10",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-09-02",
+   "t": "Teachers' Day celebrations",
+   "c": "event",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-09-03",
+   "t": "Teachers' Day (school holiday)",
+   "c": "holiday",
+   "n": "There is no school. Term 3 ends on this day in the MOE school calendar."
   },
   {
    "d": "2027-09-04",
@@ -410,16 +895,254 @@
    "n": "From the MOE school calendar."
   },
   {
+   "d": "2027-09-06",
+   "e": "2027-09-08",
+   "t": "Science practicals and academic support",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "During the September holidays. G3 Science practicals, and support for English and Mother Tongue."
+  },
+  {
    "d": "2027-09-13",
    "t": "Term 4 begins",
    "c": "event",
    "n": "From the MOE school calendar."
   },
   {
-   "d": "2027-11-19",
+   "d": "2027-09-14",
+   "t": "Home Based Learning Day 11",
+   "c": "hbl",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "For Sec 4 and 5 only."
+  },
+  {
+   "d": "2027-09-14",
+   "t": "Sec 1 English oral examination, G1, G2 and G3",
+   "c": "exam",
+   "lv": [
+    1
+   ],
+   "tm": "15:00",
+   "te": "17:30"
+  },
+  {
+   "d": "2027-09-15",
+   "e": "2027-09-16",
+   "t": "Early dismissal at 12.00pm",
+   "c": "admin",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "tbc": true,
+   "n": "Sec 4 and 5 sit for their SEC papers in the afternoon. The time depends on when the paper starts."
+  },
+  {
+   "d": "2027-09-15",
+   "e": "2027-09-16",
+   "t": "SEC English and Mother Tongue written papers",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "In the afternoon. Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-09-20",
+   "e": "2027-09-21",
+   "t": "Early dismissal at 12.35pm",
+   "c": "admin",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "n": "Sec 4 and 5 sit for their SEC papers in the afternoon."
+  },
+  {
+   "d": "2027-09-20",
+   "e": "2027-09-21",
+   "t": "SEC English and Mother Tongue Listening Comprehension",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "In the afternoon. Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-09-21",
+   "t": "Timetable swap",
+   "c": "admin",
+   "n": "Even week Friday timetable."
+  },
+  {
+   "d": "2027-09-29",
+   "t": "Home Based Learning Day 12",
+   "c": "hbl"
+  },
+  {
+   "d": "2027-09-29",
+   "e": "2027-10-12",
+   "t": "SEC practical examinations",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "G3 Chemistry on 29 September, G3 Physics on 4 October, G1 Computing on 6 October, G3 Science (Combined) on 7 October, G3 Computing on 11 October and G3 Biology on 12 October. Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-09-30",
+   "e": "2027-10-12",
+   "t": "End of Year Examinations",
+   "c": "exam",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "n": "Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-10-01",
+   "t": "Graduation Day",
+   "c": "event",
+   "lv": [
+    4,
+    5
+   ],
+   "tm": "10:30",
+   "te": "12:30",
+   "n": "For our Sec 4 and 5 students. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-10-04",
+   "e": "2027-10-08",
+   "t": "Blocked Consultations",
+   "c": "learning",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "Sec 4 and 5 students meet their teachers for consultations."
+  },
+  {
+   "d": "2027-10-14",
+   "e": "2027-10-21",
+   "t": "End of Year Examination review",
+   "c": "learning",
+   "lv": [
+    1,
+    2,
+    3
+   ],
+   "n": "Students go through their examination papers in class. Lessons end by 1.10pm."
+  },
+  {
+   "d": "2027-10-18",
+   "e": "2027-11-11",
+   "t": "SEC written examinations",
+   "c": "exam",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "There is no paper on 5 November. Refer to the examination schedule for each paper."
+  },
+  {
+   "d": "2027-10-25",
+   "e": "2027-10-29",
+   "t": "Level Activities Week",
+   "c": "learning",
+   "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-10-27",
+   "t": "Beatty Recognition Day",
+   "c": "event",
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-10-28",
+   "t": "Deepavali (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-10-29",
    "t": "Last day of the school year",
    "c": "event",
-   "n": "From the MOE school calendar."
+   "n": "Lessons for the year end on this day.",
+   "foot": "After 29 October, programmes such as international exchanges, workshops and CCAs run through to 19 November."
+  },
+  {
+   "d": "2027-10-29",
+   "t": "Parent Teacher Meeting",
+   "c": "parents",
+   "n": "Come and speak with your child's Form Teachers about progress in school. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-11-01",
+   "e": "2027-11-05",
+   "t": "Full SBB Bridging for Sec 1 and 2",
+   "c": "learning",
+   "lv": [
+    1,
+    2
+   ]
+  },
+  {
+   "d": "2027-11-01",
+   "e": "2027-11-05",
+   "t": "Social Emotional Learning for Sec 1 to 3",
+   "c": "learning",
+   "lv": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "d": "2027-11-01",
+   "e": "2027-11-08",
+   "t": "Sec 3 Headstart Programme",
+   "c": "learning",
+   "lv": [
+    3
+   ],
+   "n": "For various subjects."
+  },
+  {
+   "d": "2027-11-09",
+   "e": "2027-11-15",
+   "t": "NEXUS@BTY overseas trips",
+   "c": "learning",
+   "n": "For students who have been selected."
+  },
+  {
+   "d": "2027-11-12",
+   "t": "Prom Night",
+   "c": "event",
+   "lv": [
+    4,
+    5
+   ],
+   "n": "For our graduating students. Details reach you through Parents Gateway nearer the date."
+  },
+  {
+   "d": "2027-11-20",
+   "t": "Beatty Open House",
+   "c": "parents",
+   "n": "Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-11-20",
@@ -427,6 +1150,25 @@
    "t": "Year end school holidays",
    "c": "holiday",
    "n": "From the MOE school calendar."
+  },
+  {
+   "d": "2027-12-15",
+   "t": "Secondary 1 posting results",
+   "c": "parents",
+   "tbc": true,
+   "n": "For Primary 6 students entering secondary school."
+  },
+  {
+   "d": "2027-12-25",
+   "t": "Christmas Day (public holiday)",
+   "c": "holiday",
+   "n": "Public holiday. There is no school."
+  },
+  {
+   "d": "2027-12-27",
+   "t": "Christmas Day (school holiday)",
+   "c": "holiday",
+   "n": "A day off in lieu for schools. The General Office is closed."
   }
  ],
  "groups": [
@@ -628,8 +1370,8 @@
    "g": "Talking with the school",
    "t": "Parent Engagement Sessions and Parent Teacher Meetings",
    "b": [
-    "Parent Engagement Sessions are held by level in Term 1, and Parent Teacher Meetings at the end of each semester. They are an opportunity to speak with your child's Form Teachers about progress in school.",
-    "The 2027 dates will appear in this space once confirmed, and the details reach you through Parents Gateway."
+    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3, 4 and 5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. They are an opportunity to speak with your child's Form Teachers about progress in school.",
+    "The dates are in the Calendar, under For parents. The details reach you through Parents Gateway."
    ],
    "k": "ptm pes meeting engagement form teacher"
   },
@@ -664,7 +1406,7 @@
    "t": "Blended learning and Home Based Learning days",
    "b": [
     "Blended learning is a mix of home based and in school activities, online and offline. It develops your child's ability to be self regulated and self directed.",
-    "Home Based Learning days for 2027 will be listed under Key dates once confirmed."
+    "The days for 2027 are in the Calendar, under Home learning."
    ],
    "k": "hbl home based learning bl sls teams"
   },
@@ -813,7 +1555,7 @@
     "# See how progress is shared | chart",
     "There are no Mid Year Examinations at any level. We place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
     "~ Progress Reports > Semestral Report, Mid Year > Semestral Report, End of Year",
-    "Parent Engagement Sessions are held by level in Term 1, and Parent Teacher Meetings at the end of each semester. The dates appear in this space once confirmed.",
+    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3, 4 and 5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. The dates are in the Calendar.",
     "# Know who to speak to | chat",
     "1. About learning or how your child is settling in | Email the Form Teacher or subject teacher. Addresses are on the school website.",
     "2. If the matter needs more attention | Email the Assistant Year Head or Year Head.",
@@ -1888,13 +2630,23 @@
    "k": "home learning blended"
   },
   {
+   "t": "SEC",
+   "m": "Singapore Cambridge Secondary Education Certificate. From 2027, it replaces the N and O Level examinations. Students sit for each subject at G1, G2 or G3.",
+   "k": "national examination o level n level gce"
+  },
+  {
+   "t": "(TBC)",
+   "m": "To be confirmed. A date marked this way may still move.",
+   "k": "tentative date"
+  },
+  {
    "t": "PES",
-   "m": "Parent Engagement Session. Held by level in Term 1.",
+   "m": "Parent Engagement Session. Held in Term 1 for Sec 1 and Sec 2 parents.",
    "k": "meet teachers briefing"
   },
   {
    "t": "PTM",
-   "m": "Parent Teacher Meeting. Held at the end of each semester, to speak with your child's Form Teachers about progress in school.",
+   "m": "Parent Teacher Meeting. Held in Term 1 for Sec 3, 4 and 5 parents, and at the end of each semester, to speak with your child's Form Teachers about progress in school.",
    "k": "meet teachers"
   },
   {

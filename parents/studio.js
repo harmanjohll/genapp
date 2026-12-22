@@ -41,7 +41,7 @@ function gate(kind, err = '') {
 /* ---------- content editor (the collections) ---------- */
 const COLS = {
   events: { name: 'Key dates', get: () => C.events, title: x => x.t, sub: x => x.d + (x.e ? ' to ' + x.e : ''), blank: () => ({ d: '', t: 'New date', c: 'event' }),
-    f: [['t', 'What is happening'], ['d', 'Date', 'date'], ['e', 'Last day, if more than one', 'date'], ['tm', 'Start time, optional', 'time'], ['te', 'End time, optional', 'time'], ['c', 'Kind', CATS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['n', 'Note for parents', 'area']] },
+    f: [['t', 'What is happening'], ['d', 'Date', 'date'], ['e', 'Last day, if more than one', 'date'], ['tm', 'Start time, optional', 'time'], ['te', 'End time, optional', 'time'], ['c', 'Kind', CATS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['tbc', 'To be confirmed: shows (TBC) and its footnote', 'check'], ['n', 'Note for parents', 'area'], ['foot', 'Footnote under the list, optional', 'area']] },
   actions: { name: 'Notices', term: 1, get: t => t.actions, title: x => x.title, sub: x => x.tag, blank: () => ({ id: 'n' + Date.now(), title: 'New notice', body: '', tag: '' }),
     f: [['title', 'Headline'], ['body', 'Detail', 'area'], ['tag', 'Short tag, e.g. By 1 Apr'], ['levels', 'Levels (leave empty for everyone)', 'lv'], ['know', 'This is to note, not to do', 'check']] },
   message: { name: 'Principal\'s message', term: 1, single: t => t, title: () => 'Message for this term', f: [['message', 'One paragraph per block; leave a blank line between paragraphs', 'paras'], ['summary', 'One line for the Reinforce at home section'], ['ask', 'Questions to ask your child, one per line', 'lines'],
@@ -199,7 +199,7 @@ document.addEventListener('input', e => {
   else if (el.dataset.check != null) { el.checked ? x[k] = true : delete x[k]; }
   else if (el.dataset.join) x[k] = el.value.split(el.dataset.join === 'paras' ? /\n\s*\n/ : /\n/).map(s => s.trim()).filter(Boolean);
   else if (el.dataset.upload != null) return;
-  else if (el.value === '' && ['e', 'tm', 'te', 'tel', 'term', 'note', 'from', 'until', 'pg', 'label', 'src'].includes(k) && !(k === 'src' && col === 'library') && x !== C.meta) delete x[k]; else x[k] = k === 'frame' ? el.value.toUpperCase().replace(/[^A-Z]/g, '') : el.value;
+  else if (el.value === '' && ['e', 'tm', 'te', 'foot', 'tel', 'term', 'note', 'from', 'until', 'pg', 'label', 'src'].includes(k) && !(k === 'src' && col === 'library') && x !== C.meta) delete x[k]; else x[k] = k === 'frame' ? el.value.toUpperCase().replace(/[^A-Z]/g, '') : el.value;
   saveDraft();
 });
 document.addEventListener('change', async e => {

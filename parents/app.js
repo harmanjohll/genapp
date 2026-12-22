@@ -50,7 +50,7 @@ const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: 
 const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
-  cat: 'all', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
+  cats: [], mon: -1, whole: false, day: '', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
   saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 let timers = [], raf = 0;
@@ -197,35 +197,37 @@ function actions(t, i) {
   return sec(i, know ? 'What you need to know' : 'What you need to do', '', `<div data-acts="${t.id}" data-know="${know ? 1 : ''}">${body}</div>`);
 }
 
+const clock = s => { const [h, m] = s.split(':').map(Number); return `${h % 12 || 12}.${pad(m)}${h < 12 ? 'am' : 'pm'}`; };
+/* Footnotes sit under the list they belong to: a word on each marked date, and one on every date still to be confirmed. */
+const feet = list => { const f = [...new Set(list.filter(e => e.foot).map(e => '* ' + e.foot))]; if (C.meta.tbc && list.some(e => e.tbc)) f.push(C.meta.tbc); return f.length ? `<div class="feet">${f.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''; };
 function evRow(ev, nextId) {
   const [k, label] = rel(ev), a = D(ev.d), b = evEnd(ev), single = +a === +b;
   const tile = `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}${ev.tbc ? ' <i class="tbc">(TBC)</i>' : ''}${ev.foot ? '<sup aria-label="see the footnote">*</sup>' : ''}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}${ev.tm ? `<span class="rg">${clock(ev.tm)}${ev.te ? ' to ' + clock(ev.te) : ''}</span>` : ''}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
     <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved' : 'Save'}</button></div></details>`;
 }
 const nextEv = () => C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
 const byDay = (x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y);
-function evRows(list) {
+function evRows(list, plain) {
   const next = nextEv(); let out = '', m = -1;
-  for (const e of list) { const mm = D(e.d).getMonth(); if (mm !== m) { m = mm; out += `<div class="month">${MONTH[m]}</div>`; } out += evRow(e, next); }
+  for (const e of list) { const mm = D(e.d).getMonth(); if (mm !== m && !plain) { m = mm; out += `<div class="month">${MONTH[m]}</div>`; } out += evRow(e, next); }
   return out;
 }
-function evList(evs) {
-  const list = evs.filter(e => S.cat === 'saved' ? S.saved.includes(evKey(e)) : lvOk(e.lv) && (S.cat === 'all' || e.c === S.cat)).sort(byDay);
-  return list.length ? evRows(list) : `<p class="empty">Nothing in this view. Try another filter, or choose All levels.</p>`;
-}
+/* The filters: any number of kinds together, within the levels chosen. Dates a parent saved show whatever the level. */
+const picked = e => S.cats.includes('saved') && S.saved.includes(evKey(e)) || lvOk(e.lv) && (!S.cats.length || S.cats.includes(e.c));
 /* On the home page: what is next, with the rest of the term folded away. The Calendar has every date. */
 function termDates(t) {
   const list = C.events.filter(e => termOf(e) === t && lvOk(e.lv)).sort(byDay), gone = list.filter(e => evEnd(e) < today), ahead = list.filter(e => evEnd(e) >= today);
   if (!list.length) return `<p class="empty">No dates shared for this term yet.</p>`;
-  if (!ahead.length) return evRows(gone);
+  if (!ahead.length) return evRows(gone) + feet(gone);
   const top = ahead.length > 7 ? ahead.slice(0, 5) : ahead, rest = ahead.slice(top.length);
-  return evRows(top) + (rest.length ? fold('later' + t.id, 'calendar', 'Later this term', `${rest.length} more dates`, evRows(rest), { cls: 'plain' }) : '') + (gone.length ? fold('gone' + t.id, 'clock', 'Earlier this term', `${gone.length} ${gone.length === 1 ? 'date' : 'dates'}`, evRows(gone), { cls: 'plain' }) : '');
+  return evRows(top) + (rest.length ? fold('later' + t.id, 'calendar', 'Later this term', `${rest.length} more dates`, evRows(rest), { cls: 'plain' }) : '') + (gone.length ? fold('gone' + t.id, 'clock', 'Earlier this term', `${gone.length} ${gone.length === 1 ? 'date' : 'dates'}`, evRows(gone), { cls: 'plain' }) : '') + feet(list);
 }
 function catChips(evs) {
-  const have = Object.keys(CATS).filter(c => evs.some(e => e.c === c && lvOk(e.lv)));
-  return `<div class="chips" role="group" aria-label="Filter dates">${[['all', 'Everything'], ...(evs.some(e => S.saved.includes(evKey(e))) ? [['saved', '★ My dates']] : []), ...have.map(c => [c, CATS[c]])].map(([v, l]) => `<button class="chip" data-act="cat" data-v="${v}" aria-pressed="${S.cat === v}">${CICO[v] ? glyph(CICO[v]) : ''}${l}</button>`).join('')}</div>`;
+  const n = c => evs.filter(e => e.c === c && lvOk(e.lv)).length, mine = evs.filter(e => S.saved.includes(evKey(e))).length;
+  const list = [['all', 'Everything', 0], ...(mine ? [['saved', 'My dates', mine]] : []), ...Object.keys(CATS).filter(c => n(c) || S.cats.includes(c)).map(c => [c, CATS[c], n(c)])];
+  return `<div class="chips kinds" role="group" aria-label="Show these dates">${list.map(([v, l, k]) => `<button class="chip c-${v}" data-act="cat" data-v="${v}" aria-pressed="${v === 'all' ? !S.cats.length : S.cats.includes(v)}">${CICO[v] ? glyph(CICO[v]) : v === 'saved' ? '<span class="star" aria-hidden="true">★ </span>' : ''}<span>${l}</span>${k ? ` <small>${k}</small>` : ''}</button>`).join('')}</div>`;
 }
 
 /* updates from the school and our community */
@@ -299,7 +301,7 @@ function viewTerm() {
   return banner() + mast(t) + levelBar() + `<div class="wrap" ${acc}>
     ${C.meta.note ? `<p class="yearnote rise">${esc(C.meta.note)}</p>` : ''}
     ${spInvite()}${todo ? actions(t, 1) : ''}
-    ${sec(2, 'Key dates', '', `<div data-dates>${termDates(t)}</div><p><a class="linkbtn" href="#year">See the whole year</a></p>`)}
+    ${sec(2, 'Key dates', '', `<div data-dates>${termDates(t)}</div><p><a class="linkbtn" href="#year" data-act="wholeyear">See the whole year</a></p>`)}
     ${todo ? '' : actions(t, 3)}
     ${newFrom(t, 3)}
     ${shelf(t)}
@@ -313,18 +315,39 @@ function viewTerm() {
 const calFile = n => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'calendar/' + (n ? 'sec' + n : 'all') + '.ics';
 const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">${ICON.cal}Add to my phone's calendar</a>` : '')
   : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + n + ')' : ''}</a>`).join(' ');
-function calCard(i) {
+function calCard() {
   const b = calBtns();
-  return `<div class="card calsub rise" style="--i:${i}"><p>${b ? 'Add the school\'s dates to your phone once. When a date is added or changed here, your calendar changes too.' : 'Save the dates to your own calendar.'}</p><div>${b} <button class="linkbtn" data-act="calall">Download a copy instead</button></div></div>`;
+  return `<div class="card calsub"><div>${b}</div><p>${b ? 'Add it once, and your calendar follows ours.' : 'Save the dates to your own calendar.'} <button class="linkbtn" data-act="calall">Download a copy instead</button></p></div>`;
 }
 
+/* The calendar opens on one month: a grid that shows which days carry something, and that month's dates beside it.
+   The whole year is one tap away, by term. Filters hold in both. */
+const calMonth = () => S.mon >= 0 ? S.mon : today.getFullYear() === C.meta.year ? today.getMonth() : today.getFullYear() < C.meta.year ? 0 : 11;
+/* A programme that runs over a weekend or a holiday does not mark those days; the holiday does. */
+const offDay = d => d.getDay() % 6 === 0 || C.events.some(e => e.c === 'holiday' && D(e.d) <= d && evEnd(e) >= d);
+const onDay = (e, d) => D(e.d) <= d && evEnd(e) >= d && (e.c === 'holiday' || !e.e || +D(e.d) === +d || +evEnd(e) === +d || !offDay(d));
+function monthGrid(m, evs) {
+  const y = C.meta.year, n = new Date(y, m + 1, 0).getDate(), lead = (new Date(y, m, 1).getDay() + 6) % 7;
+  const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = kinds.includes('holiday');
+    const cls = `dc ${off ? 'off' : ''} ${d.getDay() % 6 === 0 ? 'we' : ''} ${+d === +today ? 'now' : ''}`, dots = `<b>${i}</b><span class="dots">${kinds.filter(c => c !== 'holiday').slice(0, 4).map(c => `<i class="c-${c}"></i>`).join('')}</span>`;
+    return on.length ? `<button class="${cls}" data-act="day" data-v="${k}" aria-pressed="${S.day === k}" aria-label="${range({ d: k }, 1)}: ${esc(on.map(e => e.t).join('; '))}">${dots}</button>` : `<span class="${cls}">${dots}</span>`; };
+  return `<div class="mgrid"><div class="mdays" aria-hidden="true">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="mcells">${'<span></span>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>
+    ${evs.some(e => e.c === 'holiday') ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
+}
 function viewYear() {
-  const show = t => S.cat === 'all' || C.events.some(e => termOf(e) === t && (S.cat === 'saved' ? S.saved.includes(evKey(e)) : e.c === S.cat && lvOk(e.lv)));
-  return `<div class="wrap"><div class="pagehead rise"><h1>Calendar</h1></div></div>
-  ${levelBar()}<div class="wrap">${calCard(1)}
-    <div class="rise" style="--i:1;margin-top:14px">${catChips(C.events)}</div>
-    ${C.terms.filter(show).map((t, i) => `<details class="term rise" data-k="t${t.id}" ${D(t.end) >= today || cur.kind === 'after' || S.cat !== 'all' ? 'open' : ''} style="--i:${i + 2}"><summary class="termhead" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr" aria-hidden="true">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><span class="ft"><b>Term ${t.id}</b><small>${range({ d: t.start, e: t.end })}</small></span></summary>
-      ${evList(C.events.filter(e => termOf(e) === t))}</details>`).join('')}
+  const m = calMonth(), a = new Date(C.meta.year, m, 1), b = new Date(C.meta.year, m + 1, 0), all = C.events.filter(picked).sort(byDay), inM = all.filter(e => D(e.d) <= b && evEnd(e) >= a);
+  const none = `<p class="empty">${S.cats.length || S.levels.length ? 'Nothing here for what you have chosen. Try Whole year, or Everything.' : 'No dates this month.'}</p>`;
+  const step = (v, l, ok) => `<button class="mstep" data-act="mon" data-v="${v}" aria-label="${l}" ${ok ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+  const count = n => `${n} ${n === 1 ? 'date' : 'dates'}`;
+  let list;
+  if (S.whole) list = all.length ? C.terms.map(t => [t, all.filter(e => termOf(e) === t)]).filter(([, l]) => l.length).map(([t, l]) => `<details class="term" data-k="t${t.id}" ${D(t.end) >= today || cur.kind === 'after' ? 'open' : ''}><summary class="termhead" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr" aria-hidden="true">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><span class="ft"><b>Term ${t.id}</b><small>${range({ d: t.start, e: t.end })}, ${count(l.length)}</small></span></summary>${evRows(l)}</details>`).join('') + feet(all) : none;
+  else { const l = S.day ? inM.filter(e => onDay(e, D(S.day))) : inM;
+    list = `<div class="lhead"><h2>${S.day ? range({ d: S.day }, 1) : MONTH[m]}</h2>${S.day ? `<button class="linkbtn" data-act="day" data-v="${S.day}">Show all of ${MONTH[m]}</button>` : `<span>${count(l.length)}</span>`}</div>` + (l.length ? evRows(l, 1) + feet(l) : none); }
+  return `<div class="wrap wide"><div class="pagehead rise calhead"><h1>Calendar</h1><div class="seg" role="group" aria-label="View">${[['month', 'Month'], ['year', 'Whole year']].map(([v, l]) => `<button data-act="calview" data-v="${v}" aria-pressed="${S.whole === (v === 'year')}">${l}</button>`).join('')}</div></div></div>
+  <div class="calbar">${levelBar()}</div><div class="wrap wide cal ${S.whole ? 'whole' : ''}">
+    <div class="ckinds rise">${catChips(C.events)}</div>
+    <div class="cside rise" style="--i:1">${S.whole ? '' : `<div class="card mcard"><div class="mhead">${step(-1, 'Month before', m > 0)}<h2 aria-live="polite">${MONTH[m]} ${C.meta.year}</h2>${step(1, 'Month after', m < 11)}</div>${monthGrid(m, inM)}</div>`}${calCard()}</div>
+    <div class="clist rise" style="--i:2">${list}</div>
   </div>`;
 }
 
@@ -375,7 +398,7 @@ function findBody() {
     ${tasks.length + topics.length ? `<div class="group">Answers</div>` + tasks.map((k, i) => taskHtml(k, n < 4 || (i === 0 && !topics.length))).join('') + topics.map(k => topicHtml(k, n < 4)).join('') : ''}
     ${prac.length ? `<div class="group">Practise together</div>` + folds(prac.map(([type]) => block({ type })).join('')) : ''}
     ${libs.length + gds.length + theme ? `<div class="group">Guides and things to explore</div>` + libList(gds, [...(theme ? [themeCard()] : []), ...libs]) : ''}
-    ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') : ''}
+    ${evs.length ? `<div class="group">Dates</div>` + evs.map(e => evRow(e)).join('') + feet(evs) : ''}
     ${ps.length ? `<div class="group">Letters</div>` + folds(ps.map(p => postCard(p)).join('')) : ''}
     ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
@@ -557,6 +580,8 @@ function render(anim = true) {
   waves(); watch(); if (window.WG) WG.mount(); crestWatch();
   if (!anim) scrollTo(0, y);
 }
+/* Redrawn in place, with the keyboard left on the button just used. */
+function redraw(sel) { render(false); const b = $(sel); if (b) b.focus({ preventScroll: true }); }
 /* The crest leads the home page, so the bar carries it only once the large one has scrolled away. */
 function crestWatch() {
   if (crestWatch.io) crestWatch.io.disconnect(); const c = $('.mast .crest'); document.body.classList.toggle('crested', !!c);
@@ -585,7 +610,7 @@ function ics(list, name) {
   const one = ev => { const a = D(ev.d), b = evEnd(ev); let when;
     if (ev.tm) { const end = ev.te || `${pad(Math.min(23, +ev.tm.slice(0, 2) + 1))}:${ev.tm.slice(3)}`; when = `DTSTART;TZID=Asia/Singapore:${f(a)}T${ev.tm.replace(':', '')}00\r\nDTEND;TZID=Asia/Singapore:${f(b)}T${end.replace(':', '')}00`; }
     else { const n = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1); when = `DTSTART;VALUE=DATE:${f(a)}\r\nDTEND;VALUE=DATE:${f(n)}`; }
-    return ['BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t)}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + (ev.n || ''))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT'].join('\r\n'); };
+    return ['BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t + (ev.tbc ? ' (TBC)' : ''))}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + [ev.n, ev.foot, ev.tbc && C.meta.tbc].filter(Boolean).join(' '))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT'].join('\r\n'); };
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty Parents Space', ...list.map(one), 'END:VCALENDAR'].join('\r\n');
   const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a2.download = name.replace(/[^\w]+/g, ' ').trim() + '.ics'; a2.click();
   setTimeout(() => URL.revokeObjectURL(a2.href), 2000); toast('Saved. Open the file to add it to your calendar.');
@@ -593,9 +618,13 @@ function ics(list, name) {
 
 /* ---------- actions ---------- */
 const ACT = {
-  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.cat = 'all'; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
-  term(v) { S.term = +v; S.cat = 'all'; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
-  cat(v) { S.cat = v; render(false); },
+  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.day = ''; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
+  term(v) { S.term = +v; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
+  cat(v) { S.cats = v === 'all' ? [] : S.cats.includes(v) ? S.cats.filter(x => x !== v) : [...S.cats, v]; S.day = ''; redraw(`[data-act=cat][data-v="${v}"]`); },
+  wholeyear() { S.whole = true; S.day = ''; location.hash = 'year'; },
+  calview(v) { S.whole = v === 'year'; S.day = ''; redraw(`[data-act=calview][data-v="${v}"]`); },
+  mon(v) { S.mon = Math.min(11, Math.max(0, calMonth() + +v)); S.day = ''; redraw(`[data-act=mon][data-v="${v}"]`); },
+  day(v) { S.day = S.day === v ? '' : v; redraw(`[data-act=day][data-v="${v}"]`); },
   heart(v) { S.heart = v; S.qi = 0; render(false); const p = $('.hpanel'); if (p && p.getBoundingClientRect().top > innerHeight * .7) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); },
   vg(v) { S.vg = v; render(false); },
   done(v, el) {
@@ -610,7 +639,7 @@ const ACT = {
   openletter(v) { const x = (C.letters || [])[+v], src = x && safeSrc(x.src); if (src) openLib({ kind: srcKind(src), src, title: x.title }); },
   openact(v, el) { const o = el.closest('.act').classList.toggle('open'); el.setAttribute('aria-expanded', o); },
   textsize() { const b = document.documentElement.classList.toggle('big'); persist(); toast(b ? 'Larger text' : 'Standard text'); if ($('#me').open) sheet(); },
-  save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (S.cat === 'saved' && !S.saved.length) S.cat = 'all'; render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
+  save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (!S.saved.length) S.cats = S.cats.filter(x => x !== 'saved'); render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
   openlib(v) { openLib(C.library[+v]); },

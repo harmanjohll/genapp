@@ -81,7 +81,7 @@ async function calendar(name) {
     .recring{position:fixed;z-index:998;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:4px solid #FFE200;background:rgba(255,226,0,.25);pointer-events:none;animation:recring 1s ease-out both}
     @keyframes recring{0%{transform:scale(.4);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(1.25);opacity:.85}}` });
   const say = t => page.evaluate(t => { let b = document.querySelector('.recsub'); if (!b) { b = document.createElement('div'); b.className = 'recsub'; document.body.append(b); } b.textContent = t; }, t);
-  const ring = async sel => { const el = page.locator(sel).first(); await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox();
+  const ring = async sel => { const el = page.locator(sel).first(); if (sel.startsWith('.calsub')) { await el.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'smooth' })); await page.waitForTimeout(900); } else await el.scrollIntoViewIfNeeded(); const b = await el.boundingBox();
     await page.evaluate(([x, y]) => { document.querySelectorAll('.recring').forEach(r => r.remove()); const r = document.createElement('div'); r.className = 'recring'; r.style.left = x + 'px'; r.style.top = y + 'px'; document.body.append(r); }, [b.x + b.width / 2, b.y + b.height / 2]); };
   const clear = () => page.evaluate(() => document.querySelectorAll('.recring').forEach(r => r.remove()));
   const shot = await capture(page, [540, 1080], async () => {
