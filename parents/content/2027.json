@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.8",
+  "build": "1.9",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -1088,6 +1088,7 @@
    "keys": "pld ipad personal learning device ndlp dma jamf price cost edusave insurance warranty repair lost asiapac helpdesk",
    "body": [
     "Under the National Digital Literacy Programme, every secondary student owns a school prescribed Personal Learning Device. It is used with the Singapore Student Learning Space and other tools to personalise learning, and to build the digital skills our students need.",
+    "{howto:pld}",
     "# What we have selected | tablet",
     "The Apple iPad, 11 inch (A16), in the Enhanced Bundle. Prices are as at December 2026.",
     "= $991.90 | for the bundle, with GST",
@@ -1168,8 +1169,8 @@
    "id": "learn",
    "title": "How a Beattyian learns",
    "for": "child",
-   "note": "Learning to learn: the three habits we teach, and three questions that help at the study table.",
-   "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework",
+   "note": "Learning to learn: the rhythm of every lesson, the four habits we teach, and three questions that help at the study table.",
+   "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework habits map act ask rhythm feedback",
    "body": [
     "We want every Beattyian to be an Agile Learner: a young person who knows how to learn, and who can therefore keep learning long after school. This is taught, practised and reflected on. It is not left to chance.",
     "# Three pillars | bulb",
@@ -1179,6 +1180,12 @@
     "# The Beattyians' Learning Practice | loop",
     "Every lesson asks three things of a student.",
     "~ Prepare > Participate > Process",
+    "# Four habits | star",
+    "Within that rhythm, we teach four habits. They can come in at any point, in any order.",
+    "MAP their learning | Make, apply and practise.",
+    "GROW their thinking | Gift yourself success, Rise above with small steps, Own your knowledge, Watch for what comes next.",
+    "ACT on feedback | Acknowledge, connect and test.",
+    "ASK good questions | Before, during and after the lesson.",
     "# At the study table | ask",
     "You do not need to know the subject to help. These three questions follow the same practice.",
     "* Before: what do you already know about this, and what are you trying to find out?",
