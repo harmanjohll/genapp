@@ -74,6 +74,7 @@ body:hover #dots{opacity:.7}
 #dots i.on{opacity:1;background:var(--gold)}
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(2,6,26,.94);border-top:2px solid var(--gold);padding:18px 24px 26px;font-size:18px;line-height:1.55;display:none;z-index:6}
 #notes.show{display:block}
+#nt{white-space:pre-line}
 #notes h4{font:600 13px/1 system-ui,sans-serif;letter-spacing:1px;color:var(--warm);margin-bottom:10px}
 #help{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);transition:opacity 1s;font:13px system-ui,sans-serif;color:rgba(255,255,255,.45);z-index:5}
 
@@ -122,11 +123,11 @@ body:hover #dots{opacity:.7}
 <body tabindex="-1">
 <div id="stage">
 
-<section class="slide" id="s1" data-notes="Let the animation run for a few seconds before you speak. Light climbs the strips, the stars spark and link up: connections forming. No words needed yet.">
+<section class="slide" id="s1" data-notes="[Let the animation play for ten seconds. Say nothing.]">
   <canvas id="animc" role="img" aria-label="2027 theme animation: light glides along golden Möbius ribbons as stars spark and link up; bees buzz in place." style="position:absolute;left:420px;top:0;width:1080px;height:1080px;pointer-events:none"></canvas>
 </section>
 
-<section class="slide content" id="s2" data-notes="Welcome our Sec 1s by name of cohort; welcome back Sec 2 to 5. 1953 to 2027: our 74th year. Every Beattyian in this hall is now part of that story.">
+<section class="slide content" id="s2" data-notes="Good morning, Beattyians.&#10;&#10;To our Secondary 1s: welcome. You may not know a single person beside you yet. That is all right; most of us began that way. To our Secondary 2s to 5s: welcome back.&#10;&#10;This school began in 1953. This is our 74th year, and from this morning, every one of you is part of that story.">
   <div class="wrap" style="justify-content:center">
     <p class="kicker">Our 74th year, since 1953</p>
     <h1>Welcome to Beatty!</h1>
@@ -135,7 +136,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide content" id="s3" data-notes="Each year is a chapter of one story. Sec 4s, you began yours in 2024, under Navigating Narratives. Sec 1s, your first chapter starts today. Last year we learnt HEART. This year, it grows.">
+<section class="slide spare content" id="s3" data-notes="Each year is a chapter of one story. Sec 4s, you began yours in 2024, under Navigating Narratives. Sec 1s, your first chapter starts today. Last year we learnt HEART. This year, it grows.">
   <div class="wrap">
     <p class="kicker">One story, many chapters</p>
     <h2>Every year adds a chapter.</h2>
@@ -150,7 +151,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide" id="s4" data-notes="Read the theme slowly. Deepening Connections: go deeper with the people and the world around you, beyond the surface. Inspiring Possibilities: what those connections make possible, for you and for others.">
+<section class="slide" id="s4" data-notes="Our theme this year is Deepening Connections, Inspiring Possibilities. When we go deeper with one another, things become possible that none of us could manage alone.">
   <div class="sky"></div>
   <div class="wrap">
     <p class="kicker">Our theme for 2027</p>
@@ -160,7 +161,7 @@ body:hover #dots{opacity:.7}
 <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide content" id="s5" data-notes="REACH grows out of HEART. Read each line once. This is why nothing we learnt last year is lost: it is the soil this year grows from.">
+<section class="slide spare content" id="s5" data-notes="REACH grows out of HEART. Read each line once. This is why nothing we learnt last year is lost: it is the soil this year grows from.">
   <div class="wrap">
     <p class="kicker">REACH grows out of HEART</p>
     <div class="grow">
@@ -174,7 +175,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide content" data-notes="The whole year on one slide, one question per letter. To grasp is to hold a thing and make it mine. To reach is to stand on something firm and stretch towards what I do not yet have. We take one letter each term, two in one term. Today, we start at the root.">
+<section class="slide content" data-notes="Last year, HEART gave us a common language. This year, we take that heart and we reach. Root, Explore, Aspire, Connect, Hope: one word at a time, across the year.&#10;&#10;Try something with me. Make a fist, and hold it tight. [Pause.] That is grasping. Whatever is inside is mine, and nothing new can come in.&#10;&#10;Now open your hand, and stretch it out in front of you. [Pause.] That is reaching. We reach. We do not grasp.&#10;&#10;And notice this: you can stretch that far because something is holding you up.">
   <div class="wrap">
     <p class="kicker">Five questions for 2027</p>
     <h2>We reach. We do not grasp.</h2>
@@ -188,7 +189,7 @@ body:hover #dots{opacity:.7}
   </div>
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
-<section class="slide content" id="s6" data-notes="Three handles for every letter, all year. Sow: as in sowing seeds, planting something that helps someone after you. These are our mission in three words: Adaptive Thinkers know, Agile Learners grow, Active Contributors sow.">
+<section class="slide spare content" id="s6" data-notes="Three handles for every letter, all year. Sow: as in sowing seeds, planting something that helps someone after you. These are our mission in three words: Adaptive Thinkers know, Agile Learners grow, Active Contributors sow.">
   <div class="wrap">
     <p class="kicker">Three handles for every letter</p>
     <h2>Know. Grow. Sow.</h2>
@@ -210,7 +211,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide term" data-notes="Term 1: Root. Picture a tree in a storm. What we see is the trunk and the leaves; what holds it is what we cannot see. Confucius taught that when we tend to the root, the Way grows from it. The pull against us is drifting: a day, a feed, a crowd, and we are somewhere we never chose to be. Pause on the question. Let them answer it in their heads before you move on.">
+<section class="slide term" data-notes="So we begin there, with Root.&#10;&#10;Picture a tree in a storm. The leaves shake, and the branches bend. What holds it is the part that no one sees. Confucius taught that we tend to the root first, and the Way grows from it.&#10;&#10;Most of us are never knocked over in one blow. We drift. One more video. One more late night. One more time we said yes to our friends when we meant no.&#10;&#10;So here is our question for Term 1. What holds you steady?&#10;&#10;[Ten seconds of silence. Let it be a little uncomfortable.]&#10;&#10;Perhaps a person came to mind, or a place, or a promise. Keep it with you.">
   <div class="ghost" aria-hidden="true">R</div>
   <div class="wrap">
     <p class="tk">TERM 1</p>
@@ -220,7 +221,7 @@ body:hover #dots{opacity:.7}
   </div>
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
-<section class="slide content light" data-notes="Three handles for Root. Read the bold line, say one sentence of your own, move on. About a minute per card. Grow is the brave one: we can love where we come from and still choose what to carry forward. The value for Root is mindfulness: noticing what shapes us.">
+<section class="slide content light" data-notes="Know what made you: your family, your stories, the easy parts and the hard ones.&#10;&#10;Grow: keep what is good, and outgrow what is not. We can love where we come from, and still choose what we carry forward.&#10;&#10;And sow, as we sow a seed: be someone's steady ground. There is a Secondary 1 in this hall who is nervous this morning. Seniors, you remember that feeling. Be the senior you wished you had.">
   <div class="wrap">
     <h2>Root <small class="hv">Exercise mindfulness.</small></h2>
     <div class="cards">
@@ -231,7 +232,7 @@ body:hover #dots{opacity:.7}
   </div>
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
-<section class="slide" id="s8" data-notes="Close as always: the year's questions, the theme, the motto. Only Root is lit for now; the rest wait their turn.">
+<section class="slide" id="s8" data-notes="This week, do one thing. Thank one person who has held you steady, and tell them why.&#10;&#10;Beattyians, have a fulfilling Term 1.">
   <div class="wrap" style="justify-content:center">
     <div class="recap">
       <div class="L">R</div><div class="q">What holds you steady?</div>
@@ -249,14 +250,16 @@ body:hover #dots{opacity:.7}
 
 </div>
 <div id="dots"></div>
-<div id="help">&larr; &rarr; move &middot; N notes &middot; F full screen</div>
+<div id="help">&larr; &rarr; move &middot; N notes &middot; S spare slides &middot; F full screen</div>
 <div id="notes"><h4>SPEAKER NOTES (DRAFT)</h4><p id="nt"></p></div>
 <script>
 {
-const stage=document.getElementById('stage'), slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage'), every=[...document.querySelectorAll('.slide')], short=every.filter(s=>!s.classList.contains('spare'));
+let slides=short;
 const dots=document.getElementById('dots'), notes=document.getElementById('notes'), nt=document.getElementById('nt');
-dots.innerHTML=slides.map(()=>'<i></i>').join('');
 let i=0;
+function drawDots(){dots.innerHTML=slides.map(()=>'<i></i>').join('');}
+drawDots();
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+') translate(-50%,-50%)';}
 function go(n){
   i=Math.max(0,Math.min(slides.length-1,n));
@@ -271,6 +274,7 @@ addEventListener('keydown',e=>{
   else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1);}
   else if(e.key==='Home') go(0); else if(e.key==='End') go(slides.length-1);
   else if(e.key==='n'||e.key==='N') notes.classList.toggle('show');
+  else if(e.key==='s'||e.key==='S'){const on=slides[i]; slides=slides===short?every:short; drawDots(); on.classList.remove('on'); let k=slides.indexOf(on); if(k<0) k=Math.max(0,short.findIndex(x=>every.indexOf(x)>every.indexOf(on))); go(k);}
   else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(err){}}
 });
 stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect(); go(e.clientX<r.left+r.width/3?i-1:i+1);});
