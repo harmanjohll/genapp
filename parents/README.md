@@ -58,6 +58,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.9 | 22 December 2026 | The learning device is now a drawn story, 78 seconds: four steps to buy it, then what it is for. The child prepares, participates and processes, with the four habits (ASK, MAP, ACT, GROW) lighting up as they are used, and closes the device to explain the lesson to a parent. It plays in the quick answer and in the device guide. How a Beattyian learns gains the four habits. Wording from the school's 2027 learning frame |
 | 1.8 | 22 December 2026 | Set up Parents Gateway is removed, as most parents have the app already: the quick answer, its film, and the first step of Starting Secondary 1, which now has seven steps. The two helplines stay in the glossary entry for Parents Gateway |
 | 1.7 | 22 December 2026 | Reporting an absence is now a drawn story: a child unwell at home, the parent's phone, the certificate going in, the letter crossing the town, and the classroom with the empty seat. One unbroken camera move, 49 seconds |
 | 1.6 | 22 December 2026 | Films play in the page for everyone. A device set to show less motion used to get still scenes with Back and Next; it now gets one large play button, and after that first tap every film plays by itself. The calendar recording starts by itself, silent. The crowd film fits a laptop screen. A returning parent gets the newest build at once, and the saved copy only when there is no signal |
