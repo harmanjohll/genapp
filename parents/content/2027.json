@@ -53,44 +53,49 @@
    "animation": "media/2027/theme-animation.html"
   },
   "hero": "emblem",
-  "tbc": "(TBC): this date is to be confirmed. We will confirm it at least a week before, or as soon as information is available."
+  "tbc": "(TBC): this date is to be confirmed. We will confirm it at least a week before, or as soon as information is available.",
+  "idea": {
+   "head": "We reach. We do not grasp.",
+   "text": "To grasp is to hold a thing and make it ours. To reach is to stand on firm ground and stretch towards what we do not yet have, and we do it with one another."
+  }
  },
  "heart": [
   {
    "k": "R",
    "word": "Root",
-   "q": "What keeps you grounded?",
+   "q": "What holds you steady?",
    "term": 1,
    "lede": "Honour roots us in who we are and where we come from. The hive is our home.",
    "threads": [
     {
      "name": "Know",
-     "head": "Know where you come from.",
+     "head": "Know what made you.",
      "lines": [
       "Your family, your stories, the values you were raised with.",
-      "Be honest about what shapes you, and what you want to keep."
+      "Notice what shapes you, for better and for worse."
      ],
-     "close": "Exercise mindfulness."
+     "close": ""
     },
     {
      "name": "Grow",
-     "head": "Grow from it.",
+     "head": "Keep what is good. Outgrow what is not.",
      "lines": [
-      "Roots are not walls. Draw strength from where you started, then stretch.",
-      "Small steps, every day, even when it is hard."
+      "Roots are not walls. Draw strength from where you started, then stretch."
      ],
-     "close": "Exercise discipline and resilience."
+     "close": ""
     },
     {
      "name": "Sow",
-     "head": "Sow what you stand for.",
+     "head": "Be someone's steady ground.",
      "lines": [
-      "What you do here takes root in others. Be the senior you wished you had.",
+      "Be the senior you wished you had.",
       "Leave Beatty better than you found it."
      ],
-     "close": "Exercise empathy."
+     "close": ""
     }
-   ]
+   ],
+   "value": "Mindfulness",
+   "home": "Tell your child one story from when you were their age. Then ask what they would keep from it, and what they would do differently."
   },
   {
    "k": "E",
@@ -242,7 +247,7 @@
     }
    ],
    "ask": [
-    "What keeps you grounded?",
+    "What holds you steady?",
     "What is one goal you have set for yourself this year?",
     "What would a good start look like for you this term?",
     "Who would you like to get to know better?"

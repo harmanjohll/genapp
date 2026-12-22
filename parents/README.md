@@ -43,7 +43,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 
 ## Still to come from the school, for 2027
 
-- REACH (Root, Explore, Aspire, Connect, Hope), the theme line, the HEART to REACH bridge and the symbolism are final, from the school's theme handoff. The five guiding questions, the Know, Grow, Sow lines and the Root cards are the school's drafts: sign off before the year opens.
+- REACH (Root, Explore, Aspire, Connect, Hope), the theme line, the HEART to REACH bridge and the symbolism are final, from the school's theme handoff. The five guiding questions, the Know, Grow, Sow lines and the Root cards are the school's drafts: sign off before the year opens. `meta.idea` is the line under the theme; each letter may carry `home` (one thing to try at home) and `value` (its DREAM value). Root's wording also stands in `media/2027/welcome-assembly.html`: change both together.
 - Which term carries two letters is undecided (Term 3 or Term 4). The file has Aspire and Connect in Term 3.
 - The principal's four messages for 2027 are drafts in his voice. Review before the year opens.
 - Term dates are from the MOE school calendar as reported by third party sites. Confirm against moe.gov.sg, then add school dates.
@@ -59,7 +59,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
-| 1.11 | 22 December 2026 | Marking Day and Promotion Day are in the calendar as days students stay home, and are shaded with the days without school |
+| 1.11 | 22 December 2026 | Marking Day and Promotion Day are in the calendar as days students stay home, and are shaded with the days without school. The theme page opens with the idea under REACH, and Root is sharpened there and in the first assembly slides, with one thing to try at home |
 | 1.10 | 22 December 2026 | The 2027 calendar is filled in: 103 dates for parents, from the school's own Outlook calendar and the MOE school calendar, with holidays named as MOE names them (public holiday, school holiday). Dates still to be confirmed carry (TBC) and a footnote. The Calendar page is redrawn: one month at a time, with a grid that marks each kind of date and every day without school, and that month's list beside it; tap a day for that day alone, or choose Whole year for the list by term. Filters by kind can be combined, and work with the child's level. Times now show on the row |
 | 1.9 | 22 December 2026 | The learning device is now a drawn story, 78 seconds: four steps to buy it, then what it is for. The child prepares, participates and processes, with the four habits (ASK, MAP, ACT, GROW) lighting up as they are used, and closes the device to explain the lesson to a parent. It plays in the quick answer and in the device guide. How a Beattyian learns gains the four habits. Wording from the school's 2027 learning frame |
 | 1.8 | 22 December 2026 | Set up Parents Gateway is removed, as most parents have the app already: the quick answer, its film, and the first step of Starting Secondary 1, which now has seven steps. The two helplines stay in the glossary entry for Parents Gateway |
