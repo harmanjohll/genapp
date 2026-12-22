@@ -9,7 +9,7 @@ const listed = JSON.parse(readFileSync(dir + 'years.json', 'utf8')).years;
 let fail = files.map(f => +f.slice(0, 4)).join() !== listed.join();
 if (fail) console.log('FAIL\nyears.json does not list the content files: ' + files.join(', '));
 // The films are drawn in widgets.js; their captions are parent facing text, so the house style holds there too.
-const WJS = readFileSync(new URL('../widgets.js', import.meta.url), 'utf8');
+const WJS = ['widgets.js', 'stories.js'].map(f => readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n');
 const FILMS = [...WJS.slice(WJS.indexOf('const FILMS = {')).matchAll(/^    ([a-z]+): \{ title:/gm)].map(x => x[1]);
 const caps = [...WJS.matchAll(/(?:cap|sub): "([^"]*)"/g)].map(x => x[1]);
 const capBad = caps.filter(c => /[\u2013\u2014]/.test(c) || /[A-Za-z]-[A-Za-z]/.test(c));
