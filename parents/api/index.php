@@ -307,7 +307,7 @@ case 'cal':
     $d = str_replace('-', '', $ev['d']); $L[] = 'BEGIN:VEVENT'; $L[] = 'UID:' . substr(hash('sha256', $ev['d'] . '|' . $ev['t']), 0, 20) . '@beatty-parents'; $L[] = 'DTSTAMP:' . gmdate('Ymd\\THis\\Z');
     if (preg_match('/^\d\d:\d\d$/', $ev['tm'] ?? '') && empty($ev['e'])) { $L[] = 'DTSTART;TZID=Asia/Singapore:' . $d . 'T' . str_replace(':', '', $ev['tm']) . '00'; $te = preg_match('/^\d\d:\d\d$/', $ev['te'] ?? '') ? $ev['te'] : date('H:i', strtotime($ev['tm']) + 3600); $L[] = 'DTEND;TZID=Asia/Singapore:' . $d . 'T' . str_replace(':', '', $te) . '00'; }
     else { $L[] = 'DTSTART;VALUE=DATE:' . $d; $L[] = 'DTEND;VALUE=DATE:' . date('Ymd', strtotime(($ev['e'] ?? $ev['d']) . ' +1 day')); }
-    $L[] = 'SUMMARY:' . icsText((string) $ev['t']); if (!empty($ev['n'])) $L[] = 'DESCRIPTION:' . icsText((string) $ev['n']); $L[] = 'END:VEVENT';
+    $L[] = 'SUMMARY:' . icsText((string) $ev['t'] . (!empty($ev['tbc']) ? ' (TBC)' : '')); if (!empty($ev['n'])) $L[] = 'DESCRIPTION:' . icsText((string) $ev['n']); $L[] = 'END:VEVENT';
   } }
   $L[] = 'END:VCALENDAR'; header('Content-Type: text/calendar; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo implode("\r\n", $L) . "\r\n"; exit;
 
