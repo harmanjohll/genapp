@@ -273,6 +273,7 @@
   const trackX = (k, n) => n < 2 ? 50 : 10 + 80 * k / (n - 1);
   function howtoFilm(id) {
     const t = ((window.BPS && BPS.content().tasks) || []).find(x => x.id === id); if (!t || !(t.steps || []).length) return null;
+    const story = window.STORIES && STORIES[id] && STORIES[id](t); if (story) return story;                        // drawn with people and places: stories.js
     const st = t.steps.map(l => { const [w, d, say] = String(l).split(' | ').map(x => x.trim()); return { w: d ? w : '', d: d || w, cap: say || d || w }; });
     if (t.done) st.push({ w: '', d: 'Done', cap: t.done, end: true });
     const n = st.length;
