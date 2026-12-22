@@ -411,7 +411,8 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 /* ---------- the moving parts of a guide (widgets.js) ---------- */
 .wg{margin:14px 0}.wg button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wlab{font-size:.74rem;font-weight:800;color:var(--acc);margin:12px 0 4px!important}.whint{color:var(--mute);font-size:.92rem}.wfine{color:var(--mute);font-size:.82rem;line-height:1.45}
-.lv1{--lc:#1E9E57}.lv2{--lc:#C99700}.lv3{--lc:#D8362F}
+/* The three colours, for Posting Groups and for levels: 3 navy, 2 red, 1 yellow. */
+.lv1{--lc:#FFE200;--lt:#000C53}.lv2{--lc:#EC3237;--lt:#fff}.lv3{--lc:#000C53;--lt:#fff}
 /* if … then */
 .wask{font-weight:700;color:var(--navy);margin:0 0 8px!important}
 .wifs{display:grid;gap:8px}.wifs button{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;min-height:48px;color:var(--navy);font-weight:650;transition:background .2s,border-color .2s,transform .15s}
@@ -490,7 +491,7 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gart .stop{fill:#000C53;stroke:#FFE200;stroke-width:2;animation:stoplit 8s linear infinite;animation-delay:calc(var(--i)*1s)}@keyframes stoplit{0%,10%{fill:#FFE200;r:8}14%,100%{fill:#000C53;r:6}}
 .gart .fly{offset-path:path("M10 70 C60 20 90 100 140 60 S220 20 250 60 310 90 350 30");offset-rotate:0deg;animation:along 8s linear infinite}@keyframes along{from{offset-distance:0%}to{offset-distance:100%}}
 .gart .bar{fill:#2536a8;transform-box:fill-box;transform-origin:50% 100%;animation:grow 1s var(--ease) both;animation-delay:calc(var(--i)*180ms)}@keyframes grow{from{transform:scaleY(0)}}
-.gart .bar.lv1{fill:#1E9E57}.gart .bar.lv2{fill:#C99700}.gart .bar.lv3{fill:#D8362F}
+.gart .bar.lv1{fill:#FFE200}.gart .bar.lv2{fill:#EC3237}.gart .bar.lv3{fill:#2536a8}.gart .lv1+text{fill:#000C53}.gart .drop.lv3{fill:#5D6AC0}
 .gart .hop{animation:hop 4.5s ease-in-out infinite}@keyframes hop{0%,15%{transform:translate(0,0)}30%,48%{transform:translate(80px,-22px)}63%,82%{transform:translate(160px,-44px)}100%{transform:translate(0,0)}}
 .gart .bk{fill:none;stroke:#FFE200;stroke-width:2.5;stroke-linejoin:round}.gart .drop{fill:var(--lc);animation:dropin 3.2s cubic-bezier(.5,0,.8,.4) infinite;animation-delay:calc(var(--i)*.45s)}
 @keyframes dropin{0%{transform:translateY(-34px);opacity:0}12%{opacity:1}45%,80%{transform:translateY(52px);opacity:1}100%{transform:translateY(52px);opacity:0}}
@@ -730,3 +731,16 @@ button.golink{width:100%;border:0;background:none;text-align:left;font:inherit}
 .acts:has(.compact){gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .act.compact{border:0;border-radius:0;box-shadow:none}.act.compact+.act.compact{border-top:1px solid var(--line)}
 [data-dates]+p{margin-top:12px}
+
+/* ---------- the crowd: every circle a student ---------- */
+.wscreen.tall,html.rec .wscreen.tall{height:auto;aspect-ratio:360/432}
+.crowd{display:block;width:100%;height:100%}
+.crowd circle{stroke:#fff;stroke-width:1.2}.pg3{fill:#000C53}.pg2{fill:#EC3237}.crowd .pg1{fill:#FFE200;stroke:#000C53;stroke-width:1.1}
+.cw{fill:#fff;stroke:#C9CDE0;stroke-width:2;stroke-linecap:round;transition:stroke .4s,fill .4s}.cw.hot{stroke:#000C53;stroke-width:3;fill:#FFFBE0}
+.cor{fill:none;stroke:#EFE9DA;stroke-width:76;stroke-linecap:butt}
+.crowd text{font-family:var(--sans);fill:#000C53;font-weight:700}.cl{font-size:12px;text-anchor:middle}.ck{font-size:12px}.cs{font-size:11px;text-anchor:middle;font-weight:400!important;fill:#5A5F78!important}
+.wchips button em,.fpill,.fchip{color:var(--lt,#fff)}
+.fcert b{background:var(--lc);color:var(--lt);border-radius:99px;padding:0 7px}
+.fdot.lv1,.fghost.lv1{box-shadow:0 0 0 1px #000C53}
+/* pause sits in the caption band, clear of the picture */
+.wfpause{top:auto;bottom:10px;background:rgba(255,255,255,.16)}.wplayer:has(.wfpause) .wsubs{padding-left:52px;padding-right:52px}
