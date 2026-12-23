@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.16",
+  "build": "1.18",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -272,7 +272,7 @@
     "We warmly welcome our Secondary 1 students and their families to the Beatty family, and welcome back our Secondary 2 to 4/5 students to a new school year.",
     "Our theme this year is Deepening Connections, Inspiring Possibilities. It grows out of 2026, when HEART gave us a common language. This year we REACH: to Root, to Explore, to Aspire, to Connect and to Hope. Each picks up where a HEART value left off, and we begin with Root: Honour roots us in who we are and where we come from.",
     "The first weeks set the tone. Routines, sleep, and how each day begins matter more than we often think. I encourage you to help your child start right, and to ask them what keeps them grounded: their family, their stories, and the values they were raised with.",
-    "This space keeps the year in one place for you. Parents Gateway remains where letters, consent forms and notifications reach you. Thank you for your partnership."
+    "This site keeps the year in one place for you. Parents Gateway remains where letters, consent forms and notifications reach you. Thank you for your partnership."
    ],
    "actions": [
     {
@@ -1302,20 +1302,21 @@
    "where": "Email, from the school website",
    "a": "Email addresses of your child's teachers, Assistant Year Head and Year Head are on the school website. Please email the relevant person with your query. For anything else, the General Office will point you the right way.",
    "keys": "form teacher year head email contact query concern subject",
-   "g": "Talking with the school"
+   "g": "Talking with the school",
+   "film": "speak"
   },
   {
    "id": "consent",
    "q": "Give consent or acknowledge a letter",
    "where": "Parents Gateway",
-   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway, and your replies go through it. This space holds the reference.",
+   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway, and your replies go through it. This site holds the reference.",
    "keys": "consent form acknowledge reply pg parents gateway app channel",
    "steps": [
     "Parents Gateway | A letter arrives | Letters, announcements and consent forms all arrive in Parents Gateway.",
     "Parents Gateway | See what it asks | Some need your acknowledgement, and some need a response.",
     "Parents Gateway | Reply there | Acknowledge or respond in Parents Gateway."
    ],
-   "done": "Your reply goes through Parents Gateway. This space keeps the reference, to look up later.",
+   "done": "Your reply goes through Parents Gateway. This site keeps the reference, to look up later.",
    "g": "Talking with the school"
   },
   {
@@ -1324,7 +1325,8 @@
    "where": "Online incident reporting form",
    "a": "We must learn to support, help and elevate one another. Unkind or hurtful behaviour, in person or online, is not acceptable, and bullying, the repeated and persistent intent to hurt, will not be tolerated. Anyone affected can speak up confidentially through the school's online incident reporting form. You can also email your child's Form Teacher or Year Head. Behavioural expectations are in the Student Handbook on our website.",
    "keys": "bully bullying hurt unkind cyber report incident",
-   "g": "Character and conduct"
+   "g": "Character and conduct",
+   "film": "hurt"
   },
   {
    "id": "dma",
@@ -1405,13 +1407,13 @@
   {
    "id": "calendar",
    "q": "Put the school's dates in my phone's calendar",
-   "where": "Calendar, in this space",
+   "where": "Calendar, on this site",
    "a": "The key dates then sit in your own calendar, and update themselves when the school adds or changes a date. If your phone does not offer to add the calendar, tap Download a copy instead; it saves the dates once and does not update.",
    "keys": "calendar subscribe dates phone google apple outlook ics reminders key dates",
    "steps": [
-    "This space | Open Calendar | Open Calendar in this space.",
-    "This space | Choose the level | Choose your child's level.",
-    "This space | Tap Add to my phone's calendar | Tap Add to my phone's calendar.",
+    "This site | Open Calendar | Open Calendar on this site.",
+    "This site | Choose the level | Choose your child's level.",
+    "This site | Tap Add to my phone's calendar | Tap Add to my phone's calendar.",
     "Your phone | Agree to add it | Your phone asks to add the calendar. Agree."
    ],
    "done": "The key dates now keep themselves up to date in your calendar.",
@@ -1482,7 +1484,8 @@
     "Valuables stay in lockers. Learning devices go into lockers during recess and whenever students leave the classroom. A good padlock or number lock is needed; these are sold at the school bookshop.",
     "In an emergency during curriculum time, call the General Office on 6256 9108."
    ],
-   "k": "phone handphone smartwatch locker padlock"
+   "k": "phone handphone smartwatch locker padlock",
+   "film": "phones"
   },
   {
    "g": "Character and conduct",
@@ -1612,6 +1615,7 @@
     "> The default sleep hours start at 10.30pm, to help our students put the device down and sleep earlier.",
     "[Read the learning device guide](#guide/device)",
     "# Know the school day | clock",
+    "{film:phones}",
     "* Attendance is compulsory. Every absence needs a valid reason, with a medical certificate or a parent's letter. Up to five parent's letters are accepted each semester, each excusing one day.",
     "* Mobile phones and smartwatches are not used during school hours. Phones go into the class handphone lockers from the start to the end of the day.",
     "* Valuables stay in lockers. A good padlock or number lock is needed; these are sold at the school bookshop.",
@@ -1622,6 +1626,7 @@
     "~ Progress Reports > Semestral Report, Mid Year > Semestral Report, End of Year",
     "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3 and Sec 4/5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. The dates are in the Calendar.",
     "# Know who to speak to | chat",
+    "{film:speak}",
     "1. About learning or how your child is settling in | Email the Form Teacher or subject teacher. Addresses are on the school website.",
     "2. If the matter needs more attention | Email the Assistant Year Head or Year Head.",
     "3. For anything urgent, or if you are unsure | Call the General Office on 6256 9108. We will point you the right way.",

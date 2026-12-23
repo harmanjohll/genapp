@@ -339,5 +339,6 @@
       { at: T.last, cap: 'The device supports the learning. The learner is your child.' }]);
     return { title: 'The learning device', how: true, tall: true, clock: { draw, end: END }, set, steps };
   }
+  window.STORYKIT = { cl, e, mix, pop, limb, line, person, pose, blinkAt, envelope, tick, shade, skirting, CASE };   // for clips.js
   window.STORIES = { absence, pld: device };
 })();

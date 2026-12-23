@@ -16,7 +16,7 @@ export function build() {
   // A year that had closed when the files were last touched is left out: a phone need not carry last year's dates.
   const newest = all.map(C => C.meta.updated || '').sort().pop(); all = all.filter(C => C.terms[C.terms.length - 1].end >= newest || C === all[all.length - 1]);
   const make = n => {
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty Parents Space', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:Beatty key dates${n ? ', ' + lv([n]) : ''}`, 'X-WR-TIMEZONE:Asia/Singapore', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty for Parents', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:Beatty key dates${n ? ', ' + lv([n]) : ''}`, 'X-WR-TIMEZONE:Asia/Singapore', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
     for (const C of all) for (const ev of C.events) {
       if (n && ev.lv && ev.lv.length && !ev.lv.includes(n)) continue;
       const end = ev.e || ev.d, stamp = day(C.meta.updated || ev.d) + 'T000000Z';

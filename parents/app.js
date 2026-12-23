@@ -1,4 +1,4 @@
-/* Beatty Parents' Space. One content file in, one page out. No tracking. Sign in, where offered, is by Singpass and keeps no personal details. */
+/* Beatty for Parents. One content file in, one page out. No tracking. Sign in, where offered, is by Singpass and keeps no personal details. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -169,8 +169,8 @@ function mast(t) {
   const span = x => { const a = D(x.start), b = D(x.end); return `${MON[a.getMonth()]} to ${MON[b.getMonth()]}`; };
   return `<section class="mast"><div class="wrap mast-in">
     <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="128" height="183">
-    <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Parents' Space <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
-    <p class="pgline">${glyph('phone')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This space is for looking things up.</span></p>
+    <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Beatty for Parents <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
+    <p class="pgline">${glyph('phone')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This site is for looking things up.</span></p>
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${span(x)}</span></button>`).join('')}</div>
   </div></section>`;
 }
@@ -381,9 +381,9 @@ const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s
 /* A quick answer can carry a real recording (video), or steps that play as a short how to film. */
 const stepSay = l => { const p = String(l).split(' | '); return p[2] || p[1] || p[0]; };
 const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline muted loop preload="none"></video>${(k.steps || []).length ? `<details class="wftext"><summary>Read it as text</summary><ol>${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol></details>` : ''}`
-  : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
+  : k.film && window.WG ? WG.html('film', k.film) : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
 const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
-const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
+const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.film && window.WG ? WG.html('film', k.film) : ''}${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
 const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
@@ -410,7 +410,7 @@ function findBody() {
 const SUG = [['absence', 'clock'], ['Parents Gateway', 'phone'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
 function viewFind() {
   return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
-    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="A word is enough" aria-label="Search this space" value="${esc(S.q)}"></div></div>
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="A word is enough" aria-label="Search this site" value="${esc(S.q)}"></div></div>
     <div data-find>${findBody()}</div></div>`;
 }
 
@@ -469,7 +469,7 @@ function openLib(x) {
     : `<iframe src="${esc(src)}" title="${esc(x.title)}"></iframe>`;
   if (!body) return out();
   const v = $('#viewer'); v.className = 'k-' + x.kind;
-  v.innerHTML = `<div class="vbar"><button class="vback" data-act="closelib">Back to Parents' Space</button><b>${esc(x.title)}</b>${x.kind === 'pdf' ? `<a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a>` : ''}</div><div class="vbody">${body}</div>${x.note && x.kind !== 'app' ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
+  v.innerHTML = `<div class="vbar"><button class="vback" data-act="closelib">Back to Beatty for Parents</button><b>${esc(x.title)}</b>${x.kind === 'pdf' ? `<a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a>` : ''}</div><div class="vbody">${body}</div>${x.note && x.kind !== 'app' ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
   v.showModal(); if (!(history.state && history.state.viewer)) history.pushState({ viewer: true }, '');
 }
 
@@ -563,7 +563,7 @@ function sheet() {
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${L45(v)}</button>`).join('')}</div></div>
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
-    ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
+    ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this site to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
       : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
@@ -731,7 +731,7 @@ addEventListener('popstate', () => { const v = $('#viewer'); if (v.open && !(his
 /* ---------- the door, when the school limits the space to Beatty parents ---------- */
 function gate() {
   document.body.classList.add('gated');
-  $('[data-urgent-note]').textContent = SHELL.emergency; $('[data-build]').textContent = `Beatty Parents' Space ${SHELL.year}`;
+  $('[data-urgent-note]').textContent = SHELL.emergency; $('[data-build]').textContent = `Beatty for Parents ${SHELL.year}`;
   $('#main').innerHTML = `<section class="gate"><div class="gatecard rise"><p class="eyebrow">Beatty Secondary School</p><h1>A space for the parents of our Beattyians</h1>
     ${AUTH.in ? `<p>One last step, once only. Enter the parents' code from the message we sent through Parents Gateway.</p>
       <form data-joinform><label for="joinin">Parents' code</label><div class="codein"><input id="joinin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-1234" required><button class="btn solid">Enter</button></div><p class="err" role="alert"></p></form>
@@ -790,7 +790,7 @@ async function start() {
   setDay(on);
   if (store.get('big', false)) document.documentElement.classList.add('big');
   $('[data-urgent-note]').textContent = C.meta.emergency;
-  $('[data-build]').textContent = (okDay(C.meta.updated) ? `Updated ${D(C.meta.updated).getDate()} ${MONTH[D(C.meta.updated).getMonth()]} ${C.meta.updated.slice(0, 4)}` : `Beatty Parents' Space ${C.meta.year}`) + (P.has('draft') ? ' (draft preview)' : '');
+  $('[data-build]').textContent = (okDay(C.meta.updated) ? `Updated ${D(C.meta.updated).getDate()} ${MONTH[D(C.meta.updated).getMonth()]} ${C.meta.updated.slice(0, 4)}` : `Beatty for Parents ${C.meta.year}`) + (P.has('draft') ? ' (draft preview)' : '');
   if (!S.anon) { S.anon = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('anon', S.anon); }
   if (API && S.code) { try { const r = await api('sync&code=' + encodeURIComponent(S.code)); if ((r.state.t || 0) > store.get('t', 0)) adopt(r.state); } catch (e) { if (/could not find/.test(e.message)) { S.code = ''; store.set('code', ''); } } }
   if (posts().some(p => p.fresh) && store.get('lseen', '') !== nowIso) $('.tabs [data-tab=letters]').classList.add('dot');

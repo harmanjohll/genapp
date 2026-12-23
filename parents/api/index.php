@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 /*
- * Beatty Parents' Space: the server.
+ * Beatty for Parents: the server.
  * Plain PHP 8, no database and no libraries. Data is kept as JSON in api/data/.
  * Sign in is by Singpass where it is set up (see singpass.php). The server keeps only a keyed hash of the
  * Singpass identifier: no NRIC, no name, no contact details. Staff have roles; parents have saved choices.

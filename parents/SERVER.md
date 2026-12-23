@@ -1,4 +1,4 @@
-# The server for the Parents' Space
+# The server for Beatty for Parents
 
 [`api/index.php`](api/index.php) and, for Singpass, [`api/singpass.php`](api/singpass.php). Plain PHP 8.1 with openssl, no database, no libraries. It runs on ordinary shared hosting: upload the `parents/` folder and it works. Without it (GitHub Pages, for example) the space still runs as a static page, with choices kept on each device only.
 
