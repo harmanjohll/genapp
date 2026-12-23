@@ -42,5 +42,9 @@
  "calendar": {
   "src": "media/films/calendar.mp4",
   "s": 18
+ },
+ "learn": {
+  "src": "media/films/learn.mp4",
+  "s": 30
  }
 }

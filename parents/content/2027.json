@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.14",
+  "build": "1.16",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -1980,30 +1980,29 @@
    "title": "How a Beattyian learns",
    "short": "How a Beattyian learns",
    "for": "child",
-   "note": "Learning to learn: the rhythm of every lesson, the four habits we teach, and three questions that help at the study table.",
-   "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework habits map act ask rhythm feedback",
+   "note": "Learning to learn: one rhythm for every learning experience, the four habits we teach, and three questions that help at the study table.",
+   "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework habits map act ask rhythm feedback aim scrutinise know acknowledge connect test gift rise own watch make apply practise camp cca",
    "body": [
     "We want every Beattyian to be an Agile Learner: a young person who knows how to learn, and who can therefore keep learning long after school. This is taught, practised and reflected on. It is not left to chance.",
+    "This is for every learning experience, not only for academic subjects. A student learns in the same way in class, in CCA, at camp and at home.",
     "# Three pillars | bulb",
+    "{pillars}",
     "1. Acquisition | Taking in knowledge and skills well, with methods grounded in the science of learning and the good use of feedback.",
     "2. Application | Using what is learnt in real contexts, across subjects, on issues that matter locally and globally.",
     "3. Metacognition | Thinking about one's own thinking: reflecting, setting goals and adjusting. We use the GROW model for this.",
     "# The Beattyians' Learning Practice | loop",
-    "Every lesson asks three things of a student.",
-    "~ Prepare > Participate > Process",
+    "Every learning experience asks three things of a student: to prepare for it, to participate in it, and to process it afterwards.",
+    "Process leads back to Prepare. What a student takes from one match, one rehearsal or one lesson is what they bring to the next.",
     "# Four habits | star",
-    "Within that rhythm, we teach four habits. They can come in at any point, in any order.",
-    "MAP their learning | Make, apply and practise.",
-    "GROW their thinking | Gift yourself success, Rise above with small steps, Own your knowledge, Watch for what comes next.",
-    "ACT on feedback | Acknowledge, connect and test.",
-    "ASK good questions | Before, during and after the lesson.",
+    "Within that rhythm, we teach four habits. They can come in at any point, in any order, and each one goes round again.",
+    "{habits}",
     "# At the study table | ask",
     "You do not need to know the subject to help. These three questions follow the same practice.",
     "* Before: what do you already know about this, and what are you trying to find out?",
     "* During: where did you get stuck, and what did you try?",
     "* After: what would you do differently next time?"
    ],
-   "art": "cycle",
+   "art": "film:learn",
    "ico": "bulb"
   }
  ],
@@ -2674,7 +2673,121 @@
      ]
     }
    ]
-  }
+  },
+  "habits": [
+   {
+    "id": "GROW",
+    "what": "their thinking",
+    "steps": [
+     {
+      "w": "Gift yourself success",
+      "q": [
+       "What is one thing I understand from this learning experience?",
+       "How would I teach or explain this to a friend?"
+      ]
+     },
+     {
+      "w": "Rise above with small steps",
+      "q": [
+       "What is one thing I do not yet understand?",
+       "What will I do to improve?"
+      ]
+     },
+     {
+      "w": "Own your knowledge",
+      "q": [
+       "What is one real life example or application?",
+       "How have I taught or shared this with a friend or family?"
+      ]
+     },
+     {
+      "w": "Watch for what comes next",
+      "q": [
+       "What is coming up next?",
+       "What do I already know about it, or expect from it?"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ACT",
+    "what": "on feedback",
+    "steps": [
+     {
+      "w": "Acknowledge",
+      "q": [
+       "How do I feel about the feedback?",
+       "How might the feedback help me learn better?"
+      ]
+     },
+     {
+      "w": "Connect",
+      "q": [
+       "How does this connect with the success criteria, or with my goals?",
+       "How does this connect with previous feedback?"
+      ]
+     },
+     {
+      "w": "Test",
+      "q": [
+       "What habit do I need to adjust, and what is one thing I will do differently?",
+       "How will I know I am improving?"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "MAP",
+    "what": "their learning",
+    "steps": [
+     {
+      "w": "Make",
+      "q": [
+       "Make notes and concept maps, so that learning and thinking can be seen."
+      ]
+     },
+     {
+      "w": "Apply",
+      "q": [
+       "Use what is learnt somewhere new, and check how good the work is."
+      ]
+     },
+     {
+      "w": "Practise",
+      "q": [
+       "Make and apply again, in a wider range of situations."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ASK",
+    "what": "good questions",
+    "steps": [
+     {
+      "w": "Aim",
+      "q": [
+       "What am I really trying to find out?",
+       "What are my first ideas about this?"
+      ]
+     },
+     {
+      "w": "Scrutinise",
+      "q": [
+       "What data, information or evidence supports this?",
+       "What am I assuming, and what could disprove it?"
+      ]
+     },
+     {
+      "w": "Know more",
+      "q": [
+       "If this is true, what follows?",
+       "How might someone else see this?"
+      ]
+     }
+    ]
+   }
+  ]
  },
  "letters": [],
  "glossary": [

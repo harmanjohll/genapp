@@ -512,8 +512,6 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gart .slab{fill:#101c6e;stroke:#fff;stroke-width:2.5}.gart .ink{fill:none;stroke:#FFE200;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:ink 4s ease-in-out infinite}@keyframes ink{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
 .gart .pen{offset-path:path("M128 66c14-30 26 10 40-12s22 4 34-10 20 6 30-8");offset-rotate:0deg;animation:penmove 4s ease-in-out infinite}@keyframes penmove{0%{offset-distance:0%}70%,100%{offset-distance:100%}}
 .gart .pp{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}.gart .beat{fill:#EC3237;transform-box:fill-box;transform-origin:center;animation:beat 1.1s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.3)}36%{transform:scale(1)}54%{transform:scale(1.18)}}
-.gart .track{fill:none;stroke:rgba(255,226,0,.5);stroke-width:2;stroke-dasharray:.02 .03}.gart .node{fill:#000C53;stroke:#FFE200;stroke-width:2.5;animation:stoplit 6s linear infinite;animation-delay:calc(var(--i)*2s)}
-.gart .spin{transform-origin:180px 52px;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.guide .gsec[data-study],.gstat{opacity:1;transform:none;transition:none}.gico path{stroke-dashoffset:0}.gico,.gflow i,.gsteps::after,.gart *{animation:none!important}.gstat circle+circle{stroke-dashoffset:calc(100 - var(--p));transition:none}}
 @media print{.guide .gsec[data-study],.gstat{opacity:1;transform:none}.gico path{stroke-dashoffset:0}.gart{display:none}}
 
@@ -804,3 +802,26 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 @media(max-width:599px){.kinds{display:grid;align-items:stretch;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:2px 0 0}
 .kinds .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:6px 2px;border-radius:12px;font-size:.76rem;line-height:1.15;white-space:normal;text-align:center}.kinds .chip .gl{margin:0;width:18px;height:18px}.kinds .chip small{display:none}
 .cside .calsub{background:none;border:0;box-shadow:none;padding:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px}.cside .calsub p{font-size:0;margin:0}.cside .calsub .linkbtn{font-size:.86rem}.cside .calsub .btn{margin:0;padding:8px 13px;font-size:.86rem}.whole .cside .calsub{margin:0}}
+
+/* ---------- how a Beattyian learns: the four habits and the three pillars, drawn in learn.js ---------- */
+.whab{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;margin:12px 0 4px}
+.whtabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--soft)}
+.whtabs button{border:0;background:none;padding:10px 4px 9px;color:var(--navy);line-height:1.2;min-width:0}
+.whtabs b{display:block;font-size:1.05rem}.whtabs span{display:block;font-size:.78rem;color:var(--mute)}
+.whtabs [aria-selected=true]{background:var(--navy);color:var(--sun,#FFE200)}.whtabs [aria-selected=true] span{color:#fff}
+.whbody{display:grid;gap:4px 22px;padding:14px;align-items:center}
+.whpic{position:relative;height:auto;max-width:300px;width:100%;margin:auto}.whpic svg{display:block;width:100%;height:auto;overflow:visible}
+.whpic .wfpause{right:0;bottom:0;background:rgba(0,12,83,.72)}.whpic .wfpause.first{background:var(--navy);top:50%;bottom:auto;right:50%;translate:50% -50%}
+.whside ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}.whside li{margin:0;padding:0}
+.whside li button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:12px;padding:6px 8px;text-align:left;font-weight:700;color:var(--navy);min-height:44px;transition:background .3s}
+.whside li i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;transition:background .3s,color .3s}
+.whside [aria-current=true]{background:#FFF9CC}.whside [aria-current=true] i{background:var(--navy);color:#FFE200}
+.whq{display:grid;margin-top:8px;padding:10px 12px;border-left:4px solid #FFE200;background:var(--soft);border-radius:0 12px 12px 0}
+.whq>div{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .35s}.whq>.on{opacity:1;visibility:visible}.whq p{margin:0 0 4px!important}.whq p:last-child{margin:0!important}
+@media(min-width:620px){.whbody{grid-template-columns:minmax(0,300px) minmax(0,1fr);padding:18px 20px}}
+.wpil{height:auto;max-width:290px;margin:4px auto 10px}.wpil svg{display:block;width:100%;height:auto;overflow:visible}
+.wpil .pl{animation:pillin 7s ease-in-out infinite}.wpil .p0{--px:-26px;--py:-10px}.wpil .p1{--px:26px;--py:-10px}.wpil .p2{--px:0px;--py:24px}
+@keyframes pillin{0%,8%,100%{transform:translate(var(--px),var(--py))}38%,72%{transform:none}}
+@media(min-width:620px){.gbody:has(>.wg-pillars){display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:0 24px;align-items:center}}
+@media(prefers-reduced-motion:reduce){.wpil .pl{animation:none}.whside *,.whq>div{transition:none}}
+@media print{.whpic .wfpause{display:none}.whq{display:block}.whq>div{opacity:1;visibility:visible}}

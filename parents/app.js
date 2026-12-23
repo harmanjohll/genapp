@@ -477,7 +477,7 @@ function openLib(x) {
    A guide's body is a list of lines:  # Heading   |   1. Step | detail   |   Name | G1 G2 G3 | note
    * point   |   > a note that stands out   |   ~ First > Then > Last   |   [Label](address)   |   anything else is a paragraph. */
 const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), (g.lv && g.lv.length ? lvLabel(g.lv) : '') + (hasFilm(g) ? PLAY : ''));
-const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film|howto):/.test(l));
+const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film:|howto:|habits\})/.test(l));
 const PLAY = '<i class="playtag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>Film</i>';
 const tile = (tag, attrs, ico, title, sub, film) => `<${tag} class="gtile" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}</b>${sub || film ? `<small>${sub || ''}${film ? PLAY : ''}</small>` : ''}</span></${tag}>`;
 const guideTiles = () => `<div class="gtiles">${GUIDES().map(g => tile('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.short || g.title), (g.short || '').includes(lvLabel(g.lv)) ? '' : lvLabel(g.lv), hasFilm(g))).join('')}${tile('a', 'href="#heart"', 'bee', `${esc(FRAME)}, our theme`, '', false)}${LIB().map(x => tile('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.short || x.title), '', false)).join('')}</div>`;
