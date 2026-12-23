@@ -70,7 +70,7 @@ const walk = (v, path) => {
 };
 walk(C, '');
 // The walkthrough keeps the house style too, and the words it suggests must find something.
-for (const [, t] of readFileSync(root + 'walk.js', 'utf8').matchAll(/\b[hp]: '((?:[^'\\]|\\.)*)'/g)) { walk(t, 'walkthrough'); const w = /such as (\w+) or (\w+)/.exec(t); if (w) for (const x of w.slice(1)) ok(JSON.stringify([C.tasks, C.topics, C.guides || []]).toLowerCase().includes(x), `walkthrough: nothing here about ${x}`); }
+for (const [, t] of readFileSync(new URL('../walk.js', import.meta.url), 'utf8').matchAll(/\b[hp]: '((?:[^'\\]|\\.)*)'/g)) { walk(t, 'walkthrough'); const w = /such as (\w+) or (\w+)/.exec(t); if (w) for (const x of w.slice(1)) ok(JSON.stringify([C.tasks, C.topics, C.guides || []]).toLowerCase().includes(x), `walkthrough: nothing here about ${x}`); }
 if (bad.length) { console.log(`FAIL ${file}\n` + bad.join('\n')); fail = true; continue; }
 console.log(`PASS ${file}: ${C.events.length} dates, ${C.terms.length} terms, ${C.tasks.length} quick answers, ${C.topics.length} topics, ${C.voices.length} voices, ${C.library.length} library, ${guides.length} guides, ${letters.length} letters, ${(C.glossary || []).length} glossary, frame ${C.meta.frame}`);
 }

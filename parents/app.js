@@ -661,6 +661,7 @@ addEventListener('click', () => { tapped = Date.now(); }, true);
 addEventListener('scroll', () => { if (here !== null && here === (location.hash || '#term')) (left[here] = left[here] || {}).y = scrollY; }, { passive: true });
 function route() {
   const now = location.hash || '#term', moved = here !== null && here !== now, onward = !returning && Date.now() - tapped < 1500; returning = false; tapped = 0;
+  if (moved && $('#me').open) $('#me').close();
   if (moved) {
     (left[here] = left[here] || {}).open = $$('#main details[data-k]').map(d => [d.dataset.k, d.open]);
     if (onward) trail.push(here); else if (trail[trail.length - 1] === now) trail.pop(); else trail = [];
