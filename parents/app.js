@@ -91,7 +91,7 @@ function rel(ev) {
 }
 
 /* ---------- pieces ---------- */
-const glyph = n => window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
+const glyph = n => n === 'nexus' ? `<img class="nxm" src="assets/nexus-mark.svg${matchMedia('(prefers-reduced-motion:reduce)').matches ? '#still' : ''}" alt="">` : window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
 const sec = (i, title, sub, body, cls = '') =>
   `<section class="sec rise ${cls}" style="--i:${i}"><h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
 /* One accordion, used everywhere: an icon, a title, a line on what is inside. Its key keeps it open when the page is redrawn. */
@@ -524,7 +524,7 @@ function viewGuide() {
   if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#howto">Go to How to</a></p></div></div>`;
   const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
   const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
-  const head = `<div class="pagehead rise">${backLink()}<h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG && !/^film:/.test(g.art) ? WG.art(g.art) : ''}</div>${/^film:/.test(g.art || '') && window.WG ? WG.html('film', g.art.slice(5)) : ''}`;
+  const head = `<div class="pagehead rise">${backLink()}<h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG && !/^film:/.test(g.art) ? WG.art(g.art, g.artline) : ''}</div>${/^film:/.test(g.art || '') && window.WG ? WG.html('film', g.art.slice(5)) : ''}`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
     return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}

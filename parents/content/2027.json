@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.20",
+  "build": "1.21",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -1762,9 +1762,11 @@
    "short": "NEXUS@BTY",
    "for": "know",
    "note": "A 4/5 year journey that brings the world to our students: what every Beattyian does, and where NX301 and NX302 take selected Secondary 3 students.",
-   "keys": "nexus nx101 nx201 nx301 nx302 internationalisation industry attachment exchange overseas japan bali korea conference signature programme",
+   "keys": "nexus nx101 nx201 nx301 nx302 internationalisation industry attachment exchange overseas japan bali korea conference signature programme critical inquiry project stem playgrounds creative connections hosting timeline how long months compass logo adaptive thinkers agile learners active contributors",
    "body": [
     "Every Beattyian has latent gifts. Given the right opportunities and time, these grow into talents that can be shared with the community. NEXUS@BTY is how we make this belief real: a 4/5 year learning journey that connects every Beattyian to the world beyond the classroom.",
+    "# What NEXUS grows in your child | leaf",
+    "{grows}",
     "# Three conditions in every NEXUS experience | eye",
     "Students grow most when they learn alongside, and receive feedback from, communities beyond school.",
     "1. An authentic audience | Students present their work to people who care about the outcome: industry professionals, international peers, local communities and parents.",
@@ -1772,24 +1774,29 @@
     "3. Contextual stretch | Every module places students in a setting that asks more of them than the classroom can.",
     "# Secondary 1: NX101 Critical Cornerstones | search",
     "For all students.",
-    "An inquiry project that spans Geography, Mathematics and Applied Learning. Students learn to ask good questions, evaluate evidence and communicate findings with confidence.",
+    "The Critical Inquiry Project spans Geography, Mathematics and Applied Learning. Students learn to ask good questions, evaluate evidence and communicate findings with confidence.",
     "# Secondary 2: NX201 Constructive Curiosities | bulb",
     "For all students.",
-    "Students build design thinking and computational thinking as they explore Mathematics, the Sciences, Aesthetics and Artificial Intelligence, with a focus on generative AI.",
-    "# Secondary 3: NX301 Internationalisation | globe",
-    "For selected students. Inquiry anchored in a discipline, carried out with international partners through exchanges.",
+    "In our STEM Playgrounds, students build design thinking and computational thinking as they explore Mathematics, the Sciences, Aesthetics and Artificial Intelligence, with a focus on generative AI.",
+    "# Secondary 3: Creative Connections | clock",
+    "For selected students, who take NX301, an international exchange, or NX302, an industry attachment.",
+    "~ Work on a project for about 7 months > Within it, time away, hosting, or with the industry > Project completed by the end of the year > Conference in the first week of January the following year",
+    "The time spent overseas, hosting our partners here, or at the workplace is only a part of the work, and varies from one project to the next.",
+    "= 2 in 3 | Secondary 3 students on an exchange, an attachment or both | 65",
+    "> How students are selected for NX301 and NX302, and this year's dates, reach Secondary 3 parents through Parents Gateway.",
+    "[Read the NX301 and NX302 Modules Handbook](https://isomer-user-content.by.gov.sg/657/3748ddf3-c325-4d8b-9644-3709489600fd/NEXUS@BTY%202026_NX%20301%20and%20302%20Modules%20Handbook.pdf)",
+    "# NX301 Internationalisation | globe",
+    "Inquiry anchored in a discipline, carried out with international partners through exchanges.",
     "{globe}",
     "= 8 | exchanges, in 7 places",
     "= Up to 124 | Secondary 3 students each year | 48",
-    "# Secondary 3: NX302 Industry Attachment | pin",
-    "For selected students. They work on real projects as contributors, mentored over months by professionals.",
+    "# NX302 Industry Attachment | pin",
+    "Students work on real projects as contributors, mentored over months by professionals.",
     "{sgmap}",
     "= 6 | partners across Singapore",
     "= 40 to 50 | Secondary 3 students each year | 17",
-    "[Read the NX301 and NX302 Modules Handbook](https://isomer-user-content.by.gov.sg/657/3748ddf3-c325-4d8b-9644-3709489600fd/NEXUS@BTY%202026_NX%20301%20and%20302%20Modules%20Handbook.pdf)",
-    "> How students are selected for NX301 and NX302, and this year's dates, reach Secondary 3 parents through Parents Gateway.",
-    "# Secondary 4/5: the NEXUS@BTY Conference | stage",
-    "The journey culminates in a showcase for the whole school each January. Students present their work to teachers, parents, peers, industry partners and international guests.",
+    "# The NEXUS@BTY Conference | stage",
+    "The journey culminates in a showcase for the whole school, in the first week of January. Students who took NX301 or NX302 the year before, and are now in Secondary 4, present their work to teachers, parents, peers, industry partners and international guests.",
     "# Making growth visible | trophy",
     "NEXUS assesses both the work students produce and the dispositions they show along the way. Students also reflect regularly on their own progress, so growth is visible to them, not just to their teachers.",
     "* Certificates of Distinction, Merit and Participation",
@@ -1800,8 +1807,9 @@
     "* What did you try that did not work? What did you change?",
     "* Where did two subjects meet in a way you did not expect?"
    ],
-   "art": "world",
-   "ico": "globe"
+   "art": "nexus",
+   "ico": "nexus",
+   "artline": "Nexus: a connection, or a series of connections, linking two or more things; a central or focal point."
   },
   {
    "id": "fouryears",
@@ -1827,12 +1835,12 @@
     "We hope for a confident leader who cares for others and contributes actively to the community.",
     "1. Values in Action | As a class, students identify an area of concern, then plan and carry out a project to address it.",
     "2. Education and Career Guidance | Exploring and planning: learning journeys to institutions of higher learning and industries, and the Work Attachment Programme.",
-    "3. NEXUS@BTY | For selected students, NX301 Internationalisation or NX302 Industry Attachment.",
+    "3. NEXUS@BTY | For selected students, NX301 Internationalisation or NX302 Industry Attachment, over about 7 months.",
     "# Secondary 4/5: Embracing national and global challenges | globe",
     "We hope for a global citizen who is a leader with integrity, rooted to Singapore.",
     "1. Values in Action | Reflecting on and responding to the needs of the national and global community.",
     "2. Education and Career Guidance | Planning and deciding on post secondary education: ECG Day, talks and workshops on Early Admissions, polytechnic open house visits and interviewing skills.",
-    "3. NEXUS@BTY | The NEXUS@BTY Conference each January.",
+    "3. NEXUS@BTY | The NEXUS@BTY Conference, in the first week of January, where students present the work they began in Secondary 3.",
     "# How character is taught | heart",
     "Character and Citizenship Education has curriculum time every Wednesday and on some Thursdays, one hour a lesson. Our model is Head, Heart and Hand: we teach the values, engage the will to do right, and give our students the chance to practise.",
     "~ Head: know > Heart: care > Hand: act",
@@ -2037,7 +2045,7 @@
     "code": "NX301 · Japan",
     "name": "Science Research Exchange, Mihara",
     "what": "Research in the sciences with our partner school in Mihara, Hiroshima.",
-    "who": "10 to 12 Secondary 3 students, for a week",
+    "who": "10 to 12 Secondary 3 students",
     "lat": 34.4,
     "lon": 133.08,
     "col": "#EC5A5F"
@@ -2047,7 +2055,7 @@
     "code": "NX301 · Japan",
     "name": "Science and Mathematics Research Exchange, Mutsuzawa",
     "what": "Research in science and mathematics with Mutsuzawa High School.",
-    "who": "10 to 12 Secondary 3 students, for a week",
+    "who": "10 to 12 Secondary 3 students",
     "lat": 35.43,
     "lon": 140.32,
     "col": "#B5D334"
@@ -2057,7 +2065,7 @@
     "code": "NX301 · South Korea",
     "name": "A.I. Research Exchange",
     "what": "Research in artificial intelligence with middle schools in South Korea.",
-    "who": "8 to 10 Secondary 3 students, for a week",
+    "who": "8 to 10 Secondary 3 students",
     "lat": 37.56,
     "lon": 126.97,
     "col": "#D64FA0"
@@ -2067,7 +2075,7 @@
     "code": "NX301 · New Zealand",
     "name": "Leadership in Sustainability",
     "what": "Leadership in sustainability, with Aorere College.",
-    "who": "8 to 10 Secondary 3 students, for a week",
+    "who": "8 to 10 Secondary 3 students",
     "lat": -36.98,
     "lon": 174.85,
     "col": "#2BB3A8"
@@ -2077,7 +2085,7 @@
     "code": "NX301 · Indonesia",
     "name": "Geographical Investigation, Bali",
     "what": "Our geographers read a real volcanic landscape.",
-    "who": "All Secondary 3 Geography students, for a week",
+    "who": "All Secondary 3 Geography students",
     "lat": -8.67,
     "lon": 115.22,
     "col": "#F28C28"
@@ -2087,7 +2095,7 @@
     "code": "NX301 · Indonesia",
     "name": "Reimagining Shakespeare, Bali",
     "what": "A literature immersion across cultures.",
-    "who": "All Secondary 3 Literature students, for a week",
+    "who": "All Secondary 3 Literature students",
     "lat": -8.3,
     "lon": 115.6,
     "col": "#FFB36B"
@@ -2097,7 +2105,7 @@
     "code": "NX301 · Vietnam",
     "name": "Ecostewardship Exchange",
     "what": "Caring for the environment, learnt alongside partners in Hanoi.",
-    "who": "16 to 20 Secondary 3 students, for a week",
+    "who": "16 to 20 Secondary 3 students",
     "lat": 21.03,
     "lon": 105.85,
     "col": "#8E7CFF"
@@ -2126,8 +2134,7 @@
     "head": [
      175,
      110
-    ],
-    "who": "Secondary 3 students, over 7 to 8 months"
+    ]
    },
    {
     "short": "A*STAR",
@@ -2140,8 +2147,7 @@
     "head": [
      372,
      575
-    ],
-    "who": "Secondary 3 students, over 7 to 8 months"
+    ]
    },
    {
     "short": "Pacific International Lines",
@@ -2155,8 +2161,7 @@
      640,
      590
     ],
-    "pin": "PIL",
-    "who": "Secondary 3 students, over 7 to 8 months"
+    "pin": "PIL"
    },
    {
     "short": "Berita Harian",
@@ -2173,8 +2178,7 @@
     "nudge": [
      7,
      -5
-    ],
-    "who": "Secondary 3 students, over 7 to 8 months"
+    ]
    },
    {
     "short": "Tamil Murasu",
@@ -2191,8 +2195,7 @@
     "nudge": [
      7,
      6
-    ],
-    "who": "Secondary 3 students, over 7 to 8 months"
+    ]
    },
    {
     "short": "ITE College Central",
@@ -2206,8 +2209,7 @@
      680,
      105
     ],
-    "pin": "ITE Central",
-    "who": "Secondary 3 students, over 7 to 8 months"
+    "pin": "ITE Central"
    }
   ],
   "pick": {
@@ -2882,6 +2884,26 @@
      "Now, your own breathing | Let it be as it is"
     ]
    }
+  ],
+  "grows": [
+   {
+    "id": "think",
+    "name": "Adaptive Thinkers",
+    "be": "To be critical, creative and user centric thinkers.",
+    "become": "To become discerning decision makers, inventive problem solvers and empathetic communicators."
+   },
+   {
+    "id": "learn",
+    "name": "Agile Learners",
+    "be": "To learn how to learn, how to live, and how to love.",
+    "become": "To become joyful explorers, purposeful navigators and reflective knowledge builders."
+   },
+   {
+    "id": "give",
+    "name": "Active Contributors",
+    "be": "To be driven, to serve and to add value.",
+    "become": "To become impactful changemakers, compassionate connectors and community builders."
+   }
   ]
  },
  "letters": [],
@@ -2963,12 +2985,12 @@
   },
   {
    "t": "NX301",
-   "m": "Internationalisation, a NEXUS@BTY module for selected Secondary 3 students: inquiry anchored in a discipline, carried out with international partners through exchanges.",
+   "m": "Internationalisation, a NEXUS@BTY module for selected Secondary 3 students: inquiry anchored in a discipline, carried out with international partners through exchanges. The work lasts for about 7 months, and is presented at the NEXUS@BTY Conference the following January.",
    "k": "nexus exchange overseas"
   },
   {
    "t": "NX302",
-   "m": "Industry Attachment, a NEXUS@BTY module for selected Secondary 3 students: they work on real projects, mentored over months by professionals.",
+   "m": "Industry Attachment, a NEXUS@BTY module for selected Secondary 3 students: they work on real projects, mentored over months by professionals. The work lasts for about 7 months, and is presented at the NEXUS@BTY Conference the following January.",
    "k": "nexus attachment industry"
   },
   {

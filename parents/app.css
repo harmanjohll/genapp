@@ -840,3 +840,11 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 @media(min-width:620px){.gbody:has(>.wg-pillars){display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:0 24px;align-items:center}}
 @media(prefers-reduced-motion:reduce){.wpil .pl{animation:none}.whside *,.whq>div{transition:none}}
 @media print{.whpic .wfpause{display:none}.whq{display:block}.whq>div{opacity:1;visibility:visible}}
+
+/* NEXUS@BTY: the compass, and what it grows */
+.gart.nexus{display:grid;justify-items:center;padding:14px 18px 18px;color:#fff;text-align:center}.gart.nexus img{width:min(300px,80%);height:auto;display:block}.gart.nexus p{margin:6px 0 0;font-style:italic;font-size:.95rem;line-height:1.45;max-width:34ch;color:#e6e9ff}
+@media(min-width:700px){.gart.nexus{grid-template-columns:auto 1fr;align-items:center;gap:26px;text-align:left;padding:18px 30px}.gart.nexus img{width:270px}.gart.nexus p{font-size:1.15rem;margin:0}}
+.fi:has(.nxm){padding:0;overflow:hidden;background:#000C53}.nxm{width:100%;height:100%;display:block}
+.wgrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:18px;position:relative}.wgrows li{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:start;margin:0;padding:0}.wgrows li{position:relative}.wgrows li::before{content:none}.wgrows li:not(:last-child)::before{content:"";position:absolute;left:33px;top:66px;bottom:-20px;width:3px;height:auto;background:#BBD5EC;border-radius:0;box-shadow:none;transform:none}.wgrows span{width:68px;height:68px;border-radius:50%;background:#ECEAF0;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 3px 8px rgba(0,12,83,.18);animation:growlit 6s ease-in-out calc(var(--i)*2s) infinite}@keyframes growlit{0%,34%,100%{background:#ECEAF0;box-shadow:0 3px 8px rgba(0,12,83,.18)}8%,24%{background:#FFF3A0;box-shadow:0 0 0 4px #FFE200}}.wgrows svg{width:50px;height:54px;fill:#000C53}
+.wgrows h4{margin:2px 0 3px;font-family:var(--serif);font-size:1.12rem;color:#000C53}.wgrows p{margin:0;line-height:1.45}.wgrows .to{color:#B3202B;margin-top:3px}
+@media(prefers-reduced-motion:reduce){.wgrows span{animation:none}}

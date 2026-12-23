@@ -37,8 +37,9 @@ guides.forEach((g, i) => {
     ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices|letters|howto)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
   ok(!g.lv || g.lv.every(n => n >= 1 && n <= 5), `guide ${g.id}: levels`);
   (g.body || []).forEach(l => { const m = l.match(/^\{([a-z]+)(?::([a-z0-9]+))?\}$/); if (!m) return; const S = C.sets || {};
-    ok(['pick', 'options', 'mix', 'globe', 'sgmap', 'film', 'howto', 'habits', 'pillars', 'tunein'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`); ok(m[1] !== 'film' || FILMS.includes(m[2]), `guide ${g.id}: no such film, ${l}`); ok(m[1] !== 'howto' || C.tasks.some(t => t.id === m[2] && (t.steps || []).length), `guide ${g.id}: no quick answer with steps, ${l}`);
+    ok(['pick', 'options', 'mix', 'globe', 'sgmap', 'film', 'howto', 'habits', 'pillars', 'tunein', 'grows'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`); ok(m[1] !== 'film' || FILMS.includes(m[2]), `guide ${g.id}: no such film, ${l}`); ok(m[1] !== 'howto' || C.tasks.some(t => t.id === m[2] && (t.steps || []).length), `guide ${g.id}: no quick answer with steps, ${l}`);
     ok(m[1] !== 'pick' || (S.pick && S.pick[m[2]]), `guide ${g.id}: nothing to pick from, ${l}`); ok(m[1] !== 'options' || S.options, `guide ${g.id}: no baskets`);
+    ok(m[1] !== 'grows' || ((S.grows || []).length === 3 && S.grows.every(x => ['think', 'learn', 'give'].includes(x.id) && x.name && x.be && x.become)), `guide ${g.id}: nothing in sets.grows`);
     ok(m[1] !== 'habits' || ((S.habits || []).length === 4 && S.habits.every(h => h.steps.length === { GROW: 4, ACT: 3, MAP: 3, ASK: 3 }[h.id] && h.steps.every(s => s.w && s.q.length))), `guide ${g.id}: the drawings need GROW with four steps, and ACT, MAP and ASK with three`);
     ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
