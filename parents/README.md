@@ -62,6 +62,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.21 | 23 December 2026 | NEXUS@BTY carries its own logo, the compass, traced from the school's slide (`assets/nexus.svg`, and `nexus-mark.svg` for small places); its needle swings and settles. The guide now says what NEXUS grows (`{grows}`, words in `sets.grows`) and how the NX301 and NX302 year runs: about 7 months of work, projects completed by the end of the year, the conference in the first week of January. The lengths given in 1.19 are withdrawn, because the time away varies |
 | 1.20 | 23 December 2026 | Tuning in, four ways in one player: box breathing, grounding, tense and release (progressive muscle relaxation) and listening. A seated figure does each move, and we lean in to the part that works. The theme emblem moves wherever it appears, with a button to pause it |
 | 1.19 | 23 December 2026 | The globe and the Singapore map, redrawn in the look of the Open House show: a gold world with real relief on a navy sea, a coloured route for each exchange, names on leader lines. The view leans in to each place, and both tour their places until a parent taps. Exchanges say a week and attachments 7 to 8 months, as the show does |
 | 1.18 | 23 December 2026 | Three short clips, about fifteen seconds each, drawn in `clips.js`: who to speak to, phones and lockers, hurtful behaviour. A quick answer or a topic can now carry `film`, the name of a film to show above its words |
