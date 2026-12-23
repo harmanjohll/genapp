@@ -234,6 +234,14 @@
         { at: 51.5, cap: "For English Language, different students move up. The level is set subject by subject.", sub: "English: different students move up." },
         { at: 62, cap: "And they come back together again, as one form class.", sub: "And back together, as one form class." }
       ] },
+    learn: { title: 'The rhythm of learning', set: () => LEARN.film(), clock: { draw: (el, t) => LEARN.draw(el, t), end: 29.5 },
+      steps: [
+        { at: 0, cap: "Learning at Beatty has a rhythm: prepare, participate and process.", sub: "Prepare, participate, process." },
+        { at: 4.5, cap: "Process leads back to Prepare, so each turn feeds the next.", sub: "Process leads back to Prepare, and round again." },
+        { at: 9, cap: "Four habits help along the way, at any point and in any order: MAP, GROW, ACT and ASK.", sub: "Four habits help, at any point, in any order." },
+        { at: 15, cap: "The rhythm is the same in class, in CCA, at camp and at home. It is for every learning experience, not only for academic lessons.", sub: "In class, in CCA, at camp, at home: every learning experience." },
+        { at: 24, cap: "Turn after turn, routines become habits.", sub: "Turn after turn, routines become habits." }
+      ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
         + YRX.map((x, y) => actor('c' + y, 'fa fyear', 'Sec ' + (y > 2 ? '4/5' : y + 1), `left:${x}%;top:93%`)).join('')
@@ -484,8 +492,7 @@
     stairs: () => `${[0, 1, 2, 3].map(i => `<rect class="bar step" x="${60 + i * 62}" y="${74 - i * 17}" width="62" height="${18 + i * 17}" style="--i:${i}"/><text x="${91 + i * 62}" y="${88 - i * 17 + (i * 17) / 2}" text-anchor="middle">Sec ${i > 2 ? '4/5' : i + 1}</text>`).join('')}<g class="climb">${bee(0, 0)}</g>`,
     play: () => `<circle class="bounce" cx="80" cy="30" r="13"/><path class="shade" d="M62 92h36"/><g class="sway"><path class="note" d="M170 78V34l34-8v42"/><circle class="nh" cx="162" cy="78" r="8"/><circle class="nh" cx="196" cy="68" r="8"/></g><path class="pole" d="M270 92V18"/><path class="wave" d="M270 20c18-10 28 10 48 0v30c-20 10-30-10-48 0z"/>`,
     tablet: () => `<rect class="slab" x="110" y="14" width="140" height="74" rx="9"/><path class="ink" d="M128 66c14-30 26 10 40-12s22 4 34-10 20 6 30-8" pathLength="1"/><g class="pen"><path d="M0 0l8-20 6 2-8 20z" fill="#FFE200"/></g>`,
-    care: () => `<circle class="pp" cx="140" cy="40" r="11"/><path class="pp" d="M120 86a20 20 0 0 1 40 0"/><circle class="pp" cx="222" cy="46" r="8"/><path class="pp" d="M207 86a15 15 0 0 1 30 0"/><path class="beat" d="M181 44s-11-7-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 8-11 15-11 15z"/>`,
-    cycle: () => `<circle class="track" cx="180" cy="52" r="36" pathLength="1"/>${['Prepare', 'Participate', 'Process'].map((t, i) => { const a = (-90 + i * 120) * Math.PI / 180, x = 180 + 36 * Math.cos(a), y = 52 + 36 * Math.sin(a); return `<circle class="node" cx="${x}" cy="${y}" r="8" style="--i:${i}"/><text x="${x + (i === 0 ? 0 : i === 1 ? 50 : -50)}" y="${y + (i === 0 ? -14 : 4)}" text-anchor="middle">${t}</text>`; }).join('')}<g class="spin">${bee(180, 16)}</g>`
+    care: () => `<circle class="pp" cx="140" cy="40" r="11"/><path class="pp" d="M120 86a20 20 0 0 1 40 0"/><circle class="pp" cx="222" cy="46" r="8"/><path class="pp" d="M207 86a15 15 0 0 1 30 0"/><path class="beat" d="M181 44s-11-7-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 8-11 15-11 15z"/>`
   };
   const art = n => ART[n] ? `<div class="gart a-${n}" aria-hidden="true"><svg viewBox="0 0 360 100" preserveAspectRatio="xMidYMid meet">${ART[n]()}</svg></div>` : '';
 
@@ -509,7 +516,10 @@
     live.push(() => { io.disconnect(); timers.forEach(t => clearInterval(t)); });
   }
 
-  const KINDS = { pick, options, mix, globe, sgmap, film, howto };
+  /* The four habits and the three pillars, drawn in learn.js */
+  function habits(el) { const list = sets().habits || []; if (list.length) LEARN.habits(el, { list, E, live: f => live.push(f), may: () => allowed, allow }); }
+  function pillars(el) { el.innerHTML = LEARN.pillars(); }
+  const KINDS = { pick, options, mix, globe, sgmap, film, howto, habits, pillars };
   window.WG = {
     html: (name, key) => KINDS[name] ? `<div class="wg wg-${name}" data-wg="${name}" data-key="${E(key || '')}"></div>` : '',
     icon, path: n => IC[n] || '', art, film: getFilm, dur, sub,

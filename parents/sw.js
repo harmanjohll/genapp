@@ -1,6 +1,6 @@
 /* Beatty Parents' Space: keeps the last guide readable with no signal. */
-const CACHE = 'bps-1.15';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'stories.js', 'widgets.js', 'assets/footer-band.jpg', 'assets/crest.png', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'bps-1.16';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'stories.js', 'learn.js', 'widgets.js', 'assets/footer-band.jpg', 'assets/crest.png', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
