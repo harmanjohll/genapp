@@ -59,6 +59,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.15 | 23 December 2026 | The two drawn stories, absence and the learning device, are redrawn: fuller faces, clothes and rooms, with light and shade. No pointing hand anywhere: a soft dot and a ring show where to tap, because a single drawn finger can be misread |
 | 1.14 | 23 December 2026 | A guide is never hidden by the level a parent has chosen: the level now labels it (the Full SBB guide used to vanish for anyone who had chosen a level other than Sec 1). The moving classes stand at the top of the Full SBB guide. How to opens with the guides as tiles, with a Film mark, and the quick answers beneath. Sec 4 and Sec 5 are one choice and one label, Sec 4/5. Back returns to the page a parent came from, as they left it; Paths and the slides open inside the space, with a button back, and the phone's own Back closes them |
 | 1.13 | 22 December 2026 | The first assembly talk is cut to under five minutes: seven slides, with the words to say in the notes (N). Three slides are kept as spares and come back with S |
 | 1.12 | 22 December 2026 | Explore, Aspire, Connect and Hope are written in full, each with one thing to try at home and its DREAM value; the assembly slides carry the same five questions |
