@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.18",
+  "build": "1.20",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -284,7 +284,7 @@
    ],
    "home": [
     {
-     "type": "breathing"
+     "type": "tunein"
     },
     {
      "type": "study"
@@ -318,6 +318,9 @@
     {
      "type": "sss",
      "swap": "Replace with constructive thoughts"
+    },
+    {
+     "type": "tunein"
     },
     {
      "type": "study"
@@ -354,7 +357,7 @@
      "swap": "Choose a better response"
     },
     {
-     "type": "breathing"
+     "type": "tunein"
     },
     {
      "type": "study"
@@ -387,10 +390,7 @@
    "actions": [],
    "home": [
     {
-     "type": "grounding"
-    },
-    {
-     "type": "breathing"
+     "type": "tunein"
     }
    ],
    "ask": [
@@ -2025,7 +2025,11 @@
    "kx": 2050,
    "y0": 85,
    "lat0": 1.468,
-   "ky": 2078
+   "ky": 2078,
+   "home": [
+    425,
+    225
+   ]
   },
   "exchanges": [
    {
@@ -2033,7 +2037,7 @@
     "code": "NX301 · Japan",
     "name": "Science Research Exchange, Mihara",
     "what": "Research in the sciences with our partner school in Mihara, Hiroshima.",
-    "who": "10 to 12 Secondary 3 students",
+    "who": "10 to 12 Secondary 3 students, for a week",
     "lat": 34.4,
     "lon": 133.08,
     "col": "#EC5A5F"
@@ -2043,7 +2047,7 @@
     "code": "NX301 · Japan",
     "name": "Science and Mathematics Research Exchange, Mutsuzawa",
     "what": "Research in science and mathematics with Mutsuzawa High School.",
-    "who": "10 to 12 Secondary 3 students",
+    "who": "10 to 12 Secondary 3 students, for a week",
     "lat": 35.43,
     "lon": 140.32,
     "col": "#B5D334"
@@ -2053,7 +2057,7 @@
     "code": "NX301 · South Korea",
     "name": "A.I. Research Exchange",
     "what": "Research in artificial intelligence with middle schools in South Korea.",
-    "who": "8 to 10 Secondary 3 students",
+    "who": "8 to 10 Secondary 3 students, for a week",
     "lat": 37.56,
     "lon": 126.97,
     "col": "#D64FA0"
@@ -2063,7 +2067,7 @@
     "code": "NX301 · New Zealand",
     "name": "Leadership in Sustainability",
     "what": "Leadership in sustainability, with Aorere College.",
-    "who": "8 to 10 Secondary 3 students",
+    "who": "8 to 10 Secondary 3 students, for a week",
     "lat": -36.98,
     "lon": 174.85,
     "col": "#2BB3A8"
@@ -2073,7 +2077,7 @@
     "code": "NX301 · Indonesia",
     "name": "Geographical Investigation, Bali",
     "what": "Our geographers read a real volcanic landscape.",
-    "who": "All Secondary 3 Geography students",
+    "who": "All Secondary 3 Geography students, for a week",
     "lat": -8.67,
     "lon": 115.22,
     "col": "#F28C28"
@@ -2083,7 +2087,7 @@
     "code": "NX301 · Indonesia",
     "name": "Reimagining Shakespeare, Bali",
     "what": "A literature immersion across cultures.",
-    "who": "All Secondary 3 Literature students",
+    "who": "All Secondary 3 Literature students, for a week",
     "lat": -8.3,
     "lon": 115.6,
     "col": "#FFB36B"
@@ -2093,7 +2097,7 @@
     "code": "NX301 · Vietnam",
     "name": "Ecostewardship Exchange",
     "what": "Caring for the environment, learnt alongside partners in Hanoi.",
-    "who": "16 to 20 Secondary 3 students",
+    "who": "16 to 20 Secondary 3 students, for a week",
     "lat": 21.03,
     "lon": 105.85,
     "col": "#8E7CFF"
@@ -2106,7 +2110,8 @@
     "who": "12 to 20 Secondary 3 students",
     "lat": 59.43,
     "lon": 24.75,
-    "col": "#7FD3F7"
+    "col": "#7FD3F7",
+    "online": true
    }
   ],
   "attachments": [
@@ -2114,28 +2119,44 @@
     "short": "Rockwell Automation",
     "kind": "NX302 · Industry",
     "name": "Rockwell Automation",
-    "what": "An attachment with a global industrial automation company, in Tuas.",
+    "what": "A head start in industrial automation, in Tuas: cybersecurity, digital twins and sustainability.",
     "lat": 1.342,
     "lon": 103.642,
-    "col": "#FFE200"
+    "col": "#FFE200",
+    "head": [
+     175,
+     110
+    ],
+    "who": "Secondary 3 students, over 7 to 8 months"
    },
    {
     "short": "A*STAR",
     "kind": "NX302 · Research",
     "name": "A*STAR",
-    "what": "An attachment in a research laboratory.",
+    "what": "Research, alongside the scientists of A*STAR.",
     "lat": 1.2991,
     "lon": 103.7877,
-    "col": "#7FD3F7"
+    "col": "#7FD3F7",
+    "head": [
+     372,
+     575
+    ],
+    "who": "Secondary 3 students, over 7 to 8 months"
    },
    {
     "short": "Pacific International Lines",
     "kind": "NX302 · Maritime",
     "name": "Pacific International Lines",
-    "what": "An attachment with the shipping line.",
+    "what": "How the world trades: logistics, materials and corporate communications, with the shipping line.",
     "lat": 1.279,
     "lon": 103.8478,
-    "col": "#F5F0E8"
+    "col": "#F5F0E8",
+    "head": [
+     640,
+     590
+    ],
+    "pin": "PIL",
+    "who": "Secondary 3 students, over 7 to 8 months"
    },
    {
     "short": "Berita Harian",
@@ -2145,8 +2166,15 @@
     "lat": 1.3393,
     "lon": 103.8525,
     "col": "#EC3237",
-    "dx": 2.4,
-    "dy": -2.2
+    "head": [
+     850,
+     250
+    ],
+    "nudge": [
+     7,
+     -5
+    ],
+    "who": "Secondary 3 students, over 7 to 8 months"
    },
    {
     "short": "Tamil Murasu",
@@ -2156,17 +2184,30 @@
     "lat": 1.3393,
     "lon": 103.8525,
     "col": "#A77BEA",
-    "dx": 2.4,
-    "dy": 2.6
+    "head": [
+     850,
+     440
+    ],
+    "nudge": [
+     7,
+     6
+    ],
+    "who": "Secondary 3 students, over 7 to 8 months"
    },
    {
     "short": "ITE College Central",
     "kind": "NX302 · Engineering",
     "name": "ITE College Central",
-    "what": "An attachment in mechatronics.",
+    "what": "Electrical engineering, hands on, in Ang Mo Kio.",
     "lat": 1.3775,
     "lon": 103.8564,
-    "col": "#2BB3A8"
+    "col": "#2BB3A8",
+    "head": [
+     680,
+     105
+    ],
+    "pin": "ITE Central",
+    "who": "Secondary 3 students, over 7 to 8 months"
    }
   ],
   "pick": {
@@ -2790,6 +2831,55 @@
        "How might someone else see this?"
       ]
      }
+    ]
+   }
+  ],
+  "tunein": [
+   {
+    "id": "box",
+    "name": "Box breathing",
+    "ico": "wind",
+    "note": "Four counts in, hold, out, hold",
+    "keys": "breathe breathing"
+   },
+   {
+    "id": "grounding",
+    "name": "Grounding",
+    "ico": "eye",
+    "note": "4, 3, 2, 1: a quiet way to settle and refocus",
+    "keys": "senses",
+    "steps": [
+     "4 | things you can see",
+     "3 | things you can feel",
+     "2 | things you can smell",
+     "1 | thing you can taste"
+    ]
+   },
+   {
+    "id": "pmr",
+    "name": "Tense and release",
+    "ico": "people",
+    "note": "Progressive muscle relaxation, or PMR",
+    "keys": "pmr progressive muscle relaxation tension body",
+    "care": "Tense gently, and never to the point of pain. Skip any part that is sore or injured.",
+    "steps": [
+     "Hands | Make two tight fists | Let your fingers open",
+     "Shoulders | Lift your shoulders to your ears | Let your shoulders drop",
+     "Face | Scrunch up your whole face | Let your face go soft",
+     "Tummy | Pull your tummy in | Let your tummy go loose",
+     "Legs | Lift your feet and tighten your legs | Let your feet rest on the floor"
+    ]
+   },
+   {
+    "id": "listen",
+    "name": "Listening",
+    "ico": "chat",
+    "note": "Under a minute, with your eyes closed",
+    "keys": "mindful sounds quiet",
+    "steps": [
+     "Listen for a sound far away | Close your eyes. Let the sound come to you",
+     "Now, a sound close by | There is no need to name it",
+     "Now, your own breathing | Let it be as it is"
     ]
    }
   ]

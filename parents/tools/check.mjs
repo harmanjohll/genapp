@@ -37,12 +37,14 @@ guides.forEach((g, i) => {
     ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices|letters|howto)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });
   ok(!g.lv || g.lv.every(n => n >= 1 && n <= 5), `guide ${g.id}: levels`);
   (g.body || []).forEach(l => { const m = l.match(/^\{([a-z]+)(?::([a-z0-9]+))?\}$/); if (!m) return; const S = C.sets || {};
-    ok(['pick', 'options', 'mix', 'globe', 'sgmap', 'film', 'howto', 'habits', 'pillars'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`); ok(m[1] !== 'film' || FILMS.includes(m[2]), `guide ${g.id}: no such film, ${l}`); ok(m[1] !== 'howto' || C.tasks.some(t => t.id === m[2] && (t.steps || []).length), `guide ${g.id}: no quick answer with steps, ${l}`);
+    ok(['pick', 'options', 'mix', 'globe', 'sgmap', 'film', 'howto', 'habits', 'pillars', 'tunein'].includes(m[1]), `guide ${g.id}: no such moving part, ${l}`); ok(m[1] !== 'film' || FILMS.includes(m[2]), `guide ${g.id}: no such film, ${l}`); ok(m[1] !== 'howto' || C.tasks.some(t => t.id === m[2] && (t.steps || []).length), `guide ${g.id}: no quick answer with steps, ${l}`);
     ok(m[1] !== 'pick' || (S.pick && S.pick[m[2]]), `guide ${g.id}: nothing to pick from, ${l}`); ok(m[1] !== 'options' || S.options, `guide ${g.id}: no baskets`);
     ok(m[1] !== 'habits' || ((S.habits || []).length === 4 && S.habits.every(h => h.steps.length === { GROW: 4, ACT: 3, MAP: 3, ASK: 3 }[h.id] && h.steps.every(s => s.w && s.q.length))), `guide ${g.id}: the drawings need GROW with four steps, and ACT, MAP and ASK with three`);
     ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
 [...C.tasks, ...C.topics].forEach(k => ok(!k.film || FILMS.includes(k.film), `${k.q || k.t}: no such film, ${k.film}`));
+C.terms.forEach(t => (t.home || []).forEach(b => ok(b.type !== 'tunein' || ((C.sets || {}).tunein || []).length, `term ${t.id}: no tuning in moves in sets.tunein`)));
+((C.sets || {}).tunein || []).forEach(x => ok(['box', 'grounding', 'pmr', 'listen'].includes(x.id) && x.name && (x.id === 'box' || (x.steps || []).length), `tuning in: ${x.id} is not a move tunein.js can draw`));
 const win = (x, what) => { ok(!x.from || isDate(x.from), `${what}: first day shown`); ok(!x.until || isDate(x.until), `${what}: last day shown`); ok(!x.from || !x.until || x.from <= x.until, `${what}: shown until a day before it starts`); };
 C.library.forEach((x, i) => { win(x, `library ${i}`); ok(!x.added || isDate(x.added), `library ${i}: date added`); }); guides.forEach(g => win(g, `guide ${g.id}`));
 // Letters and newsletters: dated, and each has something to read, a summary or the file itself.
