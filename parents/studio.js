@@ -227,7 +227,7 @@ document.addEventListener('click', async e => {
       const shift = s => { const t = new Date(s + 'T12:00'); t.setDate(t.getDate() + 364); return t.toISOString().slice(0, 10); };
       C = { ...structuredClone(C), events: [], voices: [], library: [], letters: [] }; C.meta = { ...C.meta, year: y, theme: [''], note: `${y} is being prepared.` };
       C.heart.forEach(h => { h.word = ''; h.q = ''; h.lede = ''; h.threads = []; delete h.home; delete h.value; }); delete C.meta.idea;
-      C.terms.forEach(t => { t.start = shift(t.start); t.end = shift(t.end); t.week1 = shift(t.week1); t.message = ['To be written.']; t.actions = []; t.ask = []; t.summary = ''; t.home = t.home.filter(b => ['sss', 'breathing', 'grounding', 'study'].includes(b.type)); });
+      C.terms.forEach(t => { t.start = shift(t.start); t.end = shift(t.end); t.week1 = shift(t.week1); t.message = ['To be written.']; t.actions = []; t.ask = []; t.summary = ''; t.home = t.home.filter(b => ['sss', 'tunein', 'breathing', 'grounding', 'study'].includes(b.type)); });
       yr = y; localStorage.setItem('bps.sy', y); YS = uniq([...YS, y]); if (live) { D.content = null; D.v = 0; D.versions = []; localStorage.setItem('bps.draftv', 0); } tid = 1; col = 'theme'; saveDraft(); draw(); toast(`${y} is your draft. Set the term dates first.`); }
     else if (d.term) { tid = +d.term; open = -1; draw(); }
     else if (d.del != null) { if (confirm('Remove this entry?')) { items().splice(+d.del, 1); open = -1; saveDraft(); draw(); } }

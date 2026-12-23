@@ -137,12 +137,15 @@ function stave(sel) {
 }
 /* A year whose emblem is a picture, not a score: the school's own artwork, moving in place, with the still beneath it while it loads. */
 function emblemHero() {
-  const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = reduce ? '' : safeSrc(e.animation);
-  return img || anim ? `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe>` : ''}</div></div>` : '';
+  const e = C.meta.emblem || {}, img = safeSrc(e.image), anim = safeSrc(e.animation);
+  return img || anim ? `<div class="stave art"><div class="artbox">${img ? `<img src="${esc(img)}" alt="${esc(e.alt || '')}">` : ''}${anim ? `<iframe src="${esc(anim)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe><button type="button" class="wfpause${S.stillEmblem ? ' off' : ''}" data-act="emblem" aria-label="${S.stillEmblem ? 'Play' : 'Pause'} the emblem"></button>` : ''}</div></div>` : '';
 }
+/* The same living emblem, small, wherever the theme is listed. */
+const emblemMini = () => { const a = C.meta.hero === 'emblem' && safeSrc((C.meta.emblem || {}).animation), i = safeSrc((C.meta.emblem || {}).image); return a ? `<span class="fi emb"><span class="artbox">${i ? `<img src="${esc(i)}" alt="">` : ''}<iframe src="${esc(a)}" title="" aria-hidden="true" tabindex="-1" sandbox="allow-scripts" scrolling="no" loading="lazy"></iframe></span></span>` : ''; };
+const withEmblem = html => { const m = emblemMini(); return m ? html.replace(/<span class="fi">.*?<\/span>/, () => m) : html; };
 function waves() {
   cancelAnimationFrame(raf);
-  $$('.artbox iframe').forEach(f => f.addEventListener('load', () => setTimeout(() => f.classList.add('on'), 350), { once: true }));
+  $$('.artbox iframe').forEach(f => f.addEventListener('load', () => setTimeout(() => f.classList.toggle('on', !S.stillEmblem), 350), { once: true }));
   const ps = $$('.stave .ln'); if (!ps.length) return;
   const draw = t => {
     ps.forEach((p, i) => {
@@ -277,13 +280,15 @@ function pulse(t) {
 }
 
 /* reinforce at home: each practice opens in place, and box breathing starts as it opens */
-const PRACTICE = [['sss', 'spot stop swap emotion calm respond anger'], ['breathing', 'box breathing breathe calm stress mindfulness'], ['grounding', 'grounding calm anxiety settle senses']];
+const TUNE = () => ((C.sets || {}).tunein || []).length && window.WG;
+const PRACTICE = () => [['sss', 'spot stop swap emotion calm respond anger'], ...(TUNE() ? [['tunein', 'tuning in tune in mindfulness calm stress anxiety settle relax ' + C.sets.tunein.map(x => [x.name, x.note, x.keys].join(' ')).join(' ')]] : [['breathing', 'box breathing breathe calm stress mindfulness'], ['grounding', 'grounding calm anxiety settle senses']])];
 function block(b, open) {
   const id = 'b' + b.type + (b.title || '').replace(/\W/g, ''), o = { open };
   if (b.type === 'list') return fold(id, 'home', esc(b.title), '', `${b.intro ? `<p>${esc(b.intro)}</p>` : ''}<ul class="dots2">${b.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${b.after ? `<p class="hint">${esc(b.after)}</p>` : ''}`, o);
   if (b.type === 'text') return fold(id, 'book', esc(b.title), '', b.paras.map(p => `<p>${esc(p)}</p>`).join(''), o);
   if (b.type === 'sss') return fold(id, 'eye', 'Spot, Stop, Swap', 'What our students do before they respond',
     `<ol class="sss">${[['spot', 'Spot', 'Name the emotion'], ['stop', 'Stop', 'Pause and calm down'], ['swap', 'Swap', b.swap || 'Choose a better response']].map(([i, t, s]) => `<li>${ICON[i]}<b>${t}</b><span>${esc(s)}</span></li>`).join('')}</ol>`, o);
+  if (b.type === 'tunein') return TUNE() ? fold(id, 'wind', 'Tuning in', 'Four short ways to settle, for your child and for you', WG.html('tunein'), o) : '';
   if (b.type === 'breathing') return fold(id, 'wind', 'Box breathing', 'Four counts in, hold, out, hold',
     `<div class="breath" data-breath><div class="box idle p3"><div class="orb"></div><div class="dot"></div></div><div class="phase" aria-live="polite">Ready when you are</div><button class="btn" data-act="breath">Start</button></div>`, o);
   if (b.type === 'grounding') return fold(id, 'hands', 'Grounding: 4, 3, 2, 1', 'A quiet way to settle and refocus',
@@ -394,7 +399,7 @@ function findBody() {
   const acts = C.terms.filter(t => hit(t.actions.map(a => a.title + ' ' + a.body).join(' ')));
   const libs = LIB().filter(x => hit(x.title, x.note || '', x.label || KIND[x.kind] || ''));
   const gds = GUIDES().filter(g => hit(g.title, g.note || '', (g.body || []).join(' '), g.keys || ''));
-  const prac = PRACTICE.filter(([, k]) => hit(k)), theme = hit('theme', FRAME, C.meta.theme.join(' '), C.heart.map(h => h.word + ' ' + h.q).join(' '), (C.meta.symbols || []).map(x => x.name).join(' '));
+  const prac = PRACTICE().filter(([, k]) => hit(k)), theme = hit('theme', FRAME, C.meta.theme.join(' '), C.heart.map(h => h.word + ' ' + h.q).join(' '), (C.meta.symbols || []).map(x => x.name).join(' '));
   const words = (C.glossary || []).filter(g => hit(g.t, g.m, g.k || ''));
   const n = tasks.length + topics.length + evs.length + ps.length + acts.length + libs.length + gds.length + words.length + prac.length + (theme ? 1 : 0);
   if (!n) return `<p class="empty" style="margin-top:18px">Nothing found for "${esc(S.q)}". Try a shorter word, or call the General Office on ${esc(C.meta.school.tel)}.</p>`;
@@ -440,7 +445,7 @@ const KGL = { video: 'play', image: 'eye', html: 'play', pdf: 'news', link: 'rig
 const row = (tag, attrs, ico, title, note, tagText = '') => `<${tag} class="golink" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}${tagText ? ` <em class="lvtag">${tagText}</em>` : ''}</b>${note ? `<small class="two">${note}</small>` : ''}</span>${glyph('right')}</${tag}>`;
 const libCard = x => row('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.title), esc(x.note || ''), (x.lv && x.lv.length ? lvLabel(x.lv) : '') + (fresh(x.added) ? ' New' : ''));
 const libList = (gs, list) => folds(gs.map(guideCard).join('') + list.map(x => typeof x === 'string' ? x : libCard(x)).join(''));
-const themeCard = () => row('a', 'href="#heart"', 'bee', esc(C.meta.theme.filter(Boolean).join(', ') || FRAME), `Our theme for ${C.meta.year}, and what ${esc(FRAME)} stands for.`);
+const themeCard = () => withEmblem(row('a', 'href="#heart"', 'bee', esc(C.meta.theme.filter(Boolean).join(', ') || FRAME), `Our theme for ${C.meta.year}, and what ${esc(FRAME)} stands for.`));
 function shelf(t) {
   const list = LIB().filter(x => +x.term === t.id), gs = GUIDES().filter(g => +g.term === t.id);
   return list.length + gs.length ? sec(4, 'Useful this term', '', libList(gs, list)) : '';
@@ -480,7 +485,7 @@ const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.
 const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film:|howto:|habits\})/.test(l));
 const PLAY = '<i class="playtag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>Film</i>';
 const tile = (tag, attrs, ico, title, sub, film) => `<${tag} class="gtile" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}</b>${sub || film ? `<small>${sub || ''}${film ? PLAY : ''}</small>` : ''}</span></${tag}>`;
-const guideTiles = () => `<div class="gtiles">${GUIDES().map(g => tile('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.short || g.title), (g.short || '').includes(lvLabel(g.lv)) ? '' : lvLabel(g.lv), hasFilm(g))).join('')}${tile('a', 'href="#heart"', 'bee', `${esc(FRAME)}, our theme`, '', false)}${LIB().map(x => tile('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.short || x.title), '', false)).join('')}</div>`;
+const guideTiles = () => `<div class="gtiles">${GUIDES().map(g => tile('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.short || g.title), (g.short || '').includes(lvLabel(g.lv)) ? '' : lvLabel(g.lv), hasFilm(g))).join('')}${withEmblem(tile('a', 'href="#heart"', 'bee', `${esc(FRAME)}, our theme`, '', false))}${LIB().map(x => tile('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.short || x.title), '', false)).join('')}</div>`;
 const LVL = /^(?:G[123]\s*)+$/;
 function guideParts(g) {
   const parts = [{ h: '', lines: [] }];
@@ -687,6 +692,7 @@ const ACT = {
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
     box.dataset.score = v; box.innerHTML = `<h3>${v === '3' ? 'Glad it helped. Anything we should add?' : 'What would make it more useful?'}</h3><textarea maxlength="280" rows="3" aria-label="Your suggestion, optional" placeholder="Optional, up to 280 characters. Please do not include names."></textarea><div class="pulsebtns"><button class="btn solid" data-act="pulse" data-v="send">Send</button><button class="btn" data-act="pulse" data-v="skip">Skip</button></div>`;
   },
+  emblem() { S.stillEmblem = !S.stillEmblem; $$('.artbox iframe').forEach(f => f.classList.toggle('on', !S.stillEmblem)); $$('[data-act=emblem]').forEach(b => { b.classList.toggle('off', S.stillEmblem); b.setAttribute('aria-label', (S.stillEmblem ? 'Play' : 'Pause') + ' the emblem'); }); },
   nextq(v, el) { const d = el.closest('[data-deck]'), qs = asks(term(+d.dataset.deck)); S.qi = (S.qi + 1) % qs.length; const q = $('blockquote', d); q.textContent = qs[S.qi]; q.classList.remove('flip'); void q.offsetWidth; q.classList.add('flip'); },
   breath(v, el) {
     const w = el.closest('[data-breath]') || el, box = $('.box', w), ph = $('.phase', w), orb = $('.orb', w), btn = $('button', w);
