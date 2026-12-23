@@ -1,4 +1,4 @@
-/* Beatty Parents' Space: the moving parts of a guide.
+/* Beatty for Parents: the moving parts of a guide.
    A guide line of the form {name} or {name:key} is replaced by one of these, drawn from C.sets in the year's file.
    Nothing a parent taps here is kept: every choice lives on the page and is gone when the page is left. */
 (() => {
@@ -233,6 +233,26 @@
         { at: 44, cap: "After the lesson, they walk back to their form class.", sub: "After the lesson, back to the form class." },
         { at: 51.5, cap: "For English Language, different students move up. The level is set subject by subject.", sub: "English: different students move up." },
         { at: 62, cap: "And they come back together again, as one form class.", sub: "And back together, as one form class." }
+      ] },
+    speak: { title: 'Who to speak to', how: true, set: () => CLIPS.speak.set(), clock: { draw: (el, t) => CLIPS.speak.draw(el, t), end: CLIPS.speak.end },
+      steps: [
+        { at: 0, cap: "About learning, or how your child is settling in: email the Form Teacher or subject teacher.", sub: "Learning or settling in: email the Form Teacher or subject teacher." },
+        { at: 4.7, cap: "If the matter needs more attention, email the Assistant Year Head or Year Head.", sub: "Needs more attention: email the Assistant Year Head or Year Head." },
+        { at: 9.4, cap: "For anything urgent, or if you are unsure, call the General Office on 6256 9108. We will point you the right way.", sub: "Urgent, or unsure: call the General Office. We will point you the right way." }
+      ] },
+    phones: { title: 'Phones and lockers', how: true, set: () => CLIPS.phones.set(), clock: { draw: (el, t) => CLIPS.phones.draw(el, t), end: CLIPS.phones.end },
+      steps: [
+        { at: 0, cap: "Phones go into the class handphone lockers at the start of the day.", sub: "Phones go into the class lockers at the start of the day." },
+        { at: 4.6, cap: "They stay there until the end of the day. Smartwatches are not used during school hours either.", sub: "They stay there all day. Smartwatches are not used either." },
+        { at: 8.4, cap: "In an emergency, call the General Office on 6256 9108 and we will connect you to your child as soon as possible.", sub: "In an emergency, call us. We will connect you to your child." },
+        { at: 12.6, cap: "At the end of the day, the phone goes home with your child.", sub: "At the end of the day, the phone goes home." }
+      ] },
+    hurt: { title: 'Hurtful behaviour', how: true, set: () => CLIPS.hurt.set(), clock: { draw: (el, t) => CLIPS.hurt.draw(el, t), end: CLIPS.hurt.end },
+      steps: [
+        { at: 0, cap: "Unkind or hurtful behaviour, in person or online, is not acceptable.", sub: "Hurtful behaviour, in person or online, is not acceptable." },
+        { at: 4.4, cap: "Anyone affected can speak up confidentially, through the school's online incident reporting form.", sub: "Speak up confidentially: use the online incident reporting form." },
+        { at: 9.2, cap: "You can also email your child's Form Teacher or Year Head.", sub: "Or email the Form Teacher or Year Head." },
+        { at: 12.8, cap: "We must learn to support, help and elevate one another.", sub: "We support, help and elevate one another." }
       ] },
     learn: { title: 'The rhythm of learning', set: () => LEARN.film(), clock: { draw: (el, t) => LEARN.draw(el, t), end: 29.5 },
       steps: [

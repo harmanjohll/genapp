@@ -1,4 +1,4 @@
-/* Studio for the Beatty Parents' Space. With the server: sign in, roles, publishing, updates, people, insights.
+/* Studio for Beatty for Parents. With the server: sign in, roles, publishing, updates, people, insights.
    Without it (a plain static host): edit, preview and download the content file. */
 (() => {
 'use strict';
@@ -117,7 +117,7 @@ function viewUpdates() {
       <div class="pair"><label>Signed as<input name="byline" maxlength="100" value="${esc(e.byline || me.name)}" placeholder="Name and role"></label><label>Stop showing after (optional)<input name="until" type="date" value="${esc(e.until || '')}"></label></div>
       <label>For which levels (leave empty for everyone)</label><div class="lv">${[1, 2, 3, 4, 5].map(n => `<label><input type="checkbox" name="lv" value="${n}" ${(e.levels || []).includes(n) ? 'checked' : ''}>Sec ${n}</label>`).join('')}</div>
       ${isLead ? `<div class="pair"><label>Speaking as<select name="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}" ${k === (e.group || me.group) ? 'selected' : ''}>${v}</option>`).join('')}</select></label><label>Note to the writer, if returning<input name="note" maxlength="300" value="${esc(e.note || '')}"></label></div>
-      <div class="checks"><label><input type="checkbox" name="pin" ${e.pin ? 'checked' : ''}>Pin to the top</label><label><input type="checkbox" name="urgent" ${e.urgent ? 'checked' : ''}>Urgent: show as a red banner on every page</label><label><input type="checkbox" name="notify">Notify parents who have turned notifications on</label></div><p class="note">A notification is a nudge to open this space. Anything that needs a reply or an acknowledgement still goes out through Parents Gateway.</p>` : ''}
+      <div class="checks"><label><input type="checkbox" name="pin" ${e.pin ? 'checked' : ''}>Pin to the top</label><label><input type="checkbox" name="urgent" ${e.urgent ? 'checked' : ''}>Urgent: show as a red banner on every page</label><label><input type="checkbox" name="notify">Notify parents who have turned notifications on</label></div><p class="note">A notification is a nudge to open this site. Anything that needs a reply or an acknowledgement still goes out through Parents Gateway.</p>` : ''}
       <p class="msgline bad" role="alert"></p>
       <div class="rowbtns">${isLead ? `<button class="btn solid" name="go" value="published">${e.status === 'published' ? 'Save changes' : e.status === 'submitted' ? 'Approve and publish' : 'Publish to parents'}</button>${e.id && e.byId !== me.id && e.status !== 'published' ? '<button class="btn" name="go" value="returned">Return to writer</button>' : ''}<button class="btn" name="go" value="draft">${e.status === 'published' ? 'Take down to draft' : 'Save as draft'}</button>`
         : `<button class="btn solid" name="go" value="submitted">Send for approval</button><button class="btn" name="go" value="draft">Save as draft</button>`}
@@ -160,7 +160,7 @@ function viewInsights() {
 function viewAccess() {
   const A = D.settings, P = D.singpass, I = D.insights, mem = A.access === 'members';
   return `<div style="max-width:820px">
-    <div class="card panel"><h2>Who may read the Parents' Space</h2>
+    <div class="card panel"><h2>Who may read Beatty for Parents</h2>
       <div class="choice"><label><input type="radio" name="access" value="open" ${mem ? '' : 'checked'}><span><b>Anyone with the address</b>Parents read at once. Singpass, where set up, is offered so that their saved choices follow them between devices.</span></label>
       <label><input type="radio" name="access" value="members" ${mem ? 'checked' : ''} ${P.on ? '' : 'disabled'}><span><b>Beatty parents only</b>A parent logs in with Singpass, then enters the parents' code once. ${P.on ? '' : 'Needs Singpass to be set up first.'}</span></label></div>
       <p class="note">Singpass proves a person is who they say they are; it cannot say whose parent they are. The parents' code, sent through Parents Gateway, is what ties a Singpass login to Beatty. No list of parents or NRICs is kept here.</p></div>

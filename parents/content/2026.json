@@ -1154,7 +1154,7 @@
    "id": "consent",
    "q": "Give consent or acknowledge a letter",
    "where": "Parents Gateway",
-   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This space holds the reference; your replies go through Parents Gateway.",
+   "a": "Letters, announcements, notifications and consent forms all come through Parents Gateway. Some need your acknowledgement and some need a response. This site holds the reference; your replies go through Parents Gateway.",
    "keys": "consent form acknowledge reply pg parents gateway app channel",
    "g": "Talking with the school"
   },

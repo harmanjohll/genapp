@@ -86,7 +86,7 @@ async function calendar(name) {
   const clear = () => page.evaluate(() => document.querySelectorAll('.recring').forEach(r => r.remove()));
   const shot = await capture(page, [540, 1080], async () => {
     await say('Put the school\'s dates in your phone\'s calendar.'); await page.waitForTimeout(2600);
-    await say('1. Open Calendar in this space.'); await page.waitForTimeout(900); await ring('.tabs [data-tab=year]'); await page.waitForTimeout(1100);
+    await say('1. Open Calendar on this site.'); await page.waitForTimeout(900); await ring('.tabs [data-tab=year]'); await page.waitForTimeout(1100);
     await page.locator('.tabs [data-tab=year]').click(); await clear(); await page.waitForTimeout(1500);
     await say('2. Choose your child\'s level.'); await page.waitForTimeout(900); await ring('.levels [data-v="1"]'); await page.waitForTimeout(1100);
     await page.locator('.levels [data-v="1"]').click(); await clear(); await page.waitForTimeout(1500);

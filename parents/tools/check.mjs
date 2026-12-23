@@ -1,4 +1,4 @@
-// Checks for the Parents' Space content file. Run: node parents/tools/check.mjs
+// Checks for the Beatty for Parents content file. Run: node parents/tools/check.mjs
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readdirSync, existsSync } from 'node:fs';
@@ -42,6 +42,7 @@ guides.forEach((g, i) => {
     ok(m[1] !== 'habits' || ((S.habits || []).length === 4 && S.habits.every(h => h.steps.length === { GROW: 4, ACT: 3, MAP: 3, ASK: 3 }[h.id] && h.steps.every(s => s.w && s.q.length))), `guide ${g.id}: the drawings need GROW with four steps, and ACT, MAP and ASK with three`);
     ok(m[1] !== 'globe' || (S.exchanges && S.home), `guide ${g.id}: no places for the globe`); ok(m[1] !== 'sgmap' || (S.attachments && S.sgmap && S.home), `guide ${g.id}: no places for the map`); });
 });
+[...C.tasks, ...C.topics].forEach(k => ok(!k.film || FILMS.includes(k.film), `${k.q || k.t}: no such film, ${k.film}`));
 const win = (x, what) => { ok(!x.from || isDate(x.from), `${what}: first day shown`); ok(!x.until || isDate(x.until), `${what}: last day shown`); ok(!x.from || !x.until || x.from <= x.until, `${what}: shown until a day before it starts`); };
 C.library.forEach((x, i) => { win(x, `library ${i}`); ok(!x.added || isDate(x.added), `library ${i}: date added`); }); guides.forEach(g => win(g, `guide ${g.id}`));
 // Letters and newsletters: dated, and each has something to read, a summary or the file itself.
