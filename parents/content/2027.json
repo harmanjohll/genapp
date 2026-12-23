@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.21",
-  "updated": "2026-12-22",
+  "build": "1.22",
+  "updated": "2026-12-23",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -412,7 +412,233 @@
    "d": "2027-01-04",
    "t": "First day of the school year",
    "c": "event",
-   "n": "From the MOE school calendar. Arrangements for the first day reach you through Parents Gateway."
+   "n": "Dismissal is at 1.45pm for every level. The first week, day by day, is the next date below."
+  },
+  {
+   "d": "2027-01-04",
+   "e": "2027-01-07",
+   "t": "The first week, day by day",
+   "c": "event",
+   "n": "When your child is dismissed each day. Open a day to see what it holds.",
+   "plan": [
+    {
+     "d": "2027-01-04",
+     "rows": [
+      {
+       "lv": [
+        1
+       ],
+       "do": [
+        "Principal's Address",
+        "Orientation"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        2
+       ],
+       "do": [
+        "Principal's Address",
+        "ICT Briefing",
+        "Values in Action",
+        "Form Class Time"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        3
+       ],
+       "do": [
+        "Principal's Address",
+        "Tuning in and Journalling",
+        "ICT Briefing",
+        "Values in Action",
+        "Form Class Time"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        4,
+        5
+       ],
+       "do": [
+        "Principal's Address",
+        "Education and Career Guidance (ECG) Programme",
+        "ICT Briefing",
+        "Values in Action"
+       ],
+       "end": "13:45"
+      }
+     ]
+    },
+    {
+     "d": "2027-01-05",
+     "rows": [
+      {
+       "lv": [
+        1
+       ],
+       "do": [
+        "Orientation"
+       ],
+       "end": "17:00"
+      },
+      {
+       "lv": [
+        2
+       ],
+       "do": [
+        "Learning Practice and GROW",
+        "Tuning in and Journalling"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        3
+       ],
+       "do": [
+        "Learning Practice and GROW",
+        "Concept Mapping Workshop",
+        "Student Leadership Briefing"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        4,
+        5
+       ],
+       "do": [
+        "Learning Practice and GROW",
+        "Mind Mapping Workshop",
+        "Tuning in and GROW",
+        "LEAPS Briefing",
+        "Form Class Time"
+       ],
+       "end": "13:45"
+      }
+     ]
+    },
+    {
+     "d": "2027-01-06",
+     "rows": [
+      {
+       "lv": [
+        1
+       ],
+       "do": [
+        "Orientation"
+       ],
+       "end": "17:00"
+      },
+      {
+       "lv": [
+        2
+       ],
+       "do": [
+        "Level Workshop"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        3
+       ],
+       "do": [
+        "Level Workshop"
+       ],
+       "end": "13:45"
+      },
+      {
+       "lv": [
+        4,
+        5
+       ],
+       "do": [
+        "Level Workshop"
+       ],
+       "end": "13:45"
+      }
+     ]
+    },
+    {
+     "d": "2027-01-07",
+     "rows": [
+      {
+       "lv": [
+        1
+       ],
+       "do": [
+        "Full SBB Briefing",
+        "Learning Practice and GROW",
+        "Embracing Inclusivity",
+        "Note Making Workshop",
+        "Movie Screening"
+       ],
+       "end": "14:20"
+      },
+      {
+       "lv": [
+        2
+       ],
+       "do": [
+        "Note Making Workshop",
+        "NEXUS@BTY: Pathways with Purpose",
+        "Movie Screening"
+       ],
+       "end": "14:20"
+      },
+      {
+       "lv": [
+        3
+       ],
+       "do": [
+        "NEXUS@BTY Conference",
+        "Movie Screening"
+       ],
+       "end": "14:20"
+      },
+      {
+       "lv": [
+        4,
+        5
+       ],
+       "who": "Sec 4/5, G3 and G2 students",
+       "do": [
+        "NEXUS@BTY Conference",
+        "Education and Career Guidance (ECG) Learning Journey"
+       ],
+       "when": "Various timings"
+      },
+      {
+       "lv": [
+        4
+       ],
+       "who": "Sec 4, G1 students",
+       "do": [
+        "NEXUS@BTY Conference",
+        "Movie Screening"
+       ],
+       "end": "12:35"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "d": "2027-01-07",
+   "t": "NEXUS@BTY Conference",
+   "c": "learning",
+   "lv": [
+    3,
+    4,
+    5
+   ],
+   "n": "Our students present the work they did for NX301 and NX302 last year."
   },
   {
    "d": "2027-01-07",
@@ -1797,6 +2023,7 @@
     "= 40 to 50 | Secondary 3 students each year | 17",
     "# The NEXUS@BTY Conference | stage",
     "The journey culminates in a showcase for the whole school, in the first week of January. Students who took NX301 or NX302 the year before, and are now in Secondary 4, present their work to teachers, parents, peers, industry partners and international guests.",
+    "> The next conference is on Thursday 7 January 2027.",
     "# Making growth visible | trophy",
     "NEXUS assesses both the work students produce and the dispositions they show along the way. Students also reflect regularly on their own progress, so growth is visible to them, not just to their teachers.",
     "* Certificates of Distinction, Merit and Participation",

@@ -205,12 +205,26 @@ function actions(t, i) {
 const clock = s => { const [h, m] = s.split(':').map(Number); return `${h % 12 || 12}.${pad(m)}${h < 12 ? 'am' : 'pm'}`; };
 /* Footnotes sit under the list they belong to: a word on each marked date, and one on every date still to be confirmed. */
 const feet = list => { const f = [...new Set(list.filter(e => e.foot).map(e => '* ' + e.foot))]; if (C.meta.tbc && list.some(e => e.tbc)) f.push(C.meta.tbc); return f.length ? `<div class="feet">${f.map(x => `<p>${esc(x)}</p>`).join('')}</div>` : ''; };
+/* A date can carry a plan: a day by day programme for each level. The dismissal time stands on each day, and what the day holds is inside.
+   It follows the levels chosen at the top; where none is chosen, a parent can choose here. */
+const planDays = ev => (ev.plan || []).map(p => ({ d: p.d, rows: p.rows.filter(r => lvOk(r.lv)) })).filter(p => p.rows.length);
+const planEnd = r => r.end ? clock(r.end) : r.when || '', planWho = r => r.who || lvLabel(r.lv);
+const planText = ev => planDays(ev).map(p => `${range({ d: p.d }, 1)}. ${p.rows.map(r => `${planWho(r)}: ${r.do.join(', ')}. Dismissal: ${planEnd(r)}.`).join(' ')}`).join(' ');
+const planOpen = ev => ev.plan && (S.day || D(ev.d) <= today && evEnd(ev) >= today);
+function planHtml(ev) {
+  const k = C.events.indexOf(ev), mine = S.levels.length > 0;
+  return `<div class="plan">${mine ? '' : `<div class="pfor" role="group" aria-label="Show one level"><span>Show only</span>${[1, 2, 3, 4].map(n => `<button class="chip" data-act="level" data-v="${n}">Sec ${L45(n)}</button>`).join('')}</div>`}${planDays(ev).map(p => {
+    const a = D(p.d), ends = [...new Set(p.rows.map(planEnd))], one = p.rows.length === 1, late = r => r.end >= '16:00';
+    const acts = r => `<ul>${r.do.map(x => `<li>${S.q ? hl(x) : esc(x)}</li>`).join('')}</ul>`;
+    return `<details class="pday ${+a === +today ? 'now' : a < today ? 'gone' : ''}" data-k="plan${k}-${p.d}" data-day="${p.d}" ${S.day ? p.d === S.day : +a === +today ? 'open' : ''}><summary><b>${DAY[a.getDay()]}<small>${a.getDate()} ${MONTH[a.getMonth()]}</small></b><span class="pend ${ends.length === 1 && late(p.rows[0]) ? 'late' : ''}">${ends.length > 1 ? S.levels.length === 1 || p.rows.every(r => r.who) ? 'Times differ by group' : 'Times differ by level' : `<small>Dismissal</small>${esc(ends[0])}`}</span></summary>
+      <div class="pin">${one ? (p.rows[0].who ? `<p>${esc(p.rows[0].who)}</p>` : '') + acts(p.rows[0]) : p.rows.map(r => `<section><h4>${esc(planWho(r))}${ends.length > 1 ? `<span class="pend ${late(r) ? 'late' : ''}">${esc(planEnd(r))}</span>` : ''}</h4>${acts(r)}</section>`).join('')}</div></details>`; }).join('')}</div>`;
+}
 function evRow(ev, nextId) {
   const [k, label] = rel(ev), a = D(ev.d), b = evEnd(ev), single = +a === +b;
   const tile = `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}"><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}${ev.tbc ? ' <i class="tbc">(TBC)</i>' : ''}${ev.foot ? '<sup aria-label="see the footnote">*</sup>' : ''}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}${ev.tm ? `<span class="rg">${clock(ev.tm)}${ev.te ? ' to ' + clock(ev.te) : ''}</span>` : ''}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
-    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p><button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved' : 'Save'}</button></div></details>`;
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}" ${planOpen(ev) ? 'open' : ''}><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}${ev.tbc ? ' <i class="tbc">(TBC)</i>' : ''}${ev.foot ? '<sup aria-label="see the footnote">*</sup>' : ''}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}${ev.tm ? `<span class="rg">${clock(ev.tm)}${ev.te ? ' to ' + clock(ev.te) : ''}</span>` : ''}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
+    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p>${ev.plan ? planHtml(ev) : ''}<button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved' : 'Save'}</button></div></details>`;
 }
 const nextEv = () => C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
 const byDay = (x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y);
@@ -394,7 +408,7 @@ function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
   if (!TOK.length) return `<div class="chips tries"><span>Often looked for</span>${SUG.map(([s, i]) => `<button class="chip" data-act="sug" data-v="${s}">${glyph(i)}${s}</button>`).join('')}</div>`;
   const tasks = C.tasks.filter(k => hit(k.q, k.a, k.keys || '', k.where, (k.steps || []).join(' '), k.done || '')), topics = C.topics.filter(k => hit(k.t, k.b.join(' '), k.k, k.g));
-  const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv))).sort((a, b) => D(a.d) - D(b.d));
+  const evs = C.events.filter(e => hit(e.t, e.n || '', CATS[e.c], range(e, 1), lvLabel(e.lv), planText(e))).sort((a, b) => D(a.d) - D(b.d));
   const ps = posts().filter(p => hit(p.title, p.note, p.body.join(' '), LK[p.k], p.by || ''));
   const acts = C.terms.filter(t => hit(t.actions.map(a => a.title + ' ' + a.body).join(' ')));
   const libs = LIB().filter(x => hit(x.title, x.note || '', x.label || KIND[x.kind] || ''));
@@ -639,7 +653,7 @@ function ics(list, name) {
   const one = ev => { const a = D(ev.d), b = evEnd(ev); let when;
     if (ev.tm) { const end = ev.te || `${pad(Math.min(23, +ev.tm.slice(0, 2) + 1))}:${ev.tm.slice(3)}`; when = `DTSTART;TZID=Asia/Singapore:${f(a)}T${ev.tm.replace(':', '')}00\r\nDTEND;TZID=Asia/Singapore:${f(b)}T${end.replace(':', '')}00`; }
     else { const n = new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1); when = `DTSTART;VALUE=DATE:${f(a)}\r\nDTEND;VALUE=DATE:${f(n)}`; }
-    return ['BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t + (ev.tbc ? ' (TBC)' : ''))}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + [ev.n, ev.foot, ev.tbc && C.meta.tbc].filter(Boolean).join(' '))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT'].join('\r\n'); };
+    return ['BEGIN:VEVENT', `UID:${ev.d}${ev.t.replace(/\W/g, '')}@beatty`, `DTSTAMP:${f(new Date())}T000000Z`, when, `SUMMARY:${x('Beatty: ' + ev.t + (ev.tbc ? ' (TBC)' : ''))}`, `DESCRIPTION:${x((ev.lv ? lvLabel(ev.lv) + '. ' : '') + [ev.n, planText(ev), ev.foot, ev.tbc && C.meta.tbc].filter(Boolean).join(' '))}`, `LOCATION:${x(C.meta.school.name)}`, 'END:VEVENT'].join('\r\n'); };
   const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:Beatty Parents Space', ...list.map(one), 'END:VCALENDAR'].join('\r\n');
   const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a2.download = name.replace(/[^\w]+/g, ' ').trim() + '.ics'; a2.click();
   setTimeout(() => URL.revokeObjectURL(a2.href), 2000); toast('Saved. Open the file to add it to your calendar.');
@@ -647,13 +661,13 @@ function ics(list, name) {
 
 /* ---------- actions ---------- */
 const ACT = {
-  level(v) { v = +v; if (!v) S.levels = []; else S.levels = shape.levels(S.levels.includes(v) ? S.levels.filter(x => L45(x) !== L45(v)) : [...S.levels, v]); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.day = ''; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
+  level(v, el) { v = +v; const pl = el && el.closest('.plan'), ek = pl && pl.closest('.ev').dataset.ev, y0 = pl && pl.getBoundingClientRect().top; if (!v) S.levels = []; else S.levels = shape.levels(S.levels.includes(v) ? S.levels.filter(x => L45(x) !== L45(v)) : [...S.levels, v]); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); if (!pl) S.day = ''; render(false); const p2 = pl && $(`[data-ev="${ek}"] .plan`); if (p2) { scrollBy({ top: p2.getBoundingClientRect().top - y0, behavior: 'instant' }); const f = $('summary', p2); if (f) f.focus({ preventScroll: true }); } if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
   term(v) { S.term = +v; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
   cat(v) { S.cats = v === 'all' ? [] : S.cats.includes(v) ? S.cats.filter(x => x !== v) : [...S.cats, v]; S.day = ''; redraw(`[data-act=cat][data-v="${v}"]`); },
   wholeyear() { S.whole = true; S.day = ''; location.hash = 'year'; },
   calview(v) { S.whole = v === 'year'; S.day = ''; redraw(`[data-act=calview][data-v="${v}"]`); },
   mon(v) { S.mon = Math.min(11, Math.max(0, calMonth() + +v)); S.day = ''; redraw(`[data-act=mon][data-v="${v}"]`); },
-  day(v) { S.day = S.day === v ? '' : v; redraw(`[data-act=day][data-v="${v}"]`); },
+  day(v) { S.day = S.day === v ? '' : v; redraw(`[data-act=day][data-v="${v}"]`); if (S.day) $$(`.pday`).forEach(d => { d.open = d.dataset.day === v; d.closest('.ev').open = true; }); },
   heart(v) { S.heart = v; S.qi = 0; render(false); const p = $('.hpanel'); if (p && p.getBoundingClientRect().top > innerHeight * .7) p.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); },
   vg(v) { S.vg = v; render(false); },
   done(v, el) {

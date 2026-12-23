@@ -24,6 +24,8 @@ C.events.forEach((e, i) => {
   ok(isDate(e.d), `event ${i}: bad date ${e.d}`); ok(!e.e || (isDate(e.e) && e.e >= e.d), `event ${i}: bad end ${e.e}`);
   ok(e.d.startsWith(String(C.meta.year)), `event ${i}: outside ${C.meta.year}`); ok(cats.includes(e.c), `event ${i}: kind ${e.c}`); ok(e.t, `event ${i}: no title`);
   ok(!e.lv || e.lv.every(n => n >= 1 && n <= 5), `event ${i}: levels`);
+  (e.plan || []).forEach(p => { ok(isDate(p.d) && p.d >= e.d && p.d <= (e.e || e.d), `event ${i}: a planned day outside its dates, ${p.d}`); ok([1, 2, 3, 4, 5].every(n => p.rows.some(r => r.lv.includes(n))), `event ${i}: ${p.d} leaves out a level`);
+    p.rows.forEach(r => ok(r.do.length && (/^\d\d:\d\d$/.test(r.end || '') || r.when), `event ${i}: ${p.d} needs what happens and a dismissal time`)); });
 });
 ok(C.meta.year === +file.slice(0, 4), 'meta.year does not match the file name'); ok(/^[A-Z]{3,8}$/.test(C.meta.frame || ''), 'meta.frame missing'); ok(C.heart.map(h => h.k).join('') === C.meta.frame, 'the letters do not spell the frame'); ok(new Set(C.heart.map(h => h.k)).size === C.heart.length, 'letters repeat');
 ok(C.heart.every(h => C.terms.some(t => t.id === h.term && t.focus.includes(h.k))), 'a letter is not carried by its term'); ok(Array.isArray(C.library), 'no library list');
