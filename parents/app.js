@@ -47,7 +47,7 @@ const inWin = x => (!okDay(x.from) || D(x.from) <= today) && (!okDay(x.until) ||
 const evKey = e => e.d + '|' + e.t;
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
 /* What a device or the server hands back is shaped before it is trusted or drawn. */
-const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
+const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5).flatMap(n => n > 3 ? [4, 5] : [n]))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
   cats: [], mon: -1, whole: false, day: '', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
@@ -74,7 +74,9 @@ const termOf = ev => { let r = C.terms[0]; for (const t of C.terms) if (D(ev.d) 
 const evEnd = ev => D(ev.e || ev.d);
 const lvOk = x => !x || !x.length || !S.levels.length || x.some(l => S.levels.includes(l));
 const lvLabel = lv => { lv = (lv || []).map(Number).filter(n => n >= 1 && n <= 5); return lvText(lv); };
-const lvText = lv => !lv.length ? '' : lv.length === 1 ? 'Sec ' + lv[0] : (lv[lv.length - 1] - lv[0] === lv.length - 1 && lv.length > 2 ? `Sec ${lv[0]} to ${lv[lv.length - 1]}` : 'Sec ' + lv.slice(0, -1).join(', ') + ' and ' + lv[lv.length - 1]);
+/* Secondary 4 and 5 are always spoken of together, as 4/5. */
+const L45 = n => n > 3 ? '4/5' : String(n);
+const lvText = all => { const lv = [...new Set(all.map(n => Math.min(n, 4)))].sort(), n = lv.length, z = n - 1; return !n ? '' : n === 1 ? 'Sec ' + L45(lv[0]) : lv[z] - lv[0] === z && n > 2 ? `Sec ${lv[0]} to ${L45(lv[z])}` : `Sec ${lv.slice(0, -1).join(', ')} and ${L45(lv[z])}`; };
 function range(ev, long) {
   const a = D(ev.d), b = evEnd(ev), m = long ? MONTH : MON;
   if (+a === +b) return `${long ? DAY[a.getDay()] + ' ' : ''}${a.getDate()} ${m[a.getMonth()]}`;
@@ -97,8 +99,8 @@ const fold = (key, ico, title, sub, body, o = {}) => `<details class="fold ${o.c
 const folds = inner => `<div class="card folds">${inner}</div>`;
 
 function levelBar() {
-  const b = (v, l) => `<button class="chip" data-act="level" data-v="${v}" aria-label="${v ? 'Sec ' + v : 'All levels'}" aria-pressed="${v === 0 ? !S.levels.length : S.levels.includes(v)}">${l}</button>`;
-  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span><i>My child is in </i>Sec</span>${[1, 2, 3, 4, 5].map(n => b(n, n)).join('')}${b(0, 'All')}</div></div></div>`;
+  const b = (v, l) => `<button class="chip" data-act="level" data-v="${v}" aria-label="${v ? 'Sec ' + L45(v) : 'All levels'}" aria-pressed="${v === 0 ? !S.levels.length : S.levels.includes(v)}">${l}</button>`;
+  return `<div class="levelbar"><div class="wrap"><div class="levels" role="group" aria-label="Choose your child's level"><span><i>My child is in </i>Sec</span>${[1, 2, 3, 4].map(n => b(n, L45(n))).join('')}${b(0, 'All')}</div></div></div>`;
 }
 
 function stave(sel) {
@@ -314,7 +316,7 @@ function viewTerm() {
 /* Key dates in a phone's own calendar. With no server, the files in calendar/ are subscribed to as they are. */
 const calFile = n => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'calendar/' + (n ? 'sec' + n : 'all') + '.ics';
 const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">${ICON.cal}Add to my phone's calendar</a>` : '')
-  : (S.levels.length ? S.levels : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + n + ')' : ''}</a>`).join(' ');
+  : (S.levels.length ? S.levels.filter(n => n < 5) : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + L45(n) + ')' : ''}</a>`).join(' ');
 function calCard() {
   const b = calBtns();
   return `<div class="card calsub"><div>${b}</div><p>${b ? 'Add it once, and your calendar follows ours.' : 'Save the dates to your own calendar.'} <button class="linkbtn" data-act="calall">Download a copy instead</button></p></div>`;
@@ -353,7 +355,7 @@ function viewYear() {
 
 function viewHeart() {
   const h = letter(S.heart);
-  return `<section class="hpage"><div class="wrap"><p class="eyebrow">Our theme for ${C.meta.year}</p><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1>
+  return `<section class="hpage"><div class="wrap">${backLink()}<p class="eyebrow">Our theme for ${C.meta.year}</p><h1 class="rise">${esc(C.meta.theme[0])}<i>${esc(C.meta.theme[1] || '')}</i></h1>
     ${C.meta.idea && C.meta.idea.head ? `<p class="idea"><b>${esc(C.meta.idea.head)}</b>${esc(C.meta.idea.text || '')}</p>` : ''}
     <div class="letters rise" style="--i:2" role="tablist" aria-label="The five words of the theme">${C.heart.map(x => `<button role="tab" data-act="heart" data-v="${x.k}" aria-selected="${x.k === h.k}" style="--lc:${HC[x.k][1]};--ld:${HC[x.k][0]}"><b>${x.k}</b><span>${esc(x.word || 'To come')}</span></button>`).join('')}</div></div></section>
   <div class="wrap hpanel" style="--acc:${HC[h.k][0]}">
@@ -430,8 +432,8 @@ const KIND = { video: 'Video', image: 'Infographic', html: 'Interactive', pdf: '
 const KICON = { video: '<svg viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="m10.500 9.500 4 2.500-4 2.500z"/></svg>', image: '<svg viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><path d="m4.500 16 4.500-4.500 3.500 3.500 2.500-2.500 4.500 4.500"/><circle cx="9" cy="9" r="1.500"/></svg>', html: '<svg viewBox="0 0 24 24"><path d="M12 3.500 14.500 9l5.500 1-4 4 1 6-5-3-5 3 1-6-4-4 5.500-1z"/></svg>', pdf: '<svg viewBox="0 0 24 24"><path d="M6.500 3.500h8l4 4v13h-12zM14 3.500v4.500h4.500M9 13h6M9 16.500h6"/></svg>', link: '<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.500 0l3-3a4 4 0 0 0-5.500-5.500l-1 1M14 10a4 4 0 0 0-5.500 0l-3 3A4 4 0 0 0 11 18.500l1-1"/></svg>', app: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><path d="M16.750 13.500v6.500M13.500 16.750h6.500"/></svg>', guide: '<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500zM12 6.500v13"/></svg>' };
 /* A source is either a file of our own (a path with no scheme) or an https address. Nothing else is ever opened. */
 const safeSrc = u => typeof u === 'string' && (/^https:\/\//.test(u) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(u)) ? u : '';
-const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && x.kind !== 'guide' && lvOk(x.lv) && inWin(x));
-const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && lvOk(g.lv) && inWin(g));
+const LIB = () => (C.library || []).filter(x => x && safeSrc(x.src) && KIND[x.kind] && x.kind !== 'guide' && inWin(x));
+const GUIDES = () => (C.guides || []).filter(g => g && /^[a-z0-9]+$/.test(g.id || '') && g.title && inWin(g)); // a level labels a guide; it never hides one
 const srcKind = u => /\.pdf(\?|$)/i.test(u) ? 'pdf' : /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(u) ? 'image' : embed(u) || /\.(mp4|webm)(\?|$)/i.test(u) ? 'video' : /^https:/.test(u) ? 'link' : /\.html?(\?|$)/i.test(u) ? 'html' : 'pdf';
 const embed = u => { let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/); if (m) return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0'; m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? 'https://player.vimeo.com/video/' + m[1] : ''; };
 const KGL = { video: 'play', image: 'eye', html: 'play', pdf: 'news', link: 'right', app: 'road' };
@@ -451,8 +453,8 @@ function viewHowto() {
   const inside = g => { const q = C.tasks.filter(t => (t.g || 'Other questions') === g.name), r = C.topics.filter(t => (t.g || 'Other questions') === g.name), n = q.length + r.length;
     return fold('g' + g.name, g.ico, esc(g.name), esc(g.note || `${n} ${n === 1 ? 'answer' : 'answers'}`), q.map(k => taskHtml(k)).join('') + r.map(k => topicHtml(k)).join(''), { cls: 'nest' }); };
   return `<div class="wrap"><div class="pagehead rise"><h1>How to</h1><p>What to do, where to go and whom to ask.</p></div>
-    <div class="rise" style="--i:1">${folds(groups.map(inside).join('') + (gl.length ? fold('gloss', 'ask', 'Words we use', `${gl.length} short forms, explained`, glossHtml(gl)) : ''))}</div>
-    ${sec(2, 'Guides and things to explore', '', libList(GUIDES(), [themeCard(), ...LIB()]))}</div>`;
+    <section class="rise" style="--i:1"><h2 class="hq">Guides</h2>${guideTiles()}</section>
+    <section class="rise" style="--i:2"><h2 class="hq">Quick answers</h2>${folds(groups.map(inside).join('') + (gl.length ? fold('gloss', 'ask', 'Words we use', `${gl.length} short forms, explained`, glossHtml(gl)) : ''))}</section></div>`;
 }
 function openLib(x) {
   const src = x && safeSrc(x.src); if (!src) return;
@@ -462,19 +464,23 @@ function openLib(x) {
   const em = x.kind === 'video' ? embed(src) : '';
   const body = x.kind === 'video' ? (em ? `<iframe src="${esc(em)}" title="${esc(x.title)}" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : (/^https:/.test(src) && !/\.(mp4|webm)(\?|$)/i.test(src) ? '' : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`))
     : x.kind === 'image' ? `<div class="pic"><img src="${esc(src)}" alt="${esc(x.title)}"></div>`
-    : x.kind === 'html' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" sandbox="allow-scripts allow-popups"></iframe>`
+    : x.kind === 'html' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" sandbox="allow-scripts allow-popups" allow="fullscreen" allowfullscreen></iframe>`
     : x.kind === 'app' ? `<iframe src="${esc(src)}" title="${esc(x.title)}" allow="clipboard-write; web-share"></iframe>`
     : `<iframe src="${esc(src)}" title="${esc(x.title)}"></iframe>`;
   if (!body) return out();
   const v = $('#viewer'); v.className = 'k-' + x.kind;
-  v.innerHTML = `<div class="vbar"><b>${esc(x.title)}</b><a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a><button class="x" data-act="closelib" aria-label="Close">×</button></div><div class="vbody">${body}</div>${x.note && x.kind !== 'app' ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
-  v.showModal();
+  v.innerHTML = `<div class="vbar"><button class="vback" data-act="closelib">Back to Parents' Space</button><b>${esc(x.title)}</b>${x.kind === 'pdf' ? `<a class="linkbtn" href="${esc(src)}" target="_blank" rel="noopener">Open on its own</a>` : ''}</div><div class="vbody">${body}</div>${x.note && x.kind !== 'app' ? `<p class="vnote">${esc(x.note)}</p>` : ''}`;
+  v.showModal(); if (!(history.state && history.state.viewer)) history.pushState({ viewer: true }, '');
 }
 
 /* ---------- guides: evergreen pages, written as plain lines, drawn for a phone ----------
    A guide's body is a list of lines:  # Heading   |   1. Step | detail   |   Name | G1 G2 G3 | note
    * point   |   > a note that stands out   |   ~ First > Then > Last   |   [Label](address)   |   anything else is a paragraph. */
-const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), g.lv && g.lv.length ? lvLabel(g.lv) : '');
+const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), (g.lv && g.lv.length ? lvLabel(g.lv) : '') + (hasFilm(g) ? PLAY : ''));
+const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film|howto):/.test(l));
+const PLAY = '<i class="playtag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>Film</i>';
+const tile = (tag, attrs, ico, title, sub, film) => `<${tag} class="gtile" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}</b>${sub || film ? `<small>${sub || ''}${film ? PLAY : ''}</small>` : ''}</span></${tag}>`;
+const guideTiles = () => `<div class="gtiles">${GUIDES().map(g => tile('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.short || g.title), (g.short || '').includes(lvLabel(g.lv)) ? '' : lvLabel(g.lv), hasFilm(g))).join('')}${tile('a', 'href="#heart"', 'bee', `${esc(FRAME)}, our theme`, '', false)}${LIB().map(x => tile('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.short || x.title), '', false)).join('')}</div>`;
 const LVL = /^(?:G[123]\s*)+$/;
 function guideParts(g) {
   const parts = [{ h: '', lines: [] }];
@@ -505,12 +511,15 @@ function guideLines(lines) {
   return out;
 }
 const gico = p => p.ico && window.WG ? WG.icon(p.ico) : '';
+/* Back goes to the page the parent came from, as they left it; opened from a shared link, it goes to How to. */
+const VNAME = { term: 'Now', year: 'Calendar', letters: 'Letters', howto: 'How to', find: 'Search', heart: 'Theme' };
+const backLink = () => { const h = trail.length ? trail[trail.length - 1] : '#howto', k = h.slice(1).split('/')[0] || 'term', v = ALIAS[k] || k, g = v === 'guide' && (C.guides || []).find(x => x.id === h.split('/')[1]); return `<a class="linkbtn back" data-act="back" href="${esc(h)}">${esc(g ? g.short || g.title : VNAME[v] || 'How to')}</a>`; };
 function viewGuide() {
   const g = GUIDES().find(x => x.id === S.guide);
   if (!g) return `<div class="wrap"><div class="pagehead"><h1>Guide not found</h1><p><a class="linkbtn" href="#howto">Go to How to</a></p></div></div>`;
   const parts = guideParts(g), intro = parts[0] && !parts[0].h ? parts.shift() : null;
   const levels = (g.body || []).some(l => LVL.test((String(l).split(' | ')[1] || '').trim()));
-  const head = `<div class="pagehead rise"><a class="linkbtn back" href="#howto">How to</a><h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG ? WG.art(g.art) : ''}</div>`;
+  const head = `<div class="pagehead rise">${backLink()}<h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG && !/^film:/.test(g.art) ? WG.art(g.art) : ''}</div>${/^film:/.test(g.art || '') && window.WG ? WG.html('film', g.art.slice(5)) : ''}`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
     return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
@@ -551,7 +560,7 @@ function adopt(st) {
 function sheet() {
   const n = Object.keys(S.done).length;
   $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My settings</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
-    <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4, 5].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${v}</button>`).join('')}</div></div>
+    <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${L45(v)}</button>`).join('')}</div></div>
     <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this space to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
@@ -599,11 +608,23 @@ function watch() {
     if (e.isIntersecting) { e.target.classList.add('in'); if (!again) io.unobserve(e.target); } else if (again && !e.rootBounds) return; else if (again) e.target.classList.remove('in'); }), { rootMargin: '-10% 0px -14% 0px', threshold: 0 });
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
+/* Where the parent has been in this visit, and how each page was left: how far down, and what was open. */
+let trail = [], here = null, tapped = 0, returning = false; const left = {};
+addEventListener('click', () => { tapped = Date.now(); }, true);
+addEventListener('scroll', () => { if (here !== null && here === (location.hash || '#term')) (left[here] = left[here] || {}).y = scrollY; }, { passive: true });
 function route() {
+  const now = location.hash || '#term', moved = here !== null && here !== now, onward = !returning && Date.now() - tapped < 1500; returning = false; tapped = 0;
+  if (moved) {
+    (left[here] = left[here] || {}).open = $$('#main details[data-k]').map(d => [d.dataset.k, d.open]);
+    if (onward) trail.push(here); else if (trail[trail.length - 1] === now) trail.pop(); else trail = [];
+  }
+  const back = moved && !onward && left[now]; here = now;
   let [h, id] = location.hash.slice(1).split('/'); h = ALIAS[h] || h;
   S.view = VIEWS[h] ? h : 'term'; if (h === 'guide' && S.guide !== id) { S.guide = id; S.gi = 0; S.gl = ''; }
   S.lo = h === 'letters' && id ? decodeURIComponent(id) : ''; if (S.lo) S.vg = 'all';
-  render(); const at = S.lo && $(`[data-k="p${CSS.escape(S.lo)}"]`); if (at) at.scrollIntoView({ block: 'center' }); else scrollTo(0, 0);
+  render(); const at = S.lo && $(`[data-k="p${CSS.escape(S.lo)}"]`); 
+  if (back) { const m = new Map(back.open || []), y = back.y || 0; $$('#main details[data-k]').forEach(d => { if (m.has(d.dataset.k)) d.open = m.get(d.dataset.k); }); scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); }
+  else if (at) at.scrollIntoView({ block: 'center' }); else scrollTo(0, 0);
 }
 function toast(msg) { const t = $('.toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
 
@@ -621,7 +642,7 @@ function ics(list, name) {
 
 /* ---------- actions ---------- */
 const ACT = {
-  level(v) { v = +v; if (!v) S.levels = []; else S.levels = S.levels.includes(v) ? S.levels.filter(x => x !== v) : [...S.levels, v].sort(); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.day = ''; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
+  level(v) { v = +v; if (!v) S.levels = []; else S.levels = shape.levels(S.levels.includes(v) ? S.levels.filter(x => L45(x) !== L45(v)) : [...S.levels, v]); persist(); if (store.get('push', false) && canPush()) pushOn().catch(() => {}); S.day = ''; render(false); if ($('#me').open) sheet(); toast(S.levels.length ? 'Showing ' + lvLabel(S.levels) : 'Showing all levels'); },
   term(v) { S.term = +v; S.qi = 0; if (S.view !== 'term') { location.hash = 'term'; return; } render(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); },
   cat(v) { S.cats = v === 'all' ? [] : S.cats.includes(v) ? S.cats.filter(x => x !== v) : [...S.cats, v]; S.day = ''; redraw(`[data-act=cat][data-v="${v}"]`); },
   wholeyear() { S.whole = true; S.day = ''; location.hash = 'year'; },
@@ -647,10 +668,11 @@ const ACT = {
   me() { sheet(); $('#me').showModal(); },
   openlib(v) { openLib(C.library[+v]); },
   closelib() { $('#viewer').close(); },
+  back() { if (!trail.length) return void (location.hash = 'howto'); returning = true; history.back(); },
   gl(v) { S.gl = v; render(false); },
   gi(v) { S.gi = +v; render(); const b = $('.gbar'); if (b) scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + scrollY - 90), behavior: reduce ? 'auto' : 'smooth' }); },
   async push(v, el) { el.disabled = true; try { if (store.get('push', false)) { await pushOff(); toast('Notifications stopped'); } else { await pushOn(); toast('You will be told when there is something new'); } } catch (e) { toast(e.message); } sheet(); },
-  year(v) { try { v ? sessionStorage.setItem('bps.y', v) : sessionStorage.removeItem('bps.y'); sessionStorage.removeItem('bps.on'); } catch {} location.href = location.pathname; },
+  year(v) { try { sessionStorage.removeItem('bps.y'); sessionStorage.removeItem('bps.on'); } catch {} location.href = location.pathname + (v ? '?y=' + v : ''); },
   async spin(v, el) { el.disabled = true; el.textContent = 'Opening Singpass…'; try { location.href = (await api('sp.begin', { as: 'parent' })).url; } catch (e) { el.disabled = false; el.textContent = 'Log in with Singpass'; toast(e.message); } },
   nosp() { store.set('nosp', true); render(false); },
   async spout() { try { await api('parent.out', {}); } catch {} await dropCache(); location.reload(); },
@@ -700,7 +722,11 @@ document.addEventListener('submit', async e => {
   catch (x) { err.textContent = x.message; }
 });
 $('#me').addEventListener('click', e => { if (e.target.id === 'me') e.target.close(); });
-$('#viewer').addEventListener('close', () => { $('#viewer').innerHTML = ''; });
+/* The viewer is a step in the browser's own history, so Back closes it and lands on the page beneath. */
+$('#viewer').addEventListener('close', () => { $('#viewer').innerHTML = ''; unwind(); });
+/* Paths adds steps of its own; closing it steps back over them all, so the next Back is a true one. */
+function unwind(n = 0) { if (n > 40 || $('#viewer').open || !(history.state && history.state.viewer)) return; history.back(); setTimeout(unwind, 150, n + 1); }
+addEventListener('popstate', () => { const v = $('#viewer'); if (v.open && !(history.state && history.state.viewer)) v.close(); });
 
 /* ---------- the door, when the school limits the space to Beatty parents ---------- */
 function gate() {

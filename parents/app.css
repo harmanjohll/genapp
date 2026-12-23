@@ -667,6 +667,20 @@ html.rec .ffoot{display:block}
 
 /* ---------- one accordion and one icon set, used everywhere ---------- */
 .gl{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hq{font-size:1.25rem;margin:18px 0 10px}
+.gtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.gtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.gtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gtile{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);text-align:left;text-decoration:none;font:inherit;cursor:pointer;transition:background .2s}
+.gtile:hover{background:rgba(0,12,83,.035)}
+.gtile .ft{min-width:0}.gtile b{display:block;font-size:.95rem;line-height:1.25}
+.gtile small{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;color:var(--mute);font-size:.78rem;margin-top:2px}
+.playtag{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:700;color:#C4161C}
+.playtag svg{width:9px;height:9px;fill:currentColor}
+.lvtag .playtag{margin-left:6px}
+.hpage .back{display:inline-flex;gap:6px;align-items:center;padding:0;margin-bottom:10px;color:#FFE200}.hpage .back::before{content:"‹";font-size:1.3em;line-height:1}
+#viewer .vback{border:0;border-radius:999px;background:#FFE200;color:#000C53;font:700 .92rem var(--sans);padding:9px 16px 9px 12px;white-space:nowrap;cursor:pointer}#viewer .vback::before{content:"‹";font-size:1.25em;line-height:0;margin-right:6px}
+#viewer .vbar{padding-left:12px}#viewer .vbar b{text-align:right}
 .folds{overflow:hidden}
 .fold+.fold,.fold+.golink,.golink+.golink,.golink+.fold{border-top:1px solid var(--line)}
 .fold>summary,.golink{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 14px;min-height:64px;cursor:pointer;text-decoration:none;color:var(--ink);transition:background .2s}

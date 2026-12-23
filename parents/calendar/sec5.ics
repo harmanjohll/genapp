@@ -3,7 +3,7 @@ VERSION:2.0
 PRODID:Beatty Parents Space
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
-X-WR-CALNAME:Beatty key dates, Sec 5
+X-WR-CALNAME:Beatty key dates, Sec 4/5
 X-WR-TIMEZONE:Asia/Singapore
 REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
@@ -37,7 +37,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20270107T140000
 DTEND;TZID=Asia/Singapore:20270107T180000
 SUMMARY:Beatty: Polytechnic open house visits
-DESCRIPTION:For Sec 4 and 5 students.
+DESCRIPTION:For Sec 4/5 students.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -180,16 +180,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-03-05Sec4and5ParentTeacherMeeting@beatty
+UID:2027-03-05Sec45ParentTeacherMeeting@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20270305T173000
 DTEND;TZID=Asia/Singapore:20270305T203000
-SUMMARY:Beatty: Sec 4 and 5 Parent Teacher Meeting
+SUMMARY:Beatty: Sec 4/5 Parent Teacher Meeting
 DESCRIPTION:Details reach you through Parents Gateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 Parent Teacher Meeting
+DESCRIPTION:Beatty: Sec 4/5 Parent Teacher Meeting
 TRIGGER:-P1D
 END:VALARM
 END:VEVENT
@@ -482,16 +482,16 @@ DESCRIPTION:From the MOE school calendar.
 LOCATION:Beatty Secondary School
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-05-31Sec4and5academicsupport@beatty
+UID:2027-05-31Sec45academicsupport@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270604
-SUMMARY:Beatty: Sec 4 and 5 academic support
+SUMMARY:Beatty: Sec 4/5 academic support
 DESCRIPTION:During the June holidays.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 academic support
+DESCRIPTION:Beatty: Sec 4/5 academic support
 TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
@@ -524,16 +524,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-06-22Sec4and5academicsupport@beatty
+UID:2027-06-22Sec45academicsupport@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270622
 DTEND;VALUE=DATE:20270624
-SUMMARY:Beatty: Sec 4 and 5 academic support
+SUMMARY:Beatty: Sec 4/5 academic support
 DESCRIPTION:During the June holidays.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 academic support
+DESCRIPTION:Beatty: Sec 4/5 academic support
 TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
@@ -783,7 +783,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270914
 DTEND;VALUE=DATE:20270915
 SUMMARY:Beatty: Home Based Learning Day 11
-DESCRIPTION:For Sec 4 and 5 only.
+DESCRIPTION:For Sec 4/5 only.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -872,8 +872,8 @@ DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20271001T103000
 DTEND;TZID=Asia/Singapore:20271001T123000
 SUMMARY:Beatty: Graduation Day
-DESCRIPTION:For our Sec 4 and 5 students. Details reach you through Paren
- ts Gateway nearer the date.
+DESCRIPTION:For our Sec 4/5 students. Details reach you through Parents G
+ ateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -887,7 +887,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271004
 DTEND;VALUE=DATE:20271009
 SUMMARY:Beatty: Blocked Consultations
-DESCRIPTION:Sec 4 and 5 students meet their teachers for consultations.
+DESCRIPTION:Sec 4/5 students meet their teachers for consultations.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -930,8 +930,8 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271022
 DTEND;VALUE=DATE:20271023
 SUMMARY:Beatty: Promotion Day (students stay home)
-DESCRIPTION:Students do not report to school. Sec 4 and 5 students with a
- n SEC paper that day still report for it.
+DESCRIPTION:Students do not report to school. Sec 4/5 students with an SE
+ C paper that day still report for it.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY

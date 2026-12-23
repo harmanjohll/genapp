@@ -36,8 +36,8 @@ UID:2027-01-07Polytechnicopenhousevisits@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20270107T140000
 DTEND;TZID=Asia/Singapore:20270107T180000
-SUMMARY:Beatty: Polytechnic open house visits (Sec 4 and 5)
-DESCRIPTION:For Sec 4 and 5 students.
+SUMMARY:Beatty: Polytechnic open house visits (Sec 4/5)
+DESCRIPTION:For Sec 4/5 students.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -236,16 +236,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-03-05Sec4and5ParentTeacherMeeting@beatty
+UID:2027-03-05Sec45ParentTeacherMeeting@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20270305T173000
 DTEND;TZID=Asia/Singapore:20270305T203000
-SUMMARY:Beatty: Sec 4 and 5 Parent Teacher Meeting (Sec 4 and 5)
+SUMMARY:Beatty: Sec 4/5 Parent Teacher Meeting (Sec 4/5)
 DESCRIPTION:Details reach you through Parents Gateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 Parent Teacher Meeting
+DESCRIPTION:Beatty: Sec 4/5 Parent Teacher Meeting
 TRIGGER:-P1D
 END:VALARM
 END:VEVENT
@@ -352,7 +352,7 @@ UID:2027-04-13EarlyAdmissionsExerciseEAEworkshop@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20270413T140000
 DTEND;TZID=Asia/Singapore:20270413T160000
-SUMMARY:Beatty: Early Admissions Exercise (EAE) workshop (Sec 4 and 5)
+SUMMARY:Beatty: Early Admissions Exercise (EAE) workshop (Sec 4/5)
 DESCRIPTION:For Sec 4 G3 and Sec 5 students.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
@@ -439,7 +439,7 @@ UID:2027-04-30LastdayofCCAforgraduatingstudents@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270430
 DTEND;VALUE=DATE:20270501
-SUMMARY:Beatty: Last day of CCA for graduating students (Sec 4 and 5)
+SUMMARY:Beatty: Last day of CCA for graduating students (Sec 4/5)
 DESCRIPTION:
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
@@ -609,16 +609,16 @@ DESCRIPTION:From the MOE school calendar.
 LOCATION:Beatty Secondary School
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-05-31Sec4and5academicsupport@beatty
+UID:2027-05-31Sec45academicsupport@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270531
 DTEND;VALUE=DATE:20270604
-SUMMARY:Beatty: Sec 4 and 5 academic support (Sec 4 and 5)
+SUMMARY:Beatty: Sec 4/5 academic support (Sec 4/5)
 DESCRIPTION:During the June holidays.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 academic support
+DESCRIPTION:Beatty: Sec 4/5 academic support
 TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
@@ -651,16 +651,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-06-22Sec4and5academicsupport@beatty
+UID:2027-06-22Sec45academicsupport@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270622
 DTEND;VALUE=DATE:20270624
-SUMMARY:Beatty: Sec 4 and 5 academic support (Sec 4 and 5)
+SUMMARY:Beatty: Sec 4/5 academic support (Sec 4/5)
 DESCRIPTION:During the June holidays.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4 and 5 academic support
+DESCRIPTION:Beatty: Sec 4/5 academic support
 TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
@@ -730,8 +730,7 @@ UID:2027-07-12SECEnglishandMotherTongueoralexaminations@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270712
 DTEND;VALUE=DATE:20270717
-SUMMARY:Beatty: SEC English and Mother Tongue oral examinations (Sec 4 an
- d 5)
+SUMMARY:Beatty: SEC English and Mother Tongue oral examinations (Sec 4/5)
 DESCRIPTION:In the afternoon on 12 and 16 July\, and through the day on 1
  3 to 15 July. Refer to the examination schedule for each paper.
 LOCATION:Beatty Secondary School
@@ -817,7 +816,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270728
 DTEND;VALUE=DATE:20270730
 SUMMARY:Beatty: Preliminary Examination\, English and Mother Tongue (Sec 
- 4 and 5)
+ 4/5)
 DESCRIPTION:Refer to the examination schedule for each paper.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
@@ -863,7 +862,7 @@ UID:2027-08-12PreliminaryExamination@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270812
 DTEND;VALUE=DATE:20270824
-SUMMARY:Beatty: Preliminary Examination (Sec 4 and 5)
+SUMMARY:Beatty: Preliminary Examination (Sec 4/5)
 DESCRIPTION:Refer to the examination schedule for each paper.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
@@ -952,7 +951,7 @@ UID:2027-09-06Sciencepracticalsandacademicsupport@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270906
 DTEND;VALUE=DATE:20270909
-SUMMARY:Beatty: Science practicals and academic support (Sec 4 and 5)
+SUMMARY:Beatty: Science practicals and academic support (Sec 4/5)
 DESCRIPTION:During the September holidays. G3 Science practicals\, and su
  pport for English and Mother Tongue.
 LOCATION:Beatty Secondary School
@@ -981,8 +980,8 @@ UID:2027-09-14HomeBasedLearningDay11@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270914
 DTEND;VALUE=DATE:20270915
-SUMMARY:Beatty: Home Based Learning Day 11 (Sec 4 and 5)
-DESCRIPTION:For Sec 4 and 5 only.
+SUMMARY:Beatty: Home Based Learning Day 11 (Sec 4/5)
+DESCRIPTION:For Sec 4/5 only.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1010,10 +1009,10 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270915
 DTEND;VALUE=DATE:20270917
 SUMMARY:Beatty: Early dismissal at 12.00pm (TBC) (Sec 1\, 2 and 3)
-DESCRIPTION:Sec 4 and 5 sit for their SEC papers in the afternoon. The ti
- me depends on when the paper starts. (TBC): this date is to be confirmed
- . We will confirm it at least a week before\, or as soon as information 
- is available.
+DESCRIPTION:Sec 4/5 sit for their SEC papers in the afternoon. The time d
+ epends on when the paper starts. (TBC): this date is to be confirmed. We
+  will confirm it at least a week before\, or as soon as information is a
+ vailable.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1026,8 +1025,7 @@ UID:2027-09-15SECEnglishandMotherTonguewrittenpapers@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270915
 DTEND;VALUE=DATE:20270917
-SUMMARY:Beatty: SEC English and Mother Tongue written papers (Sec 4 and 5
- )
+SUMMARY:Beatty: SEC English and Mother Tongue written papers (Sec 4/5)
 DESCRIPTION:In the afternoon. Refer to the examination schedule for each 
  paper.
 LOCATION:Beatty Secondary School
@@ -1043,7 +1041,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270920
 DTEND;VALUE=DATE:20270922
 SUMMARY:Beatty: Early dismissal at 12.35pm (Sec 1\, 2 and 3)
-DESCRIPTION:Sec 4 and 5 sit for their SEC papers in the afternoon.
+DESCRIPTION:Sec 4/5 sit for their SEC papers in the afternoon.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1057,7 +1055,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270920
 DTEND;VALUE=DATE:20270922
 SUMMARY:Beatty: SEC English and Mother Tongue Listening Comprehension (Se
- c 4 and 5)
+ c 4/5)
 DESCRIPTION:In the afternoon. Refer to the examination schedule for each 
  paper.
 LOCATION:Beatty Secondary School
@@ -1100,7 +1098,7 @@ UID:2027-09-29SECpracticalexaminations@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270929
 DTEND;VALUE=DATE:20271013
-SUMMARY:Beatty: SEC practical examinations (Sec 4 and 5)
+SUMMARY:Beatty: SEC practical examinations (Sec 4/5)
 DESCRIPTION:G3 Chemistry on 29 September\, G3 Physics on 4 October\, G1 C
  omputing on 6 October\, G3 Science (Combined) on 7 October\, G3 Computin
  g on 11 October and G3 Biology on 12 October. Refer to the examination s
@@ -1131,9 +1129,9 @@ UID:2027-10-01GraduationDay@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;TZID=Asia/Singapore:20271001T103000
 DTEND;TZID=Asia/Singapore:20271001T123000
-SUMMARY:Beatty: Graduation Day (Sec 4 and 5)
-DESCRIPTION:For our Sec 4 and 5 students. Details reach you through Paren
- ts Gateway nearer the date.
+SUMMARY:Beatty: Graduation Day (Sec 4/5)
+DESCRIPTION:For our Sec 4/5 students. Details reach you through Parents G
+ ateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1146,8 +1144,8 @@ UID:2027-10-04BlockedConsultations@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271004
 DTEND;VALUE=DATE:20271009
-SUMMARY:Beatty: Blocked Consultations (Sec 4 and 5)
-DESCRIPTION:Sec 4 and 5 students meet their teachers for consultations.
+SUMMARY:Beatty: Blocked Consultations (Sec 4/5)
+DESCRIPTION:Sec 4/5 students meet their teachers for consultations.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1189,7 +1187,7 @@ UID:2027-10-18SECwrittenexaminations@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271018
 DTEND;VALUE=DATE:20271112
-SUMMARY:Beatty: SEC written examinations (Sec 4 and 5)
+SUMMARY:Beatty: SEC written examinations (Sec 4/5)
 DESCRIPTION:There is no paper on 5 November. Refer to the examination sch
  edule for each paper.
 LOCATION:Beatty Secondary School
@@ -1205,8 +1203,8 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271022
 DTEND;VALUE=DATE:20271023
 SUMMARY:Beatty: Promotion Day (students stay home)
-DESCRIPTION:Students do not report to school. Sec 4 and 5 students with a
- n SEC paper that day still report for it.
+DESCRIPTION:Students do not report to school. Sec 4/5 students with an SE
+ C paper that day still report for it.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -1345,7 +1343,7 @@ UID:2027-11-12PromNight@beatty
 DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271112
 DTEND;VALUE=DATE:20271113
-SUMMARY:Beatty: Prom Night (Sec 4 and 5)
+SUMMARY:Beatty: Prom Night (Sec 4/5)
 DESCRIPTION:For our graduating students. Details reach you through Parent
  s Gateway nearer the date.
 LOCATION:Beatty Secondary School

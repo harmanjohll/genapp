@@ -236,14 +236,14 @@
       ] },
     change: { title: 'A level can change over time', pos: changePos,
       set: () => [3, 2, 1].map(l => actor('row' + l, 'fline', '', `top:${ROWY[l]}%`) + actor('r' + l, 'fa ftxt', 'G' + l, `left:7%;top:${ROWY[l]}%`)).join('')
-        + YRX.map((x, y) => actor('c' + y, 'fa fyear', 'Sec ' + (y + 1), `left:${x}%;top:93%`)).join('')
+        + YRX.map((x, y) => actor('c' + y, 'fa fyear', 'Sec ' + (y > 2 ? '4/5' : y + 1), `left:${x}%;top:93%`)).join('')
         + ['sci', 'mat'].map(id => [0, 1, 2, 3].map(y => actor('g' + id + y, 'fa fghost')).join('')).join('') + actor('sci', 'fa fpill', 'Science') + actor('mat', 'fa fpill', 'Mathematics'),
       steps: [
         { cap: "For example: in Secondary 1, Science starts at G2 and Mathematics at G3, set by the PSLE results.", sub: "Sec 1: Science at G2, Mathematics at G3." },
         { cap: "In Secondary 2, both carry on at those levels while your child grows.", sub: "Sec 2: both carry on." },
         { cap: "Along the way, Science shows it can go further. Your child's teachers will speak with you before any change.", sub: "Teachers speak with you before any change." },
         { cap: "In Secondary 3, Science moves up to G3.", sub: "Sec 3: Science moves up to G3." },
-        { cap: "A level can move down too, when that fits better. Treat it as information, not a verdict: it tells us what fits now.", sub: "Sec 4: a level can move down too." }
+        { cap: "A level can move down too, when that fits better. Treat it as information, not a verdict: it tells us what fits now.", sub: "Sec 4/5: a level can move down too." }
       ] },
     entry: { title: 'From the PSLE to the first day', pos: entryPos,
       set: () => actor('ps', 'fa fbox', 'PSLE Score', 'left:13%;top:15%') + [1, 2, 3].map(g => actor('d' + g, 'fa fbox', 'Posting Group ' + g, `left:${21 + g * 21.5}%;top:15%`)).join('')
@@ -481,7 +481,7 @@
     levels: () => `${[0, 1, 2].map(i => `<rect class="bar lv${i + 1}" x="${70 + i * 80}" y="${68 - i * 22}" width="60" height="${22 + i * 22}" rx="8" style="--i:${i}"/><text x="${100 + i * 80}" y="${84 - i * 11}" text-anchor="middle">G${i + 1}</text>`).join('')}<g class="hop">${bee(100, 50)}</g>`,
     baskets: () => `${[0, 1, 2, 3].map(i => `<path class="bk" d="M${42 + i * 76} 58h52l-6 30h-40z"/><circle class="drop lv${i % 3 + 1}" cx="${68 + i * 76}" cy="20" r="9" style="--i:${i}"/>`).join('')}`,
     world: () => `<circle class="orb" cx="180" cy="50" r="38"/><ellipse class="ring" cx="180" cy="50" rx="38" ry="13"/><ellipse class="ring r2" cx="180" cy="50" rx="13" ry="38"/><circle class="sat" cx="180" cy="50" r="5"/><circle class="sat s2" cx="180" cy="50" r="4"/>${[0, 1, 2].map(i => `<circle class="ping" cx="190" cy="56" r="4" style="--i:${i}"/>`).join('')}<circle cx="190" cy="56" r="4" fill="#FFE200"/>`,
-    stairs: () => `${[0, 1, 2, 3].map(i => `<rect class="bar step" x="${60 + i * 62}" y="${74 - i * 17}" width="62" height="${18 + i * 17}" style="--i:${i}"/><text x="${91 + i * 62}" y="${88 - i * 17 + (i * 17) / 2}" text-anchor="middle">Sec ${i + 1}</text>`).join('')}<g class="climb">${bee(0, 0)}</g>`,
+    stairs: () => `${[0, 1, 2, 3].map(i => `<rect class="bar step" x="${60 + i * 62}" y="${74 - i * 17}" width="62" height="${18 + i * 17}" style="--i:${i}"/><text x="${91 + i * 62}" y="${88 - i * 17 + (i * 17) / 2}" text-anchor="middle">Sec ${i > 2 ? '4/5' : i + 1}</text>`).join('')}<g class="climb">${bee(0, 0)}</g>`,
     play: () => `<circle class="bounce" cx="80" cy="30" r="13"/><path class="shade" d="M62 92h36"/><g class="sway"><path class="note" d="M170 78V34l34-8v42"/><circle class="nh" cx="162" cy="78" r="8"/><circle class="nh" cx="196" cy="68" r="8"/></g><path class="pole" d="M270 92V18"/><path class="wave" d="M270 20c18-10 28 10 48 0v30c-20 10-30-10-48 0z"/>`,
     tablet: () => `<rect class="slab" x="110" y="14" width="140" height="74" rx="9"/><path class="ink" d="M128 66c14-30 26 10 40-12s22 4 34-10 20 6 30-8" pathLength="1"/><g class="pen"><path d="M0 0l8-20 6 2-8 20z" fill="#FFE200"/></g>`,
     care: () => `<circle class="pp" cx="140" cy="40" r="11"/><path class="pp" d="M120 86a20 20 0 0 1 40 0"/><circle class="pp" cx="222" cy="46" r="8"/><path class="pp" d="M207 86a15 15 0 0 1 30 0"/><path class="beat" d="M181 44s-11-7-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 8-11 15-11 15z"/>`,
