@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.13",
+  "build": "1.14",
   "updated": "2026-12-22",
   "theme": [
    "Deepening Connections",
@@ -269,7 +269,7 @@
    ],
    "summary": "We root: knowing where we come from, growing from it, and starting the year well.",
    "message": [
-    "We warmly welcome our Secondary 1 students and their families to the Beatty family, and welcome back our Secondary 2 to 5 students to a new school year.",
+    "We warmly welcome our Secondary 1 students and their families to the Beatty family, and welcome back our Secondary 2 to 4/5 students to a new school year.",
     "Our theme this year is Deepening Connections, Inspiring Possibilities. It grows out of 2026, when HEART gave us a common language. This year we REACH: to Root, to Explore, to Aspire, to Connect and to Hope. Each picks up where a HEART value left off, and we begin with Root: Honour roots us in who we are and where we come from.",
     "The first weeks set the tone. Routines, sleep, and how each day begins matter more than we often think. I encourage you to help your child start right, and to ask them what keeps them grounded: their family, their stories, and the values they were raised with.",
     "This space keeps the year in one place for you. Parents Gateway remains where letters, consent forms and notifications reach you. Thank you for your partnership."
@@ -424,7 +424,7 @@
    ],
    "tm": "14:00",
    "te": "18:00",
-   "n": "For Sec 4 and 5 students."
+   "n": "For Sec 4/5 students."
   },
   {
    "d": "2027-01-13",
@@ -531,7 +531,7 @@
   },
   {
    "d": "2027-03-05",
-   "t": "Sec 4 and 5 Parent Teacher Meeting",
+   "t": "Sec 4/5 Parent Teacher Meeting",
    "c": "parents",
    "lv": [
     4,
@@ -743,7 +743,7 @@
   {
    "d": "2027-05-31",
    "e": "2027-06-03",
-   "t": "Sec 4 and 5 academic support",
+   "t": "Sec 4/5 academic support",
    "c": "learning",
    "lv": [
     4,
@@ -768,7 +768,7 @@
   {
    "d": "2027-06-22",
    "e": "2027-06-23",
-   "t": "Sec 4 and 5 academic support",
+   "t": "Sec 4/5 academic support",
    "c": "learning",
    "lv": [
     4,
@@ -968,7 +968,7 @@
     4,
     5
    ],
-   "n": "For Sec 4 and 5 only."
+   "n": "For Sec 4/5 only."
   },
   {
    "d": "2027-09-14",
@@ -991,7 +991,7 @@
     3
    ],
    "tbc": true,
-   "n": "Sec 4 and 5 sit for their SEC papers in the afternoon. The time depends on when the paper starts."
+   "n": "Sec 4/5 sit for their SEC papers in the afternoon. The time depends on when the paper starts."
   },
   {
    "d": "2027-09-15",
@@ -1014,7 +1014,7 @@
     2,
     3
    ],
-   "n": "Sec 4 and 5 sit for their SEC papers in the afternoon."
+   "n": "Sec 4/5 sit for their SEC papers in the afternoon."
   },
   {
    "d": "2027-09-20",
@@ -1071,7 +1071,7 @@
    ],
    "tm": "10:30",
    "te": "12:30",
-   "n": "For our Sec 4 and 5 students. Details reach you through Parents Gateway nearer the date."
+   "n": "For our Sec 4/5 students. Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-10-04",
@@ -1082,7 +1082,7 @@
     4,
     5
    ],
-   "n": "Sec 4 and 5 students meet their teachers for consultations."
+   "n": "Sec 4/5 students meet their teachers for consultations."
   },
   {
    "d": "2027-10-13",
@@ -1119,7 +1119,7 @@
    "t": "Promotion Day (students stay home)",
    "c": "admin",
    "off": true,
-   "n": "Students do not report to school. Sec 4 and 5 students with an SEC paper that day still report for it."
+   "n": "Students do not report to school. Sec 4/5 students with an SEC paper that day still report for it."
   },
   {
    "d": "2027-10-25",
@@ -1345,7 +1345,7 @@
    "id": "pld",
    "q": "Buy the learning device with Edusave (Sec 1)",
    "where": "Parents Gateway",
-   "a": "Every secondary student owns a school prescribed Personal Learning Device, under the National Digital Literacy Programme. Sec 2 to 5 students already have theirs. Without Singpass, ask your child's Form Teacher for a hardcopy form.",
+   "a": "Every secondary student owns a school prescribed Personal Learning Device, under the National Digital Literacy Programme. Sec 2 to 4/5 students already have theirs. Without Singpass, ask your child's Form Teacher for a hardcopy form.",
    "keys": "pld device purchase edusave standing order singpass ndlp ipad laptop",
    "steps": [
     "Parents Gateway | Look for the notification | Parents of Sec 1 and newly admitted students receive a Parents Gateway notification.",
@@ -1433,7 +1433,7 @@
    "g": "Talking with the school",
    "t": "Parent Engagement Sessions and Parent Teacher Meetings",
    "b": [
-    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3, 4 and 5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. They are an opportunity to speak with your child's Form Teachers about progress in school.",
+    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3 and Sec 4/5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. They are an opportunity to speak with your child's Form Teachers about progress in school.",
     "The dates are in the Calendar, under For parents. The details reach you through Parents Gateway."
    ],
    "k": "ptm pes meeting engagement form teacher"
@@ -1573,7 +1573,8 @@
    "for": "child",
    "term": 1,
    "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them.",
-   "label": "Slides from assembly"
+   "label": "Slides from assembly",
+   "short": "First assembly slides"
   },
   {
    "title": "Paths",
@@ -1588,6 +1589,7 @@
   {
    "id": "sec1",
    "title": "Starting Secondary 1 at Beatty",
+   "short": "Starting Sec 1",
    "walk": true,
    "for": "school",
    "lv": [
@@ -1618,7 +1620,7 @@
     "# See how progress is shared | chart",
     "There are no Mid Year Examinations at any level. We place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
     "~ Progress Reports > Semestral Report, Mid Year > Semestral Report, End of Year",
-    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3, 4 and 5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. The dates are in the Calendar.",
+    "In Term 1, we meet Sec 1 and Sec 2 parents at a Parent Engagement Session, and Sec 3 and Sec 4/5 parents at a Parent Teacher Meeting. A Parent Teacher Meeting follows at the end of each semester. The dates are in the Calendar.",
     "# Know who to speak to | chat",
     "1. About learning or how your child is settling in | Email the Form Teacher or subject teacher. Addresses are on the school website.",
     "2. If the matter needs more attention | Email the Assistant Year Head or Year Head.",
@@ -1635,7 +1637,7 @@
     "[See this year's theme](#heart)",
     "All our Secondary 1 students also begin NEXUS@BTY, our signature programme.",
     "[Read about NEXUS@BTY](#guide/nexus)",
-    "[See the four years ahead](#guide/fouryears)"
+    "[See the 4/5 years ahead](#guide/fouryears)"
    ],
    "art": "path",
    "ico": "flag"
@@ -1643,17 +1645,14 @@
   {
    "id": "fsbb",
    "title": "Full Subject Based Banding, made plain",
+   "short": "Full SBB",
    "for": "know",
-   "lv": [
-    1
-   ],
    "note": "One form class of mixed strengths, and each subject at the level that fits your child. How it works at Beatty.",
    "keys": "fsbb full sbb subject based banding g1 g2 g3 posting group stream express normal sec",
    "body": [
     "Under Full Subject Based Banding, or Full SBB, your child belongs to one form class, with classmates of every strength, and takes each subject at the level that fits: G1, G2 or G3. A child can be strong in one subject and still growing in another, and the timetable respects that.",
     "# One class, many strengths | class",
-    "Your child spends the day in a form class of mixed strengths. For a subject set by level, the class splits up: each student goes to a G3, G2 or G1 class for that lesson, then comes back. Watch three form classes move through their day.",
-    "{film:day}",
+    "Your child spends the day in a form class of mixed strengths. For a subject set by level, the class splits up: each student goes to a G3, G2 or G1 class for that lesson, then comes back. The film above follows three form classes through their day.",
     "At Beatty, the form class learns these together, as one mixed class:",
     "* Art, Music, Design and Technology, Food and Consumer Education",
     "* Physical Education",
@@ -1689,19 +1688,20 @@
     "Admission to post secondary institutions takes the subject levels into account. This is why the mix of levels matters more than any label.",
     "{film:leads}",
     "[Read MOE's guide to Full SBB](https://www.moe.gov.sg/psle-fsbb/full-subject-based-banding/main)",
-    "[See the four years ahead](#guide/fouryears)",
+    "[See the 4/5 years ahead](#guide/fouryears)",
     "# What you can do at home | home",
     "* Ask about subjects, not labels. \"Which subject stretched you this week?\" opens more than \"Which group are you in?\"",
     "* Treat a change of level as information, not a verdict. It tells us what fits now.",
     "* Explore the road ahead together in Paths, our planning tool.",
     "[Open Paths](../pathways/)"
    ],
-   "art": "levels",
+   "art": "film:day",
    "ico": "class"
   },
   {
    "id": "subjects",
    "title": "Choosing subjects for upper secondary",
+   "short": "Choosing subjects",
    "for": "child",
    "lv": [
     2
@@ -1754,11 +1754,12 @@
   {
    "id": "nexus",
    "title": "NEXUS@BTY: our signature programme",
+   "short": "NEXUS@BTY",
    "for": "know",
-   "note": "A four year journey that brings the world to our students: what every Beattyian does, and where NX301 and NX302 take selected Secondary 3 students.",
+   "note": "A 4/5 year journey that brings the world to our students: what every Beattyian does, and where NX301 and NX302 take selected Secondary 3 students.",
    "keys": "nexus nx101 nx201 nx301 nx302 internationalisation industry attachment exchange overseas japan bali korea conference signature programme",
    "body": [
-    "Every Beattyian has latent gifts. Given the right opportunities and time, these grow into talents that can be shared with the community. NEXUS@BTY is how we make this belief real: a four year learning journey that connects every Beattyian to the world beyond the classroom.",
+    "Every Beattyian has latent gifts. Given the right opportunities and time, these grow into talents that can be shared with the community. NEXUS@BTY is how we make this belief real: a 4/5 year learning journey that connects every Beattyian to the world beyond the classroom.",
     "# Three conditions in every NEXUS experience | eye",
     "Students grow most when they learn alongside, and receive feedback from, communities beyond school.",
     "1. An authentic audience | Students present their work to people who care about the outcome: industry professionals, international peers, local communities and parents.",
@@ -1782,7 +1783,7 @@
     "= 40 to 50 | Secondary 3 students each year | 17",
     "[Read the NX301 and NX302 Modules Handbook](https://isomer-user-content.by.gov.sg/657/3748ddf3-c325-4d8b-9644-3709489600fd/NEXUS@BTY%202026_NX%20301%20and%20302%20Modules%20Handbook.pdf)",
     "> How students are selected for NX301 and NX302, and this year's dates, reach Secondary 3 parents through Parents Gateway.",
-    "# Secondary 4: the NEXUS@BTY Conference | stage",
+    "# Secondary 4/5: the NEXUS@BTY Conference | stage",
     "The journey culminates in a showcase for the whole school each January. Students present their work to teachers, parents, peers, industry partners and international guests.",
     "# Making growth visible | trophy",
     "NEXUS assesses both the work students produce and the dispositions they show along the way. Students also reflect regularly on their own progress, so growth is visible to them, not just to their teachers.",
@@ -1799,7 +1800,8 @@
   },
   {
    "id": "fouryears",
-   "title": "Four years at Beatty, at a glance",
+   "title": "4/5 years at Beatty, at a glance",
+   "short": "4/5 years at Beatty",
    "for": "child",
    "note": "What each year is for: the theme, the service project, the career guidance and the NEXUS module, level by level.",
    "keys": "cce via values in action ecg education career guidance level theme journey sec 1 2 3 4 5 course discovery work attachment eae",
@@ -1821,7 +1823,7 @@
     "1. Values in Action | As a class, students identify an area of concern, then plan and carry out a project to address it.",
     "2. Education and Career Guidance | Exploring and planning: learning journeys to institutions of higher learning and industries, and the Work Attachment Programme.",
     "3. NEXUS@BTY | For selected students, NX301 Internationalisation or NX302 Industry Attachment.",
-    "# Secondary 4 and 5: Embracing national and global challenges | globe",
+    "# Secondary 4/5: Embracing national and global challenges | globe",
     "We hope for a global citizen who is a leader with integrity, rooted to Singapore.",
     "1. Values in Action | Reflecting on and responding to the needs of the national and global community.",
     "2. Education and Career Guidance | Planning and deciding on post secondary education: ECG Day, talks and workshops on Early Admissions, polytechnic open house visits and interviewing skills.",
@@ -1840,6 +1842,7 @@
   {
    "id": "cca",
    "title": "Co Curricular Activities at Beatty",
+   "short": "CCAs",
    "for": "child",
    "note": "The CCAs we offer, the one rule about changing, and how CCA counts when your child leaves us.",
    "keys": "cca co curricular activity leaps bonus points uniformed group band sports performing arts club ncc npcc ncdcc scouts",
@@ -1885,6 +1888,7 @@
   {
    "id": "device",
    "title": "The learning device: buying, settings and repairs",
+   "short": "The learning device",
    "for": "know",
    "lv": [
     1
@@ -1937,6 +1941,7 @@
   {
    "id": "care",
    "title": "Care, support and partnership",
+   "short": "Care and support",
    "for": "school",
    "note": "How we approach discipline, the safe place our students have after school, and how parents can join in.",
    "keys": "after school engagement ase cabin synergy drop in discipline student management psg parent support group family matters triple p parenting workshop",
@@ -1973,6 +1978,7 @@
   {
    "id": "learn",
    "title": "How a Beattyian learns",
+   "short": "How a Beattyian learns",
    "for": "child",
    "note": "Learning to learn: the rhythm of every lesson, the four habits we teach, and three questions that help at the study table.",
    "keys": "learning to learn agile learner metacognition grow study habits revision prepare participate process homework habits map act ask rhythm feedback",
@@ -2709,7 +2715,7 @@
   },
   {
    "t": "PTM",
-   "m": "Parent Teacher Meeting. Held in Term 1 for Sec 3, 4 and 5 parents, and at the end of each semester, to speak with your child's Form Teachers about progress in school.",
+   "m": "Parent Teacher Meeting. Held in Term 1 for Sec 3 and Sec 4/5 parents, and at the end of each semester, to speak with your child's Form Teachers about progress in school.",
    "k": "meet teachers"
   },
   {
@@ -2739,7 +2745,7 @@
   },
   {
    "t": "NEXUS@BTY",
-   "m": "Our signature programme: a four year learning journey that connects every Beattyian to the world beyond the classroom.",
+   "m": "Our signature programme: a 4/5 year learning journey that connects every Beattyian to the world beyond the classroom.",
    "k": "nexus signature programme"
   },
   {

@@ -726,10 +726,10 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270915
 DTEND;VALUE=DATE:20270917
 SUMMARY:Beatty: Early dismissal at 12.00pm (TBC)
-DESCRIPTION:Sec 4 and 5 sit for their SEC papers in the afternoon. The ti
- me depends on when the paper starts. (TBC): this date is to be confirmed
- . We will confirm it at least a week before\, or as soon as information 
- is available.
+DESCRIPTION:Sec 4/5 sit for their SEC papers in the afternoon. The time d
+ epends on when the paper starts. (TBC): this date is to be confirmed. We
+  will confirm it at least a week before\, or as soon as information is a
+ vailable.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -743,7 +743,7 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20270920
 DTEND;VALUE=DATE:20270922
 SUMMARY:Beatty: Early dismissal at 12.35pm
-DESCRIPTION:Sec 4 and 5 sit for their SEC papers in the afternoon.
+DESCRIPTION:Sec 4/5 sit for their SEC papers in the afternoon.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
@@ -828,8 +828,8 @@ DTSTAMP:20261222T000000Z
 DTSTART;VALUE=DATE:20271022
 DTEND;VALUE=DATE:20271023
 SUMMARY:Beatty: Promotion Day (students stay home)
-DESCRIPTION:Students do not report to school. Sec 4 and 5 students with a
- n SEC paper that day still report for it.
+DESCRIPTION:Students do not report to school. Sec 4/5 students with an SE
+ C paper that day still report for it.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY

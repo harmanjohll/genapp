@@ -59,6 +59,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.14 | 23 December 2026 | A guide is never hidden by the level a parent has chosen: the level now labels it (the Full SBB guide used to vanish for anyone who had chosen a level other than Sec 1). The moving classes stand at the top of the Full SBB guide. How to opens with the guides as tiles, with a Film mark, and the quick answers beneath. Sec 4 and Sec 5 are one choice and one label, Sec 4/5. Back returns to the page a parent came from, as they left it; Paths and the slides open inside the space, with a button back, and the phone's own Back closes them |
 | 1.13 | 22 December 2026 | The first assembly talk is cut to under five minutes: seven slides, with the words to say in the notes (N). Three slides are kept as spares and come back with S |
 | 1.12 | 22 December 2026 | Explore, Aspire, Connect and Hope are written in full, each with one thing to try at home and its DREAM value; the assembly slides carry the same five questions |
 | 1.11 | 22 December 2026 | Marking Day and Promotion Day are in the calendar as days students stay home, and are shaded with the days without school. The theme page opens with the idea under REACH, and Root is sharpened there and in the first assembly slides, with one thing to try at home |
