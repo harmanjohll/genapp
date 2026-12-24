@@ -15,7 +15,7 @@ const store = {
   get(k, f) { try { const v = localStorage.getItem('bps.' + k); return v == null ? f : JSON.parse(v); } catch { return f; } },
   set(k, v) { try { localStorage.setItem('bps.' + k, JSON.stringify(v)); } catch {} }
 };
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = !!window.STILL;
 
 /* HEART colours, from the school's own 2026 deck: [on light, on dark] */
 const PAL = [['#1F2A6B', '#8C9BFF'], ['#B94A22', '#F08A5B'], ['#B8322A', '#F4776C'], ['#3F7563', '#7CC3AB'], ['#96720F', '#E5BC4A']];
@@ -53,6 +53,7 @@ const S = {
   cats: [], mon: -1, whole: false, day: '', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
   saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
+S.stillEmblem = reduce;
 let timers = [], raf = 0;
 
 /* ---------- time ---------- */
@@ -91,7 +92,7 @@ function rel(ev) {
 }
 
 /* ---------- pieces ---------- */
-const glyph = n => n === 'nexus' ? `<img class="nxm" src="assets/nexus-mark.svg${matchMedia('(prefers-reduced-motion:reduce)').matches ? '#still' : ''}" alt="">` : window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
+const glyph = n => n === 'nexus' ? `<img class="nxm" src="assets/nexus-mark.svg${reduce ? '#still' : ''}" alt="">` : window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
 const sec = (i, title, sub, body, cls = '') =>
   `<section class="sec rise ${cls}" style="--i:${i}"><h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
 /* One accordion, used everywhere: an icon, a title, a line on what is inside. Its key keeps it open when the page is redrawn. */
@@ -320,6 +321,7 @@ function block(b, open) {
 function viewTerm() {
   const t = term(S.term), todo = !t.actions.every(x => x.know), acc = `style="--acc:${HC[t.focus[0]][0]}"`;
   return banner() + mast(t) + levelBar() + `<div class="wrap" ${acc}>
+    ${!store.get('walked', false) && cur.kind !== 'after' ? `<div class="newhere rise"><button data-act="walk"><b>New here?</b> See how this works, in under a minute.</button><button data-act="nowalk" aria-label="Close">×</button></div>` : ''}
     ${C.meta.note ? `<p class="yearnote rise">${esc(C.meta.note)}</p>` : ''}
     ${spInvite()}${todo ? actions(t, 1) : ''}
     ${sec(2, 'Key dates', '', `<div data-dates>${termDates(t)}</div><p><a class="linkbtn" href="#year" data-act="wholeyear">See the whole year</a></p>`)}
@@ -334,7 +336,9 @@ function viewTerm() {
 
 /* Key dates in a phone's own calendar. With no server, the files in calendar/ are subscribed to as they are. */
 const calFile = n => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'calendar/' + (n ? 'sec' + n : 'all') + '.ics';
-const calBtns = () => API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">${ICON.cal}Add to my phone's calendar</a>` : '')
+/* An Android phone cannot follow a calendar from a link, so there the button opens the way that works. */
+const ANDROID = /Android/i.test(navigator.userAgent), IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const calBtns = () => ANDROID && (!API || AUTH.access === 'open') ? `<button class="btn solid" data-act="calhow">${ICON.cal}Add to my phone's calendar</button>` : API ? (AUTH.access === 'open' ? `<a class="btn solid" href="${esc(calUrl())}">${ICON.cal}Add to my phone's calendar</a>` : '')
   : (S.levels.length ? S.levels.filter(n => n < 5) : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + L45(n) + ')' : ''}</a>`).join(' ');
 function calCard() {
   const b = calBtns();
@@ -576,11 +580,34 @@ function adopt(st) {
   document.documentElement.classList.toggle('big', !!st.big);
   for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon']) store.set(k, S[k]); store.set('big', !!st.big); store.set('t', st.t || Date.now());
 }
+const swRow = (act, title, note, on) => `<button class="srow" role="switch" aria-checked="${on}" data-act="${act}"><b>${title}</b><small>${note}</small><i aria-hidden="true"></i></button>`;
+const ONHOME = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let installer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if ($('#me').open) sheet(); });
+/* The two ways to keep this close: an icon on the Home Screen, and our dates in the phone's own calendar. */
+function homeHow() {
+  const ios = `<ol class="how"><li>Open this page in Safari.</li><li>Tap Share. If you do not see it, tap the three dots at the bottom first.</li><li>Scroll down, tap Add to Home Screen, then tap Add.</li></ol>`;
+  const and = `<ol class="how"><li>Open this page in Chrome.</li><li>Tap the three dots at the top.</li><li>Tap Add to Home screen, and follow what it asks.</li></ol>`;
+  const both = `<h3>iPhone</h3>${ios}<h3>Android</h3>${and}`;
+  return `<p>Beatty for Parents then opens from its own icon, like an app.</p>` + (installer ? `<button class="btn solid" data-act="install">Add to my Home Screen</button>` : IOS ? ios : ANDROID ? and : both);
+}
+function calHow() {
+  const ns = S.levels.length ? S.levels.filter(n => n < 5) : [0], of = n => n ? ` (Sec ${L45(n)})` : '';
+  const sub = `<p>Add it once. When we add or change a date, your calendar follows.</p>${ns.map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Follow our dates${of(n)}</a>`).join('')}`;
+  const and = `<p>Google Calendar follows our dates once this is set up on a computer. Your phone then shows them too.</p><ol class="how"><li>Copy the link here, and send it to yourself.</li><li>On a computer, open calendar.google.com. Beside Other calendars, choose the plus sign, then From URL.</li><li>Paste the link, and choose Add calendar.</li></ol>${ns.map(n => `<button class="btn solid" data-act="callink" data-v="${n}">Copy the link${of(n)}</button>`).join('')}<p>No computer? <button class="linkbtn" data-act="calall">Download the dates</button> instead. A downloaded copy does not follow later changes.</p>`;
+  return ANDROID ? and : IOS ? sub : `<h3>iPhone, iPad or Mac</h3>${sub}<h3>Android</h3>${and}`;
+}
 function sheet() {
+  const box = $('#me .sheet'), was = document.activeElement, held = box.contains(was) && was.dataset.act ? `[data-act="${was.dataset.act}"]${was.dataset.v ? `[data-v="${was.dataset.v}"]` : ''}` : '', open = $$('details[open]', box).map(d => d.dataset.k);
+  sheetHtml(); $$('details', box).forEach(d => { if (open.includes(d.dataset.k)) d.open = true; }); if (held && $(held, box)) $(held, box).focus({ preventScroll: true });
+}
+function sheetHtml() {
   const n = Object.keys(S.done).length;
   $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My settings</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${L45(v)}</button>`).join('')}</div></div>
-    <div class="row"><b>Text size</b><div><button class="chip" data-act="textsize" aria-pressed="${document.documentElement.classList.contains('big')}">Larger text</button></div></div>
+    ${swRow('textsize', 'Larger text', 'Everything on the page is easier to read.', document.documentElement.classList.contains('big'))}
+    ${swRow('motion', 'Movement', 'Films and diagrams play by themselves. When off, a film waits for you to press play.', !reduce)}
+    ${C ? `<div class="row"><b>How this works</b><p>Four stops, in under a minute.</p><div><button class="btn solid" data-act="walk">Show me around</button></div></div>` : ''}
+    ${C ? `<div class="row"><b>Keep this close</b>${ONHOME() ? '' : fold('homehow', 'home', 'Put it on my Home Screen', '', homeHow(), { cls: 'plain' })}${API && AUTH.access !== 'open' ? '' : fold('calhow', 'calendar', "Follow our dates in my phone's calendar", '', calHow(), { cls: 'plain' })}</div>` : ''}
     <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this site to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
@@ -610,6 +637,7 @@ function render(anim = true) {
   document.documentElement.style.setProperty('--acc', HC[k][0]);
   waves(); watch(); if (window.WG) WG.mount(); crestWatch();
   if (!anim) scrollTo(0, y);
+  if (window.WALK) WALK.drawn();
 }
 /* Redrawn in place, with the keyboard left on the button just used. */
 function redraw(sel) { render(false); const b = $(sel); if (b) b.focus({ preventScroll: true }); }
@@ -633,6 +661,7 @@ addEventListener('click', () => { tapped = Date.now(); }, true);
 addEventListener('scroll', () => { if (here !== null && here === (location.hash || '#term')) (left[here] = left[here] || {}).y = scrollY; }, { passive: true });
 function route() {
   const now = location.hash || '#term', moved = here !== null && here !== now, onward = !returning && Date.now() - tapped < 1500; returning = false; tapped = 0;
+  if (moved && $('#me').open) $('#me').close();
   if (moved) {
     (left[here] = left[here] || {}).open = $$('#main details[data-k]').map(d => [d.dataset.k, d.open]);
     if (onward) trail.push(here); else if (trail[trail.length - 1] === now) trail.pop(); else trail = [];
@@ -697,10 +726,17 @@ const ACT = {
   async spout() { try { await api('parent.out', {}); } catch {} await dropCache(); location.reload(); },
   async spforget() { if (!confirm('Delete your saved choices from the school\'s server and sign out? What this device remembers stays until you clear it.')) return; try { await api('parent.forget', {}); } catch (e) { return toast(e.message); } await dropCache(); location.reload(); },
   closeme() { $('#me').close(); },
+  /* Movement is read before the page is drawn, so the page opens again, on My settings, with the new choice. */
+  motion() { store.set('motion', reduce ? 'on' : 'off'); try { if (!reduce) localStorage.removeItem('bps-films'); sessionStorage.setItem('bps.sheet', 'motion'); } catch {} location.reload(); },
+  walk() { if ($('#me').open) $('#me').close(); store.set('walked', true); WALK.start({ stop: h => { if (h === 'year') { S.whole = false; S.day = ''; } }, end: done => { if (S.view === 'term') render(false); else if (done) location.hash = 'term'; if (done) toast('You can see this again in My settings'); } }); },
+  nowalk() { store.set('walked', true); render(false); toast('You will find it in My settings'); },
+  async install() { if (!installer) return; const p = installer; installer = null; p.prompt(); try { await p.userChoice; } catch {} sheet(); },
+  calhow() { sheet(); $('#me').showModal(); const d = $('#me [data-k=calhow]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } },
+  callink(v) { const u = calFile(+v).replace(/^webcal:/, location.protocol); navigator.clipboard?.writeText(u).then(() => toast('Link copied'), () => prompt('Copy this link', u)); },
   async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
   copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
   unlink() { S.code = ''; store.set('code', ''); sheet(); toast('This device no longer shares its choices'); },
-  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp', 'visit', 'lseen'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
+  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp', 'visit', 'lseen', 'walked', 'motion'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); try { localStorage.removeItem('bps-films'); } catch {} S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
   pulse(v, el) {
     const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
@@ -814,7 +850,7 @@ async function start() {
   if (!S.anon) { S.anon = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('anon', S.anon); }
   if (API && S.code) { try { const r = await api('sync&code=' + encodeURIComponent(S.code)); if ((r.state.t || 0) > store.get('t', 0)) adopt(r.state); } catch (e) { if (/could not find/.test(e.message)) { S.code = ''; store.set('code', ''); } } }
   if (posts().some(p => p.fresh) && store.get('lseen', '') !== nowIso) $('.tabs [data-tab=letters]').classList.add('dot');
-  route();
+  route(); try { if (sessionStorage.getItem('bps.sheet')) { sessionStorage.removeItem('bps.sheet'); ACT.me(); const b = $('#me [data-act=motion]'); if (b) b.focus(); } } catch {}
   if ('serviceWorker' in navigator && !P.has('draft') && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 start();

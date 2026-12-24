@@ -3,7 +3,7 @@
    Nothing a parent taps here is kept: every choice lives on the page and is gone when the page is left. */
 (() => {
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = !!window.STILL;
   const ST = {};            // what is chosen on the page, by widget; never stored
   let live = [];            // stop functions for anything animating
   const sets = () => (window.BPS && BPS.content().sets) || {};
@@ -319,8 +319,8 @@
   const fileKey = key => key.replace(':', '-');
   const REC = () => !!window.FILM_REC;
   const MOVE = 'bps-films', wantsMotion = () => { try { return localStorage.getItem(MOVE) === '1'; } catch { return false; } };
-  let allowed = !still || wantsMotion();
-  const allow = () => { if (allowed) return; allowed = true; try { localStorage.setItem(MOVE, '1'); } catch {} document.querySelectorAll('.wplayer').forEach(p => p.classList.add('moving')); document.querySelectorAll('.wfpause.first').forEach(b => { b.classList.remove('first'); b.dispatchEvent(new Event('wake')); }); };
+  let allowed = !still || !window.STILL_OWN && wantsMotion();
+  const allow = () => { if (allowed) return; allowed = true; try { if (!window.STILL_OWN) localStorage.setItem(MOVE, '1'); } catch {} document.querySelectorAll('.wplayer').forEach(p => p.classList.add('moving')); document.querySelectorAll('.wfpause.first').forEach(b => { b.classList.remove('first'); b.dispatchEvent(new Event('wake')); }); };
   function film(el, key) {
     const F = getFilm(key); if (!F) return;
     const s = ST['film' + key] = ST['film' + key] || { i: 0, on: allowed }, n = F.steps.length, rec = REC();

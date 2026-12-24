@@ -269,11 +269,9 @@ mark{background:var(--yellow);color:inherit;border-radius:3px;padding:0 1px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));translate:-50% 20px;background:var(--navy);color:#fff;padding:9px 16px;border-radius:99px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .3s,translate .3s var(--ease);z-index:60;white-space:nowrap}
 .toast.show{opacity:1;translate:-50% 0}
 
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
-  .rise{opacity:1;transform:none}
-  .box .orb,.box .dot{transition-duration:4s!important}
-}
+.still,.still *,.still *::before,.still *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+.still .rise{opacity:1;transform:none}
+.still .box .orb,.still .box .dot{transition-duration:4s!important}
 @media print{.top,.tabs,.levelbar,.toast,.tick,.btn{display:none!important}.rise{opacity:1;transform:none;animation:none}body{background:#fff}}
 
 /* next up */
@@ -409,7 +407,8 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gnav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}.gnav .btn{min-height:48px}.gnav .solid{flex:1;max-width:75%;text-align:center;justify-content:center}
 #viewer.k-app{width:100vw;height:100dvh;max-height:none;border-radius:0;background:#000C53}#viewer.k-app[open]{display:flex;flex-direction:column}
 #viewer.k-app .vbody{flex:1;min-height:0;background:#fff}#viewer.k-app iframe{aspect-ratio:auto;height:100%;background:#fff}
-@media(prefers-reduced-motion:reduce){.gsteps::before,.gsteps li,.gflow span,.lvls em{transition:none;transform:none;opacity:1}.gstage{animation:none}}
+.still .gsteps::before,.still .gsteps li,.still .gflow span,.still .lvls em{transition:none;transform:none;opacity:1}
+.still .gstage{animation:none}
 @media print{.gsteps::before,.gsteps li,.gflow span,.lvls em{transform:none;opacity:1}.gbar,.gnav,.glv{display:none}}
 
 .gnav .btn{white-space:normal;line-height:1.25}
@@ -479,7 +478,8 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 /* the living emblem, small */
 .fi.emb{overflow:hidden;background:#08132F;padding:0;position:relative}.fi.emb .artbox{position:absolute;inset:-22%;width:auto;aspect-ratio:auto}
 .artbox .wfpause{right:8px;bottom:8px;opacity:.75}
-@media(prefers-reduced-motion:reduce){.wbasket,.wans li{animation:none}.wstage>i{transition:none}}
+.still .wbasket,.still .wans li{animation:none}
+.still .wstage>i{transition:none}
 .wans.warn li::before{width:10px;height:0;border-left:0;border-bottom:3px solid #C97A00;transform:none;top:.62em}.wsay{font-size:.9rem;color:var(--navy);margin:8px 0 0!important}
 
 /* ---------- motion for guides: plays when reached, keeps going while watched ---------- */
@@ -527,7 +527,10 @@ body.gated .tabs,body.gated [data-act=me],body.gated .travel{display:none}
 .gart .slab{fill:#101c6e;stroke:#fff;stroke-width:2.5}.gart .ink{fill:none;stroke:#FFE200;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:ink 4s ease-in-out infinite}@keyframes ink{0%{stroke-dashoffset:1}70%,100%{stroke-dashoffset:0}}
 .gart .pen{offset-path:path("M128 66c14-30 26 10 40-12s22 4 34-10 20 6 30-8");offset-rotate:0deg;animation:penmove 4s ease-in-out infinite}@keyframes penmove{0%{offset-distance:0%}70%,100%{offset-distance:100%}}
 .gart .pp{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}.gart .beat{fill:#EC3237;transform-box:fill-box;transform-origin:center;animation:beat 1.1s ease-in-out infinite}@keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.3)}36%{transform:scale(1)}54%{transform:scale(1.18)}}
-@media(prefers-reduced-motion:reduce){.guide .gsec[data-study],.gstat{opacity:1;transform:none;transition:none}.gico path{stroke-dashoffset:0}.gico,.gflow i,.gsteps::after,.gart *{animation:none!important}.gstat circle+circle{stroke-dashoffset:calc(100 - var(--p));transition:none}}
+.still .guide .gsec[data-study],.still .gstat{opacity:1;transform:none;transition:none}
+.still .gico path{stroke-dashoffset:0}
+.still .gico,.still .gflow i,.still .gsteps::after,.still .gart *{animation:none!important}
+.still .gstat circle+circle{stroke-dashoffset:calc(100 - var(--p));transition:none}
 @media print{.guide .gsec[data-study],.gstat{opacity:1;transform:none}.gico path{stroke-dashoffset:0}.gart{display:none}}
 
 /* ---------- build 1.0: the crest leads, what to do comes first, the theme sits lower ---------- */
@@ -612,7 +615,7 @@ details.study[open] summary{margin-bottom:10px}
 .wftext{margin-top:4px;font-size:.88rem;color:var(--mute)}
 .wftext summary{cursor:pointer;font-weight:700;color:var(--navy);padding:6px 0}
 .wftext ol{margin:4px 0 0;padding-left:20px;display:grid;gap:4px}
-@media(prefers-reduced-motion:reduce){.wplayer:not(.moving) .wscreen *{transition:none!important;animation:none!important}}
+.still .wplayer:not(.moving) .wscreen *{transition:none!important;animation:none!important}
 @media print{.wftext{display:block}.wftext ol{display:grid}}
 .fz.low>span{top:auto;bottom:5px}
 .fyear{white-space:nowrap}
@@ -838,7 +841,8 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 .wpil .pl{animation:pillin 7s ease-in-out infinite}.wpil .p0{--px:-26px;--py:-10px}.wpil .p1{--px:26px;--py:-10px}.wpil .p2{--px:0px;--py:24px}
 @keyframes pillin{0%,8%,100%{transform:translate(var(--px),var(--py))}38%,72%{transform:none}}
 @media(min-width:620px){.gbody:has(>.wg-pillars){display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:0 24px;align-items:center}}
-@media(prefers-reduced-motion:reduce){.wpil .pl{animation:none}.whside *,.whq>div{transition:none}}
+.still .wpil .pl{animation:none}
+.still .whside *,.still .whq>div{transition:none}
 @media print{.whpic .wfpause{display:none}.whq{display:block}.whq>div{opacity:1;visibility:visible}}
 
 /* NEXUS@BTY: the compass, and what it grows */
@@ -847,7 +851,7 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 .fi:has(.nxm){padding:0;overflow:hidden;background:#000C53}.nxm{width:100%;height:100%;display:block}
 .wgrows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:18px;position:relative}.wgrows li{display:grid;grid-template-columns:68px 1fr;gap:14px;align-items:start;margin:0;padding:0}.wgrows li{position:relative}.wgrows li::before{content:none}.wgrows li:not(:last-child)::before{content:"";position:absolute;left:33px;top:66px;bottom:-20px;width:3px;height:auto;background:#BBD5EC;border-radius:0;box-shadow:none;transform:none}.wgrows span{width:68px;height:68px;border-radius:50%;background:#ECEAF0;display:grid;place-items:center;position:relative;z-index:1;box-shadow:0 3px 8px rgba(0,12,83,.18);animation:growlit 6s ease-in-out calc(var(--i)*2s) infinite}@keyframes growlit{0%,34%,100%{background:#ECEAF0;box-shadow:0 3px 8px rgba(0,12,83,.18)}8%,24%{background:#FFF3A0;box-shadow:0 0 0 4px #FFE200}}.wgrows svg{width:50px;height:54px;fill:#000C53}
 .wgrows h4{margin:2px 0 3px;font-family:var(--serif);font-size:1.12rem;color:#000C53}.wgrows p{margin:0;line-height:1.45}.wgrows .to{color:#B3202B;margin-top:3px}
-@media(prefers-reduced-motion:reduce){.wgrows span{animation:none}}
+.still .wgrows span{animation:none}
 
 /* a date with a plan: each day shows when it ends, and opens to what it holds */
 .plan{margin:2px 0 14px;display:grid;gap:8px}.ev:has(.plan) .body{padding-left:4px}@media(min-width:560px){.ev:has(.plan) .body{padding-left:78px}}
@@ -860,3 +864,17 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 .pin{border-top:1px solid var(--line);padding:12px 14px 14px;display:grid;gap:14px}.ev .pin p{margin:0;font-weight:700}.pin h4{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 5px;font-family:var(--sans);font-size:.95rem;color:var(--navy)}.pin h4 .pend{font-size:.84rem;padding:2px 9px}
 .pin section+section{border-top:1px dashed var(--line);padding-top:12px}.pin ul{margin:0;padding:0 0 0 18px}.pin li{margin:3px 0;line-height:1.4}
 @media print{.pday>.pin{display:grid!important}}
+
+/* My settings: a switch is a row to tap; the help beneath opens when wanted */
+.sheet .srow{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:13px 0;font:inherit;color:var(--ink);cursor:pointer}
+.srow small{grid-column:1;color:var(--mute);font-size:.88rem;line-height:1.35}.srow>i{grid-column:2;grid-row:1/span 2;width:50px;height:30px;border-radius:99px;background:#C9C5BC;position:relative;transition:background .2s}.srow>i::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:translate .25s var(--ease)}
+.srow[aria-checked=true]>i{background:var(--navy)}.srow[aria-checked=true]>i::after{translate:20px 0}
+.sheet .fold{margin:0}.sheet .how{margin:4px 0 10px;padding:0 0 0 22px;display:grid;gap:6px}.sheet .how li{padding-left:4px;line-height:1.4}.sheet h3{font-family:var(--sans);font-size:.95rem;margin:10px 0 2px;color:var(--navy)}.sheet .fbody .btn{margin:4px 6px 4px 0}.sheet .fbody p{color:var(--mute);margin:4px 0 8px;font-size:.95rem}
+/* the walkthrough */
+.newhere{display:flex;align-items:center;gap:4px;margin:14px 0 0;background:var(--navy);border-radius:14px;overflow:hidden}.newhere button{border:0;background:none;color:#fff;font:inherit;cursor:pointer;min-height:52px}.newhere button:first-child{flex:1;text-align:left;padding:10px 4px 10px 16px;line-height:1.3}.newhere b{color:var(--yellow)}.newhere button:last-child{width:48px;font-size:1.3rem;opacity:.8}
+.walk{position:fixed;inset:0;z-index:60;pointer-events:none}.wkshade{position:absolute;inset:0;background:rgba(0,8,50,.66);pointer-events:auto}
+.wkring{position:absolute;box-shadow:0 0 0 3px var(--yellow),0 0 0 9px rgba(255,226,0,.28);opacity:0}.wkcard{position:absolute;width:min(360px,calc(100vw - 24px));background:var(--card);border-radius:18px;padding:16px 18px 14px;box-shadow:0 14px 40px rgba(0,2,24,.45);pointer-events:auto;opacity:0;translate:0 10px}
+.walk.in .wkring,.walk.in .wkcard{opacity:1;translate:0 0;transition:opacity .3s,translate .35s var(--ease)}
+.wkcard h2{font-size:1.25rem;padding-right:34px;outline:0}.wkcard p{margin:6px 0 12px;line-height:1.45}.wkcard .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:1.35rem;color:var(--mute);cursor:pointer}
+.wkfoot{display:flex;align-items:center;gap:8px}.wkdots{display:flex;gap:6px;margin-right:auto}.wkdots i{width:8px;height:8px;border-radius:50%;background:#C9C5BC}.wkdots i.on{background:var(--navy);width:20px;border-radius:99px}
+.touring .toast{display:none}@media print{.walk,.newhere{display:none!important}}
