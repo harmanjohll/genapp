@@ -172,7 +172,7 @@ function mast(t) {
   else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term stays here to look back on.`;
   const span = x => { const a = D(x.start), b = D(x.end); return `${MON[a.getMonth()]} to ${MON[b.getMonth()]}`; };
   return `<section class="mast"><div class="wrap mast-in">
-    <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="128" height="183">
+    <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="146" height="183">
     <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Beatty for Parents <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
     <p class="pgline">${glyph('phone')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This site is for looking things up.</span></p>
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${span(x)}</span></button>`).join('')}</div>
@@ -604,6 +604,7 @@ function sheetHtml() {
   const n = Object.keys(S.done).length;
   $('#me .sheet').innerHTML = `<button class="x" data-act="closeme" aria-label="Close">×</button><h2>My settings</h2><p class="sub">${AUTH.in ? 'Your choices follow you to any device you sign in on.' : 'What this device remembers for you. No name, no contact details.'}</p>
     <div class="row"><b>My child is in</b><div class="levels" style="margin:6px 0 0;padding:0">${[1, 2, 3, 4].map(v => `<button class="chip" data-act="level" data-v="${v}" aria-pressed="${S.levels.includes(v)}">Sec ${L45(v)}</button>`).join('')}</div></div>
+    <div class="row"><b>Appearance</b><div class="seg" role="group" aria-label="Appearance">${[['light', 'Light'], ['dark', 'Dark'], ['auto', 'Match my phone']].map(([v, l]) => `<button data-act="look" data-v="${v}" aria-pressed="${LOOK() === v}">${l}</button>`).join('')}</div></div>
     ${swRow('textsize', 'Larger text', 'Everything on the page is easier to read.', document.documentElement.classList.contains('big'))}
     ${swRow('motion', 'Movement', 'Films and diagrams play by themselves. When off, a film waits for you to press play.', !reduce)}
     ${C ? `<div class="row"><b>How this works</b><p>Four stops, in under a minute.</p><div><button class="btn solid" data-act="walk">Show me around</button></div></div>` : ''}
@@ -728,6 +729,7 @@ const ACT = {
   closeme() { $('#me').close(); },
   /* Movement is read before the page is drawn, so the page opens again, on My settings, with the new choice. */
   motion() { store.set('motion', reduce ? 'on' : 'off'); try { if (!reduce) localStorage.removeItem('bps-films'); sessionStorage.setItem('bps.sheet', 'motion'); } catch {} location.reload(); },
+  look(v) { store.set('look', v); LOOK(); sheet(); },
   walk() { if ($('#me').open) $('#me').close(); store.set('walked', true); WALK.start({ stop: h => { if (h === 'year') { S.whole = false; S.day = ''; } }, end: done => { if (S.view === 'term') render(false); else if (done) location.hash = 'term'; if (done) toast('You can see this again in My settings'); } }); },
   nowalk() { store.set('walked', true); render(false); toast('You will find it in My settings'); },
   async install() { if (!installer) return; const p = installer; installer = null; p.prompt(); try { await p.userChoice; } catch {} sheet(); },
@@ -736,7 +738,7 @@ const ACT = {
   async newcode() { try { const r = await api('sync.new', { state: { ...snapshot(), t: Date.now() } }); S.code = r.code; store.set('code', S.code); sheet(); } catch (e) { toast(e.message); } },
   copycode() { navigator.clipboard?.writeText(S.code).then(() => toast('Code copied'), () => toast('Please copy it by hand')); },
   unlink() { S.code = ''; store.set('code', ''); sheet(); toast('This device no longer shares its choices'); },
-  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp', 'visit', 'lseen', 'walked', 'motion'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); try { localStorage.removeItem('bps-films'); } catch {} S.code = ''; adopt({}); $('#me').close(); render(false); toast('Cleared'); },
+  forget() { ['levels', 'done', 'saved', 'hidden', 'pulsed', 'code', 'big', 't', 'seen', 'owner', 'nosp', 'visit', 'lseen', 'walked', 'motion', 'look'].forEach(k => { try { localStorage.removeItem('bps.' + k); } catch {} }); try { localStorage.removeItem('bps-films'); } catch {} S.code = ''; adopt({}); LOOK(); $('#me').close(); render(false); toast('Cleared'); },
   pulse(v, el) {
     const box = el.closest('[data-pulse]'), term = +box.dataset.pulse;
     if (v === 'send' || v === 'skip') { api('pulse', { y: C.meta.year, term, score: +box.dataset.score, note: v === 'send' ? $('textarea', box).value : '' }).catch(() => {}); S.pulsed[C.meta.year + '-' + term] = 1; persist(); box.innerHTML = '<p class="alldone" style="margin:0">Thank you. Your view helps us serve you better.</p>'; return; }
