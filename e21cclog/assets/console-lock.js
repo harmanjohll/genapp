@@ -49,6 +49,24 @@
     return pending;
   };
   window.__consoleFlush = () => pending;
+  /* 6.3: start again from inside the console: everything it holds here goes, and its PIN with it */
+  const forget = () => { for (const k of [DATA, LOCK, PAUSE]) localStorage.removeItem(k); };
+  window.__consoleClear = async () => { await pending; key = null; forget(); location.reload(); };
+  /* 6.3: each emailed link opens a tab of its own, so two consoles may be open at once. What one saves, the other takes
+     in, so neither writes over the other's work. Cleared, or given a new PIN, in one tab, the other locks. */
+  if (!DEMO) window.addEventListener('storage', async e => {
+    if (e.key !== DATA || !key) return;
+    try{ window.dispatchEvent(new CustomEvent('consolestore', {detail:JSON.parse(await unseal(key, JSON.parse(e.newValue)))})); }catch{ key = null; location.reload(); }
+  });
+  /* 6.3: a student's link, opened while the console is already open in another tab, is handed to that tab: no second
+     PIN, one Inbox. If no open console answers, this tab asks for the PIN as usual. */
+  const bus = !DEMO && typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('e21cclog.console') : null;
+  if (bus) bus.addEventListener('message', async e => { const m = e.data || {}; if (m.type !== 'in' || !key || !window.__consoleTake) return; bus.postMessage({type:'got', id:m.id, text:await window.__consoleTake(m.hash)}); });
+  function handOver(hash){
+    if (!bus || !/^#\/in\b/.test(hash)) return Promise.resolve('');
+    return new Promise(done => { const id = Math.random().toString(36).slice(2); const t = setTimeout(() => done(''), 1200);
+      bus.addEventListener('message', e => { const m = e.data || {}; if (m.type === 'got' && m.id === id){ clearTimeout(t); done(String(m.text || '')); } }); bus.postMessage({type:'in', id, hash}); });
+  }
 
   /* ---------- the PIN screen ---------- */
   const gate = document.createElement('div'); gate.id = 'pinGate'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-labelledby', 'pinH');
@@ -60,7 +78,11 @@
 
   function show(mode, note){
     const plain = read(DATA); const holds = plain && !plain.sealed && Object.keys(plain.items || {}).length;
-    if (mode === 'set') gate.innerHTML = `<form class="card pincard">${head}<h1 id="pinH">Set a PIN for the console</h1>
+    if (mode === 'taken'){ gate.innerHTML = `<div class="card pincard">${head}<h1 id="pinH">In your console</h1>
+      <p id="pinTaken" role="status"></p><p class="muted">Your console is open in another tab, and this is in its Inbox. You can close this tab.</p>
+      <div class="row"><button class="btn sec" type="button" id="pinHere">Open the console here instead</button></div></div>`;
+      gate.querySelector('#pinTaken').textContent = note; gate.querySelector('#pinHere').onclick = () => show('ask'); }
+    else if (mode === 'set') gate.innerHTML = `<form class="card pincard">${head}<h1 id="pinH">Set a PIN for the console</h1>
       <p class="muted">The console keeps the work students share with you on this device. A PIN locks it: without the PIN, nothing it holds can be read. It is asked each time the console opens, and after ten minutes without use.</p>
       ${holds ? `<p class="tiny">This console already holds shared work. The PIN will lock that too.</p>` : ''}
       ${pinField('pin', 'New PIN, 4 to 6 digits')}${pinField('again', 'Type it again')}
@@ -70,13 +92,13 @@
       ${pinField('pin', 'PIN')}<p id="pinMsg" class="tiny" aria-live="polite">${note || ''}</p>
       <div class="row"><button class="btn" type="submit">Open the console</button><button class="btn ghost" type="button" id="pinForgot">Forgot PIN</button></div></form>`;
     else gate.innerHTML = `<div class="card pincard">${head}<h1 id="pinH">Forgot your PIN?</h1>
-      <p class="muted">A PIN cannot be recovered. Clearing the console removes everything it holds on this device: students’ shared work, your notes and your classes. Students keep their own logs, and can send their work again. If you kept a backup file, restore it after clearing: Set up, Restore from a backup.</p>
+      <p class="muted">A PIN cannot be recovered. Clearing the console removes everything it holds on this device: students’ shared work, your notes and your classes. Students keep their own logs, and can send their work again. If you kept a backup file, restore it after clearing: Inbox, Keep the console safe.</p>
       <div class="row"><button class="btn danger" type="button" id="pinClear">Clear the console</button><button class="btn sec" type="button" id="pinBack">Back</button></div></div>`;
     if (!gate.isConnected){ document.body.appendChild(gate); lockPage(true); }
     const f = gate.querySelector('form'); if (f) f.onsubmit = ev => { ev.preventDefault(); (mode === 'set' ? setPin : askPin)(f); };
     const fg = gate.querySelector('#pinForgot'); if (fg) fg.onclick = () => show('forgot');
     const bk = gate.querySelector('#pinBack'); if (bk) bk.onclick = () => show('ask');
-    const cl = gate.querySelector('#pinClear'); if (cl) cl.onclick = () => { localStorage.removeItem(DATA); localStorage.removeItem(LOCK); localStorage.removeItem(PAUSE); show('set', 'The console was cleared. Set a new PIN.'); };
+    const cl = gate.querySelector('#pinClear'); if (cl) cl.onclick = () => { forget(); show('set', 'The console was cleared. Set a new PIN.'); };
     if (mode === 'ask') paused();
     const first = gate.querySelector('input, button'); if (first) first.focus();
   }
@@ -123,11 +145,13 @@
   }
 
   if (DEMO){
-    window.__consoleSave = () => Promise.resolve(); window.__consoleFlush = () => Promise.resolve();
+    window.__consoleSave = () => Promise.resolve(); window.__consoleFlush = () => Promise.resolve(); window.__consoleClear = async () => location.reload();
     const add = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     add('assets/demo-data.js').then(() => add('assets/demo.js')).then(() => { open(window.demoConsoleStore(), true); window.demoStart(); });
     return;
   }
   if (!window.crypto || !crypto.subtle){ document.body.insertAdjacentHTML('afterbegin', '<p class="notice warn" style="margin:16px">This browser cannot lock the console. Open it in a recent Chrome, Edge or Safari, at its https address.</p>'); return; }
-  show(read(LOCK) ? 'ask' : 'set');
+  if (!read(LOCK)) return show('set');
+  show('ask');
+  handOver(location.hash || '').then(got => { if (!got || key || !gate.isConnected) return; try{ history.replaceState(null, '', location.pathname + location.search); }catch{} show('taken', got); });
 })();

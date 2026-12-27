@@ -49,9 +49,12 @@ function newProfile(name, email, code){
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 async function hashPin(email, pin){ return sha256Hex(email + ':' + pin); }
 /* Learning Log PINs set on a page without secure crypto used a short fallback hash; still accept those. */
+/* 6.3: a PIN is kept under the email (or id) the log had when the PIN was set. Changing the email keeps that key, so
+   the same PIN still opens the log. */
+function setEmail(p, email){ if (p.pin && !p.pinKey) p.pinKey = p.email || p.id; p.email = String(email || '').trim().toLowerCase(); }
 async function pinMatches(p, pin){
-  const key = (p.email || p.id) + ':' + pin;
-  if (await hashPin(p.email || p.id, pin) === p.pin) return true;
+  const under = p.pinKey || p.email || p.id; const key = under + ':' + pin;
+  if (await hashPin(under, pin) === p.pin) return true;
   if (String(p.pin || '').startsWith('x')){ let h = 0; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) | 0; return 'x' + h === p.pin; }
   return false;
 }
@@ -79,7 +82,7 @@ function icon(n){
     back:'<path d="M15 18l-6-6 6-6"/>', close:'<path d="M18 6L6 18M6 6l12 12"/>', arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
     send:'<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
     down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>', up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
-    trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', nexus:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M16.4 10l-4.8 6M6.8 8.4l2.4 7.2"/>', check:'<path d="M20 6L9 17l-5-5"/>', spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+    mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2.5 6.5L12 13l9.5-6.5"/>', trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', nexus:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.4 6.4l7.2 1.2M16.4 10l-4.8 6M6.8 8.4l2.4 7.2"/>', check:'<path d="M20 6L9 17l-5-5"/>', spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
     edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', plus:'<path d="M12 5v14M5 12h14"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
     link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
@@ -573,7 +576,7 @@ function readableFields(a, slice){
 async function sendSheet(a, preset){
   const items = preset || unsentFor(a);
   if (!items.length){ toast(`Nothing new for ${a.name}.`); return; }
-  dialog(`<h2>Send to ${esc(a.name)}</h2><p class="tiny">${esc(a.role)}${a.groupLabel ? ' · ' + esc(a.groupLabel) : ''} · ${a.sink && a.sink.kind === 'msforms' ? 'their Microsoft Form' : a.sink && a.sink.kind === 'gforms' ? 'their Google Form' : 'a link you send them in Teams'}</p>
+  dialog(`<h2>Send to ${esc(a.name)}</h2><p class="tiny">${esc(a.role)}${a.groupLabel ? ' · ' + esc(a.groupLabel) : ''} · ${a.sink && a.sink.kind === 'msforms' ? 'their Microsoft Form' : a.sink && a.sink.kind === 'gforms' ? 'their Google Form' : 'by email, or in Teams'}</p>
     <div class="stack" id="sendList">${items.map((it, i) => `<label class="pick-row"><input type="checkbox" data-i="${i}" checked><span><b>${esc(it.title)}</b><small>${it.t === 'e' ? esc(contextLine(it.e)) + ' · ' + fmtDay(it.e.created) + (it.e.sent && it.e.sent[a.id] ? ' · updated since you sent it' : '') : 'Your statements, the quotes that back them, and your evidence count'}</small></span></label>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn" id="dGo">${icon('send')} Send</button><button class="btn sec" id="dClose">Cancel</button></div>`);
   $('#dClose').onclick = closeDialog;
@@ -590,16 +593,44 @@ async function deliver(a, chosen){
     if (sink.kind === 'gforms'){ for (const p of parts) FormsTransport.postGoogle(sink, p.fields); markSent(a, chosen); closeDialog(); toast(`Sent to ${a.name}’s sheet.`); route(); return; }
     return msStep(a, parts, 0);
   }
-  // no drop box: a link that opens in the adult's teacher console
-  const link = consoleUrl() + '#/in?p=' + await packCDL('i', {v:1, from, items:payloadItems});
-  const msg = `${me.name}: ${plural(chosen.length, 'item')} from my E21CC Log. Open in your teacher console: ${link}`;
-  dialog(`<h2>Send a link to ${esc(a.name)}</h2><p>${esc(a.name)} has no drop box, so send a link. It opens in their teacher console and adds ${plural(chosen.length, 'item')}. Anyone with the link can read it, so send it only to them.</p>
-    <div class="row">${a.email ? `<a class="btn" id="dTeams" href="${esc(teamsChatUrl(a.email, msg))}" target="_blank" rel="noopener">${icon('send')} Open Teams chat</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
-    <p class="tiny" style="margin-top:8px">${link.length > 7000 ? `This link is long (${link.length} characters). If Teams cuts it, send fewer items at a time.` : 'Teams not working? Copy the link and paste it into a chat or email to them.'}</p>
-    <div class="row" style="margin-top:10px"><button class="btn acc" id="dDone">${icon('check')} I sent it</button><button class="btn ghost" id="dClose">Not yet</button></div>`);
-  $('#dCopy').onclick = () => copyText(link);
-  $('#dDone').onclick = () => { markSent(a, chosen); closeDialog(); toast(`Marked as sent to ${a.name}.`); route(); };
+  // no drop box: a link that opens in the adult's teacher console, by email first (6.3), or in Teams
+  if (!me.email) return askEmail(a, chosen);
+  const link = consoleUrl() + '#/in?p=' + await packCDL('i', {v:1, from, to:a.id, items:payloadItems});
+  const n = plural(chosen.length, 'item'); const msg = `${me.name}: ${n} from my E21CC Log. Open in your teacher console: ${link}`;
+  const mail = sendMail(a, chosen, link); const they = esc(a.name);
+  const draw = () => {
+    const r = myMail(); const m = mailLink(r.id, mail);
+    dialog(`<h2>Send to ${they}</h2><p>The Log writes the email, with ${n} inside and a copy to you. ${a.email ? '' : `Add ${they}’s address. `}Check it, then press Send there.</p>
+      <div class="row"><a class="btn" id="dMail" href="${esc(m.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'}>${icon('mail')} Write the email</a></div>
+      <div class="f" style="margin-top:12px"><span class="flabel" id="dViaL">Open it in</span><div class="seg" role="group" aria-labelledby="dViaL">${MAIL_ROUTES.map(x => `<button type="button" data-mail="${x.id}" class="${x.id === r.id ? 'on' : ''}" aria-pressed="${x.id === r.id}">${x.label}</button>`).join('')}</div></div>
+      <p class="tiny" id="dMailNote" style="margin-top:8px">${m.paste ? '<b>This one is long, so the email opens without its words.</b> The Log copies them for you: tap inside the email and paste.' : 'If the email opens without its words, tap inside it and paste. The Log copies them for you.'}</p>
+      <div class="row" style="margin-top:4px">${a.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(a.email, msg))}" target="_blank" rel="noopener">${icon('send')} Teams instead</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
+      <p class="tiny" style="margin-top:8px">Anyone with the link can read it, so send it only to them.</p>
+      <div class="row" style="margin-top:10px"><button class="btn acc" id="dDone">${icon('check')} I sent it</button><button class="btn ghost" id="dClose">Not yet</button></div>`);
+    $('#dMail').onclick = () => { copyQuiet(mail.body); };
+    $$('[data-mail]').forEach(b => b.onclick = () => { me.prefs.mail = b.dataset.mail; saveDb(); draw(); const on = $('[data-mail].on'); if (on) on.focus(); });
+    $('#dCopy').onclick = () => copyText(link);
+    $('#dDone').onclick = () => { markSent(a, chosen); closeDialog(); toast(`Marked as sent to ${a.name}.`); route(); };
+    $('#dClose').onclick = closeDialog;
+  };
+  draw();
+}
+/* 6.3: the student's mail. Student iCON is Gmail; anyone else starts with the device's own mail app, and a choice is kept. */
+function myMail(){ return mailRoute(me.prefs.mail || (/@(students\.edu\.sg|gmail\.com)$/i.test(me.email || '') ? 'gmail' : 'app')); }
+function sendMail(a, chosen, link){
+  const g = a.groupCode || ((me.groups[0] || {}).code || ''); const n = plural(chosen.length, 'item');
+  const list = chosen.slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.t === 'e' && it.e.kind !== 'across' ? ` (${FRAMEWORKS[it.e.kind].name})` : ''}`);
+  if (chosen.length > 5) list.push(`and ${chosen.length - 5} more`);
+  return {to:a.email || '', cc:me.email, subject:`${MAIL_TAG} ${me.name}${g ? ', ' + g : ''}: ${n}`,
+    body:`Dear ${a.name},\n\nHere ${chosen.length === 1 ? 'is' : 'are'} ${n} from my E21CC Log.\n${list.join('\n')}\n\nOpen in your teacher console:\n${link}\n\nThank you.\n${me.name}`};
+}
+/* A reply finds the student by their school email, so sending asks for it once. */
+function askEmail(a, chosen){
+  dialog(`<h2>Your school email first</h2><p>${esc(a.name)}’s reply finds your log by your email, and your copy goes there.</p>
+    <form id="dEmailF"><label class="f"><span>School email</span><input class="in" name="email" type="email" required maxlength="120" placeholder="name@students.edu.sg" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email"></label>
+    <div class="row"><button class="btn" type="submit">${icon('arrow')} Save and go on</button><button class="btn ghost" type="button" id="dClose">Cancel</button></div></form>`);
   $('#dClose').onclick = closeDialog;
+  $('#dEmailF').onsubmit = ev => { ev.preventDefault(); const v = String(new FormData(ev.target).get('email') || '').trim(); if (!v) return; setEmail(me, v); saveDb(); deliver(a, chosen); };
 }
 function msStep(a, parts, k){
   const p = parts[k]; const n = parts.length;
@@ -667,7 +698,104 @@ async function processStashedLink(h){
   }catch(err){ dialog(`<h2>That note did not open</h2><p>${esc(err.message)}</p><div class="row"><button class="btn sec" id="dClose">OK</button></div>`); $('#dClose').onclick = closeDialog; }
 }
 
+/* ---------- 6.3: back in from an email ----------
+   A link in an email opens in the browser, which is not always where the log is (a Log opened from its Home Screen
+   icon keeps its own copy). So the whole email can be pasted here instead: a teacher's reply lands beside the entry,
+   and an email the student once sent brings those entries back. Several emails at once are fine. */
+async function readPasted(text){
+  const out = {notes:[], sent:[], bad:0};
+  for (const t of cdlTokens(text)){
+    try{ const g = await unpackCDL(t); if (g.kind === 'n') out.notes.push(t); else if (g.kind === 'i' && g.data && g.data.from) out.sent.push(g.data); }catch{ out.bad++; }
+  }
+  return out;
+}
+/* What a teacher was sent is a compact copy. As a log entry again: safe ids, its claims, and already sent to that teacher. */
+function entryBack(e, to){
+  if (!e || !/^[\w-]{1,40}$/.test(String(e.id || '')) || !FRAMEWORKS[e.kind] || (e.kind === 'across' && !basketOf(e.basket))) return null;
+  const x = JSON.parse(JSON.stringify(e)); x.created = Number(x.created) || Date.now(); x.updated = Number(x.updated) || x.created;
+  x.links = (Array.isArray(x.links) ? x.links : []).filter(l => l && statementById(l.sid)).map(l => ({sid:l.sid, quote:String(l.quote || '').slice(0, 400), at:x.updated}));
+  x.competencies = (Array.isArray(x.competencies) ? x.competencies : []).filter(c => c && compOf(c.id)); x.notes = []; x.sent = to ? {[String(to).slice(0, 140)]:x.updated} : {};
+  delete x.read; delete x.depth; delete x.question; const said = x.answers && typeof x.answers === 'object' ? x.answers : {}; if (!stepsFor(x).flatMap(s => s.qs).some(q => String(said[q.id] || '').trim())) return null; x.fromEmail = true; return migrateEntry(x);
+}
+/* The coach's read does not travel, so the built in one is made again once the log is open. */
+function readsAgain(){ for (const e of me.entries) if (e.fromEmail){ delete e.fromEmail; try{ if (!e.coach) e.coach = {builtin:builtinCoach(e, groupFor(e), profileFor(e)), ai:null}; if (!e.e21cc) e.e21cc = builtinE21cc(e, myStatements()); }catch{} } }
+function entriesIn(sent){ return sent.flatMap(d => (Array.isArray(d.items) ? d.items : []).filter(i => i && i.t === 'e').map(i => entryBack(i.e, d.to)).filter(Boolean)); }
+const NO_LINK = 'There is no Log link in that. Open the email, select everything in it, copy, and paste it here.';
+const CUT_LINK = 'The link in that email is cut short. Open the email in full, select everything, copy, and paste it here.';
+async function bringPasted(text){
+  const got = await readPasted(text); const said = []; let landed = 0;
+  if (!got.notes.length && !got.sent.length) return {error:got.bad ? CUT_LINK : NO_LINK};
+  const tag = me.email ? await emailTag(me.email) : '';
+  const mine = got.sent.filter(d => me.email ? d.from.tag === tag || String(d.from.email || '').toLowerCase() === me.email : sameName(d.from.name, me.name));
+  if (got.sent.length && !mine.length && !got.notes.length) return {error:`That email is from ${String(got.sent[0].from.name || 'another student').slice(0, 60)}’s log, not this one.`};
+  if (mine.length){ const r = mergeBackup(me, {entries:entriesIn(mine), email:mine[0].from.email || ''}); readsAgain(); landed += applyPendingNotes(); saveDb(); if (r.added || r.updated) said.push(mergeWords(r)); }
+  let error = '', by = '', waiting = 0;
+  for (const t of got.notes){ try{ const r = await importNoteLink(t); landed += r.added; waiting += r.pending; by = r.by; if (r.confirmed.length) said.push(`${r.by} confirmed ${levelWords()[2]} in ${r.confirmed.map(c => compOf(c).label).join(', ')}.`); }catch(err){ error = err.message; } }
+  if (landed) said.push(`${plural(landed, 'note')}${by ? ' from ' + by : ''}.`);
+  if (waiting) said.push(`${plural(waiting, 'note')} will land once the entry is on this device: paste the email you sent, too.`);
+  if (!said.length && error) return {error};
+  return {text:said.join(' ') || 'You already have everything in that email.'};
+}
+function pasteDialog(){
+  dialog(`<h2>Paste from an email</h2><p>A teacher’s reply, or an email you sent: select everything in it, copy, and paste it here. Several emails at once are fine.</p>
+    <label class="f"><span>The email</span><textarea class="in" id="pText" style="min-height:140px"></textarea></label><p class="tiny" id="pMsg" role="alert"></p>
+    <div class="row"><button class="btn" id="pGo">${icon('arrow')} Bring it in</button><button class="btn ghost" id="dClose">Cancel</button></div>`);
+  $('#dClose').onclick = closeDialog; $('#pText').focus();
+  $('#pGo').onclick = async () => { const r = await bringPasted($('#pText').value); if (r.error){ $('#pMsg').textContent = r.error; $('#pText').focus(); return; } closeDialog(); toast(r.text, 4600); route(); };
+}
+/* On a device with no log: the emails a student sent become the log, or are added to the one here with that name. */
+async function logFromPasted(text){
+  const got = await readPasted(text);
+  if (!got.sent.length) return {error:got.notes.length ? 'That is a teacher’s reply. Bring your log in first: paste an email you sent, or use a backup. Then paste the reply.' : got.bad ? CUT_LINK : NO_LINK};
+  const f = got.sent[0].from; const same = got.sent.filter(d => (d.from.tag || d.from.name) === (f.tag || f.name));
+  const p = newProfile(String(f.name || 'Me').slice(0, 60), String(f.email || '').slice(0, 120), ''); p.groups = (Array.isArray(f.groups) ? f.groups : []).map(c => String(c).toUpperCase()).filter(c => /^[A-Z0-9-]{1,16}$/.test(c)).map(code => ({code, type:'subject'}));
+  mergeBackup(p, {entries:entriesIn(same)}); if (!p.entries.length) return {error:'There are no entries in that email.'};
+  for (const e of p.entries){ const c = e.context || {}; if (c.type === 'subject' && c.name && !p.experiences.subjects.includes(c.name)) p.experiences.subjects.push(c.name); if (c.type === 'cca' && c.name && !p.experiences.cca) p.experiences.cca = c.name; }
+  return {profile:p};
+}
+
+/* ---------- 6.3: start again ---------- */
+/* Clearing keeps what setup asked for; deleting removes the log from this device. A backup is offered first. */
+const SETUP_KEEPS = ['id', 'name', 'email', 'groups', 'pin', 'pinKey', 'created', 'prefs', 'coach', 'level', 'band', 'experiences', 'teachers', 'shares', 'reminder'];
+function resetDialog(){
+  const cloud = typeof cloudMine === 'function' && cloudMine(); const n = plural(me.entries.length, 'entry', 'entries');
+  dialog(`<h2>Reset my log</h2><p>This log has ${n}. A reset cannot be undone, and what you already sent stays with your teacher.</p>
+    ${me.entries.length ? `<div class="row"><button class="btn sec" id="rsBackup">${icon('down')} Back up first</button></div>` : ''}
+    <div class="stack" style="margin-top:14px">
+      ${cloud ? '<p class="notice">Your log is also in your OneDrive, so clearing it here would bring it back from there. You can remove it from this device.</p>' : `<div><button class="btn danger" id="rsClear">Clear my entries</button><p class="tiny" style="margin-top:4px">Entries, goals, notes and unfinished writing go. Your name, subjects, teachers and settings stay.</p></div>`}
+      <div><button class="btn danger" id="rsDelete">${icon('trash')} Delete this log</button><p class="tiny" style="margin-top:4px">Everything goes from this device, and you start from the first page.</p></div>
+    </div><div class="row" style="margin-top:10px"><button class="btn ghost" id="dClose">Keep my log</button></div>`);
+  $('#dClose').onclick = closeDialog;
+  const sure = (title, yes, go) => { dialog(`<h2>${title}</h2><p>${n} will go. This cannot be undone.</p><div class="row"><button class="btn danger" id="dYes">${yes}</button><button class="btn sec" id="dNo">Keep my log</button></div>`); $('#dNo').onclick = closeDialog; $('#dYes').onclick = go; };
+  const b = $('#rsBackup'); if (b) b.onclick = async () => { if (await backupNow()) toast('Backed up. Keep the file somewhere safe, such as OneDrive.', 4200); };
+  const c = $('#rsClear'); if (c) c.onclick = () => sure('Clear your entries?', 'Clear my entries', () => {
+    const p = {}; for (const k of SETUP_KEEPS) if (me[k] !== undefined) p[k] = me[k];
+    me = db.profiles[me.id] = migrateProfile(Object.assign(p, {entries:[], drafts:{}, done:{}})); draft = null; saveDb(); closeDialog(); applyPrefs(); toast('Cleared. Your setup is still here.', 3600); if ((location.hash || '#/') === '#/') route(); else location.hash = '#/';
+  });
+  $('#rsDelete').onclick = () => sure(`Delete ${esc(me.name)}’s log from this device?`, 'Delete', () => { delete db.profiles[me.id]; db.current = null; me = null; draft = null; unlocked = false; rememberOpen(null); saveDb(); closeDialog(); applyPrefs(); location.hash = '#/welcome'; });
+}
+
+/* ---------- 6.3: the Log open in two tabs ----------
+   A teacher's reply opens a tab of its own. What one tab saves, the other takes in, so neither writes over the other.
+   Writing in progress is left alone; the page is drawn again once it is in view and nothing is being typed. */
+let otherTabSaved = false;
+window.addEventListener('storage', e => {
+  if (GUEST || e.key !== DB_KEY || !e.newValue) return;
+  try{ const id = me && me.id; db = migrateDb(JSON.parse(e.newValue)); if (!id) return; me = db.profiles[id] || null; }catch{ return; }
+  if (!me){ draft = null; unlocked = false; rememberOpen(null); closeComposer(); applyPrefs(); location.hash = '#/welcome'; return; }
+  otherTabSaved = true; showOtherTab();
+});
+function showOtherTab(){
+  if (!otherTabSaved || !me || document.visibilityState === 'hidden' || (me.pin && !unlocked)) return;
+  if (document.body.classList.contains('composing')){ otherTabSaved = false; return; }
+  if (document.querySelector('dialog[open]') || document.body.classList.contains('typing')){ setTimeout(showOtherTab, 900); return; }
+  otherTabSaved = false; const y = window.scrollY; route(); window.scrollTo(0, y);
+}
+document.addEventListener('visibilitychange', showOtherTab);
+
 /* ---------- dialogs, copy, download ---------- */
+/* Copied without a word, as a spare beside a button that opens a mail page. */
+function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('Copied.'); }catch{ dialog(`<h2>Copy this</h2><textarea class="in" style="min-height:220px">${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; } }
 function dialog(html){
   if (EMBED){
@@ -891,7 +1019,7 @@ function mergeBackup(t, pr){
   t.done = t.done || {}; for (const [id, v] of Object.entries(pr.done || {})) if (v && !t.done[id]){ t.done[id] = true; other++; }
   t.planChecks = t.planChecks || {}; for (const [id, c] of Object.entries(pr.planChecks || {})) if (!t.planChecks[id] || (c.at || 0) > (t.planChecks[id].at || 0)){ t.planChecks[id] = c; other++; }
   if (pr.milestones){ t.milestones = t.milestones || {}; for (const [id, m] of Object.entries(pr.milestones)) if (!t.milestones[id] || m.at < t.milestones[id].at){ t.milestones[id] = m; other++; } }
-  if (!t.email && pr.email){ t.email = pr.email; other++; }
+  if (!t.email && pr.email){ setEmail(t, pr.email); other++; }
   for (const g of (pr.groups || [])) if (!t.groups.some(x => x.code === g.code)){ t.groups.push(g); other++; }
   const xs = pr.experiences || {}; t.experiences = t.experiences || {subjects:[], cca:'', others:[]};
   for (const s of (xs.subjects || [])) if (!t.experiences.subjects.includes(s)){ t.experiences.subjects.push(s); other++; }
@@ -960,7 +1088,14 @@ function logLine(p, twin){
 /* Bring a log from a backup: on a new device it becomes the log here; where a log with that name is already here,
    it offers to add what is new to it (behind that log's PIN, if it has one), or to keep it separate. */
 function restoreCard(){ return GUEST ? '' : `<section class="card fade wrestore" aria-labelledby="wRestoreH"><h2 id="wRestoreH">New device?</h2><p class="tiny" style="margin-top:0">From a backup file in Files or OneDrive.</p>
-  <label class="btn sec" for="wRestore">${icon('up')} Bring my log from a backup<input type="file" id="wRestore" accept="application/json,.json" hidden></label><div id="wRestoreOut" class="restoreout" aria-live="polite"></div></section>`; }
+  <label class="btn sec" for="wRestore">${icon('up')} Bring my log from a backup<input type="file" id="wRestore" accept="application/json,.json" hidden></label>
+  <p class="tiny" style="margin:12px 0 0">No backup? <button type="button" class="linkbtn" id="wPaste">Paste the emails you sent</button></p><div id="wRestoreOut" class="restoreout" aria-live="polite"></div></section>`; }
+/* 6.3: a reply opened in a browser without the log. The log may live behind its Home Screen icon, so the reply can be carried there. */
+function replyWaiting(){
+  let h = ''; try{ h = sessionStorage.getItem('cdl.link') || ''; }catch{} if (GUEST || !h.startsWith('#/note')) return '';
+  return `<section class="card fade" id="wReply" aria-labelledby="wReplyH"><h2 id="wReplyH">A teacher’s reply is waiting</h2>${Object.keys(db.profiles).length ? '<p style="margin:0">Open your log below to read it.</p>'
+    : `<p>Your log is not in this browser. If you open the Log from an icon on your Home Screen, copy the reply here, open that icon, then go to Settings, Your data, <b>Paste from an email</b>.</p><button type="button" class="btn" id="wReplyCopy">${icon('copy')} Copy the reply</button>`}</section>`;
+}
 function restoreAsNew(pr, opts = {}){
   const p = JSON.parse(JSON.stringify(pr)); if (db.profiles[p.id]) p.id = uid();
   if (opts.file !== false) p.backup = {at:Date.now(), count:p.entries.length}; else delete p.backup;
@@ -985,7 +1120,13 @@ function restoreFlow(pr, out, opts = {}){
   ($('#wMergePin') || $('#wMerge')).focus();
 }
 function wireRestore(){
+  const rc = $('#wReplyCopy'); if (rc) rc.onclick = () => { let h = ''; try{ h = sessionStorage.getItem('cdl.link') || ''; }catch{} copyText(appUrl() + h); };
   const inp = $('#wRestore'); if (!inp) return; const out = $('#wRestoreOut');
+  $('#wPaste').onclick = () => {
+    out.innerHTML = `<label class="f"><span>Emails you sent to a teacher, one or more</span><textarea class="in" id="wPasteText" style="min-height:120px"></textarea></label><p class="tiny" id="wPasteMsg" role="alert"></p><button type="button" class="btn" id="wPasteGo">${icon('arrow')} Bring my entries back</button>`;
+    $('#wPasteText').focus();
+    $('#wPasteGo').onclick = async () => { const r = await logFromPasted($('#wPasteText').value); if (r.error){ $('#wPasteMsg').textContent = r.error; return; } restoreFlow(r.profile, out, {file:false, from:'those emails', verb:'brought back'}); };
+  };
   inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return; let pr; inp.value = '';
     try{ pr = STORE.parseImport(await f.text()); }catch{ out.innerHTML = '<p class="tiny" role="alert">That file is not a log backup. Look for a file named like e21cc-log-your-name.json.</p>'; return; }
@@ -1063,7 +1204,7 @@ function renderWelcome(view){
       <p class="meta">One log for what you learn at Beatty: lessons, CCA, camps and competitions.</p>
       <div class="cover-tabs" aria-hidden="true"><span class="t-grow">GROW</span><span class="t-act">ACT</span><span class="t-ask">ASK</span></div>
     </section>
-    <div class="wcol">${typeof cloudWelcome === 'function' ? cloudWelcome() : ''}${panel}${testCard('welcome')}${restoreCard()}${guest}</div>
+    <div class="wcol">${replyWaiting()}${typeof cloudWelcome === 'function' ? cloudWelcome() : ''}${panel}${testCard('welcome')}${restoreCard()}${guest}</div>
   </div>`;
   const w = $('#wChoose'); if (w) w.onclick = () => { if (view === 'pin'){ db.current = null; saveDb(); } renderWelcome('choose'); };
   const n = $('#wNew'); if (n) n.onclick = () => { renderWelcome('new'); const f = $('#newForm [name=name]'); if (f) f.focus(); };
@@ -1100,7 +1241,7 @@ function renderWelcome(view){
   };
 }
 async function openProfile(id){
-  const p = db.profiles[id]; db.current = id; me = p; unlocked = true; rememberOpen(id); saveDb(); applyPrefs();
+  const p = db.profiles[id]; db.current = id; me = p; unlocked = true; rememberOpen(id); readsAgain(); saveDb(); applyPrefs();
   const back = takeResume(); const to = back ? back.hash : '#/';
   Promise.all(p.groups.map(g => loadGroup(g.code))).then(loadStatements).then(() => { const h = location.hash || '#/'; if (h === '#/' || h.startsWith('#/c')) route(); applyScroll(back); });
   history.replaceState(null, '', location.pathname + location.search + to); route(); processStashedLink();
@@ -2256,7 +2397,7 @@ function e21ccCard(e, opts = {}){
 /* Share one entry: choose the adults; those whose sharing settings cover it come ticked. */
 function shareEntry(e){
   const own = teacherFor(e); const list = own ? [own, ...adults().filter(a => a.id !== own.id)] : adults();
-  if (!list.length){ dialog(`<h2>No one to share with yet</h2><p>Add a group from your teacher (Settings, Groups), or invite a mentor in Sharing.</p><div class="row"><a class="btn" href="#/sharing" id="dGo">${icon('share')} Open Sharing</a><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; $('#dGo').onclick = closeDialog; return; }
+  if (!list.length){ dialog(`<h2>No one to share with yet</h2><p>Add your teacher’s name and school email in Sharing, or a group code from them (Settings, Groups).</p><div class="row"><a class="btn" href="#/sharing" id="dGo">${icon('share')} Open Sharing</a><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; $('#dGo').onclick = closeDialog; return; }
   dialog(`<h2>Share this entry</h2><p class="tiny">${esc(entryTitle(e))}. Only the people you pick get it.</p>
     <div class="stack" id="shareList">${list.map((a, i) => `<label class="pick-row"><input type="radio" name="who" value="${i}" ${i === 0 ? 'checked' : ''}><span><b>${esc(a.name)}</b><small>${own && a.id === own.id ? `Your ${esc((e.context && e.context.name) || e.subject || '')} teacher${a.roles.includes('Form teacher') ? ' · Form teacher' : ''}` : esc(a.role) + (a.groupLabel ? ' · ' + esc(a.groupLabel) : '')}${isSent(a, e) ? ' · already has this version' : ''}</small></span></label>`).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn" id="dGo">${icon('send')} Next</button><button class="btn sec" id="dClose">Cancel</button><a class="btn ghost" href="#/sharing" id="dSet">Sharing settings</a></div>`);
@@ -2400,7 +2541,7 @@ function journalSpread(kind, o){
 function renderSharing(){
   const list = adults();
   const card = a => {
-    const secs = sectionsOf(a); const unsent = unsentFor(a); const sink = a.sink && a.sink.kind && a.sink.kind !== 'none' ? (a.sink.kind === 'msforms' ? 'Microsoft Form' : 'Google Form') : 'a link in Teams';
+    const secs = sectionsOf(a); const unsent = unsentFor(a); const sink = a.sink && a.sink.kind && a.sink.kind !== 'none' ? (a.sink.kind === 'msforms' ? 'Microsoft Form' : 'Google Form') : 'email or Teams';
     return `<section class="card adult" data-a="${esc(a.id)}">
       <div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0">${esc(a.name)}</h2><p class="tiny" style="margin:2px 0 0">${esc(a.role)}${a.groupLabel ? ' · ' + esc(a.groupLabel) : ''} · sends by ${sink}</p></div>${a.group ? '' : a.staff ? `<a class="btn small ghost" href="#/settings?s=expCard">Change</a>` : `<button class="btn small ghost danger" data-remove="${esc(a.id)}">${icon('trash')} Remove</button>`}</div>
       <span class="flabel" style="margin-top:12px">What ${esc(a.name)} can see</span>
@@ -2411,16 +2552,17 @@ function renderSharing(){
   };
   frame(leaves(`
     <section class="hero"><h1>Sharing</h1><p class="meta">Each adult sees only what you open to them, and only when you send.</p>${more('GROW and ACT share whole entries. A domain shares your levels, the I can statements you have started or secured with the quotes that back them, and your look across. Teachers reply with notes in the margin, and can confirm the top level.')}</section>
-    ${list.length ? list.map(card).join('') : `<section class="card flat"><p class="muted">No adults yet. A teacher’s group brings them in (Settings, Groups), or invite a mentor below.</p></section>`}<!--leaf-->
-    <section class="card"><h2>Invite a mentor or another adult</h2>
+    ${list.length ? list.map(card).join('') : `<section class="card flat"><p class="muted">No adults yet. Add your teacher below, with their school email, or use a group code from them (Settings, Groups).</p></section>`}<!--leaf-->
+    <section class="card"><h2>Add a teacher or another adult</h2>
       <form id="addAdult" class="two">
         <label class="f"><span>Name</span><input class="in" name="name" maxlength="60" required placeholder="e.g. Ms Lim"></label>
         <label class="f"><span>Email</span><input class="in" name="email" type="email" maxlength="120" placeholder="name@moe.edu.sg" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
-        <label class="f"><span>Role</span><select class="in" name="role">${['Mentor','Counsellor','CCA coach','Year head','Other'].map(r => `<option>${r}</option>`).join('')}</select></label>
+        <label class="f"><span>Role</span><select class="in" name="role">${['Teacher','Mentor','Counsellor','CCA coach','Year head','Other'].map(r => `<option>${r}</option>`).join('')}</select></label>
         <div class="f" style="align-self:end"><button class="btn" type="submit">${icon('plus')} Add</button></div>
       </form>
-      <p class="tiny">No drop box? You send them a link in Teams.</p>
+      <p class="tiny">You send by email or Teams.</p>
     </section>
+    <section class="card flat"><h2>Got a reply?</h2><p class="muted">Tap its link, or paste the email.</p><button type="button" class="btn sec" id="shPaste">${icon('mail')} Paste from an email</button></section>
   `, 'minmax(0,3fr) minmax(0,2fr)'), 'settings', {wide:true});
   $$('.adult').forEach(card => {
     const a = adultById(card.dataset.a);
@@ -2429,7 +2571,8 @@ function renderSharing(){
     const s = $('[data-send]', card); if (s) s.onclick = () => sendSheet(a);
     const r = $('[data-remove]', card); if (r) r.onclick = () => { delete me.shares.adults[a.id]; for (const k of Object.keys(me.shares.sections)) me.shares.sections[k] = me.shares.sections[k].filter(x => x !== a.id); saveDb(); renderSharing(); };
   });
-  $('#addAdult').onsubmit = ev => { ev.preventDefault(); const f = new FormData(ev.target); const name = String(f.get('name') || '').trim(); if (!name) return; const id = 'm:' + uid(); me.shares.adults[id] = {id, name, email:String(f.get('email') || '').trim().toLowerCase(), role:String(f.get('role') || 'Mentor')}; saveDb(); toast(`${name} added. Choose what they can see.`); renderSharing(); };
+  $('#shPaste').onclick = pasteDialog;
+  $('#addAdult').onsubmit = ev => { ev.preventDefault(); const f = new FormData(ev.target); const name = String(f.get('name') || '').trim(); if (!name) return; const id = 'm:' + uid(); me.shares.adults[id] = {id, name, email:String(f.get('email') || '').trim().toLowerCase(), role:String(f.get('role') || 'Teacher')}; saveDb(); toast(`${name} added. Choose what they can see.`); renderSharing(); };
 }
 
 /* ---------- pieces shared by setup and settings ---------- */
@@ -3041,13 +3184,14 @@ function renderSettings(){
       <div class="row">
         <button class="btn sec" id="sExport">${icon('down')} Back up my log</button>
         <label class="btn sec" for="sImport">${icon('up')} Bring my log from a backup<input type="file" id="sImport" accept="application/json,.json" hidden></label>
+        <button class="btn sec" id="sPaste">${icon('mail')} Paste from an email</button>
         <button class="btn sec" id="sCopyAll">${icon('copy')} Copy all as text</button>
       </div>
       <details style="margin-top:14px"><summary>Change or remove PIN</summary>
         <form id="pinChange" class="row" style="margin-top:8px"><input class="in grow" name="pin" inputmode="numeric" maxlength="4" aria-label="New 4 digit PIN" placeholder="New 4 digit PIN, or blank to remove"><button class="btn small" type="submit">Set</button></form></details>
       <div class="row" style="margin-top:14px">
         <button class="btn ghost" id="sOut">${icon('user')} Switch to another log</button>
-        <button class="btn danger small" id="sDelete">${icon('trash')} Delete this profile from this device</button>
+        <button class="btn danger small" id="sReset">${icon('trash')} Reset my log</button>
       </div>
     </section>
     ${milestonesCard()}
@@ -3068,7 +3212,7 @@ function renderSettings(){
   $$('[data-jump]').forEach(a => a.onclick = ev => { ev.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({behavior:'smooth', block:'start'}); });
   $('#sName').oninput = e => { me.name = e.target.value; sv(); };
   $('#sTitle').oninput = e => { me.prefs.title = e.target.value; sv(); const w = $('.topbar .word'); if (w) w.textContent = logTitle(); };
-  $('#sEmail').oninput = e => { me.email = e.target.value.trim().toLowerCase(); sv(); };
+  $('#sEmail').oninput = e => { setEmail(me, e.target.value); sv(); };
   $('#sMotto').oninput = e => { me.prefs.motto = e.target.value; sv(); };
   wireIconPicker(); wireLook(); wireLevel(expRefresh(renderSettings));
   $$('button[data-accent]').forEach(b => b.onclick = () => { me.prefs.accent = b.dataset.accent; sv(); $$('button[data-accent]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -3125,7 +3269,7 @@ function renderSettings(){
     ev.target.value = '';
   };
   $('#sCopyAll').onclick = () => copyText(me.entries.slice().sort((a, b) => a.created - b.created).map(e => entryText(e, true)).join('\n\n' + '─'.repeat(24) + '\n\n'));
-  $('#pinChange').onsubmit = async e => { e.preventDefault(); const pin = new FormData(e.target).get('pin').trim(); if (!pin){ me.pin = null; saveDb(); toast('PIN removed.'); return; } if (!/^\d{4}$/.test(pin)){ toast('Four digits.'); return; } me.pin = await hashPin(me.email || me.id, pin); saveDb(); toast('PIN set.'); e.target.reset(); };
+  $('#pinChange').onsubmit = async e => { e.preventDefault(); const pin = new FormData(e.target).get('pin').trim(); if (!pin){ me.pin = null; saveDb(); toast('PIN removed.'); return; } if (!/^\d{4}$/.test(pin)){ toast('Four digits.'); return; } delete me.pinKey; me.pin = await hashPin(me.email || me.id, pin); saveDb(); toast('PIN set.'); e.target.reset(); };
   $('#sOut').onclick = () => { db.current = null; saveDb(); me = null; unlocked = false; rememberOpen(null); applyPrefs(); location.hash = '#/welcome'; };
-  $('#sDelete').onclick = () => { dialog(`<h2>Delete ${esc(me.name)}’s log from this device?</h2><p>${plural(me.entries.length, 'entry', 'entries')}. Export first if you want to keep them. This cannot be undone.</p><div class="row"><button class="btn danger" id="dYes">Delete</button><button class="btn sec" id="dNo">Keep it</button></div>`); $('#dYes').onclick = () => { delete db.profiles[me.id]; db.current = null; me = null; unlocked = false; rememberOpen(null); saveDb(); closeDialog(); applyPrefs(); location.hash = '#/welcome'; }; $('#dNo').onclick = closeDialog; };
+  $('#sReset').onclick = resetDialog; $('#sPaste').onclick = pasteDialog;
 }

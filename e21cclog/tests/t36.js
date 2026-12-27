@@ -125,7 +125,7 @@ let fails = 0; const check = (name, ok, info = '') => { if (!ok) fails++; consol
   const a4 = await axe(p); check('My growth story has no serious or critical accessibility issues', !a4.length, a4.join(' | '));
   await p.screenshot({path:shots('t36-growth-story.png'), fullPage:true, animations:'disabled'});
   await go('#/c'); check('Competencies links to My growth story', await p.$eval('.storylink a', a => a.getAttribute('href')) === '#/story');
-  check('the version is 6.2', (await p.evaluate(() => VERSION_NO)) === '6.2');
+  check('the version is 6.2 or later', parseFloat(await p.evaluate(() => VERSION_NO)) >= 6.2);
 
   check('no page errors', !errors.length, errors.join(' | '));
   await browser.close();

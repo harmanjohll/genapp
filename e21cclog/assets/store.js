@@ -117,3 +117,20 @@ function consoleUrl(){ return location.href.replace(/[#?].*$/, '').replace(/inde
 function appUrl(){ return location.href.replace(/[#?].*$/, '').replace(/teacher\.html$/, '').replace(/index\.html$/, '').replace(/\/?$/, '/') + 'index.html'; }
 /* A Teams chat with one person, message filled in. Falls back to copying when Teams is not available. */
 function teamsChatUrl(email, message){ return `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(email)}&message=${encodeURIComponent(message)}`; }
+
+/* ---------- 6.3: email, the everyday postman ----------
+   The Log writes the email and the person presses Send in their own mail, so nothing passes through a server of ours.
+   Students' school mail is Gmail (Student iCON) and teachers' is Outlook, so each side starts with its own; the device's
+   mail app is there for anyone else. Every subject starts the same way, so one mail rule can file them all.
+   A mail page takes only so much in its address. A longer message opens with the names and subject filled in, and
+   the words, already copied, are pasted. */
+const MAIL_TAG = '[E21CC Log]';
+const MAIL_ROUTES = [{id:'gmail', label:'Gmail', room:4000}, {id:'outlook', label:'Outlook', room:1900}, {id:'app', label:'Mail app', room:1900}];
+function mailRoute(id){ return MAIL_ROUTES.find(r => r.id === id) || MAIL_ROUTES[2]; }
+function mailUrl(id, m){
+  const q = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&'); const body = String(m.body || '').replace(/\r?\n/g, '\r\n');
+  if (id === 'gmail') return 'https://mail.google.com/mail/?view=cm&fs=1&tf=cm&' + q({to:m.to, cc:m.cc, su:m.subject, body});
+  if (id === 'outlook') return 'https://outlook.office.com/mail/deeplink/compose?' + q({to:m.to, cc:m.cc, subject:m.subject, body});
+  return `mailto:${encodeURIComponent(m.to || '').replace(/%40/g, '@')}?` + q({cc:m.cc, subject:m.subject, body});
+}
+function mailLink(id, m){ const r = mailRoute(id); const full = mailUrl(r.id, m); return full.length <= r.room ? {url:full, paste:false} : {url:mailUrl(r.id, Object.assign({}, m, {body:''})), paste:true}; }

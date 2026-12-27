@@ -45,11 +45,12 @@ Until Phase 2 puts each log in the student's OneDrive, the log lives in one brow
 - **Backs up in one tap.** **Back up my log** (Settings, Your data, and Home's Back up now) opens the share sheet where the device has one, so an iPad saves the file to Files or OneDrive; otherwise it downloads. Home reminds the student when 5 entries have changed since the last backup, or anything has after 3 weeks, and says when the last backup was.
 - **Brings a log back.** On a new device, the welcome page's **Bring my log from a backup** restores it, unfinished entry and all. Where a log with that name is already here, it adds only what is new (behind that log's PIN), so restoring twice doubles nothing.
 - **Opens without wifi.** An offline copy (`sw.js`) serves pages and scripts from the network first, with the copy kept for when the network is down.
+- **Comes back from email.** Every email a student sends the teacher is copied to the student. On a new device, **Paste from an email** brings those entries back. It holds only what was sent, so a backup is still the full copy.
 - **Backs up the console too.** The teacher console has **Back up the console** and **Restore from a backup**, and a PIN that seals what it holds.
 
 ## Tests
 `e21cclog/tests/run.sh` starts a local server and a mock coach relay, then runs:
-- every suite (t2 to t36);
+- every suite (t2 to t37);
 - the console sweep;
 - one colour sweep per look.
 
@@ -73,6 +74,7 @@ Until Phase 2 puts each log in the student's OneDrive, the log lives in one brow
 | t34 | Version 6: a teacher validates every claim; only affirmed claims secure; a note starts an ACT; the claim nudge; occasions, not weeks; what the class says |
 | t35 | Version 6: school sign in and OneDrive, against a stand in for Microsoft (`fixtures/graph.js`): off by default, the sign in request, a log in the student's OneDrive, two devices, sharing and replies without links, privacy |
 | t36 | 6.2: Start here, the usual subjects, the parts of GROW, no empty entries, the occasion link from console to student and back, My growth story |
+| t37 | 6.3: email from student to teacher and back (Gmail, Outlook, the mail app), links handed to the open console, many emails at once, a new device started from emails, two tabs in step, and both resets |
 | `sweep.js`, `tsweep.js`, `audit.js` | Colour and state contrast in every look, theme and colour; the console; every route at every size |
 
 A screen reader still needs a person. The **VoiceOver check for an iPad** (about 10 minutes):
@@ -131,6 +133,13 @@ Since then, each release has its own number, shown at the bottom of every page:
 - **5.2 The pilot report.** The console's Class grid counts, week by week, the students who shared and how many got a reply that was sent, with Copy for the pilot lead (counts only, never names).
 
 - **6.0 Version 6.** See above.
+- **6.3 Email, and starting again.** Every student and teacher already has school email, so it is now the first way to send (see `BACKLOG.md`, section Y). The Log writes the email; the person checks it and presses Send in their own mail. Nothing is stored anywhere new.
+  - **Student to teacher.** Send opens Gmail, Outlook or the mail app with the email written, and a copy to the student. The choice is remembered; Teams and Copy link stay.
+  - **Teacher to student.** A reply, a set of notes or a confirmed level goes back the same way.
+  - **Paste from an email.** In Settings and Sharing, a student pastes a teacher's reply. On a new device, the welcome page starts a log from the emails the student sent.
+  - **Fewer emails to face.** Every subject starts `[E21CC Log]`, so one mail rule files them all. A link opens in the console already open, with no second PIN. The Inbox takes many emails pasted at once, or saved as `.eml` or `.txt`. For a whole class, the Microsoft Form still sends no emails at all.
+  - **Reset.** Students: Settings, Your data, **Reset my log** (clear the entries and keep the setup, or delete the log). Teachers: Inbox, Keep the console safe, **Reset the console** (clear students' work, or everything with the PIN). Both offer a backup first.
+  - **Put right.** Two tabs of the Log, or of the console, no longer write over each other. A teacher's ask stays on Home after a refresh. A PIN still opens the log after the school email changes.
 - **6.2 From the staff Padlet.** Staff explored 6.1 on 16 November and said what they needed (see `BACKLOG.md`, section X).
   - **Start here.** A new log's Home leads with three steps, set up, write a GROW, share it, and one button.
   - **Ask for an entry.** In the console's Set up, a teacher makes one link for a class: what is asked, the experience, up to three I can statements, and which parts of GROW. The student's Home shows it, and the entry starts ready.
@@ -280,9 +289,9 @@ python3 -m http.server 8000
 ## Quick start for a teacher
 
 1. Open `teacher.html`, Set up. Make a group file for each class or CCA: your voice, success criteria, the kind of group.
-2. Optional: connect a Microsoft Form with the eighteen fields (Set up walks through it). Without one, students send you a link in Teams.
+2. Optional: connect a Microsoft Form with the eighteen fields (Set up walks through it). Without one, students send to you by email or in Teams.
 3. Give students the code or share link. They add the group, set their Sec level, then open Sharing and turn on the sections you ask for.
-4. Read in the Inbox: paste new rows from the form's Excel sheet, or open the links students send. Write a note beside a paragraph, then Send notes: a Teams chat opens with the link. A shared domain shows the student's levels; where Proficient is waiting, press Confirm Proficient and send the link.
+4. Read in the Inbox: paste new rows from the form's Excel sheet, or tap the links in students' emails. Write a note beside a paragraph, then Send notes: an email, or a Teams chat, opens with the link. A shared domain shows the student's levels; where Proficient is waiting, press Confirm Proficient and send the link.
 5. Statements shows Beatty's ladders, with the draft's open questions.
 
 ## Changing the statements
