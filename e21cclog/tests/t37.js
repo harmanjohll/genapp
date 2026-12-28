@@ -1,4 +1,4 @@
-// t37 (6.3): email, the everyday postman, and starting again. One browser holds both sides, as Harman tries it: the
+// t37 (6.3, and the template of 6.4): email, the everyday postman, and starting again. One browser holds both sides, as Harman tries it: the
 // student in one tab, the console in another, and every emailed link in a tab of its own. The student's email to the
 // teacher (Gmail, Outlook, the mail app; a long one; no school email yet), a link handed to the open console with no
 // second PIN, many emails pasted at once or dropped as files, the teacher's reply by email, a reply opened or pasted,
@@ -31,19 +31,19 @@ const LIM = 't:lim_mei@moe.edu.sg';
   /* ---- the student's tab ---- */
   const stu = await tab(BASE + 'index.html'); await stu.evaluate(x => localStorage.setItem('e21cclog', x), JSON.stringify(seed)); await stu.reload(); await sleep(900); await stay(stu);
   const go = async (h, p = stu) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(500); };
-  check('the version is 6.3', (await stu.evaluate(() => VERSION_NO)) === '6.3');
+  check('the version is 6.5', (await stu.evaluate(() => VERSION_NO)) === '6.5');
 
   // 1. Share one entry: an email, from the student's own Gmail, with a copy to them
   await go('#/entry/c1'); await stu.click('#eShare'); await sleep(400); await stu.click('#dGo'); await sleep(600);
   const g = new URL(await stu.$eval('#dMail', a => a.href)); const q = k => g.searchParams.get(k);
   check('a student with a school address is offered Gmail first, to the teacher, with a copy to the student', g.host === 'mail.google.com' && q('view') === 'cm' && q('to') === 'lim_mei@moe.edu.sg' && q('cc') === P.email, g.host + ' ' + q('to') + ' ' + q('cc'));
-  check('the subject always starts [E21CC Log], and names the student', q('su').startsWith('[E21CC Log] ' + P.name) && /1 item$/.test(q('su')), q('su'));
-  check('the email greets the teacher, lists the entry, and carries the console link', /^Dear Ms Lim,/.test(q('body')) && /1\. Chemistry · Rates 1 \(GROW\)/.test(q('body')) && q('body').includes('teacher.html#/in?p=CDL1.i.'), q('body').slice(0, 120));
-  check('one entry fits in a mail page’s address', g.href.length < 4000, g.href.length + ' characters');
+  check('the subject always starts [E21CC Log], and names the student', q('su').startsWith('[E21CC Log] ' + P.name) && /: GROW on Rates 1$/.test(q('su')), q('su'));
+  const shown = await stu.$eval('#dMsg', d => d.innerText); check('the message to come is shown, in the template’s words', /^Dear Ms Lim,\s+Please see my GROW journal entry on Rates 1 here\.\s+Thank you for your advice, Ms Lim\.\s+Regards,\s+/.test(shown) && shown.includes(P.name), JSON.stringify(shown));
+  check('the page opens with names and subject only: its words are pasted', q('body') === null && g.href.length < 400, g.href.length + ' characters');
   await stu.screenshot({path:shots('t37-send-email.png'), animations:'disabled'});
   const a1 = await axe(stu); check('the send dialog has no serious or critical accessibility issues', !a1.length, a1.join(' | '));
-  await stu.click('#dMail'); await sleep(200);
-  check('the words are copied as a spare when the email is opened', (await clip(stu)) === q('body').replace(/\r\n/g, '\n'));
+  await stu.click('#dMail'); await sleep(200); const sent1 = await clip(stu);
+  check('one tap copies the message, with the console link in its plain words', /^Dear Ms Lim,/.test(sent1) && sent1.includes('teacher.html#/in?p=CDL1.i.'), sent1.slice(0, 120));
   await stu.click('[data-mail=outlook]'); await sleep(200);
   const o = new URL(await stu.$eval('#dMail', a => a.href)); check('Outlook opens its own compose page', o.host === 'outlook.office.com' && o.pathname === '/mail/deeplink/compose' && o.searchParams.get('cc') === P.email && o.searchParams.get('subject').startsWith('[E21CC Log]'), o.host + o.pathname);
   await stu.click('[data-mail=app]'); await sleep(200);
@@ -51,18 +51,18 @@ const LIM = 't:lim_mei@moe.edu.sg';
   check('the choice is remembered', (await stu.evaluate(() => me.prefs.mail)) === 'app');
   check('Teams and Copy link are still there', !!(await stu.$('#dTeams')) && !!(await stu.$('#dCopy')));
   await stu.click('[data-mail=gmail]'); await sleep(200);
-  const link1 = tokenIn(q('body')); await stu.click('#dDone'); await sleep(400);
+  const link1 = tokenIn(sent1); await stu.click('#dDone'); await sleep(400);
   check('I sent it marks the entry as sent to her', await stu.evaluate(id => isSent(adultById(id), me.entries.find(e => e.id === 'c1')), LIM));
 
-  // 2. Everything new goes in one email; a long one opens without its words, which are already copied
+  // 2. Everything new goes in one email
   await go('#/sharing'); await stu.click(`.adult[data-a="${LIM}"] [data-sec=grow]`); await sleep(300);
   await stu.click(`.adult[data-a="${LIM}"] [data-send]`); await sleep(300); await stu.click('#dGo'); await sleep(600);
   await stu.click('[data-mail=outlook]'); await sleep(200);
   const long = new URL(await stu.$eval('#dMail', a => a.href));
-  check('one email carries everything new; too long for the address, it opens with the names and subject only', !long.searchParams.get('body') && long.searchParams.get('to') === 'lim_mei@moe.edu.sg' && /[5-9] items$/.test(long.searchParams.get('subject')), long.searchParams.get('subject'));
-  check('and the dialog says to paste', /opens without its words/.test(await stu.textContent('#dMailNote b')));
+  check('one email carries everything new, and its subject counts them', !long.searchParams.get('body') && long.searchParams.get('to') === 'lim_mei@moe.edu.sg' && /[5-9] journal entries$/.test(long.searchParams.get('subject')), long.searchParams.get('subject'));
+  check('and so does the message', /Please see my [5-9] journal entries here\./.test(await stu.textContent('#dMsg')));
   await stu.click('#dMail'); await sleep(200); const longBody = await clip(stu);
-  const inside = await stu.evaluate(async t => (await unpackCDL(t)).data.items.map(i => i.e.id).sort().join(), tokenIn(longBody)); const said = +long.searchParams.get('subject').match(/(\d+) items$/)[1];
+  const inside = await stu.evaluate(async t => (await unpackCDL(t)).data.items.map(i => i.e.id).sort().join(), tokenIn(longBody)); const said = +long.searchParams.get('subject').match(/(\d+) journal entries$/)[1];
   check('the whole message is on the clipboard, with every entry the subject counts', /^Dear Ms Lim,/.test(longBody) && inside.split(',').length === said && inside.includes('c6') && !inside.includes('c1,'), inside);
   await stu.click('#dClose'); await sleep(200);
   await stu.evaluate(() => { me.prefs.mail = ''; saveDb(); });
@@ -83,7 +83,8 @@ const LIM = 't:lim_mei@moe.edu.sg';
   await hop.close();
 
   // 4. A note half typed is never drawn over when another link lands
-  await con.click('#inboxList .item'); await sleep(250); await con.click('#inboxList [data-note]'); await sleep(150); await con.fill('#inboxList .noteedit textarea, #inboxList textarea[maxlength="600"]', 'What did you see change first?');
+  check('and it is open to read', (await con.$$('#inboxList .reader')).length === 1);
+  await con.click('#inboxList [data-note]'); await sleep(150); await con.fill('#inboxList .noteedit textarea, #inboxList textarea[maxlength="600"]', 'What did you see change first?');
   const other = await stu.evaluate(async () => packCDL('i', {v:1, from:{name:'Aisyah Rahman', email:'aisyah@students.edu.sg', tag:await emailTag('aisyah@students.edu.sg'), groups:[]}, items:[{t:'e', e:compactEntry(Object.assign({}, me.entries[0], {id:'ax1', topic:'Moles'}))}]}));
   const hop2 = await tab(BASE + 'teacher.html#/in?p=' + other, true); await hop2.close();
   const typed = await con.evaluate(() => ({text:[...document.querySelectorAll('#inboxList textarea')].map(t => t.value).join(''), n:Object.keys(store.items).length}));
@@ -124,12 +125,13 @@ const LIM = 't:lim_mei@moe.edu.sg';
 
   // 8. The teacher's reply, by email
   await con.evaluate(() => { renderInbox(); window.scrollTo(0, 0); }); await sleep(300);
-  const rr = new URL(await con.$eval('[data-replymail]', a => a.href)); const body = rr.searchParams.get('body');
+  const rr = new URL(await con.$eval('[data-replymail]', a => a.href)); const body = await con.evaluate(async () => (await noteLink(Object.values(store.items).map(i => i.sk).find(sk => pendingNotes(sk).length))).m.plain);
   check('a reply opens Outlook, to the student, under the same subject words', rr.host === 'outlook.office.com' && rr.searchParams.get('to') === P.email && rr.searchParams.get('subject') === '[E21CC Log] Ms Lim replied', rr.searchParams.get('subject'));
   check('it carries the note link, and says how to paste it if the log does not open', body.includes('index.html#/note?n=CDL1.n.') && /Paste from an email/.test(body) && /^Dear /.test(body));
   await con.screenshot({path:shots('t37-replies.png'), animations:'disabled'});
   const a2 = await axe(con); check('the console Inbox has no serious or critical accessibility issues', !a2.length, a2.join(' | '));
   await con.click('[data-replymail]'); await sleep(400);
+  check('and the reply is copied, ready to paste', tokenIn(await clip(con)).startsWith('CDL1.n.') && /^Dear /.test(await clip(con)));
   check('opening the email marks the reply as sent', await con.evaluate(() => Object.values(store.notes).flat().every(n => n.sentAt)) && (await con.$eval('#replyCard', c => c.hidden)));
 
   // 9. The reply opens in a tab of its own while the Log is open in another
@@ -173,7 +175,7 @@ const LIM = 't:lim_mei@moe.edu.sg';
   await n.click('#wPaste'); await n.fill('#wPasteText', body); await n.click('#wPasteGo'); await sleep(300); check('a reply alone does not start a log', /teacher’s reply/.test(await n.textContent('#wPasteMsg')) && (await n.evaluate(() => Object.keys(db.profiles).length)) === 0);
   const blank = await stu.evaluate(async () => packCDL('i', {v:1, from:{name:'Blank', tag:'x', groups:[]}, items:[{t:'e', e:{id:'b1', kind:'grow', answers:{}}}, {t:'e', e:{id:'b2', kind:'grow'}}, {t:'e', e:{id:'b3', kind:'grow', answers:{zz:'Under a name the Log does not know'}}}, {t:'e', e:null}]}));
   await n.fill('#wPasteText', url + blank); await n.click('#wPasteGo'); await sleep(300); check('an email whose entries hold no words is refused, not opened as a broken log', /There are no entries in that email/.test(await n.textContent('#wPasteMsg')) && (await n.evaluate(() => Object.keys(db.profiles).length)) === 0);
-  await n.fill('#wPasteText', q('body') + '\n\n' + longBody); await n.click('#wPasteGo'); await sleep(900);
+  await n.fill('#wPasteText', sent1 + '\n\n' + longBody); await n.click('#wPasteGo'); await sleep(900);
   const nd = await n.evaluate(id => ({name:me && me.name, email:me && me.email, n:me && me.entries.length, sent:me && me.entries.every(e => e.sent[id] >= version(e)), coach:me && me.entries.every(e => e.coach && e.coach.builtin && !e.fromEmail), subj:me && me.experiences.subjects.join()}), LIM);
   check('the emails a student sent bring their log back on a new device', nd.name === P.name && nd.email === P.email && nd.n >= 6 && nd.coach && nd.subj.includes('Chemistry'), JSON.stringify(nd));
   check('and nothing asks to be sent to her again', nd.sent);

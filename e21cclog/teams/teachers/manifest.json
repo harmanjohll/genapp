@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "62f4df2c-1afa-477b-b648-803085112de3",
+  "developer": {
+    "name": "Beatty Secondary School",
+    "websiteUrl": "https://www.beattysec.moe.edu.sg/",
+    "privacyUrl": "https://harmanjohll.github.io/genapp/e21cclog/privacy.html",
+    "termsOfUseUrl": "https://harmanjohll.github.io/genapp/e21cclog/privacy.html#use"
+  },
+  "name": {
+    "short": "E21CC Log console",
+    "full": "E21CC Log console, Beatty Secondary School"
+  },
+  "description": {
+    "short": "Read what your students share, and reply in their logs.",
+    "full": "For teachers. The console gathers the E21CC Log entries your students share with you, lets you check each claim and write advice, and saves your reply into the student’s log. It opens with your school account and a PIN of your own. You see only what a student has shared with you."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0B1B5C",
+  "staticTabs": [
+    {
+      "entityId": "console",
+      "name": "Console",
+      "contentUrl": "https://harmanjohll.github.io/genapp/e21cclog/teacher.html?in=teams",
+      "websiteUrl": "https://harmanjohll.github.io/genapp/e21cclog/teacher.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": [
+    "harmanjohll.github.io"
+  ]
+}

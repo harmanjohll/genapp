@@ -9,17 +9,18 @@ const USERS = {
 };
 function graph(){
   const drives = {}; for (const u of Object.values(USERS)) drives[u.drive] = {owner:u.email, items:{}};
-  let seq = 0; const calls = [];
+  let seq = 0; const calls = []; const state = {indexed:true, page:500};
   const cors = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'authorization, content-type, if-match', 'Access-Control-Allow-Methods':'GET, PUT, POST, OPTIONS', 'Access-Control-Expose-Headers':'etag'};
   const reply = (route, status, body) => route.fulfill({status, headers:Object.assign({'Content-Type':'application/json'}, cors), body:body === undefined ? '' : JSON.stringify(body)});
-  const meta = (d, it) => ({id:it.id, name:it.name, eTag:it.eTag, parentReference:{driveId:d}, file:{mimeType:'application/json'}, '@microsoft.graph.downloadUrl':`https://dl.test/${d}/${it.id}?v=${it.eTag}`});
+  const ownerOf = d => Object.values(USERS).find(u => u.drive === d);
+  const meta = (d, it) => ({id:it.id, name:it.name, eTag:it.eTag, lastModifiedDateTime:new Date(it.at).toISOString(), createdBy:{user:{email:ownerOf(d).email, displayName:ownerOf(d).name}}, parentReference:{driveId:d}, file:{mimeType:'application/json'}, '@microsoft.graph.downloadUrl':`https://dl.test/${d}/${it.id}?v=${it.eTag}`});
   const byPath = (d, path) => Object.values(drives[d].items).find(it => it.path === path);
   const can = (d, it, user, write) => drives[d].owner === user.email || it.perms.some(p => p.email === user.email && (!write || p.role === 'write'));
   function put(d, it, path, body, ifMatch){
     if (ifMatch && it && ifMatch !== it.eTag) return {status:412};
     if (ifMatch && !it) return {status:412};
     if (!it){ it = {id:'i' + (++seq), name:path.split('/').pop(), path, perms:[]}; drives[d].items[it.id] = it; }
-    it.content = body; it.eTag = '"e' + (++seq) + '"'; return {status:200, it};
+    it.content = body; it.eTag = '"e' + (++seq) + '"'; it.at = Date.now(); return {status:200, it};
   }
   async function handle(route){
     const req = route.request(); if (req.method() === 'OPTIONS') return route.fulfill({status:204, headers:cors});
@@ -29,7 +30,12 @@ function graph(){
     if (!user) return reply(route, 401, {error:{code:'InvalidAuthenticationToken'}});
     const ifMatch = req.headers()['if-match'] || '';
     if (p === '/me') return reply(route, 200, {id:user.id, displayName:user.name, mail:user.email, userPrincipalName:user.email});
-    if (p === '/me/drive/sharedWithMe'){ const out = []; for (const [d, dr] of Object.entries(drives)) for (const it of Object.values(dr.items)) if (it.perms.some(x => x.email === user.email)) out.push({name:it.name, remoteItem:{id:it.id, name:it.name, parentReference:{driveId:d}}}); return reply(route, 200, {value:out}); }
+    // Microsoft's search: only what this person may open, and only once it has been noticed (state.indexed)
+    if (p === '/search/query' && req.method() === 'POST'){
+      const q = JSON.parse(req.postData()).requests[0]; const words = (/"([^"]+)"/.exec(q.query.queryString) || [])[1] || ''; const hits = [];
+      if (state.indexed) for (const [d, dr] of Object.entries(drives)) for (const it of Object.values(dr.items)) if (can(d, it, user, false) && it.name.startsWith(words)) hits.push({hitId:it.id, resource:Object.assign({'@odata.type':'#microsoft.graph.driveItem'}, meta(d, it))});
+      const page = hits.slice(q.from, q.from + Math.min(q.size, state.page)); return reply(route, 200, {value:[{searchTerms:[words], hitsContainers:[{hits:page, total:hits.length, moreResultsAvailable:q.from + page.length < hits.length}]}]});
+    }
     let m;
     if ((m = /^\/me\/drive\/root:\/(.+?)(:\/content|:\/children)?$/.exec(p))){
       const d = user.drive; const path = m[1];
@@ -57,7 +63,7 @@ function graph(){
   }
   async function attach(ctx){ await ctx.route('https://graph.microsoft.com/**', handle); await ctx.route('https://dl.test/**', download); }
   const file = (d, path) => { const it = byPath(d, path); return it ? {id:it.id, perms:it.perms, data:JSON.parse(it.content || 'null')} : null; };
-  return {attach, drives, calls, file};
+  return {attach, drives, calls, file, state};
 }
 // an init script for a page: who is signed in, if anyone
 const auth = tok => `window.E21_TEST_AUTH = (() => { const U = ${JSON.stringify(USERS)}; let t = ${JSON.stringify(tok || '')}; const acct = () => t ? {name:U[t].name, username:U[t].email} : null; return {get account(){ return acct(); }, token(){ return t; }, signIn(){}, signOut(){ t = ''; }}; })();`;

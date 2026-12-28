@@ -93,7 +93,7 @@ ol.steps li{margin-bottom:8px}
 .footer{color:var(--text-2);font-size:.8em;text-align:center;padding:26px 0 0}
 .footer b{font-family:var(--serif);color:var(--navy)}
 .band{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;z-index:50;box-shadow:var(--shadow);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;z-index:50;box-shadow:var(--shadow);font-weight:600} .toast button{border:0;background:var(--yellow,#FFE200);color:var(--navy);font-weight:600;border-radius:18px;min-height:36px;padding:0 14px;margin-left:8px;cursor:pointer}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}
 .kpi div{background:var(--card-2);border-radius:var(--radius-s);padding:10px 12px}
 .kpi b{display:block;font-family:var(--serif);font-size:1.4em;color:var(--navy)} .kpi span{font-size:.8em;color:var(--text-2)}
@@ -186,6 +186,7 @@ ol.steps li{margin-bottom:8px}
 .review .wc{font-size:.82em;color:var(--text-2)}
 .mnote .vd{display:block;font-style:normal;font-weight:600;color:var(--navy);margin-top:2px}
 .quickown{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap} .quickown .f{flex:1 1 220px;margin:0}
+.letter{border:1px solid var(--line-2);border-radius:var(--radius-s);background:var(--paper,#fafaf5);padding:12px 14px;margin:12px 0;overflow-wrap:anywhere} .letter .lk{color:var(--navy);font-weight:600;text-decoration:underline}
 .mailpick{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9em;color:var(--text-2);margin:4px 0 0} .mailpick .in{width:auto}
 .replylist li > .replyways{display:flex;flex:0 1 auto;gap:8px;flex-wrap:wrap}
 #quiet .row code{padding:6px 10px}
@@ -199,7 +200,7 @@ ol.steps li{margin-bottom:8px}
   <header class="top">
     <a class="brand" href="index.html"><img src="assets/crest.png" alt=""><span><span class="word">E21CC Log · Teacher console</span><span class="sub">Beatty Secondary School · <span id="ver">Version 5</span></span></span></a>
     <button type="button" class="homebtn" id="tHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>Home</span></button>
-    <span class="tiny" style="flex-basis:100%">Everything on this page stays in your browser until you download or copy it.</span>
+    <span class="tiny" id="topLine" style="flex-basis:100%">Everything on this page stays in your browser until you download or copy it.</span>
   </header>
   <nav class="tabs" aria-label="Sections">
     <button data-tab="inbox" class="on">Inbox<span class="badge" id="newBadge" hidden></span></button>
@@ -216,7 +217,7 @@ ol.steps li{margin-bottom:8px}
     <div class="card" id="replyCard" hidden></div>
     <div class="card">
       <h1>What students shared with you</h1>
-      <p class="muted">Tap the link in a student’s email or Teams message, or paste below: one email, many emails, or rows from your form’s Excel sheet. Each student chose to share these sections with you. Read, then write a note in the margin; notes go back by email or Teams.</p>
+      <p class="muted" id="pasteLead">Tap the link in a student’s email or Teams message, or paste below: one email, many emails, or rows from your form’s Excel sheet. Each student chose to share these sections with you. Read, then write a note in the margin; notes go back by email or Teams.</p>
       <label class="f"><span>Paste emails, or rows from Excel</span><textarea class="in" id="paste" placeholder="Select all (Ctrl A is fine), copy, and paste here."></textarea></label>
       <div class="row"><button class="btn" id="pasteGo">Add to Inbox</button><label class="btn sec" for="inFiles">Add files<input type="file" id="inFiles" accept=".json,.csv,.eml,.txt,application/json,text/csv,message/rfc822,text/plain" multiple hidden></label><span class="tiny" id="pasteMsg" role="status"></span></div>
       <div class="drop" id="drop" style="margin-top:12px">Or drop files here: exported <code>.json</code> logs, <code>.csv</code> sheets, or emails saved as <code>.eml</code> or <code>.txt</code>.</div>
@@ -497,6 +498,7 @@ ol.steps li{margin-bottom:8px}
 
 <script src="assets/core.js"></script>
 <script src="assets/store.js"></script>
+<script src="assets/teams.js"></script>
 <script src="assets/m365.js"></script>
 <!-- the console waits here until its PIN opens the store (assets/console-lock.js) -->
 <script type="text/plain" id="consoleMain">
@@ -504,7 +506,7 @@ ol.steps li{margin-bottom:8px}
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c])); }
-function toast(m, ms = 2800){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function toast(m, ms = 2800, action){ const t = $('#toast'); t.textContent = m; if (action){ const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = () => { t.hidden = true; action.fn(); }; t.append(' ', b); } t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 function plural(n, one, many){ return `${n} ${n === 1 ? one : (many || one + 's')}`; }
 if (typeof APP_VERSION !== 'undefined'){ $('#ver').textContent = APP_VERSION.label; const vf = document.getElementById('verFoot'); if (vf) vf.textContent = 'E21CC Log ' + APP_VERSION.no; }
 // the school's subjects, CCAs and NEXUS@BTY modules, for the group form
@@ -512,8 +514,11 @@ if (typeof SUBJECTS !== 'undefined') $('#subjList').innerHTML = [...SUBJECTS, ..
 function fmtDay(t){ return new Date(t).toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short'}); }
 function fmtDate(t){ return new Date(t).toLocaleDateString('en-SG', {day:'numeric', month:'short', year:'numeric'}); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function dialog(html){ $('#dlgBox').innerHTML = html; $('#dlg').hidden = false; }
+function dialog(html){ const b = $('#dlgBox'); b.innerHTML = html; const h = $('h2', b); if (h){ h.id = 'dlgName'; b.setAttribute('aria-labelledby', 'dlgName'); } else b.removeAttribute('aria-labelledby'); $('#dlg').hidden = false; }
 function closeDialog(){ $('#dlg').hidden = true; }
+/* 6.5: the console's own boxes. A browser's prompt() and confirm() are blocked in a frame, so inside Teams they never showed. */
+function copyBox(title, text){ dialog(`<h2>${esc(title)}</h2><p class="tiny">This browser would not copy it for you. Select it all, and copy.</p><textarea class="in" id="cbText" readonly style="min-height:120px" aria-label="${esc(title)}">${esc(text)}</textarea><div class="row" style="margin-top:10px"><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; $('#cbText').focus(); $('#cbText').select(); }
+function askFirst(title, words, yes, go){ dialog(`<h2>${esc(title)}</h2><p>${esc(words)}</p><div class="row"><button class="btn danger" id="dYes">${esc(yes)}</button><button class="btn sec" id="dNo">Cancel</button></div>`); $('#dNo').onclick = closeDialog; $('#dYes').onclick = () => { closeDialog(); go(); }; $('#dNo').focus(); }
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDialog(); });
 const ROLE_OF = {form:'Form teacher', subject:'Subject teacher', cca:'CCA teacher', other:'Teacher'};
 
@@ -628,6 +633,7 @@ async function ingestFiles(list){
   }
   save(); toast(`${plural(added, 'new item')}${updated ? `, ${updated} updated` : ''}.${bad ? ` ${plural(bad, 'file')} had nothing the console could read.` : ''}`, bad ? 4600 : 2800); renderInbox(); backupLine(); keepConsole();
 }
+keepLinks($('#paste'));
 $('#pasteGo').onclick = async () => {
   const t = $('#paste').value; if (!t.trim()) return toast('Paste an email or some rows first.');
   $('#pasteMsg').textContent = 'Reading…';
@@ -646,15 +652,21 @@ drop.addEventListener('drop', e => ingestFiles(e.dataTransfer.files));
 /* 6.3: a link opened in another tab, handed over by console-lock.js. Returns the line that tab shows. */
 window.__consoleTake = async hash => {
   try{
-    const got = await unpackCDL(hash); if (!got || got.kind !== 'i') return ''; const r = addItems(got.data.from || {}, got.data.items, 'link'); await save(); showStore();
+    const got = await unpackCDL(hash); if (!got || got.kind !== 'i') return ''; const r = addItems(got.data.from || {}, got.data.items, 'link'); await save(); if (isWriting() || !$('#dlg').hidden) showStore(); else { openLinked(got.data.from, got.data.items); backupLine(); }
     const said = r.added || r.updated ? `${plural(r.added + r.updated, 'item')} from ${r.name} added to your Inbox.` : `You already have these from ${r.name}.`; toast(said, 3600); return said;
   }catch{ return ''; }
 };
+/* 6.4: "here" leads to the entry itself: the first one the link carries, even if it came in before, and whatever the list is showing. */
+function openLinked(from, items){
+  const sk = studentKey(from || {}); const keys = (items || []).map(i => i && (i.t === 'e' && i.e ? sk + '|' + i.e.id : i.t === 'b' && i.b ? sk + '|basket:' + i.b.basket : '')); const it = store.items[keys.find(k => store.items[k])]; if (!it) return false;
+  openKey = it.key; it.opened = true; save(); const g = $('#fGroup'); if (g.value && !inGroup(sk, g.value)) g.value = ''; if ($('#fShow').value === 'wait') $('#fShow').value = 'new';
+  showTab('inbox'); const r = $('#inboxList .reader'); if (r) try{ r.parentElement.scrollIntoView({block:'start'}); }catch{} return true;
+}
+const isWriting = () => { const a = document.activeElement; return $$('#inboxList textarea, #tab-students textarea').some(t => t.value.trim()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'paste'); };
 /* What another tab saved (console-lock.js reads it with this tab's key). A note being typed is never drawn over. */
 window.addEventListener('consolestore', e => { store = Object.assign(blankStore(), e.detail); showStore(); });
 function showStore(){
-  const a = document.activeElement; const writing = $$('#inboxList textarea, #tab-students textarea').some(t => t.value.trim()) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'paste');
-  if (writing){ clearTimeout(showStore.t); showStore.t = setTimeout(showStore, 1500); return; }
+  if (isWriting()){ clearTimeout(showStore.t); showStore.t = setTimeout(showStore, 1500); return; }
   renderInbox(); backupLine();
 }
 /* A student's emailed or Teams link: teacher.html#/in?p=CDL1.i.… */
@@ -667,10 +679,9 @@ async function ingestHash(){
     const got = await unpackCDL(p); if (!got || got.kind !== 'i') throw new Error('not items');
     const r = addItems(got.data.from || {}, got.data.items, 'link'); save();
     toast(r.added || r.updated ? `${plural(r.added + r.updated, 'item')} from ${r.name} added to your Inbox.` : `You already have these from ${r.name}.`, 3600);
-    const first = Object.values(store.items).filter(i => i.sk === studentKey(got.data.from || {})).sort((a, b) => b.received - a.received)[0]; if (first){ openKey = first.key; first.opened = true; save(); }
+    if (openLinked(got.data.from, got.data.items)) return;
   }catch(err){ toast(err.message.includes('compressed') ? err.message : 'That link did not open. Ask the student to send it again.', 4200); }
   showTab('inbox');
-  const r = $('#inboxList .reader'); if (r) try{ r.parentElement.scrollIntoView({block:'start'}); }catch{}
 }
 
 /* ---------- reading ---------- */
@@ -796,32 +807,40 @@ async function confirmTop(sk, comp, rerender){
   const at = Date.now();
   if (cloudConn(sk)) return cloudConfirm(sk, comp, at, rerender);
   const link = appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:[], confirms:[{comp, at}]});
-  const msg = `${by.name} confirmed your top level in ${c.label} on your E21CC Log. Open: ${link}`;
-  const mail = replyMail(st, by, `I confirmed your top level in ${c.label}. Well done.`, link);
+  const m = replyMail(st, by, `I have confirmed your top level in ${c.label}. Well done.`, 'Please see it in your Log', link);
   dialog(`<h2>Confirm Proficient in ${esc(c.label)}</h2><p>${esc(st.name || 'The student')} has secured the Upper Sec statements in every strand. Confirm only if what you have seen matches: their entries, and their work with you. The link sets the top level in their log, and only opens for the student with the email ${esc(st.email || 'on the shared domain')}.</p>
-    ${sendRow(st, mail, msg)}
+    ${sendRow(st, m)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  wireSend(st, mail, msg, link);
+  wireSend(st, m);
   $('#dDone').onclick = () => { store.confirms[sk] = store.confirms[sk] || {}; store.confirms[sk][comp] = at; save(); closeDialog(); toast('Marked as sent.'); rerender(); };
   $('#dClose').onclick = closeDialog;
 }
 /* 6.3: a reply by email. The console writes it, the teacher presses Send in their own mail; a copy stays in their Sent
-   folder. The link opens in the student's log; the last lines are for a log that lives somewhere else. */
-function replyMail(st, by, what, link){
-  return {to:st.email || '', cc:'', subject:`${MAIL_TAG} ${by.name} replied`, body:`Dear ${st.name || 'student'},\n\n${what}\n\nOpen it in your E21CC Log:\n${link}\n\nIf your log does not open, copy this whole email. Then open your Log, go to Settings, Your data, and choose Paste from an email.\n\n${by.name}`};
+   folder. The link opens in the student's log; the last line is for a log that lives somewhere else.
+   6.4: the same template as the student's, with the link under "here" (letter, in store.js). */
+function replyMail(st, by, what, see, link){
+  return letter({to:st.email, subject:`${MAIL_TAG} ${by.name} replied`, link,
+    paras:[`Dear ${st.name || 'student'},`, what, {see}, `Regards,\n${by.name}`, 'If your log does not open, copy this whole message. Then open your Log, go to Settings, Your data, and choose Paste from an email.']});
+}
+/* What the notes are on, in words: one entry is named, several are counted. */
+function notesMail(st, by, list, link){
+  const its = [...new Map(list.map(x => [x.it.key, x.it])).values()]; const n = plural(list.length, 'note');
+  const one = its.length === 1 && its[0].kind === 'e' && its[0].data.kind !== 'across' ? entryWords(its[0].data) : null;
+  const what = one ? `your ${one.kind} journal entry${one.on}` : its.length === 1 ? 'your work' : its.every(i => i.kind === 'e' && i.data.kind !== 'across') ? `your ${its.length} journal entries` : 'your work';
+  return replyMail(st, by, `Thank you for sharing ${what}.`, `Please see my ${list.length === 1 ? 'note' : n}`, link);
 }
 const myMail = () => mailRoute(store.me.mail || 'outlook');
-function mailBtn(m, attrs, small){ const r = myMail(); const l = mailLink(r.id, m); return `<a class="btn${small ? ' small' : ''}" href="${esc(l.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'} ${attrs}>${small ? 'Email' : 'Write the email'}</a>`; }
+function mailBtn(m, attrs, small){ const r = myMail(); return `<a class="btn${small ? ' small' : ''}" href="${esc(letterMail(r.id, m))}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'} ${attrs}>${small ? 'Email' : 'Copy and open email'}</a>`; }
 function mailPick(){ return `<label class="mailpick"><span>Emails open in</span> <select class="in" data-mailpick>${MAIL_ROUTES.map(x => `<option value="${x.id}"${x.id === myMail().id ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label>`; }
 function wireMailPick(root, again){ $$('[data-mailpick]', root).forEach(s => s.onchange = () => { store.me.mail = s.value; save(); again(); }); }
-function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
-const MAIL_NOTE = 'If the email opens without its words, click inside it and paste. The console copies them for you.';
 /* the ways to send, in a dialog: email first, then Teams, then the link itself */
-function sendRow(st, mail, msg){ return `<div id="dWays"><div class="row">${mailBtn(mail, 'id="dMail"')}${st.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(st.email, msg))}" target="_blank" rel="noopener">Teams instead</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div><p class="tiny" style="margin-top:8px">${MAIL_NOTE}</p>${mailPick()}</div>`; }
-function wireSend(st, mail, msg, link){
-  const box = $('#dWays'); $('#dMail').onclick = () => copyQuiet(mail.body);
-  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ prompt('Copy this link:', link); } };
-  wireMailPick(box, () => { box.outerHTML = sendRow(st, mail, msg); wireSend(st, mail, msg, link); $('[data-mailpick]', $('#dWays')).focus(); });
+function sendRow(st, m){ return `<div id="dWays"><div class="letter" id="dMsg" data-link="${esc(m.link)}" role="group" aria-label="Your message">${m.view}</div><p class="tiny" style="margin:0 0 8px">The console copies this message for you. Click inside the email or the chat, paste, and press Send.</p><div class="row">${mailBtn(m, 'id="dMail"')}${st.email ? `<a class="btn sec" id="dTeams" href="${esc(letterTeams(m))}" target="_blank" rel="noopener">Copy and open Teams</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div>${mailPick()}</div>`; }
+function wireSend(st, m){
+  const box = $('#dWays'); const link = m.link;
+  $('#dMail').onclick = e => { if (letterTap(e.currentTarget, m, letterMail(myMail().id, m, true))) toast('Copied. Paste it into the email.', 3600); };
+  const t = $('#dTeams'); if (t) t.onclick = () => { if (letterTap(t, m, letterTeams(m, true))) toast('Copied. Paste it into the chat.', 3600); };
+  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ copyBox('Copy this link', link); } };
+  wireMailPick(box, () => { box.outerHTML = sendRow(st, m); wireSend(st, m); $('[data-mailpick]', $('#dWays')).focus(); });
 }
 /* Notes go back by a per student link; never a class wide bundle. */
 function signer(){ return {name:store.me.name || (cur && cur.teacherName) || 'Your teacher', role:store.me.role || (cur && ROLE_OF[cur.type]) || ''}; }
@@ -830,16 +849,16 @@ async function noteLink(sk){
   const st = store.students[sk] || {}; const list = pendingNotes(sk); if (!list.length) return null;
   const to = st.tag || (st.email ? await emailTag(st.email) : ''); const by = signer();
   const link = to ? appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:list.map(({it, n}) => noteOut(it, n))}) : '';
-  return {st, list, to, by, link, msg:`${by.name} left ${plural(list.length, 'note')} on your E21CC Log. Open: ${link}`, mail:replyMail(st, by, `I read your work and left you ${plural(list.length, 'note')}, beside your own words.`, link)};
+  return {st, list, to, by, link, m:notesMail(st, by, list, link)};
 }
 async function sendNotes(sk, rerender){
   if (cloudConn(sk)) return cloudSendNotes(sk, rerender);
-  const p = await noteLink(sk); if (!p) return; const {st, list, to, link, msg, mail} = p;
+  const p = await noteLink(sk); if (!p) return; const {st, list, to, m} = p;
   if (!to){ dialog(`<h2>No email for this student</h2><p>Notes find a student by their school email, and this item came without one. Ask them to add their email in Settings and send again.</p><div class="row"><button class="btn sec" id="dClose">OK</button></div>`); $('#dClose').onclick = closeDialog; return; }
   dialog(`<h2>Send ${plural(list.length, 'note')} to ${esc(st.name || 'the student')}</h2><p>The link opens in ${esc((st.name || 'their').split(' ')[0])}’s log, beside the paragraphs you wrote on. It only opens for the student with the email ${esc(st.email || 'on the entry')}.</p>
-    ${sendRow(st, mail, msg)}
+    ${sendRow(st, m)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  wireSend(st, mail, msg, link);
+  wireSend(st, m);
   $('#dDone').onclick = () => { const now = Date.now(); const ids = new Set(list.map(x => x.n.id)); for (const {n} of pendingNotes(sk)) if (ids.has(n.id)) n.sentAt = now; save(); closeDialog(); toast('Marked as sent.'); renderReplies(); rerender(); };
   $('#dClose').onclick = closeDialog;
 }
@@ -852,17 +871,21 @@ async function renderReplies(){
   if (tok !== replyTok) return;
   box.hidden = !rows.length; if (!rows.length){ box.innerHTML = ''; return; }
   for (const r of rows) replyLinks[r.sk] = {link:r.link, ids:r.list.map(x => x.n.id)};
-  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${Object.keys((store.cloud || {}).connections || {}).length ? 'A student who shares through OneDrive gets your replies in their log when you press Save to their log. For anyone else, ' : ''}One message for each student carries all their replies. The console writes it; press Send in your mail, or in Teams.</p>
-    ${mailPick()}
-    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<span class="replyways">${mailBtn(r.mail, `data-replymail="${esc(r.sk)}"`, true)}<a class="btn small sec" href="${esc(teamsChatUrl(r.st.email, r.msg))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a></span>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
+  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${rows.some(r => cloudConn(r.sk)) ? 'Press Save, and your replies are in the student’s log.' : ''}${rows.some(r => !cloudConn(r.sk)) ? `${rows.some(r => cloudConn(r.sk)) ? ' For anyone else, one' : 'One'} message for each student carries all their replies. Press Email or Teams: the message is copied and the page opens. Paste it there, and press Send.` : ''}</p>
+    ${rows.some(r => !cloudConn(r.sk)) ? mailPick() : ''}${rows.filter(r => cloudConn(r.sk)).length > 1 ? `<p><button class="btn" id="replyAll">Save all ${rows.filter(r => cloudConn(r.sk)).length} to their logs</button></p>` : ''}
+    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<span class="replyways">${mailBtn(r.m, `data-replymail="${esc(r.sk)}"`, true)}<a class="btn small sec" href="${esc(letterTeams(r.m))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a></span>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
     ${store.me.name ? '' : `<div class="quickown" style="margin-top:10px"><label class="f"><span>Sign your replies as</span><input class="in" id="rName" maxlength="60" placeholder="e.g. Ms Lim"></label><button type="button" class="btn small sec" id="rNameGo">Save</button></div><p class="tiny">Until then students see them signed “Your teacher”.</p>`}`;
   const rn = $('#rName', box); if (rn){ const go = () => { const v = rn.value.trim(); if (!v){ rn.focus(); return; } store.me.name = v; save(); renderReplies(); renderInbox(); }; $('#rNameGo', box).onclick = go; rn.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); go(); } }; }
   const sent = sk => { const x = replyLinks[sk]; if (!x) return; const now = Date.now(); for (const {n} of pendingNotes(sk)) if (x.ids.includes(n.id)) n.sentAt = now; save(); };
-  $$('[data-replysent]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replysent; setTimeout(() => { sent(sk); toast('Marked as sent. If Teams did not open, use Copy link.'); renderReplies(); renderInbox(); }, 60); });
+  /* marked as sent on the tap; Not sent puts it back, should the page not open or the copy be lost */
+  const go = (sk, a, plainUrl, where) => { const r = rows.find(x => x.sk === sk); const ok = letterTap(a, r.m, plainUrl(r.m)); const ids = r.list.map(x => x.n.id);
+    setTimeout(() => { sent(sk); renderReplies(); renderInbox(); toast(ok ? `Copied, and marked as sent. Paste it into the ${where}.` : 'Marked as sent.', 9000, {label:'Not sent', fn:() => { for (const n of Object.values(store.notes).flat()) if (ids.includes(n.id)) delete n.sentAt; save(); renderReplies(); renderInbox(); }}); }, 60); };
+  $$('[data-replysent]', box).forEach(a => a.onclick = () => go(a.dataset.replysent, a, m => letterTeams(m, true), 'chat'));
   wireMailPick(box, renderReplies);
-  $$('[data-replymail]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replymail; const r = rows.find(x => x.sk === sk); copyQuiet(r.mail.body); setTimeout(() => { sent(sk); toast('Marked as sent. If the email opened without its words, paste them in.', 4200); renderReplies(); renderInbox(); }, 60); });
+  $$('[data-replymail]', box).forEach(a => a.onclick = () => go(a.dataset.replymail, a, m => letterMail(myMail().id, m, true), 'email'));
+  const all = $('#replyAll', box); if (all) all.onclick = async () => { all.disabled = true; const sks = rows.filter(r => cloudConn(r.sk)).map(r => r.sk); let n = 0; for (const sk of sks) if (await cloudSendNotes(sk, null, true)) n++; toast(n === sks.length ? `Saved to ${plural(n, 'log')}.` : `Saved to ${n} of ${sks.length} logs. The rest are still here: try again.`, 4200); renderReplies(); renderInbox(); };
   $$('[data-replycloud]', box).forEach(b => b.onclick = async () => { b.disabled = true; await cloudSendNotes(b.dataset.replycloud); });
-  $$('[data-replycopy]', box).forEach(b => b.onclick = async () => { const sk = b.dataset.replycopy; const x = replyLinks[sk]; try{ await navigator.clipboard.writeText(x.link); }catch{ prompt('Copy this link:', x.link); } sent(sk); toast('Copied, and marked as sent.'); renderReplies(); renderInbox(); });
+  $$('[data-replycopy]', box).forEach(b => b.onclick = async () => { const sk = b.dataset.replycopy; const x = replyLinks[sk]; try{ await navigator.clipboard.writeText(x.link); }catch{ copyBox('Copy this link', x.link); } sent(sk); toast('Copied, and marked as sent.'); renderReplies(); renderInbox(); });
 }
 
 /* ---------- inbox ---------- */
@@ -890,15 +913,14 @@ $('#fGroup').onchange = renderInbox; $('#fShow').onchange = renderInbox;
 function backupLine(){
   const n = Object.keys(store.items).length; const b = store.backedUpAt;
   const due = n && (!b || Date.now() - b >= 21 * 864e5 || n - (store.backedUpItems || 0) >= 20);
-  $('#cBackupLine').innerHTML = (b ? `Last backed up on ${fmtDay(b)}, with ${plural(store.backedUpItems || 0, 'item')}.` : 'Not backed up yet.') + ' Everything here lives in this browser; a backup is a file you keep, and it restores on any device.' + (due ? ' <b>A backup is due.</b>' : '');
+  $('#cBackupLine').innerHTML = (b ? `Last backed up on ${fmtDay(b)}, with ${plural(store.backedUpItems || 0, 'item')}.` : 'Not backed up yet.') + (cloudIn() ? ' Your students and the replies in their logs follow you to any device. Groups, and replies not saved yet, are only here; a backup keeps those too.' : ' Everything here lives in this browser; a backup is a file you keep, and it restores on any device.') + (due ? ' <b>A backup is due.</b>' : '');
   $('#cBackup').classList.toggle('due', !!due);
 }
 $('#cBackupGo').onclick = () => { store.backedUpAt = Date.now(); store.backedUpItems = Object.keys(store.items).length; save(); download(`e21cc-console-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app:'e21cclog-console', exported:new Date().toISOString(), store}, null, 2)); backupLine(); };
 $('#cRestore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try{ const d = JSON.parse(await f.text()); const st = d && (d.store || d); if (!st || typeof st.items !== 'object' || typeof st.classes !== 'object') throw new Error('not a console backup');
-    if (!confirm(`Replace what is in this console with the backup from ${d.exported ? d.exported.slice(0, 10) : 'that file'}? It holds ${plural(Object.keys(st.items).length, 'item')}.`)) return;
-    store = Object.assign(blankStore(), st); await save(); toast('Restored.'); location.reload(); }
+    askFirst('Restore this backup?', `It replaces what is in this console with the backup from ${d.exported ? d.exported.slice(0, 10) : 'that file'}. It holds ${plural(Object.keys(st.items).length, 'item')}.`, 'Restore', async () => { store = Object.assign(blankStore(), st); await save(); toast('Restored.'); location.reload(); }); }
   catch{ toast('That file is not a console backup.'); }
 };
 /* 6.3: start again. Clear students' work and keep the set up, or clear everything, PIN too. */
@@ -907,19 +929,21 @@ $('#cReset').onclick = () => {
   dialog(`<h2>Reset the console</h2><p>This console holds ${n} from ${ns}. A reset cannot be undone. Students keep their own logs, and can send again.</p>
     <div class="row"><button class="btn sec" id="rcBackup">Back up first</button></div>
     <p style="margin:14px 0 0"><button class="btn danger" id="rcWork">Clear students’ work</button></p><p class="tiny">Their work, your notes and your replies go. Your name, groups, staff list and PIN stay.</p>
-    <p style="margin:10px 0 0"><button class="btn danger" id="rcAll">Clear everything</button></p><p class="tiny">Everything goes, PIN too, and you set a new PIN.</p>
+    <p style="margin:10px 0 0"><button class="btn danger" id="rcAll">Clear everything</button></p><p class="tiny">Everything goes, PIN too, and you set a new PIN.${cloudIn() ? ' What students share through OneDrive comes back when you sign in.' : ''}</p>
     <div class="row"><button class="btn sec" id="dClose">Keep it all</button></div>`);
   const sure = (title, go) => { dialog(`<h2>${title}</h2><p>${n} from ${ns} will go from this device. This cannot be undone.</p><div class="row"><button class="btn danger" id="dYes">Clear</button><button class="btn sec" id="dNo">Keep it all</button></div>`); $('#dNo').onclick = closeDialog; $('#dYes').onclick = go; $('#dNo').focus(); };
   $('#dClose').onclick = closeDialog; $('#dClose').focus();
   $('#rcBackup').onclick = () => $('#cBackupGo').click();
   $('#rcWork').onclick = () => sure('Clear students’ work?', async () => {
-    const b = blankStore(); for (const k of ['items', 'students', 'notes', 'confirms', 'cloud']) store[k] = b[k]; delete store.backedUpAt; delete store.backedUpItems; openKey = null; studentSel = null;
+    // 6.5: a student who shares through OneDrive stays away until they share something new
+    const now = Date.now(); const gone = Object.assign({}, (store.cloud || {}).gone); for (const c of Object.values((store.cloud || {}).connections || {})) gone[c.share] = now;
+    const b = blankStore(); for (const k of ['items', 'students', 'notes', 'confirms', 'cloud']) store[k] = b[k]; store.cloud.gone = gone; delete store.backedUpAt; delete store.backedUpItems; openKey = null; studentSel = null;
     await save(); closeDialog(); renderInbox(); backupLine(); toast('Cleared. Your set up is still here.', 3600); window.scrollTo(0, 0);
   });
   $('#rcAll').onclick = () => sure('Clear the whole console?', () => window.__consoleClear());
 };
 $('#quietTag').textContent = MAIL_TAG;
-$('#quietCopy').onclick = async () => { try{ await navigator.clipboard.writeText(MAIL_TAG); toast('Copied.'); }catch{ prompt('Copy these words:', MAIL_TAG); } };
+$('#quietCopy').onclick = async () => { try{ await navigator.clipboard.writeText(MAIL_TAG); toast('Copied.'); }catch{ copyBox('Copy these words', MAIL_TAG); } };
 async function keepConsole(){
   if (Object.keys(store.items).length && navigator.storage && navigator.storage.persist){ try{ if (!(await navigator.storage.persisted())) await navigator.storage.persist(); }catch{} }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1099,14 +1123,14 @@ function preview(){
 function toB64Url(obj){ const s = btoa(unescape(encodeURIComponent(JSON.stringify(obj)))); return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function cleanClass(){ const c = JSON.parse(JSON.stringify(cur)); delete c._fetched; if (!c.statements) delete c.statements; if (!c.band) delete c.band; return c; }
 function shareLink(){ return `${appUrl()}#/config?c=${toB64Url(cleanClass())}`; }
-async function copy(t){ try{ await navigator.clipboard.writeText(t); toast('Copied.'); }catch{ prompt('Copy this:', t); } }
+async function copy(t){ try{ await navigator.clipboard.writeText(t); toast('Copied.'); }catch{ copyBox('Copy this', t); } }
 let DOWNLOADS = null; (async () => { try{ if (window.claude && typeof window.claude.use === 'function') DOWNLOADS = await window.claude.use('downloads'); }catch{ DOWNLOADS = null; } })();
 function download(name, text, type = 'application/json'){ if (DOWNLOADS){ DOWNLOADS.save({filename:name, data:text}).then(() => toast('Saved.')).catch(() => {}); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800); }
 
 F.forEach(id => $('#' + id).addEventListener('input', () => { collect(); preview(); if (id === 'prefill' || id === 'sinkKind') renderMap(); if (id === 'code') renderClassList(); $('#linkLen').textContent = ''; }));
 $('#sampleEntry').addEventListener('input', preview);
 $('#newClass').onclick = () => { collect(); cur = blank(); fill(); $('#code').focus(); };
-$('#delClass').onclick = () => { if (!cur.code || !confirm(`Forget ${cur.code} on this device? Downloaded files are unaffected.`)) return; delete store.classes[cur.code]; store.current = null; save(); cur = blank(); fill(); };
+$('#delClass').onclick = () => { if (!cur.code) return; askFirst(`Forget ${cur.code}?`, 'It goes from this device. Downloaded files are unaffected.', 'Forget it', () => { delete store.classes[cur.code]; store.current = null; save(); cur = blank(); fill(); }); };
 $('#loadClass').onchange = async ev => { const f = ev.target.files[0]; if (!f) return; try{ const c = normaliseClass(JSON.parse(await f.text())); cur = c; if (c.code){ store.classes[c.code] = c; store.current = c.code; save(); } fill(); toast('Loaded ' + (c.code || 'group')); }catch{ toast('Not a group file.'); } ev.target.value = ''; };
 $('#dlJson').onclick = () => { collect(); if (!cur.code) return toast('Give the group a code first.'); download(`${cur.code}.json`, JSON.stringify(cleanClass(), null, 2)); };
 $('#copyLink').onclick = () => { collect(); if (!cur.code) return toast('Give the group a code first.'); const l = shareLink(); $('#linkLen').textContent = `Link length ${l.length} characters${l.length > 6000 ? ': long for some chat tools; shorten the knowledge text or publish the file instead' : ''}.`; copy(l); };
@@ -1227,60 +1251,117 @@ if (!store.me.name && cur.teacherName){ store.me.name = cur.teacherName; store.m
 /* ---------- 6.0: school sign in, and students who share through OneDrive ----------
    A student signed in to the Log keeps a share file for each teacher in their own OneDrive, open to that
    teacher alone, and a notes file the teacher may write. The console remembers where each student's files
-   are (store.cloud.connections), reads the share files when asked, and saves replies into the notes file.
-   Off until the school fills in school/microsoft.json: then this card stays hidden and nothing changes. */
-store.cloud = store.cloud || {connections:{}}; store.cloud.connections = store.cloud.connections || {};
+   are (store.cloud.connections), reads the share files, and saves replies into the notes file.
+   Off until the school fills in school/microsoft.json: then this card stays hidden and nothing changes.
+   6.5: the console finds new students by itself (cloudFind), and follows the teacher to any device: a small file in
+   the teacher's own OneDrive holds the connections and the name they sign with (cloudBook), and the notes files hold
+   the replies already saved. What is not saved to a student yet, groups, and the PIN stay on each device. */
+store.cloud = store.cloud || {connections:{}}; store.cloud.connections = store.cloud.connections || {}; store.cloud.gone = store.cloud.gone || {};
 function cloudOnT(){ return typeof M365 !== 'undefined' && M365.enabled() && new URLSearchParams(location.search).get('demo') !== '1'; }
 function cloudIn(){ return cloudOnT() && !!M365.who(); }
 function cloudConn(sk){ const c = ((store.cloud || {}).connections || {})[sk]; return cloudIn() && c && c.driveId && c.notes ? c : null; }
-var cloudBusy = false, cloudMsg = '';
+var cloudBusy = false, cloudMsg = '', cloudAgain = false;
 function cloudSigner(){ const w = M365.who() || {}; return Object.assign(signer(), {name:store.me.name || w.name || 'Your teacher', email:w.email || ''}); }
+const cloudAway = () => `<a class="btn sec" href="${esc(InTeams.browserUrl())}" target="_blank" rel="noopener">Open the console in your browser</a>`;
+/* With school sign in on, work arrives by itself: the words for links and emails step back. */
+const LINK_WORDS = {top:$('#topLine').textContent, lead:$('#pasteLead').textContent};
+function cloudWords(){
+  const on = cloudIn();
+  $('#topLine').textContent = on ? 'What students share stays in their OneDrive, and this console keeps a copy here.' : LINK_WORDS.top;
+  $('#pasteLead').textContent = on ? 'It arrives by itself, in the Inbox below. If something came by email or as a link, open the link or paste it here.' : LINK_WORDS.lead;
+  $('#drop').hidden = $('#quiet').hidden = on; backupLine();
+}
 function renderCloudCard(){
-  const box = $('#cloudCard'); if (!box) return;
+  const box = $('#cloudCard'); if (!box) return; cloudWords();
+  const h = '<h2 style="margin-top:0">School account</h2>';
+  if (InTeams.lost || (InTeams.on && !cloudOnT())){ box.hidden = false; box.innerHTML = `${h}<p class="muted">${InTeams.lost ? 'Teams did not answer. Close this tab in Teams and open it again.' : 'The school has not set up sign in for the Log. Until then, please use the console in your browser.'}</p>${cloudAway()}`; return; }
   if (!cloudOnT()){ box.hidden = true; return; }
   box.hidden = false; const w = M365.who(); const n = Object.keys(store.cloud.connections).length;
-  box.innerHTML = !w ? `<h2 style="margin-top:0">School account</h2><p class="muted">Sign in with your school account to read what students share with you through OneDrive, and to save your replies straight into their logs. No links, no pasting.</p><button class="btn" id="cloudIn">Sign in with your school account</button>${M365.lastError ? `<p class="tiny">${esc(M365.lastError)}</p>` : ''}`
-    : `<h2 style="margin-top:0">School account</h2><p class="muted">Signed in as <b>${esc(w.name || w.email)}</b>. ${n ? plural(n, 'student shares', 'students share') + ' with you through OneDrive.' : 'No student shares with you through OneDrive yet. When one does, they send you a message once; open it here.'}</p>
-      <p class="tiny" id="cloudMsg" role="status">${cloudBusy ? '<span class="spin"></span> Reading OneDrive…' : esc(cloudMsg || (store.cloud.refreshedAt ? 'Last read ' + fmtDay(store.cloud.refreshedAt) + ' ' + new Date(store.cloud.refreshedAt).toLocaleTimeString('en-SG', {hour:'numeric', minute:'2-digit'}) + '.' : ''))}</p>
-      <div class="row"><button class="btn" id="cloudGet"${cloudBusy ? ' disabled' : ''}>Get what is new</button><button class="btn sec" id="cloudFind"${cloudBusy ? ' disabled' : ''}>Look for students who shared</button><button class="btn ghost" id="cloudOut">Sign out</button></div>`;
-  const i = $('#cloudIn', box); if (i) i.onclick = async () => { try{ await M365.signIn(); }catch(e){ toast(e.message, 4200); } };
+  const last = store.cloud.refreshedAt ? 'Last read ' + fmtDay(store.cloud.refreshedAt) + ' ' + new Date(store.cloud.refreshedAt).toLocaleTimeString('en-SG', {hour:'numeric', minute:'2-digit'}) + '.' : '';
+  box.innerHTML = !w ? `${h}<p class="muted">Sign in with your school account to read what students share with you, and to save your replies straight into their logs. No links, no pasting.</p>
+      <div class="row">${M365.blocked ? '' : '<button class="btn" id="cloudIn">Sign in with your school account</button>'}${InTeams.on ? cloudAway() : ''}</div>${M365.lastError ? `<p class="tiny">${esc(M365.lastError)}</p>` : ''}`
+    : `${h}<p class="muted">Signed in as <b>${esc(w.name || w.email)}</b>. ${n ? plural(n, 'student shares', 'students share') + ' with you through OneDrive.' : 'No student shares with you through OneDrive yet. When one does, they show here by themselves. The first time can take a few hours.'}</p>
+      <p class="tiny" id="cloudMsg" role="status">${cloudBusy ? '<span class="spin"></span> Reading OneDrive…' : esc(cloudMsg || last)}</p>
+      <div class="row">${cloudAgain ? '<button class="btn" id="cloudIn">Sign in again</button>' : `<button class="btn" id="cloudGet"${cloudBusy ? ' disabled' : ''}>Get what is new</button>`}${InTeams.on ? '' : '<button class="btn ghost" id="cloudOut">Sign out</button>'}</div>`;
+  const i = $('#cloudIn', box); if (i) i.onclick = async () => { try{ if (await M365.signIn()){ cloudAgain = false; renderCloudCard(); cloudRefresh(); } }catch(e){ toast(e.message, 4200); renderCloudCard(); } };
   const g = $('#cloudGet', box); if (g) g.onclick = () => cloudRefresh();
-  const f = $('#cloudFind', box); if (f) f.onclick = () => cloudFind();
   const o = $('#cloudOut', box); if (o) o.onclick = async () => { await M365.signOut(); toast('Signed out here. Your console keeps what it has.'); renderCloudCard(); renderReplies(); };
 }
-/* Read every connected student's share file, and bring in what is new or changed. */
-async function cloudRefresh(quiet){
-  if (!cloudIn() || cloudBusy) return; cloudBusy = true; renderCloudCard();
-  let added = 0, updated = 0; const fails = [];
-  for (const [sk, c] of Object.entries(store.cloud.connections)){
-    try{
-      const got = await M365.readJson(M365.item(c.driveId, c.share)); if (!got || !got.data) continue;
-      const d = got.data; if (d.notes && d.notes.id){ c.notes = d.notes.id; c.driveId = d.notes.driveId || c.driveId; }
-      const r = addItems(Object.assign({name:c.name, email:c.email, tag:c.tag}, d.from || {}), d.items || [], 'onedrive'); added += r.added; updated += r.updated; c.readAt = Date.now();
-    }catch(e){ fails.push((c.name || sk) + ': ' + e.message); if (e.auth) break; }
-  }
-  store.cloud.refreshedAt = Date.now(); cloudBusy = false; save();
-  cloudMsg = fails.length ? fails.slice(0, 2).join(' ') : added || updated ? `${plural(added + updated, 'item')} new or changed.` : 'Nothing new.';
-  if (!quiet || added || updated) toast(cloudMsg, 3200);
-  renderCloudCard(); renderInbox(); renderReplies();
+/* A few at a time, so a teacher with several classes does not wait on one long line. */
+async function eachOf(list, fn, n = 5){ const q = [...list]; await Promise.all(Array.from({length:n}, async () => { while (q.length) await fn(q.shift()); })); }
+/* The student's file says who it is from. Microsoft says whose file it is, and that is believed: nobody shares as someone else. */
+function trueFrom(from, got){
+  const f = Object.assign({}, from); const by = got.by; if (!by || !by.email || by.email === String(f.email || '').toLowerCase()) return f;
+  return Object.assign(f, {email:by.email, name:by.name || f.name});
 }
-/* Students' share files that Microsoft lists as shared with this teacher. */
+
+/* What follows the teacher: E21CC Log/console.json in the teacher's own OneDrive. Two devices are put together: the newer
+   connection wins, a student cleared from the console stays cleared, and the name last typed on this device wins. */
+const bookText = b => { const c = b.connections || {}, g = b.gone || {}, m = b.me || {}; return JSON.stringify([m.name || '', m.role || '', m.email || '', m.mail || '', Object.keys(c).sort().map(k => [k, c[k].name || '', c[k].email || '', c[k].tag || '', c[k].driveId, c[k].share, c[k].notes || '', c[k].at || 0]), Object.keys(g).sort().map(k => [k, g[k]])]); };
+function bookNow(){
+  const connections = {}; for (const [k, c] of Object.entries(store.cloud.connections)) connections[k] = {name:c.name, email:c.email, tag:c.tag, driveId:c.driveId, share:c.share, notes:c.notes, at:c.at};
+  const m = store.me; return {app:'e21cclog-console-book', v:1, me:{name:m.name || '', role:m.role || '', email:m.email || '', mail:m.mail || ''}, connections, gone:store.cloud.gone};
+}
+function takeBook(b){
+  const c = store.cloud; const mine = JSON.stringify(bookNow().me);
+  for (const [id, at] of Object.entries(b.gone || {})) if (!(c.gone[id] >= at)) c.gone[id] = at;
+  for (const [k, x] of Object.entries(b.connections || {})) if (x && x.driveId && x.share && !((c.connections[k] || {}).at >= (x.at || 0))) c.connections[k] = Object.assign({}, x);
+  for (const [k, x] of Object.entries(c.connections)) if (c.gone[x.share] >= (x.at || 0)) delete c.connections[k];
+  const typed = c.meSeen === undefined ? !!store.me.name : c.meSeen !== mine;   // changed on this device since the last time
+  if (b.me && !typed){ const had = store.me.name; Object.assign(store.me, Object.fromEntries(Object.entries(b.me).filter(([, v]) => v))); if (store.me.name !== had){ $('#meName').value = store.me.name || ''; $('#meRole').value = store.me.role || ''; } }
+}
+async function cloudBook(){
+  const c = store.cloud; const ref = M365.own('console.json');
+  const once = async known => {
+    const got = await M365.readJson(ref, known);
+    if (got && !got.same){ if (got.data && got.data.app === 'e21cclog-console-book'){ takeBook(got.data); c.bookText = bookText(got.data); } c.bookTag = got.etag; }
+    if (!got) c.bookText = '';
+    const b = bookNow(); const t = bookText(b);
+    if (t !== c.bookText){ const w = await M365.writeJson(ref, Object.assign(b, {updated:Date.now()}), got ? got.etag : null); c.bookTag = w.etag; c.bookText = t; }
+    c.meSeen = JSON.stringify(b.me);
+  };
+  try{ await once(c.bookTag); }catch(e){ if (e.status !== 412) throw e; await once(); }
+}
+/* Share files this teacher may open that the console does not know yet, found by their name. */
 async function cloudFind(){
-  if (!cloudIn()) return; let found = 0;
-  try{
-    const list = await M365.sharedWithMe();
-    for (const x of list){
-      const r = x.remoteItem || x; const name = r.name || x.name || ''; if (!/^E21CC share for /i.test(name)) continue;
-      const driveId = r.parentReference && r.parentReference.driveId; if (!driveId || !r.id) continue;
-      if (Object.values(store.cloud.connections).some(c => c.share === r.id)) continue;
-      const got = await M365.readJson(M365.item(driveId, r.id)); const d = got && got.data; if (!d || !d.from) continue;
-      store.cloud.connections[studentKey(d.from)] = {name:d.from.name || '', email:d.from.email || '', tag:d.from.tag || '', driveId, share:r.id, notes:d.notes && d.notes.id, at:Date.now()}; found++;
-    }
-    save(); toast(found ? `${plural(found, 'student')} found.` : 'No new students found. A student can also send you their message once in Teams.', 4200);
-  }catch(e){ toast('Microsoft could not list what is shared with you: ' + e.message + ' Ask the student to send their message once in Teams.', 5200); }
-  if (found) await cloudRefresh(); else renderCloudCard();
+  const c = store.cloud; const known = new Set(Object.values(c.connections).map(x => x.share)); const mine = (M365.who() || {}).email; let found = 0;
+  const list = (await M365.findFiles('E21CC share for ')).filter(x => !known.has(x.id) && !(c.gone[x.id] >= (x.at || 0)));
+  await eachOf(list, async x => {
+    let got; try{ got = await M365.readJson(M365.item(x.driveId, x.id)); }catch(e){ if (e.auth) throw e; return; }
+    const d = got && got.data; if (!d || d.app !== 'e21cclog-share' || !d.from) return; const f = trueFrom(d.from, got); if (f.email === mine) return;   // the teacher's own log
+    const n = d.notes || {}; c.connections[studentKey(f)] = {name:f.name || '', email:f.email || '', tag:f.tag || '', driveId:x.driveId, share:x.id, notes:n.id, at:Date.now()}; found++;
+  });
+  c.foundAt = Date.now(); return found;
 }
-/* The message a student sends once: it says where their share and notes files are. */
+/* Replies this teacher saved from another device: shown here as sent, so no claim is checked twice. */
+function takeNotes(sk, d){
+  let n = 0; for (const x of (Array.isArray(d.notes) ? d.notes : [])){ if (!x || !x.id || !x.eid) continue; const list = notesFor(sk + '|' + x.eid); const have = list.find(y => y.id === x.id); if (have){ if (!have.sentAt) have.sentAt = x.at || Date.now(); continue; } const {eid, ...note} = x; list.push(Object.assign(note, {sentAt:x.at || Date.now()})); n++; }
+  for (const x of (Array.isArray(d.confirms) ? d.confirms : [])) if (x && x.comp){ store.confirms[sk] = store.confirms[sk] || {}; if (!store.confirms[sk][x.comp]){ store.confirms[sk][x.comp] = x.at || Date.now(); n++; } }
+  return n;
+}
+/* Get what is new: the teacher's own file, students who shared for the first time, then every student's share file. */
+async function cloudRefresh(quiet){
+  if (!cloudIn() || cloudBusy) return; cloudBusy = true; cloudMsg = ''; renderCloudCard();
+  let added = 0, updated = 0, found = 0, auth = null; const fails = []; const c0 = store.cloud;
+  const tryIt = async (what, fn) => { if (auth) return; try{ await fn(); }catch(e){ if (e.auth) auth = e; else fails.push(what + e.message); } };
+  await tryIt('Your own file: ', cloudBook);
+  if (!quiet || Date.now() - (c0.foundAt || 0) > 30 * 60e3) await tryIt('Microsoft could not look for new students. ', async () => { found = await cloudFind(); if (found) await cloudBook(); });
+  await eachOf(Object.entries(store.cloud.connections), ([sk, c]) => tryIt((c.name || sk) + ': ', async () => {
+    const got = await M365.readJson(M365.item(c.driveId, c.share), c.shareTag);
+    if (got && !got.same && got.data){
+      const d = got.data; if (d.notes && d.notes.id){ c.notes = d.notes.id; c.driveId = d.notes.driveId || c.driveId; }
+      const f = trueFrom(d.from || {}, got); const k = studentKey(f);
+      if (k !== sk){ delete store.cloud.connections[sk]; store.cloud.connections[k] = Object.assign(c, {name:f.name || c.name, email:f.email || ''}); if (!Object.values(store.items).some(i => i.sk === sk)) delete store.students[sk]; sk = k; }
+      const r = addItems(Object.assign({name:c.name, email:c.email, tag:c.tag}, f), d.items || [], 'onedrive'); added += r.added; updated += r.updated; c.shareTag = got.etag; c.readAt = Date.now();
+    }
+    if (c.notes){ const n = await M365.readJson(M365.item(c.driveId, c.notes), c.notesTag); if (n && !n.same && n.data){ takeNotes(sk, n.data); c.notesTag = n.etag; } }
+  }));
+  cloudAgain = !!auth; if (!auth) store.cloud.refreshedAt = Date.now(); cloudBusy = false; save();
+  cloudMsg = auth ? auth.message : fails.length ? fails.slice(0, 2).join(' ') : added || updated ? `${plural(added + updated, 'item')} new or changed.` : found ? '' : 'Nothing new.';
+  if (cloudMsg && (!quiet || added || updated)) toast(cloudMsg, 3200);
+  renderCloudCard(); showStore(); renderReplies();
+}
+/* The message a student may send the first time: it says where their share and notes files are, with no wait for the search. */
 async function cloudConnect(h){
   const c = new URLSearchParams(h.split('?')[1] || '').get('c') || '';
   try{ history.replaceState(null, '', location.pathname + location.search); }catch{}
@@ -1299,14 +1380,14 @@ async function cloudWriteNotes(c, change){
   const once = async () => { const cur = await M365.readJson(ref); const d = cur && cur.data && Array.isArray(cur.data.notes) ? cur.data : {app:'e21cclog-notes', v:1, notes:[]}; change(d); d.by = cloudSigner(); d.updated = Date.now(); return M365.writeJson(ref, d, cur ? cur.etag : null); };
   try{ return await once(); }catch(e){ if (e.status === 412) return once(); throw e; }
 }
-async function cloudSendNotes(sk, rerender){
-  const c = cloudConn(sk); const list = pendingNotes(sk); if (!c || !list.length) return;
+async function cloudSendNotes(sk, rerender, quiet){
+  const c = cloudConn(sk); const list = pendingNotes(sk); if (!c || !list.length) return false; let ok = false;
   try{
     await cloudWriteNotes(c, d => { const have = new Set(d.notes.map(n => n.id)); for (const {it, n} of list) if (!have.has(n.id)) d.notes.push(noteOut(it, n)); });
-    const now = Date.now(); for (const {n} of list) n.sentAt = now; save();
-    toast(`Saved to ${(c.name || 'the student').split(' ')[0]}’s log.`, 3200);
-  }catch(e){ toast('That did not reach OneDrive: ' + e.message, 5200); }
-  renderReplies(); renderInbox(); if (rerender) rerender();
+    const now = Date.now(); for (const {n} of list) n.sentAt = now; save(); ok = true;
+    if (!quiet) toast(`Saved to ${(c.name || 'the student').split(' ')[0]}’s log.`, 3200);
+  }catch(e){ if (!quiet) toast('That did not reach OneDrive: ' + e.message, 5200); if (e.auth){ cloudAgain = true; renderCloudCard(); } }
+  if (!quiet){ renderReplies(); renderInbox(); } if (rerender) rerender(); return ok;
 }
 async function cloudConfirm(sk, comp, at, rerender){
   const c = cloudConn(sk); const k = compOf(comp);
@@ -1318,10 +1399,12 @@ async function cloudConfirm(sk, comp, at, rerender){
   if (rerender) rerender();
 }
 async function cloudStartT(){
-  if (typeof M365 === 'undefined') return; await M365.prepare();
-  if (!cloudOnT()) return;
+  if (typeof M365 === 'undefined') return; await M365.prepare(); await InTeams.start();
+  if (!cloudOnT() || InTeams.lost) return renderCloudCard();
   await M365.init('teacher'); renderCloudCard(); renderReplies();
-  if (cloudIn() && Object.keys(store.cloud.connections).length) cloudRefresh(true);
+  if (cloudIn()) cloudRefresh(true);
+  // back at the console after a while: read again
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (store.cloud.refreshedAt || 0) > 5 * 60e3) cloudRefresh(true); });
 }
 
 renderInbox(); backupLine(); keepConsole();

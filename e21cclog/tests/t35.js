@@ -3,8 +3,8 @@
 // the welcome page offers the school account and the sign in request is the right one. Signed in: a first sign in
 // starts a log and keeps it in the student's own OneDrive; a change goes up a few seconds later; a second device
 // gets the whole log; two devices writing at once lose nothing. Sharing with a teacher makes a share file only that
-// teacher may read and a notes file only they may write, and asks once for a message in Teams. The console opens
-// that message, reads the share file, finds students through Shared with me, cannot read the student's log, and
+// teacher may read and a notes file only they may write, with a message in Teams the first time only if it is urgent.
+// The console opens that message, reads the share file, finds students by itself (6.5), cannot read the student's log, and
 // saves a review into the notes file, which lands in the student's log. A confirmation of the top level does too.
 const fs = require('fs');
 const launch = require('./fixtures/launch.js');
@@ -98,10 +98,10 @@ const CFG = JSON.stringify({tenantId:'11111111-2222-3333-4444-555555555555', cli
   const notes = G.file('d-aisha', 'E21CC Log/notes/E21CC notes from lim_mei@btyss.moe.edu.sg.json');
   check('sharing makes a share file that only Ms Lim may read, holding the entry', share && share.perms.length === 1 && share.perms[0].email === 'lim_mei@btyss.moe.edu.sg' && share.perms[0].role === 'read' && share.data.items.length === 1 && share.data.items[0].e.id === 'x1', JSON.stringify(share && share.perms));
   check('and a notes file that only Ms Lim may write', notes && notes.perms.length === 1 && notes.perms[0].role === 'write');
-  const tell = await A.p.evaluate(() => { const t = document.querySelector('#dTeams'); return {h2:(document.querySelector('dialog[open] h2, #inlineDlg h2') || {}).textContent || '', href:t ? t.href : ''}; });
-  const msg = new URL(tell.href || 'https://x/').searchParams.get('message') || ''; const connect = msg.slice(msg.indexOf('http')).replace(/^.*teacher\.html/, BASE + 'teacher.html');
-  check('the first time, it asks Aisha to tell Ms Lim once, in Teams, with a link for her console', /Tell Ms Lim once/.test(tell.h2) && /teacher\.html#\/connect\?c=CDL/.test(connect), tell.h2);
-  const a2 = await axe(A.p); check('the Tell once dialog has no serious or critical accessibility issues', !a2.length, a2.join(' | '));
+  const tell = await A.p.evaluate(() => { const t = document.querySelector('#dTeams'); return {h2:(document.querySelector('dialog[open] h2, #inlineDlg h2') || {}).textContent || '', href:t ? t.href : '', link:t ? t.dataset.link : ''}; });
+  const connect = tell.link.replace(/^.*teacher\.html/, BASE + 'teacher.html');
+  check('the first time, it says so, and offers a message in Teams with a link for her console', /Shared with Ms Lim/.test(tell.h2) && /l\/chat\/0\/0\?users=lim_mei/.test(tell.href) && /teacher\.html#\/connect\?c=CDL/.test(connect), tell.h2);
+  const a2 = await axe(A.p); check('that box has no serious or critical accessibility issues', !a2.length, a2.join(' | '));
   await A.p.click('#dDone'); await sleep(400);
   check('the entry is marked as sent to Ms Lim', await A.p.evaluate(() => isSent(adultById('a:lim'), me.entries.find(e => e.id === 'x1'))));
 
@@ -112,13 +112,12 @@ const CFG = JSON.stringify({tenantId:'11111111-2222-3333-4444-555555555555', cli
   check('the console opens the message, remembers where Aisha’s files are, and reads her entry', t1.conn.length === 1 && t1.items.some(k => k.endsWith('|x1')) && /1 student shares with you/.test(t1.card), JSON.stringify(t1).slice(0, 220));
   const peek = await T.p.evaluate(async d => { try{ await M365.readJson(M365.item('d-aisha', d)); return 'read'; }catch(e){ return e.status; } }, G.file('d-aisha', 'E21CC Log/log.json').id);
   check('the teacher cannot open the student’s log itself', peek === 403, String(peek));
-  // a second teacher console finds her through Shared with me, once she shares with Mr Goh too
+  // a second teacher's console finds her by itself, once she shares with Mr Goh too
   await A.p.evaluate(() => { me.shares.adults['a:goh'] = {id:'a:goh', name:'Mr Goh', email:'goh_siew@btyss.moe.edu.sg', role:'Form teacher'}; me.shares.sections.grow = ['a:lim', 'a:goh']; saveDb(); });
-  await A.p.evaluate(() => { const a = adultById('a:goh'); deliver(a, unsentFor(a).filter(it => it.id === 'x1')); }); await sleep(1800); await A.p.click('#dClose'); await sleep(300);
+  await A.p.evaluate(() => { const a = adultById('a:goh'); deliver(a, unsentFor(a).filter(it => it.id === 'x1')); }); await sleep(1800); await A.p.click('#dDone'); await sleep(300);
   const T2 = await device('tok-goh');
-  await T2.p.goto(BASE + 'teacher.html'); await sleep(2200);
-  await T2.p.click('#cloudFind'); await sleep(2200);
-  check('a teacher can also find students through Shared with me, with no message', await T2.p.evaluate(() => Object.keys(store.cloud.connections).length === 1 && Object.keys(store.items).some(k => k.endsWith('|x1'))));
+  await T2.p.goto(BASE + 'teacher.html'); await sleep(3000);
+  check('a teacher’s console finds a student by itself, with no message', await T2.p.evaluate(() => Object.keys(store.cloud.connections).length === 1 && Object.keys(store.items).some(k => k.endsWith('|x1'))));
   // Ms Lim reviews the claim and saves it straight into Aisha's log
   const k = await T.p.evaluate(() => Object.keys(store.items).find(k => k.endsWith('|x1')));
   await T.p.click(`#inboxList .item[data-key="${k}"]`); await sleep(300);

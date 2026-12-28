@@ -106,7 +106,7 @@ const out = {}; const check = (name, ok, info='') => { out[name] = ok; console.l
   await page.click('#eShare'); await sleep(300);
   await page.click('#shareList label:has-text("Mr Tan")'); await page.click('#dGo'); await sleep(700);
   const teams = await page.$eval('#dTeams', a => a.href);
-  const tu = new URL(teams); const msg = tu.searchParams.get('message');
+  const tu = new URL(teams); const msg = await page.$eval('#dMsg', d => d.dataset.link);   // 6.4: the link travels in the copied message, not in the address
   check('Teams link to Mr Tan carries a console link', tu.searchParams.get('users') === 'tan_ah_kow@moe.edu.sg' && /teacher\.html#\/in\?p=CDL1\.i\./.test(msg), msg.slice(0, 120));
   require('fs').writeFileSync(require('./shots.js')('share-link.txt'), msg.slice(msg.indexOf('http')));
   await page.click('#dDone'); await sleep(300);

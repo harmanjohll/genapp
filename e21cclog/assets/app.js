@@ -12,7 +12,8 @@ const QS = new URLSearchParams(location.search);
 // the demo (index.html?demo=student) runs as a guest: a made up log from assets/demo-data.js, never saved
 const DEMO = QS.get('demo') === 'student';
 const GUEST = QS.get('guest') === '1' || DEMO;
-const EMBED = (() => { try{ return window.self !== window.top || QS.get('embed') === '1'; }catch{ return true; } })();
+const TEAMS = typeof InTeams !== 'undefined' && InTeams.asked && !GUEST;   // 6.5: a page of its own inside Teams, not a preview in a frame
+const EMBED = !TEAMS && (() => { try{ return window.self !== window.top || QS.get('embed') === '1'; }catch{ return true; } })();
 if (EMBED) document.body.classList.add('embedded');
 LocalStore.guest = GUEST;
 const STORE = LocalStore;               // Phase 2 swaps this for OneDriveStore
@@ -36,6 +37,21 @@ function openInTab(id){ try{ return !!id && sessionStorage.getItem(OPEN_KEY) ===
 let draft = null;            // composer state
 let toastTimer = null;
 function saveDb(){ if (typeof cloudTouched === 'function') cloudTouched(); if (!STORE.save(db)) toast('Could not save on this device. Export your log to keep it.'); }
+/* 6.5: what was deleted, and when, so another device keeping in step does not bring it back (assets/cloud.js, mergeCloudExtras).
+   An entry, goal or event by its id; a draft as d:key, a confirmation as c:competency, a milestone as m:id. */
+function markGone(...ids){ me.gone = me.gone || {}; for (const id of ids) me.gone[id] = Date.now(); }
+const goneSince = (p, id, at) => !!(p.gone && p.gone[id] >= (at || 0));
+function dropGone(p){
+  if (!p.gone) return;
+  p.entries = p.entries.filter(e => !goneSince(p, e.id, version(e)));
+  for (const k of ['goals', 'events']) if (Array.isArray(p[k])) p[k] = p[k].filter(g => !goneSince(p, g.id, g.updated || g.created));
+  for (const [t, k, at] of [['d', 'drafts', x => x.saved], ['c', 'confirmed', x => x.at], ['m', 'milestones', x => x.at]]) for (const [id, x] of Object.entries(p[k] || {})) if (x && goneSince(p, t + ':' + id, at(x))) delete p[k][id];
+}
+/* A backup brings back what was deleted: it counts as new from now, so it stays on every device. */
+function revive(p){
+  const now = Date.now(); for (const e of [...p.entries, ...(p.goals || []), ...(p.events || [])]) if (goneSince(p, e.id, version(e))) e.updated = now;
+  for (const [k, d] of Object.entries(p.drafts || {})) if (d && goneSince(p, 'd:' + k, d.saved)) d.saved = now;
+}
 function newProfile(name, email, code){
   return migrateProfile({
     id:uid(), name:name.trim(), email:(email || '').trim().toLowerCase(),
@@ -596,18 +612,18 @@ async function deliver(a, chosen){
   // no drop box: a link that opens in the adult's teacher console, by email first (6.3), or in Teams
   if (!me.email) return askEmail(a, chosen);
   const link = consoleUrl() + '#/in?p=' + await packCDL('i', {v:1, from, to:a.id, items:payloadItems});
-  const n = plural(chosen.length, 'item'); const msg = `${me.name}: ${n} from my E21CC Log. Open in your teacher console: ${link}`;
-  const mail = sendMail(a, chosen, link); const they = esc(a.name);
+  const m = sendMail(a, chosen, link);
   const draw = () => {
-    const r = myMail(); const m = mailLink(r.id, mail);
-    dialog(`<h2>Send to ${they}</h2><p>The Log writes the email, with ${n} inside and a copy to you. ${a.email ? '' : `Add ${they}’s address. `}Check it, then press Send there.</p>
-      <div class="row"><a class="btn" id="dMail" href="${esc(m.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'}>${icon('mail')} Write the email</a></div>
+    const r = myMail();
+    dialog(`<h2>Send to ${esc(a.name)}</h2><p>The Log copies this message for you. ${a.email ? 'Tap' : 'Add their address, then tap'} inside the email, paste, and press Send.</p>
+      <div class="letter" id="dMsg" data-link="${esc(link)}" role="group" aria-label="Your message">${m.view}</div>
+      <div class="row" style="margin-top:12px"><a class="btn" id="dMail" href="${esc(letterMail(r.id, m))}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'}>${icon('mail')} Copy and open email</a></div>
       <div class="f" style="margin-top:12px"><span class="flabel" id="dViaL">Open it in</span><div class="seg" role="group" aria-labelledby="dViaL">${MAIL_ROUTES.map(x => `<button type="button" data-mail="${x.id}" class="${x.id === r.id ? 'on' : ''}" aria-pressed="${x.id === r.id}">${x.label}</button>`).join('')}</div></div>
-      <p class="tiny" id="dMailNote" style="margin-top:8px">${m.paste ? '<b>This one is long, so the email opens without its words.</b> The Log copies them for you: tap inside the email and paste.' : 'If the email opens without its words, tap inside it and paste. The Log copies them for you.'}</p>
-      <div class="row" style="margin-top:4px">${a.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(a.email, msg))}" target="_blank" rel="noopener">${icon('send')} Teams instead</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
+      <div class="row" style="margin-top:12px">${a.email ? `<a class="btn sec" id="dTeams" href="${esc(letterTeams(m))}" target="_blank" rel="noopener">${icon('send')} Copy and open Teams</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
       <p class="tiny" style="margin-top:8px">Anyone with the link can read it, so send it only to them.</p>
       <div class="row" style="margin-top:10px"><button class="btn acc" id="dDone">${icon('check')} I sent it</button><button class="btn ghost" id="dClose">Not yet</button></div>`);
-    $('#dMail').onclick = () => { copyQuiet(mail.body); };
+    $('#dMail').onclick = e => { if (letterTap(e.currentTarget, m, letterMail(r.id, m, true))) toast('Copied. Paste it into the email.', 3600); };
+    const t = $('#dTeams'); if (t) t.onclick = () => { if (letterTap(t, m, letterTeams(m, true))) toast('Copied. Paste it into the chat.', 3600); };
     $$('[data-mail]').forEach(b => b.onclick = () => { me.prefs.mail = b.dataset.mail; saveDb(); draw(); const on = $('[data-mail].on'); if (on) on.focus(); });
     $('#dCopy').onclick = () => copyText(link);
     $('#dDone').onclick = () => { markSent(a, chosen); closeDialog(); toast(`Marked as sent to ${a.name}.`); route(); };
@@ -617,12 +633,18 @@ async function deliver(a, chosen){
 }
 /* 6.3: the student's mail. Student iCON is Gmail; anyone else starts with the device's own mail app, and a choice is kept. */
 function myMail(){ return mailRoute(me.prefs.mail || (/@(students\.edu\.sg|gmail\.com)$/i.test(me.email || '') ? 'gmail' : 'app')); }
+/* 6.4: what is being sent, in words: for the message ("my GROW journal entry on Titration") and for its subject. */
+function sentWords(chosen){
+  if (chosen.length > 1) return chosen.every(x => x.t === 'e' && x.e.kind !== 'across') ? {see:`my ${chosen.length} journal entries`, sub:`${chosen.length} journal entries`} : {see:`${chosen.length} items from my E21CC Log`, sub:`${chosen.length} items`};
+  const x = chosen[0]; const area = id => (basketOf(id) || {}).short || 'my learning';
+  if (x.t === 'b') return {see:`my I can statements and evidence for ${area(x.b)}`, sub:`I can statements for ${area(x.b)}`};
+  if (x.e.kind === 'across') return {see:`my look across ${area(x.e.basket)}`, sub:`Look across ${area(x.e.basket)}`};
+  const w = entryWords(x.e); return {see:`my ${w.kind} journal entry${w.on}`, sub:w.kind + w.on};
+}
 function sendMail(a, chosen, link){
-  const g = a.groupCode || ((me.groups[0] || {}).code || ''); const n = plural(chosen.length, 'item');
-  const list = chosen.slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.t === 'e' && it.e.kind !== 'across' ? ` (${FRAMEWORKS[it.e.kind].name})` : ''}`);
-  if (chosen.length > 5) list.push(`and ${chosen.length - 5} more`);
-  return {to:a.email || '', cc:me.email, subject:`${MAIL_TAG} ${me.name}${g ? ', ' + g : ''}: ${n}`,
-    body:`Dear ${a.name},\n\nHere ${chosen.length === 1 ? 'is' : 'are'} ${n} from my E21CC Log.\n${list.join('\n')}\n\nOpen in your teacher console:\n${link}\n\nThank you.\n${me.name}`};
+  const g = a.groupCode || ((me.groups[0] || {}).code || ''); const w = sentWords(chosen);
+  return letter({to:a.email, cc:me.email, subject:`${MAIL_TAG} ${me.name}${g ? ', ' + g : ''}: ${w.sub}`, link,
+    paras:[`Dear ${a.name},`, {see:`Please see ${w.see}`}, `Thank you for your advice, ${a.name}.`, `Regards,\n${me.name}${g ? ` (${g})` : ''}`]});
 }
 /* A reply finds the student by their school email, so sending asks for it once. */
 function askEmail(a, chosen){
@@ -720,7 +742,7 @@ function entryBack(e, to){
 /* The coach's read does not travel, so the built in one is made again once the log is open. */
 function readsAgain(){ for (const e of me.entries) if (e.fromEmail){ delete e.fromEmail; try{ if (!e.coach) e.coach = {builtin:builtinCoach(e, groupFor(e), profileFor(e)), ai:null}; if (!e.e21cc) e.e21cc = builtinE21cc(e, myStatements()); }catch{} } }
 function entriesIn(sent){ return sent.flatMap(d => (Array.isArray(d.items) ? d.items : []).filter(i => i && i.t === 'e').map(i => entryBack(i.e, d.to)).filter(Boolean)); }
-const NO_LINK = 'There is no Log link in that. Open the email, select everything in it, copy, and paste it here.';
+const NO_LINK = 'There is no Log link in that. Copy the whole email and paste it here. Or press and hold the word “here” in it, copy the link, and paste that.';
 const CUT_LINK = 'The link in that email is cut short. Open the email in full, select everything, copy, and paste it here.';
 async function bringPasted(text){
   const got = await readPasted(text); const said = []; let landed = 0;
@@ -740,7 +762,7 @@ function pasteDialog(){
   dialog(`<h2>Paste from an email</h2><p>A teacher’s reply, or an email you sent: select everything in it, copy, and paste it here. Several emails at once are fine.</p>
     <label class="f"><span>The email</span><textarea class="in" id="pText" style="min-height:140px"></textarea></label><p class="tiny" id="pMsg" role="alert"></p>
     <div class="row"><button class="btn" id="pGo">${icon('arrow')} Bring it in</button><button class="btn ghost" id="dClose">Cancel</button></div>`);
-  $('#dClose').onclick = closeDialog; $('#pText').focus();
+  $('#dClose').onclick = closeDialog; keepLinks($('#pText')); $('#pText').focus();
   $('#pGo').onclick = async () => { const r = await bringPasted($('#pText').value); if (r.error){ $('#pMsg').textContent = r.error; $('#pText').focus(); return; } closeDialog(); toast(r.text, 4600); route(); };
 }
 /* On a device with no log: the emails a student sent become the log, or are added to the one here with that name. */
@@ -762,17 +784,19 @@ function resetDialog(){
   dialog(`<h2>Reset my log</h2><p>This log has ${n}. A reset cannot be undone, and what you already sent stays with your teacher.</p>
     ${me.entries.length ? `<div class="row"><button class="btn sec" id="rsBackup">${icon('down')} Back up first</button></div>` : ''}
     <div class="stack" style="margin-top:14px">
-      ${cloud ? '<p class="notice">Your log is also in your OneDrive, so clearing it here would bring it back from there. You can remove it from this device.</p>' : `<div><button class="btn danger" id="rsClear">Clear my entries</button><p class="tiny" style="margin-top:4px">Entries, goals, notes and unfinished writing go. Your name, subjects, teachers and settings stay.</p></div>`}
-      <div><button class="btn danger" id="rsDelete">${icon('trash')} Delete this log</button><p class="tiny" style="margin-top:4px">Everything goes from this device, and you start from the first page.</p></div>
+      <div><button class="btn danger" id="rsClear">Clear my entries</button><p class="tiny" style="margin-top:4px">Entries, goals, notes and unfinished writing go${cloud ? ', here and in your OneDrive' : ''}. Your name, subjects, teachers and settings stay.</p></div>
+      ${TEAMS ? '' : `<div><button class="btn danger" id="rsDelete">${icon('trash')} Delete this log</button><p class="tiny" style="margin-top:4px">Everything goes from this device, and you start from the first page.${cloud ? ' Your OneDrive keeps its copy.' : ''}</p></div>`}
     </div><div class="row" style="margin-top:10px"><button class="btn ghost" id="dClose">Keep my log</button></div>`);
   $('#dClose').onclick = closeDialog;
   const sure = (title, yes, go) => { dialog(`<h2>${title}</h2><p>${n} will go. This cannot be undone.</p><div class="row"><button class="btn danger" id="dYes">${yes}</button><button class="btn sec" id="dNo">Keep my log</button></div>`); $('#dNo').onclick = closeDialog; $('#dYes').onclick = go; };
   const b = $('#rsBackup'); if (b) b.onclick = async () => { if (await backupNow()) toast('Backed up. Keep the file somewhere safe, such as OneDrive.', 4200); };
   const c = $('#rsClear'); if (c) c.onclick = () => sure('Clear your entries?', 'Clear my entries', () => {
-    const p = {}; for (const k of SETUP_KEEPS) if (me[k] !== undefined) p[k] = me[k];
+    // what goes is marked first, so another device or OneDrive does not bring it back
+    markGone(...me.entries.map(e => e.id), ...(me.goals || []).map(g => g.id), ...(me.events || []).map(x => x.id), ...Object.keys(me.drafts || {}).map(k => 'd:' + k), ...Object.keys(me.confirmed || {}).map(c => 'c:' + c), ...Object.keys(me.milestones || {}).map(m => 'm:' + m));
+    const p = {}; for (const k of [...SETUP_KEEPS, 'gone', 'cloud']) if (me[k] !== undefined) p[k] = me[k];
     me = db.profiles[me.id] = migrateProfile(Object.assign(p, {entries:[], drafts:{}, done:{}})); draft = null; saveDb(); closeDialog(); applyPrefs(); toast('Cleared. Your setup is still here.', 3600); if ((location.hash || '#/') === '#/') route(); else location.hash = '#/';
   });
-  $('#rsDelete').onclick = () => sure(`Delete ${esc(me.name)}’s log from this device?`, 'Delete', () => { delete db.profiles[me.id]; db.current = null; me = null; draft = null; unlocked = false; rememberOpen(null); saveDb(); closeDialog(); applyPrefs(); location.hash = '#/welcome'; });
+  const del = $('#rsDelete'); if (del) del.onclick = () => sure(`Delete ${esc(me.name)}’s log from this device?`, 'Delete', () => { delete db.profiles[me.id]; db.current = null; me = null; draft = null; unlocked = false; rememberOpen(null); saveDb(); closeDialog(); applyPrefs(); location.hash = '#/welcome'; });
 }
 
 /* ---------- 6.3: the Log open in two tabs ----------
@@ -795,7 +819,6 @@ document.addEventListener('visibilitychange', showOtherTab);
 
 /* ---------- dialogs, copy, download ---------- */
 /* Copied without a word, as a spare beside a button that opens a mail page. */
-function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('Copied.'); }catch{ dialog(`<h2>Copy this</h2><textarea class="in" style="min-height:220px">${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; } }
 function dialog(html){
   if (EMBED){
@@ -874,6 +897,8 @@ async function boot(){
   // 6.0: back from the school's sign in page, open (or start) that person's log, in step with their OneDrive
   let signedIn = null;
   if (typeof M365 !== 'undefined' && !GUEST && !DEMO) await M365.prepare();
+  // 6.5: inside Teams, the log of whoever is signed in to Teams, from their OneDrive, and no other
+  if (TEAMS && typeof teamsGate === 'function'){ await InTeams.start(); if (InTeams.on || InTeams.lost) signedIn = await teamsGate(); }
   if (typeof M365 !== 'undefined' && M365.wasReply && !GUEST && !DEMO){ await M365.init('student'); if (M365.who()) signedIn = await cloudAdopt(); }
   bootStart = location.hash || '#/';
   const back = me && (!me.pin || unlocked) ? takeResume() : null;
@@ -939,6 +964,7 @@ function route(){
   if (h.startsWith('#/config')){ importConfigFromHash(); return; }
   if (h.startsWith('#/staff')){ importStaffFromHash(); return; }
   if (h.startsWith('#/ask')){ importAskFromHash(); return; }
+  if (!me && TEAMS && InTeams.on){ location.reload(); return; }   // no page inside Teams starts a log by hand
   if (!me || (me.pin && !unlocked)){ if (h !== '#/welcome'){ location.hash = '#/welcome'; return; } return renderWelcome(); }
   const {parts} = hashParts(); rememberPage(h);
   if (h.startsWith('#/write/')){ const kind = parts[2]; if (kind === 'grow' || kind === 'act'){ if (!parts[3] && !setupDone() && !GUEST) return settingsGate(kind); return openComposer(kind, parts[3]); } }
@@ -971,7 +997,7 @@ let installEvt = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (me && (location.hash || '#/') === '#/') route(); });
 function installed(){ return !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true); }
 function isApple(){ return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
-function canInstall(){ return !installed() && (!!installEvt || isApple()); }
+function canInstall(){ return !TEAMS && !installed() && (!!installEvt || isApple()); }
 async function askPersist(){ if (GUEST || !navigator.storage || !navigator.storage.persist) return; try{ const ok = (await navigator.storage.persisted()) || (await navigator.storage.persist()); db.persist = {at:Date.now(), granted:!!ok}; saveDb(); }catch{} }
 function keepSafe(){
   if (GUEST) return;
@@ -990,7 +1016,7 @@ function keepSafe(){
    Once a backup is newer than the last entry, nothing is due. */
 function sinceBackup(){ const b = me.backup; return b ? me.entries.filter(e => version(e) > b.at).length : me.entries.length; }
 function backupDue(){
-  if (!me || GUEST || !me.entries.length) return false;
+  if (!me || GUEST || (TEAMS && InTeams.on) || !me.entries.length) return false;
   const fresh = sinceBackup(); const since = me.backup ? me.backup.at : Math.min(...me.entries.map(e => e.created));
   return fresh >= 5 || (fresh >= 1 && Date.now() - since >= 21 * 864e5);
 }
@@ -1005,7 +1031,7 @@ async function shareFile(name, text, type, title){
 /* One merge for every restore: entries by id (the newer copy wins, notes from both), drafts by the newer save,
    plans followed through and answers kept, milestones at their earliest. A second restore of the same file
    finds nothing new. */
-function mergeBackup(t, pr){
+function mergeBackup(t, pr, step){
   let added = 0, updated = 0, drafts = 0, other = 0;
   for (const e of pr.entries){
     const i = t.entries.findIndex(x => x.id === e.id);
@@ -1027,6 +1053,7 @@ function mergeBackup(t, pr){
   if (!t.level && pr.level){ t.level = pr.level; other++; }
   if (pr.goals){ t.goals = t.goals || []; other += mergeGoals(t.goals, pr.goals); }
   if (pr.events){ t.events = t.events || []; other += mergeGoals(t.events, pr.events); }
+  if (!step) revive(t);
   return {added, updated, drafts, other, any:added + updated + drafts + other > 0};
 }
 function mergeWords(r, from = 'that backup', verb = 'brought back'){
@@ -1124,7 +1151,7 @@ function wireRestore(){
   const inp = $('#wRestore'); if (!inp) return; const out = $('#wRestoreOut');
   $('#wPaste').onclick = () => {
     out.innerHTML = `<label class="f"><span>Emails you sent to a teacher, one or more</span><textarea class="in" id="wPasteText" style="min-height:120px"></textarea></label><p class="tiny" id="wPasteMsg" role="alert"></p><button type="button" class="btn" id="wPasteGo">${icon('arrow')} Bring my entries back</button>`;
-    $('#wPasteText').focus();
+    keepLinks($('#wPasteText')); $('#wPasteText').focus();
     $('#wPasteGo').onclick = async () => { const r = await logFromPasted($('#wPasteText').value); if (r.error){ $('#wPasteMsg').textContent = r.error; return; } restoreFlow(r.profile, out, {file:false, from:'those emails', verb:'brought back'}); };
   };
   inp.onchange = async () => {
@@ -1877,7 +1904,7 @@ function renderComposer(){
   $('#cHome').onclick = () => leave('#/');
   $('#cClose').onclick = () => leave(draftReturn());
   const rc = $('#rContinue'); if (rc) rc.onclick = () => { draft._ask = false; renderComposer(); };
-  const rn = $('#rNew'); if (rn) rn.onclick = () => { delete me.drafts[draft.key]; saveDb(); const pre = draft._pre, gl = draft._goal, nt = draft._note, oc = draft._oc; draft = Object.assign(freshDraft(draft.kind, draft.key, draft.basket), {editId:null, _pre:pre, _goal:gl, _note:nt, _oc:oc}); if (pre) applyPrefill(pre); if (gl) draft.goal = gl; if (nt) applyNote(nt); if (oc) applyOccasion(oc); renderComposer(); };
+  const rn = $('#rNew'); if (rn) rn.onclick = () => { delete me.drafts[draft.key]; markGone('d:' + draft.key); saveDb(); const pre = draft._pre, gl = draft._goal, nt = draft._note, oc = draft._oc; draft = Object.assign(freshDraft(draft.kind, draft.key, draft.basket), {editId:null, _pre:pre, _goal:gl, _note:nt, _oc:oc}); if (pre) applyPrefill(pre); if (gl) draft.goal = gl; if (nt) applyNote(nt); if (oc) applyOccasion(oc); renderComposer(); };
   const bk = $('#cBack'); if (bk) bk.onclick = () => { collect(); draft.step = Math.max(0, i - 1); saveDraft(); renderComposer(); };
   // leaving step 1 needs a subject or experience; a new one joins the student's list
   const leaveContext = () => {
@@ -2262,7 +2289,7 @@ function saveEntry(){
       if (!changed) e.updated = old.updated || old.created;
       me.entries[i] = migrateEntry(e);
     }
-  } else { me.entries.push(migrateEntry(Object.assign(e, {links:linksFromClaims([]), notes:[], sent:{}}))); delete me.drafts[draft.key]; }
+  } else { me.entries.push(migrateEntry(Object.assign(e, {links:linksFromClaims([]), notes:[], sent:{}}))); delete me.drafts[draft.key]; markGone('d:' + draft.key); }
   if (!draft.editId && e.kind !== 'across') rememberExperience(e.context);
   saveDb(); const id = e.id; const isEdit = !!draft.editId; draft = null; closeComposer();
   if (!(db.persist && db.persist.granted)) askPersist();
@@ -2341,7 +2368,7 @@ function wireEntry(e, f, rerender){
   let seen = false; for (const n of (e.notes || [])) if (!n.seen){ n.seen = true; seen = true; } if (seen) saveDb();
   $('#eShare').onclick = () => shareEntry(e);
   $('#eCopy').onclick = () => copyText(entryText(e, true));
-  $('#eDel').onclick = () => { dialog(`<h2>Delete this entry?</h2><p>It will be deleted from this device. If you sent it to a teacher, they keep their copy.</p><div class="row"><button class="btn danger" id="dYes">Delete</button><button class="btn sec" id="dNo">Keep it</button></div>`); $('#dYes').onclick = () => { me.entries = me.entries.filter(x => x.id !== e.id); saveDb(); closeDialog(); location.hash = f.after || '#/'; }; $('#dNo').onclick = closeDialog; };
+  $('#eDel').onclick = () => { dialog(`<h2>Delete this entry?</h2><p>It will be deleted from ${typeof cloudMine === 'function' && cloudMine() ? 'your log, on every device' : 'this device'}. If you sent it to a teacher, they keep their copy.</p><div class="row"><button class="btn danger" id="dYes">Delete</button><button class="btn sec" id="dNo">Keep it</button></div>`); $('#dYes').onclick = () => { me.entries = me.entries.filter(x => x.id !== e.id); markGone(e.id); saveDb(); closeDialog(); location.hash = f.after || '#/'; }; $('#dNo').onclick = closeDialog; };
   const ask = $('#eAsk'); if (ask) ask.onclick = () => { ask.disabled = true; $('#eAskMsg').innerHTML = '<span class="spin"></span>'; runAiFor(e); };
   const retry = $('#e21Retry'); if (retry) retry.onclick = () => { aiErrors.delete(e.id); runAiFor(e); rerender(); };
   $$('[data-claimc]').forEach(b => b.onclick = () => claimDialog(e, b.dataset.claimc));
@@ -2880,7 +2907,7 @@ function renderGoal(id){
   $('#gCheckAdd').onclick = () => { const t = $('#gCheckText').value.trim(); if (!t){ $('#gCheckText').focus(); return; } g.checks = g.checks || []; g.checks.push({id:uid(), text:t, date:$('#gCheckDate').value || '', done:false}); save('Checkpoint added.'); };
   $('#gDone').onclick = () => { g.done = !g.done; g.doneAt = g.done ? Date.now() : null; save(g.done ? 'Marked as done.' : ''); };
   $('#gDel').onclick = () => { dialog(`<h2>Delete this goal?</h2><p>${esc(goalTitle(g))}</p><div class="row"><button type="button" class="btn" id="gDelYes">Delete</button><button type="button" class="btn ghost" id="gDelNo">Keep it</button></div>`);
-    $('#gDelYes').onclick = () => { me.goals = goalsOf().filter(x => x.id !== g.id); saveDb(); closeDialog(); toast('Deleted.'); location.hash = '#/goals'; }; $('#gDelNo').onclick = closeDialog; };
+    $('#gDelYes').onclick = () => { me.goals = goalsOf().filter(x => x.id !== g.id); markGone(g.id); saveDb(); closeDialog(); toast('Deleted.'); location.hash = '#/goals'; }; $('#gDelNo').onclick = closeDialog; };
   const gs = $('#gGotSave'); if (gs) gs.onclick = () => { const v = $('#gGot').value; if (!v) return; g.got = v; g.gotAt = Date.now(); if (gradeIndex(g.level, v) <= gradeIndex(g.level, g.target)){ g.done = true; g.doneAt = Date.now(); } save('Result recorded.'); };
   const ag = $('#gAgain'); if (ag) ag.onclick = ev => { ev.preventDefault(); goalDraft = {_for:'new:grade', kind:'grade', subject:g.subject, level:g.level, now:g.got, target:'', steps:['', '', ''], checks:[]}; location.hash = '#/goals/new?k=grade'; };
 }
@@ -3100,7 +3127,7 @@ function eventDialog(ev){
     if (!ev) eventsOf().push(rec); saveDb(); closeDialog(); toast(ev ? 'Saved.' : 'Added.'); route();
   };
   if (ev){
-    $('#evDel').onclick = () => { me.events = eventsOf().filter(x => x.id !== ev.id); saveDb(); closeDialog(); toast('Deleted.'); route(); };
+    $('#evDel').onclick = () => { me.events = eventsOf().filter(x => x.id !== ev.id); markGone(ev.id); saveDb(); closeDialog(); toast('Deleted.'); route(); };
     $('#evIcs').onclick = () => icsOut(calItems().filter(it => it.key === 'e:' + ev.id));
   }
   $('#evTitle').focus();
@@ -3190,7 +3217,7 @@ function renderSettings(){
       <details style="margin-top:14px"><summary>Change or remove PIN</summary>
         <form id="pinChange" class="row" style="margin-top:8px"><input class="in grow" name="pin" inputmode="numeric" maxlength="4" aria-label="New 4 digit PIN" placeholder="New 4 digit PIN, or blank to remove"><button class="btn small" type="submit">Set</button></form></details>
       <div class="row" style="margin-top:14px">
-        <button class="btn ghost" id="sOut">${icon('user')} Switch to another log</button>
+        ${TEAMS && InTeams.on ? '' : `<button class="btn ghost" id="sOut">${icon('user')} Switch to another log</button>`}
         <button class="btn danger small" id="sReset">${icon('trash')} Reset my log</button>
       </div>
     </section>
@@ -3270,6 +3297,6 @@ function renderSettings(){
   };
   $('#sCopyAll').onclick = () => copyText(me.entries.slice().sort((a, b) => a.created - b.created).map(e => entryText(e, true)).join('\n\n' + '─'.repeat(24) + '\n\n'));
   $('#pinChange').onsubmit = async e => { e.preventDefault(); const pin = new FormData(e.target).get('pin').trim(); if (!pin){ me.pin = null; saveDb(); toast('PIN removed.'); return; } if (!/^\d{4}$/.test(pin)){ toast('Four digits.'); return; } delete me.pinKey; me.pin = await hashPin(me.email || me.id, pin); saveDb(); toast('PIN set.'); e.target.reset(); };
-  $('#sOut').onclick = () => { db.current = null; saveDb(); me = null; unlocked = false; rememberOpen(null); applyPrefs(); location.hash = '#/welcome'; };
+  const so = $('#sOut'); if (so) so.onclick = () => { db.current = null; saveDb(); me = null; unlocked = false; rememberOpen(null); applyPrefs(); location.hash = '#/welcome'; };
   $('#sReset').onclick = resetDialog; $('#sPaste').onclick = pasteDialog;
 }

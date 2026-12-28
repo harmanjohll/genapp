@@ -23,13 +23,21 @@ const teacherFile = (dir, email) => `${dir}/E21CC ${dir === 'shares' ? 'share fo
 
 /* Every save marks the log changed; a few seconds later it goes up to OneDrive. */
 function cloudTouched(){
-  if (Cloud.busy || !me || !cloudMine()) return;
+  if (Cloud.busy){ Cloud.again = true; return; }   // saved while the last change was going up: it goes up next
+  if (!me || !cloudMine()) return;
   me.cloud = me.cloud || {}; me.cloud.changedAt = Date.now();
   clearTimeout(Cloud.timer); Cloud.timer = setTimeout(() => cloudSync(), 4000);
 }
 function cloudPayload(){
   const p = JSON.parse(JSON.stringify(me)); if (p.cloud) for (const k of CLOUD_LOCAL) delete p.cloud[k];
-  return {app:'cdl', schemaVersion:2, exported:new Date().toISOString(), profile:p};
+  return {app:'cdl', schemaVersion:2, exported:new Date().toISOString(), profile:p, device:{staff:db.staff, occasions:db.occasions}};
+}
+/* 6.5: the staff list and a teacher's asks are kept by the device, not the log. They follow the student too, so a link
+   opened once in the browser is there in Teams. */
+function takeDevice(d){
+  if (!d) return;
+  if (d.staff && Array.isArray(d.staff.list) && !(db.staff && db.staff.at >= d.staff.at)) db.staff = d.staff;
+  for (const [id, o] of Object.entries(d.occasions || {})) if (o && o.title && !(db.occasions || {})[id]) (db.occasions = db.occasions || {})[id] = o;
 }
 /* What a backup merge does not carry: the teachers picked, sharing choices, and the files made for teachers. */
 function mergeCloudExtras(t, pr){
@@ -40,6 +48,9 @@ function mergeCloudExtras(t, pr){
   for (const e of t.entries){ const o = pr.entries.find(x => x.id === e.id); if (o && o.sent) for (const [a, at] of Object.entries(o.sent)) if (!e.sent || !(e.sent[a] >= at)) (e.sent = e.sent || {})[a] = at; }
   if (pr.sentBaskets){ t.sentBaskets = t.sentBaskets || {}; for (const [a, m] of Object.entries(pr.sentBaskets)) t.sentBaskets[a] = Object.assign({}, m, t.sentBaskets[a] || {}); }
   if (pr.confirmed){ t.confirmed = t.confirmed || {}; for (const [c, v] of Object.entries(pr.confirmed)) if (!t.confirmed[c]) t.confirmed[c] = v; }
+  if (pr.gone){ t.gone = t.gone || {}; for (const [id, at] of Object.entries(pr.gone)) if (!(t.gone[id] >= at)) t.gone[id] = at; }
+  if (pr.occasionsHidden) t.occasionsHidden = Object.assign({}, pr.occasionsHidden, t.occasionsHidden || {});
+  dropGone(t);
 }
 
 /* Read OneDrive's copy, merge it in, write back what is new here, then bring in teachers' notes. */
@@ -50,18 +61,18 @@ async function cloudSync(opts = {}){
   try{
     const ref = M365.own('log.json');
     let got = await M365.readJson(ref);
-    const take = g => { if (!g || g.etag === c.etag) return; const pr = STORE.parseImport(JSON.stringify(g.data)); mergeBackup(me, pr); mergeCloudExtras(me, pr); c.etag = g.etag; };
+    const take = g => { if (!g || g.etag === c.etag) return; const pr = STORE.parseImport(JSON.stringify(g.data)); mergeBackup(me, pr, true); mergeCloudExtras(me, pr); takeDevice(g.data.device); c.etag = g.etag; };
     take(got);
     if (!got || (c.changedAt || 0) > (c.pushedAt || 0) || opts.push){
-      let w;
+      let w, at = Date.now();
       try{ w = await M365.writeJson(ref, cloudPayload(), got ? got.etag : null); }
-      catch(e){ if (e.status !== 412) throw e; got = await M365.readJson(ref); take(got); w = await M365.writeJson(ref, cloudPayload(), got ? got.etag : null); }
-      c.etag = w.etag; c.pushedAt = Date.now();
+      catch(e){ if (e.status !== 412) throw e; got = await M365.readJson(ref); take(got); at = Date.now(); w = await M365.writeJson(ref, cloudPayload(), got ? got.etag : null); }
+      c.etag = w.etag; c.pushedAt = at;
     }
     landed = await cloudNotes();
     c.syncedAt = Date.now(); Cloud.status = ''; Cloud.needSignIn = false;
   }catch(e){ Cloud.status = e.message; if (e.auth) Cloud.needSignIn = true; }
-  finally{ Cloud.busy = false; STORE.save(db); }
+  finally{ Cloud.busy = false; STORE.save(db); if (Cloud.again){ Cloud.again = false; cloudTouched(); } }
   if (landed){ Cloud.landedNote += landed; toast(`${plural(landed, 'reply', 'replies')} from your teachers.`, 3600); if ((location.hash || '#/') === '#/' || location.hash.startsWith('#/entry') || location.hash.startsWith('#/journal')) route(); }
   return {landed};
 }
@@ -75,11 +86,11 @@ async function cloudNotes(){
     const url = f['@microsoft.graph.downloadUrl']; if (!url) continue;
     let d; try{ const r = await fetch(url); d = await r.json(); }catch{ continue; }
     const by = d.by || {};
-    const r = landNotes(d.notes, by); landed += r.added;
-    for (const x of (Array.isArray(d.confirms) ? d.confirms : [])){ if (!x || !compOf(x.comp) || compOf(x.comp).d === 'sec' || me.confirmed[x.comp]) continue; me.confirmed[x.comp] = {by:String(by.name || 'Your teacher').slice(0, 60), role:String(by.role || '').slice(0, 40), at:Number(x.at) || Date.now()}; landed++; }
+    const r = landNotes((Array.isArray(d.notes) ? d.notes : []).filter(n => n && !goneSince(me, n.eid, n.at)), by); landed += r.added;
+    for (const x of (Array.isArray(d.confirms) ? d.confirms : [])){ if (!x || !compOf(x.comp) || compOf(x.comp).d === 'sec' || me.confirmed[x.comp] || goneSince(me, 'c:' + x.comp, Number(x.at))) continue; me.confirmed[x.comp] = {by:String(by.name || 'Your teacher').slice(0, 60), role:String(by.role || '').slice(0, 40), at:Number(x.at) || Date.now()}; landed++; }
     c.notesTags[f.name] = f.eTag;
   }
-  if (landed) applyPendingNotes();
+  applyPendingNotes();
   return landed;
 }
 
@@ -113,7 +124,7 @@ async function cloudDeliver(a, chosen){
       return M365.writeJson(ref, data, cur ? cur.etag : null);
     };
     try{ await write(); }catch(e){ if (e.status !== 412) throw e; await write(); }
-    markSent(a, chosen);
+    markSent(a, chosen); cloudSync();   // the log itself goes up now too, not in a few seconds: the page may be closed next
     if (!t.told) return cloudTell(a, t);
     closeDialog(); toast(`Shared with ${a.name}. It is in their console.`, 3600); route();
   }catch(e){
@@ -122,16 +133,18 @@ async function cloudDeliver(a, chosen){
     $('#dLink').onclick = () => deliver(Object.assign({}, a, {viaLink:true}), chosen); $('#dClose').onclick = closeDialog;
   }
 }
-/* Once per teacher: a short message in Teams so their console knows where to look. After that, sharing needs no message. */
+/* The first time a student shares with a teacher. The teacher's console finds the file by itself (Microsoft's search, which
+   takes a while to notice a new file); a message in Teams gets it there at once, for a student who cannot wait. */
 async function cloudTell(a, t){
+  t.told = Date.now(); saveDb();
   const link = consoleUrl() + '#/connect?c=' + await packCDL('c', {v:1, from:await senderInfo(), driveId:t.driveId, share:t.shareId, notes:t.notesId});
-  const msg = `${me.name}: I share my E21CC Log with you through OneDrive. Open this once, and your console will find what I share from now on: ${link}`;
-  dialog(`<h2>Tell ${esc(a.name)} once</h2><p>${esc(a.name)} can now read what you share with them, and nobody else can. Send this message once, so their console knows where to look. After this, sharing needs no message.</p>
-    <div class="row">${a.email ? `<a class="btn" id="dTeams" href="${esc(teamsChatUrl(a.email, msg))}" target="_blank" rel="noopener">${icon('send')} Open Teams chat</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy message</button></div>
-    <div class="row" style="margin-top:10px"><button class="btn acc" id="dDone">${icon('check')} I sent it</button><button class="btn ghost" id="dClose">Later</button></div>`);
-  $('#dCopy').onclick = () => copyText(msg);
-  $('#dDone').onclick = () => { t.told = Date.now(); saveDb(); closeDialog(); toast(`Done. ${a.name}’s console will find what you share.`, 3600); route(); };
-  $('#dClose').onclick = () => { closeDialog(); route(); };
+  const m = letter({to:a.email, subject:'', paras:[`Dear ${a.name},`, {see:'I share my E21CC Log with you now. Please see it'}, `Thank you for your advice, ${a.name}.`, `Regards,\n${me.name}`], link});
+  dialog(`<h2>Shared with ${esc(a.name)}</h2><p>Only ${esc(a.name)} can read it. Their console finds it without a message. This first time can take a few hours.</p>
+    <div class="row"><button class="btn" id="dDone">${icon('check')} Done</button><a class="btn sec" id="dTeams" href="${esc(letterTeams(m))}" target="_blank" rel="noopener">${icon('send')} Tell them now in Teams</a></div>
+    <p class="tiny" id="dTellMsg" role="status">For something urgent. It copies a message: paste it in the chat.</p>`);
+  $('#dTeams').onclick = ev => letterTap(ev.currentTarget, m, letterTeams(m, true));
+  $('#dTeams').dataset.link = link;
+  $('#dDone').onclick = () => { closeDialog(); route(); };
 }
 
 /* After the school's sign in page: open this person's log here, or start one, then bring OneDrive's copy in. */
@@ -139,7 +152,7 @@ async function cloudAdopt(){
   const w = cloudWho(); if (!w || !w.email) return false;
   let p = Object.values(db.profiles).find(x => String(x.email || '').toLowerCase() === w.email);
   // a log already open on this device, started before sign in with no email or another one, under the same name: it is this person's
-  if (!p && me && (!me.email || sameName(me.name, w.name || ''))){ p = me; p.email = w.email; }
+  if (!p && me && !InTeams.on && (!me.email || sameName(me.name, w.name || ''))){ p = me; p.email = w.email; }
   let fresh = false;
   if (!p){ p = newProfile(w.name || w.email.split('@')[0], w.email); db.profiles[p.id] = p; fresh = true; }
   db.current = p.id; me = p; unlocked = true; rememberOpen(p.id); saveDb(); applyPrefs();
@@ -147,14 +160,18 @@ async function cloudAdopt(){
     // a returning student on a new device: OneDrive's copy becomes the log here, whole
     try{
       const got = await M365.readJson(M365.own('log.json'));
-      if (got){ const pr = STORE.parseImport(JSON.stringify(got.data)); delete db.profiles[p.id]; pr.email = w.email; pr.cloud = Object.assign({}, pr.cloud || {}, {etag:got.etag}); db.profiles[pr.id] = pr; db.current = pr.id; me = pr; rememberOpen(pr.id); saveDb(); applyPrefs(); fresh = false; }
-    }catch(e){ Cloud.status = e.message; }
+      if (got){ const pr = STORE.parseImport(JSON.stringify(got.data)); delete db.profiles[p.id]; pr.email = w.email; pr.cloud = Object.assign({}, pr.cloud || {}, {etag:got.etag}); db.profiles[pr.id] = pr; db.current = pr.id; me = pr; takeDevice(got.data.device); rememberOpen(pr.id); saveDb(); applyPrefs(); fresh = false; }
+    }catch(e){
+      // inside Teams nothing starts until OneDrive has answered: a blank log here would look like a lost one
+      if (InTeams.on){ delete db.profiles[p.id]; db.current = null; me = null; unlocked = false; rememberOpen(null); saveDb(); throw e; }
+      Cloud.status = e.message;
+    }
   }
   await cloudSync({push:true});
   Promise.all(me.groups.map(g => loadGroup(g.code))).then(loadStatements);
   return {fresh};
 }
-async function cloudSignIn(){ try{ await M365.signIn(); }catch(e){ toast(e.message, 4200); } }
+async function cloudSignIn(){ try{ if (await M365.signIn()){ await cloudAdopt(); route(); } }catch(e){ toast(e.message, 4200); } }
 async function cloudSignOut(){ await M365.signOut(); Cloud.status = ''; toast('Signed out of your school account here. Your log stays on this device.', 4200); route(); }
 
 /* Settings: the school account, how the log is kept in step, and the teachers it is shared with. */
@@ -168,12 +185,14 @@ function cloudCard(){
     <p>Signed in as <b>${esc(w.name || w.email)}</b>. Your log is kept in your OneDrive, in the folder “${esc(M365.folder())}”.</p>
     <p class="tiny" id="cloudState">${Cloud.busy ? '<span class="spin"></span> Keeping in step…' : Cloud.status ? esc(Cloud.status) : c.syncedAt ? 'In step with OneDrive, ' + esc(fmtDay(c.syncedAt)) + ' ' + new Date(c.syncedAt).toLocaleTimeString('en-SG', {hour:'numeric', minute:'2-digit'}) + '.' : 'Not in step yet.'}</p>
     ${ts.length ? `<p class="tiny">Shared through OneDrive with: ${ts.map(t => esc(t.name || t.email)).join(', ')}.</p>` : ''}
-    <div class="row">${Cloud.needSignIn ? `<button class="btn" id="cloudIn">Sign in again</button>` : `<button class="btn sec" id="cloudNow">Keep in step now</button>`}<button class="btn ghost" id="cloudOut">Sign out</button></div></div>`;
+    <div class="row">${Cloud.needSignIn ? `<button class="btn" id="cloudIn">Sign in again</button>` : `<button class="btn sec" id="cloudNow">Keep in step now</button>`}${InTeams.on ? '' : '<button class="btn ghost" id="cloudOut">Sign out</button>'}</div>
+    ${InTeams.on ? `<form id="teamLink" class="row" style="margin-top:12px"><label class="f grow" style="margin:0"><span>A link from your teacher</span><input class="in" name="link" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Paste it here"></label><button class="btn sec" type="submit" style="margin-top:22px">Open</button></form>` : ''}</div>`;
 }
 function wireCloud(){
   const i = $('#cloudIn'); if (i) i.onclick = cloudSignIn;
   const o = $('#cloudOut'); if (o) o.onclick = cloudSignOut;
   const n = $('#cloudNow'); if (n) n.onclick = async () => { n.disabled = true; await cloudSync({push:true}); route(); };
+  const l = $('#teamLink'); if (l) l.onsubmit = ev => { ev.preventDefault(); const h = /#\/(?:ask|staff|config|note)\b[^\s<>"]*/.exec(l.link.value); if (h) location.hash = h[0]; else toast('That is not a link the Log can open.', 3600); };
   const m = $('#cloudMineBtn'); if (m) m.onclick = async () => { await cloudAdopt(); location.hash = '#/'; route(); };
 }
 /* Welcome: a school account first, when the school has it. */
@@ -186,7 +205,38 @@ async function cloudStart(){
   // the welcome page and Settings were drawn before the account was known
   const h = location.hash || '#/'; if (h.startsWith('#/welcome') || h.startsWith('#/settings')) route();
   if (!cloudMine()) return;
-  cloudSync();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') cloudSync(); });
+  if (!InTeams.on) cloudSync();   // inside Teams, teamsGate() has just done it
+  // leaving the page, what is waiting goes up at once
+  document.addEventListener('visibilitychange', () => { const c = (me && me.cloud) || {}; if (document.visibilityState === 'visible' || (c.changedAt || 0) > (c.pushedAt || 0)) cloudSync(); });
   setInterval(() => { if (document.visibilityState === 'visible') cloudSync(); }, 5 * 60e3);
+}
+
+/* ---------- 6.5: inside Teams ----------
+   A frame in Teams keeps its own storage, so a log started there by hand would be a second log, seen nowhere else. Inside
+   Teams the Log therefore opens only for the person signed in to Teams, with their log from OneDrive. This waits until
+   that is done, and says plainly what to do when it cannot be. */
+async function teamsGate(){
+  me = null; unlocked = false;
+  const away = `<a class="btn sec" href="${esc(InTeams.browserUrl())}" target="_blank" rel="noopener">Open the Log in your browser</a>`;
+  const page = (title, words, buttons) => {
+    document.body.classList.remove('wide'); document.body.classList.add('atwelcome');
+    $('#app').innerHTML = `<main class="welcome" id="main" tabindex="-1"><section class="cover-big fade"><img src="assets/crest.png" alt="" class="crest"><h1>E21CC<br>Log <span class="vmark">${SITE_MARK}</span></h1><p class="motto">GROW by reflecting. ACT on feedback.</p></section>
+      <div class="wcol"><section class="card fade" id="teamsCard" aria-labelledby="teamsH"><h2 id="teamsH">${esc(title)}</h2><p role="status">${words}</p>${buttons ? `<div class="row">${buttons}</div>` : ''}</section></div></main>`;
+  };
+  const tap = id => new Promise(done => { $('#' + id).onclick = ev => { ev.currentTarget.disabled = true; done(); }; });
+  const never = new Promise(() => {});
+  if (InTeams.lost){ page('Teams did not answer', 'Close this tab in Teams and open it again.', away); return never; }
+  if (!M365.enabled()){ page('Not switched on yet', 'The school has not set up sign in for the Log. Until then, please use it in your browser.', away); return never; }
+  page('Opening your log', '<span class="spin"></span> One moment.');
+  await M365.init('student');
+  while (!M365.who()){
+    if (M365.blocked){ page('Please use your browser', esc(M365.lastError), away); return never; }
+    page('Sign in once', esc(M365.lastError || 'Use the school account you use for Teams. After this, the Log opens by itself.'), `<button type="button" class="btn" id="teamsIn">${icon('arrow')} Sign in</button>${away}`);
+    await tap('teamsIn'); try{ await M365.signIn(); }catch{}
+  }
+  for (;;){
+    page('Opening your log', '<span class="spin"></span> Reading it from your OneDrive.');
+    try{ return await cloudAdopt(); }
+    catch(e){ page('Your log did not open', esc(e.message), `<button type="button" class="btn" id="teamsAgain">Try again</button>${away}`); await tap('teamsAgain'); if (e.auth) try{ await M365.signIn(); }catch{} }
+  }
 }
