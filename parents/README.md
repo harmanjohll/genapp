@@ -62,6 +62,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.28 | 28 December 2026 | The first assembly slides show now, without waiting for 5 January. One line of the Term 1 message reworded |
 | 1.27 | 28 December 2026 | Term 1 message: parents share how they helped someone, as well as how they were helped; the paragraph about this site is out |
 | 1.26 | 28 December 2026 | The Term 1 message from the Principal now carries the first assembly talk: ordinary moments, then Know, Grow and Sow under Root |
 | 1.25 | 28 December 2026 | New first assembly slides: a story of five ordinary moments, leading into Root. Each click brings the next cue; N shows the cues, S the spare slides. The link to them appears from 5 January, the day after the talk. Root's Know, Grow and Sow lines on the theme page now match the principal's own words |
