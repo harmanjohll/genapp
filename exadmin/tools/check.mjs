@@ -70,6 +70,15 @@ const rows = X.csv('List of candidates\nName,Class,EL G3,EL G2,Chinese,"Hum (SS,
 eq('Crosses become subjects', [head, r.students.map(s => [s.c + s.tg, s.s]), r.unplaced], [1, [['3A', { EL: 'G3', MT: null, HUM: null }], ['3B', { EL: 'G2' }]], { '3-4': 1 }]);
 ok('Combinations carry no names', !/Student/.test(JSON.stringify(E.setsFrom(r.students))));
 
+// class and index as the reference
+const ci = X.csv('S/N,Class,Index No,EL G3\n1,3A2,14,X\n2,3A2,9,X\n3,3A2,14,X\n'), cc = X.guessColumns(ci[0], null, 3), cr = X.readStudents(ci, 0, cc, {}).students;
+eq('Index is read, and a running S/N is not taken for it', [cc.map(x => x?.is || x?.s || null), cr.map(x => x.id)], [[null, 'class', 'id', 'EL'], ['14', '9', '14']]);
+eq('A student is named by class and index, in number order', [X.ref(cr[0]), X.ref({ ...cr[0], name: 'A Name' }), [...cr].sort(X.byRef).map(x => x.id), X.repeated(cr)], ['3A2 no. 14', 'A Name, 3A2 no. 14', ['9', '14', '14'], ['3A2 no. 14']]);
+
+// one booking for each paper
+const pap = (id, x) => ({ id, c: 1, s: 'EL', term: 1, type: 'written', part: null, ...x });
+eq('The same paper booked twice is found; other terms, orals and separate lessons are not', E.twice([pap('a'), pap('b'), pap('c', { term: 2 }), pap('d', { type: 'oral' }), pap('e', { s: 'HUM', part: 'SS' }), pap('f', { s: 'HUM', part: 'EH' })]).map(x => x.map(b => b.id).join('')), ['ab']);
+
 // house style: no dashes, and no hyphen between words, in what people read
 const page = read('app.js').replace(/\/\*[\s\S]*?\*\//g, ''), seen = [...page.matchAll(/>([^<>`${}]*[A-Za-z]-[A-Za-z][^<>`${}]*)</g)].map(m => m[1]);
 ok('House style', !/[\u2013\u2014]/.test(page + read('index.html')) && !seen.length, seen.join(' | '));

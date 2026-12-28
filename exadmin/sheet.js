@@ -90,7 +90,16 @@ export function readClass(x) {
 }
 /** The row that looks most like headings, among the first fifteen. */
 export const headingRow = rows => rows.slice(0, 15).map((r, i) => [r.filter(h => readHeading(h)).length, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])[0]?.[1] ?? 0;
-export const guessColumns = (row, above, c) => row.map((h, i) => readHeading(h, c) || readHeading([above?.[i], h].filter(Boolean).join(' '), c));
+export function guessColumns(row, above, c) {
+  const cols = row.map((h, i) => readHeading(h, c) || readHeading([above?.[i], h].filter(Boolean).join(' '), c));
+  // a running number down the sheet is not a class index, so S/N is left out for a person to choose
+  return cols.map((x, i) => x?.is === 'id' && /^(S\W*N\W*O?|SERIAL.*|NO\.?|#)$/i.test(row[i].trim()) ? null : x);
+}
+/** How a student is named on a page: class and index, with the name when the list has one. */
+export const ref = st => [st.name, [st.cls, st.id && `no. ${st.id}`].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+export const byRef = (a, b) => `${a.cls} ${a.id || ''} ${a.name || ''}`.localeCompare(`${b.cls} ${b.id || ''} ${b.name || ''}`, 'en', { numeric: true });
+/** Class and index numbers that two rows share. */
+export const repeated = list => { const n = new Map(); for (const x of list) if (x.id) { const k = `${x.cls} no. ${x.id}`; n.set(k, (n.get(k) || 0) + 1); } return [...n].filter(([, v]) => v > 1).map(([k]) => k); };
 /** Students from a sheet, given what each column means. Marks other than a cross or a level are read as a cross. */
 export function readStudents(rows, head, cols, { cohort, groups = {} } = {}) {
   const at = k => cols.findIndex(c => c?.is === k), out = [], unplaced = {}, val = (r, k) => at(k) < 0 ? '' : r[at(k)] || '';
