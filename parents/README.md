@@ -62,6 +62,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.29 | 28 December 2026 | Search finds more everyday words: unwell, fever, flu, lunch, recess, bursary, MRT and shoes |
 | 1.28 | 28 December 2026 | The first assembly slides show now, without waiting for 5 January. One line of the Term 1 message reworded |
 | 1.27 | 28 December 2026 | Term 1 message: parents share how they helped someone, as well as how they were helped; the paragraph about this site is out |
 | 1.26 | 28 December 2026 | The Term 1 message from the Principal now carries the first assembly talk: ordinary moments, then Know, Grow and Sow under Root |
