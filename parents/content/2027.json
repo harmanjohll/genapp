@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.27",
+  "build": "1.28",
   "updated": "2026-12-28",
   "theme": [
    "Deepening Connections",
@@ -269,7 +269,7 @@
    "message": [
     "We warmly welcome our Secondary 1 students and their families to the Beatty family, and welcome back our Secondary 2 to 4/5 students to a new school year.",
     "Our theme this year is Deepening Connections, Inspiring Possibilities. Across the year we will REACH: to Root, to Explore, to Aspire, to Connect and to Hope. We begin with Root.",
-    "At our first assembly, I am sharing with our students that it is often the ordinary moments that matter most: a kind word, or a little patience when someone is having a difficult day. We may never find out what these meant to the other person. We do them anyway, and we grow from them, too.",
+    "At our first assembly, I will be sharing with our students that it is often the ordinary moments that matter most: a kind word, or a little patience when someone is having a difficult day. We may never find out what these meant to the other person. We do them anyway, and we grow from them, too.",
     "I am asking three things of our Beattyians. Know what you stand for, and understand our shared values. Grow by working on yourself, and reflect deeply each day. Sow by looking out for others: your family, your friends, the ones next to you.",
     "I encourage you to continue this conversation at home. Tell your child about your own teenage years, and about someone who helped you then. It may have been a friend who sat with you when you felt left out, a teacher who stayed back to explain something one more time, or a relative who checked in on you when things were difficult. Share what they did, and what it meant to you. Then share a time when you helped someone else, however small it seemed, and what you learnt from it. Our children may be surprised to hear that we needed help, too, and that we grew from giving it.",
     "As you learn about your child's day, consider asking: \"Who did you notice today?\"",
@@ -1803,10 +1803,9 @@
    "src": "media/2027/welcome-assembly.html",
    "for": "child",
    "term": 1,
-   "note": "What our Beattyians saw at the first assembly: five ordinary moments, and what it means to be rooted. Use the arrow keys or tap to move through it, then ask your child which moment stayed with them.",
+   "note": "The slides for our first assembly: five ordinary moments, and what it means to be rooted. Use the arrow keys or tap to move through it, then ask your child which moment stayed with them.",
    "label": "Slides from assembly",
-   "short": "First assembly slides",
-   "from": "2027-01-05"
+   "short": "First assembly slides"
   },
   {
    "title": "Paths",
