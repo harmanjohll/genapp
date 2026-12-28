@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.32",
-  "updated": "2026-12-28",
+  "build": "1.33",
+  "updated": "2026-12-29",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -486,7 +486,7 @@
        "do": [
         "Orientation"
        ],
-       "end": "17:00"
+       "end": "15:00"
       },
       {
        "lv": [
@@ -542,9 +542,9 @@
         2
        ],
        "do": [
-        "Level Workshop"
+        "Learning Journey to Punggol Eco Town"
        ],
-       "end": "13:45"
+       "end": "12:35"
       },
       {
        "lv": [
