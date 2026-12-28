@@ -134,3 +134,46 @@ function mailUrl(id, m){
   return `mailto:${encodeURIComponent(m.to || '').replace(/%40/g, '@')}?` + q({cc:m.cc, subject:m.subject, body});
 }
 function mailLink(id, m){ const r = mailRoute(id); const full = mailUrl(r.id, m); return full.length <= r.room ? {url:full, paste:false} : {url:mailUrl(r.id, Object.assign({}, m, {body:''})), paste:true}; }
+
+/* ---------- 6.4: one template, for email and for Teams ----------
+   Harman's wording, with the long link under the word "here". A mail page or a Teams chat can be opened with plain text
+   only, so the message is copied with its link, the page opens with the names and subject filled in, and the person
+   pastes. Where a browser will not copy, the page opens with the plain words and the whole link, as in 6.3.
+   paras: a line of text, or {see:'Please see my entry'}, which ends with the linked "here". */
+const htmlText = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+function letter({to, cc, subject, paras, link}){
+  const each = here => paras.map(p => p.see ? `${htmlText(p.see)} ${here}.` : htmlText(p).replace(/\n/g, '<br>')).join('<br><br>');
+  const plain = paras.map(p => p.see ? `${p.see} here:\n${link}` : p).join('\n\n');
+  return {to:to || '', cc:cc || '', subject, link, plain, html:`<div>${each(`<a href="${htmlText(link)}">here</a>`)}</div>`, view:each('<span class="lk">here</span>')};
+}
+function letterMail(id, m, plain){ return plain ? mailLink(id, {to:m.to, cc:m.cc, subject:m.subject, body:m.plain}).url : mailUrl(id, {to:m.to, cc:m.cc, subject:m.subject}); }
+function letterTeams(m, plain){ return `https://teams.microsoft.com/l/chat/0/0?users=${encodeURIComponent(m.to)}` + (plain ? '&message=' + encodeURIComponent(m.plain) : ''); }
+/* An entry in a sentence: GROW, and " on Titration", or " for Chemistry" when it has no topic. */
+function entryWords(e){
+  const short = t => { const x = String(t || '').replace(/\s+/g, ' ').trim().replace(/[.,;:]+$/, ''); return x.length > 70 ? x.slice(0, 70).replace(/\s+\S*$/, '') + '…' : x; };
+  const topic = short(e.topic); const name = short((e.context || {}).name || e.subject); return {kind:FRAMEWORKS[e.kind].name, on:topic ? ` on ${topic}` : name ? ` for ${name}` : ''};
+}
+/* Copied in the same moment as the tap, before the mail page takes over the screen. host: an element in the open dialog. */
+function copyLetter(m, host){
+  const box = document.createElement('div'); box.innerHTML = m.html; box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;user-select:text;-webkit-user-select:text';
+  let set = false; let done = false; const sel = document.getSelection();
+  const on = e => { if (!e.clipboardData) return; e.clipboardData.setData('text/html', m.html); e.clipboardData.setData('text/plain', m.plain); e.preventDefault(); e.stopImmediatePropagation(); set = true; };
+  (host || document.body).appendChild(box); document.addEventListener('copy', on, true);
+  try{ const r = document.createRange(); r.selectNodeContents(box); sel.removeAllRanges(); sel.addRange(r); done = document.execCommand('copy'); sel.removeAllRanges(); }catch{}
+  document.removeEventListener('copy', on, true); box.remove(); return done && set;
+}
+/* The buttons that open a mail page or a chat: copy first, and only if that fails carry the words in the address. */
+function letterTap(a, m, plainUrl){
+  if (copyLetter(m, a.parentElement)) return true;
+  a.href = plainUrl; try{ navigator.clipboard.writeText(m.plain).catch(() => {}); }catch{} return false;
+}
+/* A pasted email keeps only its words in a text box, and the link sits under "here". This puts the links back in. */
+function keepLinks(box){
+  box.addEventListener('paste', e => {
+    const d = e.clipboardData; const html = d ? d.getData('text/html') : ''; if (!html.includes('CDL')) return; const plain = d.getData('text/plain');
+    const hrefs = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('a[href]')].map(a => a.getAttribute('href')).join('\n');
+    const have = new Set(cdlTokens(plain)); const hidden = cdlTokens(hrefs).filter(t => !have.has(t)); if (!hidden.length) return;
+    e.preventDefault(); box.setRangeText(`${plain}\n${hidden.join('\n')}\n`, box.selectionStart, box.selectionEnd, 'end'); box.dispatchEvent(new Event('input', {bubbles:true}));
+  });
+}

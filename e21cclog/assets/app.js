@@ -596,18 +596,18 @@ async function deliver(a, chosen){
   // no drop box: a link that opens in the adult's teacher console, by email first (6.3), or in Teams
   if (!me.email) return askEmail(a, chosen);
   const link = consoleUrl() + '#/in?p=' + await packCDL('i', {v:1, from, to:a.id, items:payloadItems});
-  const n = plural(chosen.length, 'item'); const msg = `${me.name}: ${n} from my E21CC Log. Open in your teacher console: ${link}`;
-  const mail = sendMail(a, chosen, link); const they = esc(a.name);
+  const m = sendMail(a, chosen, link);
   const draw = () => {
-    const r = myMail(); const m = mailLink(r.id, mail);
-    dialog(`<h2>Send to ${they}</h2><p>The Log writes the email, with ${n} inside and a copy to you. ${a.email ? '' : `Add ${they}’s address. `}Check it, then press Send there.</p>
-      <div class="row"><a class="btn" id="dMail" href="${esc(m.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'}>${icon('mail')} Write the email</a></div>
+    const r = myMail();
+    dialog(`<h2>Send to ${esc(a.name)}</h2><p>The Log copies this message for you. ${a.email ? 'Tap' : 'Add their address, then tap'} inside the email, paste, and press Send.</p>
+      <div class="letter" id="dMsg" data-link="${esc(link)}" role="group" aria-label="Your message">${m.view}</div>
+      <div class="row" style="margin-top:12px"><a class="btn" id="dMail" href="${esc(letterMail(r.id, m))}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'}>${icon('mail')} Copy and open email</a></div>
       <div class="f" style="margin-top:12px"><span class="flabel" id="dViaL">Open it in</span><div class="seg" role="group" aria-labelledby="dViaL">${MAIL_ROUTES.map(x => `<button type="button" data-mail="${x.id}" class="${x.id === r.id ? 'on' : ''}" aria-pressed="${x.id === r.id}">${x.label}</button>`).join('')}</div></div>
-      <p class="tiny" id="dMailNote" style="margin-top:8px">${m.paste ? '<b>This one is long, so the email opens without its words.</b> The Log copies them for you: tap inside the email and paste.' : 'If the email opens without its words, tap inside it and paste. The Log copies them for you.'}</p>
-      <div class="row" style="margin-top:4px">${a.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(a.email, msg))}" target="_blank" rel="noopener">${icon('send')} Teams instead</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
+      <div class="row" style="margin-top:12px">${a.email ? `<a class="btn sec" id="dTeams" href="${esc(letterTeams(m))}" target="_blank" rel="noopener">${icon('send')} Copy and open Teams</a>` : ''}<button class="btn sec" id="dCopy">${icon('copy')} Copy link</button></div>
       <p class="tiny" style="margin-top:8px">Anyone with the link can read it, so send it only to them.</p>
       <div class="row" style="margin-top:10px"><button class="btn acc" id="dDone">${icon('check')} I sent it</button><button class="btn ghost" id="dClose">Not yet</button></div>`);
-    $('#dMail').onclick = () => { copyQuiet(mail.body); };
+    $('#dMail').onclick = e => { if (letterTap(e.currentTarget, m, letterMail(r.id, m, true))) toast('Copied. Paste it into the email.', 3600); };
+    const t = $('#dTeams'); if (t) t.onclick = () => { if (letterTap(t, m, letterTeams(m, true))) toast('Copied. Paste it into the chat.', 3600); };
     $$('[data-mail]').forEach(b => b.onclick = () => { me.prefs.mail = b.dataset.mail; saveDb(); draw(); const on = $('[data-mail].on'); if (on) on.focus(); });
     $('#dCopy').onclick = () => copyText(link);
     $('#dDone').onclick = () => { markSent(a, chosen); closeDialog(); toast(`Marked as sent to ${a.name}.`); route(); };
@@ -617,12 +617,18 @@ async function deliver(a, chosen){
 }
 /* 6.3: the student's mail. Student iCON is Gmail; anyone else starts with the device's own mail app, and a choice is kept. */
 function myMail(){ return mailRoute(me.prefs.mail || (/@(students\.edu\.sg|gmail\.com)$/i.test(me.email || '') ? 'gmail' : 'app')); }
+/* 6.4: what is being sent, in words: for the message ("my GROW journal entry on Titration") and for its subject. */
+function sentWords(chosen){
+  if (chosen.length > 1) return chosen.every(x => x.t === 'e' && x.e.kind !== 'across') ? {see:`my ${chosen.length} journal entries`, sub:`${chosen.length} journal entries`} : {see:`${chosen.length} items from my E21CC Log`, sub:`${chosen.length} items`};
+  const x = chosen[0]; const area = id => (basketOf(id) || {}).short || 'my learning';
+  if (x.t === 'b') return {see:`my I can statements and evidence for ${area(x.b)}`, sub:`I can statements for ${area(x.b)}`};
+  if (x.e.kind === 'across') return {see:`my look across ${area(x.e.basket)}`, sub:`Look across ${area(x.e.basket)}`};
+  const w = entryWords(x.e); return {see:`my ${w.kind} journal entry${w.on}`, sub:w.kind + w.on};
+}
 function sendMail(a, chosen, link){
-  const g = a.groupCode || ((me.groups[0] || {}).code || ''); const n = plural(chosen.length, 'item');
-  const list = chosen.slice(0, 5).map((it, i) => `${i + 1}. ${it.title}${it.t === 'e' && it.e.kind !== 'across' ? ` (${FRAMEWORKS[it.e.kind].name})` : ''}`);
-  if (chosen.length > 5) list.push(`and ${chosen.length - 5} more`);
-  return {to:a.email || '', cc:me.email, subject:`${MAIL_TAG} ${me.name}${g ? ', ' + g : ''}: ${n}`,
-    body:`Dear ${a.name},\n\nHere ${chosen.length === 1 ? 'is' : 'are'} ${n} from my E21CC Log.\n${list.join('\n')}\n\nOpen in your teacher console:\n${link}\n\nThank you.\n${me.name}`};
+  const g = a.groupCode || ((me.groups[0] || {}).code || ''); const w = sentWords(chosen);
+  return letter({to:a.email, cc:me.email, subject:`${MAIL_TAG} ${me.name}${g ? ', ' + g : ''}: ${w.sub}`, link,
+    paras:[`Dear ${a.name},`, {see:`Please see ${w.see}`}, `Thank you for your advice, ${a.name}.`, `Regards,\n${me.name}${g ? ` (${g})` : ''}`]});
 }
 /* A reply finds the student by their school email, so sending asks for it once. */
 function askEmail(a, chosen){
@@ -720,7 +726,7 @@ function entryBack(e, to){
 /* The coach's read does not travel, so the built in one is made again once the log is open. */
 function readsAgain(){ for (const e of me.entries) if (e.fromEmail){ delete e.fromEmail; try{ if (!e.coach) e.coach = {builtin:builtinCoach(e, groupFor(e), profileFor(e)), ai:null}; if (!e.e21cc) e.e21cc = builtinE21cc(e, myStatements()); }catch{} } }
 function entriesIn(sent){ return sent.flatMap(d => (Array.isArray(d.items) ? d.items : []).filter(i => i && i.t === 'e').map(i => entryBack(i.e, d.to)).filter(Boolean)); }
-const NO_LINK = 'There is no Log link in that. Open the email, select everything in it, copy, and paste it here.';
+const NO_LINK = 'There is no Log link in that. Copy the whole email and paste it here. Or press and hold the word “here” in it, copy the link, and paste that.';
 const CUT_LINK = 'The link in that email is cut short. Open the email in full, select everything, copy, and paste it here.';
 async function bringPasted(text){
   const got = await readPasted(text); const said = []; let landed = 0;
@@ -740,7 +746,7 @@ function pasteDialog(){
   dialog(`<h2>Paste from an email</h2><p>A teacher’s reply, or an email you sent: select everything in it, copy, and paste it here. Several emails at once are fine.</p>
     <label class="f"><span>The email</span><textarea class="in" id="pText" style="min-height:140px"></textarea></label><p class="tiny" id="pMsg" role="alert"></p>
     <div class="row"><button class="btn" id="pGo">${icon('arrow')} Bring it in</button><button class="btn ghost" id="dClose">Cancel</button></div>`);
-  $('#dClose').onclick = closeDialog; $('#pText').focus();
+  $('#dClose').onclick = closeDialog; keepLinks($('#pText')); $('#pText').focus();
   $('#pGo').onclick = async () => { const r = await bringPasted($('#pText').value); if (r.error){ $('#pMsg').textContent = r.error; $('#pText').focus(); return; } closeDialog(); toast(r.text, 4600); route(); };
 }
 /* On a device with no log: the emails a student sent become the log, or are added to the one here with that name. */
@@ -795,7 +801,6 @@ document.addEventListener('visibilitychange', showOtherTab);
 
 /* ---------- dialogs, copy, download ---------- */
 /* Copied without a word, as a spare beside a button that opens a mail page. */
-function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
 async function copyText(t){ try{ await navigator.clipboard.writeText(t); toast('Copied.'); }catch{ dialog(`<h2>Copy this</h2><textarea class="in" style="min-height:220px">${esc(t)}</textarea><div class="row" style="margin-top:10px"><button class="btn sec" id="dClose">Close</button></div>`); $('#dClose').onclick = closeDialog; } }
 function dialog(html){
   if (EMBED){
@@ -1124,7 +1129,7 @@ function wireRestore(){
   const inp = $('#wRestore'); if (!inp) return; const out = $('#wRestoreOut');
   $('#wPaste').onclick = () => {
     out.innerHTML = `<label class="f"><span>Emails you sent to a teacher, one or more</span><textarea class="in" id="wPasteText" style="min-height:120px"></textarea></label><p class="tiny" id="wPasteMsg" role="alert"></p><button type="button" class="btn" id="wPasteGo">${icon('arrow')} Bring my entries back</button>`;
-    $('#wPasteText').focus();
+    keepLinks($('#wPasteText')); $('#wPasteText').focus();
     $('#wPasteGo').onclick = async () => { const r = await logFromPasted($('#wPasteText').value); if (r.error){ $('#wPasteMsg').textContent = r.error; return; } restoreFlow(r.profile, out, {file:false, from:'those emails', verb:'brought back'}); };
   };
   inp.onchange = async () => {

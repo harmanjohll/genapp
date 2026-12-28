@@ -22,7 +22,7 @@ for (const [id, days] of [['c2', 5], ['c3', 2]]){ const e = JSON.parse(JSON.stri
   const watch = p => p.on('pageerror', e => errors.push(p.url().split('#')[0] + ' ' + e.message));
   const ctx = await browser.newContext({viewport:{width:390, height:844}}); const p = await ctx.newPage(); watch(p);
   const go = async h => { await p.evaluate(x => location.hash = x, h); await sleep(600); };
-  const linkFrom = async () => { const href = await p.$eval('#dTeams', a => a.href); const u = new URL(href); const msg = u.searchParams.get('message'); const link = msg.slice(msg.indexOf('http'));
+  const linkFrom = async () => { const href = await p.$eval('#dTeams', a => a.href); const u = new URL(href); const link = await p.$eval('#dMsg', d => d.dataset.link);
     const got = await p.evaluate(async l => { const r = await unpackCDL(l.split('p=')[1]); return r.data.items.map(i => i.t === 'e' ? i.e.subject || (i.e.context && i.e.context.name) : 'basket:' + i.b.basket); }, link); return {users:u.searchParams.get('users'), items:got}; };
   await p.goto(BASE + 'index.html'); await p.evaluate(x => localStorage.setItem('e21cclog', x), JSON.stringify(seed)); await p.reload(); await sleep(800);
 

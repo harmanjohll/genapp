@@ -93,7 +93,7 @@ ol.steps li{margin-bottom:8px}
 .footer{color:var(--text-2);font-size:.8em;text-align:center;padding:26px 0 0}
 .footer b{font-family:var(--serif);color:var(--navy)}
 .band{display:block;width:100%;height:auto;border-radius:10px;margin-top:10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;z-index:50;box-shadow:var(--shadow);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:999px;z-index:50;box-shadow:var(--shadow);font-weight:600} .toast button{border:0;background:var(--yellow,#FFE200);color:var(--navy);font-weight:600;border-radius:18px;min-height:36px;padding:0 14px;margin-left:8px;cursor:pointer}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}
 .kpi div{background:var(--card-2);border-radius:var(--radius-s);padding:10px 12px}
 .kpi b{display:block;font-family:var(--serif);font-size:1.4em;color:var(--navy)} .kpi span{font-size:.8em;color:var(--text-2)}
@@ -186,6 +186,7 @@ ol.steps li{margin-bottom:8px}
 .review .wc{font-size:.82em;color:var(--text-2)}
 .mnote .vd{display:block;font-style:normal;font-weight:600;color:var(--navy);margin-top:2px}
 .quickown{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap} .quickown .f{flex:1 1 220px;margin:0}
+.letter{border:1px solid var(--line-2);border-radius:var(--radius-s);background:var(--paper,#fafaf5);padding:12px 14px;margin:12px 0;overflow-wrap:anywhere} .letter .lk{color:var(--navy);font-weight:600;text-decoration:underline}
 .mailpick{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9em;color:var(--text-2);margin:4px 0 0} .mailpick .in{width:auto}
 .replylist li > .replyways{display:flex;flex:0 1 auto;gap:8px;flex-wrap:wrap}
 #quiet .row code{padding:6px 10px}
@@ -504,7 +505,7 @@ ol.steps li{margin-bottom:8px}
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c])); }
-function toast(m, ms = 2800){ const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
+function toast(m, ms = 2800, action){ const t = $('#toast'); t.textContent = m; if (action){ const b = document.createElement('button'); b.type = 'button'; b.textContent = action.label; b.onclick = () => { t.hidden = true; action.fn(); }; t.append(' ', b); } t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, ms); }
 function plural(n, one, many){ return `${n} ${n === 1 ? one : (many || one + 's')}`; }
 if (typeof APP_VERSION !== 'undefined'){ $('#ver').textContent = APP_VERSION.label; const vf = document.getElementById('verFoot'); if (vf) vf.textContent = 'E21CC Log ' + APP_VERSION.no; }
 // the school's subjects, CCAs and NEXUS@BTY modules, for the group form
@@ -512,7 +513,7 @@ if (typeof SUBJECTS !== 'undefined') $('#subjList').innerHTML = [...SUBJECTS, ..
 function fmtDay(t){ return new Date(t).toLocaleDateString('en-SG', {weekday:'short', day:'numeric', month:'short'}); }
 function fmtDate(t){ return new Date(t).toLocaleDateString('en-SG', {day:'numeric', month:'short', year:'numeric'}); }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-function dialog(html){ $('#dlgBox').innerHTML = html; $('#dlg').hidden = false; }
+function dialog(html){ const b = $('#dlgBox'); b.innerHTML = html; const h = $('h2', b); if (h){ h.id = 'dlgName'; b.setAttribute('aria-labelledby', 'dlgName'); } else b.removeAttribute('aria-labelledby'); $('#dlg').hidden = false; }
 function closeDialog(){ $('#dlg').hidden = true; }
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') closeDialog(); });
 const ROLE_OF = {form:'Form teacher', subject:'Subject teacher', cca:'CCA teacher', other:'Teacher'};
@@ -628,6 +629,7 @@ async function ingestFiles(list){
   }
   save(); toast(`${plural(added, 'new item')}${updated ? `, ${updated} updated` : ''}.${bad ? ` ${plural(bad, 'file')} had nothing the console could read.` : ''}`, bad ? 4600 : 2800); renderInbox(); backupLine(); keepConsole();
 }
+keepLinks($('#paste'));
 $('#pasteGo').onclick = async () => {
   const t = $('#paste').value; if (!t.trim()) return toast('Paste an email or some rows first.');
   $('#pasteMsg').textContent = 'Reading…';
@@ -646,15 +648,21 @@ drop.addEventListener('drop', e => ingestFiles(e.dataTransfer.files));
 /* 6.3: a link opened in another tab, handed over by console-lock.js. Returns the line that tab shows. */
 window.__consoleTake = async hash => {
   try{
-    const got = await unpackCDL(hash); if (!got || got.kind !== 'i') return ''; const r = addItems(got.data.from || {}, got.data.items, 'link'); await save(); showStore();
+    const got = await unpackCDL(hash); if (!got || got.kind !== 'i') return ''; const r = addItems(got.data.from || {}, got.data.items, 'link'); await save(); if (isWriting() || !$('#dlg').hidden) showStore(); else { openLinked(got.data.from, got.data.items); backupLine(); }
     const said = r.added || r.updated ? `${plural(r.added + r.updated, 'item')} from ${r.name} added to your Inbox.` : `You already have these from ${r.name}.`; toast(said, 3600); return said;
   }catch{ return ''; }
 };
+/* 6.4: "here" leads to the entry itself: the first one the link carries, even if it came in before, and whatever the list is showing. */
+function openLinked(from, items){
+  const sk = studentKey(from || {}); const keys = (items || []).map(i => i && (i.t === 'e' && i.e ? sk + '|' + i.e.id : i.t === 'b' && i.b ? sk + '|basket:' + i.b.basket : '')); const it = store.items[keys.find(k => store.items[k])]; if (!it) return false;
+  openKey = it.key; it.opened = true; save(); const g = $('#fGroup'); if (g.value && !inGroup(sk, g.value)) g.value = ''; if ($('#fShow').value === 'wait') $('#fShow').value = 'new';
+  showTab('inbox'); const r = $('#inboxList .reader'); if (r) try{ r.parentElement.scrollIntoView({block:'start'}); }catch{} return true;
+}
+const isWriting = () => { const a = document.activeElement; return $$('#inboxList textarea, #tab-students textarea').some(t => t.value.trim()) || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'paste'); };
 /* What another tab saved (console-lock.js reads it with this tab's key). A note being typed is never drawn over. */
 window.addEventListener('consolestore', e => { store = Object.assign(blankStore(), e.detail); showStore(); });
 function showStore(){
-  const a = document.activeElement; const writing = $$('#inboxList textarea, #tab-students textarea').some(t => t.value.trim()) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'paste');
-  if (writing){ clearTimeout(showStore.t); showStore.t = setTimeout(showStore, 1500); return; }
+  if (isWriting()){ clearTimeout(showStore.t); showStore.t = setTimeout(showStore, 1500); return; }
   renderInbox(); backupLine();
 }
 /* A student's emailed or Teams link: teacher.html#/in?p=CDL1.i.… */
@@ -667,10 +675,9 @@ async function ingestHash(){
     const got = await unpackCDL(p); if (!got || got.kind !== 'i') throw new Error('not items');
     const r = addItems(got.data.from || {}, got.data.items, 'link'); save();
     toast(r.added || r.updated ? `${plural(r.added + r.updated, 'item')} from ${r.name} added to your Inbox.` : `You already have these from ${r.name}.`, 3600);
-    const first = Object.values(store.items).filter(i => i.sk === studentKey(got.data.from || {})).sort((a, b) => b.received - a.received)[0]; if (first){ openKey = first.key; first.opened = true; save(); }
+    if (openLinked(got.data.from, got.data.items)) return;
   }catch(err){ toast(err.message.includes('compressed') ? err.message : 'That link did not open. Ask the student to send it again.', 4200); }
   showTab('inbox');
-  const r = $('#inboxList .reader'); if (r) try{ r.parentElement.scrollIntoView({block:'start'}); }catch{}
 }
 
 /* ---------- reading ---------- */
@@ -796,32 +803,40 @@ async function confirmTop(sk, comp, rerender){
   const at = Date.now();
   if (cloudConn(sk)) return cloudConfirm(sk, comp, at, rerender);
   const link = appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:[], confirms:[{comp, at}]});
-  const msg = `${by.name} confirmed your top level in ${c.label} on your E21CC Log. Open: ${link}`;
-  const mail = replyMail(st, by, `I confirmed your top level in ${c.label}. Well done.`, link);
+  const m = replyMail(st, by, `I have confirmed your top level in ${c.label}. Well done.`, 'Please see it in your Log', link);
   dialog(`<h2>Confirm Proficient in ${esc(c.label)}</h2><p>${esc(st.name || 'The student')} has secured the Upper Sec statements in every strand. Confirm only if what you have seen matches: their entries, and their work with you. The link sets the top level in their log, and only opens for the student with the email ${esc(st.email || 'on the shared domain')}.</p>
-    ${sendRow(st, mail, msg)}
+    ${sendRow(st, m)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  wireSend(st, mail, msg, link);
+  wireSend(st, m);
   $('#dDone').onclick = () => { store.confirms[sk] = store.confirms[sk] || {}; store.confirms[sk][comp] = at; save(); closeDialog(); toast('Marked as sent.'); rerender(); };
   $('#dClose').onclick = closeDialog;
 }
 /* 6.3: a reply by email. The console writes it, the teacher presses Send in their own mail; a copy stays in their Sent
-   folder. The link opens in the student's log; the last lines are for a log that lives somewhere else. */
-function replyMail(st, by, what, link){
-  return {to:st.email || '', cc:'', subject:`${MAIL_TAG} ${by.name} replied`, body:`Dear ${st.name || 'student'},\n\n${what}\n\nOpen it in your E21CC Log:\n${link}\n\nIf your log does not open, copy this whole email. Then open your Log, go to Settings, Your data, and choose Paste from an email.\n\n${by.name}`};
+   folder. The link opens in the student's log; the last line is for a log that lives somewhere else.
+   6.4: the same template as the student's, with the link under "here" (letter, in store.js). */
+function replyMail(st, by, what, see, link){
+  return letter({to:st.email, subject:`${MAIL_TAG} ${by.name} replied`, link,
+    paras:[`Dear ${st.name || 'student'},`, what, {see}, `Regards,\n${by.name}`, 'If your log does not open, copy this whole message. Then open your Log, go to Settings, Your data, and choose Paste from an email.']});
+}
+/* What the notes are on, in words: one entry is named, several are counted. */
+function notesMail(st, by, list, link){
+  const its = [...new Map(list.map(x => [x.it.key, x.it])).values()]; const n = plural(list.length, 'note');
+  const one = its.length === 1 && its[0].kind === 'e' && its[0].data.kind !== 'across' ? entryWords(its[0].data) : null;
+  const what = one ? `your ${one.kind} journal entry${one.on}` : its.length === 1 ? 'your work' : its.every(i => i.kind === 'e' && i.data.kind !== 'across') ? `your ${its.length} journal entries` : 'your work';
+  return replyMail(st, by, `Thank you for sharing ${what}.`, `Please see my ${list.length === 1 ? 'note' : n}`, link);
 }
 const myMail = () => mailRoute(store.me.mail || 'outlook');
-function mailBtn(m, attrs, small){ const r = myMail(); const l = mailLink(r.id, m); return `<a class="btn${small ? ' small' : ''}" href="${esc(l.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'} ${attrs}>${small ? 'Email' : 'Write the email'}</a>`; }
+function mailBtn(m, attrs, small){ const r = myMail(); return `<a class="btn${small ? ' small' : ''}" href="${esc(letterMail(r.id, m))}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'} ${attrs}>${small ? 'Email' : 'Copy and open email'}</a>`; }
 function mailPick(){ return `<label class="mailpick"><span>Emails open in</span> <select class="in" data-mailpick>${MAIL_ROUTES.map(x => `<option value="${x.id}"${x.id === myMail().id ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label>`; }
 function wireMailPick(root, again){ $$('[data-mailpick]', root).forEach(s => s.onchange = () => { store.me.mail = s.value; save(); again(); }); }
-function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
-const MAIL_NOTE = 'If the email opens without its words, click inside it and paste. The console copies them for you.';
 /* the ways to send, in a dialog: email first, then Teams, then the link itself */
-function sendRow(st, mail, msg){ return `<div id="dWays"><div class="row">${mailBtn(mail, 'id="dMail"')}${st.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(st.email, msg))}" target="_blank" rel="noopener">Teams instead</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div><p class="tiny" style="margin-top:8px">${MAIL_NOTE}</p>${mailPick()}</div>`; }
-function wireSend(st, mail, msg, link){
-  const box = $('#dWays'); $('#dMail').onclick = () => copyQuiet(mail.body);
+function sendRow(st, m){ return `<div id="dWays"><div class="letter" id="dMsg" data-link="${esc(m.link)}" role="group" aria-label="Your message">${m.view}</div><p class="tiny" style="margin:0 0 8px">The console copies this message for you. Click inside the email or the chat, paste, and press Send.</p><div class="row">${mailBtn(m, 'id="dMail"')}${st.email ? `<a class="btn sec" id="dTeams" href="${esc(letterTeams(m))}" target="_blank" rel="noopener">Copy and open Teams</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div>${mailPick()}</div>`; }
+function wireSend(st, m){
+  const box = $('#dWays'); const link = m.link;
+  $('#dMail').onclick = e => { if (letterTap(e.currentTarget, m, letterMail(myMail().id, m, true))) toast('Copied. Paste it into the email.', 3600); };
+  const t = $('#dTeams'); if (t) t.onclick = () => { if (letterTap(t, m, letterTeams(m, true))) toast('Copied. Paste it into the chat.', 3600); };
   $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ prompt('Copy this link:', link); } };
-  wireMailPick(box, () => { box.outerHTML = sendRow(st, mail, msg); wireSend(st, mail, msg, link); $('[data-mailpick]', $('#dWays')).focus(); });
+  wireMailPick(box, () => { box.outerHTML = sendRow(st, m); wireSend(st, m); $('[data-mailpick]', $('#dWays')).focus(); });
 }
 /* Notes go back by a per student link; never a class wide bundle. */
 function signer(){ return {name:store.me.name || (cur && cur.teacherName) || 'Your teacher', role:store.me.role || (cur && ROLE_OF[cur.type]) || ''}; }
@@ -830,16 +845,16 @@ async function noteLink(sk){
   const st = store.students[sk] || {}; const list = pendingNotes(sk); if (!list.length) return null;
   const to = st.tag || (st.email ? await emailTag(st.email) : ''); const by = signer();
   const link = to ? appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:list.map(({it, n}) => noteOut(it, n))}) : '';
-  return {st, list, to, by, link, msg:`${by.name} left ${plural(list.length, 'note')} on your E21CC Log. Open: ${link}`, mail:replyMail(st, by, `I read your work and left you ${plural(list.length, 'note')}, beside your own words.`, link)};
+  return {st, list, to, by, link, m:notesMail(st, by, list, link)};
 }
 async function sendNotes(sk, rerender){
   if (cloudConn(sk)) return cloudSendNotes(sk, rerender);
-  const p = await noteLink(sk); if (!p) return; const {st, list, to, link, msg, mail} = p;
+  const p = await noteLink(sk); if (!p) return; const {st, list, to, m} = p;
   if (!to){ dialog(`<h2>No email for this student</h2><p>Notes find a student by their school email, and this item came without one. Ask them to add their email in Settings and send again.</p><div class="row"><button class="btn sec" id="dClose">OK</button></div>`); $('#dClose').onclick = closeDialog; return; }
   dialog(`<h2>Send ${plural(list.length, 'note')} to ${esc(st.name || 'the student')}</h2><p>The link opens in ${esc((st.name || 'their').split(' ')[0])}’s log, beside the paragraphs you wrote on. It only opens for the student with the email ${esc(st.email || 'on the entry')}.</p>
-    ${sendRow(st, mail, msg)}
+    ${sendRow(st, m)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  wireSend(st, mail, msg, link);
+  wireSend(st, m);
   $('#dDone').onclick = () => { const now = Date.now(); const ids = new Set(list.map(x => x.n.id)); for (const {n} of pendingNotes(sk)) if (ids.has(n.id)) n.sentAt = now; save(); closeDialog(); toast('Marked as sent.'); renderReplies(); rerender(); };
   $('#dClose').onclick = closeDialog;
 }
@@ -852,15 +867,18 @@ async function renderReplies(){
   if (tok !== replyTok) return;
   box.hidden = !rows.length; if (!rows.length){ box.innerHTML = ''; return; }
   for (const r of rows) replyLinks[r.sk] = {link:r.link, ids:r.list.map(x => x.n.id)};
-  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${Object.keys((store.cloud || {}).connections || {}).length ? 'A student who shares through OneDrive gets your replies in their log when you press Save to their log. For anyone else, ' : ''}One message for each student carries all their replies. The console writes it; press Send in your mail, or in Teams.</p>
+  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${Object.keys((store.cloud || {}).connections || {}).length ? 'A student who shares through OneDrive gets your replies in their log when you press Save to their log. For anyone else, ' : ''}One message for each student carries all their replies. Press Email or Teams: the message is copied and the page opens. Paste it there, and press Send.</p>
     ${mailPick()}
-    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<span class="replyways">${mailBtn(r.mail, `data-replymail="${esc(r.sk)}"`, true)}<a class="btn small sec" href="${esc(teamsChatUrl(r.st.email, r.msg))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a></span>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
+    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<span class="replyways">${mailBtn(r.m, `data-replymail="${esc(r.sk)}"`, true)}<a class="btn small sec" href="${esc(letterTeams(r.m))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a></span>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
     ${store.me.name ? '' : `<div class="quickown" style="margin-top:10px"><label class="f"><span>Sign your replies as</span><input class="in" id="rName" maxlength="60" placeholder="e.g. Ms Lim"></label><button type="button" class="btn small sec" id="rNameGo">Save</button></div><p class="tiny">Until then students see them signed “Your teacher”.</p>`}`;
   const rn = $('#rName', box); if (rn){ const go = () => { const v = rn.value.trim(); if (!v){ rn.focus(); return; } store.me.name = v; save(); renderReplies(); renderInbox(); }; $('#rNameGo', box).onclick = go; rn.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); go(); } }; }
   const sent = sk => { const x = replyLinks[sk]; if (!x) return; const now = Date.now(); for (const {n} of pendingNotes(sk)) if (x.ids.includes(n.id)) n.sentAt = now; save(); };
-  $$('[data-replysent]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replysent; setTimeout(() => { sent(sk); toast('Marked as sent. If Teams did not open, use Copy link.'); renderReplies(); renderInbox(); }, 60); });
+  /* marked as sent on the tap; Not sent puts it back, should the page not open or the copy be lost */
+  const go = (sk, a, plainUrl, where) => { const r = rows.find(x => x.sk === sk); const ok = letterTap(a, r.m, plainUrl(r.m)); const ids = r.list.map(x => x.n.id);
+    setTimeout(() => { sent(sk); renderReplies(); renderInbox(); toast(ok ? `Copied, and marked as sent. Paste it into the ${where}.` : 'Marked as sent.', 9000, {label:'Not sent', fn:() => { for (const n of Object.values(store.notes).flat()) if (ids.includes(n.id)) delete n.sentAt; save(); renderReplies(); renderInbox(); }}); }, 60); };
+  $$('[data-replysent]', box).forEach(a => a.onclick = () => go(a.dataset.replysent, a, m => letterTeams(m, true), 'chat'));
   wireMailPick(box, renderReplies);
-  $$('[data-replymail]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replymail; const r = rows.find(x => x.sk === sk); copyQuiet(r.mail.body); setTimeout(() => { sent(sk); toast('Marked as sent. If the email opened without its words, paste them in.', 4200); renderReplies(); renderInbox(); }, 60); });
+  $$('[data-replymail]', box).forEach(a => a.onclick = () => go(a.dataset.replymail, a, m => letterMail(myMail().id, m, true), 'email'));
   $$('[data-replycloud]', box).forEach(b => b.onclick = async () => { b.disabled = true; await cloudSendNotes(b.dataset.replycloud); });
   $$('[data-replycopy]', box).forEach(b => b.onclick = async () => { const sk = b.dataset.replycopy; const x = replyLinks[sk]; try{ await navigator.clipboard.writeText(x.link); }catch{ prompt('Copy this link:', x.link); } sent(sk); toast('Copied, and marked as sent.'); renderReplies(); renderInbox(); });
 }

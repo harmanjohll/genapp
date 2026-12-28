@@ -75,6 +75,7 @@ Until Phase 2 puts each log in the student's OneDrive, the log lives in one brow
 | t35 | Version 6: school sign in and OneDrive, against a stand in for Microsoft (`fixtures/graph.js`): off by default, the sign in request, a log in the student's OneDrive, two devices, sharing and replies without links, privacy |
 | t36 | 6.2: Start here, the usual subjects, the parts of GROW, no empty entries, the occasion link from console to student and back, My growth story |
 | t37 | 6.3: email from student to teacher and back (Gmail, Outlook, the mail app), links handed to the open console, many emails at once, a new device started from emails, two tabs in step, and both resets |
+| t38 | 6.4: the message template in email and Teams, the link under "here", its words for each kind of entry, what happens when a browser will not copy, "here" opening its own entry in the console, an email pasted back with its hidden link, and Not sent |
 | `sweep.js`, `tsweep.js`, `audit.js` | Colour and state contrast in every look, theme and colour; the console; every route at every size |
 
 A screen reader still needs a person. The **VoiceOver check for an iPad** (about 10 minutes):
@@ -138,6 +139,11 @@ Since then, each release has its own number, shown at the bottom of every page:
   - **Teacher to student.** A reply, a set of notes or a confirmed level goes back the same way.
   - **Paste from an email.** In Settings and Sharing, a student pastes a teacher's reply. On a new device, the welcome page starts a log from the emails the student sent.
   - **Fewer emails to face.** Every subject starts `[E21CC Log]`, so one mail rule files them all. A link opens in the console already open, with no second PIN. The Inbox takes many emails pasted at once, or saved as `.eml` or `.txt`. For a whole class, the Microsoft Form still sends no emails at all.
+- **6.4 One template, with the link under "here".** Email and Teams carry the same short message: "Dear Ms Sum, Please see my GROW journal entry on Titration here. Thank you for your advice, Ms Sum. Regards, Wei Ling Tan (3I)." The teacher's name, the kind of entry, the topic and the student's name fill themselves in.
+  - **Copy, then paste.** A mail page or a Teams chat can only be opened with plain text, so one tap copies the message and opens the page with the names and subject filled in. The student pastes and presses Send. If the browser will not copy, the page opens with the plain words and the whole link.
+  - **Replies use it too.** Notes and confirmed levels go back the same way. In Replies to send, Not sent undoes a tap when the page did not open.
+  - **"here" opens its own entry.** The console shows the entry the link carries, even one it already has, and in the console already open.
+  - **Pasting an email back.** The link is hidden under "here", so the paste boxes in the Log and the console pick it out of the copied email.
   - **Reset.** Students: Settings, Your data, **Reset my log** (clear the entries and keep the setup, or delete the log). Teachers: Inbox, Keep the console safe, **Reset the console** (clear students' work, or everything with the PIN). Both offer a backup first.
   - **Put right.** Two tabs of the Log, or of the console, no longer write over each other. A teacher's ask stays on Home after a refresh. A PIN still opens the log after the school email changes.
 - **6.2 From the staff Padlet.** Staff explored 6.1 on 16 November and said what they needed (see `BACKLOG.md`, section X).

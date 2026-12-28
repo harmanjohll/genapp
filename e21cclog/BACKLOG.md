@@ -74,6 +74,16 @@ Harman was stuck on getting work from student to teacher, and on moving a log be
 - **Status:** needs Harman
 - **What to check:** that a secondary student's school account can email a teacher; that the link in the email still opens after the school's mail filter has rewritten it; that the email opens filled in on a school iPad, in Gmail and in Outlook. The tests read where each button goes, and cannot sign in to real mail.
 
+### Y6 One template, with the link under "here"
+- **Status:** done (6.4)
+- **What:** Harman's wording for email and Teams, with the names, the kind of entry and the topic filled in. The Log copies it with its link; the person pastes it. "here" opens the exact entry. The console's replies use the same template.
+- **To check with real mail (with Y5):** that the pasted link stays a link in Gmail, Outlook and Teams, on a laptop and on a school iPad.
+
+### Y7 SLS as the drop box for a whole class
+- **Status:** needs a teacher to try it
+- **What:** one free response question in SLS, "Paste your E21CC Log entry here". Students use Copy link. The teacher downloads the class's responses as a CSV and drops it into the console, which already reads a file laid out like that. The Log itself stays where it is.
+- **What to check:** that an SLS answer box takes a link of about 1,300 characters, and that the real download reads the same way.
+
 Left out: adding a student's last few entries to every email. It would make most emails too long to open already written, and the console keeps every entry it has been sent.
 
 ## X. From the staff Padlet (16 November 2026), built as 6.2

@@ -12,7 +12,7 @@ const check = (name, ok, info='') => console.log((ok ? 'PASS ' : 'FAIL ') + name
   // share e3 with Mr Tan (no drop box): Teams link
   await stu.evaluate(() => location.hash = '#/entry/e3'); await sleep(400);
   await stu.click('#eShare'); await sleep(200); await stu.click('#dGo'); await sleep(700);
-  const msg = new URL(await stu.$eval('#dTeams', a => a.href)).searchParams.get('message'); const shareLink = msg.slice(msg.indexOf('http'));
+  const shareLink = await stu.$eval('#dMsg', d => d.dataset.link);
   await stu.click('#dDone'); await sleep(200);
   // teacher opens the link
   const c0 = await ctx.newPage(); await c0.goto(CON); await c0.evaluate(() => localStorage.removeItem('e21cclog.teacher')); await c0.close();
@@ -25,7 +25,7 @@ const check = (name, ok, info='') => console.log((ok ? 'PASS ' : 'FAIL ') + name
   check('two pending notes shown', await con.$$eval('#inboxList .mnote.pending', l => l.length) === 2);
   await con.click('[data-sendnotes]'); await sleep(700);
   const teams = new URL(await con.$eval('#dTeams', a => a.href));
-  const nmsg = teams.searchParams.get('message'); const noteLink = nmsg.slice(nmsg.indexOf('http'));
+  const noteLink = await con.$eval('#dMsg', d => d.dataset.link);
   check('Teams chat addressed to the student', teams.searchParams.get('users') === 'aisha_tan@students.edu.sg' && noteLink.includes('index.html#/note?n=CDL'), noteLink.slice(0, 80));
   await con.screenshot({path:SHOTS + '51-console-send.png', fullPage:false});
   await con.click('#dDone'); await sleep(300);

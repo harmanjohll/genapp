@@ -49,8 +49,8 @@ let fails = 0; const check = (name, ok, info = '') => { if (!ok) fails++; consol
   await noteOn(keys[2], 'Clear thinking here. Keep going: say next time who you will mark at corners.');
   check('Replies to send asks for the teacher’s name while replies would be signed Your teacher', !!(await con.$('#replyCard #rName')));
   await con.fill('#rName', 'Ms Lim'); await con.press('#rName', 'Enter'); await sleep(500);
-  const c2 = await card(); const t = new URL(c2.teams); const msg = t.searchParams.get('message') || ''; const noteLink = msg.slice(msg.indexOf('http'));
-  check('once saved, the replies are signed with that name', /^Ms Lim left 2 notes/.test(msg) && !(await con.$('#replyCard #rName')), msg.slice(0, 40));
+  const c2 = await card(); const t = new URL(c2.teams); const out = await con.evaluate(async () => { const m = (await noteLink(Object.values(store.items)[0].sk)).m; return {plain:m.plain, link:m.link}; }); const msg = out.plain; const noteLink = out.link;
+  check('once saved, the replies are signed with that name', /Please see my 2 notes here:[\s\S]*Regards,\nMs Lim/.test(msg) && !(await con.$('#replyCard #rName')), msg.slice(0, 90));
   check('one student, two replies, one Teams chat addressed to her', c2.rows.length === 1 && /2 replies/.test(c2.rows[0]) && t.searchParams.get('users') === 'aisha_tan@students.edu.sg' && /index\.html#\/note\?n=CDL/.test(noteLink), JSON.stringify({rows:c2.rows, users:t.searchParams.get('users')}));
   await con.screenshot({path:shots('t20-console-replies.png'), animations:'disabled'});
   const a1 = await axe(con); check('the console with a note and Replies to send has no serious or critical accessibility issues', !a1.length, a1.join(' | '));
@@ -85,7 +85,7 @@ let fails = 0; const check = (name, ok, info = '') => { if (!ok) fails++; consol
 
   // 6. a link with notes on one entry still opens that entry
   await noteOn(keys[1], 'Let us talk about this next lesson, and bring your essay plan.');
-  const one = new URL((await card()).teams).searchParams.get('message'); const oneLink = one.slice(one.indexOf('http'));
+  const oneLink = await con.evaluate(async () => (await noteLink(Object.values(store.items).map(i => i.sk).find(sk => pendingNotes(sk).length))).link);
   await stu.goto(oneLink); await sleep(1000);
   check('a note on one entry opens that entry', /^#\/entry\/e2/.test(await stu.evaluate(() => location.hash)), await stu.evaluate(() => location.hash));
 
