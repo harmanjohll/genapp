@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "4ebd6b79-7164-4601-b171-179eae757cc8",
+  "developer": {
+    "name": "Beatty Secondary School",
+    "websiteUrl": "https://www.beattysec.moe.edu.sg/",
+    "privacyUrl": "https://harmanjohll.github.io/genapp/e21cclog/privacy.html",
+    "termsOfUseUrl": "https://harmanjohll.github.io/genapp/e21cclog/privacy.html#use"
+  },
+  "name": {
+    "short": "E21CC Log",
+    "full": "E21CC Log, Beatty Secondary School"
+  },
+  "description": {
+    "short": "Your GROW and ACT journals, kept in your own OneDrive.",
+    "full": "The E21CC Log is where a Beattyian reflects on lessons, CCA, camps and competitions, claims an I can statement, and acts on feedback. It opens with your school account. Your log is kept in your own OneDrive. A teacher sees only the entries you share with them."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#0B1B5C",
+  "staticTabs": [
+    {
+      "entityId": "log",
+      "name": "My log",
+      "contentUrl": "https://harmanjohll.github.io/genapp/e21cclog/index.html?in=teams",
+      "websiteUrl": "https://harmanjohll.github.io/genapp/e21cclog/index.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": [
+    "harmanjohll.github.io"
+  ]
+}

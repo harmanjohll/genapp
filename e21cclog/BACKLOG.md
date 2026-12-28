@@ -84,7 +84,29 @@ Harman was stuck on getting work from student to teacher, and on moving a log be
 - **What:** one free response question in SLS, "Paste your E21CC Log entry here". Students use Copy link. The teacher downloads the class's responses as a CSV and drops it into the console, which already reads a file laid out like that. The Log itself stays where it is.
 - **What to check:** that an SLS answer box takes a link of about 1,300 characters, and that the real download reads the same way.
 
-Left out: adding a student's last few entries to every email. It would make most emails too long to open already written, and the console keeps every entry it has been sent.
+## Z. The Log inside Teams (December 2026), built as 6.5
+
+Every class already has a class team, and every student a school account. So the Log becomes a Teams app, with each log in the student's own OneDrive: W6 (school sign in) and Teams together.
+
+### Z1 The two Teams apps
+- **Status:** done (6.5), off until ICT has done `MICROSOFT.md`, parts A and B
+- **What:** the Log for students and the console for teachers, each opened with the school account; no sign in page and no links to carry.
+
+### Z2 The one day test with real accounts
+- **Status:** needs ICT, then Harman
+- **What to check:** `MICROSOFT.md`, part C. Two answers matter most: whether Teams on a school iPad signs in by itself, and how long Microsoft's search takes to notice a student's first share.
+
+### Z3 The privacy page
+- **Status:** needs Harman to read and approve the words (`privacy.html`)
+
+### Z4 Ideas, only after Z2 passes
+- Finding a teacher by name from the school directory, in place of the staff list (needs one more permission, `User.ReadBasic.All`).
+- The Log as a tab in a class channel, and links that open the Teams app itself.
+- Groups that follow the teacher from device to device.
+
+---
+
+Left out of section Y: adding a student's last few entries to every email. It would make most emails too long to open already written, and the console keeps every entry it has been sent.
 
 ## X. From the staff Padlet (16 November 2026), built as 6.2
 

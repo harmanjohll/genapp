@@ -7,6 +7,8 @@ One app, at one address that stays the same from version to version, so bookmark
 | --- | --- |
 | Students | https://harmanjohll.github.io/genapp/e21cclog/ |
 | Teachers (the console) | https://harmanjohll.github.io/genapp/e21cclog/teacher.html |
+| Inside Teams, once ICT has set it up (`MICROSOFT.md`) | The apps **E21CC Log** and **E21CC Log console** |
+| What the Log keeps, and who can read it | https://harmanjohll.github.io/genapp/e21cclog/privacy.html |
 | Showing what is possible (staff, students, parents) | https://harmanjohll.github.io/genapp/e21cclog/demo/ |
 | The demo, straight into a view | `e21cclog/demo/student/` (Sam Lee's log) and `e21cclog/demo/teacher/` (Mrs Goh's console) |
 | Older versions, read only | https://harmanjohll.github.io/genapp/e21cclog/legacy/ |
@@ -50,7 +52,7 @@ Until Phase 2 puts each log in the student's OneDrive, the log lives in one brow
 
 ## Tests
 `e21cclog/tests/run.sh` starts a local server and a mock coach relay, then runs:
-- every suite (t2 to t37);
+- every suite (t2 to t39);
 - the console sweep;
 - one colour sweep per look.
 
@@ -76,6 +78,7 @@ Until Phase 2 puts each log in the student's OneDrive, the log lives in one brow
 | t36 | 6.2: Start here, the usual subjects, the parts of GROW, no empty entries, the occasion link from console to student and back, My growth story |
 | t37 | 6.3: email from student to teacher and back (Gmail, Outlook, the mail app), links handed to the open console, many emails at once, a new device started from emails, two tabs in step, and both resets |
 | t38 | 6.4: the message template in email and Teams, the link under "here", its words for each kind of entry, what happens when a browser will not copy, "here" opening its own entry in the console, an email pasted back with its hidden link, and Not sent |
+| t39 | 6.5: the Log and the console inside Teams, against a stand in for Teams (`fixtures/teams.js`) that answers Microsoft's own libraries: the two packages, signing in, one log in both places, deletions, finding students, Save all, a second device, a shared laptop, and the plain page for each thing that can go wrong |
 | `sweep.js`, `tsweep.js`, `audit.js` | Colour and state contrast in every look, theme and colour; the console; every route at every size |
 
 A screen reader still needs a person. The **VoiceOver check for an iPad** (about 10 minutes):
@@ -144,6 +147,14 @@ Since then, each release has its own number, shown at the bottom of every page:
   - **Replies use it too.** Notes and confirmed levels go back the same way. In Replies to send, Not sent undoes a tap when the page did not open.
   - **"here" opens its own entry.** The console shows the entry the link carries, even one it already has, and in the console already open.
   - **Pasting an email back.** The link is hidden under "here", so the paste boxes in the Log and the console pick it out of the copied email.
+- **6.5 The Log inside Teams.** The Log and the console are each a Teams app (`teams/`), opened with the school account the person is already using there. Off until ICT has done the steps in `MICROSOFT.md`; until then nothing changes in the browser except the last two points.
+  - **One log, in Teams and in the browser.** In Teams the log always comes from the student's own OneDrive. If it cannot be opened, a plain page says why, and no empty log is started.
+  - **No message needed.** The console finds students who have shared with a teacher, through Microsoft's search. The first time can take a while; a student with something urgent can still tell the teacher in Teams.
+  - **The console follows the teacher.** Their students, name and the replies already given are the same on every device. **Save all** puts every waiting reply into its own student's log in one press.
+  - **What is deleted stays deleted.** With sign in on, an entry, goal or draft deleted on one device no longer comes back from another. A backup can still bring it back.
+  - **Whose work it is.** The console believes Microsoft about who owns a shared file, not the name written inside it.
+  - **Boxes of its own.** The console asks "are you sure" in its own box, since a frame blocks the browser's.
+  - **A privacy page** (`privacy.html`), which Teams asks every app to have.
   - **Reset.** Students: Settings, Your data, **Reset my log** (clear the entries and keep the setup, or delete the log). Teachers: Inbox, Keep the console safe, **Reset the console** (clear students' work, or everything with the PIN). Both offer a backup first.
   - **Put right.** Two tabs of the Log, or of the console, no longer write over each other. A teacher's ask stays on Home after a refresh. A PIN still opens the log after the school email changes.
 - **6.2 From the staff Padlet.** Staff explored 6.1 on 16 November and said what they needed (see `BACKLOG.md`, section X).
@@ -257,6 +268,7 @@ python3 -m http.server 8000
 | `index.html` | Student app: page and styles for the four views, and the three scripts below |
 | `assets/core.js` | Shared engine: frameworks, competency lens, Beatty's statements (embedded), the evidence gate, securing and levels, built in coach, AI coach prompt and schema, link codec, migration |
 | `assets/m365.js`, `assets/cloud.js` | Version 6: school sign in (Microsoft's MSAL library in `assets/vendor/`, MIT licence) and OneDrive; the student's side of keeping the log in step and sharing. Off until `school/microsoft.json` has its IDs |
+| `assets/teams.js`, `teams/`, `privacy.html` | 6.5: the Log inside Teams (Microsoft's TeamsJS library in `assets/vendor/`, MIT licence); the two app packages and `build.py`; the request to ICT, `teams/REQUEST.md`; the privacy page |
 | `school/microsoft.json` | The school's Microsoft IDs for sign in. Empty: off |
 | `assets/store.js` | The storage and transport seam: browser storage, form submissions, links. Phase 2 swaps it for OneDrive |
 | `assets/app.js` | Student app: frame, Home, Competencies, journals, composer and claim, entries, sharing, settings, the Gemini coach |

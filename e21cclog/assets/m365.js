@@ -17,6 +17,9 @@
    signing in, with a redirect to the school's sign in page and back. Tokens stay in this
    browser. There is no server and no database: the files live in the students' OneDrive.
 
+   Inside Teams (6.5, assets/teams.js) the same library asks Teams for the sign in instead, so no page opens
+   and nobody types a password. Microsoft calls this nested app authentication.
+
    Tests set window.E21_TEST_AUTH = {account, token(), signIn(), signOut()} to stand in for
    Microsoft, and answer the Graph calls themselves.
    Classic script, no modules, no dependencies.
@@ -28,9 +31,10 @@ const M365 = (() => {
   /* What each side asks for. ICT grants these once for the whole school (admin consent). */
   const SCOPES = {student:['User.Read', 'Files.ReadWrite'], teacher:['User.Read', 'Files.ReadWrite.All']};
   const FROM_KEY = 'e21cclog.signinFrom';
-  let cfg = null, pca = null, account = null, initP = null, lastError = '';
+  let cfg = null, pca = null, account = null, initP = null, lastError = '', blocked = false;
   let role = /teacher\.html$/.test(location.pathname) ? 'teacher' : 'student';
   const test = () => window.E21_TEST_AUTH || null;
+  const inTeams = () => typeof InTeams !== 'undefined' && InTeams.on;
   const base = () => location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');   // …/e21cclog/
 
   async function loadConfig(){
@@ -58,6 +62,7 @@ const M365 = (() => {
       if (!ready()) return null;
       try{
         if (!window.msal) await loadScript(base() + 'assets/vendor/msal-browser.min.js');
+        if (inTeams()) return await initTeams();
         pca = new window.msal.PublicClientApplication({
           auth:{clientId:clientId(), authority:'https://login.microsoftonline.com/' + String(cfg.tenantId).trim(), redirectUri:redirectUri(), postLogoutRedirectUri:redirectUri()},
           cache:{cacheLocation:'localStorage'}
@@ -76,13 +81,32 @@ const M365 = (() => {
     })();
     return initP;
   }
+  /* Inside Teams: ask Teams who is signed in. Usually nothing shows. If Teams needs a tap first (a first use, or the
+     school asks for a second check), there is no account yet and signIn() opens Microsoft's own box. */
+  async function initTeams(){
+    const made = await window.msal.createNestablePublicClientApplication({auth:{clientId:clientId(), authority:'https://login.microsoftonline.com/' + String(cfg.tenantId).trim()}, cache:{cacheLocation:'localStorage'}});
+    if (!window.nestedAppAuthBridge){ blocked = true; lastError = 'This version of Teams cannot sign in to the Log. Update Teams, or use your browser.'; return null; }
+    pca = made;
+    try{ account = (await pca.acquireTokenSilent({scopes:SCOPES[role]})).account; lastError = ''; }
+    catch(e){ lastError = needsTap(e) ? '' : friendly(e); }
+    return account;
+  }
+  const needsTap = e => (window.msal && window.msal.InteractionRequiredAuthError && e instanceof window.msal.InteractionRequiredAuthError) || /interaction_required|login_required|consent_required|USER_INTERACTION/i.test(String((e && (e.errorCode || e.message)) || ''));
   function back(){ let to = '#/'; try{ to = sessionStorage.getItem(FROM_KEY) || to; sessionStorage.removeItem(FROM_KEY); }catch{} history.replaceState(null, '', location.pathname + location.search + to); }
-  function friendly(e){ const m = String((e && (e.errorMessage || e.message)) || e || ''); return /AADSTS65001|consent/i.test(m) ? 'The school has not yet approved the Log for sign in. Ask ICT to grant consent.' : /AADSTS50011|redirect/i.test(m) ? 'The Log’s address is not registered for sign in. Ask ICT to add it.' : m.slice(0, 200); }
+  function friendly(e){ const m = String((e && (e.errorMessage || e.message)) || e || ''); const c = String((e && e.errorCode) || '');
+    if (/user_cancel/i.test(c + m)) return 'Sign in was closed before it finished. Try again.';
+    if (/no_network/i.test(c + m)) return 'No connection right now. Try again in a moment.';
+    return /AADSTS65001|consent/i.test(m) ? 'The school has not yet approved the Log for sign in. Ask ICT to grant consent.' : /AADSTS50011|redirect/i.test(m) ? 'The Log’s address is not registered for sign in. Ask ICT to add it.' : m.slice(0, 200); }
   /* Microsoft's sign in page will not open inside a frame (as when Co-Cher shows the Log): sign in in its own tab.
      The account is then known to this browser, and the framed Log uses it after a reload. */
   const framed = () => { try{ return window.self !== window.top; }catch{ return true; } };
   async function signIn(){
     await init(); const t = test(); if (t) return t.signIn ? t.signIn() : null;
+    if (inTeams()){
+      if (!pca) throw new Error(lastError || 'School sign in is not set up yet.');
+      try{ account = (await pca.acquireTokenPopup({scopes:SCOPES[role]})).account; lastError = ''; }catch(e){ lastError = friendly(e); throw new Error(lastError); }
+      return account;
+    }
     if (framed()){ window.open(redirectUri() + (location.hash || ''), '_blank', 'noopener'); return; }
     if (!pca) throw new Error(lastError || 'School sign in is not set up yet.');
     try{ sessionStorage.setItem(FROM_KEY, location.hash && !responsePending() ? location.hash : '#/'); }catch{}
@@ -117,20 +141,24 @@ const M365 = (() => {
   /* Where a file is: in the signed in person's own OneDrive by path, or anywhere by drive and item id. */
   function own(rel){ const p = enc(folder() + '/' + rel); return {meta:`/me/drive/root:/${p}`, content:`/me/drive/root:/${p}:/content`}; }
   function item(driveId, id){ return {meta:`/drives/${encodeURIComponent(driveId)}/items/${encodeURIComponent(id)}`, content:`/drives/${encodeURIComponent(driveId)}/items/${encodeURIComponent(id)}/content`}; }
-  /* A JSON file and its version tag, or null when there is none yet. */
-  async function readJson(ref){
+  /* A JSON file and its version tag, or null when there is none yet. With the tag of the copy already read, an
+     unchanged file is not fetched again: {same:true}. */
+  async function readJson(ref, known){
     let meta; try{ meta = await graph(ref.meta); }catch(e){ if (e.status === 404) return null; throw e; }
+    if (known && meta.eTag === known) return {same:true, etag:known};
     const url = meta['@microsoft.graph.downloadUrl'];
     let text;
     if (url){ const r = await fetch(url); if (!r.ok) throw new Error(`OneDrive answered ${r.status}.`); text = await r.text(); }
     else text = await graph(ref.content);
     let data = null; try{ data = typeof text === 'string' ? JSON.parse(text) : text; }catch{ throw new Error('That file in OneDrive is not one the Log can read.'); }
-    return {data, etag:meta.eTag || '', id:meta.id, driveId:meta.parentReference && meta.parentReference.driveId};
+    const u = (meta.createdBy && meta.createdBy.user) || null;   // whose file it is, in Microsoft's own words
+    return {data, etag:meta.eTag || '', id:meta.id, driveId:meta.parentReference && meta.parentReference.driveId, by:u && u.email ? {name:u.displayName || '', email:String(u.email).toLowerCase()} : null};
   }
   /* Writes a JSON file. With an etag, only if nobody changed it since (else the error has status 412). */
   async function writeJson(ref, data, etag){
     const headers = {'Content-Type':'application/json'}; if (etag) headers['If-Match'] = etag;
-    const m = await graph(ref.content, {method:'PUT', headers, body:JSON.stringify(data)});
+    let m; try{ m = await graph(ref.content, {method:'PUT', headers, body:JSON.stringify(data)}); }
+    catch(e){ if (e.status === 404 && /^\/me\//.test(ref.content)) e.message = 'Your OneDrive is not ready yet. Open OneDrive once at office.com, then try again.'; throw e; }
     return {etag:m.eTag || '', id:m.id, driveId:m.parentReference && m.parentReference.driveId};
   }
   /* Lets one named person open one file: read, or write. Signing in is always needed; no email is sent. */
@@ -138,8 +166,18 @@ const M365 = (() => {
     return graph(`/me/drive/items/${encodeURIComponent(itemId)}/invite`, {method:'POST', body:{recipients:[{email}], roles:[write ? 'write' : 'read'], requireSignIn:true, sendInvitation:false}});
   }
   async function me(){ return graph('/me?$select=id,displayName,mail,userPrincipalName'); }
-  /* Files others have shared with the signed in person. Microsoft may retire this; callers cope without it. */
-  async function sharedWithMe(){ const r = await graph('/me/drive/sharedWithMe'); return (r && r.value) || []; }
+  /* Files with this name that the signed in person may open, wherever they are kept: Microsoft's search shows nobody a
+     file they cannot open. A new file takes a while to appear. (Microsoft retired its Shared with me list in 2026.) */
+  async function findFiles(name){
+    const out = []; const size = 200; const q = name.trim();
+    for (let from = 0, turn = 0; turn < 40; turn++){
+      const r = await graph('/search/query', {method:'POST', body:{requests:[{entityTypes:['driveItem'], query:{queryString:`("${q}" OR filename:"${q}") AND filetype:json`}, from, size}]}});
+      const c = ((((r && r.value) || [])[0] || {}).hitsContainers || [])[0] || {};
+      for (const h of c.hits || []){ const x = h.resource || {}; const driveId = x.parentReference && x.parentReference.driveId; if (x.id && driveId && String(x.name || '').startsWith(name)) out.push({id:x.id, driveId, name:x.name, at:Date.parse(x.lastModifiedDateTime) || 0}); }
+      from += (c.hits || []).length; if (!c.moreResultsAvailable || !(c.hits || []).length) break;   // Microsoft may hand over fewer than asked
+    }
+    return out;
+  }
   function who(){ const a = account; return a ? {name:a.name || '', email:String(a.username || '').toLowerCase()} : null; }
 
   // a reply from the sign in page is taken in at once, before the page reads its own address
@@ -147,6 +185,6 @@ const M365 = (() => {
   if (REPLY) init();
   /* Reads the school's file only: quick, and enough to know whether to offer sign in. */
   async function prepare(){ await loadConfig(); return enabled(); }
-  return {init, prepare, enabled, signIn, signOut, graph, readJson, writeJson, own, item, invite, me, sharedWithMe, who, folder, responsePending,
-    get account(){ return account; }, get lastError(){ return lastError; }, get role(){ return role; }, get wasReply(){ return REPLY; }, config:() => cfg, SCOPES};
+  return {init, prepare, enabled, signIn, signOut, graph, readJson, writeJson, own, item, invite, me, findFiles, who, folder, responsePending,
+    get account(){ return account; }, get lastError(){ return lastError; }, get blocked(){ return blocked; }, get role(){ return role; }, get wasReply(){ return REPLY; }, config:() => cfg, SCOPES};
 })();

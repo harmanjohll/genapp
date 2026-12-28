@@ -31,7 +31,7 @@ const LIM = 't:lim_mei@moe.edu.sg';
   /* ---- the student's tab ---- */
   const stu = await tab(BASE + 'index.html'); await stu.evaluate(x => localStorage.setItem('e21cclog', x), JSON.stringify(seed)); await stu.reload(); await sleep(900); await stay(stu);
   const go = async (h, p = stu) => { await p.evaluate(x => { location.hash = x; }, h); await sleep(500); };
-  check('the version is 6.4', (await stu.evaluate(() => VERSION_NO)) === '6.4');
+  check('the version is 6.5', (await stu.evaluate(() => VERSION_NO)) === '6.5');
 
   // 1. Share one entry: an email, from the student's own Gmail, with a copy to them
   await go('#/entry/c1'); await stu.click('#eShare'); await sleep(400); await stu.click('#dGo'); await sleep(600);
