@@ -464,7 +464,7 @@
     const io = new IntersectionObserver(es => es.forEach(e => {
       const el = e.target;
       if (el.classList.contains('gstats') && e.isIntersecting) el.querySelectorAll('[data-count]').forEach(b => {
-        const full = b.dataset.count, m = full.match(/\d[\d,]*(\.\d+)?/); if (!m || still) return (b.textContent = full);
+        const full = b.dataset.count, m = full.match(/\d[\d,]*(\.\d+)?/); if (!m || still || /\d[ap]m$/.test(full)) return (b.textContent = full);
         const end = parseFloat(m[0].replace(/,/g, '')), dec = (m[1] || '').length ? m[1].length - 1 : 0, t0 = performance.now();
         const tick = now => { const k = Math.min(1, (now - t0) / 1100), v = end * (1 - Math.pow(1 - k, 3)); b.textContent = full.replace(m[0], v.toFixed(dec)); if (k < 1) requestAnimationFrame(tick); else b.textContent = full; };
         requestAnimationFrame(tick); });

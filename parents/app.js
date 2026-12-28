@@ -511,7 +511,7 @@ function openLib(x) {
 const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), (g.lv && g.lv.length ? lvLabel(g.lv) : '') + (hasFilm(g) ? PLAY : ''));
 const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film:|howto:|habits\})/.test(l));
 const PLAY = '<i class="playtag"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>Film</i>';
-const tile = (tag, attrs, ico, title, sub, film) => `<${tag} class="gtile" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title}</b>${sub || film ? `<small>${sub || ''}${film ? PLAY : ''}</small>` : ''}</span></${tag}>`;
+const tile = (tag, attrs, ico, title, sub, film) => `<${tag} class="gtile" ${attrs}><span class="fi">${glyph(ico)}</span><span class="ft"><b>${title.replace(/ (\d)$/, '\u00a0$1')}</b>${sub || film ? `<small>${sub || ''}${film ? PLAY : ''}</small>` : ''}</span></${tag}>`;
 const guideTiles = () => `<div class="gtiles">${GUIDES().map(g => tile('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.short || g.title), (g.short || '').includes(lvLabel(g.lv)) ? '' : lvLabel(g.lv), hasFilm(g))).join('')}${withEmblem(tile('a', 'href="#heart"', 'bee', `${esc(FRAME)}, our theme`, '', false))}${LIB().map(x => tile('button', `data-act="openlib" data-v="${C.library.indexOf(x)}"`, KGL[x.kind], esc(x.short || x.title), '', false)).join('')}</div>`;
 const LVL = /^(?:G[123]\s*)+$/;
 function guideParts(g) {
@@ -524,7 +524,7 @@ function guideLines(lines) {
   const isRow = l => l.includes(' | ') && !/^\d+\.\s/.test(l);
   while (i < lines.length) {
     const l = lines[i];
-    if (/^=\s/.test(l)) out += `<div class="gstats" data-study>${take(/^=\s/).map((x, n) => { const [v, lab, ring] = x.slice(2).split(' | '); return `<div class="gstat" style="--i:${n}">${ring ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" style="--p:${+ring || 0}"/></svg>` : ''}<b data-count="${esc(v)}">${esc(v)}</b><span>${esc(lab || '')}</span></div>`; }).join('')}</div>`;
+    if (/^=\s/.test(l)) out += `<div class="gstats" data-study>${take(/^=\s/).map((x, n) => { const [v, lab, ring] = x.slice(2).split(' | '); return `<div class="gstat${/\d[ap]m$/.test(v) ? ' time' : v.length > 6 ? ' long' : ''}" style="--i:${n}">${ring ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" style="--p:${+ring || 0}"/></svg>` : ''}<b data-count="${esc(v)}">${esc(v)}</b><span>${esc(lab || '')}</span></div>`; }).join('')}</div>`;
     else if (/^\{[a-z]+(:[a-z0-9]+)?\}$/.test(l)) { i++; const [n, k] = l.slice(1, -1).split(':'); out += window.WG ? WG.html(n, k) : ''; }
     else if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
     else if (/^\*\s/.test(l)) out += `<ul class="gpoints">${take(/^\*\s/).map(x => `<li>${esc(x.slice(2))}</li>`).join('')}</ul>`;
@@ -554,7 +554,7 @@ function viewGuide() {
   const head = `<div class="pagehead rise">${backLink()}<h1>${esc(g.title)}</h1>${g.lv && g.lv.length ? `<p class="for">${lvLabel(g.lv)}</p>` : ''}${g.art && window.WG && !/^film:/.test(g.art) ? WG.art(g.art, g.artline) : ''}</div>${/^film:/.test(g.art || '') && window.WG ? WG.html('film', g.art.slice(5)) : ''}`;
   if (g.walk) {
     const n = parts.length, k = Math.max(0, Math.min(n - 1, S.gi)), p = parts[k];
-    return `<div class="wrap guide walk">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
+    return `<div class="wrap guide paged">${head}${intro && k === 0 ? `<div class="gintro rise" style="--i:1">${guideLines(intro.lines)}</div>` : ''}
       <div class="gbar" role="progressbar" aria-valuemin="1" aria-valuemax="${n}" aria-valuenow="${k + 1}" aria-label="Step ${k + 1} of ${n}">${parts.map((_, j) => `<button data-act="gi" data-v="${j}" class="${j < k ? 'past' : j === k ? 'now' : ''}" aria-label="Go to step ${j + 1}"></button>`).join('')}</div>
       <section class="card gsec gstage in" aria-live="polite"><div class="gnum"><b>${k + 1}</b><span>of ${n}</span></div><h2>${gico(p)}${esc(p.h)}</h2>${guideLines(p.lines)}</section>
       <div class="gnav">${k ? `<button class="btn" data-act="gi" data-v="${k - 1}">Back</button>` : '<span></span>'}${k < n - 1 ? `<button class="btn solid" data-act="gi" data-v="${k + 1}">Next: ${esc(parts[k + 1].h)}</button>` : `<a class="btn solid" href="#term">Done. Take me home</a>`}</div></div>`;
@@ -659,10 +659,9 @@ function crestWatch() {
 function watch() {
   const els = $$('[data-study]'); if (!els.length) return;
   if (!('IntersectionObserver' in window)) return els.forEach(e => e.classList.add('in'));
-  // On a guide, a diagram plays when it is reached and plays again when it is come back to. Elsewhere, once.
+  // Each part appears once, when it is reached, and then stays: a quick scroll never meets an empty card.
   if (watch.io) watch.io.disconnect();
-  const io = watch.io = new IntersectionObserver(es => es.forEach(e => { const again = e.target.closest('.guide') && !e.target.classList.contains('gsec');
-    if (e.isIntersecting) { e.target.classList.add('in'); if (!again) io.unobserve(e.target); } else if (again && !e.rootBounds) return; else if (again) e.target.classList.remove('in'); }), { rootMargin: '-10% 0px -14% 0px', threshold: 0 });
+  const io = watch.io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px 12% 0px', threshold: 0 });
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
 /* Where the parent has been in this visit, and how each page was left: how far down, and what was open. */
