@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.31",
+  "build": "1.32",
   "updated": "2026-12-28",
   "theme": [
    "Deepening Connections",
@@ -1636,7 +1636,7 @@
    "id": "calendar",
    "q": "Put the school's dates in my phone's calendar",
    "where": "Calendar, on this site",
-   "a": "The key dates then sit in your own calendar, and update themselves when the school adds or changes a date. If your phone does not offer to add the calendar, tap Download a copy instead; it saves the dates once and does not update.",
+   "a": "The key dates then sit in your own calendar. When we change a date, your calendar usually catches up within a day or so. For any change close to the day, we will write to you on Parents Gateway. If your phone does not offer to add the calendar, tap Download a copy instead; it saves the dates once and does not update.",
    "keys": "calendar subscribe dates phone google apple outlook ics reminders key dates",
    "steps": [
     "This site | Open Calendar | Open Calendar on this site.",
@@ -1644,7 +1644,7 @@
     "This site | Tap Add to my phone's calendar | Tap Add to my phone's calendar.",
     "Your phone | Agree to add it | Your phone asks to add the calendar. Agree."
    ],
-   "done": "The key dates now keep themselves up to date in your calendar.",
+   "done": "The key dates are now in your calendar. Later changes usually follow within a day or so.",
    "video": "media/films/calendar.mp4",
    "g": "Talking with the school"
   },

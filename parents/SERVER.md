@@ -8,8 +8,8 @@
 | Published content and its last 40 versions | So school leaders publish from the Studio and can bring a version back |
 | Updates, with status and author | Leaders publish; PSG and alumni contributors submit for approval |
 | Staff accounts: a name, a role, and a keyed hash of their Singpass identifier (or a hashed password where Singpass is not set up) | Sign in for the Studio |
-| Parent accounts: a keyed hash of the Singpass identifier, with levels, ticks and saved dates | So a parent's choices follow them between devices |
-| Sync codes, each with a parent's levels, ticks and saved dates | Lets a family carry choices between phones. The code is the only key; there is no name, email or phone number |
+| Parent accounts: a keyed hash of the Singpass identifier, with levels and ticks | So a parent's choices follow them between devices |
+| Sync codes, each with a parent's levels and ticks | Lets a family carry choices between phones. The code is the only key; there is no name, email or phone number |
 | Counts: daily opens, ticks per notice, usefulness responses and short comments | Anonymous signals for the leadership team |
 | An activity log of Studio actions | Accountability among staff |
 
