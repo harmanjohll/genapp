@@ -36,6 +36,12 @@ What the build assumes, all of it open to change (most of it in Settings):
 * HBL days, Mass Run, Awards Day, Sports Carnival and National Day celebrations are closed. Unity Camp, health screening, NRIC registration, ITE visits, PTM and engagement sessions are open but avoided.
 * Term 3 uses the Semester 1 timetable until the Semester 2 one arrives, so Term 3 bookings are provisional.
 
+Ease of use, reworked the same day after an audit Harman asked for:
+
+* An IP Head now starts from their own subjects, not from a cohort, and sees only what is theirs to do.
+* Students are referred to by class and index (Harman's choice). Names are optional. The list stays with the exam admin; IP Heads see only how many students are affected, which Harman agreed.
+* Harman's plan for the live version is a small backend holding masked data. The proposal is combinations with counts, not a row for each student, together with the live bookings, a sign in and a change log. Whether MOE's data rules allow this outside the school's Microsoft space is still open.
+
 Not built yet: prelims on the SEC model, entry proofs, sign in, a live shared plan, make up papers, access arrangements.
 
 ## 2. The brief, as Harman stated it

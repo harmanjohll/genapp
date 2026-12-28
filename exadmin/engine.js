@@ -220,6 +220,11 @@ export function draft(W, sets, bookings, c, term, { tries = 24, budget = 1500, r
   return win || { made: [], missed: [] };
 }
 
+/** Two bookings for one paper: the same cohort, subject and term, unless each names its own lessons (Social Studies and an elective, say). */
+export const samePaper = (a, b) => a.type === 'written' && b.type === 'written' && a.c === b.c && a.s === b.s && a.term === b.term && (!a.part || !b.part || a.part === b.part);
+/** Papers booked more than once, as happens when two people's files are put together. */
+export const twice = bookings => bookings.flatMap((a, i) => bookings.slice(i + 1).filter(b => samePaper(a, b)).map(b => [a, b]));
+
 /** After any change: each set of students over a cap, with the day or week and what they sit. */
 export function breaches(W, sets, bookings) {
   const out = [];
