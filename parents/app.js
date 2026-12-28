@@ -44,14 +44,13 @@ const okDay = s => /^\d{4}-\d\d-\d\d$/.test(s || '');
 const fresh = d => okDay(d) && d >= visit.prev && D(d) <= today;
 /* An item may carry a first day (from) and a last day (until). Outside them it is not shown. */
 const inWin = x => (!okDay(x.from) || D(x.from) <= today) && (!okDay(x.until) || D(x.until) >= today);
-const evKey = e => e.d + '|' + e.t;
 const api = (r, body) => fetch('api/?r=' + r, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': AUTH.csrf || '' }, body: JSON.stringify(body) } : { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.error || 'Something went wrong. Please try again.'); return j; });
 /* What a device or the server hands back is shaped before it is trusted or drawn. */
 const shape = { levels: v => [...new Set((Array.isArray(v) ? v : []).map(Number).filter(n => Number.isInteger(n) && n >= 1 && n <= 5).flatMap(n => n > 3 ? [4, 5] : [n]))].sort(), set: v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, list: v => (Array.isArray(v) ? v : []).filter(x => typeof x === 'string') };
 const S = {
   view: 'term', term: 1, levels: shape.levels(store.get('levels', [])), done: shape.set(store.get('done', {})),
   cats: [], mon: -1, whole: false, day: '', heart: 'H', q: '', vg: 'all', guide: '', gi: 0, gl: '', qi: 0,
-  saved: shape.list(store.get('saved', [])), hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
+  hidden: shape.list(store.get('hidden', [])), pulsed: shape.set(store.get('pulsed', {})), code: store.get('code', ''), anon: store.get('anon', '')
 };
 S.stillEmblem = reduce;
 let timers = [], raf = 0;
@@ -233,8 +232,8 @@ function evRow(ev, nextId) {
   const [k, label] = rel(ev), a = D(ev.d), b = evEnd(ev), single = +a === +b;
   const tile = `<b>${a.getDate()}</b><span>${MON[a.getMonth()]} · ${DAY[a.getDay()].slice(0, 3)}</span>`;
   const cls = k === 'past' ? 'past' : k === 'live' ? 'live' : ev === nextId ? 'next' : '';
-  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}" ${planOpen(ev) ? 'open' : ''}><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}${ev.tbc ? ' <i class="tbc">(TBC)</i>' : ''}${ev.foot ? '<sup aria-label="see the footnote">*</sup>' : ''}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}${ev.tm ? `<span class="rg">${clock(ev.tm)}${ev.te ? ' to ' + clock(ev.te) : ''}</span>` : ''}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${S.saved.includes(evKey(ev)) ? '<i class="star" aria-label="Saved">★</i> ' : ''}${k === 'past' ? '' : label}</span></summary>
-    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p>${ev.plan ? planHtml(ev) : ''}<button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button> <button class="btn ${S.saved.includes(evKey(ev)) ? 'solid' : ''}" data-act="save" data-v="${C.events.indexOf(ev)}" aria-pressed="${S.saved.includes(evKey(ev))}">★ ${S.saved.includes(evKey(ev)) ? 'Saved' : 'Save'}</button></div></details>`;
+  return `<details class="ev c-${ev.c} ${cls}" data-ev="${C.events.indexOf(ev)}" data-k="ev${C.events.indexOf(ev)}" ${planOpen(ev) ? 'open' : ''}><summary><div class="tile">${tile}</div><div><h3>${S.q ? hl(ev.t) : esc(ev.t)}${ev.tbc ? ' <i class="tbc">(TBC)</i>' : ''}${ev.foot ? '<sup aria-label="see the footnote">*</sup>' : ''}</h3><div class="meta">${single ? '' : `<span class="rg">${range(ev)}</span>`}${ev.tm ? `<span class="rg">${clock(ev.tm)}${ev.te ? ' to ' + clock(ev.te) : ''}</span>` : ''}<span class="c">${glyph(CICO[ev.c])}${CATS[ev.c]}</span>${ev.lv ? `<span>${lvLabel(ev.lv)}</span>` : ''}</div></div><span class="when">${k === 'past' ? '' : label}</span></summary>
+    <div class="body"><p><b>${range(ev, 1)} ${C.meta.year}.</b> ${ev.n ? (S.q ? hl(ev.n) : esc(ev.n)) : ''}</p>${ev.plan ? planHtml(ev) : ''}<button class="btn" data-act="cal" data-v="${C.events.indexOf(ev)}">${ICON.cal}Add to my calendar</button><p class="cpy">This adds a copy, which does not follow later changes.</p></div></details>`;
 }
 const nextEv = () => C.events.filter(e => lvOk(e.lv) && D(e.d) > today).sort((x, y) => D(x.d) - D(y.d))[0];
 const byDay = (x, y) => D(x.d) - D(y.d) || evEnd(x) - evEnd(y);
@@ -243,8 +242,8 @@ function evRows(list, plain) {
   for (const e of list) { const mm = D(e.d).getMonth(); if (mm !== m && !plain) { m = mm; out += `<div class="month">${MONTH[m]}</div>`; } out += evRow(e, next); }
   return out;
 }
-/* The filters: any number of kinds together, within the levels chosen. Dates a parent saved show whatever the level. */
-const picked = e => S.cats.includes('saved') && S.saved.includes(evKey(e)) || lvOk(e.lv) && (!S.cats.length || S.cats.includes(e.c));
+/* The filters: any number of kinds together, within the levels chosen. */
+const picked = e => lvOk(e.lv) && (!S.cats.length || S.cats.includes(e.c));
 /* On the home page: what is next, with the rest of the term folded away. The Calendar has every date. */
 function termDates(t) {
   const list = C.events.filter(e => termOf(e) === t && lvOk(e.lv)).sort(byDay), gone = list.filter(e => evEnd(e) < today), ahead = list.filter(e => evEnd(e) >= today);
@@ -254,9 +253,9 @@ function termDates(t) {
   return evRows(top) + (rest.length ? fold('later' + t.id, 'calendar', 'Later this term', `${rest.length} more dates`, evRows(rest), { cls: 'plain' }) : '') + (gone.length ? fold('gone' + t.id, 'clock', 'Earlier this term', `${gone.length} ${gone.length === 1 ? 'date' : 'dates'}`, evRows(gone), { cls: 'plain' }) : '') + feet(list);
 }
 function catChips(evs) {
-  const n = c => evs.filter(e => e.c === c && lvOk(e.lv)).length, mine = evs.filter(e => S.saved.includes(evKey(e))).length;
-  const list = [['all', 'Everything', 0], ...(mine ? [['saved', 'My dates', mine]] : []), ...Object.keys(CATS).filter(c => n(c) || S.cats.includes(c)).map(c => [c, CATS[c], n(c)])];
-  return `<div class="chips kinds" role="group" aria-label="Show these dates">${list.map(([v, l, k]) => `<button class="chip c-${v}" data-act="cat" data-v="${v}" aria-pressed="${v === 'all' ? !S.cats.length : S.cats.includes(v)}">${CICO[v] ? glyph(CICO[v]) : v === 'saved' ? '<span class="star" aria-hidden="true">★ </span>' : ''}<span>${l}</span>${k ? ` <small>${k}</small>` : ''}</button>`).join('')}</div>`;
+  const n = c => evs.filter(e => e.c === c && lvOk(e.lv)).length;
+  const list = [['all', 'Everything', 0], ...Object.keys(CATS).filter(c => n(c) || S.cats.includes(c)).map(c => [c, CATS[c], n(c)])];
+  return `<div class="chips kinds" role="group" aria-label="Show these dates">${list.map(([v, l, k]) => `<button class="chip c-${v}" data-act="cat" data-v="${v}" aria-pressed="${v === 'all' ? !S.cats.length : S.cats.includes(v)}">${CICO[v] ? glyph(CICO[v]) : ''}<span>${l}</span>${k ? ` <small>${k}</small>` : ''}</button>`).join('')}</div>`;
 }
 
 /* updates from the school and our community */
@@ -266,7 +265,7 @@ const ago = at => { const n = days(new Date(Date.parse(at)), new Date()); return
 /* Singpass, offered on the open page: never a wall, always a choice */
 function spInvite() {
   if (!API || !AUTH.singpass || AUTH.in || store.get('nosp', false)) return '';
-  return `<section class="sec"><div class="card spcard"><div><h3>Keep your dates on every device</h3><p>Log in with Singpass and your levels, ticks and saved dates follow you. We do not receive your NRIC, your name or your contact details.</p></div><div class="spbtns"><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button><button class="linkbtn" data-act="nosp">Not now</button></div></div></section>`;
+  return `<section class="sec"><div class="card spcard"><div><h3>Keep your choices on every device</h3><p>Log in with Singpass and your levels and ticks follow you. We do not receive your NRIC, your name or your contact details.</p></div><div class="spbtns"><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button><button class="linkbtn" data-act="nosp">Not now</button></div></div></section>`;
 }
 function banner() {
   const u = U.find(x => x.urgent && lvOk(x.levels) && !S.hidden.includes(x.id)); if (!u) return '';
@@ -351,7 +350,7 @@ const calBtns = () => ANDROID && (!API || AUTH.access === 'open') ? `<button cla
   : (S.levels.length ? S.levels.filter(n => n < 5) : [0]).map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Add to my phone's calendar${n ? ' (Sec ' + L45(n) + ')' : ''}</a>`).join(' ');
 function calCard() {
   const b = calBtns();
-  return `<div class="card calsub"><div>${b}</div><p>${b ? 'Add it once, and your calendar follows ours.' : 'Save the dates to your own calendar.'} <button class="linkbtn" data-act="calall">Download a copy instead</button></p></div>`;
+  return `<div class="card calsub"><div>${b}</div><p>${b ? 'Add it once. When we change a date, your calendar usually catches up within a day or so. For any change close to the day, we will write to you on Parents Gateway.' : 'Save the dates to your own calendar.'} <button class="linkbtn" data-act="calall">Download a copy instead</button></p></div>`;
 }
 
 /* The calendar opens on one month: a grid that shows which days carry something, and that month's dates beside it.
@@ -576,18 +575,18 @@ async function pushOff() { try { const reg = await navigator.serviceWorker.ready
 const calUrl = () => 'webcal://' + location.host + location.pathname.replace(/[^/]*$/, '') + 'api/calendar.php' + (S.levels.length ? '?lv=' + S.levels.join(',') : '');
 
 /* ---------- my space: what this device remembers, and carrying it to another ---------- */
-const snapshot = () => ({ levels: S.levels, done: S.done, saved: S.saved, hidden: S.hidden, pulsed: S.pulsed, anon: S.anon, big: document.documentElement.classList.contains('big') });
+const snapshot = () => ({ levels: S.levels, done: S.done, hidden: S.hidden, pulsed: S.pulsed, anon: S.anon, big: document.documentElement.classList.contains('big') });
 let pushT;
 function persist() {
-  const st = snapshot(); for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon', 'big']) store.set(k, st[k]);
+  const st = snapshot(); for (const k of ['levels', 'done', 'hidden', 'pulsed', 'anon', 'big']) store.set(k, st[k]);
   store.set('t', Date.now());
   if (API && AUTH.in) { clearTimeout(pushT); pushT = setTimeout(() => api('parent.save', { state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
   else if (API && S.code) { clearTimeout(pushT); pushT = setTimeout(() => api('sync.save', { code: S.code, state: { ...st, t: Date.now() } }).catch(() => {}), 900); }
 }
 function adopt(st) {
-  if (!st) return; S.levels = shape.levels(st.levels); S.done = shape.set(st.done); S.saved = shape.list(st.saved); S.hidden = shape.list(st.hidden); S.pulsed = shape.set(st.pulsed); if (typeof st.anon === 'string' && st.anon) S.anon = st.anon;
+  if (!st) return; S.levels = shape.levels(st.levels); S.done = shape.set(st.done); S.hidden = shape.list(st.hidden); S.pulsed = shape.set(st.pulsed); if (typeof st.anon === 'string' && st.anon) S.anon = st.anon;
   document.documentElement.classList.toggle('big', !!st.big);
-  for (const k of ['levels', 'done', 'saved', 'hidden', 'pulsed', 'anon']) store.set(k, S[k]); store.set('big', !!st.big); store.set('t', st.t || Date.now());
+  for (const k of ['levels', 'done', 'hidden', 'pulsed', 'anon']) store.set(k, S[k]); store.set('big', !!st.big); store.set('t', st.t || Date.now());
 }
 const swRow = (act, title, note, on) => `<button class="srow" role="switch" aria-checked="${on}" data-act="${act}"><b>${title}</b><small>${note}</small><i aria-hidden="true"></i></button>`;
 const ONHOME = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -601,8 +600,8 @@ function homeHow() {
 }
 function calHow() {
   const ns = S.levels.length ? S.levels.filter(n => n < 5) : [0], of = n => n ? ` (Sec ${L45(n)})` : '';
-  const sub = `<p>Add it once. When we add or change a date, your calendar follows.</p>${ns.map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Follow our dates${of(n)}</a>`).join('')}`;
-  const and = `<p>Google Calendar follows our dates once this is set up on a computer. Your phone then shows them too.</p><ol class="how"><li>Copy the link here, and send it to yourself.</li><li>On a computer, open calendar.google.com. Beside Other calendars, choose the plus sign, then From URL.</li><li>Paste the link, and choose Add calendar.</li></ol>${ns.map(n => `<button class="btn solid" data-act="callink" data-v="${n}">Copy the link${of(n)}</button>`).join('')}<p>No computer? <button class="linkbtn" data-act="calall">Download the dates</button> instead. A downloaded copy does not follow later changes.</p>`;
+  const sub = `<p>Add it once. When we change a date, your calendar usually catches up within a day or so. For any change close to the day, we will write to you on Parents Gateway.</p>${ns.map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Follow our dates${of(n)}</a>`).join('')}`;
+  const and = `<p>Google Calendar follows our dates once this is set up on a computer. Your phone then shows them too. When we change a date, your calendar usually catches up within a day or so. For any change close to the day, we will write to you on Parents Gateway.</p><ol class="how"><li>Copy the link here, and send it to yourself.</li><li>On a computer, open calendar.google.com. Beside Other calendars, choose the plus sign, then From URL.</li><li>Paste the link, and choose Add calendar.</li></ol>${ns.map(n => `<button class="btn solid" data-act="callink" data-v="${n}">Copy the link${of(n)}</button>`).join('')}<p>No computer? <button class="linkbtn" data-act="calall">Download the dates</button> instead. A downloaded copy does not follow later changes.</p>`;
   return ANDROID ? and : IOS ? sub : `<h3>${mark("apple")}iPhone, iPad or Mac</h3>${sub}<h3>${mark("android")}Android</h3>${and}`;
 }
 function sheet() {
@@ -618,14 +617,14 @@ function sheetHtml() {
     ${swRow('motion', 'Movement', 'Films and diagrams play by themselves. When off, a film waits for you to press play.', !reduce)}
     ${C ? `<div class="row"><b>How this works</b><p>Four stops, in under a minute.</p><div><button class="btn solid" data-act="walk">Show me around</button></div></div>` : ''}
     ${C ? `<div class="row"><b>Keep this close</b>${ONHOME() ? '' : fold('homehow', 'home', 'Put it on my Home Screen', '', homeHow(), { cls: 'plain' })}${API && AUTH.access !== 'open' ? '' : fold('calhow', 'calendar', "Follow our dates in my phone's calendar", '', calHow(), { cls: 'plain' })}</div>` : ''}
-    <div class="row"><b>Kept so far</b><p>${S.saved.length} saved ${S.saved.length === 1 ? 'date' : 'dates'} · ${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
+    <div class="row"><b>Kept so far</b><p>${n} ${n === 1 ? 'tick' : 'ticks'}</p></div>
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this site to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
-      : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button></div>`}</div>` : ''}
+      : `<p>Sign in to keep your levels and ticks on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button></div>`}</div>` : ''}
     ${API && !AUTH.singpass ? `<div class="row"><b>Use this on another phone</b>${S.code
       ? `<p>Your code. Enter it on the other device, under My space.</p><output class="code">${esc(S.code)}</output><div><button class="btn" data-act="copycode">Copy code</button> <button class="linkbtn" data-act="unlink">Stop sharing from this device</button></div>`
-      : `<p>Create a code to carry your levels, ticks and saved dates to another phone, or to share them with your spouse. The code holds only those choices.</p><div><button class="btn solid" data-act="newcode">Create my code</button></div>
+      : `<p>Create a code to carry your levels and ticks to another phone, or to share them with your spouse. The code holds only those choices.</p><div><button class="btn solid" data-act="newcode">Create my code</button></div>
          <form data-codeform><label for="codein">I already have a code</label><div class="codein"><input id="codein" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-word-12345"><button class="btn">Use it</button></div><p class="err" role="alert"></p></form>`}</div>` : ''}
     <div class="row"><button class="linkbtn" data-act="forget">Clear everything this device remembers</button></div>`;
 }
@@ -665,10 +664,11 @@ function watch() {
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(e => io.observe(e))));
 }
 /* Where the parent has been in this visit, and how each page was left: how far down, and what was open. */
-let trail = [], here = null, tapped = 0, returning = false; const left = {};
+let ready = false, trail = [], here = null, tapped = 0, returning = false; const left = {};
 addEventListener('click', () => { tapped = Date.now(); }, true);
 addEventListener('scroll', () => { if (here !== null && here === (location.hash || '#term')) (left[here] = left[here] || {}).y = scrollY; }, { passive: true });
 function route() {
+  if (!ready) return;   // a tab tapped before the year has loaded: start() opens it once it has
   const now = location.hash || '#term', moved = here !== null && here !== now, onward = !returning && Date.now() - tapped < 1500; returning = false; tapped = 0;
   if (moved && $('#me').open) $('#me').close();
   if (moved) {
@@ -720,7 +720,6 @@ const ACT = {
   openletter(v) { const x = (C.letters || [])[+v], src = x && safeSrc(x.src); if (src) openLib({ kind: srcKind(src), src, title: x.title }); },
   openact(v, el) { const o = el.closest('.act').classList.toggle('open'); el.setAttribute('aria-expanded', o); },
   textsize() { const b = document.documentElement.classList.toggle('big'); persist(); toast(b ? 'Larger text' : 'Standard text'); if ($('#me').open) sheet(); },
-  save(v) { const k = evKey(C.events[+v]); S.saved = S.saved.includes(k) ? S.saved.filter(x => x !== k) : [...S.saved, k]; persist(); if (!S.saved.length) S.cats = S.cats.filter(x => x !== 'saved'); render(false); const row = $(`[data-ev="${v}"]`); if (row) row.open = true; toast(S.saved.includes(k) ? 'Saved to my dates' : 'Removed from my dates'); },
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
   openlib(v) { openLib(C.library[+v]); },
@@ -860,7 +859,7 @@ async function start() {
   if (!S.anon) { S.anon = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); store.set('anon', S.anon); }
   if (API && S.code) { try { const r = await api('sync&code=' + encodeURIComponent(S.code)); if ((r.state.t || 0) > store.get('t', 0)) adopt(r.state); } catch (e) { if (/could not find/.test(e.message)) { S.code = ''; store.set('code', ''); } } }
   if (posts().some(p => p.fresh) && store.get('lseen', '') !== nowIso) $('.tabs [data-tab=letters]').classList.add('dot');
-  route(); try { if (sessionStorage.getItem('bps.sheet')) { sessionStorage.removeItem('bps.sheet'); ACT.me(); const b = $('#me [data-act=motion]'); if (b) b.focus(); } } catch {}
+  ready = true; route(); try { if (sessionStorage.getItem('bps.sheet')) { sessionStorage.removeItem('bps.sheet'); ACT.me(); const b = $('#me [data-act=motion]'); if (b) b.focus(); } } catch {}
   if ('serviceWorker' in navigator && !P.has('draft') && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
 }
 start();
