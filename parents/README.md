@@ -36,7 +36,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 - `node parents/tools/films.mjs` records every film and how to film into `media/films/` as MP4s with posters, through `film.html`, and lists them in `films.json`; the player then offers each as a video to save or to attach to a Parents Gateway post. Run it again after changing a film or a task's steps (`node parents/tools/films.mjs day pg` for just those). It needs Playwright and ffmpeg.
 - After any change to the dates, run `node parents/tools/calendar.mjs`. The check fails if the calendar files are out of date.
 - Time: a letter shows from its date (or `from`), stays on the home page for 45 days (or to `until`), and is always kept under Letters. A library item or guide with `from` or `until` shows only between them. A term's message from the Principal shows once the term begins. Everything is in the public file, so nothing confidential goes in ahead of its day.
-- Run `node parents/tools/check.mjs` before every push. It must say PASS. If the server changed, also run `bash parents/tools/api-test.sh`.
+- Run `node parents/tools/check.mjs` before every push. It must say PASS. After any change to layout, also run `node parents/tools/layout.cjs`, which opens every page at phone, tablet and desktop sizes and must say PASS. If the server changed, also run `bash parents/tools/api-test.sh`.
 - The page must keep working with no server (GitHub Pages serves it that way): every server feature hides itself when `api/` does not answer.
 - The server stores nothing that identifies a parent: no NRIC, no name, no contact. A Singpass login is kept only as a keyed hash. Keep it so.
 - If sign in changed, also run the Singpass journey (`tools/singpass-test.mjs`, steps in `SERVER.md`).
@@ -63,6 +63,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.31 | 28 December 2026 | Starting Sec 1 can be stepped through again: its page shared a name with the walkthrough, which had left it floating since build 1.23. Phone layout tightened throughout: long buttons wrap, opening times fit their boxes, map names stay apart, guide cards no longer sit empty on a quick scroll, and the date buttons sit side by side. The slides viewer hides keyboard hints on a phone. New check: tools/layout.cjs. |
 | 1.30 | 28 December 2026 | The official icons wherever another service is named: Parents Gateway, Singpass, Facebook, Instagram, LinkedIn, iPhone and Android, on the pages, in the films and in their saved videos |
 | 1.29 | 28 December 2026 | Search finds more everyday words: unwell, fever, flu, lunch, recess, bursary, MRT and shoes |
 | 1.28 | 28 December 2026 | The first assembly slides show now, without waiting for 5 January. One line of the Term 1 message reworded |
