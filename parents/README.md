@@ -62,6 +62,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.27 | 28 December 2026 | Term 1 message: parents share how they helped someone, as well as how they were helped; the paragraph about this site is out |
 | 1.26 | 28 December 2026 | The Term 1 message from the Principal now carries the first assembly talk: ordinary moments, then Know, Grow and Sow under Root |
 | 1.25 | 28 December 2026 | New first assembly slides: a story of five ordinary moments, leading into Root. Each click brings the next cue; N shows the cues, S the spare slides. The link to them appears from 5 January, the day after the talk. Root's Know, Grow and Sow lines on the theme page now match the principal's own words |
 | 1.24 | 24 December 2026 | Dark mode, in My settings: Light, Dark or Match my phone; everyone starts on Light. Colours in `app.css` now go by role: `--nt` text, `--nb` border, `--navy` buttons and marks, `--deep` large panels, `--card` surfaces, `--y1` to `--y4` notes. The dark set is at the end of the file. Use the roles, never a plain white or navy, and a new part works in both. Films and drawings keep their own light paper. Printing is always light. The crest is the clean, complete one from BTYXPERIENCE |
