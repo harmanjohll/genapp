@@ -306,7 +306,7 @@
     if (t.done) st.push({ w: '', d: 'Done', cap: t.done, end: true });
     const n = st.length;
     return { title: t.q, how: true, steps: st.map(x => ({ cap: x.cap })),
-      set: () => st.map((x, k) => actor('h' + k, 'fa fcard' + (x.end ? ' end' : ''), `${x.end ? '<i class="fnum">&#10003;</i>' : `<i class="fnum">${k + 1}</i>`}${x.w ? `<em>${E(x.w)}</em>` : ''}<b>${E(x.d)}</b>`)).join('')
+      set: () => st.map((x, k) => actor('h' + k, 'fa fcard' + (x.end ? ' end' : ''), `${x.end ? '<i class="fnum">&#10003;</i>' : `<i class="fnum">${k + 1}</i>`}${x.w ? `<em>${x.w === 'Parents Gateway' || x.w === 'Singpass' ? `<img src="assets/${x.w === 'Singpass' ? 'singpass' : 'pg'}.png" alt="">` : ''}${E(x.w)}</em>` : ''}<b>${E(x.d)}</b>`)).join('')
         + '<div class="ftrack"></div>' + st.map((x, k) => actor('t' + k, 'fa fstop', '', `left:${trackX(k, n)}%;top:88%`)).join('') + actor('mk', 'fa fme'),
       pos: sc => { const m = {}; st.forEach((_, k) => { const dl = k - sc; m['h' + k] = { x: 50 + dl * 66, y: 43, o: Math.abs(dl) > 1 ? 0 : dl ? .45 : 1, c: dl ? '' : 'on' }; m['t' + k] = { c: k <= sc ? 'lit' : '' }; }); m.mk = { x: trackX(sc, n), y: 88 }; return m; } };
   }
