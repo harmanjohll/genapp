@@ -10,3 +10,4 @@
 - `README.md` at the root lists every app and its address. Folders are live addresses: do not move or rename one without leaving a page that forwards.
 - The leaders' course on AI (working title AI and Leadership 201) lives in `201/`. Read `201/CLAUDE.md` and `201/HANDOFF.md` first. It is separate from every other app. Its checks: `node 201/tools/check.mjs`.
 - Beatty for Parents (first called the Parents' Space) lives in `parents/`. Read `parents/README.md` first. It is separate from every other app. Its checks: `node parents/tools/check.mjs`.
+- Exam Admin lives in `exadmin/`. Read `exadmin/README.md` and `exadmin/HANDOFF.md` first. Its school dates are made from `parents/content/2027.json`: when that file changes, run `node exadmin/tools/calendar.mjs`. Never commit student data. Its checks: `node exadmin/tools/check.mjs`.
