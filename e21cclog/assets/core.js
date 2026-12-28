@@ -931,7 +931,7 @@ function smartCheck(g){
 }
 
 /* The version: one number, shown on the badge, at the bottom of every page and in Settings, About. Raise it with each release. */
-const VERSION_NO = '6.2';
+const VERSION_NO = '6.3';
 const SITE_MARK = 'v' + VERSION_NO;   // the address (e21cclog/) never changes
 /* ---------- D2: the day a plan names ----------
    planDue('Practise on Thursday after CCA', written) gives the local start of that Thursday, or null when the plan
@@ -995,7 +995,8 @@ function icsWeekly({day, time, url, now = Date.now(), uid}){
   return lines.map(icsFold).join('\r\n') + '\r\n';
 }
 
-const APP_VERSION = {label:'Version ' + VERSION_NO, no:VERSION_NO, date:'November 2026', notes:[
+const APP_VERSION = {label:'Version ' + VERSION_NO, no:VERSION_NO, date:'December 2026', notes:[
+  'Send your work to a teacher by email, with a copy to you. A reply, or an old entry, comes back in from an email you paste. Reset my log, in Settings',
   'From your teachers’ feedback: a Start here card on Home, and your teacher can ask for an entry with one link',
   'GROW in all four parts, or in two or more of them. An entry needs real answers before it can be logged',
   'My growth story: what your teachers affirmed, with your own words, ready to print or save',
@@ -1240,6 +1241,19 @@ async function unpackCDL(text){
     bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
   }
   return {kind:m[2], data:JSON.parse(new TextDecoder().decode(bytes))};
+}
+/* 6.3: every payload in a piece of text, such as a whole email, a thread, or several emails pasted one after another.
+   Mail may show a link twice, once cut short, so a payload that only begins a longer one is dropped. */
+function cdlTokens(text){
+  const all = [...new Set(String(text || '').match(/CDL[01]\.[a-z]\.[A-Za-z0-9_-]+/g) || [])];
+  return all.filter(t => !all.some(u => u !== t && u.startsWith(t)));
+}
+/* 6.3: an email saved as a file. Mail wraps a long line with "=" at its end, or packs the words in base64; a link
+   comes out of either whole. Only the codes that can fall inside a link are undone ("=CD" is the start of a link). */
+function emailFileText(raw){
+  const t = String(raw || ''); const unwrapped = t.replace(/=\r?\n/g, '').replace(/=(3D|2E|2D|5F)/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+  const packed = [...t.matchAll(/Content-Transfer-Encoding:\s*base64[\s\S]*?\r?\n\r?\n([A-Za-z0-9+/=\r\n]+)/gi)].map(m => { try{ return atob(m[1].replace(/\s+/g, '')); }catch{ return ''; } });
+  return [unwrapped, ...packed].join('\n');
 }
 /* Split a payload into pieces of at most n characters for form answers. */
 function splitCDL(payload, n){ const out = [payload.slice(0, n)]; let i = n, k = 2; while (i < payload.length){ const room = n - (String(k).length + 2); out.push(`~${k}.` + payload.slice(i, i + room)); i += room; k++; } return out; }
@@ -1624,8 +1638,9 @@ function migrateProfile(p){
 function migrateDb(d){
   d = d && typeof d === 'object' ? d : {};
   const out = {schemaVersion:2, profiles:d.profiles || {}, current:d.current || null, groups:d.groups || {}, statementSets:d.statementSets || {}};
-  // kept as they are: whether the browser agreed to keep the log, entries brought across from an older version, and the school staff list
-  for (const k of ['persist', 'broughtAcross', 'staff']) if (d[k] !== undefined) out[k] = d[k];
+  // kept as they are: whether the browser agreed to keep the log, entries brought across from an older version, the school
+  // staff list, and what teachers asked for (6.3: until then a refresh lost it)
+  for (const k of ['persist', 'broughtAcross', 'staff', 'occasions']) if (d[k] !== undefined) out[k] = d[k];
   if (d.classes) for (const [code, cfg] of Object.entries(d.classes)) if (!out.groups[code]) out.groups[code] = cfg;
   for (const p of Object.values(out.profiles)) migrateProfile(p);
   return out;

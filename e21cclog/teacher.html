@@ -186,6 +186,9 @@ ol.steps li{margin-bottom:8px}
 .review .wc{font-size:.82em;color:var(--text-2)}
 .mnote .vd{display:block;font-style:normal;font-weight:600;color:var(--navy);margin-top:2px}
 .quickown{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap} .quickown .f{flex:1 1 220px;margin:0}
+.mailpick{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9em;color:var(--text-2);margin:4px 0 0} .mailpick .in{width:auto}
+.replylist li > .replyways{display:flex;flex:0 1 auto;gap:8px;flex-wrap:wrap}
+#quiet .row code{padding:6px 10px}
 .replylist{list-style:none;margin:8px 0 0;padding:0} .replylist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)} .replylist li > span{flex:1 1 180px} .replylist small{display:block;color:var(--text-2)} .stafftable td.fix{border-left:3px solid var(--red)} .stafftable .fixnote{display:block;font-weight:600}
 .dlg{position:fixed;inset:0;background:rgba(0,12,83,.5);display:grid;place-items:center;z-index:60;padding:16px}
 .dlg .box{background:#fff;border-radius:var(--radius);padding:20px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
@@ -213,10 +216,18 @@ ol.steps li{margin-bottom:8px}
     <div class="card" id="replyCard" hidden></div>
     <div class="card">
       <h1>What students shared with you</h1>
-      <p class="muted">Paste rows from your form’s Excel sheet, drop exported files, or open a link a student sent you in Teams. Each student chose to share these sections with you. Read, then write a note in the margin; notes go back by a link you send in Teams.</p>
-      <label class="f"><span>Paste from Excel</span><textarea class="in" id="paste" placeholder="Select the rows in the workbook (Ctrl A is fine), copy, and paste here."></textarea></label>
-      <div class="row"><button class="btn" id="pasteGo">Add to Inbox</button><label class="btn sec" for="inFiles">Add files<input type="file" id="inFiles" accept=".json,.csv,application/json,text/csv" multiple hidden></label><span class="tiny" id="pasteMsg"></span></div>
-      <div class="drop" id="drop" style="margin-top:12px">Or drop exported <code>.json</code> logs and <code>.csv</code> sheets here.</div>
+      <p class="muted">Tap the link in a student’s email or Teams message, or paste below: one email, many emails, or rows from your form’s Excel sheet. Each student chose to share these sections with you. Read, then write a note in the margin; notes go back by email or Teams.</p>
+      <label class="f"><span>Paste emails, or rows from Excel</span><textarea class="in" id="paste" placeholder="Select all (Ctrl A is fine), copy, and paste here."></textarea></label>
+      <div class="row"><button class="btn" id="pasteGo">Add to Inbox</button><label class="btn sec" for="inFiles">Add files<input type="file" id="inFiles" accept=".json,.csv,.eml,.txt,application/json,text/csv,message/rfc822,text/plain" multiple hidden></label><span class="tiny" id="pasteMsg" role="status"></span></div>
+      <div class="drop" id="drop" style="margin-top:12px">Or drop files here: exported <code>.json</code> logs, <code>.csv</code> sheets, or emails saved as <code>.eml</code> or <code>.txt</code>.</div>
+      <details id="quiet" style="margin-top:12px"><summary>Too many emails?</summary>
+        <ol class="steps">
+          <li><b>One rule files them all.</b> Every email from the Log has the same words in its subject. In Outlook: Settings, Mail, Rules, Add new rule. Condition: subject includes the words below. Action: move to a folder.
+            <span class="row" style="margin-top:6px"><code id="quietTag"></code><button type="button" class="btn small sec" id="quietCopy">Copy the words</button></span></li>
+          <li><b>Read them in one sitting.</b> Keep this console open in one tab. Tap the link in each email; it lands here, with no second PIN.</li>
+          <li><b>For a whole class, use a Microsoft Form.</b> No emails at all: every student’s work is one row in one sheet, and you paste the sheet once. Connect it in Set up.</li>
+          <li><b>Ask after a topic or an event,</b> not every week, and stagger your classes.</li>
+        </ol></details>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">Inbox</h2>
@@ -228,7 +239,7 @@ ol.steps li{margin-bottom:8px}
     <div class="card flat" id="cBackup">
       <h2>Keep the console safe</h2>
       <p class="muted" id="cBackupLine"></p>
-      <div class="row"><button class="btn sec" id="cBackupGo">Back up the console</button><label class="btn sec" for="cRestore">Restore from a backup<input type="file" id="cRestore" accept=".json,application/json" hidden></label></div>
+      <div class="row"><button class="btn sec" id="cBackupGo">Back up the console</button><label class="btn sec" for="cRestore">Restore from a backup<input type="file" id="cRestore" accept=".json,application/json" hidden></label><button type="button" class="btn danger" id="cReset">Reset the console</button></div>
     </div>
   </section>
 
@@ -453,10 +464,10 @@ ol.steps li{margin-bottom:8px}
     <div class="card">
       <h2>How to run it with a class</h2>
       <ol class="steps">
-        <li><b>Set up once.</b> Make a group file (Set up). Connect a Microsoft Form if you want entries in Excel; without one, students send you a link in Teams.</li>
+        <li><b>Set up once.</b> Make a group file (Set up). For a whole class, connect a Microsoft Form: every entry lands in one sheet, with no emails. Without one, students send to you by email or in Teams, which suits a few at a time.</li>
         <li><b>Week 1.</b> Give the code or link. Ten minutes in class: everyone writes one GROW on today’s lesson, then opens Sharing and turns on the sections you ask for (for a subject class, usually GROW and ACT).</li>
         <li><b>Rhythm.</b> One GROW a week after a chosen lesson or session; one ACT whenever a marked piece returns. Short, regular entries are easier to keep up during exam weeks.</li>
-        <li><b>Read.</b> Paste the new rows into the Inbox before the next lesson. Look for two things: the next step, and whether the claimed competency has a moment behind it.</li>
+        <li><b>Read.</b> Tap the links in the emails, or paste the new rows into the Inbox, before the next lesson. Look for two things: the next step, and whether the claimed competency has a moment behind it.</li>
         <li><b>Reply.</b> Write a short note in the margin, next to the line it is about, rather than a long comment at the end. Then press Send notes: the link opens in the student’s log, beside the paragraph you wrote on.</li>
         <li><b>End of term.</b> Ask for a look across one domain. Form teachers: the Class grid shows which domains are still empty.</li>
       </ol>
@@ -574,7 +585,19 @@ function cdlFromCells(cells){
   const m = /CDL[01]\.[a-z]\.[A-Za-z0-9_-]+/.exec(cells.join('\t')); if (!m) return '';
   return joinCDL([m[0], ...cells.map(c => c.trim()).filter(c => /^~\d\.[A-Za-z0-9_-]+$/.test(c))]);
 }
+/* 6.3: emails, not rows. Every student link in the text comes in, whatever is around it; a reply of the teacher's own,
+   quoted in a thread, is passed over. */
+async function ingestMail(text){
+  const res = {added:0, updated:0, bad:0, names:new Set(), found:0};
+  for (const t of cdlTokens(text)){
+    try{ const got = await unpackCDL(t); if (!got || got.kind !== 'i') continue; res.found++; const r = addItems(got.data.from || {}, got.data.items, 'email'); res.added += r.added; res.updated += r.updated; res.names.add(r.name); }
+    catch{ res.bad++; }
+  }
+  save(); return res;
+}
+const isRows = text => /\b(studentName|payload1)\b/.test(text) || /~[2-5]\.[A-Za-z0-9_-]/.test(text);   // a form's sheet: its headings, or a link split across cells
 async function ingestText(text, sep){
+  if (!sep && !isRows(text)) return ingestMail(text);
   sep = sep || (text.includes('\t') ? '\t' : ',');
   const rows = parseDelimited(text, sep); let header = null; const res = {added:0, updated:0, bad:0, names:new Set()};
   for (const r of rows){
@@ -591,23 +614,26 @@ async function ingestText(text, sep){
   save(); return res;
 }
 async function ingestFiles(list){
-  let added = 0, updated = 0;
+  let added = 0, updated = 0, bad = 0;
   for (const f of Array.from(list)){
     const text = await f.text();
+    if (/\.(eml|txt)$/i.test(f.name)){ const r = await ingestMail(emailFileText(text)); added += r.added; updated += r.updated; if (!r.found) bad++; continue; }
     if (/\.csv$/i.test(f.name)){ const r = await ingestText(text.replace(/^﻿/, ''), ','); added += r.added; updated += r.updated; continue; }
     try{
       const d = JSON.parse(text); const p = d.profile || d; if (!Array.isArray(p.entries)) continue;
       const prof = migrateProfile(JSON.parse(JSON.stringify(p)));
       const r = addItems({name:prof.name, email:prof.email, tag:prof.email ? await emailTag(prof.email) : '', groups:prof.groups.map(g => g.code)}, prof.entries.map(e => ({t:'e', e:compactEntry(e)})), 'export');
       added += r.added; updated += r.updated;
-    }catch{}
+    }catch{ bad++; }
   }
-  save(); toast(`${plural(added, 'new item')}${updated ? `, ${updated} updated` : ''}.`); renderInbox(); backupLine(); keepConsole();
+  save(); toast(`${plural(added, 'new item')}${updated ? `, ${updated} updated` : ''}.${bad ? ` ${plural(bad, 'file')} had nothing the console could read.` : ''}`, bad ? 4600 : 2800); renderInbox(); backupLine(); keepConsole();
 }
 $('#pasteGo').onclick = async () => {
-  const t = $('#paste').value; if (!t.trim()) return toast('Paste some rows first.');
+  const t = $('#paste').value; if (!t.trim()) return toast('Paste an email or some rows first.');
   $('#pasteMsg').textContent = 'Reading…';
   const r = await ingestText(t);
+  if ('found' in r && !r.found){ $('#pasteMsg').textContent = r.bad ? 'The link in that was cut short. Open the email in full, select everything, copy, and paste it here.' : 'There is no student link in that. Open the email, select everything, copy, and paste it here.'; return; }
+  if ('found' in r && r.bad){ toast(`${plural(r.bad, 'link')} ${r.bad === 1 ? 'was' : 'were'} cut short and could not be read.`, 4600); r.bad = 0; }
   $('#pasteMsg').textContent = `${plural(r.added, 'new item')}${r.updated ? `, ${r.updated} updated` : ''}${r.names.size ? ` from ${plural(r.names.size, 'student')}` : ''}${r.bad ? `. ${plural(r.bad, 'row')} could not be read: was it cut short? Check the payload questions are long answer.` : '.'}`;
   if (r.added || r.updated) $('#paste').value = '';
   renderInbox();
@@ -617,7 +643,21 @@ const drop = $('#drop');
 ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => ingestFiles(e.dataTransfer.files));
-/* A student's Teams link: teacher.html#/in?p=CDL1.i.… */
+/* 6.3: a link opened in another tab, handed over by console-lock.js. Returns the line that tab shows. */
+window.__consoleTake = async hash => {
+  try{
+    const got = await unpackCDL(hash); if (!got || got.kind !== 'i') return ''; const r = addItems(got.data.from || {}, got.data.items, 'link'); await save(); showStore();
+    const said = r.added || r.updated ? `${plural(r.added + r.updated, 'item')} from ${r.name} added to your Inbox.` : `You already have these from ${r.name}.`; toast(said, 3600); return said;
+  }catch{ return ''; }
+};
+/* What another tab saved (console-lock.js reads it with this tab's key). A note being typed is never drawn over. */
+window.addEventListener('consolestore', e => { store = Object.assign(blankStore(), e.detail); showStore(); });
+function showStore(){
+  const a = document.activeElement; const writing = $$('#inboxList textarea, #tab-students textarea').some(t => t.value.trim()) || (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'paste');
+  if (writing){ clearTimeout(showStore.t); showStore.t = setTimeout(showStore, 1500); return; }
+  renderInbox(); backupLine();
+}
+/* A student's emailed or Teams link: teacher.html#/in?p=CDL1.i.… */
 async function ingestHash(){
   const h = location.hash || ''; if (h.startsWith('#/connect')) return cloudConnect(h);
   if (!h.startsWith('#/in')) return;
@@ -757,12 +797,31 @@ async function confirmTop(sk, comp, rerender){
   if (cloudConn(sk)) return cloudConfirm(sk, comp, at, rerender);
   const link = appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:[], confirms:[{comp, at}]});
   const msg = `${by.name} confirmed your top level in ${c.label} on your E21CC Log. Open: ${link}`;
+  const mail = replyMail(st, by, `I confirmed your top level in ${c.label}. Well done.`, link);
   dialog(`<h2>Confirm Proficient in ${esc(c.label)}</h2><p>${esc(st.name || 'The student')} has secured the Upper Sec statements in every strand. Confirm only if what you have seen matches: their entries, and their work with you. The link sets the top level in their log, and only opens for the student with the email ${esc(st.email || 'on the shared domain')}.</p>
-    <div class="row">${st.email ? `<a class="btn" id="dTeams" href="${esc(teamsChatUrl(st.email, msg))}" target="_blank" rel="noopener">Open Teams chat</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div>
+    ${sendRow(st, mail, msg)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ prompt('Copy this link:', link); } };
+  wireSend(st, mail, msg, link);
   $('#dDone').onclick = () => { store.confirms[sk] = store.confirms[sk] || {}; store.confirms[sk][comp] = at; save(); closeDialog(); toast('Marked as sent.'); rerender(); };
   $('#dClose').onclick = closeDialog;
+}
+/* 6.3: a reply by email. The console writes it, the teacher presses Send in their own mail; a copy stays in their Sent
+   folder. The link opens in the student's log; the last lines are for a log that lives somewhere else. */
+function replyMail(st, by, what, link){
+  return {to:st.email || '', cc:'', subject:`${MAIL_TAG} ${by.name} replied`, body:`Dear ${st.name || 'student'},\n\n${what}\n\nOpen it in your E21CC Log:\n${link}\n\nIf your log does not open, copy this whole email. Then open your Log, go to Settings, Your data, and choose Paste from an email.\n\n${by.name}`};
+}
+const myMail = () => mailRoute(store.me.mail || 'outlook');
+function mailBtn(m, attrs, small){ const r = myMail(); const l = mailLink(r.id, m); return `<a class="btn${small ? ' small' : ''}" href="${esc(l.url)}"${r.id === 'app' ? '' : ' target="_blank" rel="noopener"'} ${attrs}>${small ? 'Email' : 'Write the email'}</a>`; }
+function mailPick(){ return `<label class="mailpick"><span>Emails open in</span> <select class="in" data-mailpick>${MAIL_ROUTES.map(x => `<option value="${x.id}"${x.id === myMail().id ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label>`; }
+function wireMailPick(root, again){ $$('[data-mailpick]', root).forEach(s => s.onchange = () => { store.me.mail = s.value; save(); again(); }); }
+function copyQuiet(t){ try{ navigator.clipboard.writeText(t).catch(() => {}); }catch{} }
+const MAIL_NOTE = 'If the email opens without its words, click inside it and paste. The console copies them for you.';
+/* the ways to send, in a dialog: email first, then Teams, then the link itself */
+function sendRow(st, mail, msg){ return `<div id="dWays"><div class="row">${mailBtn(mail, 'id="dMail"')}${st.email ? `<a class="btn sec" id="dTeams" href="${esc(teamsChatUrl(st.email, msg))}" target="_blank" rel="noopener">Teams instead</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div><p class="tiny" style="margin-top:8px">${MAIL_NOTE}</p>${mailPick()}</div>`; }
+function wireSend(st, mail, msg, link){
+  const box = $('#dWays'); $('#dMail').onclick = () => copyQuiet(mail.body);
+  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ prompt('Copy this link:', link); } };
+  wireMailPick(box, () => { box.outerHTML = sendRow(st, mail, msg); wireSend(st, mail, msg, link); $('[data-mailpick]', $('#dWays')).focus(); });
 }
 /* Notes go back by a per student link; never a class wide bundle. */
 function signer(){ return {name:store.me.name || (cur && cur.teacherName) || 'Your teacher', role:store.me.role || (cur && ROLE_OF[cur.type]) || ''}; }
@@ -771,18 +830,17 @@ async function noteLink(sk){
   const st = store.students[sk] || {}; const list = pendingNotes(sk); if (!list.length) return null;
   const to = st.tag || (st.email ? await emailTag(st.email) : ''); const by = signer();
   const link = to ? appUrl() + '#/note?n=' + await packCDL('n', {v:1, to, by, notes:list.map(({it, n}) => noteOut(it, n))}) : '';
-  return {st, list, to, by, link, msg:`${by.name} left ${plural(list.length, 'note')} on your E21CC Log. Open: ${link}`};
+  return {st, list, to, by, link, msg:`${by.name} left ${plural(list.length, 'note')} on your E21CC Log. Open: ${link}`, mail:replyMail(st, by, `I read your work and left you ${plural(list.length, 'note')}, beside your own words.`, link)};
 }
 async function sendNotes(sk, rerender){
   if (cloudConn(sk)) return cloudSendNotes(sk, rerender);
-  const p = await noteLink(sk); if (!p) return; const {st, list, to, by, link, msg} = p;
+  const p = await noteLink(sk); if (!p) return; const {st, list, to, link, msg, mail} = p;
   if (!to){ dialog(`<h2>No email for this student</h2><p>Notes find a student by their school email, and this item came without one. Ask them to add their email in Settings and send again.</p><div class="row"><button class="btn sec" id="dClose">OK</button></div>`); $('#dClose').onclick = closeDialog; return; }
   dialog(`<h2>Send ${plural(list.length, 'note')} to ${esc(st.name || 'the student')}</h2><p>The link opens in ${esc((st.name || 'their').split(' ')[0])}’s log, beside the paragraphs you wrote on. It only opens for the student with the email ${esc(st.email || 'on the entry')}.</p>
-    <div class="row">${st.email ? `<a class="btn" id="dTeams" href="${esc(teamsChatUrl(st.email, msg))}" target="_blank" rel="noopener">Open Teams chat</a>` : ''}<button class="btn sec" id="dCopy">Copy link</button></div>
-    <p class="tiny" style="margin-top:8px">${link.length > 7000 ? `Long link (${link.length} characters): if Teams cuts it, send fewer notes at a time.` : 'Teams not working? Copy the link into a chat or an email to the student.'}</p>
+    ${sendRow(st, mail, msg)}
     <div class="row" style="margin-top:12px"><button class="btn acc" id="dDone">I sent it</button><button class="btn sec" id="dClose">Not yet</button></div>`);
-  $('#dCopy').onclick = async () => { try{ await navigator.clipboard.writeText(link); toast('Copied.'); }catch{ prompt('Copy this link:', link); } };
-  $('#dDone').onclick = () => { const now = Date.now(); for (const {n} of list) n.sentAt = now; save(); closeDialog(); toast('Marked as sent.'); renderReplies(); rerender(); };
+  wireSend(st, mail, msg, link);
+  $('#dDone').onclick = () => { const now = Date.now(); const ids = new Set(list.map(x => x.n.id)); for (const {n} of pendingNotes(sk)) if (ids.has(n.id)) n.sentAt = now; save(); closeDialog(); toast('Marked as sent.'); renderReplies(); rerender(); };
   $('#dClose').onclick = closeDialog;
 }
 /* Replies to send: every student with notes waiting, one Teams tap each. Sending twice is harmless: the log skips a note it has. */
@@ -794,12 +852,15 @@ async function renderReplies(){
   if (tok !== replyTok) return;
   box.hidden = !rows.length; if (!rows.length){ box.innerHTML = ''; return; }
   for (const r of rows) replyLinks[r.sk] = {link:r.link, ids:r.list.map(x => x.n.id)};
-  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${Object.keys((store.cloud || {}).connections || {}).length ? 'A student who shares through OneDrive gets your replies in their log when you press Save to their log. For anyone else, ' : ''}One link for each student carries all their replies. Send in Teams opens a chat with it ready; press Send there.</p>
-    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<a class="btn small" href="${esc(teamsChatUrl(r.st.email, r.msg))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
+  box.innerHTML = `<h2 style="margin-top:0">Replies to send</h2><p class="muted">${Object.keys((store.cloud || {}).connections || {}).length ? 'A student who shares through OneDrive gets your replies in their log when you press Save to their log. For anyone else, ' : ''}One message for each student carries all their replies. The console writes it; press Send in your mail, or in Teams.</p>
+    ${mailPick()}
+    <ul class="replylist">${rows.map(r => `<li><span><b>${esc(r.st.name || 'A student')}</b><small>${plural(r.list.length, 'reply', 'replies')} · ${esc([...new Set(r.list.map(x => itemTitle(x.it)))].join(', '))}</small></span>${cloudConn(r.sk) ? `<button class="btn small" data-replycloud="${esc(r.sk)}">Save to their log</button>` : !r.to ? '<small>No school email came with this student’s work. Ask them to add it in Settings and share again.</small>' : `${r.st.email ? `<span class="replyways">${mailBtn(r.mail, `data-replymail="${esc(r.sk)}"`, true)}<a class="btn small sec" href="${esc(teamsChatUrl(r.st.email, r.msg))}" target="_blank" rel="noopener" data-replysent="${esc(r.sk)}">Send in Teams</a></span>` : ''}<button type="button" class="btn small sec" data-replycopy="${esc(r.sk)}">Copy link</button>`}</li>`).join('')}</ul>
     ${store.me.name ? '' : `<div class="quickown" style="margin-top:10px"><label class="f"><span>Sign your replies as</span><input class="in" id="rName" maxlength="60" placeholder="e.g. Ms Lim"></label><button type="button" class="btn small sec" id="rNameGo">Save</button></div><p class="tiny">Until then students see them signed “Your teacher”.</p>`}`;
   const rn = $('#rName', box); if (rn){ const go = () => { const v = rn.value.trim(); if (!v){ rn.focus(); return; } store.me.name = v; save(); renderReplies(); renderInbox(); }; $('#rNameGo', box).onclick = go; rn.onkeydown = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); go(); } }; }
   const sent = sk => { const x = replyLinks[sk]; if (!x) return; const now = Date.now(); for (const {n} of pendingNotes(sk)) if (x.ids.includes(n.id)) n.sentAt = now; save(); };
   $$('[data-replysent]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replysent; setTimeout(() => { sent(sk); toast('Marked as sent. If Teams did not open, use Copy link.'); renderReplies(); renderInbox(); }, 60); });
+  wireMailPick(box, renderReplies);
+  $$('[data-replymail]', box).forEach(a => a.onclick = () => { const sk = a.dataset.replymail; const r = rows.find(x => x.sk === sk); copyQuiet(r.mail.body); setTimeout(() => { sent(sk); toast('Marked as sent. If the email opened without its words, paste them in.', 4200); renderReplies(); renderInbox(); }, 60); });
   $$('[data-replycloud]', box).forEach(b => b.onclick = async () => { b.disabled = true; await cloudSendNotes(b.dataset.replycloud); });
   $$('[data-replycopy]', box).forEach(b => b.onclick = async () => { const sk = b.dataset.replycopy; const x = replyLinks[sk]; try{ await navigator.clipboard.writeText(x.link); }catch{ prompt('Copy this link:', x.link); } sent(sk); toast('Copied, and marked as sent.'); renderReplies(); renderInbox(); });
 }
@@ -820,7 +881,7 @@ function renderInbox(){
   $('#inboxList').innerHTML = items.length ? items.map(it => { const st = store.students[it.sk] || {}; const k = itemKind(it); const nn = (store.notes[it.key] || []).length;
     return `<li><button class="item ${openKey === it.key ? 'open' : ''}" data-key="${esc(it.key)}"><span class="k ${k}">${kindLetter(it)}</span><span><b>${esc(st.name || 'A student')} · ${esc(itemTitle(it))}${it.opened ? '' : '<span class="new">New</span>'}</b><small>${fmtDay(itemDate(it))} · ${k === 'basket' ? 'Basket' : FRAMEWORKS[k] ? FRAMEWORKS[k].name : k.toUpperCase()}${(st.groups || []).length ? ' · ' + esc(st.groups.join(', ')) : ''}${nn ? ' · ' + plural(nn, 'note') : ''} · via ${esc(it.via || 'form')}</small></span></button>${openKey === it.key ? readerHtml(it) : ''}</li>`; }).join('')
     : mode === 'wait' && Object.keys(store.items).length ? `<li class="muted" style="padding:10px 0">Every shared entry has a reply.</li>`
-    : `<li class="muted" style="padding:10px 0">Nothing yet. When students share with you, paste the new rows from your form’s sheet above, or open the links they send.</li>`;
+    : `<li class="muted" style="padding:10px 0">Nothing yet. When students share with you, tap the links they send, or paste their emails or your form’s rows above.</li>`;
   $$('#inboxList .item').forEach(b => b.onclick = () => { const it = store.items[b.dataset.key]; openKey = openKey === it.key ? null : it.key; if (openKey){ it.opened = true; save(); } renderInbox(); });
   wireReader($('#inboxList'), renderInbox); renderReplies();
 }
@@ -840,6 +901,25 @@ $('#cRestore').onchange = async e => {
     store = Object.assign(blankStore(), st); await save(); toast('Restored.'); location.reload(); }
   catch{ toast('That file is not a console backup.'); }
 };
+/* 6.3: start again. Clear students' work and keep the set up, or clear everything, PIN too. */
+$('#cReset').onclick = () => {
+  const n = plural(Object.keys(store.items).length, 'item'); const ns = plural(Object.keys(store.students).length, 'student');
+  dialog(`<h2>Reset the console</h2><p>This console holds ${n} from ${ns}. A reset cannot be undone. Students keep their own logs, and can send again.</p>
+    <div class="row"><button class="btn sec" id="rcBackup">Back up first</button></div>
+    <p style="margin:14px 0 0"><button class="btn danger" id="rcWork">Clear students’ work</button></p><p class="tiny">Their work, your notes and your replies go. Your name, groups, staff list and PIN stay.</p>
+    <p style="margin:10px 0 0"><button class="btn danger" id="rcAll">Clear everything</button></p><p class="tiny">Everything goes, PIN too, and you set a new PIN.</p>
+    <div class="row"><button class="btn sec" id="dClose">Keep it all</button></div>`);
+  const sure = (title, go) => { dialog(`<h2>${title}</h2><p>${n} from ${ns} will go from this device. This cannot be undone.</p><div class="row"><button class="btn danger" id="dYes">Clear</button><button class="btn sec" id="dNo">Keep it all</button></div>`); $('#dNo').onclick = closeDialog; $('#dYes').onclick = go; $('#dNo').focus(); };
+  $('#dClose').onclick = closeDialog; $('#dClose').focus();
+  $('#rcBackup').onclick = () => $('#cBackupGo').click();
+  $('#rcWork').onclick = () => sure('Clear students’ work?', async () => {
+    const b = blankStore(); for (const k of ['items', 'students', 'notes', 'confirms', 'cloud']) store[k] = b[k]; delete store.backedUpAt; delete store.backedUpItems; openKey = null; studentSel = null;
+    await save(); closeDialog(); renderInbox(); backupLine(); toast('Cleared. Your set up is still here.', 3600); window.scrollTo(0, 0);
+  });
+  $('#rcAll').onclick = () => sure('Clear the whole console?', () => window.__consoleClear());
+};
+$('#quietTag').textContent = MAIL_TAG;
+$('#quietCopy').onclick = async () => { try{ await navigator.clipboard.writeText(MAIL_TAG); toast('Copied.'); }catch{ prompt('Copy these words:', MAIL_TAG); } };
 async function keepConsole(){
   if (Object.keys(store.items).length && navigator.storage && navigator.storage.persist){ try{ if (!(await navigator.storage.persisted())) await navigator.storage.persist(); }catch{} }
   if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -1083,7 +1163,7 @@ function parsePrefill(url, kind){
 }
 function renderMap(){
   const kind = cur.sink.kind; const box = $('#mapTable');
-  if (kind === 'none'){ box.innerHTML = '<p class="tiny">No form connected. Students will send you a link in Teams instead.</p>'; return; }
+  if (kind === 'none'){ box.innerHTML = '<p class="tiny">No form connected. Students will send to you by email or in Teams instead.</p>'; return; }
   const params = parsePrefill(cur.sink.url, kind);
   if (!params){ box.innerHTML = '<p class="tiny">Paste the pre filled link to see its fields.</p>'; return; }
   if (!params.length){ box.innerHTML = '<p class="notice warn">That link has no pre filled answers. Generate it with pre filled answers switched on and every question answered.</p>'; return; }

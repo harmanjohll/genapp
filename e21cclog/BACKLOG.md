@@ -7,7 +7,7 @@ Built in order, one item at a time (see `LOOP.md`; the scheduled runs are paused
 The decisions behind these items were made with Harman in November 2026:
 - serverless first, with school Microsoft 365 later;
 - a school staff list in the app, reaching students by one school link;
-- delivery to a teacher by a Teams message;
+- delivery to a teacher by a Teams message (from December, email first, with Teams beside it);
 - a PIN on the console;
 - coaching that stays offline;
 - nudges without pressure;
@@ -49,6 +49,32 @@ Version 4 is live. Harman's next three, built in this order, each its own versio
 Then, agreed on 9 November: **V4 The goal coach, released as Version 5 (5.0).** After the audit that day: **V6 The goal loop (5.1)**, then V5 (share a goal with a teacher, who responds), then P1 (a pilot report), C1 to C3 coaching, E regulation. Later, when Harman says: a link to the Teams calendar, and Paths' pathways woven into goals.
 
 ---
+
+## Y. Email, the everyday postman (December 2026), built as 6.3
+
+Harman was stuck on getting work from student to teacher, and on moving a log between devices, without a database. Spaceship is set aside: students cannot sign in to it. School sign in and OneDrive (W6) is still the lasting answer, and waits for ICT. Until then the Log writes an email, and the person presses Send.
+
+### Y1 Send by email
+- **Status:** done (6.3)
+- **What:** Gmail, Outlook or the mail app opens with the email written, and a copy to the student. A message too long for the address opens without its words, which are already copied to paste. With no staff list, a student adds a teacher in Sharing by name and school email.
+
+### Y2 Reply by email, and Paste from an email
+- **Status:** done (6.3)
+- **What:** notes, replies and confirmed levels go back by email. A student pastes a reply in, or starts a log on a new device from the emails they sent.
+
+### Y3 Fewer emails to face
+- **Status:** done (6.3)
+- **What:** the same words start every subject, for one mail rule; the open console takes a link with no second PIN; many emails go in at once. For a whole class, use the Microsoft Form.
+
+### Y4 Reset
+- **Status:** done (6.3)
+- **What:** Reset my log for a student, Reset the console for a teacher, each with a backup offered first.
+
+### Y5 Try it with real mail
+- **Status:** needs Harman
+- **What to check:** that a secondary student's school account can email a teacher; that the link in the email still opens after the school's mail filter has rewritten it; that the email opens filled in on a school iPad, in Gmail and in Outlook. The tests read where each button goes, and cannot sign in to real mail.
+
+Left out: adding a student's last few entries to every email. It would make most emails too long to open already written, and the console keeps every entry it has been sent.
 
 ## X. From the staff Padlet (16 November 2026), built as 6.2
 
