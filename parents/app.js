@@ -92,7 +92,16 @@ function rel(ev) {
 }
 
 /* ---------- pieces ---------- */
-const glyph = n => n === 'nexus' ? `<img class="nxm" src="assets/nexus-mark.svg${reduce ? '#still' : ''}" alt="">` : window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
+/* The official marks of the services we name, as their owners draw them. */
+const MARKS = {
+  facebook: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+  instagram: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+  linkedin: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  apple: 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701',
+  android: 'M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z'
+};
+const mark = n => n === 'pg' || n === 'singpass' ? `<img class="mk mk-app" src="assets/${n}.png" alt="">` : MARKS[n] ? `<svg class="mk mk-${n}" viewBox="0 0 24 24" aria-hidden="true"><path d="${MARKS[n]}"/></svg>` : '';
+const glyph = n => n === 'pg' ? mark(n) : n === 'nexus' ? `<img class="nxm" src="assets/nexus-mark.svg${reduce ? '#still' : ''}" alt="">` : window.WG && WG.path(n) ? `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="${WG.path(n)}"/></svg>` : '';
 const sec = (i, title, sub, body, cls = '') =>
   `<section class="sec rise ${cls}" style="--i:${i}"><h2>${esc(title)}</h2>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
 /* One accordion, used everywhere: an icon, a title, a line on what is inside. Its key keeps it open when the page is redrawn. */
@@ -174,7 +183,7 @@ function mast(t) {
   return `<section class="mast"><div class="wrap mast-in">
     <img class="crest" src="assets/crest.png" alt="Beatty Secondary School crest" width="146" height="183">
     <div><p class="eyebrow">${esc(C.meta.school.name)}</p><h1>Beatty for Parents <i>${C.meta.year}</i></h1><p class="status">${status}</p></div>
-    <p class="pgline">${glyph('phone')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This site is for looking things up.</span></p>
+    <p class="pgline">${mark('pg')}<span><b>Parents Gateway</b> remains the school's main channel: we write to you there, and you reply there. This site is for looking things up.</span></p>
     <div class="termpick" role="tablist" aria-label="Choose a term">${C.terms.map(x => `<button role="tab" data-act="term" data-v="${x.id}" aria-selected="${x.id === t.id}">${w.kind === 'in' && w.t.id === x.id ? '<i class="now">Now</i>' : ''}<b>Term ${x.id}</b><span>${span(x)}</span></button>`).join('')}</div>
   </div></section>`;
 }
@@ -257,7 +266,7 @@ const ago = at => { const n = days(new Date(Date.parse(at)), new Date()); return
 /* Singpass, offered on the open page: never a wall, always a choice */
 function spInvite() {
   if (!API || !AUTH.singpass || AUTH.in || store.get('nosp', false)) return '';
-  return `<section class="sec"><div class="card spcard"><div><h3>Keep your dates on every device</h3><p>Log in with Singpass and your levels, ticks and saved dates follow you. We do not receive your NRIC, your name or your contact details.</p></div><div class="spbtns"><button class="btn sp" data-act="spin">Log in with Singpass</button><button class="linkbtn" data-act="nosp">Not now</button></div></div></section>`;
+  return `<section class="sec"><div class="card spcard"><div><h3>Keep your dates on every device</h3><p>Log in with Singpass and your levels, ticks and saved dates follow you. We do not receive your NRIC, your name or your contact details.</p></div><div class="spbtns"><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button><button class="linkbtn" data-act="nosp">Not now</button></div></div></section>`;
 }
 function banner() {
   const u = U.find(x => x.urgent && lvOk(x.levels) && !S.hidden.includes(x.id)); if (!u) return '';
@@ -405,8 +414,8 @@ const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s
 const stepSay = l => { const p = String(l).split(' | '); return p[2] || p[1] || p[0]; };
 const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline muted loop preload="none"></video>${(k.steps || []).length ? `<details class="wftext"><summary>Read it as text</summary><ol>${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol></details>` : ''}`
   : k.film && window.WG ? WG.html('film', k.film) : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
-const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
-const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.film && window.WG ? WG.html('film', k.film) : ''}${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${s.name}</a>`).join('') : ''}</div></details>`;
+const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${k.where === 'Parents Gateway' ? mark('pg') : /Singpass/.test(k.where) ? mark('singpass') : ''}${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
+const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.film && window.WG ? WG.html('film', k.film) : ''}${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${mark(s.name.toLowerCase())}${s.name}</a>`).join('') : ''}</div></details>`;
 const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
@@ -430,7 +439,7 @@ function findBody() {
     ${ps.length ? `<div class="group">Letters</div>` + folds(ps.map(p => postCard(p)).join('')) : ''}
     ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
-const SUG = [['absence', 'clock'], ['Parents Gateway', 'phone'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
+const SUG = [['absence', 'clock'], ['Parents Gateway', 'pg'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
 function viewFind() {
   return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
     <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="A word is enough" aria-label="Search this site" value="${esc(S.q)}"></div></div>
@@ -587,14 +596,14 @@ let installer = null; addEventListener('beforeinstallprompt', e => { e.preventDe
 function homeHow() {
   const ios = `<ol class="how"><li>Open this page in Safari.</li><li>Tap Share. If you do not see it, tap the three dots at the bottom first.</li><li>Scroll down, tap Add to Home Screen, then tap Add.</li></ol>`;
   const and = `<ol class="how"><li>Open this page in Chrome.</li><li>Tap the three dots at the top.</li><li>Tap Add to Home screen, and follow what it asks.</li></ol>`;
-  const both = `<h3>iPhone</h3>${ios}<h3>Android</h3>${and}`;
+  const both = `<h3>${mark("apple")}iPhone</h3>${ios}<h3>${mark("android")}Android</h3>${and}`;
   return `<p>Beatty for Parents then opens from its own icon, like an app.</p>` + (installer ? `<button class="btn solid" data-act="install">Add to my Home Screen</button>` : IOS ? ios : ANDROID ? and : both);
 }
 function calHow() {
   const ns = S.levels.length ? S.levels.filter(n => n < 5) : [0], of = n => n ? ` (Sec ${L45(n)})` : '';
   const sub = `<p>Add it once. When we add or change a date, your calendar follows.</p>${ns.map(n => `<a class="btn solid" href="${esc(calFile(n))}">${ICON.cal}Follow our dates${of(n)}</a>`).join('')}`;
   const and = `<p>Google Calendar follows our dates once this is set up on a computer. Your phone then shows them too.</p><ol class="how"><li>Copy the link here, and send it to yourself.</li><li>On a computer, open calendar.google.com. Beside Other calendars, choose the plus sign, then From URL.</li><li>Paste the link, and choose Add calendar.</li></ol>${ns.map(n => `<button class="btn solid" data-act="callink" data-v="${n}">Copy the link${of(n)}</button>`).join('')}<p>No computer? <button class="linkbtn" data-act="calall">Download the dates</button> instead. A downloaded copy does not follow later changes.</p>`;
-  return ANDROID ? and : IOS ? sub : `<h3>iPhone, iPad or Mac</h3>${sub}<h3>Android</h3>${and}`;
+  return ANDROID ? and : IOS ? sub : `<h3>${mark("apple")}iPhone, iPad or Mac</h3>${sub}<h3>${mark("android")}Android</h3>${and}`;
 }
 function sheet() {
   const box = $('#me .sheet'), was = document.activeElement, held = box.contains(was) && was.dataset.act ? `[data-act="${was.dataset.act}"]${was.dataset.v ? `[data-v="${was.dataset.v}"]` : ''}` : '', open = $$('details[open]', box).map(d => d.dataset.k);
@@ -613,7 +622,7 @@ function sheetHtml() {
     ${canPush() ? `<div class="row"><b>Notifications</b><p>${store.get('push', false) ? 'This device is told when the school posts something new here.' : 'Be told on this device when the school posts something new here. On an iPhone, add this site to your Home Screen first.'} Announcements that need your reply still come through Parents Gateway.</p><div><button class="btn ${store.get('push', false) ? '' : 'solid'}" data-act="push">${store.get('push', false) ? 'Stop notifications' : 'Notify me on this device'}</button></div></div>` : ''}
     ${API && AUTH.singpass ? `<div class="row"><b>Singpass</b>${AUTH.in
       ? `<p>You are signed in. We hold your saved choices against a scrambled reference from Singpass. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn" data-act="spout">Sign out</button> <button class="linkbtn" data-act="spforget">Delete what the school's server holds for me</button></div>`
-      : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>`}</div>` : ''}
+      : `<p>Sign in to keep your levels, ticks and saved dates on every device you use. We do not receive your NRIC, your name or your contact details.</p><div><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button></div>`}</div>` : ''}
     ${API && !AUTH.singpass ? `<div class="row"><b>Use this on another phone</b>${S.code
       ? `<p>Your code. Enter it on the other device, under My space.</p><output class="code">${esc(S.code)}</output><div><button class="btn" data-act="copycode">Copy code</button> <button class="linkbtn" data-act="unlink">Stop sharing from this device</button></div>`
       : `<p>Create a code to carry your levels, ticks and saved dates to another phone, or to share them with your spouse. The code holds only those choices.</p><div><button class="btn solid" data-act="newcode">Create my code</button></div>
@@ -795,7 +804,7 @@ function gate() {
       <form data-joinform><label for="joinin">Parents' code</label><div class="codein"><input id="joinin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="word-word-1234" required><button class="btn solid">Enter</button></div><p class="err" role="alert"></p></form>
       <p class="hint"><button class="linkbtn" data-act="spout">Sign out</button></p>`
     : `<p>The term guides, key dates and messages here are for Beatty parents. Please log in with Singpass to come in.</p>
-      <div><button class="btn sp" data-act="spin">Log in with Singpass</button></div>
+      <div><button class="btn sp" data-act="spin">${mark('singpass')}Log in with Singpass</button></div>
       <p class="hint">Singpass confirms it is you each time. We do not receive your NRIC, your name or your contact details.</p>`}</div></section>`;
 }
 

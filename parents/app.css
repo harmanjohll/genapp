@@ -898,3 +898,8 @@ button.dc{color:var(--ink)}button.dc b{font-weight:700}button.dc:hover{box-shado
 .dark .srow>i{background:#4A547F}.dark .srow[aria-checked=true]>i{background:#5D73F0}.dark .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .dark .wkcard{box-shadow:0 0 0 1px var(--line2),0 14px 40px rgba(0,0,0,.6)}.dark .newhere{box-shadow:inset 0 0 0 1px var(--nb)}
 }
+/* Official marks: the owner's shape and colour, never redrawn */
+svg.mk,.btn svg.mk{fill:currentColor;stroke:none}.mk{width:20px;height:20px;flex:none}.mk-facebook{color:#0866FF}.mk-instagram{color:#E4405F}.mk-linkedin{color:#0A66C2}.mk-android{color:#34A853}.sheet h3 .mk{width:18px;height:18px;margin-right:7px;vertical-align:-3px}
+.dark .mk-facebook{color:#4A93FF}.dark .mk-linkedin{color:#5AA3E8}
+.mk-app{border-radius:22%;object-fit:cover}.pgline .mk-app{width:38px;height:38px}.acc summary small .mk{width:16px;height:16px;margin-right:6px;vertical-align:-3px}.fcard em img{width:22px;height:22px;border-radius:22%;vertical-align:-5px;margin-right:7px}
+.chip .mk{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
