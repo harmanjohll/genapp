@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exam Admin</title>
+<meta name="description" content="Beatty Secondary School: plan, deconflict and share weighted assessments.">
+<meta name="theme-color" content="#000C53">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#plan"><img src="assets/crest.png" alt="" width="146" height="183"><b>Exam Admin</b></a>
+  <nav aria-label="Pages"><a href="#plan">Plan</a><a href="#book">Book</a><a href="#students">Students</a><a href="#share">Share</a><a href="#settings">Settings</a></nav>
+  <label class="role">I am <select data-set="role"><option value="admin">Exam admin</option><option value="head">IP Head</option></select></label>
+</header>
+<div id="notice"></div>
+<main id="main" tabindex="-1"><p class="wait">Opening the timetable</p></main>
+<div id="print" aria-hidden="true"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<footer class="foot"><img src="assets/crest.png" alt=""><span>Beatty Secondary School</span><em>Non Vi Sed Arte</em></footer>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

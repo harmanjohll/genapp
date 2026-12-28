@@ -1,16 +1,42 @@
 # Exam Admin: handoff document
 
-Written 16 November 2026. Covers everything discussed so far for the Exam Admin app at Beatty Secondary School: Harman's requirements as he stated them, what the timetable file shows, what outside research found, the design positions taken, and every question still open.
+Written 16 November 2026; brought up to date 28 December 2026, when the first build was made. Covers everything discussed so far for the Exam Admin app at Beatty Secondary School: Harman's requirements as he stated them, what the timetable file shows, what outside research found, the design positions taken, and every question still open.
 
-No code has been written. Harman's instruction was to talk first and build later.
+The first build exists: see [`README.md`](README.md) for what it does and how to run it. Section 1.1 says what the build decided and what the 2027 timetable showed. Sections 3 to 6 are the thinking from before the build, kept as they were; where they differ, section 1.1 is right.
 
 ## 1. Where things stand
 
 * Repo: `harmanjohll/genapp` (public, published as a GitHub Pages site). Working branch: `claude/bold-volta-1nmvdj`.
-* Folder: `exadmin/` created in genapp. It holds this document and one reference file.
+* Folder: `exadmin/` created in genapp. It holds the app, this document and one reference file.
 * Reference file: `exadmin/reference/BTYTT_2026Sem2_v1.csv`. This is the teacher timetable used by the relief system, copied unchanged from `harmanjohll/pedagogies` at `app/btyrelief/`. It is the only thing taken from pedagogies. Nothing in pedagogies was changed.
-* Caution on the reference file: it carries staff names plus three email columns (teacher, IP Head, reporting officer) for about 105 staff. Genapp is public. The same file is already public in pedagogies. Scheduling needs the class codes, not the emails, so stripping the three email columns is an option Harman has not yet ruled on.
-* Rules already in genapp's `CLAUDE.md` that apply here: every folder is a live address and must not be moved or renamed; shared files name apps and never version numbers; the root `README.md` lists every app (Exam Admin should be added there once a page exists).
+* Caution on the reference file: it carries staff names plus three email columns (teacher, IP Head, reporting officer) for about 105 staff. Genapp is public. The same file is already public in pedagogies. Harman decided to leave the email columns in.
+* Rules already in genapp's `CLAUDE.md` that apply here: every folder is a live address and must not be moved or renamed; shared files name apps and never version numbers; the root `README.md` lists every app (Exam Admin is listed).
+
+### 1.1 The first build, 28 December 2026
+
+Harman gave the 2027 Semester 1 teacher timetable (PDF, version 1.2) and asked for the needful to be built.
+
+What the 2027 timetable showed:
+
+* A period is 35 minutes, from 7.55am. Doubles are 70 minutes and triples 105.
+* All levels of a TG sit together in English, Mathematics, Science and Mother Tongue, so rule 6 holds there.
+* Rule 6 cannot hold for lower secondary Geography and History: while G3 has Geography, G2 has History. The app books the levels separately, two to three days apart.
+* Social Studies on its own has no common block in Sec 4 TG B. Combined Humanities works if any humanities lesson may be used.
+* Mother Tongue and the upper secondary electives run across the cohort, so both TGs sit at the same time. Sec 5 is one group and shares Mother Tongue, electives and the humanities elective with Sec 4.
+* T2W9 (17 to 21 May 2027) has no open day: Hari Raya Haji on Monday and Vesak on Thursday close it with the days beside them. T1W6 has none until the 11 and 12 February timetable swaps are set.
+* Using common subject combinations, the drafting tool places every subject it was tried on with nobody over 2 a day or 4 a week. This has not been tried on real candidature.
+
+What the build assumes, all of it open to change (most of it in Settings):
+
+* Every term opens on an odd week, as in 2026.
+* Beside a public holiday means the school day either side of the break. The other choice, the calendar day, is in Settings.
+* The limit of 5 students is counted for each booking, for each cohort. No exception may take a student past 3 in a day or 5 in a week.
+* An oral with two papers on one day is allowed with a flag, for any number of students.
+* A combined subject counts once however many papers it has. A paper is taken as 60 minutes until its length is keyed in.
+* HBL days, Mass Run, Awards Day, Sports Carnival and National Day celebrations are closed. Unity Camp, health screening, NRIC registration, ITE visits, PTM and engagement sessions are open but avoided.
+* Term 3 uses the Semester 1 timetable until the Semester 2 one arrives, so Term 3 bookings are provisional.
+
+Not built yet: prelims on the SEC model, entry proofs, sign in, a live shared plan, make up papers, access arrangements.
 
 ## 2. The brief, as Harman stated it
 
@@ -201,7 +227,7 @@ This app schedules and communicates. Marks stay in School Cockpit.
 1. Is a WA always held in that subject's own lesson block, or can it be pulled out to a common slot?
 2. Rule 10: is the blackout the day before a public holiday, the day after, or both? The wording points to both.
 3. Combined Science: if the Physics and Chemistry papers fall on different days, is that one assessment or two for the caps? Same question for Social Studies with an elective humanities.
-4. How long is one period, and can a WA run longer than a double period?
+4. Half settled: a period is 35 minutes. Can a WA run longer than a double period?
 5. Is it exactly one WA per subject per term for every cohort?
 6. Do the term windows bind orals and performance tasks, or only written WAs?
 7. Term windows: does "before T1W10" mean the last WA day is the Friday of W9? Is T2W9 inclusive? Does "anytime" in Term 3 include W1?
@@ -235,19 +261,19 @@ This app schedules and communicates. Marks stay in School Cockpit.
 
 24. Where does shared booking state live: a list in the school's Microsoft tenancy, a small backend, or something the relief system already uses?
 25. Where may student data live under MOE's data rules, and who may see names?
-26. Should the three email columns be stripped from the reference timetable before it is published in genapp?
+26. Settled: the email columns in the reference timetable stay in.
 27. Should Exam Admin stay in genapp (public) at all, given the data it handles?
 
 ### 7.6 Inputs Harman will provide
 
 28. Percentage weights for each assessment.
 29. The candidature .xlsx (student data).
-30. The school calendar with swapped days, HBL days and critical dates.
-31. The 2027 timetable .csv.
+30. Which day the timetable follows on 11 and 12 February and 21 September 2027. The rest of the calendar is in, taken from Beatty for Parents.
+31. The Semester 2 timetable for 2027. Semester 1 is in.
 
 ## 8. Working conventions
 
-* Talk first; no code until Harman says so. Start with questions, give a point of view, hold it lightly.
+* Start with questions, give a point of view, hold it lightly.
 * Writing rules: no hyphens, em dashes or en dashes in prose; no heavy bold or italics; "Beattyian" always capitalised; concise but never at the cost of depth.
 * Do not touch the pedagogies repo. It is a reference only.
 * Before building, read genapp's `CLAUDE.md` and root `README.md`.
