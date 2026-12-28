@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.24",
-  "updated": "2026-12-24",
+  "build": "1.25",
+  "updated": "2026-12-28",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -69,27 +69,25 @@
    "threads": [
     {
      "name": "Know",
-     "head": "Know what made you.",
+     "head": "Know what you stand for.",
      "lines": [
-      "Your family, your stories, the values you were raised with.",
-      "Notice what shapes you, for better and for worse."
+      "Understand our shared values."
      ],
      "close": ""
     },
     {
      "name": "Grow",
-     "head": "Keep what is good. Outgrow what is not.",
+     "head": "Grow by working on yourself.",
      "lines": [
-      "Roots are not walls. Draw strength from where you started, then stretch."
+      "Reflect deeply each day."
      ],
      "close": ""
     },
     {
      "name": "Sow",
-     "head": "Be someone's steady ground.",
+     "head": "Sow by looking out for others.",
      "lines": [
-      "Be the senior you wished you had.",
-      "Leave Beatty better than you found it."
+      "Your family, your friends, the ones next to you."
      ],
      "close": ""
     }
@@ -1801,9 +1799,10 @@
    "src": "media/2027/welcome-assembly.html",
    "for": "child",
    "term": 1,
-   "note": "What our Beattyians saw at the first assembly. Use the arrow keys or tap to move through it, then ask your child what stayed with them.",
+   "note": "What our Beattyians saw at the first assembly: five ordinary moments, and what it means to be rooted. Use the arrow keys or tap to move through it, then ask your child which moment stayed with them.",
    "label": "Slides from assembly",
-   "short": "First assembly slides"
+   "short": "First assembly slides",
+   "from": "2027-01-05"
   },
   {
    "title": "Paths",
