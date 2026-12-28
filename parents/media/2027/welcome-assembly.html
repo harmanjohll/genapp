@@ -118,6 +118,39 @@ body:hover #dots{opacity:.7}
 .recap .q{font-family:Georgia,serif;font-style:italic;font-size:40px;color:var(--ink)}
 .recap .q.dim{color:rgba(244,241,232,.35)}
 @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+/* the story: night, one lit thing, few words; each click brings the next cue */
+[data-step]{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}[data-step].in{opacity:1;transform:none}
+.mo{background:radial-gradient(ellipse 60% 75% at 76% 50%,#14256F 0%,#0A1445 48%,#050B26 100%)}
+.mo .wrap{top:120px;bottom:100px;width:960px;right:auto;justify-content:center}.mo.open .wrap,.mo.quiet .wrap{width:1500px}
+.mo h2{font-size:92px;display:flex;align-items:baseline;gap:34px}.mo .n{color:var(--gold);font-size:120px;min-width:66px}
+.mo .cue{font-size:46px;line-height:1.35;color:rgba(244,241,232,.82);margin-top:26px}
+.mo .say{font-family:Georgia,serif;font-size:58px;line-height:1.2;color:var(--gold);margin-top:48px;text-wrap:balance}
+.aft{margin-top:50px;font-size:44px;line-height:1.35}.aft .kicker{margin-bottom:8px;font-size:32px}
+.art{position:absolute;right:110px;top:170px;width:740px;height:740px;overflow:visible}
+.open .age{font-family:Georgia,serif;font-size:210px;font-weight:700;line-height:1;color:var(--gold)}.open h2{font-size:88px;margin-top:20px;display:block}.exp{list-style:none;padding:0;margin-top:50px;display:grid;gap:14px;font-size:50px;color:rgba(244,241,232,.82)}
+.quiet .ask{font-family:Georgia,serif;font-style:italic;font-size:54px;color:rgba(244,241,232,.82)}.quiet h1{font-size:112px;margin-top:44px}.quiet .who{font-size:64px;color:var(--warm);margin-top:70px}
+.reach{font-family:Georgia,serif;font-size:76px;letter-spacing:26px;margin-bottom:34px;color:rgba(244,241,232,.3)}.reach b{color:var(--gold)}.reach i{font-style:normal}
+.fade{opacity:0;transition:opacity 1s ease .2s}[data-at="1"] .s1.fade,[data-at="2"] :is(.s1,.s2).fade{opacity:1}
+.rn{stroke:#8FA3E8;stroke-width:5;stroke-linecap:round;opacity:.7;animation:rn 1.1s linear infinite}@keyframes rn{to{transform:translate(-190px,930px)}}
+.rip{transform-box:fill-box;transform-origin:center;animation:rip 2.2s ease-out infinite}.r2{animation-delay:-1.1s}@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.15);opacity:0}}
+.yr{fill:var(--gold);opacity:0;transition:opacity .4s}[data-at="2"] .yr{opacity:1}
+.belt{animation:belt 2.4s linear infinite}@keyframes belt{to{stroke-dashoffset:-80}}
+.bub{animation:bub 3s ease-in infinite}.b2{animation-delay:-1.4s}@keyframes bub{0%{transform:none;opacity:0}25%{opacity:1}100%{transform:translateY(-90px);opacity:0}}
+.ring{animation:ring 1.4s ease-in-out infinite}.g2{animation-delay:.25s}@keyframes ring{0%,100%{opacity:.15}45%{opacity:1}}
+.dr{stroke-dasharray:1;stroke-dashoffset:1}.on .dr{animation:dr 1.6s ease forwards .4s}.on .d2{animation-delay:1.5s}.on .d3{animation-delay:2.6s}@keyframes dr{to{stroke-dashoffset:0}}
+.drum{transform-origin:300px 430px;animation:drum 5s linear infinite}@keyframes drum{to{transform:rotate(360deg)}}
+.fold{opacity:0;transform:translateY(-70px);transition:opacity .6s,transform .7s cubic-bezier(.3,1.3,.6,1)}.f2{transition-delay:.35s}:is([data-at="1"],[data-at="2"]) .s1.fold,[data-at="2"] .s2.fold{opacity:1;transform:none}
+.pc{transform-box:fill-box;transform-origin:center;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform 1.4s cubic-bezier(.3,.9,.4,1)}.lid{transform:translate(40px,-58px) rotate(14deg);transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease}
+[data-at="1"] .pc{transform:translate(calc(var(--x)*.28),calc(var(--y)*.28)) rotate(calc(var(--r)*.3))}[data-at="1"] .lid{transform:translate(12px,-20px) rotate(5deg)}[data-at="2"] :is(.pc,.lid){transform:none}
+.seam path{stroke-dasharray:1.01;stroke-dashoffset:1.01;opacity:0;transition:stroke-dashoffset 1.2s ease 1.1s,opacity .1s linear 1.1s}[data-at="2"] .seam path{stroke-dashoffset:0;opacity:1}
+.tree{position:absolute;right:120px;top:90px;width:860px;height:900px}.rt{stroke-dasharray:1.01;stroke-dashoffset:1.01;opacity:0;transition:stroke-dashoffset 1.8s ease,opacity .1s}.tip{opacity:0;transition:opacity .6s}[data-at="1"] .rt{stroke-dashoffset:0;opacity:1}[data-at="1"] .tip{opacity:1}
+.rootx .wrap{width:790px;right:auto}.rootx .q{line-height:1.25}
+.kgs .tree{width:560px;height:586px;right:90px;top:330px}.kgs :is(.rt,.tip){stroke-dashoffset:0;opacity:1;transition:none}.kgs .wrap{width:1700px;right:auto;gap:48px;top:100px;bottom:90px}.kgs .ln{max-width:1130px}
+.rch{font-size:60px;font-weight:400;white-space:nowrap;margin-bottom:26px;letter-spacing:0;color:rgba(244,241,232,.42)}.rch b{font-size:88px;font-weight:700;color:rgba(244,241,232,.66)}.rch .now b{color:var(--gold)}.rch .now{color:var(--gold);font-weight:700}
+.ln{font-family:Georgia,serif;font-size:62px;line-height:1.2}.ln b{color:var(--gold);font-size:80px}.ln span{display:block;font-family:Calibri,Carlito,sans-serif;font-size:46px;color:rgba(244,241,232,.88);margin-top:10px}
+.mo.two h1{font-size:92px;margin:0 0 56px}.mo.two .wrap{width:1620px}
+#s8{background:#08132F}#s8 h1{font-size:128px}#s8 .wrap{z-index:2}
+@media (prefers-reduced-motion:reduce){.art *,.tree *{animation:none!important;transition:none!important}.dr{stroke-dashoffset:0}.rn{opacity:0}}
 </style>
 </head>
 <body tabindex="-1">
@@ -127,7 +160,7 @@ body:hover #dots{opacity:.7}
   <canvas id="animc" role="img" aria-label="2027 theme animation: light glides along golden Möbius ribbons as stars spark and link up; bees buzz in place." style="position:absolute;left:420px;top:0;width:1080px;height:1080px;pointer-events:none"></canvas>
 </section>
 
-<section class="slide content" id="s2" data-notes="Good morning, Beattyians.&#10;&#10;To our Secondary 1s: welcome. You may not know a single person beside you yet. That is all right; most of us began that way. To our Secondary 2s to 5s: welcome back.&#10;&#10;This school began in 1953. This is our 74th year, and from this morning, every one of you is part of that story.">
+<section class="slide content" id="s2" data-notes="Welcome, Secondary 1s. Welcome back, everyone else.&#10;Then: “Let me tell you a story I came across.”">
   <div class="wrap" style="justify-content:center">
     <p class="kicker">Our 74th year, since 1953</p>
     <h1>Welcome to Beatty!</h1>
@@ -136,6 +169,126 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
+<section class="slide mo open" data-notes="Blank start. Click for each line.&#10;&#10;At 76: the five most important moments of her life. She waits for the big days.&#10;The first memory comes, and she does not recognise it.">
+  <div class="wrap" style="justify-content:center">
+    <p class="age" data-step="1">At 76</p>
+    <h2 data-step="2">The five most important moments of her life</h2>
+    <ul class="exp" data-step="3"><li>Her wedding day?</li><li>The birth of her children?</li><li>The day she met her husband?</li></ul>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo" data-notes="The bus came. They never met again.&#10;“That was not an important moment.”&#10;Pause after 38 years.">
+  <svg class="art a1" viewBox="0 0 760 760" aria-hidden="true"><defs><clipPath id="dry"><path clip-rule="evenodd" d="M-60 -100H1000V690H-60ZM130 360A250 236 0 0 1 630 360L604 690H156Z"/></clipPath><radialGradient id="ug" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD56B" stop-opacity=".5"/><stop offset="1" stop-color="#FFD56B" stop-opacity="0"/></radialGradient><linearGradient id="uc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE592"/><stop offset="1" stop-color="#E08F2C"/></linearGradient></defs>
+<g clip-path="url(#dry)"><path class="rn" d="M363 -190l-10 46" style="animation-delay:-0.33s"/><path class="rn" d="M691 -190l-10 46" style="animation-delay:-0.53s"/><path class="rn" d="M64 -190l-10 46" style="animation-delay:-0.07s"/><path class="rn" d="M702 -190l-10 46" style="animation-delay:-0.60s"/><path class="rn" d="M472 -190l-10 46" style="animation-delay:-0.88s"/><path class="rn" d="M0 -190l-10 46" style="animation-delay:-0.24s"/><path class="rn" d="M979 -190l-10 46" style="animation-delay:-0.40s"/><path class="rn" d="M233 -190l-10 46" style="animation-delay:-0.91s"/><path class="rn" d="M416 -190l-10 46" style="animation-delay:-0.24s"/><path class="rn" d="M-68 -190l-10 46" style="animation-delay:-0.91s"/><path class="rn" d="M413 -190l-10 46" style="animation-delay:-0.88s"/><path class="rn" d="M276 -190l-10 46" style="animation-delay:-0.18s"/><path class="rn" d="M473 -190l-10 46" style="animation-delay:-0.69s"/><path class="rn" d="M642 -190l-10 46" style="animation-delay:-0.10s"/><path class="rn" d="M1120 -190l-10 46" style="animation-delay:-0.37s"/><path class="rn" d="M674 -190l-10 46" style="animation-delay:-0.56s"/><path class="rn" d="M244 -190l-10 46" style="animation-delay:-0.27s"/><path class="rn" d="M453 -190l-10 46" style="animation-delay:-0.10s"/><path class="rn" d="M1001 -190l-10 46" style="animation-delay:-0.92s"/><path class="rn" d="M-106 -190l-10 46" style="animation-delay:-1.00s"/><path class="rn" d="M1052 -190l-10 46" style="animation-delay:-0.78s"/><path class="rn" d="M518 -190l-10 46" style="animation-delay:-0.93s"/><path class="rn" d="M921 -190l-10 46" style="animation-delay:-0.21s"/><path class="rn" d="M747 -190l-10 46" style="animation-delay:-0.66s"/><path class="rn" d="M762 -190l-10 46" style="animation-delay:-0.50s"/><path class="rn" d="M357 -190l-10 46" style="animation-delay:-0.34s"/><path class="rn" d="M-32 -190l-10 46" style="animation-delay:-0.09s"/><path class="rn" d="M827 -190l-10 46" style="animation-delay:-0.69s"/><path class="rn" d="M454 -190l-10 46" style="animation-delay:-0.57s"/><path class="rn" d="M845 -190l-10 46" style="animation-delay:-0.77s"/><path class="rn" d="M177 -190l-10 46" style="animation-delay:-1.10s"/><path class="rn" d="M280 -190l-10 46" style="animation-delay:-0.07s"/><path class="rn" d="M295 -190l-10 46" style="animation-delay:-0.70s"/><path class="rn" d="M783 -190l-10 46" style="animation-delay:-0.30s"/><path class="rn" d="M608 -190l-10 46" style="animation-delay:-0.48s"/><path class="rn" d="M1085 -190l-10 46" style="animation-delay:-0.35s"/><path class="rn" d="M1023 -190l-10 46" style="animation-delay:-0.22s"/><path class="rn" d="M542 -190l-10 46" style="animation-delay:-0.11s"/><path class="rn" d="M6 -190l-10 46" style="animation-delay:-0.78s"/><path class="rn" d="M448 -190l-10 46" style="animation-delay:-0.84s"/><path class="rn" d="M366 -190l-10 46" style="animation-delay:-0.13s"/><path class="rn" d="M243 -190l-10 46" style="animation-delay:-0.32s"/><path class="rn" d="M-68 -190l-10 46" style="animation-delay:-0.05s"/><path class="rn" d="M49 -190l-10 46" style="animation-delay:-0.99s"/><path class="rn" d="M465 -190l-10 46" style="animation-delay:-0.81s"/><path class="rn" d="M549 -190l-10 46" style="animation-delay:-0.02s"/><path class="rn" d="M471 -190l-10 46" style="animation-delay:-0.35s"/><path class="rn" d="M193 -190l-10 46" style="animation-delay:-0.85s"/><path class="rn" d="M720 -190l-10 46" style="animation-delay:-0.95s"/><path class="rn" d="M39 -190l-10 46" style="animation-delay:-0.32s"/><path class="rn" d="M272 -190l-10 46" style="animation-delay:-0.98s"/><path class="rn" d="M478 -190l-10 46" style="animation-delay:-0.15s"/><path class="rn" d="M661 -190l-10 46" style="animation-delay:-0.66s"/><path class="rn" d="M205 -190l-10 46" style="animation-delay:-0.36s"/><path class="rn" d="M-101 -190l-10 46" style="animation-delay:-0.40s"/><path class="rn" d="M811 -190l-10 46" style="animation-delay:-0.19s"/><path class="rn" d="M622 -190l-10 46" style="animation-delay:-1.10s"/><path class="rn" d="M1050 -190l-10 46" style="animation-delay:-0.11s"/><path class="rn" d="M304 -190l-10 46" style="animation-delay:-0.47s"/><path class="rn" d="M305 -190l-10 46" style="animation-delay:-0.12s"/><path class="rn" d="M7 -190l-10 46" style="animation-delay:-0.06s"/><path class="rn" d="M225 -190l-10 46" style="animation-delay:-0.66s"/><path class="rn" d="M186 -190l-10 46" style="animation-delay:-0.67s"/><path class="rn" d="M998 -190l-10 46" style="animation-delay:-0.54s"/><path class="rn" d="M390 -190l-10 46" style="animation-delay:-0.35s"/><path class="rn" d="M-48 -190l-10 46" style="animation-delay:-0.13s"/><path class="rn" d="M963 -190l-10 46" style="animation-delay:-0.32s"/><path class="rn" d="M718 -190l-10 46" style="animation-delay:-0.72s"/><path class="rn" d="M290 -190l-10 46" style="animation-delay:-0.53s"/><path class="rn" d="M375 -190l-10 46" style="animation-delay:-0.48s"/><path class="rn" d="M887 -190l-10 46" style="animation-delay:-0.04s"/><path class="rn" d="M742 -190l-10 46" style="animation-delay:-0.49s"/><path class="rn" d="M756 -190l-10 46" style="animation-delay:-0.91s"/><path class="rn" d="M901 -190l-10 46" style="animation-delay:-0.21s"/><path class="rn" d="M-45 -190l-10 46" style="animation-delay:-0.28s"/><path class="rn" d="M376 -190l-10 46" style="animation-delay:-0.58s"/><path class="rn" d="M354 -190l-10 46" style="animation-delay:-0.46s"/><path class="rn" d="M415 -190l-10 46" style="animation-delay:-0.16s"/><path class="rn" d="M-15 -190l-10 46" style="animation-delay:-0.98s"/><path class="rn" d="M524 -190l-10 46" style="animation-delay:-0.62s"/><path class="rn" d="M1046 -190l-10 46" style="animation-delay:-0.44s"/><path class="rn" d="M-38 -190l-10 46" style="animation-delay:-0.54s"/><path class="rn" d="M70 -190l-10 46" style="animation-delay:-0.47s"/><path class="rn" d="M1052 -190l-10 46" style="animation-delay:-0.99s"/><path class="rn" d="M218 -190l-10 46" style="animation-delay:-0.37s"/><path class="rn" d="M845 -190l-10 46" style="animation-delay:-0.88s"/><path class="rn" d="M525 -190l-10 46" style="animation-delay:-0.90s"/><path class="rn" d="M961 -190l-10 46" style="animation-delay:-0.24s"/><path class="rn" d="M429 -190l-10 46" style="animation-delay:-0.37s"/><path class="rn" d="M683 -190l-10 46" style="animation-delay:-1.05s"/><path class="rn" d="M32 -190l-10 46" style="animation-delay:-0.94s"/><path class="rn" d="M453 -190l-10 46" style="animation-delay:-1.06s"/><path class="rn" d="M271 -190l-10 46" style="animation-delay:-0.05s"/><path class="rn" d="M141 -190l-10 46" style="animation-delay:-0.84s"/><path class="rn" d="M431 -190l-10 46" style="animation-delay:-0.73s"/><path class="rn" d="M3 -190l-10 46" style="animation-delay:-0.96s"/><path class="rn" d="M831 -190l-10 46" style="animation-delay:-0.63s"/><path class="rn" d="M706 -190l-10 46" style="animation-delay:-1.02s"/><path class="rn" d="M327 -190l-10 46" style="animation-delay:-0.88s"/><path class="rn" d="M312 -190l-10 46" style="animation-delay:-1.01s"/><path class="rn" d="M-94 -190l-10 46" style="animation-delay:-0.67s"/><path class="rn" d="M407 -190l-10 46" style="animation-delay:-0.13s"/><path class="rn" d="M660 -190l-10 46" style="animation-delay:-0.97s"/><path class="rn" d="M1007 -190l-10 46" style="animation-delay:-0.06s"/><path class="rn" d="M293 -190l-10 46" style="animation-delay:-0.18s"/><path class="rn" d="M557 -190l-10 46" style="animation-delay:-0.90s"/><path class="rn" d="M1031 -190l-10 46" style="animation-delay:-0.85s"/><path class="rn" d="M845 -190l-10 46" style="animation-delay:-1.01s"/><path class="rn" d="M780 -190l-10 46" style="animation-delay:-0.03s"/><path class="rn" d="M-50 -190l-10 46" style="animation-delay:-0.76s"/></g><ellipse class="s1 fade" cx="380" cy="500" rx="235" ry="190" fill="url(#ug)"/>
+<path d="M380 128V640q0 44 -44 44t-44 -44" fill="none" stroke="#F4F1E8" stroke-width="13" stroke-linecap="round"/>
+<path d="M130 360A250 236 0 0 1 630 360Q588 318 546 360Q505 318 463 360Q421 318 380 360Q338 318 297 360Q255 318 213 360Q172 318 130 360Z" fill="url(#uc)"/>
+<path d="M380 124C330 180 300 270 297 360M380 124C430 180 460 270 463 360M380 124C280 170 225 260 213 360M380 124C480 170 535 260 546 360" fill="none" stroke="#8A4A12" stroke-width="4" opacity=".55"/><path d="M380 104V126" stroke="#F4F1E8" stroke-width="11" stroke-linecap="round"/>
+<g fill="none" stroke="#8FA3E8" stroke-width="4" opacity=".6"><ellipse class="rip" cx="120" cy="706" rx="56" ry="11"/><ellipse class="rip r2" cx="650" cy="718" rx="66" ry="12"/></g><g class="s2"><circle class="yr" cx="81" cy="263" r="7" style="transition-delay:0.00s"/><circle class="yr" cx="89" cy="244" r="7" style="transition-delay:0.05s"/><circle class="yr" cx="98" cy="225" r="7" style="transition-delay:0.10s"/><circle class="yr" cx="108" cy="207" r="7" style="transition-delay:0.15s"/><circle class="yr" cx="120" cy="189" r="7" style="transition-delay:0.20s"/><circle class="yr" cx="133" cy="172" r="7" style="transition-delay:0.25s"/><circle class="yr" cx="146" cy="156" r="7" style="transition-delay:0.30s"/><circle class="yr" cx="161" cy="141" r="7" style="transition-delay:0.35s"/><circle class="yr" cx="177" cy="127" r="7" style="transition-delay:0.40s"/><circle class="yr" cx="193" cy="115" r="7" style="transition-delay:0.45s"/><circle class="yr" cx="211" cy="103" r="7" style="transition-delay:0.50s"/><circle class="yr" cx="229" cy="92" r="7" style="transition-delay:0.55s"/><circle class="yr" cx="248" cy="83" r="7" style="transition-delay:0.60s"/><circle class="yr" cx="267" cy="75" r="7" style="transition-delay:0.65s"/><circle class="yr" cx="287" cy="68" r="7" style="transition-delay:0.70s"/><circle class="yr" cx="307" cy="62" r="7" style="transition-delay:0.75s"/><circle class="yr" cx="328" cy="58" r="7" style="transition-delay:0.80s"/><circle class="yr" cx="349" cy="56" r="7" style="transition-delay:0.85s"/><circle class="yr" cx="370" cy="54" r="7" style="transition-delay:0.90s"/><circle class="yr" cx="390" cy="54" r="7" style="transition-delay:0.95s"/><circle class="yr" cx="411" cy="56" r="7" style="transition-delay:1.00s"/><circle class="yr" cx="432" cy="58" r="7" style="transition-delay:1.05s"/><circle class="yr" cx="453" cy="62" r="7" style="transition-delay:1.10s"/><circle class="yr" cx="473" cy="68" r="7" style="transition-delay:1.15s"/><circle class="yr" cx="493" cy="75" r="7" style="transition-delay:1.20s"/><circle class="yr" cx="512" cy="83" r="7" style="transition-delay:1.25s"/><circle class="yr" cx="531" cy="92" r="7" style="transition-delay:1.30s"/><circle class="yr" cx="549" cy="103" r="7" style="transition-delay:1.35s"/><circle class="yr" cx="567" cy="115" r="7" style="transition-delay:1.40s"/><circle class="yr" cx="583" cy="127" r="7" style="transition-delay:1.45s"/><circle class="yr" cx="599" cy="141" r="7" style="transition-delay:1.50s"/><circle class="yr" cx="614" cy="156" r="7" style="transition-delay:1.55s"/><circle class="yr" cx="627" cy="172" r="7" style="transition-delay:1.60s"/><circle class="yr" cx="640" cy="189" r="7" style="transition-delay:1.65s"/><circle class="yr" cx="652" cy="207" r="7" style="transition-delay:1.70s"/><circle class="yr" cx="662" cy="225" r="7" style="transition-delay:1.75s"/><circle class="yr" cx="671" cy="244" r="7" style="transition-delay:1.80s"/><circle class="yr" cx="679" cy="263" r="7" style="transition-delay:1.85s"/></g></svg>
+  <div class="wrap">
+    <h2><span class="n">1</span>The bus stop</h2>
+    <p class="cue">Rain. A stranger in tears.<br>She shares her umbrella.</p>
+    <p class="say" data-step="1">“You don’t have to hold yourself together every second.”</p>
+    <div class="aft" data-step="2"><p class="kicker">What she never knew</p><p>A young teacher, on her way to quit.<br><b>She kept teaching, for 38 years.</b></p></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo" data-notes="She joked so that he would not feel embarrassed.&#10;Father and daughter made peace, in time.">
+  <svg class="art a2" viewBox="0 0 760 760" aria-hidden="true"><defs><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B858"/><stop offset="1" stop-color="#B86A22"/></linearGradient></defs>
+<rect x="30" y="520" width="700" height="150" rx="18" fill="#1A2C78"/><rect x="30" y="520" width="700" height="26" rx="13" fill="#3A50B8"/><path class="belt" d="M50 533H710" stroke="#8FA3E8" stroke-width="5" stroke-dasharray="46 34"/>
+<path d="M70 520V408c-26 -12 -28 -78 34 -80h150c62 2 60 68 34 80v112z" fill="url(#br)"/><path d="M112 372q16 -22 32 0M164 372q16 -22 32 0M216 372q16 -22 32 0" fill="none" stroke="#FFE9BE" stroke-width="8" stroke-linecap="round"/>
+<rect x="332" y="372" width="118" height="148" rx="8" fill="#2A8A6C"/><rect x="332" y="372" width="118" height="30" rx="8" fill="#1D6A52"/><text x="391" y="470" text-anchor="middle" font-family="Georgia,serif" font-size="40" font-weight="700" fill="#F4F1E8">Tea</text>
+<rect x="490" y="452" width="150" height="68" rx="26" fill="#F3C3CE"/><rect x="516" y="470" width="98" height="30" rx="14" fill="none" stroke="#C77E92" stroke-width="4"/><g fill="none" stroke="#DCE6FF" stroke-width="4"><circle class="bub" cx="600" cy="428" r="14"/><circle class="bub b2" cx="640" cy="412" r="9"/></g>
+<g class="s2 fade"><g transform="translate(496 96)"><rect width="150" height="262" rx="24" fill="#050B26" stroke="#FFD56B" stroke-width="7"/><rect x="15" y="34" width="120" height="184" rx="8" fill="#22357F"/><text x="75" y="112" text-anchor="middle" font-family="Calibri,Carlito,sans-serif" font-size="25" fill="#F4F1E8">Calling</text><text x="75" y="150" text-anchor="middle" font-family="Georgia,serif" font-size="25" font-weight="700" fill="#FFD56B">Daughter</text><circle cx="75" cy="238" r="8" fill="#FFD56B"/></g><g fill="none" stroke="#FFD56B" stroke-width="7" stroke-linecap="round"><path class="ring" d="M464 176q-28 50 0 100"/><path class="ring g2" d="M432 152q-44 74 0 148"/><path class="ring" d="M678 176q28 50 0 100"/><path class="ring g2" d="M710 152q44 74 0 148"/></g></g></svg>
+  <div class="wrap">
+    <h2><span class="n">2</span>The checkout</h2>
+    <p class="cue">Soap, bread, tea.<br>His card is declined. People sigh.</p>
+    <p class="say" data-step="1">She stepped forward, paid, and joked lightly.</p>
+    <div class="aft" data-step="2"><p class="kicker">What she never knew</p><p>He had buried his wife three weeks before.<br><b>That night, he called his daughter.</b></p></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo" data-notes="A light one. Smile. Keep it quick.">
+  <svg class="art a3" viewBox="0 0 760 760" aria-hidden="true"><defs><filter id="ch" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter></defs>
+<rect x="80" y="110" width="600" height="500" rx="10" fill="#3B4260"/><path d="M80 360H680M380 110V610" stroke="#2A304C" stroke-width="7"/>
+<g filter="url(#ch)" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"><circle class="dr" pathLength="1" cx="560" cy="220" r="46" stroke="#FFE200"/><path class="dr" pathLength="1" d="M560 146V124M560 316V294M486 220H464M656 220H634M508 168L492 152M612 168L628 152M508 272L492 288M612 272L628 288" stroke="#FFE200" /><path class="dr d2" pathLength="1" d="M200 540V380L300 290L400 380V540ZM270 540V460H330V540" stroke="#FF9FA6"/><path class="dr d3" pathLength="1" d="M500 540V440M500 440C450 420 440 360 500 340C560 360 550 420 500 440M500 500q30 -34 60 -26" stroke="#7FE0B4"/><path class="dr d3" pathLength="1" d="M130 556Q250 532 380 556T640 552" stroke="#8FC8FF"/></g>
+<g class="s1 fade"><rect x="56" y="86" width="648" height="548" rx="6" fill="none" stroke="#C98A2B" stroke-width="34"/><rect x="76" y="106" width="608" height="508" fill="none" stroke="#FFE592" stroke-width="5"/><rect x="290" y="664" width="180" height="46" rx="6" fill="#F4F1E8"/><path d="M322 687H438" stroke="#8A8FA8" stroke-width="6" stroke-linecap="round"/></g>
+<g class="chk"><rect x="96" y="664" width="104" height="26" rx="13" fill="#FF9FA6" transform="rotate(-9 148 677)"/><rect x="560" y="672" width="92" height="26" rx="13" fill="#8FC8FF" transform="rotate(7 606 685)"/></g></svg>
+  <div class="wrap">
+    <h2><span class="n">3</span>The park</h2>
+    <p class="cue">A little girl. Chalk on the pavement.<br>She stops, and she smiles.</p>
+    <p class="say" data-step="1">“That belongs in a gallery.”</p>
+    <div class="aft" data-step="2"><p class="kicker">What she never knew</p><p>She kept drawing.<br><b>She became an art therapist,</b> helping frightened children say what they could not.</p></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo" data-notes="Slow down here. Asking for help is strength.">
+  <svg class="art a4" viewBox="0 0 760 760" aria-hidden="true"><defs><radialGradient id="dg"><stop offset="0" stop-color="#4A66D8"/><stop offset="1" stop-color="#101C5A"/></radialGradient><clipPath id="dc"><circle cx="300" cy="430" r="132"/></clipPath></defs>
+<rect x="80" y="180" width="440" height="500" rx="26" fill="#DDE3F4"/><rect x="80" y="180" width="440" height="92" rx="26" fill="#B9C3E2"/><rect x="80" y="240" width="440" height="32" fill="#B9C3E2"/><rect x="118" y="206" width="120" height="40" rx="8" fill="#22357F"/><circle cx="400" cy="226" r="20" fill="#22357F"/><circle cx="462" cy="226" r="20" fill="#22357F"/><path d="M400 226V212M462 226l10 -10" stroke="#FFD56B" stroke-width="5" stroke-linecap="round"/>
+<circle cx="300" cy="430" r="164" fill="#8C99C6"/><circle cx="300" cy="430" r="132" fill="url(#dg)"/><g clip-path="url(#dc)"><g class="drum"><path d="M196 400q50 -72 104 -20t96 -26q34 60 -20 96t-96 10q-70 30 -84 -60z" fill="#EC3237"/><path d="M230 470q70 -30 120 10t70 -16q0 80 -84 96t-106 -90z" fill="#FFD56B"/><path d="M286 350q50 -50 96 -10t-20 66q-60 6 -76 -56z" fill="#7FE0B4"/></g><path d="M168 470q66 -24 132 0t132 0V570H168Z" fill="#8FC8FF" opacity=".4"/></g><path d="M214 356q28 -44 76 -50" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+<g class="s1 fold"><rect x="556" y="620" width="172" height="60" rx="20" fill="#EC3237"/><path d="M576 650H728" stroke="#A81E25" stroke-width="5"/></g><g class="s1 fold f2"><rect x="562" y="556" width="160" height="60" rx="20" fill="#7FE0B4"/><path d="M582 586H722" stroke="#3FA47C" stroke-width="5"/></g><g class="s2 fold"><rect x="558" y="492" width="168" height="60" rx="20" fill="#FFD56B"/><path d="M578 522H726" stroke="#C98A2B" stroke-width="5"/></g>
+<g class="s2 fade"><path d="M572 270h132a26 26 0 0 1 26 26v66a26 26 0 0 1 -26 26h-60l-40 40v-40h-32a26 26 0 0 1 -26 -26v-66a26 26 0 0 1 26 -26z" fill="#F4F1E8"/><text x="638" y="344" text-anchor="middle" font-family="Georgia,serif" font-size="46" font-weight="700" fill="#000C53">Help?</text></g></svg>
+  <div class="wrap">
+    <h2><span class="n">4</span>The laundromat</h2>
+    <p class="cue">A tired mother. A screaming toddler.<br>People stare.</p>
+    <p class="say" data-step="1">“You’re doing better than you think.”</p>
+    <div class="aft" data-step="2"><p class="kicker">What she never knew</p><p>She had been hiding how hard it was.<br><b>That night, she asked for help.</b></p></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo" data-notes="She helped to pick up what she could.&#10;Say the line twice.">
+  <svg class="art a5" viewBox="0 0 760 760" aria-hidden="true"><defs><linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BFD2FF"/><stop offset="1" stop-color="#5E7BD8"/></linearGradient></defs><ellipse cx="380" cy="672" rx="270" ry="24" fill="#02061A" opacity=".5"/><path class="pc" style="--x:-74px;--y:-6px;--r:-13deg" d="M250 200H380L352 330L236 372Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><path class="pc" style="--x:70px;--y:-20px;--r:12deg" d="M380 200H510L524 356L352 330Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><path class="pc" style="--x:-96px;--y:40px;--r:-18deg" d="M236 372L352 330L404 470L228 520Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><path class="pc" style="--x:92px;--y:34px;--r:16deg" d="M352 330L524 356L532 500L404 470Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><path class="pc" style="--x:-60px;--y:70px;--r:9deg" d="M228 520L404 470L374 640H262Q230 640 228 600Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><path class="pc" style="--x:74px;--y:72px;--r:-10deg" d="M404 470L532 500V600Q530 640 498 640H374Z" fill="url(#jg)" stroke="#E6EEFF" stroke-width="5" stroke-linejoin="round"/><g class="lid"><rect x="238" y="140" width="284" height="62" rx="12" fill="#EC3237"/><path d="M262 154V188M300 154V188M340 154V188M380 154V188M420 154V188M460 154V188M498 154V188" stroke="#A81E25" stroke-width="6" stroke-linecap="round"/></g>
+<g class="s2 seam" fill="none" stroke="#FFD56B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M380 200L352 330L236 372"/><path pathLength="1" d="M352 330L524 356"/><path pathLength="1" d="M352 330L404 470L228 520"/><path pathLength="1" d="M404 470L532 500"/><path pathLength="1" d="M404 470L374 640"/></g></svg>
+  <div class="wrap">
+    <h2><span class="n">5</span>The broken jar</h2>
+    <p class="cue">A teenage cashier. Glass everywhere.<br>Everyone steps back. She stays.</p>
+    <p class="say" data-step="1">“One bad moment doesn’t tell you who you are.”</p>
+    <div class="aft" data-step="2"><p class="kicker">What she never knew</p><p>She became a counsellor.<br><b>She gives those same words to others.</b></p></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo quiet" data-notes="No wedding day. No graduation. No anniversaries.&#10;Say the second line slowly. Three full seconds of silence.&#10;Then ask: who did that for you?">
+  <div class="wrap" style="justify-content:center">
+    <p class="ask">“Those were the five most important moments of my life?”</p>
+    <h1 data-step="1">They were the moments your life <span class="gold">reached</span> beyond itself.</h1>
+    <p class="who" data-step="2">Who did that for you?</p>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide term rootx" data-notes="No reels. No announcements. No big events. Five ordinary days.&#10;&#10;Click: the roots grow, one for each moment.">
+  <svg class="tree" viewBox="0 0 860 900" aria-hidden="true"><g fill="none" stroke="#FFD56B" stroke-linecap="round"><path class="rt" pathLength="1" style="transition-delay:0.0s" d="M430 400C420 470 300 470 230 520S130 580 90 640" stroke-width="10"/><path class="rt" pathLength="1" style="transition-delay:0.15s" d="M430 400C420 500 350 540 310 600S260 690 240 770" stroke-width="11"/><path class="rt" pathLength="1" style="transition-delay:0.3s" d="M430 400C440 500 410 560 434 640S420 740 430 820" stroke-width="12"/><path class="rt" pathLength="1" style="transition-delay:0.44999999999999996s" d="M430 400C440 500 510 540 550 600S600 690 620 770" stroke-width="11"/><path class="rt" pathLength="1" style="transition-delay:0.6s" d="M430 400C440 470 560 470 630 520S730 580 770 640" stroke-width="10"/></g><path d="M20 402H840" stroke="#F4F1E8" stroke-width="4" opacity=".4"/><path d="M412 402C420 330 418 280 428 230H434C442 280 440 330 448 402Z" fill="#F4F1E8"/><g fill="#7FC9A6"><path d="M430 262C372 262 330 224 326 168C384 166 428 204 430 262Z"/><path d="M432 240C430 180 470 130 530 126C536 188 494 238 432 240Z"/><path d="M430 210C392 172 392 110 428 66C466 108 468 170 430 210Z" fill="#A5E3C4"/></g><g class="tip" style="transition-delay:1.2s"><g transform="translate(90 640)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><path d="M-30 6A30 28 0 0 1 30 6Q20 -4 10 6Q0 -4 -10 6Q-20 -4 -30 6Z" fill="#FFD56B"/><path d="M0 6V24q0 9 -9 9" fill="none" stroke="#FFD56B" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.38s"><g transform="translate(240 770)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><path d="M-24 24V0c-10 -5 -9 -26 12 -26h24c21 0 22 21 12 26v24z" fill="#FFD56B"/></g></g><g class="tip" style="transition-delay:1.56s"><g transform="translate(430 820)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><circle r="13" fill="#FFD56B"/><path d="M0 -22V-32M0 22V32M-22 0H-32M22 0H32M-16 -16L-23 -23M16 -16L23 -23M-16 16L-23 23M16 16L23 23" stroke="#FFD56B" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.74s"><g transform="translate(620 770)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><rect x="-28" y="-30" width="56" height="60" rx="8" fill="#FFD56B"/><circle cy="6" r="17" fill="#1F5C4A"/><path d="M-18 -19H4" stroke="#1F5C4A" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.92s"><g transform="translate(770 640)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><rect x="-22" y="-32" width="44" height="12" rx="4" fill="#FFD56B"/><path d="M-20 -16H20L24 0V26q0 6 -6 6H-18q-6 0 -6 -6V0Z" fill="#FFD56B"/><path d="M-4 -16L-10 6L8 12L2 32" fill="none" stroke="#1F5C4A" stroke-width="4"/></g></g></svg>
+  <div class="wrap">
+    <p class="tk">TERM 1</p>
+    <h1><span class="f">R</span>oot</h1>
+    <div class="rule"></div>
+    <p class="q" data-step="1">Roots grow where no one is looking, on ordinary days.</p>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide term kgs" data-notes="Know: the checkout. Others sighed. Her values had already decided.&#10;&#10;Grow: the jar. Each time she stayed, she was becoming someone who stays.&#10;&#10;Sow: the bus stop. One umbrella, one teacher, 38 years of students.&#10;She never knew. Most of the time, neither will we. We do it anyway.">
+  <svg class="tree" viewBox="0 0 860 900" aria-hidden="true"><g fill="none" stroke="#FFD56B" stroke-linecap="round"><path class="rt" pathLength="1" style="transition-delay:0.0s" d="M430 400C420 470 300 470 230 520S130 580 90 640" stroke-width="10"/><path class="rt" pathLength="1" style="transition-delay:0.15s" d="M430 400C420 500 350 540 310 600S260 690 240 770" stroke-width="11"/><path class="rt" pathLength="1" style="transition-delay:0.3s" d="M430 400C440 500 410 560 434 640S420 740 430 820" stroke-width="12"/><path class="rt" pathLength="1" style="transition-delay:0.44999999999999996s" d="M430 400C440 500 510 540 550 600S600 690 620 770" stroke-width="11"/><path class="rt" pathLength="1" style="transition-delay:0.6s" d="M430 400C440 470 560 470 630 520S730 580 770 640" stroke-width="10"/></g><path d="M20 402H840" stroke="#F4F1E8" stroke-width="4" opacity=".4"/><path d="M412 402C420 330 418 280 428 230H434C442 280 440 330 448 402Z" fill="#F4F1E8"/><g fill="#7FC9A6"><path d="M430 262C372 262 330 224 326 168C384 166 428 204 430 262Z"/><path d="M432 240C430 180 470 130 530 126C536 188 494 238 432 240Z"/><path d="M430 210C392 172 392 110 428 66C466 108 468 170 430 210Z" fill="#A5E3C4"/></g><g class="tip" style="transition-delay:1.2s"><g transform="translate(90 640)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><path d="M-30 6A30 28 0 0 1 30 6Q20 -4 10 6Q0 -4 -10 6Q-20 -4 -30 6Z" fill="#FFD56B"/><path d="M0 6V24q0 9 -9 9" fill="none" stroke="#FFD56B" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.38s"><g transform="translate(240 770)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><path d="M-24 24V0c-10 -5 -9 -26 12 -26h24c21 0 22 21 12 26v24z" fill="#FFD56B"/></g></g><g class="tip" style="transition-delay:1.56s"><g transform="translate(430 820)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><circle r="13" fill="#FFD56B"/><path d="M0 -22V-32M0 22V32M-22 0H-32M22 0H32M-16 -16L-23 -23M16 -16L23 -23M-16 16L-23 23M16 16L23 23" stroke="#FFD56B" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.74s"><g transform="translate(620 770)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><rect x="-28" y="-30" width="56" height="60" rx="8" fill="#FFD56B"/><circle cy="6" r="17" fill="#1F5C4A"/><path d="M-18 -19H4" stroke="#1F5C4A" stroke-width="5" stroke-linecap="round"/></g></g><g class="tip" style="transition-delay:1.92s"><g transform="translate(770 640)"><circle r="52" fill="#123A30" stroke="#FFD56B" stroke-width="4"/><rect x="-22" y="-32" width="44" height="12" rx="4" fill="#FFD56B"/><path d="M-20 -16H20L24 0V26q0 6 -6 6H-18q-6 0 -6 -6V0Z" fill="#FFD56B"/><path d="M-4 -16L-10 6L8 12L2 32" fill="none" stroke="#1F5C4A" stroke-width="4"/></g></g></svg>
+  <div class="wrap">
+    <h2 class="rch"><span class="now"><b>R</b>oot</span>  <span><b>E</b>xplore</span>  <span><b>A</b>spire</span>  <span><b>C</b>onnect</span>  <span><b>H</b>ope</span></h2>
+    <div class="ln" data-step="1"><b>Know</b> what you stand for.<span>Understand our shared values.</span></div>
+    <div class="ln" data-step="2"><b>Grow</b> by working on yourself.<span>Reflect deeply each day.</span></div>
+    <div class="ln" data-step="3"><b>Sow</b> by looking out for others:<span>your family, friends, the ones next to you.</span></div>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide mo quiet two" data-notes="Ask. Pause. Click. Ask again. Let them think.">
+  <div class="wrap" style="justify-content:center">
+    <h1>Who will you <span class="gold">REACH</span> out to?</h1>
+    <h1 data-step="1">How will you truly notice others?</h1>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+<section class="slide" id="s8" data-notes="The theme plays by itself. Let it run as they leave.">
+  <div class="wrap" style="justify-content:center;right:auto;width:860px;top:110px;bottom:110px">
+    <h1>Have a fulfilling Term 1!</h1>
+  </div>
+  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
+</section>
+
+<!-- Spare slides: press S -->
 <section class="slide spare content" id="s3" data-notes="Each year is a chapter of one story. Sec 4s, you began yours in 2024, under Navigating Narratives. Sec 1s, your first chapter starts today. Last year we learnt HEART. This year, it grows.">
   <div class="wrap">
     <p class="kicker">One story, many chapters</p>
@@ -151,7 +304,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide" id="s4" data-notes="Our theme this year is Deepening Connections, Inspiring Possibilities. When we go deeper with one another, things become possible that none of us could manage alone.">
+<section class="slide spare" id="s4" data-notes="Our theme this year is Deepening Connections, Inspiring Possibilities. When we go deeper with one another, things become possible that none of us could manage alone.">
   <div class="sky"></div>
   <div class="wrap">
     <p class="kicker">Our theme for 2027</p>
@@ -175,7 +328,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide content" data-notes="Last year, HEART gave us a common language. This year, we take that heart and we reach. Root, Explore, Aspire, Connect, Hope: one word at a time, across the year.&#10;&#10;Try something with me. Make a fist, and hold it tight. [Pause.] That is grasping. Whatever is inside is mine, and nothing new can come in.&#10;&#10;Now open your hand, and stretch it out in front of you. [Pause.] That is reaching. We reach. We do not grasp.&#10;&#10;And notice this: you can stretch that far because something is holding you up.">
+<section class="slide spare content" data-notes="Last year, HEART gave us a common language. This year, we take that heart and we reach. Root, Explore, Aspire, Connect, Hope: one word at a time, across the year.&#10;&#10;Try something with me. Make a fist, and hold it tight. [Pause.] That is grasping. Whatever is inside is mine, and nothing new can come in.&#10;&#10;Now open your hand, and stretch it out in front of you. [Pause.] That is reaching. We reach. We do not grasp.&#10;&#10;And notice this: you can stretch that far because something is holding you up.">
   <div class="wrap">
     <p class="kicker">Five questions for 2027</p>
     <h2>We reach. We do not grasp.</h2>
@@ -211,17 +364,7 @@ body:hover #dots{opacity:.7}
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
 
-<section class="slide term" data-notes="So we begin there, with Root.&#10;&#10;Picture a tree in a storm. The leaves shake, and the branches bend. What holds it is the part that no one sees. Confucius taught that we tend to the root first, and the Way grows from it.&#10;&#10;Most of us are never knocked over in one blow. We drift. One more video. One more late night. One more time we said yes to our friends when we meant no.&#10;&#10;So here is our question for Term 1. What holds you steady?&#10;&#10;[Ten seconds of silence. Let it be a little uncomfortable.]&#10;&#10;Perhaps a person came to mind, or a place, or a promise. Keep it with you.">
-  <div class="ghost" aria-hidden="true">R</div>
-  <div class="wrap">
-    <p class="tk">TERM 1</p>
-    <h1><span class="f">R</span>oot</h1>
-    <div class="rule"></div>
-    <p class="q">What holds you steady?</p>
-  </div>
-  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
-</section>
-<section class="slide content light" data-notes="Know what made you: your family, your stories, the easy parts and the hard ones.&#10;&#10;Grow: keep what is good, and outgrow what is not. We can love where we come from, and still choose what we carry forward.&#10;&#10;And sow, as we sow a seed: be someone's steady ground. There is a Secondary 1 in this hall who is nervous this morning. Seniors, you remember that feeling. Be the senior you wished you had.">
+<section class="slide spare content light" data-notes="Know what made you: your family, your stories, the easy parts and the hard ones.&#10;&#10;Grow: keep what is good, and outgrow what is not. We can love where we come from, and still choose what we carry forward.&#10;&#10;And sow, as we sow a seed: be someone's steady ground. There is a Secondary 1 in this hall who is nervous this morning. Seniors, you remember that feeling. Be the senior you wished you had.">
   <div class="wrap">
     <h2>Root <small class="hv">Exercise mindfulness.</small></h2>
     <div class="cards">
@@ -232,54 +375,46 @@ body:hover #dots{opacity:.7}
   </div>
   <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
 </section>
-<section class="slide" id="s8" data-notes="This week, do one thing. Thank one person who has held you steady, and tell them why.&#10;&#10;Beattyians, have a fulfilling Term 1.">
-  <div class="wrap" style="justify-content:center">
-    <div class="recap">
-      <div class="L">R</div><div class="q">What holds you steady?</div>
-      <div class="L">E</div><div class="q dim">What are you willing to be a beginner at?</div>
-      <div class="L">A</div><div class="q dim">What are you reaching for, and who is it making you?</div>
-      <div class="L">C</div><div class="q dim">Who do you see every day, but have not met?</div>
-      <div class="L">H</div><div class="q dim">What will you help make possible?</div>
-    </div>
-    <p style="font-family:Georgia,serif;font-size:44px;font-weight:700">Deepening Connections, Inspiring Possibilities.</p>
-    <p style="font-family:Georgia,serif;font-size:36px;color:var(--warm);margin-top:10px">Non Vi Sed Arte</p>
-    <h1 style="font-size:96px;font-style:italic;margin-top:40px">Have a fulfilling Term 1!</h1>
-  </div>
-  <div class="frame"><span class="tl">Non Vi Sed Arte</span><span class="tr"><b>D</b>iscipline <b>R</b>esilience <b>E</b>mpathy <b>A</b>daptability <b>M</b>indfulness</span><span class="bl">Nurturing Adaptive Thinkers, Agile Learners &amp; Active Contributors</span><span class="br">Every Beattyian a Purpose-driven Steward</span></div>
-</section>
 
 </div>
 <div id="dots"></div>
-<div id="help">&larr; &rarr; move &middot; N notes &middot; S spare slides &middot; F full screen</div>
-<div id="notes"><h4>SPEAKER NOTES (DRAFT)</h4><p id="nt"></p></div>
+<div id="help">&larr; &rarr; move &middot; N cues &middot; S spare slides &middot; F full screen</div>
+<div id="notes"><h4>CUES</h4><p id="nt"></p></div>
 <script>
 {
 const stage=document.getElementById('stage'), every=[...document.querySelectorAll('.slide')], short=every.filter(s=>!s.classList.contains('spare'));
 let slides=short;
 const dots=document.getElementById('dots'), notes=document.getElementById('notes'), nt=document.getElementById('nt');
-let i=0;
+let i=0, at=0;
+const steps=s=>Math.max(0,...[...s.querySelectorAll('[data-step]')].map(e=>+e.dataset.step));
+function show(n){at=n; const s=slides[i]; s.dataset.at=n; s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('in',+e.dataset.step<=n));}
+function next(){at<steps(slides[i])?show(at+1):i<slides.length-1&&go(i+1);}
+function prev(){at>0?show(at-1):i>0&&go(i-1,true);}
 function drawDots(){dots.innerHTML=slides.map(()=>'<i></i>').join('');}
 drawDots();
 function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='scale('+s+') translate(-50%,-50%)';}
-function go(n){
+function go(n,full){
   i=Math.max(0,Math.min(slides.length-1,n));
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  show(full?steps(slides[i]):0);
   nt.textContent=slides[i].dataset.notes||'';
-  window.__animOff=(i!==0);
+  const cv=document.getElementById('animc'), last=slides[i].id==='s8', home=last?slides[i]:every[0];
+  if(cv.parentNode!==home) home.prepend(cv); cv.style.left=last?'820px':'420px';
+  window.__animOff=!(i===0||last);
   try{ if(location.hash!=='#s'+(i+1)) history.replaceState(null,'','#s'+(i+1)); }catch(err){}
 }
 addEventListener('keydown',e=>{
-  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(i+1);}
-  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(i-1);}
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
   else if(e.key==='Home') go(0); else if(e.key==='End') go(slides.length-1);
   else if(e.key==='n'||e.key==='N') notes.classList.toggle('show');
   else if(e.key==='s'||e.key==='S'){const on=slides[i]; slides=slides===short?every:short; drawDots(); on.classList.remove('on'); let k=slides.indexOf(on); if(k<0) k=Math.max(0,short.findIndex(x=>every.indexOf(x)>every.indexOf(on))); go(k);}
   else if(e.key==='f'||e.key==='F'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(err){}}
 });
-stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect(); go(e.clientX<r.left+r.width/3?i-1:i+1);});
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect(); e.clientX<r.left+r.width/3?prev():next();});
 let tx=null; addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
-addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>40) go(d<0?i+1:i-1); tx=null;});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx; if(Math.abs(d)>40) d<0?next():prev(); tx=null;});
 addEventListener('resize',fit);
 setTimeout(()=>{const e=document.getElementById('help'); if(e) e.style.opacity=0;},5000);
 try{document.body.focus();}catch(e){}
