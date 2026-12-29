@@ -4,13 +4,15 @@
     python3 portal/tools/sample.py <folder with the real staff.csv, lessons.csv, groups.csv>
     python3 portal/tools/sample.py --cockpit      only the School Cockpit lists, from the made up data already here
     python3 portal/tools/sample.py --events       only posts, department dates and the made up events, from the same
+    python3 portal/tools/sample.py --book         all of it in one workbook, for the handoff to Spaceship
+    python3 portal/tools/sample.py --exam         only the exam admin and the made up bookings for Term 1
     python3 portal/tools/sample.py --brief        only the made up weekly brief: this week as data, next week as the page staff receive
 
 The lessons keep their real times and subjects, so clashes and free periods behave as they do in
 school. Every person is made up, and teachers are shuffled with a number that is not kept, so the
 sample cannot be turned back into the real list. Run it again when the timetable changes.
 """
-import csv, datetime as dt, json, os, random, re, secrets, sys
+import csv, datetime as dt, json, os, random, re, secrets, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "sample")
@@ -258,6 +260,60 @@ BRIEF = [
 ]
 
 
+def exam():
+    """One made up exam admin, the levels of the oral examinations, and Term 1 bookings made by the app's own rules."""
+    staff = read(OUT, "staff")
+    heads = {s["ip_id"] for s in staff} | {s["ro_id"] for s in staff}
+    forms = {c[k] for c in read(OUT, "classes") for k in ("ft1_id", "ft2_id")}
+    who = next(s for s in staff if s["type"] == "teacher" and s["staff_id"] not in heads | forms and s["timetable_name"])
+    for s in staff:
+        s["duties"] = "exam" if s is who else ""
+    write("staff", staff)
+    rows = read(OUT, "events")
+    for e in rows:
+        if e["effect"] == "oral":
+            e["subjects"], e["g_level"] = "MT" if "Mother Tongue" in e["title"] else "EL", "G3" if e["title"].endswith("examination, G3") else ""
+    write("events", rows)
+    subprocess.run(["node", os.path.join(HERE, "book.mjs")], check=True)
+
+
+TEAMS = {
+    "emergency": [("CG", "Command Group", 2), ("CG", "Records Team", 4), ("HG", "Headcount Group", 1), ("HG", "Headcount Team", 34), ("HG", "Search Team", 9), ("FRG", "First Response Group", 1), ("FRG", "First Aid Team", 8), ("FRG", "Safe Area Team", 12), ("PG", "Parent Group", 1), ("PG", "Parent Contact Team", 8), ("", "Care Team", 12)],
+    "cca": [("", n, 4) for n in ("Badminton", "Choir", "Concert Band", "Drama", "Football", "Infocomm", "Modern Dance", "Scouts", "Volleyball", "Wushu")],
+    "committee": [("", "Examinations", 6), ("", "Staff Welfare", 8), ("Student Leadership", "Character Education", 16), ("", "Communications", 7), ("", "Digital Learning", 9), ("Applied Learning", "Talent Development", 12)],
+    "event": [("", "Sports Day", 12), ("", "Awards Day", 14), ("", "Sec 1 Camp", 10)],
+    "programme": [("", "Exchange with a school in Japan", 3), ("", "Industry attachment", 3)],
+}
+
+
+def roles():
+    """Made up committees, CCA, emergency teams and countersigning officers. The names of the emergency teams are made up as well."""
+    rnd = random.Random(2027)
+    staff = read(OUT, "staff")
+    ro = {s["staff_id"]: s["ro_id"] for s in staff}
+    for s in staff:
+        s["co_id"] = ro.get(s["ro_id"], "")
+    write("staff", staff)
+    can = [s["staff_id"] for s in staff if s["type"] == "teacher"]
+    admin = next(s["staff_id"] for s in staff if s["duties"] == "exam")
+    rows = []
+    for kind, teams in TEAMS.items():
+        pool = rnd.sample(can, len(can))
+        for area, team, n in teams:
+            took = [pool.pop() for _ in range(min(n, len(pool)))]
+            if team == "Examinations":
+                took = [admin] + [t for t in took if t != admin]
+            for k, i in enumerate(took):
+                rows.append({"staff_id": i, "kind": kind, "team": team, "area": area, "role": ("IC", "2IC")[k] if k < min(2, n - 1) or n == 1 else "Member"})
+    seen, out = set(), []
+    for r in rows:
+        k = (r["staff_id"], r["kind"], r["team"])
+        if k not in seen:
+            seen.add(k)
+            out.append(r)
+    write("roles", out)
+
+
 def brief():
     """Every line is made up. The page copies only the layout of the real one, which stays out of this repository."""
     due = lambda t: (lambda m: "2027-01-%02d" % int(m[1]) if m else "")(re.search(r"By \w{3} (\d+) Jan", t))
@@ -352,8 +408,30 @@ def main(real):
         moves.append({"student_id": s["student_id"], "class_id": s["class_id"], "type": "EarlyLeave", "date": d, "time": "%02d:10" % h, "centre": "General Office", "reason": "Unwell", "approved_by": office[1]["staff_id"], "left_at": "%02d:22" % h, "recorded_by": office[1]["staff_id"], "recorded_at": "%sT%02d:10" % (d, h)})
     write("movements", [dict(m, movement_id="M%04d" % (i + 1)) for i, m in enumerate(moves)])
     events()
+    exam()
+    roles()
     brief()
+    book()
+
+
+def book():
+    """All the made up lists in one workbook, a sheet for each table, for Spaceship. Every cell is text, so no date or code is changed by Excel."""
+    import openpyxl
+    from openpyxl.styles import Font
+    w = openpyxl.Workbook(); s = w.active; s.title = "Read me"
+    for line in ["Admin One-Stop: made up data", "Every person here is made up. The lesson times are real.", "One sheet for each table. tables.csv says what each column means."]: s.append([line])
+    s["A1"].font = Font(bold=True); s.column_dimensions["A"].width = 70
+    for name in json.load(open(os.path.join(HERE, "../data/structure.json"), encoding="utf-8"))["tables"]:
+        f = os.path.join(OUT, name + ".csv")
+        if not os.path.exists(f): continue
+        rows = list(csv.reader(open(f, encoding="utf-8"))); s = w.create_sheet(name)
+        for r in rows: s.append(r)
+        for r in s.iter_rows():
+            for c in r: c.number_format = "@"
+        for c in s[1]: c.font = Font(bold=True)
+        s.freeze_panes = "A2"
+    w.save(os.path.join(HERE, "../spaceship/made_up_data.xlsx")); print("made_up_data.xlsx", len(w.sheetnames) - 1, "tables")
 
 
 if __name__ == "__main__":
-    {"--cockpit": cockpits, "--events": events, "--brief": brief}.get(sys.argv[1], lambda: main(sys.argv[1]))()
+    {"--exam": exam, "--roles": roles, "--cockpit": cockpits, "--events": events, "--brief": brief, "--book": book}.get(sys.argv[1], lambda: main(sys.argv[1]))()

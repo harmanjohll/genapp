@@ -11,6 +11,8 @@ import { date, kinds, fits } from '../rules.js';
 import { planAll, record, apply, HEADS } from '../load.js';
 import { readBrief, briefFor, isFor, action, gist } from '../brief.js';
 import { understand, answer, mask, fromAI, PROMPT } from '../ask.js';
+import * as KB from '../exam/kb.js';
+import * as EX from '../exam/rules.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), sample = path.join(here, '../data/sample');
 const dir = process.argv[2] ? path.resolve(process.argv[2]) : sample, isSample = dir === path.resolve(sample);
@@ -159,7 +161,7 @@ if (isSample) {
   const nric = later.map((r, i) => [...r, i ? `S${1234567 + i}D` : 'ID']), q1 = go([{ name: 'later.csv', rows: nric }], full), want = ask1(q1); say(!q1.ready && want.length === 1 && /1 student already here is not in this list/.test(want[0].label), 'A student missing from a new list is asked about, not removed', want.map(a => a.label));
   const q2 = go([{ name: 'later.csv', rows: nric }], full, { missing: { student: 'end' } }), n2 = q2.tables.students, who = id => n2.find(x => x.student_id === id); say(q2.ready && who(moved.student_id).class_id === '1A3' && who(left.student_id).active_to === '2027-01-11' && n2.length === D.students.length + 1, 'A change of class keeps the same student code, a leaver gets an end date, and a new student gets a code', [sums(q2)]);
   say(!/S\d{7}D/.test(JSON.stringify([q2.plans, q2.tables])) && only(q2).notes.some(n => /NRIC/.test(n)), 'NRIC numbers are left out, and the person is told', only(q2).notes);
-  const odd = go([{ name: 'odd.csv', rows: [['Student Name', 'Class'], ['Someone New', '1-3']] }], full); say(ask1(odd)[0]?.group === 'classes' && ask1(odd)[0].options.slice(0, 2).map(o => o[0]).join() === '1A3,1B3', '1-3 does not say TGA or TGB, so it is asked, with those two first', ask1(odd).map(a => a.label));
+  const odd = go([{ name: 'odd.csv', rows: [['Student Name', 'Class'], ['Someone New', '1-3']] }], full); say(ask1(odd)[0]?.group === 'classes' && ask1(odd)[0].options.slice(0, 2).map(o => o[0]).join() === '1A3,1B3', '1-3 does not say TG A or TG B, so it is asked, with those two first', ask1(odd).map(a => a.label));
   const twins = go([{ name: 't.csv', rows: [['Name', 'Class'], ['Same Name', '1A1'], ['Same Name', '1A1']] }], full); say(only(twins).problems.length === 2 && !twins.ready, 'Two students with one name in one class need index numbers', only(twins).problems);
   const mystery = [['Pupil', 'Room', 'Shoe size'], ['A B', '1A1', '7']], m1 = go([{ name: 'm.csv', rows: mystery }], full); say(ask1(m1)[0]?.group === 'kind', 'A list the app does not know is asked about', ask1(m1)); const m2 = go([{ name: 'm.csv', rows: mystery }], full, { kind: { 'm.csv': 'students' }, column: { 'm.csv|name': '0', 'm.csv|class': '1' }, missing: { student: 'keep' } }); say(m2.ready && m2.tables.student_names.some(n => n.name === 'A B'), 'and is read once its columns are named', [sums(m2), ...ask1(m2).map(a => a.label)]);
 
@@ -189,6 +191,42 @@ if (isSample) {
   say(fromAI('```json\n{"find":"where","person":1}\n```', w, c).who === w[0] && !fromAI('{"find":"delete everything"}', w, c) && !fromAI('Sure! They are in class.', w, c) && !fromAI('{"find":"constructor"}', w, c) && fromAI('{"find":"free","department":"Mathematics","date":"2027-01-13","time":"14:00"}', [], c).dept === 'Mathematics', 'Quick Ask: a reply is used only when it names a lookup', ['accepted']);
   say(Object.keys(HEADS).every(k => go([{ name: 'x', rows: [HEADS[k], HEADS[k].map(() => '')] }], full).plans[0].kind === k), 'Each blank file is recognised as what it is', Object.keys(HEADS).map(k => `${k} ${go([{ name: 'x', rows: [HEADS[k], HEADS[k].map(() => '')] }], full).plans[0].kind}`));
 }
+/* The staff deployment list, with its repeated headings, and posts in place of names. Made up people */
+if (isSample) {
+  const none = { ...Object.fromEntries(Object.keys(S).map(t => [t, []])), ...Object.fromEntries(['subjects', 'weeks', 'events', 'choices'].map(t => [t, D[t]])) }, today = '2027-01-12';
+  const rows = csv(fs.readFileSync(path.join(here, '../data/cockpit/staff_deployment.csv'), 'utf8')), run = (r, t = none, a = {}) => planAll([{ name: 'deployment.csv', rows: r }], t, S, a, today);
+  const p = run(rows), T = p.tables, db = open(T), id = n => T.staff.find(x => x.name === n)?.staff_id, nm = i => T.staff.find(x => x.staff_id === i)?.name, r = n => db.rolesOf(id(n)).map(x => [x.kind, x.team, x.area, x.role].filter(Boolean).join(' ')).sort();
+  say(p.ready && p.plans[0].kind === 'staff' && T.staff.length === rows.length - 1, `Deployment list: ${T.staff.length} people and ${T.roles.length} roles are read with nothing to ask`, p.plans.flatMap(x => [...x.ask.map(a => a.label), ...x.problems.map(q => q.why)]));
+  say(nm(T.staff.find(x => x.name === 'Mr Birch Tan').ro_id) === 'Mdm Cedar Ong' && nm(T.staff.find(x => x.name === 'Mr Birch Tan').co_id) === 'Mr Oak Lim' && nm(T.staff.find(x => x.name === 'Mdm Cedar Ong').ro_id) === 'Mr Oak Lim', 'Deployment list: an RO or CO written as a post becomes the person in that post', T.staff.map(x => `${x.name}: ${nm(x.ro_id)}`));
+  const chart = db.chart(today); say(chart.tops.length === 1 && chart.tops[0].name === 'Ms Willow Teo' && !chart.loop.length, 'Deployment list: it gives one chart, with the Principal at the top', chart.tops.map(x => x.name));
+  say(r('Mr Birch Tan').join('|') === 'cca Choir IC|committee Academic Administration & Assessment WA Timetable Member|emergency Headcount Team ASG Member|event Sec 1 Camp Member|event Speech Day Member', 'Deployment list: the two Role columns and three Area of Work columns are each read with their own neighbour, and N.A. is no role', r('Mr Birch Tan'));
+  say(db.formClass(id('Mr Birch Tan')) === '1A2' && T.roles.some(x => x.staff_id === id('Mrs Fern Ho') && x.kind === 'level' && x.team === 'Sec 1 TG A'), 'Deployment list: a form class is read, and so is a year head of a level or TG', T.classes.map(c => c.class_id));
+  say(T.staff.find(x => x.name === 'Mr Birch Tan').login_email.split(';').length === 2, 'Deployment list: both sign in addresses are kept', [T.staff.find(x => x.name === 'Mr Birch Tan').login_email]);
+  const mix = rows[0].map((_, i) => i), swap = mix.filter(i => rows[0][i] !== 'DEPT').concat(rows[0].indexOf('DEPT')); say(run(rows.map(x => swap.map(i => x[i]))).tables.roles.length === T.roles.length, 'Deployment list: a column can move', ['roles were lost']);
+  const vague = rows.map((x, i) => i === 1 ? x.map((v, j) => rows[0][j] === 'RO' ? 'HOD Robotics' : v) : x), q = run(vague); say(!q.ready && q.plans[0].ask.some(a => /HOD Robotics/.test(a.label)), 'Deployment list: a post nobody holds is asked about', q.plans[0].ask.map(a => a.label));
+  const alone = planAll([{ name: 'sec1.csv', rows: csv(fs.readFileSync(path.join(here, '../data/cockpit/subject_combi_sec1.csv'), 'utf8')) }], none, S, {}, today); say(alone.ready && alone.tables.students.length === D.students.filter(s => s.class_id[0] === '1').length && alone.tables.student_subjects.length > 0, `Subject combinations on their own start the student list: ${alone.tables.students.length} students`, alone.plans.flatMap(x => x.problems.map(q => q.why)));
+}
+
+/* Teams, roles and Exam Admin, all on the shared tables */
+if (isSample) {
+  const today = '2027-01-12', db = open(D), full = f => fs.readFileSync(path.join(here, f), 'utf8');
+  const teams = db.teams(); say(teams.reduce((n, t) => n + t.people.length, 0) === D.roles.length && db.teams('emergency').every(t => t.people[0].role === 'IC'), `Teams: ${teams.length} teams, every role shown once, and each emergency team has an IC`, db.teams('emergency').filter(t => t.people[0].role !== 'IC').map(t => t.team));
+  const two = D.classes.flatMap(c => [c.ft1_id, c.ft2_id]).filter(Boolean); say(D.staff.every(s => !s.co_id || s.co_id !== s.staff_id) && two.every(i => /Form Teacher/.test(JSON.stringify(db.roleOf(i)))), 'Roles: every form teacher is recognised as one from the sign in', two.filter(i => !/Form Teacher/.test(JSON.stringify(db.roleOf(i)))));
+  say(full('../exam/rules.js') === full('../../exadmin/engine.js'), 'Exam Admin: its rules here are the same file as in the app that came first', ['portal/exam/rules.js and exadmin/engine.js differ']);
+  const first = JSON.parse(full('../../exadmin/data/timetable-2027-s1.json')), mine = KB.timetable(D, today), lost = Object.entries(first.blocks).flatMap(([s, x]) => Object.entries(x).flatMap(([tg, m]) => m.filter(b => !(mine.blocks[s]?.[tg] ?? []).some(y => y.d === b.d && y.a <= b.a && b.b <= y.b)).map(b => `${s} ${tg} day ${b.d}`)));
+  say(!lost.length, 'Exam Admin: the shared timetable holds every lesson its own file had', lost);
+  const K = KB.load(db, today), cap = K.W.S, over = []; for (const s of K.people) { const m = {}; for (const p of KB.satBy(db, s.student, today)) (m[p.start_date] ??= new Set()).add(p.assessment_id); for (const [d, x] of Object.entries(m)) if (x.size > cap.ceilDay) over.push(`${s.student} ${d}`); }
+  say(K.people.length === D.students.length && !K.bare.length, `Exam Admin: checked against ${K.people.length} students and their own subjects`, K.bare.map(c => `Sec ${c}`)); say(!over.length, 'Exam Admin: no student in the made up plan sits more in a day than the rules ever allow', over);
+  const again = KB.bookingsOf(D, K.W.tt.times).every(b => { const t = { assessments: [], assessment_sittings: [], assessment_papers: [] }; for (const o of KB.rowsOf(b, K.W.tt.times)) t[o.table] = o.put; return JSON.stringify(KB.bookingsOf(t, K.W.tt.times)[0]) === JSON.stringify(b); }); say(again, 'Exam Admin: a booking written to the tables and read back is the same booking', ['it changes']);
+  const made = Object.fromEntries(['assessments', 'assessment_sittings', 'assessment_papers'].map(t => [t, KB.bookingsOf(D, K.W.tt.times).flatMap(b => KB.rowsOf(b, K.W.tt.times)).filter(o => o.table === t).flatMap(o => o.put)])), badly = Object.entries(made).flatMap(([t, all]) => all.flatMap(r => S[t].columns.filter(c => r[c.name] ? !fits(c.type, r[c.name]) : c.need).map(c => `${t}.${c.name}`))); say(!badly.length, 'Exam Admin: what it writes follows the structure', badly);
+  const all = KB.papers(D), held = D.staff.filter(s => s.type === 'teacher').flatMap(s => KB.heldBy(db, s.staff_id, all)); say(all.filter(p => p.start && p.kind === 'written').every(p => held.some(h => h.assessment_id === p.assessment_id)), 'My Day: every written assessment shows for at least one teacher whose lesson it is in', all.filter(p => p.start && p.kind === 'written' && !held.some(h => h.assessment_id === p.assessment_id)).map(p => p.title));
+  const hum = [...KB.leads(db).values()]; say(hum.length && hum.every(i => db.staff.get(i)?.post), 'Exam Admin: every subject has someone who leads it, taken from the staff list', hum.filter(i => !db.staff.get(i)?.post));
+}
+
+/* The handoff to Spaceship */
+if (isSample) { const { pack } = await import('./handoff.mjs'); for (const [f, text] of Object.entries(pack())) { const at = path.join(here, '../spaceship', f); say(fs.existsSync(at) && fs.readFileSync(at, 'utf8') === text, `Handoff: ${f} is up to date`, ['run node portal/tools/handoff.mjs']); }
+  const { readBook } = await import('../sheet.js'), b = fs.readFileSync(path.join(here, '../spaceship/made_up_data.xlsx')), sheets = (await readBook(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), 'made_up_data.xlsx')).map(x => ({ ...x, file: 'made_up_data.xlsx' })), p = planAll(sheets, Object.fromEntries(Object.keys(S).map(t => [t, []])), S, {}, '2027-01-12');
+  const off = Object.keys(D).filter(t => JSON.stringify(p.tables[t]) !== JSON.stringify(D[t])); say(p.ready && !off.length, `Handoff: the workbook loads with nothing to ask, and holds the same ${Object.keys(D).length} tables`, [...off, 'run python3 portal/tools/sample.py --book']); }
 if (isSample) {
   const mail = Object.values(D).flat().flatMap(r => Object.values(r)).filter(v => kinds.email(v) && !v.endsWith('@example.org'));
   say(!mail.length, 'The made up data holds no real email address', mail);

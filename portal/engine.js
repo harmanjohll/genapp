@@ -54,8 +54,8 @@ export function open(tables) {
     const n = list(codes).map(subject); if (n.length < 2) return n[0] ?? '';
     const sci = n.map(x => x.match(/^Science \((.+)\)$/)?.[1]); return sci.every(Boolean) ? `Science (${sci.join(', ')})` : codes.startsWith('SS;') ? `Humanities (${n.join(', ')})` : n.join(' or ');
   };
-  /** '4A;4B;5A' is Sec 4 TGA, 4 TGB and 5 TGA. A whole class goes by its own name. */
-  db.sitting = g => g.class_id || 'Sec ' + list(g.cohorts).map(c => `${c[0]} TG${c[1]}`).join(', ').replace(/, ([^,]+)$/, ' and $1');
+  /** '4A;4B;5A' is Sec 4 TG A, 4 TG B and 5 TG A. A whole class goes by its own name. */
+  db.sitting = g => g.class_id || 'Sec ' + list(g.cohorts).map(c => `${c[0]} TG ${c[1]}`).join(', ').replace(/, ([^,]+)$/, ' and $1');
 
   /* The subject combination says what a student takes. The group list says with whom. Until there is a group list, name every group it could be. */
   // A subject on its own (Geography) goes to its own group; as part of a combined subject (Humanities with Geography) it goes to the shared block, where the cohort has one.
@@ -154,6 +154,18 @@ export function open(tables) {
 
   db.classList = (c, d) => T.students.filter(s => s.class_id === c && present('students', d)(s)).sort((a, b) => a.index_no - b.index_no || a.student_id.localeCompare(b.student_id));
   db.formClass = id => T.classes.find(c => c.ft1_id === id || c.ft2_id === id)?.class_id;
+  /** What the staff list says a person is. Nobody chooses a role: it comes with the name, and the name comes from the sign in.
+      head: an IP Head. exam: may run Exam Admin, which leaders may too. */
+  db.roleOf = id => {
+    const s = staff.get(id), here = x => !x.active_to, team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', duties = list(s?.duties ?? '');
+    const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, duties.includes('exam') && 'Exam Admin', duties.includes('relief') && 'Teacher Relief'].filter(Boolean);
+    return { person: !!s, leader, office: s?.type === 'office', head, form, exam: leader || duties.includes('exam'), relief: leader || duties.includes('relief'), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
+  };
+  /** What a person does besides teaching: committees, CCA, emergency team, school events, programmes. */
+  const roles = by(T.roles, 'staff_id'); db.rolesOf = id => roles.get(id) ?? [];
+  const RANK = ['IC', '2IC', '3IC', 'Member'];
+  /** Every team of one kind, or of all: { kind, team, area, people: [{ staff_id, role, area }] }, those in charge first. */
+  db.teams = kind => { const m = new Map(); for (const r of T.roles) if ((!kind || r.kind === kind) && staff.has(r.staff_id) && !staff.get(r.staff_id).active_to) { const k = r.kind + '|' + r.team; if (!m.has(k)) m.set(k, { kind: r.kind, team: r.team, area: r.kind === 'emergency' ? r.area : '', people: [] }); m.get(k).people.push({ staff_id: r.staff_id, role: r.role, area: r.kind === 'emergency' ? '' : r.area }); } for (const x of m.values()) x.people.sort((a, b) => RANK.indexOf(a.role) - RANK.indexOf(b.role) || staff.get(a.staff_id).name.localeCompare(staff.get(b.staff_id).name)); return [...m.values()].sort((a, b) => a.team.localeCompare(b.team)); };
   /** Late counts and reasons: the office, leaders, and the student's own form teachers. */
   db.mayRead = (viewer, c) => ['office', 'leader'].includes(staff.get(viewer)?.type) || [classes.get(c)?.ft1_id, classes.get(c)?.ft2_id].includes(viewer);
 
