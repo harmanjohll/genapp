@@ -52,8 +52,8 @@
 .aos .people a:hover{background:var(--a-soft)}.aos .people b{color:var(--a-navy)}
 .aos .people a>span:first-child{overflow-wrap:anywhere}
 .aos .tag{border:1px solid var(--a-navy);border-radius:4px;padding:0 6px;font-size:.84rem;color:var(--a-navy);white-space:nowrap}
-.aos .takes{margin:0;display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:2px solid var(--a-navy)}
-.aos .takes dt,.aos .takes dd{margin:0;padding:7px 0;border-bottom:1px solid var(--a-line)}.aos .takes dd{font-weight:700;text-align:right;padding-left:12px}
+.aos .takes{margin:0;display:grid;grid-template-columns:minmax(0,1fr) fit-content(62%);border-top:2px solid var(--a-navy)}
+.aos .takes dt,.aos .takes dd{margin:0;padding:7px 0;border-bottom:1px solid var(--a-line)}.aos .takes dd{font-weight:700;text-align:right;padding-left:12px}.aos .takes dd .mute{font-weight:400}
 .aos .scroll{overflow-x:auto}
 .aos table{border-collapse:collapse;width:100%;border-top:2px solid var(--a-navy)}
 .aos th{text-align:left;color:var(--a-navy)}.aos th,.aos td{padding:8px 14px 8px 0;border-bottom:1px solid var(--a-line);vertical-align:top}
