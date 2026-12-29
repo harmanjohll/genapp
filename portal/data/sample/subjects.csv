@@ -6,9 +6,9 @@ AM,Additional Mathematics,,AM
 PO,Principles of Accounts,,POA
 CB,Computing,,CP
 ST,Science,,SCI
-SC,Combined Science: Chemistry,,SC
-SP,Combined Science: Physics,,SP
-SB,Combined Science: Biology,,SB
+SC,Science (Chemistry),,SC
+SP,Science (Physics),,SP
+SB,Science (Biology),,SB
 PC,Chemistry,,CHEM
 PP,Physics,,PP
 PB,Biology,,PB
@@ -34,3 +34,10 @@ PE,Physical Education,,PE;PE(A)
 SE,SET,,SET
 PG,"Geography, full subject",,
 CA,Computer Applications,,
+LT,Literature in Tamil,,
+HI,Hindi,,
+PU,Punjabi,,
+BU,Burmese,,
+TH,Thai,,
+JP,Japanese,,
+AB,Arabic,,

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Portal</title>
+<meta name="description" content="Beatty Secondary School: your day, and where everyone is. Test version with made up data.">
+<meta name="theme-color" content="#000C53">
+<link rel="icon" href="assets/crest.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#/"><img src="assets/crest.png" alt="" width="146" height="183"><b>Admin Portal</b></a>
+  <form role="search" id="find"><label class="vh" for="q">Find a student, teacher or class</label><input id="q" type="search" placeholder="Student, teacher or class" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form>
+</header>
+<div id="strip"></div>
+<main id="main" tabindex="-1"><p class="wait">Opening</p></main>
+<div id="say" class="vh" role="status"></div>
+<footer class="foot"><img src="assets/crest.png" alt="" width="146" height="183"><span>Beatty Secondary School</span><em>Non Vi Sed Arte</em></footer>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

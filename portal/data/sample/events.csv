@@ -106,3 +106,6 @@ E104,2027-11-20,2027-12-31,,,Year end school holidays,holiday,,everyone
 E105,2027-12-15,,,,Secondary 1 posting results,info,,everyone
 E106,2027-12-25,,,,Christmas Day (public holiday),ph,,everyone
 E107,2027-12-27,,,,Christmas Day (school holiday),holiday,,everyone
+X001,2027-01-12,,15:00,16:00,Department meetings (made up),info,,staff
+X002,2027-01-14,,14:45,15:45,Staff briefing (made up),info,,staff
+X003,2027-01-19,,15:00,16:00,Year Head meeting (made up),info,,staff

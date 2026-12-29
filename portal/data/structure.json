@@ -224,6 +224,50 @@
     }
    ]
   },
+  "student_subjects": {
+   "what": "The subjects each student takes, each at G3, G2 or G1. This is the subject combination",
+   "key": [
+    "student_id",
+    "subjects"
+   ],
+   "source": "upload",
+   "change": "Each January, and when a student changes subject or level",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id",
+     "note": "The School Cockpit list has names, not codes. They are matched by name and class, in Spaceship only"
+    },
+    {
+     "name": "subjects",
+     "type": "codes",
+     "need": true,
+     "link": "subjects.subject_code",
+     "note": "More than one for a combined subject: SP;SC is Science (Physics, Chemistry)"
+    },
+    {
+     "name": "g_level",
+     "type": "one of G1, G2, G3",
+     "note": "O is G3, N(A) is G2, N(T) is G1. Blank for subjects with no level, such as PE"
+    },
+    {
+     "name": "exam_code",
+     "type": "text",
+     "note": "The code in brackets in the School Cockpit heading, such as 01190 or K300"
+    },
+    {
+     "name": "active_from",
+     "type": "date"
+    },
+    {
+     "name": "active_to",
+     "type": "date"
+    }
+   ]
+  },
   "groups": {
    "what": "One row for each teaching group: the students who sit together for a subject",
    "key": [

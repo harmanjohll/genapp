@@ -15,13 +15,29 @@ WORDS = """Acacia Alder Amber Aspen Azure Basil Bay Beech Birch Bracken Briar Br
 Fjord Flint Forest Garnet Ginger Glade Glen Granite Grove Harbour Hawthorn Hazel Heath Heron Holly Indigo Iris Ivory Ivy Jade Jasper Juniper Kelp Kestrel Lagoon Lake Larch Laurel Lichen
 Linden Lotus Maple Marble Marina Marsh Meadow Mint Moss Myrtle Nutmeg Oak Ocean Olive Onyx Opal Orchid Osprey Palm Pearl Pebble Pine Plum Poppy Quartz Quill Rain Raven Reed Ridge River
 Robin Rowan Saffron Sage Shore Slate Sorrel Spruce Sterling Stone Summit Thyme Topaz Vale Violet Willow Wren Yarrow Zinnia""".split()
+NO_GROUPS = "3B4"
 CLASSES = ["%d%s%d" % (y, t, n) for y, t, k in ((1, "A", 4), (1, "B", 5), (2, "A", 4), (2, "B", 3), (3, "A", 4), (3, "B", 4), (4, "A", 3), (4, "B", 4), (5, "A", 1)) for n in range(1, k + 1)]
 SUBJECTS = {"EL": ("English Language", "EL"), "LI": ("Literature", "LIT"), "MA": ("Mathematics", "MA"), "AM": ("Additional Mathematics", "AM"), "PO": ("Principles of Accounts", "POA"), "CB": ("Computing", "CP"),
-            "ST": ("Science", "SCI"), "SC": ("Combined Science: Chemistry", "SC"), "SP": ("Combined Science: Physics", "SP"), "SB": ("Combined Science: Biology", "SB"), "PC": ("Chemistry", "CHEM"), "PP": ("Physics", "PP"), "PB": ("Biology", "PB"),
+            "ST": ("Science", "SCI"), "SC": ("Science (Chemistry)", "SC"), "SP": ("Science (Physics)", "SP"), "SB": ("Science (Biology)", "SB"), "PC": ("Chemistry", "CHEM"), "PP": ("Physics", "PP"), "PB": ("Biology", "PB"),
             "SS": ("Social Studies", "SS"), "GE": ("Geography", "GEO;GE"), "HE": ("History", "HE"), "HU": ("Humanities", "HU"), "CL": ("Chinese Language", "MT"), "ML": ("Malay Language", "MT"), "TL": ("Tamil Language", "MT"),
             "HC": ("Higher Chinese Language", "HMT"), "HM": ("Higher Malay Language", "HMT"), "HT": ("Higher Tamil Language", "HMT"), "MT": ("Mother Tongue", "MT"), "HMT": ("Higher Mother Tongue", "HMT"), "AR": ("Art", "ART"), "DT": ("Design and Technology", "DT"),
             "FC": ("Food and Consumer Education", "FCE"), "NF": ("Nutrition and Food Science", "NFS"), "MU": ("Music", "MU"), "AL": ("Applied Learning Programme", "ALP"), "PE": ("Physical Education", "PE;PE(A)"), "SE": ("SET", "SET"),
-            "PG": ("Geography, full subject", ""), "CA": ("Computer Applications", "")}
+            "PG": ("Geography, full subject", ""), "CA": ("Computer Applications", ""),
+            "LT": ("Literature in Tamil", ""), "HI": ("Hindi", ""), "PU": ("Punjabi", ""), "BU": ("Burmese", ""), "TH": ("Thai", ""), "JP": ("Japanese", ""), "AB": ("Arabic", "")}
+# The headings of School Cockpit's subject combination list, as exported in 2026. O is G3, N(A) is G2, N(T) is G1.
+COCKPIT = """EL - O-NIL(01184)|EL - O-NIL(K300)|EL - N(A)-NIL(01190)|EL - N(A)-NIL(K200)|EL - N(T)-NIL(01195)|CL - O-NIL(21160)|CL - N(A)-NIL(21196)|CL - N(A)-NIL(K220)|HCL - O-NIL(21116)|HCL - O-NIL(K355)
+ML - O-NIL(31148)|ML - N(A)-NIL(31197)|TL - O-NIL(41157)|TL - N(A)-NIL(41198)|HTL - O-NIL(41147)|Hindi - N(A)-NIL(03238)|Punjabi - N(A)-NIL(03239)|Burmese - O-NIL(03249)|Thai - O-NIL(03260)|Japanese - O-NIL(03919)
+A Maths - O-NIL(04049)|Maths - O-NIL(04052)|Maths - O-NIL(K310)|Maths - N(A)-NIL(04045)|Maths - N(A)-NIL(K210)|Maths - N(T)-NIL(04046)|Bio - O-NIL(06093)|Chem - O-NIL(06092)|Phy - O-NIL(06091)
+Sci (C,B) - O-NIL(05088)|Sci (P,C) - O-NIL(05086)|Sci (P,C) - O-NIL(K326)|Sci (P,C) - N(A)-NIL(05105)|Sci (P,C) - N(A)-NIL(K223)|Sci - N(T)-NIL(05148)|Geog - O-NIL(02279)|Lit (EL) - O-NIL(02065)|Lit (EL) - O-NIL(K331)|Lit (TL) - O-NIL(42033)
+Hum(SS, Geog) - O-NIL(02260)|Hum(SS, Geog) - O-NIL(K335)|Hum(SS, Hist) - O-NIL(02261)|Hum(SS, Geog) - N(A)-NIL(02125)|Hum(SS, Geog) - N(A)-NIL(K229)|Hum(SS, Hist) - N(A)-NIL(02126)|Hum(SS, Hist) - N(A)-NIL(K230)
+Art - O-NIL(06114)|Music - O-NIL(06085)|Art - N(A)-NIL(06127)|Computing - O-NIL(07155)|NFS - O-NIL(06097)|NFS - O-NIL(K346)|POA - O-NIL(07087)|D&T - N(A)-NIL(07055)|NFS - N(A)-NIL(06073)|POA - N(A)-NIL(K233)""".replace("\n", "|").split("|")
+MARKS = """EL - G3|EL - G2|EL - G1|CL - G3|CL - G2|CL - G1|HCL - G3|ML - G3|ML - G2|ML - G1|TL - G3|TL - G2|TL - G1|HTL - G3|Punjabi - G2|Hindi - G2|Thai - G3|Burmese - G3|Japanese - G3|Arabic (L3) - G3|Maths - G3|A Maths - G3|Maths - G2|Maths - G1
+Sci (P,C) - G3|Sci (C,B) - G3|Phy - G3|Chem - G3|Bio - G3|Sci (P,C) - G2|Sci - G1|Hum(SS, Hist) - G3|Hum(SS, Geog) - G3|Lit (TL) - G3|Lit (EL) - G3|Geog - G3|Hum(SS, Hist) - G2|Hum(SS, Geog) - G2|Music - G3|Higher Art - G3|Art - G3|Art - G2
+POA - G3|NFS - G3|Computing - G3|NFS - G2|D&T - G2|SS, HEMS - G1|PE|Comp - G1""".replace("\n", "|").split("|")
+COLUMN = {"EL": "EL", "CL": "CL", "HC": "HCL", "ML": "ML", "TL": "TL", "HT": "HTL", "HI": "Hindi", "AM": "A Maths", "MA": "Maths", "PB": "Bio", "PC": "Chem", "PP": "Phy", "SC;SB": "Sci (C,B)", "SP;SC": "Sci (P,C)", "ST": "Sci",
+          "GE": "Geog", "LI": "Lit (EL)", "SS;GE": "Hum(SS, Geog)", "SS;HE": "Hum(SS, Hist)", "AR": "Art", "CB": "Computing", "NF": "NFS", "PO": "POA", "DT": "D&T"}
+EXAM = {"G3": "O", "G2": "N(A)", "G1": "N(T)"}
+LEVELS = {"AM": [3], "PC": [3], "PP": [3], "PB": [3], "CB": [3], "GE": [3], "LI": [3], "HC": [3], "HM": [3], "HT": [3], "PO": [3, 2], "NF": [3, 2], "AR": [3, 2], "DT": [3, 2], "HI": [2], "SC;SB": [3], "SP;SC": [3, 2], "ST": [1], "HU": [1], "SS;GE": [3, 2], "SS;HE": [3, 2]}
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 
 
@@ -36,6 +52,129 @@ def write(name, rows):
         w.writeheader()
         w.writerows(rows)
     print("%-16s %5d" % (name, len(rows)))
+
+
+def combinations(rnd, lessons, groups):
+    """Ten students a class. Each takes a believable set of subjects, and joins one group for each, never two at one time."""
+    minutes = lambda t: int(t[:2]) * 60 + int(t[3:])
+    cells = {}
+    for x in lessons:
+        if x["group_id"]:
+            cells.setdefault(x["group_id"], set()).update((x["week"], x["day"], m) for m in range(minutes(x["start"]), minutes(x["end"]), 5))
+    # A group keeps to one level. The timetable prints few of them, so the rest are chosen here and used only to seat students.
+    level = {g["group_id"]: [int(v[1]) for v in g["g_level"].split(";")] if g["g_level"] else [rnd.choices([3, 2, 1], [55, 33, 12])[0]] for g in groups}
+    printed = {g["group_id"] for g in groups if g["g_level"]}
+    students, called, takes, members = [], [], [], []
+    codes = rnd.sample(range(1000, 9999), 10 * len(CLASSES))
+    for c in CLASSES:
+        year, cohort = int(c[0]), c[:2]
+        shared = [g for g in groups if not g["class_id"] and cohort in g["cohorts"].split(";")]
+        keys = sorted({g["subjects"] for g in shared})
+        for n in range(1, 11):
+            sid, busy, joined = "B%d" % codes.pop(), set(), {}
+            full = 3 if year == 5 else rnd.choices([3, 2, 1], [55, 35, 10])[0]
+            students.append({"student_id": sid, "class_id": c, "index_no": n, "active_from": "2027-01-04"})
+            called.append({"student_id": sid, "name": "%s %s" % (rnd.choice(WORDS), rnd.choice(WORDS))})
+
+            def take(entry, levelled=True):
+                nonlocal busy
+                want = entry.split(";")
+                need = []
+                for code in want:
+                    own = [k for k in keys if k == code]
+                    block = [k for k in keys if ";" in k and code in k.split(";")]
+                    need += (own or block) if len(want) == 1 else (block or own)
+                own_level = max(1, min(3, full + rnd.choices([0, -1, 1], [80, 12, 8])[0]))
+                allowed = [v for v in sorted((3, 2, 1), key=lambda v: abs(v - own_level)) if year < 3 or v in LEVELS.get(entry, [3, 2, 1])]
+                for strict in (True, False):
+                    for lv in allowed:
+                        got, used = [], set(busy)
+                        for k in dict.fromkeys(need):
+                            fit = [g["group_id"] for g in shared if g["subjects"] == k and not used & cells[g["group_id"]] and (not levelled or lv in level[g["group_id"]] or (not strict and g["group_id"] not in printed))]
+                            if not fit:
+                                break
+                            got.append(rnd.choice(fit))
+                            used |= cells[got[-1]]
+                        else:
+                            busy = used
+                            joined[entry] = "G%d" % lv if levelled else ""
+                            members.extend({"group_id": g, "student_id": sid, "active_from": "2027-01-04"} for g in got)
+                            return True
+                return False
+
+            for g in groups:
+                if g["class_id"] == c:
+                    busy |= cells[g["group_id"]]
+                    joined[g["subjects"]] = ""
+                    members.append({"group_id": g["group_id"], "student_id": sid, "active_from": "2027-01-04"})
+            tongue = rnd.choices(["CL", "ML", "TL", "HI"], [60, 25, 12, 3])[0]
+            take(tongue)
+            if full == 3 and rnd.random() < .2 and tongue in ("CL", "TL"):
+                take("HC" if tongue == "CL" else "HT")
+            take("EL")
+            take("MA")
+            take("PE", levelled=False)
+            if year < 3:
+                take("ST")
+                if full == 1:
+                    take("HU")
+                else:
+                    for x in ("GE", "HE", "LI"):
+                        take(x)
+            else:
+                have = {code for k in keys for code in k.split(";")}
+                if full == 1 and "HU" in have:
+                    take("HU")
+                else:
+                    first, second = rnd.sample(["SS;GE", "SS;HE"], 2)
+                    take(first) or take(second)
+                pure = full == 3 and "PC" in have and rnd.random() < .5 and take("PC")
+                if pure:
+                    take(rnd.choice(["PP", "PB"]))
+                elif full == 1 and "ST" in have:
+                    take("ST")
+                else:
+                    take("SC;SB" if full == 3 and "SB" in have and rnd.random() < .3 else "SP;SC") or take("SP;SC")
+                extra = [x for x in ("AM", "CB", "PO", "NF", "AR", "DT", "GE", "LI") if full > 1 or x in ("NF", "DT", "AR")]
+                rnd.shuffle(extra)
+                left = 1 if pure else 2
+                for x in extra:
+                    if left and x not in joined and (x != "GE" or "SS;GE" not in joined) and (x != "AM" or joined.get("MA") == "G3") and take(x):
+                        left -= 1
+            takes.extend({"student_id": sid, "subjects": k, "g_level": v, "active_from": "2027-01-04"} for k, v in joined.items())
+    # One class has no group list, as every class will until the school supplies it. Search must still work for it.
+    bare = {s["student_id"] for s in students if s["class_id"] == NO_GROUPS}
+    return students, called, takes, [m for m in members if m["student_id"] not in bare]
+
+
+def cockpit(students, called, takes):
+    """The same facts for Sec 4, laid out as School Cockpit exports them, to test the reader. The mark columns are left empty."""
+    head = ["S/N", "Name", "Class", "Subject Combi /Course Type (For Secondary)"] + COCKPIT + ["Total /Course Type (For Secondary)", "PE-NIL(-)", "Total /Course Type (For Secondary)", "Total Subjects /Course Type (For Secondary)"]
+    first = len(head)
+    head += [x for m in MARKS for x in (m, "B/AL/G")] + ["OVERALL Total /Course Type (For Secondary)", "OVERALL Percentage"]
+    name, mine = {c["student_id"]: c["name"] for c in called}, {}
+    for t in takes:
+        mine.setdefault(t["student_id"], {})[t["subjects"]] = t["g_level"]
+    band = lambda word, start: [""] * start + [word if (i - start) % 2 == 0 else "" for i in range(start, len(head))]
+    rows = [band("2026", first), ["" if i != 4 else "MOE Subjects" for i in range(first)] + band("S3", first)[first:], ["" if i != 4 else "Examinable Subjects" for i in range(first)] + band("OVERALL", first)[first:], head]
+    n = 0
+    for s in students:
+        if s["class_id"][0] != "4":
+            continue
+        n += 1
+        row = [n, name[s["student_id"]], s["class_id"], ""] + [""] * (len(head) - 4)
+        for sub, lv in mine[s["student_id"]].items():
+            if sub == "PE":
+                row[head.index("PE-NIL(-)")] = 1
+            elif sub in COLUMN:
+                fit = [i for i, h in enumerate(head) if h.startswith("%s - %s-NIL" % (COLUMN[sub], EXAM[lv]))]
+                if fit:
+                    row[fit[n % len(fit)]] = 1
+        rows.append(row)
+    os.makedirs(os.path.join(OUT, "..", "cockpit"), exist_ok=True)
+    with open(os.path.join(OUT, "..", "cockpit", "subject_combi.csv"), "w", newline="", encoding="utf-8") as f:
+        csv.writer(f, lineterminator="\n").writerows(rows)
+    print("%-16s %5d  in School Cockpit's layout" % ("subject_combi", n))
 
 
 def main(real):
@@ -74,32 +213,12 @@ def main(real):
     rnd.shuffle(teachers)
     write("classes", [{"class_id": c, "ft1_id": teachers[2 * k], "ft2_id": teachers[2 * k + 1]} for k, c in enumerate(CLASSES)])
 
-    # Ten students a class. Each joins one group in every block that fits, so nobody is in two places.
-    when = {}
-    for x in lessons:
-        if x["group_id"]:
-            when.setdefault(x["group_id"], set()).add((x["week"], x["day"], x["start"], x["end"]))
-    minutes = lambda t: int(t[:2]) * 60 + int(t[3:])
-    cells = {g: {(w, d, m) for w, d, a, b in v for m in range(minutes(a), minutes(b), 5)} for g, v in when.items()}
-    students, called, members = [], [], []
-    codes = rnd.sample(range(1000, 9999), 10 * len(CLASSES))
-    for c in CLASSES:
-        cohort = c[:2]
-        own = [g for g in groups if g["class_id"] == c]
-        shared = [g for g in groups if not g["class_id"] and cohort in g["cohorts"].split(";")]
-        for n in range(1, 11):
-            sid = "B%d" % codes.pop()
-            students.append({"student_id": sid, "class_id": c, "index_no": n, "active_from": "2027-01-04"})
-            called.append({"student_id": sid, "name": "%s %s" % (rnd.choice(WORDS), rnd.choice(WORDS))})
-            busy = set()
-            rnd.shuffle(shared)
-            for g in own + sorted(shared, key=lambda g: -len(cells[g["group_id"]])):
-                if not busy & cells[g["group_id"]]:
-                    busy |= cells[g["group_id"]]
-                    members.append({"group_id": g["group_id"], "student_id": sid, "active_from": "2027-01-04"})
+    students, called, takes, members = combinations(rnd, lessons, groups)
     write("students", students)
     write("student_names", called)
+    write("student_subjects", sorted(takes, key=lambda t: (t["student_id"], t["subjects"])))
     write("group_members", sorted(members, key=lambda m: (m["student_id"], m["group_id"])))
+    cockpit(students, called, takes)
 
     cal = json.load(open(os.path.join(HERE, "..", "..", "exadmin", "data", "calendar-2027.json")))
     weeks = []
@@ -110,7 +229,8 @@ def main(real):
             weeks.append({"week_start": d, "term": t["id"], "week_no": n, "week": "Odd" if n % 2 else "Even"})
             d, n = d + dt.timedelta(7), n + 1
     write("weeks", weeks)
-    write("events", [{"event_id": "E%03d" % (i + 1), "start_date": e["d"], "end_date": e.get("e", ""), "start": e.get("tm", ""), "end": e.get("te", ""), "title": e["t"], "effect": e["fx"], "levels": ";".join(map(str, e.get("lv", []))), "audience": "everyone"} for i, e in enumerate(cal["events"])])
+    write("events", [{"event_id": "E%03d" % (i + 1), "start_date": e["d"], "end_date": e.get("e", ""), "start": e.get("tm", ""), "end": e.get("te", ""), "title": e["t"], "effect": e["fx"], "levels": ";".join(map(str, e.get("lv", []))), "audience": "everyone"} for i, e in enumerate(cal["events"])] +
+          [{"event_id": "X%03d" % (i + 1), "start_date": d, "start": a, "end": b, "title": t + " (made up)", "effect": "info", "audience": "staff"} for i, (d, a, b, t) in enumerate((("2027-01-12", "15:00", "16:00", "Department meetings"), ("2027-01-14", "14:45", "15:45", "Staff briefing"), ("2027-01-19", "15:00", "16:00", "Year Head meeting")))])
     lists = {"centre": ["General Office", "Gate"], "reason": ["Overslept", "Unwell", "Traffic", "Others"]}
     write("choices", [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in lists.items() for i, v in enumerate(vs)])
 
