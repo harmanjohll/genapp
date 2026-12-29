@@ -20,7 +20,7 @@ export const HEADS = {
 };
 /* What each heading may be called. Column order never matters. */
 const COLS = Object.fromEntries(Object.entries({
-  staff: { staff_id: 'STAFFID STAFFCODE', name: 'NAME STAFFNAME TEACHER TEACHERNAME FULLNAME NAMEOFSTAFF NAMEOFTEACHER', timetable_name: 'TTNAME TIMETABLENAME', email: 'EMAIL TEACHERSEMAIL TEACHEREMAIL STAFFEMAIL EMAILADDRESS WORKEMAIL', department: 'DEPARTMENT DEPT', post: 'DESIGNATION POST APPOINTMENT ROLE', type: 'TYPE STAFFTYPE', s1: 'SUBJECT SUBJECTS SUBJECT1', s2: 'SUBJECT2', ro: 'ROSEMAIL ROEMAIL RO REPORTINGOFFICER RONAME', ip: 'IPHEADSEMAIL IPHEADEMAIL IPHEAD IP' },
+  staff: { staff_id: 'STAFFID STAFFCODE', name: 'NAME STAFFNAME TEACHER TEACHERNAME FULLNAME NAMEOFSTAFF NAMEOFTEACHER', timetable_name: 'TTNAME TIMETABLENAME', email: 'EMAIL TEACHERSEMAIL TEACHEREMAIL STAFFEMAIL EMAILADDRESS WORKEMAIL', department: 'DEPARTMENT DEPT', post: 'DESIGNATION POST APPOINTMENT ROLE', type: 'TYPE STAFFTYPE', s1: 'SUBJECT SUBJECTS SUBJECT1', s2: 'SUBJECT2', ro: 'ROSEMAIL ROEMAIL RO REPORTINGOFFICER RONAME', login: 'LOGINEMAIL SIGNINEMAIL GOVEMAIL GOVSGEMAIL', ip: 'IPHEADSEMAIL IPHEADEMAIL IPHEAD IP' },
   students: { student_id: 'STUDENTID STUDENTCODE', name: 'STUDENTNAME NAME FULLNAME NAMEOFSTUDENT', class: 'CLASS FORMCLASS REGCLASS REGISTRATIONCLASS', index: 'INDEX INDEXNO INDEXNUMBER REGISTERNO REGNO CLASSINDEX', ft1: 'FT1NAME FT1 FORMTEACHER FORMTEACHER1', ft1_email: 'FT1EMAIL', ft2: 'FT2NAME FT2 FORMTEACHER2 COFORMTEACHER', ft2_email: 'FT2EMAIL' },
   timetable: { name: 'TEACHER TEACHERNAME NAME', email: 'TEACHEREMAIL EMAIL', week: 'WEEK', day: 'DAY', start: 'START STARTTIME', end: 'END ENDTIME', kind: 'KIND', code: 'SUBJECTCODE', sec: 'SECLEVEL LEVEL', tg: 'TG TEACHINGGROUPAB', g: 'GLEVEL', form: 'FORMCLASS' },
 }).map(([k, cols]) => [k, new Map(Object.entries(cols).flatMap(([c, words]) => words.split(' ').map(w => [w, c])))]));
@@ -44,6 +44,10 @@ function scrub(rows) {
   return { rows: gone.size ? rows.map(r => r.map((c, j) => gone.has(j) ? '' : c)) : rows, gone: gone.size };
 }
 const newCode = (letter, used) => { let c; do c = letter + String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000 + 10000); while (used.has(c)); used.add(c); return c; };
+
+/** The first timetable starts with the half year: Term 1 or Term 3, now on or next to come. */
+const halfYear = (weeks, today) => { const now = weeks.filter(w => w.week_start <= today).at(-1), next = weeks.find(w => w.week_start > today), w = now && dayGap(now.week_start, today) < 7 ? now : next ?? now; if (!w) return today; const half = x => `${x.week_start.slice(0, 4)}${+x.term <= 2 ? 1 : 2}`; return weeks.find(x => half(x) === half(w)).week_start; };
+const dayGap = (a, b) => (new Date(b) - new Date(a)) / 864e5;
 
 /** One sheet against the tables. ready is false until every question has an answer and no line is in doubt. */
 export function planSheet(sheet, tables, S, answers = {}, today) {
@@ -99,7 +103,7 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
       const staff_id = old?.staff_id ?? (fits('id', id) && !used.has(id) ? (used.add(id), id) : newCode('S', used)); if (seen.has(staff_id)) { out.problems.push({ line, why: `${name} is in the list twice` }); continue; } seen.add(staff_id);
       const post = cell(r, 'post') || old?.post || '', t = cell(r, 'type').toLowerCase(), type = fits('one of teacher, leader, office, support, relief', t) ? t : /principal/i.test(post) ? 'leader' : /office|admin|clerk|operations/i.test(post) ? 'office' : old?.type || (noType.push(name), 'teacher');
       const subjects = [...new Set([cell(r, 's1'), cell(r, 's2')].flatMap(v => v.split(/[;,]/)).map(v => code(v)).filter(Boolean))].join(';');
-      next.push({ r, row: { staff_id, name, email: email || old?.email || '', department: cell(r, 'department') || old?.department || '', post, type, subjects: subjects || old?.subjects || '', timetable_name: cell(r, 'timetable_name') || old?.timetable_name || name, active_from: old ? old.active_from : today, active_to: '' } });
+      next.push({ r, row: { staff_id, name, email: email || old?.email || '', login_email: cell(r, 'login').toLowerCase() || old?.login_email || '', department: cell(r, 'department') || old?.department || '', post, type, subjects: subjects || old?.subjects || '', timetable_name: cell(r, 'timetable_name') || old?.timetable_name || name, active_from: old ? old.active_from : today, active_to: '' } });
     }
     const all = finder(next.map(n => n.row)), lost = new Set(); for (const { r, row } of next) for (const [c, to] of [['ro', 'ro_id'], ['ip', 'ip_id']]) if (cell(r, c)) { const p = all(cell(r, c)); if (p) row[to] = p.staff_id === row.staff_id ? '' : p.staff_id; else lost.add(cell(r, c)); }
     const left = missing(list.filter(s => !seen.has(s.staff_id)), 'staff member', s => s.name); put('staff', [...next.map(n => n.row), ...left], true);
@@ -141,7 +145,7 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
 
   if (kind === 'timetable') {
     if (!T.staff.length) { out.problems.push({ why: 'Load the staff list first, so that teachers can be matched.' }); return done(); }
-    const find = finder(active(T.staff)), current = T.timetables.find(x => x.valid_from <= today && (!x.valid_to || today <= x.valid_to)) ?? T.timetables.at(-1), from = ask('from', sheet.name, 'From which date does this timetable apply?', 'date', current && !T.lessons.some(l => l.timetable_id === current.timetable_id) ? current.valid_from : today);
+    const find = finder(active(T.staff)), current = T.timetables.find(x => x.valid_from <= today && (!x.valid_to || today <= x.valid_to)) ?? T.timetables.at(-1), from = ask('from', sheet.name, 'From which date does this timetable apply?', 'date', !T.timetables.length ? halfYear(T.weeks, today) : current && !T.lessons.some(l => l.timetable_id === current.timetable_id) ? current.valid_from : today);
     const same = T.timetables.find(x => x.valid_from === from), id = same?.timetable_id ?? `TT-${from}`, codes = new Set(T.subjects.map(s => s.subject_code)), groups = new Map(), lessons = [], strange = new Set(), seen = new Set();
     for (const [r, line] of body) {
       const who = cell(r, 'name'), email = cell(r, 'email'); if (!who && !email) continue; let p = find(email, who); if (!p) { const v = ask('people', who || email, `Who is “${who || email}” in the timetable?`, [...active(T.staff)].sort((a, b) => a.name.localeCompare(b.name)).map(s => [s.staff_id, s.name]).concat([['-', 'Leave these lessons out']])); if (!v || v === '-') continue; p = { staff_id: v }; }

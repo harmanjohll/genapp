@@ -88,6 +88,19 @@ Run `node portal/tools/check.mjs` before every push that touches this folder, an
 - Not known yet, and said so on the page: who is absent today, rooms, and which day a timetable swap follows.
 - 3B4 has no group list on purpose, to show how the app behaves until the school supplies one.
 
+## Who Am I
+The app settles this in order:
+
+1. **A signed in email** that matches `email` or `login_email` in the staff list. Nothing to choose. This is what CoCher gives, and what Spaceship should.
+2. **A name chosen once** on `#/me`, where nobody signs in. The device remembers it. It comes up by itself after a staff list is loaded, and Settings has Not You? and Forget Me.
+3. On made up data, a made up teacher. The yellow strip changes it.
+
+- **On shared data nobody may choose** (`source.shared`). There the sign in decides what a person may read, so a choice would be a hole. Someone not in the list is told to ask the General Office.
+- Choosing a name is for convenience, not protection. It is safe here only because the lists are the person's own copy.
+- `login_email` is for a sign in that gives another address. The staff list has btyss.moe.edu.sg addresses; a government sign in may give a .gov.sg one.
+- **Singpass and Spaceship** (read on 29 December 2026). Spaceship's guide says a published app opens only for .gov.sg emails and that login can be added. It does not mention Singpass, or say whether the app is told who is signed in. Singpass proves who a person is, but the app still has to match that to the staff list. sgID, also from OGP and used with the Singpass app, can give a public officer's work email, which is what the match needs. Ask OGP whether a Spaceship app can use it, and which address it holds for school staff. Never use NRIC to match.
+- With a school's own lists the app follows the real date and time once a term is on. Before that it shows a school day, and says which.
+
 ## Your Brief
 On Home, beside the lesson now. **Today** is at most four lines, **This Week** one line a day. It comes from four places:
 
@@ -124,6 +137,8 @@ The search box also takes questions: who is free, where someone is, who teaches 
 - NRIC numbers and marks are never read.
 - The last load can be undone, and the device can be cleared.
 - On GitHub everything stays in this browser, on this device, so each teacher loads their own files. **Do not load real lists on a shared computer.** On Spaceship one load serves everyone.
+- One Excel file with a sheet for staff and a sheet for the timetable works as well as two files. That is the easiest thing to share with colleagues, inside the school's own Teams or SharePoint, never here.
+- The first timetable is taken to start with the half year, Term 1 or Term 3. The date can be changed.
 - The grid timetable from the PDF has no lesson times. Load the lessons list made by `timetable.py`.
 
 ## Modules
