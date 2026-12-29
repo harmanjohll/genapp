@@ -1,0 +1,1388 @@
+{
+ "name": "Admin One-Stop data structure",
+ "formats": {
+  "file": "CSV, UTF-8, one row for each record, headings in the first row",
+  "date": "2027-01-04",
+  "time": "07:55",
+  "date and time": "2027-01-04T07:55",
+  "list": "values separated by ;"
+ },
+ "tables": {
+  "staff": {
+   "what": "One row for each adult who works in the school",
+   "key": [
+    "staff_id"
+   ],
+   "source": "upload",
+   "change": "When someone joins, leaves or changes role",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "note": "Given once and never reused"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true,
+     "accepts": [
+      "NAME",
+      "StaffName"
+     ]
+    },
+    {
+     "name": "timetable_name",
+     "type": "text",
+     "accepts": [
+      "TT Name"
+     ],
+     "note": "Exactly as printed in the timetable; blank for staff with no lessons"
+    },
+    {
+     "name": "email",
+     "type": "email",
+     "accepts": [
+      "Teacher's Email",
+      "Email"
+     ]
+    },
+    {
+     "name": "department",
+     "type": "text",
+     "accepts": [
+      "DEPARTMENT"
+     ]
+    },
+    {
+     "name": "subjects",
+     "type": "codes",
+     "link": "subjects.subject_code"
+    },
+    {
+     "name": "type",
+     "type": "one of teacher, leader, office, support, relief",
+     "need": true
+    },
+    {
+     "name": "post",
+     "type": "text",
+     "accepts": [
+      "Designation"
+     ],
+     "note": "Job title, for the Org Chart, such as HOD Mathematics"
+    },
+    {
+     "name": "ip_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "IP Head"
+    },
+    {
+     "name": "ro_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Reporting officer"
+    },
+    {
+     "name": "active_from",
+     "type": "date"
+    },
+    {
+     "name": "active_to",
+     "type": "date",
+     "note": "Filled when the person leaves; the row stays"
+    }
+   ]
+  },
+  "classes": {
+   "what": "One row for each form class. Level and TG are read from the name: 1A3 is Sec 1, TG A",
+   "key": [
+    "class_id"
+   ],
+   "source": "upload",
+   "change": "Yearly, or when a form teacher changes",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "class_id",
+     "type": "class",
+     "need": true,
+     "accepts": [
+      "Class"
+     ]
+    },
+    {
+     "name": "ft1_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "accepts": [
+      "FT1Email",
+      "FT1Name"
+     ]
+    },
+    {
+     "name": "ft2_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "accepts": [
+      "FT2Email",
+      "FT2Name"
+     ]
+    }
+   ]
+  },
+  "students": {
+   "what": "One row for each student, with no name",
+   "key": [
+    "student_id"
+   ],
+   "source": "upload",
+   "change": "When a student joins, leaves or changes class",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "note": "Permanent code. Not NRIC, not class and index"
+    },
+    {
+     "name": "class_id",
+     "type": "class",
+     "need": true,
+     "link": "classes.class_id",
+     "accepts": [
+      "Class"
+     ]
+    },
+    {
+     "name": "index_no",
+     "type": "number",
+     "accepts": [
+      "Index",
+      "Index No",
+      "Register No"
+     ]
+    },
+    {
+     "name": "active_from",
+     "type": "date"
+    },
+    {
+     "name": "active_to",
+     "type": "date"
+    }
+   ]
+  },
+  "student_names": {
+   "what": "The names, kept apart so that everything else can be tested without them",
+   "key": [
+    "student_id"
+   ],
+   "source": "upload",
+   "change": "With students",
+   "who": "staff who are signed in; never on GitHub",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true,
+     "accepts": [
+      "StudentName",
+      "Student Name"
+     ]
+    }
+   ]
+  },
+  "subjects": {
+   "what": "The subject codes used everywhere",
+   "key": [
+    "subject_code"
+   ],
+   "source": "upload",
+   "change": "Yearly",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "subject_code",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "department",
+     "type": "text"
+    },
+    {
+     "name": "timetable_labels",
+     "type": "list",
+     "note": "How the timetable prints it"
+    }
+   ]
+  },
+  "student_subjects": {
+   "what": "The subjects each student takes, each at G3, G2 or G1. This is the subject combination",
+   "key": [
+    "student_id",
+    "subjects"
+   ],
+   "source": "upload",
+   "change": "Each January, and when a student changes subject or level",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id",
+     "note": "The School Cockpit list has names, not codes. They are matched by name and class, in Spaceship only"
+    },
+    {
+     "name": "subjects",
+     "type": "codes",
+     "need": true,
+     "link": "subjects.subject_code",
+     "note": "More than one for a combined subject: SP;SC is Science (Physics, Chemistry)"
+    },
+    {
+     "name": "g_level",
+     "type": "one of G1, G2, G3",
+     "note": "O is G3, N(A) is G2, N(T) is G1. Blank for subjects with no level, such as PE"
+    },
+    {
+     "name": "exam_code",
+     "type": "text",
+     "note": "The code in brackets in the School Cockpit heading, such as 01190 or K300"
+    },
+    {
+     "name": "active_from",
+     "type": "date"
+    },
+    {
+     "name": "active_to",
+     "type": "date"
+    }
+   ]
+  },
+  "groups": {
+   "what": "One row for each teaching group: the students who sit together for a subject",
+   "key": [
+    "group_id"
+   ],
+   "source": "upload",
+   "change": "With each timetable",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "group_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "school_code",
+     "type": "text",
+     "note": "The school's own code, such as 3MA3B2, when known"
+    },
+    {
+     "name": "subjects",
+     "type": "codes",
+     "need": true,
+     "link": "subjects.subject_code",
+     "note": "More than one where the timetable prints a shared block"
+    },
+    {
+     "name": "g_level",
+     "type": "one of G1, G2, G3, G3;G2"
+    },
+    {
+     "name": "cohorts",
+     "type": "cohorts",
+     "need": true,
+     "note": "Level and TG, such as 3B or 4A;4B;5A"
+    },
+    {
+     "name": "class_id",
+     "type": "class",
+     "link": "classes.class_id",
+     "note": "Only when the whole form class is the group"
+    }
+   ]
+  },
+  "group_members": {
+   "what": "Which students are in which teaching group. This gives each student a timetable",
+   "key": [
+    "group_id",
+    "student_id"
+   ],
+   "source": "upload",
+   "change": "Each semester, and when a student changes group",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "group_id",
+     "type": "text",
+     "need": true,
+     "link": "groups.group_id"
+    },
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    },
+    {
+     "name": "active_from",
+     "type": "date"
+    },
+    {
+     "name": "active_to",
+     "type": "date"
+    }
+   ]
+  },
+  "timetables": {
+   "what": "One row for each version of the timetable, with the dates it applies",
+   "key": [
+    "timetable_id"
+   ],
+   "source": "upload",
+   "change": "With each timetable",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "timetable_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "valid_from",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "valid_to",
+     "type": "date",
+     "note": "Blank while in use"
+    }
+   ]
+  },
+  "lessons": {
+   "what": "One row for each lesson of each teacher",
+   "key": [
+    "timetable_id",
+    "week",
+    "day",
+    "start",
+    "staff_id"
+   ],
+   "source": "upload",
+   "change": "With each timetable",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "timetable_id",
+     "type": "text",
+     "need": true,
+     "link": "timetables.timetable_id"
+    },
+    {
+     "name": "week",
+     "type": "one of Odd, Even",
+     "need": true
+    },
+    {
+     "name": "day",
+     "type": "one of Mon, Tue, Wed, Thu, Fri",
+     "need": true
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "need": true
+    },
+    {
+     "name": "end",
+     "type": "time",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "one of lesson, school",
+     "need": true,
+     "note": "school: Assembly, FCT, CCE and other whole school time"
+    },
+    {
+     "name": "group_id",
+     "type": "text",
+     "link": "groups.group_id"
+    },
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "room_id",
+     "type": "text",
+     "link": "rooms.room_id"
+    },
+    {
+     "name": "title",
+     "type": "text"
+    }
+   ]
+  },
+  "rooms": {
+   "what": "One row for each room",
+   "key": [
+    "room_id"
+   ],
+   "source": "upload",
+   "change": "When rooms change",
+   "who": "all staff",
+   "later": true,
+   "columns": [
+    {
+     "name": "room_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "block",
+     "type": "text"
+    },
+    {
+     "name": "floor",
+     "type": "text"
+    },
+    {
+     "name": "assembly_group",
+     "type": "text",
+     "note": "Real assembly points stay off GitHub"
+    }
+   ]
+  },
+  "weeks": {
+   "what": "One row for each school week",
+   "key": [
+    "week_start"
+   ],
+   "source": "upload",
+   "change": "Yearly",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "week_start",
+     "type": "date",
+     "need": true,
+     "accepts": [
+      "StartofWeek"
+     ]
+    },
+    {
+     "name": "term",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "week_no",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "week",
+     "type": "one of Odd, Even",
+     "need": true,
+     "accepts": [
+      "EvenorOdd"
+     ]
+    }
+   ]
+  },
+  "events": {
+   "what": "School dates. Copied from Beatty for Parents, plus dates for staff only",
+   "key": [
+    "event_id"
+   ],
+   "source": "upload",
+   "change": "When a date changes",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "event_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "end_date",
+     "type": "date"
+    },
+    {
+     "name": "start",
+     "type": "time"
+    },
+    {
+     "name": "end",
+     "type": "time"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "effect",
+     "type": "one of ph, holiday, hbl, closed, avoid, swap, oral, info",
+     "need": true
+    },
+    {
+     "name": "levels",
+     "type": "list"
+    },
+    {
+     "name": "audience",
+     "type": "one of everyone, staff",
+     "need": true
+    },
+    {
+     "name": "department",
+     "type": "text",
+     "note": "Fill this for a date that belongs to one department; blank is the whole school"
+    }
+   ]
+  },
+  "choices": {
+   "what": "The words offered in lists, so they can change without new code",
+   "key": [
+    "list",
+    "value"
+   ],
+   "source": "upload",
+   "change": "As needed",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "list",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "active",
+     "type": "one of yes, no",
+     "need": true
+    }
+   ]
+  },
+  "movements": {
+   "what": "One row each time a student comes late or leaves early",
+   "key": [
+    "movement_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "General Office and gate write; form teachers read their class; leaders read all",
+   "columns": [
+    {
+     "name": "movement_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    },
+    {
+     "name": "class_id",
+     "type": "class",
+     "need": true,
+     "note": "The class on that day, kept even if the student moves"
+    },
+    {
+     "name": "type",
+     "type": "one of LateArrival, EarlyLeave",
+     "need": true,
+     "accepts": [
+      "MovementType"
+     ]
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "time",
+     "type": "time",
+     "need": true,
+     "accepts": [
+      "ArrivalTime",
+      "DepartureTime"
+     ],
+     "note": "Arrival time or departure time"
+    },
+    {
+     "name": "centre",
+     "type": "text",
+     "need": true,
+     "link": "choices:centre",
+     "accepts": [
+      "ReportingCentre"
+     ]
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "need": true,
+     "link": "choices:reason",
+     "accepts": [
+      "Reason"
+     ]
+    },
+    {
+     "name": "other_reason",
+     "type": "text",
+     "accepts": [
+      "OtherReason"
+     ],
+     "note": "Needed when the reason is Others"
+    },
+    {
+     "name": "approved_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Early leave only"
+    },
+    {
+     "name": "left_at",
+     "type": "time",
+     "note": "Early leave only: when the gate saw the student out"
+    },
+    {
+     "name": "recorded_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "recorded_at",
+     "type": "date and time",
+     "need": true
+    },
+    {
+     "name": "cancelled_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "A mistake is cancelled, never deleted"
+    }
+   ]
+  },
+  "student_absences": {
+   "what": "Who is absent today. Without it an emergency headcount is wrong",
+   "key": [
+    "date",
+    "student_id"
+   ],
+   "source": "upload",
+   "change": "Every school morning",
+   "who": "as for movements",
+   "later": true,
+   "columns": [
+    {
+     "name": "date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "note": "The system it came from"
+    }
+   ]
+  },
+  "staff_absences": {
+   "what": "When a teacher is away. The reason is not kept",
+   "key": [
+    "absence_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "Relief team and leaders",
+   "columns": [
+    {
+     "name": "absence_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "note": "Blank for the whole day"
+    },
+    {
+     "name": "end",
+     "type": "time"
+    }
+   ]
+  },
+  "relief": {
+   "what": "One row for each lesson that needs relief",
+   "key": [
+    "relief_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "relief_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "absence_id",
+     "type": "text",
+     "need": true,
+     "link": "staff_absences.absence_id"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "need": true
+    },
+    {
+     "name": "end",
+     "type": "time",
+     "need": true
+    },
+    {
+     "name": "group_id",
+     "type": "text",
+     "need": true,
+     "link": "groups.group_id"
+    },
+    {
+     "name": "relief_staff_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Blank until covered"
+    },
+    {
+     "name": "instructions",
+     "type": "text"
+    },
+    {
+     "name": "status",
+     "type": "one of open, sent, accepted, cancelled",
+     "need": true
+    }
+   ]
+  },
+  "changes": {
+   "what": "The log: who changed or looked up what, and when",
+   "key": [
+    "change_id"
+   ],
+   "source": "app",
+   "change": "Written by the system",
+   "who": "leaders",
+   "columns": [
+    {
+     "name": "change_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "at",
+     "type": "date and time",
+     "need": true
+    },
+    {
+     "name": "by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Blank when the person is not in the staff list yet"
+    },
+    {
+     "name": "action",
+     "type": "one of add, change, cancel, look up, load",
+     "need": true
+    },
+    {
+     "name": "table",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "record",
+     "type": "text"
+    },
+    {
+     "name": "before",
+     "type": "text"
+    },
+    {
+     "name": "after",
+     "type": "text"
+    }
+   ]
+  },
+  "activities": {
+   "what": "One row for each event a teacher organises: a learning journey, competition or camp",
+   "key": [
+    "activity_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff; the teacher in charge and leaders write",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_kind"
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "note": "Blank for one day"
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "note": "When they leave"
+    },
+    {
+     "name": "end",
+     "type": "time",
+     "note": "When they are back"
+    },
+    {
+     "name": "venue",
+     "type": "text"
+    },
+    {
+     "name": "owner_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id",
+     "note": "Teacher in charge"
+    },
+    {
+     "name": "purpose",
+     "type": "text"
+    },
+    {
+     "name": "consent_by",
+     "type": "date",
+     "note": "Last day for consent in Parents Gateway"
+    },
+    {
+     "name": "status",
+     "type": "one of planning, approved, done, cancelled",
+     "need": true,
+     "note": "Only approved and done change where a person is shown to be"
+    }
+   ]
+  },
+  "activity_students": {
+   "what": "Which students go",
+   "key": [
+    "activity_id",
+    "student_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    }
+   ]
+  },
+  "activity_staff": {
+   "what": "Which staff go. Their lessons need relief",
+   "key": [
+    "activity_id",
+    "staff_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    }
+   ]
+  },
+  "activity_tasks": {
+   "what": "What has to be done for the event, and how far each is",
+   "key": [
+    "activity_id",
+    "task"
+   ],
+   "source": "app",
+   "change": "As it is done",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "task",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_task"
+    },
+    {
+     "name": "status",
+     "type": "one of not started, draft, submitted, approved, completed",
+     "need": true
+    },
+    {
+     "name": "owner_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "due_date",
+     "type": "date"
+    },
+    {
+     "name": "record",
+     "type": "text",
+     "note": "Where the official record is, such as a FormSG or Parents Gateway reference"
+    }
+   ]
+  },
+  "activity_details": {
+   "what": "What is typed for a task, such as the number of buses. One row for each box",
+   "key": [
+    "activity_id",
+    "task",
+    "field"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "task",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_task"
+    },
+    {
+     "name": "field",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true
+    }
+   ]
+  },
+  "activity_risks": {
+   "what": "The risk assessment, one row for each hazard, in the columns of the RAMS form",
+   "key": [
+    "activity_id",
+    "risk_no"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "risk_no",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "step",
+     "type": "text",
+     "need": true,
+     "note": "Description of the activity"
+    },
+    {
+     "name": "hazard",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "injury",
+     "type": "text",
+     "note": "Possible accident or ill health"
+    },
+    {
+     "name": "severity",
+     "type": "number",
+     "note": "1 to 5"
+    },
+    {
+     "name": "likelihood",
+     "type": "number",
+     "note": "1 to 5"
+    },
+    {
+     "name": "controls",
+     "type": "text"
+    },
+    {
+     "name": "officer_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "remarks",
+     "type": "text"
+    }
+   ]
+  },
+  "templates": {
+   "what": "Ready made messages to parents and staff",
+   "key": [
+    "template_id"
+   ],
+   "source": "upload",
+   "change": "As needed",
+   "who": "all staff",
+   "later": true,
+   "columns": [
+    {
+     "name": "template_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "audience",
+     "type": "one of parents, staff",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "subject",
+     "type": "text"
+    },
+    {
+     "name": "body",
+     "type": "text",
+     "need": true
+    }
+   ]
+  },
+  "links": {
+   "what": "Everything that looks out: public apps, official forms, tools and circulars that live elsewhere. The app opens them, sends nothing with them and keeps no copy",
+   "key": [
+    "link_id"
+   ],
+   "source": "upload",
+   "change": "When an address changes",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "link_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "url",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "one of form, public, tool, circular",
+     "need": true,
+     "note": "public: an outward facing app for parents or students, kept on GitHub"
+    },
+    {
+     "name": "note",
+     "type": "text"
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "tile",
+     "type": "one of usual, extra",
+     "need": true,
+     "note": "usual: on everyone's home page from the start. extra: added in Settings"
+    }
+   ]
+  },
+  "resources": {
+   "what": "Equipment and consumables, for a resource inventory",
+   "key": [
+    "resource_id"
+   ],
+   "source": "app",
+   "change": "As it changes",
+   "who": "all staff",
+   "later": true,
+   "columns": [
+    {
+     "name": "resource_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "department",
+     "type": "text"
+    },
+    {
+     "name": "quantity",
+     "type": "number"
+    },
+    {
+     "name": "place",
+     "type": "text"
+    },
+    {
+     "name": "keeper_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "note",
+     "type": "text"
+    }
+   ]
+  },
+  "brief_items": {
+   "what": "The weekly staff brief, one row for each line of it",
+   "key": [
+    "item_id"
+   ],
+   "source": "upload",
+   "change": "Every week",
+   "who": "all staff; never on GitHub",
+   "columns": [
+    {
+     "name": "item_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "week_start",
+     "type": "date",
+     "need": true,
+     "note": "The Monday"
+    },
+    {
+     "name": "kind",
+     "type": "one of lead, do, day, ongoing, ahead",
+     "need": true,
+     "note": "lead: the summary. do: something to act on. day: on one day. ongoing: no fixed date. ahead: after this week"
+    },
+    {
+     "name": "date",
+     "type": "date"
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "note": "For do: when it is due"
+    },
+    {
+     "name": "time_text",
+     "type": "text",
+     "note": "As written in the brief, such as 8:30 am to 12:00 pm"
+    },
+    {
+     "name": "audience",
+     "type": "text",
+     "note": "As written, such as Form Teachers. Blank means everyone"
+    },
+    {
+     "name": "levels",
+     "type": "list",
+     "note": "1;2;3. Blank means every level"
+    },
+    {
+     "name": "important",
+     "type": "one of yes"
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "link",
+     "type": "text"
+    }
+   ]
+  },
+  "answers": {
+   "what": "What a person said when the app asked about a heading, class or teacher it did not know. Asked once, then used every time",
+   "key": [
+    "kind",
+    "text"
+   ],
+   "source": "app",
+   "change": "As files are loaded",
+   "who": "General Office and leaders",
+   "columns": [
+    {
+     "name": "kind",
+     "type": "one of heading, class, teacher",
+     "need": true
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "need": true,
+     "note": "As written in the file"
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true,
+     "note": "The subject code, class or staff code. - means leave it out"
+    },
+    {
+     "name": "answered_by",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "answered_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  }
+ }
+}

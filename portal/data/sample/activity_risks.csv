@@ -1,0 +1,3 @@
+activity_id,risk_no,step,hazard,injury,severity,likelihood,controls,officer_id,remarks
+A001,1,Bus to and from the venue,Road accident,Injury to passengers,4,1,Licensed operator. Seat belts on. Teacher counts students on and off,S030,
+A001,2,Moving around the galleries,Student separated from the group,"Distress, delay",2,3,Groups of ten with one teacher. Head count every hour. Fixed meeting point,S095,

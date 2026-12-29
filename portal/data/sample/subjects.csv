@@ -1,0 +1,44 @@
+subject_code,name,department,timetable_labels
+EL,English Language,,EL
+LI,Literature,,LIT
+MA,Mathematics,,MA
+AM,Additional Mathematics,,AM
+PO,Principles of Accounts,,POA
+CB,Computing,,CP
+ST,Science,,SCI
+SC,Science (Chemistry),,SC
+SP,Science (Physics),,SP
+SB,Science (Biology),,SB
+PC,Chemistry,,CHEM
+PP,Physics,,PP
+PB,Biology,,PB
+SS,Social Studies,,SS
+GE,Geography,,GEO;GE
+HE,History,,HE
+HU,Humanities,,HU
+CL,Chinese Language,,MT
+ML,Malay Language,,MT
+TL,Tamil Language,,MT
+HC,Higher Chinese Language,,HMT
+HM,Higher Malay Language,,HMT
+HT,Higher Tamil Language,,HMT
+MT,Mother Tongue,,MT
+HMT,Higher Mother Tongue,,HMT
+AR,Art,,ART
+DT,Design and Technology,,DT
+FC,Food and Consumer Education,,FCE
+NF,Nutrition and Food Science,,NFS
+MU,Music,,MU
+AL,Applied Learning Programme,,ALP
+PE,Physical Education,,PE;PE(A)
+SE,SET,,SET
+PG,"Geography, full subject",,
+CA,Computer Applications,,
+LT,Literature in Tamil,,
+HI,Hindi,,
+PU,Punjabi,,
+BU,Burmese,,
+TH,Thai,,
+JP,Japanese,,
+AB,Arabic,,
+FR,French,,

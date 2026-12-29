@@ -1,0 +1,196 @@
+# Admin One-Stop
+
+The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built here with made up data. Once Harman clears it, it goes back into CoCher, in both the GitHub and the Spaceship version. The folder is still called `portal/`, its first working title.
+
+Open: [`index.html`](index.html).
+
+## What sits inside, and what looks out
+**Inside** means it uses staff or student data. On Spaceship it lives in this one app, behind sign in. **Looking out** means it is public or belongs to someone else. This app only links to it.
+
+| Inside | Looking out |
+| --- | --- |
+| Home, My Day, Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Org Chart | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
+| Exam Admin. Today it is its own app on GitHub and the tile opens it there. It holds staff names, so it has to be brought inside for Spaceship | AOR Form and Bus Booking, on FormSG |
+| Still to build: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | Framework Builder on GitHub; MOE Circulars |
+
+- An outside tile is a full https address in `links.csv`, marked with an arrow. It opens in a new tab. The app adds nothing to the address, so no name or code goes out. `tools/walk.cjs` checks this.
+- Public facts come **in** from GitHub: the school dates start in `parents/content/2027.json`. Nothing goes from inside to a public app by itself. A person decides and copies it.
+- `events.audience` says whether a date may be public. `staff` dates never go to Beatty for Parents.
+
+## Tiles
+- The layout follows CoCher 3's My School page: the tiles are the menu, with a large tile for what is on now. On a phone they are two columns, under the lesson now and the brief.
+- Eight are there from the start: Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Exam Admin, AOR Form, Bus Booking. The others are add-ons in Settings: Org Chart, School Data, Beatty for Parents, Paths, Framework Builder.
+- Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new tile. `tile` is `usual` or `extra`.
+- Only a person's changes are kept, on their device, so a new usual tile still reaches everyone. To keep them with the account, pass `prefs: { get, set }` to `mount`.
+- Modules that are not built are listed in Settings and never shown as tiles.
+- On a phone, each row of a table becomes a short block. Use `grid()` in `app.js` for any new table.
+
+## Where it is going
+- **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. Set `shared: true` on Spaceship: only leaders and the General Office may then load lists, and the server must check that too. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
+- **The target is `cocher3/` in the pedagogies repository.** `cocher2/` and `app/` are frozen. Do not change that repository until Harman says so.
+- `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
+- Its colours and fonts are the `--a-` values at the top of `app.css`. In CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
+- In CoCher, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
+- **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page until they have data in this structure.
+
+| | CoCher on GitHub | CoCher on Spaceship |
+| --- | --- | --- |
+| Data | Files each teacher loads, kept on that device, as Student Finder does now | One set of shared tables |
+| Works fully | Find a Teacher, Common Free Time, Org Chart, search, forms | All modules |
+| Cannot work | Anything many people write to at once: Student Movement, relief, event approval, Emergency Ops. Show these with made up data only | |
+| Who may read what | A rule on the page only. No real protection | The server must hold it back |
+
+Only the `source` and the `ai` change between the two (`config.js`).
+
+### What Spaceship's own guide says (read on 29 December 2026)
+- Data up to Restricted / Sensitive Normal is allowed, but none of it may go to outside services: https://spaceship.guides.gov.sg/introduction/what-data-can-spaceship-handle
+- Only public officers with a .gov.sg email can open a published app. The staff list has btyss.moe.edu.sg addresses, so check that every teacher can sign in. Parents and students cannot, so Beatty for Parents and Paths stay public and are linked.
+- It is for prototypes. For a production app, talk to the team first. Code can be exported. **Bringing existing code in is not described**: https://spaceship.guides.gov.sg/frequently-asked-questions/faqs
+- Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
+- An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (space@open.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
+
+## Rules
+- This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
+- Each fact has one home. Other tables point to it by its code.
+- Data is separate from the app. New data is a new file, not new code.
+- Levels are G3, G2 and G1 everywhere. Files that say O, N(A) or N(T) are changed as they are read.
+- Never say more than the data knows. If a student could be in more than one group, the page says so.
+- Marks and grades never enter the portal, even when a file that holds them is loaded.
+- Nothing is deleted. People and groups get an end date; a mistaken record is cancelled.
+
+## What is here
+| File | What it does |
+| --- | --- |
+| `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
+| `index.html`, `start.js` | A page of its own, for testing |
+| `engine.js` | The rules: what day it is, who is where, who may read what, search. No screens in it. The pages and the checker use the same rules, and Spaceship should too |
+| `config.js` | The only file to change when the app moves: where the data comes from, and whether the yellow test strip shows |
+| `combi.js` | Reads School Cockpit's subject combination list |
+| `brief.js` | Reads the weekly staff brief, and works out one person's day and week |
+| `ask.js` | Quick Ask: understands a question, looks up the answer, and Gemini's part |
+| `upload.js`, `load.js`, `sheet.js`, `store.js` | School Data: the page, what a file would change, reading .xlsx and .csv, and keeping it on the device |
+| `rules.js` | What a date, a time or a level must look like. Used by the loader and the checker |
+| `data/structure.json` | Every table and column: its type, what it links to, who sees it, and the headings it accepts from today's files |
+| `data/sample/` | Made up data in that structure. The lesson times are real; the people are not |
+| `data/cockpit/` | The made up Sec 1s and Sec 4s in School Cockpit's own layouts, and a made up weekly brief, to test the readers |
+| `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
+| `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events` and `--brief` remake only those parts |
+| `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
+| `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
+
+Run `node portal/tools/check.mjs` before every push that touches this folder, and `node portal/tools/walk.cjs` after a change to the pages. Every line must say PASS.
+
+## My Day and Search
+- **My Day** (`#/today`) for a teacher: the lesson now and next, five school days of lessons, their form class, and school dates. For the General Office and leaders: who came late, who is leaving early, and who is late most often this term.
+- **Search** takes a name in any order, a class (2A1), a class and index number (2A1 5) or a student code. It allows one wrong letter. Each result says where that person should be now.
+- The yellow strip is for testing. It changes the person, date and time. It goes when `test` is false in `config.js`.
+- Who may read the late record: the student's form teachers, the General Office and leaders. **Here this is only a rule on the page**, because the data is made up. On Spaceship the server must hold back what a person may not read.
+- Not known yet, and said so on the page: who is absent today, rooms, and which day a timetable swap follows.
+- 3B4 has no group list on purpose, to show how the app behaves until the school supplies one.
+
+## Your Brief
+On Home, beside the lesson now. **Today** is at most four lines, **This Week** one line a day. It comes from four places:
+
+| From | What it gives |
+| --- | --- |
+| Timetable | Lessons each day |
+| Events | Own tasks and their due dates; being out of school; students away from own lessons |
+| Calendar | School and department dates |
+| Weekly staff brief | To Do, each day, looking ahead, all week |
+
+- What is due or overdue comes first, then what is still to come today. What is over is left out.
+- A line of the staff brief is shown to a person if it is for all staff, for their role, or for a level they teach or lead a class in. A label the app does not understand is **shown, not hidden**. Whole School shows everything.
+- `#/brief` is the whole week. A tick is kept on the device.
+- From Saturday it shows the week ahead.
+- The staff brief is confidential. It is read on the device and never sent to an AI. The app shortens a line by cutting it, not by rewriting it, so it cannot say something the brief did not.
+- It reads the layout of the 2026 brief. If that layout changes, `readBrief` in `brief.js` must follow.
+
+## Quick Ask
+The search box also takes questions: who is free, where someone is, who teaches a class, form teachers, what is due, what is on, when something is, common free time, late records, forms.
+
+- **The app answers common questions by itself**, with no AI and no connection.
+- **For the rest, an AI reads the question, never the data.** It says which lookup is meant. The app then does the lookup, so the AI cannot make up an answer.
+- Names, emails and numbers are taken out first. The page shows the exact words that will be sent. Nothing goes until the person taps Ask Gemini or presses Enter. A name in small letters that is in no list cannot be recognised, which is why the words are shown.
+- Each teacher pastes their own Gemini key in Settings. It stays on that device and goes only to Google. The app asks Google which models the key may use and takes the newest Flash model, because model names are retired often.
+- Late records follow the same rights as the pages.
+- It was tested with a stand in for Gemini, not with a live key.
+
+## School Data
+`#/data`, from Settings. It reads the staff list, the student list, School Cockpit's subject combinations, the timetable (one row a lesson) and the weekly brief. Several files at once is fine, in any order.
+
+- Columns may be in any order. **What is not understood is asked, once**: a heading, a class such as 1-3, a teacher's name. The answer is kept.
+- It shows what would change before anything is saved. Nothing is saved while a question is open or a line is in doubt.
+- Someone missing from a new list is asked about. If they left, they get an end date.
+- NRIC numbers and marks are never read.
+- The last load can be undone, and the device can be cleared.
+- On GitHub everything stays in this browser, on this device, so each teacher loads their own files. **Do not load real lists on a shared computer.** On Spaceship one load serves everyone.
+- The grid timetable from the PDF has no lesson times. Load the lessons list made by `timetable.py`.
+
+## Modules
+Everything in CoCher 3's Admin One-Stop is here or planned here.
+
+| Module | In CoCher today | Here |
+| --- | --- | --- |
+| Find a Teacher | One teacher at a time | Built. A whole department at once, free first, on any date |
+| Common Free Time | Yes | Built |
+| Student Finder | From a file on the device | Built, as Find a Student and the search box |
+| Org Chart | Typed by hand, kept on the device | Built. Drawn from `staff.ro_id`, so there is one list to keep |
+| Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
+| Department Calendar | Empty card | Built, in Calendar and My Day, from `events.department` |
+| AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
+| Relief Timetable | Yes | To build: `staff_absences`, `relief` |
+| Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
+| MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
+| Student Movement | No | To build: `movements` |
+| Emergency Ops | No | Last, because it needs all the others |
+| Exam Admin | No | Inside. A tile that opens today's app until it is brought in |
+| Beatty for Parents, Paths | Paths only, for students | Looking out: links |
+
+In CoCher a teacher can mark their own event approved. Here the approver should do it; the AOR and Parents Gateway stay the official record.
+
+## Naming
+A class name gives the level and Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 2, TG B. So there is no TG column for classes.
+
+It does not say which subject group a student is in. In Sec 2 TG A there are four classes, but seven English teachers teach at the same time. `group_members` holds that link.
+
+## Subject combinations: from School Cockpit
+`combi.js` reads the list as exported. It reads each heading for its meaning, not its place, so columns may move and rows above the headings do not matter. X means the student takes that subject at that level; `-` means no.
+
+- O is G3, N(A) is G2, N(T) is G1. Codes such as K300 are kept beside the level, in `exam_code`.
+- Marks, grades, totals and percentages are left out.
+- **Not understood means asked, never guessed.** A new heading, or a class written another way such as 1-1, stops the file until a person answers. The answer is passed in as `saved` and used from then on.
+- **The file checks itself.** Its Total Subjects column must equal the number of subjects read for every student, or the file is not accepted.
+- The list has names but no student code. The match is by name and class, so load the student list first. The names stay on the device, or in Spaceship. They never go into this repository. Two students with one name in one class are reported.
+- If an AI model is added, it may suggest what a new heading means, from the heading alone. A person confirms. It never reads the rows, so the same file always gives the same answer and no student data reaches it.
+- Some subjects have a marks column but no subject column. In the Sec 4 list: CL, ML and TL at G1, Arabic (L3) at G3, SS, HEMS at G1 and Comp at G1. They must come from another list.
+- The class says the TG. It does not say which teacher's group a student joins where a TG has more groups than classes. On its own the list settles about a fifth of lessons or fewer in Sec 1 to 4. `group_members` is still needed.
+
+## Student Movement: from the two Microsoft Lists
+Student Directory and StudentDailyMovementLog repeat the student's name, class and both form teachers on every row. Here each is kept once.
+
+| Today | Here |
+| --- | --- |
+| StudentName | `student_names`, loaded only in Spaceship. All else uses `student_id` |
+| Class | `students.class_id`. The log also keeps the class on that day |
+| FT1Name, FT1Email, FT2Name, FT2Email (both lists) | `classes.ft1_id` and `ft2_id`, once for each class. A change of form teacher is one edit |
+| Instance | Not stored. Counted from the log, and restarts each term (decided by Harman). Earlier terms stay in the log |
+| EntryTitle | Not needed. `movement_id` is made by the app |
+| MovementType, ReportingCentre, Reason, OtherReason | `type`, `centre`, `reason`, `other_reason` |
+| ArrivalTime, DepartureTime | `date` and one `time`; `type` says which it is |
+| New | `approved_by`, `left_at` (seen out at the gate), `recorded_by`, `recorded_at`, `cancelled_by` |
+
+## When data changes
+- **New timetable:** run `timetable.py`, then add a row to `timetables` with the date it starts, and close the old one. Old dates still read the old timetable.
+- **Student changes class or group:** end the old row and add a new one.
+- **Staff leave:** fill `active_to`. Their past records still make sense.
+
+## Known gaps
+- **Two leaders in the real staff list report to each other.** The Org Chart cannot place them until the list is corrected. The made up list has this put right.
+- Free means free of lessons and events. Meetings, duties and relief are not in the data.
+- Rooms: to come. `rooms` and `lessons.room_id` are ready.
+- The PDF has no group numbers and prints few G levels. For now a group is one teacher's class in a subject and cohort. `groups.school_code` waits for the school's own code.
+- Upper secondary Science is printed as a shared block (such as `CHEM / SP / SB / SCI`), so the group lists every subject in it.
+- Sec 3 and 4 class names are assumed in the made up data; the PDF prints only Sec 1, Sec 2 and 5A1.
+- Which student is in which group is made up until that list is supplied.
+- The 2026 list writes classes as 1-1, which does not give the TG. The 2027 list should write 1A3; if not, each class is answered once.
+- Subject codes `PG` and `CA` come from the 2026 file. `CA` is probably the Comp G1 of School Cockpit; both are to be confirmed.

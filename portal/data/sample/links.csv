@@ -1,0 +1,6 @@
+link_id,title,url,kind,note,position,tile
+aor,AOR Form,https://form.gov.sg/6957392872041c1d962c3ab1,form,Approval for spending. Attach quotations separately,1,usual
+bus,Bus Booking,https://form.gov.sg/697319e97621e837dda7c331,form,The official bus booking form,2,usual
+parents,Beatty for Parents,https://harmanjohll.github.io/genapp/parents/,public,"What parents see: dates, letters, guides",3,extra
+paths,Paths,https://harmanjohll.github.io/genapp/pathways.html,public,Where students plan subjects and courses,4,extra
+framework,Framework Builder,https://harmanjohll.github.io/pedagogies/cocher3/btyrelief/framework.html,tool,Draw cycle diagrams for frameworks and processes,5,extra
