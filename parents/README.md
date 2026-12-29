@@ -64,6 +64,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.34 | 29 December 2026 | Unity Camp and Parade moves to Friday 2 and Saturday 3 April, from 16 and 17 April, as decided by the Principal. It is still marked to be confirmed. The calendar files carry the new days. |
 | 1.33 | 29 December 2026 | The first week, from the school's revised programme: Sec 1 is dismissed at 3.00pm on Tuesday 5 January, and Sec 2 goes on a Learning Journey to Punggol Eco Town on Wednesday 6 January, with dismissal at 12.35pm. |
 | 1.32 | 28 December 2026 | From a parent's trial: Save is removed from the dates, as the phone calendar already does its work. The site now says plainly that a subscribed calendar catches up within a day or so, that a single date is a copy, and that a change close to the day comes on Parents Gateway. A tab tapped before the page has finished loading now opens properly. |
 | 1.31 | 28 December 2026 | Starting Sec 1 can be stepped through again: its page shared a name with the walkthrough, which had left it floating since build 1.23. Phone layout tightened throughout: long buttons wrap, opening times fit their boxes, map names stay apart, guide cards no longer sit empty on a quick scroll, and the date buttons sit side by side. The slides viewer hides keyboard hints on a phone. New check: tools/layout.cjs. |

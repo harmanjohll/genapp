@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.33",
+  "build": "1.34",
   "updated": "2026-12-29",
   "theme": [
    "Deepening Connections",
@@ -822,6 +822,14 @@
    "n": "Public holiday. There is no school."
   },
   {
+   "d": "2027-04-02",
+   "e": "2027-04-03",
+   "t": "Unity Camp and Parade",
+   "c": "event",
+   "tbc": true,
+   "n": "Details reach you through Parents Gateway nearer the date."
+  },
+  {
    "d": "2027-04-13",
    "t": "Early Admissions Exercise (EAE) workshop",
    "c": "learning",
@@ -837,14 +845,6 @@
    "d": "2027-04-13",
    "t": "Home Based Learning Day 4",
    "c": "hbl"
-  },
-  {
-   "d": "2027-04-16",
-   "e": "2027-04-17",
-   "t": "Unity Camp and Parade",
-   "c": "event",
-   "tbc": true,
-   "n": "Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-04-23",
