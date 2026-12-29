@@ -1191,7 +1191,7 @@
    ]
   },
   "links": {
-   "what": "Official forms, tools and circulars that live elsewhere. The app opens them and keeps no copy",
+   "what": "Everything that looks out: public apps, official forms, tools and circulars that live elsewhere. The app opens them, sends nothing with them and keeps no copy",
    "key": [
     "link_id"
    ],
@@ -1216,8 +1216,9 @@
     },
     {
      "name": "kind",
-     "type": "one of form, tool, circular",
-     "need": true
+     "type": "one of form, public, tool, circular",
+     "need": true,
+     "note": "public: an outward facing app for parents or students, kept on GitHub"
     },
     {
      "name": "note",
@@ -1227,6 +1228,12 @@
      "name": "position",
      "type": "number",
      "need": true
+    },
+    {
+     "name": "tile",
+     "type": "one of usual, extra",
+     "need": true,
+     "note": "usual: on everyone's home page from the start. extra: added in Settings"
     }
    ]
   },

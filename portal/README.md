@@ -4,9 +4,31 @@ The new version of CoCher's Admin One-Stop: the school's admin modules on one sh
 
 Open: [`index.html`](index.html).
 
+## What sits inside, and what looks out
+**Inside** means it uses staff or student data. On Spaceship it lives in this one app, behind sign in. **Looking out** means it is public or belongs to someone else. This app only links to it.
+
+| Inside | Looking out |
+| --- | --- |
+| Home, My Day, Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Org Chart | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
+| Exam Admin. Today it is its own app on GitHub and the tile opens it there. It holds staff names, so it has to be brought inside for Spaceship | AOR Form and Bus Booking, on FormSG |
+| Still to build: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | Framework Builder on GitHub; MOE Circulars |
+
+- An outside tile is a full https address in `links.csv`, marked with an arrow. It opens in a new tab. The app adds nothing to the address, so no name or code goes out. `tools/walk.cjs` checks this.
+- Public facts come **in** from GitHub: the school dates start in `parents/content/2027.json`. Nothing goes from inside to a public app by itself. A person decides and copies it.
+- `events.audience` says whether a date may be public. `staff` dates never go to Beatty for Parents.
+
+## Tiles
+- The layout follows CoCher 3's My School page: the tiles are the menu, with a large tile for what is on now. On a phone they are two columns and the whole page fits one screen.
+- Eight are there from the start: Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Exam Admin, AOR Form, Bus Booking. The others are add-ons in Settings: Org Chart, Beatty for Parents, Paths, Framework Builder.
+- Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new tile. `tile` is `usual` or `extra`.
+- Only a person's changes are kept, on their device, so a new usual tile still reaches everyone. To keep them with the account, pass `prefs: { get, set }` to `mount`.
+- Modules that are not built are listed in Settings and never shown as tiles.
+- On a phone, each row of a table becomes a short block. Use `grid()` in `app.js` for any new table.
+
 ## Where it is going
 - **The target is `cocher3/` in the pedagogies repository.** `cocher2/` and `app/` are frozen. Do not change that repository until Harman says so.
 - `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
+- Its colours and fonts are the `--a-` values at the top of `app.css`. In CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
 - In CoCher, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
 - **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page until they have data in this structure.
 
@@ -53,8 +75,8 @@ Only the `source` changes between the two (`config.js`).
 
 Run `node portal/tools/check.mjs` before every push that touches this folder, and `node portal/tools/walk.cjs` after a change to the pages. Every line must say PASS.
 
-## Today and Search
-- **Today** for a teacher: the lesson now and next, five school days of lessons, their form class, and school dates. For the General Office and leaders: who came late, who is leaving early, and who is late most often this term.
+## My Day and Search
+- **My Day** (`#/today`) for a teacher: the lesson now and next, five school days of lessons, their form class, and school dates. For the General Office and leaders: who came late, who is leaving early, and who is late most often this term.
 - **Search** takes a name in any order, a class (2A1), a class and index number (2A1 5) or a student code. It allows one wrong letter. Each result says where that person should be now.
 - The yellow strip is for testing. It changes the person, date and time. It goes when `test` is false in `config.js`.
 - Who may read the late record: the student's form teachers, the General Office and leaders. **Here this is only a rule on the page**, because the data is made up. On Spaceship the server must hold back what a person may not read.
@@ -68,17 +90,18 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | --- | --- | --- |
 | Find a Teacher | One teacher at a time | Built. A whole department at once, free first, on any date |
 | Common Free Time | Yes | Built |
-| Student Finder | From a file on the device | Built, as Search |
+| Student Finder | From a file on the device | Built, as Find a Student and the search box |
 | Org Chart | Typed by hand, kept on the device | Built. Drawn from `staff.ro_id`, so there is one list to keep |
 | Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
-| Department Calendar | Empty card | Built, as `events.department`, shown on Today |
+| Department Calendar | Empty card | Built, in Calendar and My Day, from `events.department` |
 | AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
 | Relief Timetable | Yes | To build: `staff_absences`, `relief` |
 | Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
 | MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
 | Student Movement | No | To build: `movements` |
 | Emergency Ops | No | Last, because it needs all the others |
-| Exam Admin, Beatty for Parents, Paths | Paths only, for students | Links to the live apps |
+| Exam Admin | No | Inside. A tile that opens today's app until it is brought in |
+| Beatty for Parents, Paths | Paths only, for students | Looking out: links |
 
 In CoCher a teacher can mark their own event approved. Here the approver should do it; the AOR and Parents Gateway stay the official record.
 
