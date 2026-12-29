@@ -148,6 +148,8 @@
 .aos .is-today>h2{display:flex;align-items:center;gap:10px}.aos h2 .tag{font-family:var(--a-sans);font-weight:400}
 .aos section>.mute+.list{margin-top:8px}.aos .list details summary{cursor:pointer;list-style:none;padding-right:26px;position:relative}.aos .list details summary::-webkit-details-marker{display:none}.aos .list details summary:after{content:"";position:absolute;right:8px;top:.42em;width:7px;height:7px;border:solid var(--a-navy);border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}.aos .list details[open]>summary:after{transform:rotate(225deg);top:.62em}.aos .list details p{margin:6px 0 4px;color:var(--a-mute)}
 .aos .todo .do{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;padding-block:11px}.aos .do input{width:24px;height:24px;margin:0;accent-color:var(--a-navy);cursor:pointer}.aos .do .box svg{width:23px;height:23px;color:var(--a-navy)}.aos .done summary,.aos .done>div>span{color:var(--a-mute);text-decoration:line-through}
+/* Who are you */
+.aos .whoami button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;width:100%;min-height:52px;padding:12px 10px;border:0;background:none;text-align:left;color:var(--a-ink);cursor:pointer}.aos .whoami button:hover{background:var(--a-soft)}.aos .whoami b{color:var(--a-navy);text-decoration:underline;text-underline-offset:3px}.aos .whoami li{padding:0}
 /* Quick Ask */
 .aos .reply{display:grid;gap:14px!important}.aos .reply .lead{margin:0}.aos .reply>.more{justify-self:start}
 .aos .over>summary{cursor:pointer;color:var(--a-navy);padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}.aos .over section{margin:8px 0 26px}

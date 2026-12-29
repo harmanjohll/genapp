@@ -295,7 +295,7 @@ def main(real):
         i = new[s["staff_id"]]
         name = names.pop()
         full = rnd.choice(["Mr", "Ms", "Mrs", "Mdm"]) + " " + name
-        people.append({"staff_id": i, "name": full, "timetable_name": full.upper() if s["timetable_name"] else "", "email": name.lower() + "@example.org", "department": s["department"], "subjects": s["subjects"],
+        people.append({"staff_id": i, "name": full, "timetable_name": full.upper() if s["timetable_name"] else "", "email": name.lower() + "@example.org", "login_email": "", "department": s["department"], "subjects": s["subjects"],
                        "type": s["type"], "ip_id": new.get(s["ip_id"], ""), "ro_id": new.get(s["ro_id"], ""), "active_from": "2027-01-04"})
     office = [{"staff_id": "S%03d" % (len(staff) + k + 1), "name": "%s %s" % (t, names.pop()), "type": "office", "department": "General Office", "active_from": "2027-01-04"} for k, t in enumerate(("Ms", "Mdm", "Mr"))]
     for o in office:

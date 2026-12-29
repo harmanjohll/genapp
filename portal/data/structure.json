@@ -49,6 +49,14 @@
      ]
     },
     {
+     "name": "login_email",
+     "type": "email",
+     "accepts": [
+      "Login Email"
+     ],
+     "note": "Only when the sign in gives another address, such as .gov.sg"
+    },
+    {
      "name": "department",
      "type": "text",
      "accepts": [

@@ -17,8 +17,18 @@ const many = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, cap = s => s[0].t
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 
 const realNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).split(' ');
-const clock = () => !C.test || keep.get('real') ? realNow() : keep.get('clock') ?? C.clock;
-const me = () => db.staff.get(C.test ? keep.get('me') ?? first : C.user) ?? db.T.staff.find(s => s.email && s.email.toLowerCase() === String(C.user ?? '').toLowerCase());
+/* The real time. While trying the app, a chosen time instead. With a school's own lists, the real time as soon as a school term is on */
+const live = () => !C.test || (keep.get('real') ?? (!!held.own && !keep.get('clock') && !!db?.day(realNow()[0]).term));
+const clock = () => live() ? realNow() : keep.get('clock') ?? C.clock;
+/* Who is using the app. A signed in email settles it. Where nobody signs in, a person chooses their name once and this device remembers.
+   On shared data nobody may choose: there only the sign in counts, because it decides what a person may read. */
+const signed = () => C.user && db.T.staff.find(s => s.staff_id === C.user || [s.email, s.login_email].some(e => e && e.toLowerCase() === String(C.user).toLowerCase()));
+const iam = {
+  get: () => { const x = device.get('aos.me'); if (!x) return; const s = db.staff.get(x.id), only = k => { const a = db.T.staff.filter(s => x[k] && s[k] === x[k]); return a.length === 1 ? a[0] : undefined; }; return s?.name === x.name ? s : only('email') ?? only('name'); }, // a new list may give new codes
+  set: s => device.set('aos.me', s && { id: s.staff_id, name: s.name, email: s.email }),
+};
+const mayChoose = () => !C.source.shared && !signed() && (!C.test || !!held.own) && db.T.staff.length > 0;
+const me = () => (C.test && db.staff.get(keep.get('me'))) || signed() || (mayChoose() ? iam.get() : C.test ? db.staff.get(first) : undefined);
 
 /* Links and names */
 const top = () => C.base + (C.routed ? '' : '/');
@@ -123,6 +133,7 @@ const ICON = {
   parents: I('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/><path d="M12 16.5c-3-2-2.5-4.5-1-4.5.6 0 1 .6 1 .6s.4-.6 1-.6c1.5 0 2 2.5-1 4.5z"/>'),
   paths: I('<path d="M12 21V3.5M12 5h6l2 2-2 2h-6M12 11H6l-2 2 2 2h6"/>'),
   tool: I('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M17.5 3v4h-4"/>'),
+  me: I('<circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20c.7-3.9 3.6-5.9 7.2-5.9s6.5 2 7.2 5.9"/>'),
   data: I('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8"/>'),
   settings: I('<path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9"/><circle cx="15" cy="7.5" r="2"/><circle cx="9" cy="16.5" r="2"/>'),
 };
@@ -230,28 +241,33 @@ const pages = {
     ${dayPart(b.days.filter(x => x.date >= d))}${dayPart(b.days.filter(x => x.date < d), 'Earlier This Week')}</div>
     <div>${part('Looking Ahead', b.ahead.filter(is).map(i => row(hm(i.time_text), i)), 'day')}${part('All Week', b.ongoing.filter(is).map(i => `<li>${said(i)}</li>`), '')}${mineOnly && b.loaded ? `<p class="mute">${mineOnly}</p>` : ''}${b.loaded ? '<p class="mute">For staff only. Please do not share it outside school.</p>' : ''}</div></div>`];
   },
+  me() {
+    const m = me(); if (!mayChoose()) return ['Who Are You?', `<h1>${m ? `You are ${esc(m.name)}` : 'Who Are You?'}</h1><p class="sub">${signed() ? 'Your sign in says so.' : db.T.staff.length && C.test ? `These are made up people. ${loadHere() ? `<a href="${to('data')}">Load your own lists</a> to use real names.` : ''}` : C.source.shared ? 'Your sign in is not in the staff list. Ask the General Office to add it.' : `The staff list is not loaded yet. <a href="${to('data')}">Load it</a> first.`}</p>`];
+    const said = (ui.q ?? '').trim(), words = said.toLowerCase().split(/\s+/).filter(Boolean), hits = said.length < 2 ? [] : db.T.staff.filter(s => (!s.active_to || s.active_to >= clock()[0]) && words.every(w => ` ${s.name} ${s.email}`.toLowerCase().includes(w))).sort((a, b) => a.name.localeCompare(b.name)), top = hits.slice(0, 8);
+    return ['Who Are You?', `<h1>Who Are You?</h1><p class="sub">Choose your name once. This device remembers it, and the app opens on your own day.</p>${C.user ? `<p class="warn">${esc(C.user)} is not in the staff list, so please choose.</p>` : ''}<div class="cols"><div><form data-whoami><label class="find">Your name<input type="search" data-filter value="${esc(ui.q ?? '')}" autocomplete="off" spellcheck="false" enterkeyhint="done"></label></form>${top.length ? `<ul class="list whoami">${top.map(s => `<li><button type="button" data-iam="${esc(s.staff_id)}"><b>${esc(s.name)}</b><span class="mute">${esc([s.post || s.department, db.formClass(s.staff_id) && `Form teacher, ${db.formClass(s.staff_id)}`].filter(Boolean).join('. '))}</span></button></li>`).join('')}</ul>${hits.length > top.length ? `<p class="mute">and ${hits.length - top.length} more. Type more of your name.</p>` : ''}` : `<p class="mute">${said.length < 2 ? `Type part of your name. ${many(db.T.staff.length, 'person', 'people')} in the list.` : 'Nobody by that name is in the staff list.'}</p>`}${m ? `<p class="mute">Now set to ${esc(m.name)}. <button type="button" class="more" data-iam="">Forget Me</button></p>` : ''}</div></div>`];
+  },
   data() { return ['School Data', loadHere() ? lists.view({ ...hand(), sure: ui.sure }) : `<h1>School Data</h1><p class="warn">${C.source.save ? 'Only leaders and the General Office load lists here.' : 'Lists cannot be loaded here.'}</p>`]; },
   home() {
     const [d, t] = clock(), day = db.day(d), m = me(), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), all = m && ['office', 'leader'].includes(m.type), c = m && db.formClass(m.staff_id), rows = own && day.school ? db.staffDay(m.staff_id, d).filter(r => r.kind === 'lesson') : [], late = upTo('LateArrival', d, t);
     const plain = x => x.replace(/<\/?a\b[^>]*>/g, ''), hi = t < '12' ? 'morning' : t < '18' ? 'afternoon' : 'evening';
     const now = !day.school ? panel({ state: 'off', why: day.why }, 'staff', t) : own ? plain(panel(db.whereStaff(m.staff_id, d, t), 'staff', t)) : `<section class="here"><p class="top-line">Now, ${ap(t)}</p><h2>${all ? `${late.length} late today` : 'My Day'}</h2><p>${all ? `${upTo('EarlyLeave', d, t).length} leaving early` : 'Dates for the next two weeks'}</p></section>`;
     const facts = [own && day.school && many(rows.length, 'lesson') + ' today', c && day.school && `${late.filter(x => x.class_id === c).length} late in ${c}`, own && all && day.school && `${late.length} late in school`].filter(Boolean);
-    return ['Home', `<p class="eyebrow">${LONG[day.dow]}, ${short(d)}${day.term ? `. Term ${day.term}, Week ${day.week_no} (${day.week})` : ''}</p><h1>Good ${hi}${m ? `, ${esc(m.name)}` : ''}</h1><ul class="tiles">${db.T.staff.length ? '' : `<li class="wide"><a href="${to('data')}">${ICON.data}<b>Load your lists to begin</b><span class="note">Staff, students, subject combinations and the timetable</span></a></li>`}<li class="big"><a href="${to('today')}">${now}${rows.length ? line(rows, t) : ''}${facts.length ? `<span class="facts-line">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</span>` : ''}<span class="open">Open My Day</span></a></li>${briefCard(m, d, t)}${tiles().filter(shown).map(x => `<li><a href="${esc(x.url)}"${x.out ? ' class="outside" target="_blank" rel="noopener noreferrer"' : ''}>${x.icon}<b>${esc(x.name)}${x.out ? '<span class="vh">, outside this app, opens in a new tab</span>' : ''}</b>${x.out ? `<i>${ICON.out}</i>` : ''}<span class="note">${esc(fact[x.id]?.(d, t) || x.note)}</span></a></li>`).join('')}</ul><p class="choose"><a href="${to('settings')}">Choose Tiles</a></p>`];
+    return ['Home', `<p class="eyebrow">${LONG[day.dow]}, ${short(d)}${day.term ? `. Term ${day.term}, Week ${day.week_no} (${day.week})` : ''}</p><h1>Good ${hi}${m ? `, ${esc(m.name)}` : ''}</h1><ul class="tiles">${db.T.staff.length ? '' : `<li class="wide"><a href="${to('data')}">${ICON.data}<b>Load your lists to begin</b><span class="note">Staff, students, subject combinations and the timetable</span></a></li>`}${!m && mayChoose() ? `<li class="big"><a href="${to('me')}"><section class="here"><p class="top-line">First time on this device</p><h2>Who are you?</h2><p>Choose your name once to see your own day and brief.</p></section><span class="open">Choose Your Name</span></a></li>` : `<li class="big"><a href="${to('today')}">${now}${rows.length ? line(rows, t) : ''}${facts.length ? `<span class="facts-line">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</span>` : ''}<span class="open">Open My Day</span></a></li>`}${briefCard(m, d, t)}${tiles().filter(shown).map(x => `<li><a href="${esc(x.url)}"${x.out ? ' class="outside" target="_blank" rel="noopener noreferrer"' : ''}>${x.icon}<b>${esc(x.name)}${x.out ? '<span class="vh">, outside this app, opens in a new tab</span>' : ''}</b>${x.out ? `<i>${ICON.out}</i>` : ''}<span class="note">${esc(fact[x.id]?.(d, t) || x.note)}</span></a></li>`).join('')}</ul><p class="choose"><a href="${to('settings')}">Choose Tiles</a></p>`];
   },
   settings() {
-    const all = tiles(), row = x => `<li><label>${x.icon}<span><b>${esc(x.name)}</b><br><span class="mute">${esc(x.note)}</span></span><input type="checkbox" role="switch" data-tile="${esc(x.id)}"${shown(x) ? ' checked' : ''}></label></li>`;
-    return ['Settings', `<h1>Settings</h1><p class="sub">Choose the tiles on your home page. Your choice is kept ${C.prefs ? 'with your account' : 'on this device'}.</p><div class="cols even"><div><section><h2>In This App</h2><ul class="list switches">${all.filter(x => !x.out).map(row).join('')}</ul></section></div><div><section><h2>Outside This App</h2><p class="mute">Public apps and official forms. They open in a new tab, and nothing about staff or students goes with them.</p><ul class="list switches">${all.filter(x => x.out).map(row).join('')}</ul></section>${Object.keys(mine.get()).length ? '<p><button type="button" class="btn" data-usual>Back to the usual tiles</button></p>' : ''}${aiBox()}${loadHere() ? `<section><h2>School Data</h2><p class="mute">Load staff, students, subject combinations, the timetable and the weekly brief.</p><p><a class="btn" href="${to('data')}">Open School Data</a></p></section>` : ''}<section><h2>Still to Come</h2><dl class="takes soon">${NEXT.map(([n, m]) => `<dt>${n}</dt><dd>${m}</dd>`).join('')}</dl></section></div></div>`];
+    const m = me(), all = tiles(), row = x => `<li><label>${x.icon}<span><b>${esc(x.name)}</b><br><span class="mute">${esc(x.note)}</span></span><input type="checkbox" role="switch" data-tile="${esc(x.id)}"${shown(x) ? ' checked' : ''}></label></li>`;
+    return ['Settings', `<h1>Settings</h1><p class="sub">Choose the tiles on your home page. Your choice is kept ${C.prefs ? 'with your account' : 'on this device'}.</p><div class="cols even"><div><section><h2>In This App</h2><ul class="list switches">${all.filter(x => !x.out).map(row).join('')}</ul></section></div><div><section><h2>Outside This App</h2><p class="mute">Public apps and official forms. They open in a new tab, and nothing about staff or students goes with them.</p><ul class="list switches">${all.filter(x => x.out).map(row).join('')}</ul></section>${Object.keys(mine.get()).length ? '<p><button type="button" class="btn" data-usual>Back to the usual tiles</button></p>' : ''}${mayChoose() ? `<section><h2>You</h2><p class="act-row"><b>${m ? esc(m.name) : 'Not chosen yet'}</b><a class="btn" href="${to('me')}">${m ? 'Not You?' : 'Choose Your Name'}</a></p></section>` : ''}${aiBox()}${loadHere() ? `<section><h2>School Data</h2><p class="mute">Load staff, students, subject combinations, the timetable and the weekly brief.</p><p><a class="btn" href="${to('data')}">Open School Data</a></p></section>` : ''}<section><h2>Still to Come</h2><dl class="takes soon">${NEXT.map(([n, m]) => `<dt>${n}</dt><dd>${m}</dd>`).join('')}</dl></section></div></div>`];
   },
   students() {
     const [d] = clock(), all = [...db.classes.keys()].sort(), n = c => db.classList(c, d).length;
-    return ['Find a Student', `<h1>Find a Student</h1><p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
+    return ['Find a Student', `<h1>Find a Student</h1><p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
   },
   dates(id) {
     const [d] = clock(), y = d.slice(0, 4), months = MON.map((m, i) => `${y}-${String(i + 1).padStart(2, '0')}`), on = months.includes(id) ? id : d.slice(0, 7), i = months.indexOf(on), rows = seen(on + '-01', on + '-31');
     return ['Calendar', `<h1>Calendar</h1><div class="pick-row"><label>Month<select data-go="dates">${months.map((m, k) => `<option value="${m}"${m === on ? ' selected' : ''}>${MON[k]} ${y}</option>`).join('')}</select></label></div><section>${rows.length ? `<ul class="list">${rows.map(e => dateRow(e, d)).join('')}</ul>` : '<p class="mute">Nothing this month.</p>'}<p class="pair">${i ? `<a href="${to('dates', months[i - 1])}">${MON[i - 1]}</a>` : ''}${i < 11 ? `<a href="${to('dates', months[i + 1])}">${MON[i + 1]}</a>` : ''}</p>${seenBy}</section>`];
   },
   today() {
-    const [d, t] = clock(), day = db.day(d), m = me(); if (!m) return ['My Day', `<h1>${LONG[day.dow]}, ${short(d)}</h1><p class="warn">Your address is not in the staff list, so there is no timetable to show. Search still works.</p><div class="cols"><div>${dates(d)}</div></div>`];
+    const [d, t] = clock(), day = db.day(d), m = me(); if (!m) return ['My Day', `<h1>${LONG[day.dow]}, ${short(d)}</h1><p class="warn">${C.user ? 'Your address is not in the staff list, so there is no timetable to show.' : 'The app does not know who you are yet.'} ${mayChoose() ? `<a href="${to('me')}">Choose your name</a>` : 'Search still works.'}</p><div class="cols"><div>${dates(d)}</div></div>`];
     const c = db.formClass(m.staff_id), own = m.type !== 'office' && db.T.lessons.some(l => l.staff_id === m.staff_id), all = ['office', 'leader'].includes(m.type);
     return ['My Day', `<h1>${LONG[day.dow]}, ${short(d)}</h1><p class="sub">${esc(m.name)}${day.term ? `. Term ${day.term}, Week ${day.week_no} (${day.week})` : ''}</p><div class="cols"><div>${own ? panel(db.whereStaff(m.staff_id, d, t), 'staff', t) + dayBlock('My lessons', x => db.staffDay(m.staff_id, x), 'staff') : day.school ? '' : panel({ state: 'off', why: day.why }, 'staff', t)}${all ? school(d, t) : ''}</div><div>${c ? myClass(c, d, t) : ''}${dates(d)}</div></div>`];
   },
@@ -325,8 +341,8 @@ const hand = () => ({ db, source: C.source, state: held, esc, many, dd, today: c
 
 /* The strip for trying the app as someone else, on another day. It goes when test is false */
 function strip() {
-  if (!C.test) return; const [d, t] = clock(), was = $('.strip')?.open, m = me() ?? { name: 'nobody yet' }, kinds = [['teacher', 'Teachers'], ['leader', 'Leaders'], ['office', 'General Office']], real = keep.get('real');
-  $('.strip-box').innerHTML = `<details class="strip"${was ? ' open' : ''}><summary>${held.own ? 'Your lists, on this device only' : held.changed ? 'Made up data, with your files' : 'Made up data'}<span class="long">. Showing ${dd(d)} ${d.slice(0, 4)}, ${ap(t)}${real ? ' (real time)' : ''}, as ${esc(m.name)}, ${m.type === 'office' ? 'General Office' : db.formClass(m.staff_id) ? 'form teacher' : m.type}</span>. <u>Change</u></summary><div class="set"><label>Use it as<select data-set="me">${kinds.map(([k, n]) => `<optgroup label="${n}">${db.T.staff.filter(s => s.type === k).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.staff_id}"${s === m ? ' selected' : ''}>${esc(s.name)}${db.formClass(s.staff_id) ? `, form teacher ${db.formClass(s.staff_id)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Date<input type="date" data-set="d" value="${d}" min="2027-01-01" max="2027-12-31"></label><label>Time<input type="time" data-set="t" value="${t}"></label><button type="button" data-real>${real ? 'Back to the test time' : 'Use the real time'}</button></div></details>`;
+  if (!C.test) return; const [d, t] = clock(), was = $('.strip')?.open, m = me() ?? { name: 'nobody yet' }, kinds = [['teacher', 'Teachers'], ['leader', 'Leaders'], ['office', 'General Office']], real = live();
+  $('.strip-box').innerHTML = `<details class="strip"${was ? ' open' : ''}><summary>${held.own ? 'Your lists, on this device only' : held.changed ? 'Made up people, with your files' : 'Made up people'}<span class="long">. Showing ${dd(d)} ${d.slice(0, 4)}, ${ap(t)}${real ? ' (real time)' : ''}, as ${esc(m.name)}${m.type ? `, ${m.type === 'office' ? 'General Office' : db.formClass(m.staff_id) ? 'form teacher' : m.type}` : ''}</span>. <u>Change</u></summary><div class="set"><label>${held.own ? 'Look as' : 'Use it as'}<select data-set="me">${m.staff_id ? '' : '<option value="">Choose</option>'}${kinds.map(([k, n]) => `<optgroup label="${n}">${db.T.staff.filter(s => s.type === k).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.staff_id}"${s === m ? ' selected' : ''}>${esc(s.name)}${db.formClass(s.staff_id) ? `, form teacher ${db.formClass(s.staff_id)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Date<input type="date" data-set="d" value="${d}" min="2027-01-01" max="2027-12-31"></label><label>Time<input type="time" data-set="t" value="${t}"></label><button type="button" data-real>${real ? 'Back to the test time' : 'Use the real time'}</button>${!held.own && loadHere() ? `<a class="btn" href="${to('data')}">Use Our Real Names</a>` : ''}</div></details>`;
 }
 
 const route = () => {
@@ -356,15 +372,17 @@ const act = {
   },
   submit(e) {
     e.preventDefault(); if ('key' in e.target.dataset) return connect(e.target.elements.key.value.trim());
+    if ('whoami' in e.target.dataset) { const only = main.querySelectorAll('.whoami [data-iam]'); if (only.length === 1) choose(db.staff.get(only[0].dataset.iam)); return; }
     const go1 = main.querySelector('.reply>.ai [data-ask-ai]'); if (route()[0] === 'find' && go1) { box.blur(); return sendAsk(); }
     const a = main.querySelectorAll('.people a'); if (route()[0] === 'find' && a.length) { box.blur(); location.hash = a[0].getAttribute('href'); }
   },
   click(e) {
-    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank]'); if (!b) return;
+    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank],[data-iam]'); if (!b) return;
     if ('skip' in b.dataset) { e.preventDefault(); main.focus(); }
     else if (b.dataset.span) { device.set('aos.brief', b.dataset.span); render(); }
     else if (b.dataset.whole) { ui.whole = b.dataset.whole === '1'; render(); }
     else if ('askAi' in b.dataset) sendAsk();
+    else if ('iam' in b.dataset) choose(db.staff.get(b.dataset.iam));
     else if ('keyOff' in b.dataset) { C.ai.key.set(''); ui.key = 'The key is removed from this device.'; render(); }
     else if (b.dataset.blank) lists.blank(b.dataset.blank);
     else if (b.dataset.drop) lists.drop(b.dataset.drop, hand());
@@ -376,7 +394,7 @@ const act = {
     else if ('all' in b.dataset) { ui.all = true; render(); }
     else if (b.dataset.pick) act.pick(b.dataset.pick);
     else if ('usual' in b.dataset) { mine.set({}); render(); $('.say').textContent = 'The usual tiles are back'; $('[data-tile]').focus(); }
-    else { keep.set('real', !keep.get('real')); ui.day = null; render(); $('[data-real]').focus(); }
+    else { keep.set('real', !live()); ui.day = null; render(); $('[data-real]').focus(); }
   },
   dragover(e) { if (e.target.closest('.drop')) e.preventDefault(); },
   drop(e) { if (e.target.closest('.drop')) { e.preventDefault(); lists.take([...e.dataTransfer.files], hand()); } },
@@ -402,9 +420,11 @@ async function connect(key) {
 }
 /* Start as a form teacher who is teaching and has a late student, so there is something to see */
 const start = () => { if (!C.test || first && db.staff.has(first)) return; const [d, t] = C.clock, late = new Set(db.moves(d, 'LateArrival').map(m => m.class_id)); first = db.T.classes.filter(c => late.has(c.class_id)).flatMap(c => [c.ft1_id, c.ft2_id]).find(s => s && db.whereStaff(s, d, t).now[0]?.kind === 'lesson') ?? (db.T.staff.find(s => db.formClass(s.staff_id) && db.hasLessons(s.staff_id)) ?? db.T.staff.find(s => db.hasLessons(s.staff_id)) ?? db.T.staff[0])?.staff_id; };
+/* A person says who they are. Kept on this device, and never sent */
+const choose = s => { iam.set(s ?? null); keep.set('me', null); ui = {}; if (s) history.replaceState(null, '', to()); render(true); $('.say').textContent = s ? `You are ${s.name}` : 'This device no longer knows who you are'; };
 /* Read every table again after lists were loaded, undone or cleared */
 const fetchAll = async () => { const got = await Promise.all(C.tables.map(async t => [t, await C.source.read(t)])); held = await C.source.state?.() ?? {}; return open(Object.fromEntries(got)); };
-const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && !db.staff.has(keep.get('me'))) keep.set('me', null); start(); render(true); $('.say').textContent = words; }).catch(e => { console.error(e); lists.reset(); main.insertAdjacentHTML('afterbegin', '<p class="warn">This browser could not keep the files, so nothing was changed. A private window may be the reason.</p>'); });
+const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && (held.own || !db.staff.has(keep.get('me')))) keep.set('me', null); start(); if (mayChoose() && !me() && route()[0] !== 'me') { ui = {}; history.replaceState(null, '', to('me')); } render(true); $('.say').textContent = words; }).catch(e => { console.error(e); lists.reset(); main.insertAdjacentHTML('afterbegin', '<p class="warn">This browser could not keep the files, so nothing was changed. A private window may be the reason.</p>'); });
 
 const ready = new WeakMap();
 /** source: { read(table) } gives the rows of one table. user: the signed in person's email or staff_id. base: where in the address it lives, '#' here and '#/admin' in CoCher. routed: the page around it follows the address. */
@@ -413,7 +433,7 @@ export function mount(el, opts) {
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
-  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop'], tick = setInterval(() => { if (db && (!C.test || keep.get('real')) && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key') && !lists.busy()) render(); }, 6e4);
+  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop'], tick = setInterval(() => { if (db && live() && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key') && !lists.busy()) render(); }, 6e4);
   const begin = move => {
     start();
     on.forEach(k => el.addEventListener(k, act[k])); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);
