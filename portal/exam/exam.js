@@ -193,7 +193,7 @@ const MINE = ['assessments', 'assessment_sittings', 'assessment_papers', 'settin
 async function reload() { await h.read(MINE); seen.get(h.db).x = undefined; ready(h); }
 async function keep(list, said, back) {
   const was = list.map(b => copy([...X.bookings, ...X.asked].find(x => x.id === b.id) ?? { ...b, state: 'cancelled' }));
-  try { await h.write(list.flatMap(b => rowsOf(b, W.tt.times))); } catch (e) { console.error(e); h.draw(true); return toast('This could not be saved. Nothing was changed.'); }
+  try { await h.write(list.flatMap(b => rowsOf(b, W.tt.times))); } catch (e) { if (!e.say) console.error(e); await reload().catch(() => {}); h.draw(true); return toast(e.say ?? 'This could not be saved. Nothing was changed.'); }
   seen.get(h.db).x = undefined; h.dialog.close(); undo = back ? null : () => keep(was, 'Undone', true); if (!h.draw(true)) ready(h); toast(said, !back);
 }
 function toast(t, can) { const el = h.toast; el.innerHTML = `${esc(t)}${can ? '<button type="button" data-ex="undo">Undo</button>' : ''}`; clearTimeout(timer); timer = setTimeout(() => { el.textContent = ''; undo = null; }, can ? 12000 : 5000); }
@@ -247,7 +247,7 @@ export async function changed(el, app) {
   ready(app); const d = el.dataset, v = el.value;
   if (d.exUi) { ui[d.exUi] = v; if (d.exUi === 's' || d.exUi === 'type') { if (d.exUi === 's') { ui.det = {}; ui.part = ''; } setSubject(); } fresh(); h.draw(); }
   else if (d.exDet?.endsWith('.dur')) h.draw(); else if (d.exDate) { ui.dates[d.exDate] = v; h.draw(); }
-  else if (d.exSet && role().run) { await h.write([{ table: 'settings', put: [{ key: `exam.${d.exSet}`, value: /^(beside|effect|swap)/.test(d.exSet) ? v : String(Math.max(0, +v || 0)), set_by: who, set_at: stampNow() }] }]); seen.get(h.db).x = undefined; h.draw(); toast('Saved'); }
+  else if (d.exSet && role().run) { try { await h.write([{ table: 'settings', put: [{ key: `exam.${d.exSet}`, value: /^(beside|effect|swap)/.test(d.exSet) ? v : String(Math.max(0, +v || 0)), set_by: who, set_at: stampNow() }] }]); } catch (e) { h.draw(); return toast(e.say ?? 'This could not be saved.'); } seen.get(h.db).x = undefined; h.draw(); toast('Saved'); }
 }
 /** One line for the tile and for My Day: what waits for this person. */
 export function waiting(app) {

@@ -223,6 +223,9 @@ if (isSample) {
   const hum = [...KB.leads(db).values()]; say(hum.length && hum.every(i => db.staff.get(i)?.post), 'Exam Admin: every subject has someone who leads it, taken from the staff list', hum.filter(i => !db.staff.get(i)?.post));
 }
 
+/* The server's desk: who may read and change what */
+if (isSample) { const { deskTests } = await import('./desk.mjs'); await deskTests((c, name, more) => say(c, `Desk: ${name}`, more === undefined ? [] : [JSON.stringify(more).slice(0, 200)])); }
+
 /* The handoff to Spaceship */
 if (isSample) { const { pack } = await import('./handoff.mjs'); for (const [f, text] of Object.entries(pack())) { const at = path.join(here, '../spaceship', f); say(fs.existsSync(at) && fs.readFileSync(at, 'utf8') === text, `Handoff: ${f} is up to date`, ['run node portal/tools/handoff.mjs']); }
   const { readBook } = await import('../sheet.js'), b = fs.readFileSync(path.join(here, '../spaceship/made_up_data.xlsx')), sheets = (await readBook(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), 'made_up_data.xlsx')).map(x => ({ ...x, file: 'made_up_data.xlsx' })), empty = Object.fromEntries(Object.keys(S).map(t => [t, []])), p = planAll(sheets.filter(x => !/^School /.test(x.name)), empty, S, {}, '2027-01-12');

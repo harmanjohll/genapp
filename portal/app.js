@@ -21,7 +21,7 @@ const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', '
 
 const realNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).split(' ');
 /* The real time. While trying the app, a chosen time instead. With a school's own lists, the real time as soon as a school term is on */
-const live = () => !C.test || (keep.get('real') ?? (!!held.own && !keep.get('clock') && !!db?.day(realNow()[0]).term));
+const live = () => !C.test || (keep.get('real') ?? (!!held.own && !held.test && !keep.get('clock') && !!db?.day(realNow()[0]).term));
 const clock = () => live() ? realNow() : keep.get('clock') ?? C.clock;
 /* Who is using the app. A signed in email settles it. Where nobody signs in, a person chooses their name once and this device remembers.
    On shared data nobody may choose: there only the sign in counts, because it decides what a person may read. */
@@ -31,7 +31,7 @@ const iam = {
   set: s => device.set('aos.me', s && { id: s.staff_id, name: s.name, email: s.email }),
 };
 const mayChoose = () => !C.source.shared && !signed() && (!C.test || !!held.own) && db.T.staff.length > 0;
-const me = () => (C.test && db.staff.get(keep.get('me'))) || signed() || (mayChoose() ? iam.get() : C.test ? db.staff.get(first) : undefined);
+const me = () => C.source.shared ? db.staff.get(held.me) : (C.test && db.staff.get(keep.get('me'))) || signed() || (mayChoose() ? iam.get() : C.test ? db.staff.get(first) : undefined);
 
 /* Links and names */
 const top = () => C.base + (C.routed ? '' : '/');
@@ -115,7 +115,7 @@ const coming = (d, ahead = []) => { const own = mineOf(me()).filter(p => p.start
 const lateRow = (m, d) => { const n = db.late(m.student_id, d).length; return `<li><span>${L('student', m.student_id, db.nameOf(m.student_id))}<br><span class="mute">${ap(m.time)}, ${esc(m.reason === 'Others' ? m.other_reason : m.reason.toLowerCase())}</span></span><span class="mute">${nth(n)} time this term</span></li>`; };
 const outState = m => m.left_at && m.left_at <= clock()[1] ? `Left at ${ap(m.left_at)}` : 'Not seen out yet';
 /* Until there is a record of who came late, the app says so. No record is not the same as nobody late */
-const recorded = () => db.T.movements.length > 0, noRecord = '<p class="mute">Late and early leaving records are not in the app yet.</p>';
+const recorded = () => C.source.shared ? !!held.recorded : db.T.movements.length > 0, noRecord = '<p class="mute">Late and early leaving records are not in the app yet.</p>';
 const upTo = (type, d, t) => db.moves(d, type).filter(m => m.time <= t);
 const myClass = (c, d, t, title = `My form class, ${L('class', c, c)}`) => {
   if (!recorded()) return `<section><h2>${title}</h2>${noRecord}</section>`;
@@ -171,7 +171,7 @@ const bar = page => PARTS.map(([id, name, icon, here]) => `<a href="${id ? to(id
 const forModule = () => ({ db, me: me(), today: clock()[0], stamp: clock().join('T'), loads: loadHere(), can: !!C.source.write, esc, short, dd, to, dialog: $('.box'), toast: $('.toast'),
   draw: move => route()[0] === 'exam' && (render(move), true), open: (part, quiet) => { history[quiet ? 'replaceState' : 'pushState'](null, '', to('exam', ...(part ? [part] : []))); if (!quiet) render(true); },
   read: async names => { for (const t of names) db.T[t] = await C.source.read(t); },
-  write: async ops => { const tables = apply({ ...db.T }, ops, await lists.structure()); await C.source.write({ tables, ops }); for (const o of ops) db.T[o.table] = tables[o.table]; held = await C.source.state?.() ?? {}; } });
+  write: async ops => { const tables = apply({ ...db.T }, ops, await lists.structure()), names = [...new Set(ops.map(o => o.table))]; await C.source.write({ tables, ops }); const got = C.source.shared ? await Promise.all(names.map(t => C.source.read(t))) : names.map(t => tables[t]); names.forEach((t, i) => { db.T[t] = got[i]; }); held = await C.source.state?.() ?? {}; } });
 const NEXT = [['Teacher Relief', 'Cover lessons when staff are away'], ['Student Movement', 'Record who comes late and who leaves early'], ['Emergency Ops', 'The headcount, on the emergency teams already here'], ['Resource Inventory', 'Department equipment'], ['MOE Circulars', 'Links only, never the documents']];
 const tiles = () => [...TILES.map(([id, name, note, usual]) => ({ id, name, note, usual: !!usual, icon: ICON[id], url: to(id) })), ...db.T.links.filter(l => /^https:\/\//.test(l.url)).sort((a, b) => a.position - b.position).map(l => ({ id: 'link.' + l.link_id, name: l.title, note: l.note, usual: l.tile === 'usual', icon: ICON[l.link_id] ?? ICON[l.kind] ?? ICON.form, url: l.url, out: true }))].sort((a, b) => !!a.out - !!b.out);
 /* A person's own choice: only what differs from the usual set is kept, so a new usual tile reaches everyone */
@@ -205,7 +205,7 @@ const hm = t => t.replace(/\b(\d{1,2})[:.]00(?!\d)/g, '$1').replace(/\b(\d{1,2})
 const span = r => `${ap(r.start)} to ${ap(r.end)}`, whole = h => h.start === '00:00' && h.end === '23:59' ? 'All day' : span(h);
 const ticks = { key: () => 'aos.ticks.' + (me()?.staff_id ?? 'anyone'), get: () => (C.prefs ?? device).get(ticks.key()) ?? [], set: v => (C.prefs ?? device).set(ticks.key(), v) };
 const dueWord = (x, d) => !x ? 'To do' : x < d ? 'Overdue' : x === d ? 'Due today' : `Due ${dayOf(x)}${x > addDays(d, 6) ? ' ' + short(x) : ''}`;
-const loadHere = () => !!C.source.save && (!C.source.shared || ['office', 'leader'].includes(me()?.type));
+const loadHere = () => !!C.source.save && (!C.source.shared || held.first || ['office', 'leader'].includes(me()?.type));
 /** The lines of one day, the ones that change a person's own day first. t: the time now, so that what is over is left out. */
 const linesOf = (x, t = '', brisk = !!t) => [
   ...x.out.map(a => [a.start && a.end ? brisk ? hm(ap(a.start)) : hm(span(a)) : 'Today', `You are out: ${a.title}`, to('events', a.activity_id)]),
@@ -404,8 +404,8 @@ const hand = () => ({ db, source: C.source, state: held, esc, many, dd, today: c
 
 /* The strip for trying the app as someone else, on another day. It goes when test is false */
 function strip() {
-  if (!C.test) return; const [d, t] = clock(), was = $('.strip')?.open, m = me() ?? { name: 'nobody yet' }, kinds = [['teacher', 'Teachers'], ['leader', 'Leaders'], ['office', 'General Office']], real = live();
-  $('.strip-box').innerHTML = `<details class="strip"${was ? ' open' : ''}><summary>${held.own ? 'Your lists, on this device only' : held.changed ? 'Made up people, with your files' : 'Made up people'}<span class="long">. Showing ${dd(d)} ${d.slice(0, 4)}, ${ap(t)}${real ? ' (real time)' : ''}, as ${esc(m.name)}${m.staff_id ? `, ${esc(db.roleOf(m.staff_id).words[0])}` : ''}</span>. <u>Change</u></summary><div class="set"><label>${held.own ? 'Look as' : 'Use it as'}<select data-set="me">${m.staff_id ? '' : '<option value="">Choose</option>'}${kinds.map(([k, n]) => `<optgroup label="${n}">${db.T.staff.filter(s => s.type === k).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.staff_id}"${s === m ? ' selected' : ''}>${esc(s.name)}${db.formClass(s.staff_id) ? `, form teacher ${db.formClass(s.staff_id)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Date<input type="date" data-set="d" value="${d}" min="2027-01-01" max="2027-12-31"></label><label>Time<input type="time" data-set="t" value="${t}"></label><button type="button" data-real>${real ? 'Back to the test time' : 'Use the real time'}</button>${!held.own && loadHere() ? `<a class="btn" href="${to('data')}">Use Our Real Names</a>` : ''}</div></details>`;
+  if (!C.test || !me()) { if (C.source.shared) $('.strip-box').innerHTML = ''; if (!C.test || C.source.shared) return; } const [d, t] = clock(), was = $('.strip')?.open, m = me() ?? { name: 'nobody yet' }, kinds = [['teacher', 'Teachers'], ['leader', 'Leaders'], ['office', 'General Office']], real = live();
+  $('.strip-box').innerHTML = `<details class="strip"${was ? ' open' : ''}><summary>${held.own && !held.test ? 'Your lists, on this device only' : held.changed ? 'Made up people, with your files' : 'Made up people'}<span class="long">. Showing ${dd(d)} ${d.slice(0, 4)}, ${ap(t)}${real ? ' (real time)' : ''}, as ${esc(m.name)}${m.staff_id ? `, ${esc(db.roleOf(m.staff_id).words[0])}` : ''}</span>. <u>Change</u></summary><div class="set"><label>${held.own && !held.test ? 'Look as' : 'Use it as'}<select data-set="me">${m.staff_id ? '' : '<option value="">Choose</option>'}${kinds.map(([k, n]) => `<optgroup label="${n}">${db.T.staff.filter(s => s.type === k).sort((a, b) => a.name.localeCompare(b.name)).map(s => `<option value="${s.staff_id}"${s === m ? ' selected' : ''}>${esc(s.name)}${db.formClass(s.staff_id) ? `, form teacher ${db.formClass(s.staff_id)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label><label>Date<input type="date" data-set="d" value="${d}" min="2027-01-01" max="2027-12-31"></label><label>Time<input type="time" data-set="t" value="${t}"></label><button type="button" data-real>${real ? 'Back to the test time' : 'Use the real time'}</button>${!held.own && loadHere() ? `<a class="btn" href="${to('data')}">Use Our Real Names</a>` : ''}</div></details>`;
 }
 
 /* Two addresses that lead to a page of another name */
@@ -417,11 +417,13 @@ const route = () => {
 /* The way up, on a page inside another. Everything else is one tap away on the bar */
 const UP = { student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'] };
 const up = (page, id) => { const p = page === 'events' ? id && ['events', 'Events'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(p[0]) : top()}">${p[1]}</a></nav>` : ''; };
+/* Signed in, but not in the staff list. The server has sent nothing about anybody */
+const closed = page => held.first && page === 'data' ? pages.data() : held.first ? ['Start Here', `<h1>Start Here</h1><p class="sub">The app is empty. Load the staff list first. Then everyone in it can sign in.</p><p><a class="btn main-btn" href="${to('data')}">Open School Data</a></p>`] : ['Not in the Staff List', `<h1>We Do Not Know You Yet</h1><p class="sub">You are signed in as ${esc(held.email)}, but this address is not in the staff list. Ask the General Office to add it.</p>`];
 function render(move) {
   const [page, id, on] = route(), was = document.activeElement, held = host.contains(was) && main.contains(was) && ['data-filter', 'data-pick', 'data-on', 'data-go', 'data-day', 'data-tile', 'data-span', 'data-whole', 'data-done', 'data-ask', 'data-start', 'data-files'].find(k => was.hasAttribute(k)), at = held && [held, was.getAttribute(held), was.tagName, held === 'data-filter' && was.selectionStart], deep = $('.pick')?.scrollTop, y = scrollY, ex = !move && page === 'exam' && main.contains(was) && was.closest('.ex') && Object.entries(was.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
-  const [title, html] = pages[page](id, on);
+  const shut = C.source.shared && !me(), [title, html] = shut ? closed(page) : pages[page](id, on);
   if (!C.routed) document.title = page === 'home' ? 'Admin One-Stop' : `${title}, Admin One-Stop`;
-  main.innerHTML = up(page, id) + tabs(page, id) + html; strip(); $('.parts').innerHTML = bar(page); host.classList.toggle('front', page === 'home');
+  host.classList.toggle('shut', !!shut); main.innerHTML = (shut ? '' : up(page, id) + tabs(page, id)) + html; strip(); $('.parts').innerHTML = bar(page); host.classList.toggle('front', page === 'home');
   if (deep) $('.pick')?.scrollTo(0, deep);
   if (at && !move) { const x = [...main.querySelectorAll(`[${at[0]}]`)].find(e => e.tagName === at[2] && (at[0] === 'data-filter' || at[0] === 'data-on' || at[0] === 'data-go' || e.getAttribute(at[0]) === at[1])); x?.focus({ preventScroll: true }); if (at[0] === 'data-filter') x?.setSelectionRange(at[3], at[3]); }
   if (ex) { main.querySelector(ex)?.focus({ preventScroll: true }); if (!C.routed) scrollTo(0, y); }
@@ -457,7 +459,7 @@ const act = {
     else if ('cancel' in b.dataset) { lists.reset(); render(true); }
     else if ('save' in b.dataset) { b.disabled = true; settle(lists.save(hand()), 'Saved. The lists are in use'); }
     else if ('undo' in b.dataset) settle(C.source.undo(), 'The last load is undone');
-    else if ('clear' in b.dataset) { if (ui.sure) { ui = {}; settle(C.source.clear(), 'This device is clear'); } else { ui.sure = true; render(); $('[data-clear]').focus(); } }
+    else if ('clear' in b.dataset) { if (ui.sure) { ui = {}; settle(C.source.clear(), C.source.shared ? 'The made up lists are gone' : 'This device is clear'); } else { ui.sure = true; render(); $('[data-clear]').focus(); } }
     else if (b.dataset.day) { ui.day = b.dataset.day; render(); }
     else if ('all' in b.dataset) { ui.all = true; render(); }
     else if (b.dataset.pick) act.pick(b.dataset.pick);
@@ -479,7 +481,7 @@ const act = {
     if (k.go) return go(to(k.go, v, ...(on ? [on] : [])));
     if (k.on) return okDate(v) && go(to(k.on, id || $('[data-go]').value, v));
     if (!k.set || !v) return; const [d, t] = clock();
-    if (k.set === 'me') keep.set('me', v); else { keep.set('real', false); keep.set('clock', k.set === 'd' ? [v, t] : [d, v]); }
+    if (k.set === 'me' && C.source.shared) { C.source.as(v); return settle(Promise.resolve(), 'Changed'); } if (k.set === 'me') keep.set('me', v); else { keep.set('real', false); keep.set('clock', k.set === 'd' ? [v, t] : [d, v]); }
     ui.day = null; render(); $(`[data-set="${k.set}"]`).focus();
   },
 };
@@ -488,17 +490,17 @@ async function connect(key) {
   if (key.length < 20) { ui.key = 'That does not look like a whole key.'; return render(); } C.ai.key.set(key); const tell = $('[data-key-said]'); tell.textContent = 'Checking the key'; try { await C.ai.check(); ui.key = 'The key works. It stays on this device.'; } catch (e) { C.ai.key.set(''); ui.key = e.message === 'Failed to fetch' ? 'Google could not be reached to check the key.' : e.message; } $('.say').textContent = ui.key; if (route()[0] === 'settings') render();
 }
 /* Start as a form teacher who is teaching and has a late student, so there is something to see */
-const start = () => { if (!C.test || first && db.staff.has(first)) return; const [d, t] = C.clock, late = new Set(db.moves(d, 'LateArrival').map(m => m.class_id)); first = db.T.classes.filter(c => late.has(c.class_id)).flatMap(c => [c.ft1_id, c.ft2_id]).find(s => s && db.whereStaff(s, d, t).now[0]?.kind === 'lesson') ?? (db.T.staff.find(s => db.formClass(s.staff_id) && db.hasLessons(s.staff_id)) ?? db.T.staff.find(s => db.hasLessons(s.staff_id)) ?? db.T.staff[0])?.staff_id; };
+const start = () => { if (!C.test || C.source.shared || first && db.staff.has(first)) return; const [d, t] = C.clock, late = new Set(db.moves(d, 'LateArrival').map(m => m.class_id)); first = db.T.classes.filter(c => late.has(c.class_id)).flatMap(c => [c.ft1_id, c.ft2_id]).find(s => s && db.whereStaff(s, d, t).now[0]?.kind === 'lesson') ?? (db.T.staff.find(s => db.formClass(s.staff_id) && db.hasLessons(s.staff_id)) ?? db.T.staff.find(s => db.hasLessons(s.staff_id)) ?? db.T.staff[0])?.staff_id; };
 /* A person says who they are. Kept on this device, and never sent */
 const choose = s => { iam.set(s ?? null); keep.set('me', null); ui = {}; if (s) history.replaceState(null, '', to()); render(true); $('.say').textContent = s ? `You are ${s.name}` : 'This device no longer knows who you are'; };
 /* Read every table again after lists were loaded, undone or cleared */
-const fetchAll = async () => { const got = await Promise.all(C.tables.map(async t => [t, await C.source.read(t)])); held = await C.source.state?.() ?? {}; return open(Object.fromEntries(got)); };
-const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && (held.own || !db.staff.has(keep.get('me')))) keep.set('me', null); start(); if (mayChoose() && !me() && route()[0] !== 'me') { ui = {}; history.replaceState(null, '', to('me')); } render(true); $('.say').textContent = words; }).catch(e => { console.error(e); lists.reset(); main.insertAdjacentHTML('afterbegin', '<p class="warn">This browser could not keep the files, so nothing was changed. A private window may be the reason.</p>'); });
+const fetchAll = async () => { const got = await Promise.all(C.tables.map(async t => [t, await C.source.read(t)])); held = await C.source.state?.() ?? {}; if (C.source.shared) C.test = !!held.test; return open(Object.fromEntries(got)); };
+const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && (held.own || !db.staff.has(keep.get('me')))) keep.set('me', null); start(); if (mayChoose() && !me() && route()[0] !== 'me') { ui = {}; history.replaceState(null, '', to('me')); } render(true); $('.say').textContent = words; }).catch(e => { console.error(e); lists.reset(); main.insertAdjacentHTML('afterbegin', `<p class="warn">${esc(e.say ?? 'This browser could not keep the files, so nothing was changed. A private window may be the reason.')}</p>`); });
 
 const ready = new WeakMap();
 /** source: { read(table) } gives the rows of one table. user: the signed in person's email or staff_id. base: where in the address it lives, '#' here and '#/admin' in CoCher. routed: the page around it follows the address. */
 export function mount(el, opts) {
-  C = { base: '#', ...opts }; host = el; ui = {}; let live = true;
+  C = { base: '#', ...opts }; host = el; ui = {}; let live = true; C.source.clock?.(() => C.test && db ? clock().join('T') : (keep.get('clock') ?? C.clock)?.join('T'));
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');

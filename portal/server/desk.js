@@ -1,0 +1,130 @@
+/* The desk: the one place that decides who may read and who may change what. It runs on the server, never in the page.
+   The page asks; the desk works out the person's role again from the staff list, every time, and hands over only what that person may have.
+
+     const desk = makeDesk({ S, store, seed, owners, test });
+     const { status, body } = await desk(email, request);        email comes from the sign in, never from the page
+
+   S       the "tables" part of data/structure.json
+   store   where the tables are kept: version(), load(), save(). See memory.js for what each one does
+   seed    the lists that are the same for everyone before anything is loaded: subjects, weeks, events, choices, links
+   owners  emails that may load the first list, and may try the app as any made up person
+   test    true while the app is being tried. It has no effect once a real person is in the staff list */
+import { open } from '../engine.js';
+import { apply } from '../load.js';
+import { fits } from '../rules.js';
+import { load as exams, bookingsOf, leads } from '../exam/kb.js';
+import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
+
+/* Every table a signed in member of staff may read in full. A table that is in neither list is never sent */
+const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'relief', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
+/* The rest, row by row. p is the person, with their role */
+const SOME = {
+  movements: (r, p, db) => db.mayRead(p.id, r.class_id), student_absences: (r, p, db) => p.role.leader || p.role.office || db.formClass(p.id) !== undefined && db.students.get(r.student_id)?.class_id === db.formClass(p.id),
+  staff_absences: (r, p) => p.role.relief, changes: (r, p) => p.role.leader || p.role.office && r.action === 'load', answers: (r, p) => p.role.leader || p.role.office,
+};
+const START = ['subjects', 'weeks', 'events', 'choices', 'links'], BOOKING = ['assessments', 'assessment_sittings', 'assessment_papers'];
+const SETTING = /^exam\.(capDay|capWeek|ceilDay|ceilWeek|beside|windows\.[123]\.[01]|limit\.[1-5]|effect\.[\w-]{1,20}|swap\.\d{4}-\d\d-\d\d)$/;
+
+class No extends Error { constructor(status, why) { super(why); this.status = status; } }
+const no = (why, status = 403) => { throw new No(status, why); }, clean = e => String(e ?? '').trim().toLowerCase(), mails = s => [s.email, ...(s.login_email ?? '').split(';')].map(clean).filter(Boolean);
+/* Made up people have addresses at example.org, which nobody can own. One real address and the trying stops */
+const madeUp = T => T.staff.length > 0 && T.staff.every(s => mails(s).length && mails(s).every(e => e.endsWith('@example.org')));
+const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).replace(' ', 'T');
+
+export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock = now }) {
+  const boss = new Set(owners.map(clean)), empty = () => Object.fromEntries(Object.keys(S).map(t => [t, START.includes(t) ? seed[t] ?? [] : []])); let kept;
+  /* The tables as they are now. Kept in memory until the version changes */
+  async function current() {
+    const v = await store.version(); if (kept?.version === v) return kept; const x = await store.load(), T = x.version ? { ...empty(), ...Object.fromEntries(Object.keys(S).map(t => [t, x.tables[t] ?? []])) } : empty();
+    return kept = { version: x.version, undo: x.undo ?? null, T, db: open(T) };
+  }
+  /** Who this is. as and at count only while the owner tries the app on made up people. */
+  function whois(k, email, { as, at } = {}) {
+    const mail = clean(email), owner = boss.has(mail), trial = test && madeUp(k.T), stamp = trial && owner && fits('date and time', String(at ?? '')) ? at : clock(), today = stamp.slice(0, 10); let s;
+    if (trial) { if (owner) s = k.T.staff.find(x => x.staff_id === as) ?? k.T.staff.find(x => x.type === 'leader' && !x.ro_id) ?? k.T.staff[0]; }
+    else { const all = k.T.staff.filter(x => !(x.active_to && x.active_to < today) && mails(x).includes(mail)); if (all.length > 1) no('Two people in the staff list have this email address. Ask the General Office to correct it.'); s = all[0]; }
+    return { mail, owner, trial, first: !k.T.staff.length && owner, id: s?.staff_id ?? '', role: k.db.roleOf(s?.staff_id), stamp, today };
+  }
+  const loads = p => p.first || !!p.id && (p.role.leader || p.role.office);
+  const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version });
+
+  function read(k, p, names) {
+    if (!Array.isArray(names)) no('Nothing was asked for.', 400); const out = {};
+    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)) : [];
+    return out;
+  }
+
+  /* Changes come as a list of { table, put: rows, where }. Every row is checked against data/structure.json before anything else */
+  function checked(ops, tables) {
+    if (!Array.isArray(ops) || !ops.length || ops.length > 400) no('This change could not be read.', 400); let n = 0;
+    return ops.map(o => {
+      if (!o || !tables.includes(o.table) || !Array.isArray(o.put)) no('This change is not allowed here.'); const cols = new Map(S[o.table].columns.map(c => [c.name, c])), bad = w => no(`A row for ${o.table} is not right: ${w}.`, 400); if ((n += o.put.length) > 60000) no('This is too much at once.', 400);
+      if (o.where !== undefined) { const w = Object.entries(o.where ?? {}); if (!w.length && !(o.table === 'roles' && o.put.length) /* a staff list brings every role again */ || w.some(([c, v]) => !cols.has(c) || typeof v !== 'string' || !v)) bad('its rows are not named'); }
+      const put = o.put.map(r => { const row = {}; for (const [c, v] of Object.entries(r ?? {})) { if (!cols.has(c)) bad(`${String(c).slice(0, 40)} is not a column`); if (typeof v !== 'string' || v.length > 4000) bad(`${c} is not text`); if (v && !fits(cols.get(c).type, v)) bad(`${c} is not ${cols.get(c).type}`); row[c] = v; }
+        for (const c of cols.values()) { row[c.name] ??= ''; if (c.need && !row[c.name] && o.table !== 'settings') bad(`${c.name} is empty`); } if (o.where && Object.entries(o.where).some(([c, v]) => row[c] !== v)) bad('it belongs somewhere else'); return row; });
+      return { table: o.table, put, ...(o.where && { where: { ...o.where } }) };
+    });
+  }
+  const log = (k, p, rows) => ({ table: 'changes', put: rows.map((r, i) => ({ change_id: 'C' + String(k.T.changes.length + i + 1).padStart(6, '0'), at: p.stamp, by: p.id, action: 'change', table: '', record: '', before: '', after: '', ...r })) });
+
+  /* Exam Admin. The same rules as the page, run again on the bookings as they are at this moment */
+  function book(k, p, ops) {
+    if (ops.every(o => o.table === 'settings')) { if (!p.role.exam) no('Only an exam admin or a leader changes the rules.'); for (const o of ops) for (const r of o.put) { if (!SETTING.test(r.key) || !/^\w{0,20}$/.test(r.value)) no('This rule is not known.', 400); r.set_by = p.id; r.set_at = p.stamp; } return { ops, log: ops.flatMap(o => o.put.map(r => ({ table: 'settings', record: r.key, before: k.T.settings.find(x => x.key === r.key)?.value ?? '', after: r.value }))) }; }
+    const ids = new Set(); for (const o of ops) { if (!BOOKING.includes(o.table) || (o.table === 'assessments') === !!o.where || o.where && Object.keys(o.where).join() !== 'assessment_id') no('This change is not allowed here.'); if (!o.where) o.put.forEach(r => ids.add(r.assessment_id)); } if (ops.some(o => o.where && !ids.has(o.where.assessment_id))) no('This change is not allowed here.');
+    const S2 = apply(k.T, ops, S), was = exams(k.db, p.today), at = was.W.tt.times, old = new Map(bookingsOf(k.T, at).map(b => [b.id, b])), all = bookingsOf(S2, at), live = all.filter(b => ['booked', 'draft'].includes(b.state)), others = [...was.all.filter(b => b.fixed), ...live], lead = leads(k.db), run = p.role.exam, lines = [];
+    const same = b => JSON.stringify((b?.sittings ?? []).map(x => [x.tg, x.lv, x.date, x.end, x.a, x.b])), said = b => b ? `${b.state} ${b.sittings.map(x => `${x.tg ?? ''} ${x.date}`.trim()).join(', ')}` : '';
+    for (const id of ids) {
+      const b = all.find(x => x.id === id), o = old.get(id), row = ops.flatMap(x => x.table === 'assessments' ? x.put : []).find(r => r.assessment_id === id);
+      if (!run && !(p.role.head && lead.get(b.s) === p.id)) no('Only the IP Head of this subject or an exam admin can book it.'); if (o && (o.s !== b.s || o.c !== b.c)) no('A booking keeps its subject and its level.');
+      if (o?.state === 'declined' && b.state === 'booked' && !run || b.state === 'declined' && !run) no('Only an exam admin or a leader decides an exception.');
+      if (b.state !== 'cancelled' && b.state !== 'declined') {
+        if (!b.sittings.length) no('A booking needs a date.', 400); const moved = o?.state !== 'booked' || same(o) !== same(b);
+        for (const x of b.sittings) { const at = place(was.W, x.date); if (!at || at.term !== b.term) no('That date is not in this term.'); if (moved && was.W.noSchool(x.date)) no('There is no school that day.'); if (b.type !== 'task' && (x.a == null || x.b == null || x.b < x.a)) no('That is not a lesson.', 400); if (moved && b.type === 'written' && !schoolDay(was.W, x.date, b.c).open) no('That day is closed for assessments.'); }
+        if (b.state !== 'asked' && live.some(x => x.id !== id && samePaper(x, b))) no('This assessment is already booked. Someone may have booked it a moment ago.', 409);
+        if (moved && b.type !== 'task') {
+          const j = judge(was.W, was.sets, others, b); if (j.ceiling) no('Some students would pass the most that is ever allowed, so this cannot be booked.', 409);
+          if (b.state !== 'asked' && j.verdict === 'blocked' && !(run && row.reason)) no(run ? 'Too many students would go over. Give a reason to allow it.' : 'Too many students would go over. Someone may have booked a moment ago. Choose another slot, or ask the exam admin.', 409);
+          if (b.state === 'booked' && j.exempt && !row.reason) no('Please give a reason.', 400);
+        }
+        if (b.state === 'asked' && !row.reason) no('Please give a reason.', 400);
+      }
+      row.booked_by = run && k.db.staff.has(row.booked_by) ? row.booked_by : o?.by && o.by === row.booked_by ? o.by : p.id; row.booked_at = p.stamp;
+      lines.push({ action: b.state === 'cancelled' ? 'cancel' : o ? 'change' : 'add', table: 'assessments', record: id, before: said(o), after: said(b) });
+    }
+    return { ops, log: lines };
+  }
+
+  /* School Data. What one person loads, everyone uses */
+  function take(k, p, all, what) {
+    if (!loads(p)) no('Only the General Office and leaders load lists.'); const free = p.trial || p.first || p.role.leader || p.role.exam, may = Object.keys(S).filter(t => t !== 'changes' && (free || ![...BOOKING, 'settings', 'movements', 'student_absences'].includes(t)));
+    const ops = checked(all.filter(o => o?.table !== 'changes'), may), T = apply(k.T, ops, S), had = t => new Set(T[t].map(r => r[S[t].key[0]]));
+    for (const o of ops) for (const c of S[o.table].columns) if (c.link && !c.link.startsWith('choices:')) { const [t, key] = c.link.split('.'), ok = key === S[t].key[0] ? had(t) : new Set(T[t].map(r => r[key])); if (ok.size) for (const r of o.put) if (r[c.name] && !r[c.name].split(';').every(v => ok.has(v))) no(`${o.table}: ${c.name} “${r[c.name]}” is not in the ${t} list. Nothing was saved.`, 400); }
+    const next = open(T), trial = test && madeUp(T); if (madeUp(k.T) && !madeUp(T)) no('The made up people are still here. Clear them first, then load the real lists.', 409);
+    if (!trial) { const me = T.staff.filter(s => mails(s).includes(p.mail) && !(s.active_to && s.active_to < p.today)); if (me.length !== 1 || !['leader', 'office'].includes(next.roleOf(me[0].staff_id).leader ? 'leader' : next.roleOf(me[0].staff_id).office ? 'office' : '')) no(`After this load you could not come back in, because ${p.mail} would not be a leader or General Office staff in the list. Add it to the staff file, then load again. Nothing was saved.`, 409); }
+    const by = p.id || T.staff.find(s => mails(s).includes(p.mail))?.staff_id || '', lines = all.filter(o => o?.table === 'changes').flatMap(o => o.put ?? []).filter(r => r?.action === 'load' && Object.hasOwn(S, r.table)).slice(0, 50).map(r => ({ action: 'load', table: r.table, record: String(r.record ?? '').slice(0, 200), after: String(r.after ?? '').slice(0, 400), by }));
+    for (const o of ops) if (o.table === 'answers') for (const r of o.put) { r.answered_by = by; r.answered_at = p.stamp; }
+    const touched = [...new Set(ops.map(o => o.table))]; return { ops, log: lines.length ? lines : [{ action: 'load', table: touched[0], record: 'Lists', after: touched.join(', '), by }], undo: { what: String(what ?? '').slice(0, 200), tables: Object.fromEntries(touched.map(t => [t, k.T[t]])) } };
+  }
+
+  const whole = tables => Object.entries(tables).map(([table, put]) => ({ table, where: {}, put })); // every row of these tables, replaced
+  const DO = {
+    read: null, state: null,
+    write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
+    save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
+    undo: (k, p) => { if (!loads(p) || p.first) no('Only the General Office and leaders load lists.'); if (!k.undo) no('There is nothing to undo.', 409); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
+    clear: (k, p) => { if (!p.trial || !p.owner) no('Only the made up lists can be cleared, and only by the owner of the app.'); return { ops: whole(empty()), log: [], undo: null }; },
+  };
+  return async function desk(email, request) {
+    try {
+      const q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (!Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
+      for (let tries = 0; ; tries++) {
+        let k = await current(), p = whois(k, email, q);
+        if (!DO[q.do]) return { status: 200, body: { state: state(k, p), ...(q.do === 'read' && { tables: read(k, p, q.tables) }) } };
+        const x = DO[q.do](k, p, structuredClone(q)), ops = [...(k.version ? [] : whole(Object.fromEntries(START.map(t => [t, k.T[t]])))), ...x.ops, ...(x.log.length ? [log(k, p, x.log)] : [])], T = apply(k.T, ops, S), tables = [...new Set(ops.map(o => o.table))];
+        // saved only if nobody else saved since we read. If somebody did, everything is checked again on what is there now
+        if (await store.save({ version: k.version, tables: Object.fromEntries(tables.map(t => [t, T[t]])), ops, undo: x.undo ?? null })) { k = await current(); p = whois(k, email, q); return { status: 200, body: { state: state(k, p) } }; }
+        if (tries > 4) no('Many people are saving at once. Please try again.', 409); kept = undefined;
+      }
+    } catch (e) { if (e instanceof No) return { status: e.status, body: { why: e.message } }; console.error(e); return { status: 500, body: { why: 'Something went wrong here. Nothing was changed.' } }; }
+  };
+}
