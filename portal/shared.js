@@ -3,8 +3,9 @@
 export function shared(address) {
   let last = {}, wait, at = () => undefined; const as = { get: () => { try { return sessionStorage.getItem('aos.as') ?? undefined; } catch { return undefined; } }, set: v => { try { sessionStorage.setItem('aos.as', v); } catch { /* private window */ } } };
   const ask = async (what, more) => {
-    const r = await fetch(address, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: what, as: as.get(), at: at(), ...more }) }), body = await r.json().catch(() => ({}));
-    if (!r.ok) throw Object.assign(new Error(body.why ?? `The server said ${r.status}`), { say: body.why ?? 'The app could not reach its data. Please try again.' }); last = body.state ?? last; return body;
+    const r = await fetch(address ?? '', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: what, as: as.get(), at: at(), ...more }) }), body = await r.json().catch(() => ({})), desk = r.ok && body?.state;
+    // detail: for whoever looks after the app. It holds no data, only where the page asked and what came back
+    if (!desk) throw Object.assign(new Error(body?.why ?? `The server said ${r.status}`), { status: r.status, say: body?.why ?? 'The app could not reach its data. Please try again.', detail: `Answer ${r.status}${r.redirected ? ', sent on to another page' : ''}${r.ok ? ', but not from the desk' : ''}. Asked ${new URL(address, location.href).pathname}` }); last = body.state; return body;
   };
   return {
     shared: true,

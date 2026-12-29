@@ -65,6 +65,13 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
 - An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (support@spaceship.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
 
+### What we found by building there (December 2026)
+- Its chat takes no files, but it can read public links. It copies tested files well, so give it files and not descriptions.
+- Sign in is an email address ending in .gov.sg and a one time code. The app is told the email address and nothing else.
+- The Preview runs under a longer address, behind another server. Addresses that start at the root of the site fail there, and so may a check that compares the page's address with the server's own name.
+- The database is DynamoDB: 400 KB in one record, 4 MB in one save. The store keeps each table as compressed text, in parts when it is long.
+- Two server settings must also be set on the published app: `DESK_OWNERS`, who may load the first list, and `DESK_TEST`, true only while it is tried.
+
 ## Rules
 - This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
 - Each fact has one home. Other tables point to it by its code.

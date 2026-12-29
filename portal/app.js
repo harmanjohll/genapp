@@ -510,6 +510,6 @@ export function mount(el, opts) {
     on.forEach(k => el.addEventListener(k, act[k])); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);
   };
   const had = ready.get(C.source); db = had;
-  if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (live) { db = made; begin(); } }).catch(e => { if (live) main.innerHTML = '<h1>The data did not open</h1><p class="sub">Check the connection, then load the page again.</p>'; console.error(e); });
+  if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (live) { db = made; begin(); } }).catch(e => { if (live) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
   return () => { live = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); };
 }
