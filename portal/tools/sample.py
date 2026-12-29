@@ -189,6 +189,9 @@ def cockpit(year, taught, other, marks, column, above):
     print("%-16s %5d  in School Cockpit's layout" % ("sec %s list" % year, len(people)))
 
 
+HOD = {"English Language & Literature": "HOD/ELL", "Mathematics": "HOD/Math", "Science": "HOD/Science", "Humanities": "HOD/Humanities", "Mother Tongue Languages": "HOD/MTL", "Aesthetics & Technology": "HOD/A&T"}
+
+
 def cockpits():
     cockpit("1", COCKPIT_S1, OTHER_S1, MARKS_S1, COLUMN_S1, False)
     cockpit("4", COCKPIT, ["PE-NIL(-)"], MARKS, COLUMN, True)
@@ -207,7 +210,7 @@ def events():
         if s["staff_id"] in path:  # two people reporting to each other: the made up list is put right here, the checker looks for it in a real one
             s["ro_id"] = top
     for s in staff:
-        s["post"] = "Principal" if s["staff_id"] == top else "Vice Principal" if s["type"] == "leader" else "Head of Department" if s["staff_id"] in heads else ""
+        s["post"] = "Principal" if s["staff_id"] == top else "Vice Principal" if s["type"] == "leader" else HOD.get(s["department"], "Head of Department") if s["staff_id"] in heads else ""
     write("staff", staff)
 
     dates = [e for e in read(OUT, "events") if e["event_id"] not in ("X004", "X005")]
@@ -414,23 +417,56 @@ def main(real):
     book()
 
 
+DEPLOY = "Name,DEPT,Work Scheme,RO,CO,Role,Designation,Form Class Level,Form Class,AA/RecogDay/GradProm/S1Camp/Others,Role,CCA,1st Committee,Area of Work,2nd Committee,Area of Work,3rd Committee,Area of Work,NX301/302,SES Group/ Team,SES Role,ICON,CES,BTYSS".split(",")
+
+
+def deployment():
+    """The made up staff again, in the layout of the school's own deployment list: posts for officers, headings that repeat."""
+    staff, does = read(OUT, "staff"), {}
+    for r in read(OUT, "roles"):
+        does.setdefault((r["staff_id"], r["kind"]), []).append(r)
+    form = {t: c["class_id"] for c in read(OUT, "classes") for t in (c["ft1_id"], c["ft2_id"]) if t}
+    post = {s["staff_id"]: "P" if s["post"] == "Principal" else "VP " + s["name"].split()[-1] if s["type"] == "leader" else s["post"] if s["post"].startswith("HOD") else s["name"] for s in staff}
+    said = lambda r: r["team"] + (" (%s)" % r["role"] if r["role"] != "Member" else "")
+    out = [DEPLOY]
+    for s in staff:
+        of = lambda kind: does.get((s["staff_id"], kind), [])
+        cca, ses, cls, com = of("cca"), of("emergency"), form.get(s["staff_id"], ""), [(said(r), r["area"]) for r in of("committee")] + [("", "")] * 2
+        role = "Head of Department" if s["post"].startswith("HOD") else s["post"] or ("Teacher" if s["type"] == "teacher" else "General Office")
+        out.append([s["name"], s["department"], "EO", post.get(s["ro_id"], ""), post.get(s["co_id"], ""), role, s["post"] or role, "Sec " + cls[0] if cls else "N.A.", "S" + cls if cls else "N.A.",
+                    "; ".join(said(r) for r in of("event")) or "N.A.", cca[0]["role"] if cca and cca[0]["role"] != "Member" else "", cca[0]["team"] if cca else "N.A.", com[0][0] or "N.A.", com[0][1], com[1][0], com[1][1], "", "",
+                    "; ".join(said(r) for r in of("programme")), ("[%s] " % ses[0]["area"] if ses[0]["area"] else "") + ses[0]["team"] if ses else "", ses[0]["role"] if ses and ses[0]["role"] != "Member" else "", "", "", s["email"]])
+    return out
+
+
+def cockpit_sheet(level):
+    """The made up School Cockpit list, with made up marks in the marks columns. No app may ever show them."""
+    rows, rnd = list(csv.reader(open(os.path.join(HERE, "../data/cockpit/subject_combi_sec%s.csv" % level), encoding="utf-8"))), random.Random(int(level))
+    top = next(i for i, r in enumerate(rows) if "Name" in r)
+    marks = next(i for i, h in enumerate(rows[top]) if h.startswith("Total Subjects")) + 1
+    return [r if i <= top or not any(r) else r[:marks] + [str(rnd.randint(41, 89)) for _ in r[marks:]] for i, r in enumerate(rows)]
+
+
 def book():
-    """All the made up lists in one workbook, a sheet for each table, for Spaceship. Every cell is text, so no date or code is changed by Excel."""
+    """All the made up lists in one workbook, for Spaceship: a sheet for each table, then the same people in the school's own layouts. Every cell is text, so no date or code is changed by Excel."""
     import openpyxl
     from openpyxl.styles import Font
     w = openpyxl.Workbook(); s = w.active; s.title = "Read me"
-    for line in ["Admin One-Stop: made up data", "Every person here is made up. The lesson times are real.", "One sheet for each table. tables.csv says what each column means."]: s.append([line])
-    s["A1"].font = Font(bold=True); s.column_dimensions["A"].width = 70
-    for name in json.load(open(os.path.join(HERE, "../data/structure.json"), encoding="utf-8"))["tables"]:
-        f = os.path.join(OUT, name + ".csv")
-        if not os.path.exists(f): continue
-        rows = list(csv.reader(open(f, encoding="utf-8"))); s = w.create_sheet(name)
+    for line in ["Admin One-Stop: made up data", "Every person here is made up. The lesson times are real.", "Sheets with small letters are the tables of the app.", "The sheets School Staff List, School Cockpit Sec 1 and School Cockpit Sec 4 hold the same people again, in the layout of the school's own files."]: s.append([line])
+    s["A1"].font = Font(bold=True); s.column_dimensions["A"].width = 110
+    def sheet(name, rows):
+        s = w.create_sheet(name)
         for r in rows: s.append(r)
         for r in s.iter_rows():
             for c in r: c.number_format = "@"
         for c in s[1]: c.font = Font(bold=True)
         s.freeze_panes = "A2"
-    w.save(os.path.join(HERE, "../spaceship/made_up_data.xlsx")); print("made_up_data.xlsx", len(w.sheetnames) - 1, "tables")
+    for name in json.load(open(os.path.join(HERE, "../data/structure.json"), encoding="utf-8"))["tables"]:
+        f = os.path.join(OUT, name + ".csv")
+        if os.path.exists(f): sheet(name, csv.reader(open(f, encoding="utf-8")))
+    sheet("School Staff List", deployment())
+    for level in "14": sheet("School Cockpit Sec " + level, cockpit_sheet(level))
+    w.save(os.path.join(HERE, "../spaceship/made_up_data.xlsx")); print("made_up_data.xlsx", len(w.sheetnames) - 1, "sheets")
 
 
 if __name__ == "__main__":

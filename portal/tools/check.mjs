@@ -225,8 +225,10 @@ if (isSample) {
 
 /* The handoff to Spaceship */
 if (isSample) { const { pack } = await import('./handoff.mjs'); for (const [f, text] of Object.entries(pack())) { const at = path.join(here, '../spaceship', f); say(fs.existsSync(at) && fs.readFileSync(at, 'utf8') === text, `Handoff: ${f} is up to date`, ['run node portal/tools/handoff.mjs']); }
-  const { readBook } = await import('../sheet.js'), b = fs.readFileSync(path.join(here, '../spaceship/made_up_data.xlsx')), sheets = (await readBook(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), 'made_up_data.xlsx')).map(x => ({ ...x, file: 'made_up_data.xlsx' })), p = planAll(sheets, Object.fromEntries(Object.keys(S).map(t => [t, []])), S, {}, '2027-01-12');
-  const off = Object.keys(D).filter(t => JSON.stringify(p.tables[t]) !== JSON.stringify(D[t])); say(p.ready && !off.length, `Handoff: the workbook loads with nothing to ask, and holds the same ${Object.keys(D).length} tables`, [...off, 'run python3 portal/tools/sample.py --book']); }
+  const { readBook } = await import('../sheet.js'), b = fs.readFileSync(path.join(here, '../spaceship/made_up_data.xlsx')), sheets = (await readBook(b.buffer.slice(b.byteOffset, b.byteOffset + b.length), 'made_up_data.xlsx')).map(x => ({ ...x, file: 'made_up_data.xlsx' })), empty = Object.fromEntries(Object.keys(S).map(t => [t, []])), p = planAll(sheets.filter(x => !/^School /.test(x.name)), empty, S, {}, '2027-01-12');
+  const off = Object.keys(D).filter(t => JSON.stringify(p.tables[t]) !== JSON.stringify(D[t])); say(p.ready && !off.length, `Handoff: the workbook loads with nothing to ask, and holds the same ${Object.keys(D).length} tables`, [...off, 'run python3 portal/tools/sample.py --book']);
+  const q = planAll(sheets, empty, S, {}, '2027-01-12'), key = r => [r.staff_id, r.kind, r.team, r.area, r.role].join(), who = t => t.map(x => [x.staff_id, x.ro_id, x.co_id].join()).join('|'), read = q.plans.filter(x => /^School /.test(x.name) || /School /.test(x.file + x.name));
+  say(q.ready && who(q.tables.staff) === who(D.staff) && q.tables.roles.map(key).sort().join('|') === D.roles.map(key).sort().join('|') && q.tables.students.length === D.students.length, "Handoff: the same people in the school's own layouts give the same officers, roles and students", ['the layouts disagree', ...read.map(x => JSON.stringify(x.sum))]); }
 if (isSample) {
   const mail = Object.values(D).flat().flatMap(r => Object.values(r)).filter(v => kinds.email(v) && !v.endsWith('@example.org'));
   say(!mail.length, 'The made up data holds no real email address', mail);

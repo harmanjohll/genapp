@@ -2,7 +2,7 @@
 
 The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built here with made up data. Once Harman clears it, it goes back into CoCher, in both the GitHub and the Spaceship version. The folder is still called `portal/`, its first working title.
 
-Open: [`index.html`](index.html). To move it to Spaceship, start with [`spaceship/HANDOFF.md`](spaceship/HANDOFF.md).
+Open: [`index.html`](index.html). To build it on Spaceship, open [`spaceship/index.html`](spaceship/index.html): one page, step by step.
 
 ## The one rule about structure
 **One app, one Knowledge Base, many modules.** A module is a set of pages on the shared tables. It never keeps its own copy of staff, students, timetable or calendar, and it never opens another folder or app. What one module writes, the others show: an assessment booked in Exam Admin appears in Calendar, My Day, and the pages of the class and the student. Only what is truly public, or belongs to someone else, is a link.
@@ -77,7 +77,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 ## What is here
 | File | What it does |
 | --- | --- |
-| `spaceship/` | The handoff: what to build, the prompts in order, every table and heading, made up data in one workbook, and questions with the right answers |
+| `spaceship/` | The handoff. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
 | `index.html`, `start.js` | A page of its own, for testing |
@@ -93,7 +93,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | `data/cockpit/` | Made up files in the real layouts: Sec 1 and Sec 4 from School Cockpit, the staff deployment list, the weekly brief |
 | `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
 | `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events`, `--exam`, `--roles` and `--brief` remake only those parts. `--book` puts all of it in one workbook |
-| `tools/handoff.mjs` | Writes `tables.csv`, `headings.csv` and `answers.csv` in `spaceship/`. Run it, and `sample.py --book`, after a change to the tables, the headings or the made up data |
+| `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
 | `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
 

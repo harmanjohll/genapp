@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin One-Stop on Spaceship: step by step</title>
+<style>
+:root{--navy:#000C53;--yellow:#FFE200;--ink:#1B1E2E;--mute:#5C6070;--line:#DCDEE6;--soft:#F4F5F8}
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 Calibri,Carlito,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#fff}
+header{background:var(--navy);color:#fff;padding:26px 20px;border-bottom:5px solid var(--yellow)}header div,main{max-width:820px;margin:0 auto}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}h1{font-size:1.75rem}header p{margin:8px 0 0}
+main{padding:22px 20px 80px}h2{color:var(--navy);font-size:1.3rem;margin:0 0 10px}h3{color:var(--navy);font-size:1.05rem;margin:22px 0 6px}
+ol,ul{margin:0;padding-left:22px}li{margin:5px 0}.box{background:var(--soft);padding:16px 18px;border-radius:8px;margin-bottom:26px}
+details.step{border:1px solid var(--line);border-radius:8px;margin:0 0 12px}details.step[open]{border-color:var(--navy)}
+.step>summary{cursor:pointer;list-style:none;display:flex;gap:14px;align-items:center;padding:14px 16px;min-height:60px}.step>summary::-webkit-details-marker{display:none}
+.num{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid var(--navy);color:var(--navy);display:grid;place-items:center;font-weight:700}.done .num{background:var(--navy);color:#fff}
+.step>summary b{font-family:Georgia,serif;color:var(--navy);font-size:1.1rem}.step>summary span span{display:block;color:var(--mute);font-size:.95rem}.in{padding:2px 18px 20px}
+button{font:inherit;cursor:pointer}.copy{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:12px 22px;min-height:48px;font-weight:700}.copy.ok{background:#17663A}
+.fix{border:1px solid var(--line);background:#fff;border-radius:6px;color:var(--navy);padding:6px 12px;min-height:40px;flex:none}
+.checks{list-style:none;padding:0}.checks li{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin:0}.checks label{display:flex;gap:10px;cursor:pointer}.checks input{width:20px;height:20px;flex:none;margin:3px 0 0;accent-color:var(--navy)}.checks em{font-style:normal;background:var(--yellow);padding:1px 7px;border-radius:4px;white-space:nowrap;font-size:.92em}
+.see summary{cursor:pointer;color:var(--navy);text-decoration:underline;padding:10px 0}textarea{width:100%;height:220px;font:13px/1.45 Consolas,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:10px;color:var(--ink)}
+.about p{margin:12px 0}.about ul{margin:0}.stop{border-left:5px solid var(--yellow);background:var(--soft);padding:10px 14px;margin:18px 0 0}.mute{color:var(--mute)}:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 5px var(--navy)}
+@media(max-width:560px){.checks li{flex-direction:column;gap:6px}.fix{margin-left:30px}}
+</style></head><body>
+<header><div><h1>Admin One-Stop on Spaceship</h1><p>Step by step. One page, one made up Excel file.</p></div></header>
+<main>
+<details class="step"><summary><span class="num">?</span><span><b>What this app does</b><span>In full. It is also at the start of Step 1, so Spaceship reads it first.</span></span></summary><div class="in about"><p><b>In short.</b> Admin One-Stop is one place for the daily administration of Beatty Secondary School. A staff member signs in. The app already knows who they are, what they teach and which roles they hold. It then answers what today takes several files, calls and messages: Where is this student now? Who is free? What must I do today? When can we hold this test without overloading students?</p><p><b>Who uses it.</b> About 120 staff: teachers, form teachers, IP Heads (heads of department), exam admins, the General Office and school leaders. Students and parents do not use it.</p><p><b>The problem.</b> The facts sit in separate files: the staff deployment list, the timetable, the School Cockpit subject lists, two Microsoft Lists for late and early leaving, the school calendar and the weekly staff brief. The same names are typed many times. When one file changes, the others are wrong.</p><p><b>The idea.</b> Keep each fact once, in one shared Knowledge Base. Every part of the app reads from it and writes to it. When an assessment is booked, it appears in the calendar, in the teacher's day and on the student's page by itself.</p><p><b>What each part does</b></p><ul><li><b>Home.</b> A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Four tiles lead to the other parts.</li><li><b>My Day.</b> Five school days of lessons, the form class, what is coming up, and the person's roles.</li><li><b>People.</b> Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.</li><li><b>Calendar and events.</b> School and department dates. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.</li><li><b>Exam Admin.</b> Plan and book weighted assessments, orals and performance tasks. The app suggests the best lesson for each. It stops a booking when too many students would sit more than two in a day or four in a week, says why, and shows what would work. It then makes the cards for students and parents.</li><li><b>Forms and Links.</b> Official forms and public apps that live elsewhere, one tap away.</li><li><b>Search.</b> One box on every page, for a name, a class or a question in plain words, such as &quot;who is free now&quot; or &quot;who do I report to&quot;.</li><li><b>School Data.</b> The General Office uploads the school's own files as they are. The app shows what would change, asks about what it does not understand, and saves only when a person agrees.</li></ul><p><b>Who sees what.</b> Every staff member sees the timetable, teams and calendar. Only the form teachers of a class, the General Office and leaders see its late records. IP Heads book for their own subjects. Exam admins and leaders decide exceptions. The server checks this for every request.</p><p><b>An example.</b> It is Tuesday, 10.05am. Ms Garnet opens the app on her phone. It greets her as Head of Humanities and form teacher of 2A1. It shows that her lesson ends at 10.15am, that the next is at 10.50am, that one student in her class came late, and that a notice is due tomorrow. She taps People and sees which colleagues are free now.</p><p><b>What it does not do.</b> It holds no marks, grades or NRIC numbers. It does not replace School Cockpit, Parents Gateway or the approval forms; those stay the official records. When the data cannot give a sure answer, it says so. AI never books, approves or decides.</p><p><b>To come later.</b> Teacher Relief, Student Movement (late and early leaving), Emergency Ops (headcount), Resource Inventory and MOE Circulars. They will use the same Knowledge Base.</p></div></details>
+<section class="box" style="margin-top:14px"><h2>How each step works</h2><ol><li>Press <b>Copy</b>.</li><li>Paste it into Spaceship's chat, and send it. There is no file to attach. All that Spaceship needs is in the text.</li><li>Spaceship shows a plan. Agree to it. If it asks something that you cannot answer, send Claude the question.</li><li>When it has finished, do the checks. If one is wrong, press <b>Not right</b>. That copies a message for you. Paste it into Spaceship.</li></ol><p>A yellow tag, such as <b>As Mrs Amber</b>, means: first choose that made up person in the yellow strip at the top of your new app. Then do the check.</p>
+<h3>The two Excel files</h3><ul><li><b>Made up data</b>: for testing, from Step 2. You choose it in the app that Spaceship builds, on the page School Data. You do not send it to the chat.</li><li><b>Your real file</b>: only in Step 9, in the same way.</li></ul></section>
+<details class="step" data-step="1" open><summary><span class="num">1</span><span><b>Sign in test</b><span>This tells us whether the app can know who a person is.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="1">Copy Step 1</button><details class="see"><summary>See the text</summary><textarea readonly id="t1" aria-label="Text of Step 1">I want to build an internal app for Beatty Secondary School, called Admin One-Stop. First, read what the whole app is meant to do. Then build only the first small step, below. We will add the rest to the same app, one step at a time.
+
+WHAT THIS APP DOES
+
+**In short.** Admin One-Stop is one place for the daily administration of Beatty Secondary School. A staff member signs in. The app already knows who they are, what they teach and which roles they hold. It then answers what today takes several files, calls and messages: Where is this student now? Who is free? What must I do today? When can we hold this test without overloading students?
+
+**Who uses it.** About 120 staff: teachers, form teachers, IP Heads (heads of department), exam admins, the General Office and school leaders. Students and parents do not use it.
+
+**The problem.** The facts sit in separate files: the staff deployment list, the timetable, the School Cockpit subject lists, two Microsoft Lists for late and early leaving, the school calendar and the weekly staff brief. The same names are typed many times. When one file changes, the others are wrong.
+
+**The idea.** Keep each fact once, in one shared Knowledge Base. Every part of the app reads from it and writes to it. When an assessment is booked, it appears in the calendar, in the teacher's day and on the student's page by itself.
+
+**What each part does**
+
+- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Four tiles lead to the other parts.
+- **My Day.** Five school days of lessons, the form class, what is coming up, and the person's roles.
+- **People.** Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.
+- **Calendar and events.** School and department dates. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.
+- **Exam Admin.** Plan and book weighted assessments, orals and performance tasks. The app suggests the best lesson for each. It stops a booking when too many students would sit more than two in a day or four in a week, says why, and shows what would work. It then makes the cards for students and parents.
+- **Forms and Links.** Official forms and public apps that live elsewhere, one tap away.
+- **Search.** One box on every page, for a name, a class or a question in plain words, such as &quot;who is free now&quot; or &quot;who do I report to&quot;.
+- **School Data.** The General Office uploads the school's own files as they are. The app shows what would change, asks about what it does not understand, and saves only when a person agrees.
+
+**Who sees what.** Every staff member sees the timetable, teams and calendar. Only the form teachers of a class, the General Office and leaders see its late records. IP Heads book for their own subjects. Exam admins and leaders decide exceptions. The server checks this for every request.
+
+**An example.** It is Tuesday, 10.05am. Ms Garnet opens the app on her phone. It greets her as Head of Humanities and form teacher of 2A1. It shows that her lesson ends at 10.15am, that the next is at 10.50am, that one student in her class came late, and that a notice is due tomorrow. She taps People and sees which colleagues are free now.
+
+**What it does not do.** It holds no marks, grades or NRIC numbers. It does not replace School Cockpit, Parents Gateway or the approval forms; those stay the official records. When the data cannot give a sure answer, it says so. AI never books, approves or decides.
+
+**To come later.** Teacher Relief, Student Movement (late and early leaving), Emergency Ops (headcount), Resource Inventory and MOE Circulars. They will use the same Knowledge Base.
+
+THE FIRST STEP: A SIGN IN TEST
+For now the app does one thing.
+
+1. A person opens the published app and signs in with their government account. Use the sign in that Spaceship already has for published apps. Do not make passwords.
+2. The page shows exactly what the app is told about the signed in person: each field name and its value, such as name, work email, agency and any code.
+3. If the app is told nothing about the person, say so on the page in plain words.
+4. Store nothing.
+
+Before you build, answer these in simple words:
+- Can a published app know who is signed in? Which fields does it get, and can the server trust them?
+- Is Singpass or sgID used? Can the app receive the person's work email from it?
+- Which email address will a school teacher have there: schools.gov.sg, moe.gov.sg, moe.edu.sg or btyss.moe.edu.sg?</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="1.0"><span><b>Publish the app and open its link.</b><br>You should see: Your name or work email is shown</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: Publish the app and open its link. I should see this: Your name or work email is shown. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="1.1"><span><b>Ask them to open the same link.</b> <em>As One teacher</em><br>You should see: It opens, and shows their email, not yours</span></label><button type="button" class="fix" data-fix="This is not right yet. As One teacher, I did this: Ask them to open the same link. I should see this: It opens, and shows their email, not yours. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="1.2"><span><b>Ask them to open the same link.</b> <em>As One General Office staff</em><br>You should see: The same</span></label><button type="button" class="fix" data-fix="This is not right yet. As One General Office staff, I did this: Ask them to open the same link. I should see this: The same. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul><p class="stop">Stop here and tell Claude what each of the three saw: which fields, and the ending of the email address (such as schools.gov.sg). No need to send names. Step 2 can wait until then.</p></div></details>
+<details class="step" data-step="2"><summary><span class="num">2</span><span><b>The shared tables</b><span>One Knowledge Base. Every later page reads from it.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="2">Copy Step 2</button><details class="see"><summary>See the text</summary><textarea readonly id="t2" aria-label="Text of Step 2">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Add the shared tables and a first School Data page to this app.
+
+1. Make the tables listed at the end, with those names, columns, types, keys and links. These are the only tables. Every page that we add later must read and write them. No page may keep its own copy of staff, students, timetable or calendar.
+2. Match the signed in email to the staff table, and work out the person's roles on the server for every request, as described below.
+3. Build a page called School Data. I choose an Excel file from my computer. A sheet with the same name as a table fills that table. Skip any other sheet for now, and say which were skipped. Show how many rows would be added, changed or removed, and save only when I agree. Also give me a box to paste rows copied from Excel, in case a file is refused.
+4. For testing, add a yellow strip at the top where I can choose any made up person, a date and a time. Start at Tuesday 12 January 2027, 10.05am. Every page then behaves as if that person were signed in at that time. The strip must be removed before real data is loaded.
+5. Under the person's name, show their roles.
+6. Use fixed rules for all of this. Do not use AI.
+
+Show me your plan first. Tell me in simple words if there is anything that you cannot do.
+
+THE ONE RULE ABOUT STRUCTURE
+
+**One app, one Knowledge Base, many modules.**
+
+- Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
+- A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
+- What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **If CoCher is already an app on Spaceship, build this inside that app.**
+- Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
+- Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
+
+SIGN IN AND ROLES
+
+Nobody chooses a name on shared data. The sign in decides what a person may read, so a choice would be a hole.
+
+1. The person signs in. The app receives an email address.
+2. The app looks for that address in `staff.email` and `staff.login_email`. School staff can have three: `btyss.moe.edu.sg`, `schools.gov.sg` and `moe.edu.sg`. Any of the three is a match. Capitals do not matter.
+3. Found: the role is known, from the table below. Not found: a plain page says to ask the General Office. No data is sent.
+4. While the staff table is empty, only the owner of the app may open School Data, to load the first list.
+
+**To be tested first: what does the sign in return?** Spaceship's guide says that only public officers with a `.gov.sg` email can open a published app. It does not say what the app is told about them, and it does not mention Singpass. If the sign in returns only a code, link it to a person once, with a one time code. The code goes to the school mailbox in the staff list if Spaceship can send email; if not, the General Office gives it. The link is then kept. Never match by NRIC and never store it.
+
+| Role | How the app knows | What it adds |
+| --- | --- | --- |
+| Teacher | In `staff` | Own day, brief and roles; search; People; Calendar; Exam Admin, Plan and Share |
+| Form Teacher | `classes.ft1_id` or `ft2_id` | The late and early leaving record of that class |
+| IP Head | Other people's `ip_id` points to them | Books assessments for the subjects their team teaches most |
+| Exam admin | `staff.duties` holds `exam` | Books any subject, decides exceptions, sees To Engage and Rules |
+| General Office | `staff.type` is `office` | Loads lists; writes Student Movement; reads all late records |
+| Leader | `staff.type` is `leader` | Reads all of the above, and may do what the exam admin does |
+
+A person can hold several roles. Show them on Home in one line, such as &quot;Head of Department. Form Teacher of 2A1. IP Head, Humanities&quot;.
+
+**The server must enforce this.** Hiding a button is not enough. For each request, the server works out the role again and sends only what that person may read. &quot;Not allowed&quot; must send nothing, not a blank page with the data behind it.
+
+THE TABLES
+Each line is: the table, what it holds, who may read it. Then its columns. * means that it must be filled. KEY means that it is part of the key. A list has ; between its values. Dates are 2027-01-04 and times are 07:55.
+
+staff: One row for each adult who works in the school. Read by all staff.
+  staff_id* (id, KEY); name* (text); timetable_name (text); email (email); login_email (emails); department (text); subjects (codes, links to subjects.subject_code); type* (one of teacher, leader, office, support, relief); post (text); duties (list); ip_id (id, links to staff.staff_id); ro_id (id, links to staff.staff_id); co_id (id, links to staff.staff_id); active_from (date); active_to (date)
+roles: What each person does besides teaching: committees, CCA, the emergency team, school events and exchange programmes. One row for each role. Read by all staff.
+  staff_id* (id, KEY, links to staff.staff_id); kind* (one of committee, cca, emergency, event, programme, level, KEY); team* (text, KEY); area (text); role* (one of IC, 2IC, 3IC, Member)
+classes: One row for each form class. Level and TG are read from the name: 1A3 is Sec 1, TG A. Read by all staff.
+  class_id* (class, KEY); ft1_id (id, links to staff.staff_id); ft2_id (id, links to staff.staff_id)
+students: One row for each student, with no name. Read by all staff.
+  student_id* (id, KEY); class_id* (class, links to classes.class_id); index_no (number); active_from (date); active_to (date)
+student_names: The names, kept apart so that everything else can be tested without them. Read by staff who are signed in; never on GitHub.
+  student_id* (id, KEY, links to students.student_id); name* (text)
+subjects: The subject codes used everywhere. Read by all staff.
+  subject_code* (text, KEY); name* (text); department (text); timetable_labels (list)
+student_subjects: The subjects each student takes, each at G3, G2 or G1. This is the subject combination. Read by all staff.
+  student_id* (id, KEY, links to students.student_id); subjects* (codes, KEY, links to subjects.subject_code); g_level (one of G1, G2, G3); exam_code (text); active_from (date); active_to (date)
+groups: One row for each teaching group: the students who sit together for a subject. Read by all staff.
+  group_id* (text, KEY); school_code (text); subjects* (codes, links to subjects.subject_code); g_level (one of G1, G2, G3, G3;G2); cohorts* (cohorts); class_id (class, links to classes.class_id)
+group_members: Which students are in which teaching group. This gives each student a timetable. Read by all staff.
+  group_id* (text, KEY, links to groups.group_id); student_id* (id, KEY, links to students.student_id); active_from (date); active_to (date)
+timetables: One row for each version of the timetable, with the dates it applies. Read by all staff.
+  timetable_id* (text, KEY); name* (text); valid_from* (date); valid_to (date)
+lessons: One row for each lesson of each teacher. Read by all staff.
+  timetable_id* (text, KEY, links to timetables.timetable_id); week* (one of Odd, Even, KEY); day* (one of Mon, Tue, Wed, Thu, Fri, KEY); start* (time, KEY); end* (time); kind* (one of lesson, school); group_id (text, links to groups.group_id); staff_id* (id, KEY, links to staff.staff_id); room_id (text, links to rooms.room_id); title (text)
+weeks: One row for each school week. Read by all staff.
+  week_start* (date, KEY); term* (number); week_no* (number); week* (one of Odd, Even)
+events: School dates. Copied from Beatty for Parents, plus dates for staff only. Read by all staff.
+  event_id* (text, KEY); start_date* (date); end_date (date); start (time); end (time); title* (text); effect* (one of ph, holiday, hbl, closed, avoid, swap, oral, info); levels (list); subjects (codes, links to subjects.subject_code); g_level (list); audience* (one of everyone, staff); department (text)
+choices: The words offered in lists, so they can change without new code. Read by all staff.
+  list* (text, KEY); value* (text, KEY); position* (number); active* (one of yes, no)
+movements: One row each time a student comes late or leaves early. Read by General Office and gate write; form teachers read their class; leaders read all.
+  movement_id* (text, KEY); student_id* (id, links to students.student_id); class_id* (class); type* (one of LateArrival, EarlyLeave); date* (date); time* (time); centre* (text, links to choices, list centre); reason* (text, links to choices, list reason); other_reason (text); approved_by (id, links to staff.staff_id); left_at (time); recorded_by* (id, links to staff.staff_id); recorded_at* (date and time); cancelled_by (id, links to staff.staff_id)
+staff_absences: When a teacher is away. The reason is not kept. Read by Relief team and leaders.
+  absence_id* (text, KEY); staff_id* (id, links to staff.staff_id); start_date* (date); end_date* (date); start (time); end (time)
+relief: One row for each lesson that needs relief. Read by all staff.
+  relief_id* (text, KEY); absence_id* (text, links to staff_absences.absence_id); date* (date); start* (time); end* (time); group_id* (text, links to groups.group_id); relief_staff_id (id, links to staff.staff_id); instructions (text); status* (one of open, sent, accepted, cancelled)
+changes: The log: who changed or looked up what, and when. Read by leaders.
+  change_id* (text, KEY); at* (date and time); by (id, links to staff.staff_id); action* (one of add, change, cancel, look up, load); table* (text); record (text); before (text); after (text)
+activities: One row for each event a teacher organises: a learning journey, competition or camp. Read by all staff; the teacher in charge and leaders write.
+  activity_id* (text, KEY); title* (text); kind* (text, links to choices, list activity_kind); start_date* (date); end_date (date); start (time); end (time); venue (text); owner_id* (id, links to staff.staff_id); purpose (text); consent_by (date); status* (one of planning, approved, done, cancelled)
+activity_students: Which students go. Read by all staff.
+  activity_id* (text, KEY, links to activities.activity_id); student_id* (id, KEY, links to students.student_id)
+activity_staff: Which staff go. Their lessons need relief. Read by all staff.
+  activity_id* (text, KEY, links to activities.activity_id); staff_id* (id, KEY, links to staff.staff_id)
+activity_tasks: What has to be done for the event, and how far each is. Read by all staff.
+  activity_id* (text, KEY, links to activities.activity_id); task* (text, KEY, links to choices, list activity_task); status* (one of not started, draft, submitted, approved, completed); owner_id (id, links to staff.staff_id); due_date (date); record (text)
+activity_details: What is typed for a task, such as the number of buses. One row for each box. Read by all staff.
+  activity_id* (text, KEY, links to activities.activity_id); task* (text, KEY, links to choices, list activity_task); field* (text, KEY); value* (text)
+activity_risks: The risk assessment, one row for each hazard, in the columns of the RAMS form. Read by all staff.
+  activity_id* (text, KEY, links to activities.activity_id); risk_no* (number, KEY); step* (text); hazard* (text); injury (text); severity (number); likelihood (number); controls (text); officer_id (id, links to staff.staff_id); remarks (text)
+links: Everything that looks out: public apps, official forms, tools and circulars that live elsewhere. The app opens them, sends nothing with them and keeps no copy. Read by all staff.
+  link_id* (text, KEY); title* (text); url* (text); kind* (one of form, public, tool, circular); note (text); position* (number); tile* (one of usual, extra)
+brief_items: The weekly staff brief, one row for each line of it. Read by all staff; never on GitHub.
+  item_id* (text, KEY); week_start* (date); kind* (one of lead, do, day, ongoing, ahead); date (date); end_date (date); time_text (text); audience (text); levels (list); important (one of yes); text* (text); link (text)
+answers: What a person said when the app asked about a heading, class or teacher it did not know. Asked once, then used every time. Read by General Office and leaders.
+  kind* (one of heading, class, teacher, post, KEY); text* (text, KEY); value* (text); answered_by (id, links to staff.staff_id); answered_at* (date and time)
+assessments: One row for each weighted assessment, oral examination or performance task. Booked in Exam Admin, shown in Calendar, My Day and on student pages. Read by all staff.
+  assessment_id* (text, KEY); cohort* (number); subject* (one of EL, MT, HMT, MA, AM, SCI, CHEM, PHY, BIO, HUM, GEO, HIST, LIT, HU, ART, DT, NFS, POA, CP); term* (number); kind* (one of written, oral, task); part (text); title (text); weight (number); state* (one of draft, booked, asked, declined, cancelled); reason (text); reply (text); booked_by (id, links to staff.staff_id); booked_at (date and time)
+assessment_sittings: When each Teaching Group sits it. Levels that are never in class together have a row each. Read by all staff.
+  assessment_id* (text, KEY, links to assessments.assessment_id); sitting_no* (number, KEY); tg (one of A, B); levels (list); date* (date); end_date (date); start (time); end (time)
+assessment_papers: The paper at each level. Can be filled in later. Read by all staff.
+  assessment_id* (text, KEY, links to assessments.assessment_id); g_level* (one of G1, G2, G3, KEY); minutes (number); marks (number); topics (text)
+settings: Rules a module lets its admin change, such as the most assessments in a day. Only values that differ from the usual are kept. Read by all staff.
+  key* (text, KEY); value* (text); set_by (id, links to staff.staff_id); set_at (date and time)</textarea></details><h3>Then check</h3><p class="mute">Use the made up Excel file here, in the app itself.</p><ul class="checks"><li><label><input type="checkbox" data-tick="2.0"><span><b>Open School Data in the app and choose the made up Excel file. Save it.</b><br>You should see: 105 staff, 32 classes, 320 students, 2774 lessons</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: Open School Data in the app and choose the made up Excel file. Save it. I should see this: 105 staff, 32 classes, 320 students, 2774 lessons. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="2.1"><span><b>Choose the same file again.</b><br>You should see: The app says that nothing changes</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: Choose the same file again. I should see this: The app says that nothing changes. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="2.2"><span><b>Change to this person in the yellow strip. What roles are shown?</b> <em>As Ms Garnet</em><br>You should see: HOD/Humanities. Form Teacher of 2A1. IP Head, Humanities</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Change to this person in the yellow strip. What roles are shown? I should see this: HOD/Humanities. Form Teacher of 2A1. IP Head, Humanities. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="2.3"><span><b>And this person?</b> <em>As Mrs Heath</em><br>You should see: Exam Admin</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Heath, I did this: And this person? I should see this: Exam Admin. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="2.4"><span><b>Open School Data as this person.</b> <em>As Mrs Amber</em><br>You should see: Not allowed. Only the General Office and leaders may load lists</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Open School Data as this person. I should see this: Not allowed. Only the General Office and leaders may load lists. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="3"><summary><span class="num">3</span><span><b>Reading our real layouts</b><span>So that you can upload the deployment list and the School Cockpit files as they are.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="3">Copy Step 3</button><details class="see"><summary>See the text</summary><textarea readonly id="t3" aria-label="Text of Step 3">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Teach the School Data page to read our school's own files, following the rules below. The Excel file that I test with now has three more sheets to read: School Staff List, School Cockpit Sec 1 and School Cockpit Sec 4.
+
+1. Work out what each sheet is from its headings, not from its name.
+2. After reading a staff list, show a table of every post that was matched to a person, such as HOD/Math, so that I can check it.
+3. After reading a School Cockpit list, show the number of students, classes and subjects, and how many at G3, G2 and G1.
+4. Never read an NRIC, a mark, a grade, a total or a percentage, except Total Subjects as the check. Say how many columns were left out.
+5. Add Undo for the last load, and write each load in the table changes.
+6. Use fixed rules. Do not use AI.
+
+THE UPLOADS
+
+One page, School Data, for the General Office and leaders. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx and .csv, several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
+
+Rules for every upload:
+
+- **Read each heading for its meaning, not its place.** Columns may move. There may be rows above the headings: find the heading row in the first 20 rows. Capitals, spaces and signs in a heading do not matter. The accepted headings are listed at the end.
+- **Not understood means asked, never guessed.** A new heading, a class written another way or a name that is not found stops the save and asks one question. The answer is kept in `answers`, so it is asked once.
+- **People are matched** by email, then by name. Two people with the same name are reported and not merged. A name alone is not a match when the person already in the list has another address that is also in the file.
+- **Someone missing from a new list** is asked about: left the school, or not in this file? If they left, fill `active_to`.
+- **Never read** an NRIC or FIN, a mark, a grade, a total or a percentage. Drop the column before anything else sees it, and say that it was dropped.
+- Loading the same file twice changes nothing. The last load can be undone. Each load is written in `changes`: who, when, what.
+
+### 4.1 Staff deployment list
+
+One row a person. The headings, in the order they come today:
+
+`Name, DEPT, Work Scheme, RO, CO, Role, Designation, Form Class Level, Form Class, AA/RecogDay/GradProm/S1Camp/Others, Role, CCA, 1st Committee, Area of Work, 2nd Committee, Area of Work, 3rd Committee, Area of Work, NX301/302, SES Group/ Team, SES Role, ICON, CES, BTYSS`
+
+Two headings repeat. Read them by their neighbour:
+
+- The first `Role` is the appointment and the second is the role in the `CCA` column just after it.
+- Each `Area of Work` belongs to the committee just before it.
+
+What goes where:
+
+| Column | Goes to |
+| --- | --- |
+| Name, DEPT, Designation | `staff.name`, `department`, `post` |
+| BTYSS | `staff.email` |
+| ICON and CES | `staff.login_email`, both, with `;` between them. Keep only addresses that end in `gov.sg` or `moe.edu.sg`; report the others by line number |
+| RO and CO | `staff.ro_id` and `co_id`. They are written as **posts**, such as `HOD/Math`, `P` or `VP Tan`. Find the person who holds that post in the same list. `(Ag)` for acting does not matter. A post that nobody holds, or that two people hold, is asked about once |
+| Form Class | `S1A2` is form teacher of 1A2, in `classes`. The first in the list is Form Teacher 1. `S1A` is Sec 1 TG A and `S1AB` is all of Sec 1: these are roles of the kind `level`, not form teachers |
+| Committees, CCA, school events, NX, SES | `roles`, one row each: kind, team, area, role (IC, 2IC, 3IC or Member). Two events in one cell have `;` between them. `Choir (IC)` also gives the role. `[ASG] Headcount Team` is the Headcount Team in the group ASG |
+| N.A., PTES, NIL or empty | Nothing |
+
+Then:
+
+- The type of person comes from the appointment: Principal and Vice Principal are `leader`; SENO, counsellor, SWO and the like are `support`; General Relief is `relief`; office posts are `office`; all others are `teacher`.
+- There is no Duties column. Until there is one, the people in the committee Academic Administration &amp; Assessment get the duty `exam`. Say so on the page.
+- The reporting structure must come out as one tree with the Principal at the top. Report anyone who reports to nobody, and any two who report to each other.
+- **The deployment list has no office staff and no leaders.** Add them as rows, or the app will not know them.
+
+### 4.2 Subject combinations from School Cockpit
+
+One file for each level. The names of students come from here, so this file can start the student list by itself. The first columns are `S/N, Name, Class, Subject Combi /Course Type (For Secondary)`. Then one column for each subject at each level, such as:
+
+`EL - G2-NIL(-), HUM(GEOG) - G2-NIL(-), Maths - G3-NIL(-)` in Sec 1, and `EL - O-NIL(01184), Maths - N(A)-NIL(04045), Sci (P,C) - O-NIL(05086), Hum(SS, Geog) - N(A)-NIL(K229)` in Sec 4.
+
+- `X` means that the student takes this subject at this level. `-` means that they do not.
+- O is G3, N(A) is G2, N(T) is G1. Show G3, G2 and G1 only. Keep a code such as 01184 or K300 in `exam_code`.
+- `Sci (P,C)` is one subject with two parts, `SP;SC`. `Hum(SS, Geog)` is `SS;GE`. The full list of names is at the end.
+- After the subjects come `Total Subjects /Course Type (For Secondary)` and then the marks: each subject again, each followed by `B/AL/G`, then `OVERALL Total` and `OVERALL Percentage`. **Read none of these except Total Subjects.**
+- **The file checks itself.** For every student, the number of X read must equal Total Subjects. If one differs, do not save; say which line.
+- The class gives the Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 2, TG B. A class written as 1-3 does not say TG A or TG B, so ask once for each class.
+- Two students with the same name in one class need index numbers. Report them.
+
+### 4.3 Timetable
+
+One row a lesson: `teacher, teacher_email, week, day, start, end, kind, subject_code, sec_level, tg, g_level, form_class`. Ask from which date it applies, and close the one before it. A year has odd and even weeks; the table `weeks` says which.
+
+### 4.4 Student movement: the two Microsoft Lists
+
+`Student Directory` (StudentName, Class, FT1Name, FT1Email, FT2Name, FT2Email) and `StudentDailyMovementLog` (MovementType, ReportingCentre, Reason, OtherReason, ArrivalTime, DepartureTime, Instance and the same names again). Here the form teachers are kept once, with the class. `Instance` is not stored: it is counted from the log and **restarts each term**.
+
+### 4.5 Weekly staff brief
+
+An HTML file. It is confidential. Keep each line as one row of `brief_items`: which day, for whom, and which levels. If the app cannot tell whom a line is for, show it to everyone; never hide it.
+
+ACCEPTED HEADINGS
+Compare after taking out spaces and signs and turning to capitals. * means that the list must have it.
+
+Staff list:
+  code (made by the app when there is none): STAFFID, STAFFCODE
+  name*: NAME, STAFFNAME, TEACHER, TEACHERNAME, FULLNAME, NAMEOFSTAFF, NAMEOFTEACHER
+  name as printed in the timetable: TTNAME, TIMETABLENAME
+  school email: EMAIL, TEACHERSEMAIL, TEACHEREMAIL, STAFFEMAIL, EMAILADDRESS, WORKEMAIL, BTYSS
+  appointment: DESIGNATION, POST, APPOINTMENT
+  used as the appointment when there is no Designation: ROLE
+  teacher, leader, office, support or relief: TYPE, STAFFTYPE
+  department: DEPARTMENT, DEPT
+  subject: SUBJECT, SUBJECTS, SUBJECT1
+  second subject: SUBJECT2
+  reporting officer: ROSEMAIL, ROEMAIL, RO, REPORTINGOFFICER, RONAME
+  countersigning officer: COSEMAIL, COEMAIL, CO, COUNTERSIGNINGOFFICER
+  government address: LOGINEMAIL, SIGNINEMAIL, GOVEMAIL, GOVSGEMAIL, CES
+  second government address: ICON
+  IP Head: IPHEADSEMAIL, IPHEADEMAIL, IPHEAD, IP
+  exam or relief: DUTIES, DUTY
+  form class: FORMCLASS, FORMTEACHEROF
+
+Student list:
+  code (made by the app when there is none): STUDENTID, STUDENTCODE
+  name*: STUDENTNAME, NAME, FULLNAME, NAMEOFSTUDENT
+  class*: CLASS, FORMCLASS, REGCLASS, REGISTRATIONCLASS
+  index number: INDEX, INDEXNO, INDEXNUMBER, REGISTERNO, REGNO, CLASSINDEX
+  form teacher: FT1NAME, FT1, FORMTEACHER, FORMTEACHER1
+  form teacher, email: FT1EMAIL
+  second form teacher: FT2NAME, FT2, FORMTEACHER2, COFORMTEACHER
+  second form teacher, email: FT2EMAIL
+
+Timetable:
+  teacher*: TEACHER, TEACHERNAME, NAME
+  teacher, email: TEACHEREMAIL, EMAIL
+  Odd or Even*: WEEK
+  Mon to Fri*: DAY
+  start*: START, STARTTIME
+  end*: END, ENDTIME
+  lesson or school (assembly and the like): KIND
+  subject code, more than one with ; between*: SUBJECTCODE
+  level, 1 to 5*: SECLEVEL, LEVEL
+  A, B or A;B*: TG, TEACHINGGROUPAB
+  G1, G2 or G3 when known: GLEVEL
+  class, when the lesson is for one class: FORMCLASS
+
+Subject names in the headings of a School Cockpit list, and the code each one gives:
+  EL (English Language): EL, ENGLISH, ENGLISHLANGUAGE
+  CL (Chinese Language): CL, CHINESE, CHINESELANGUAGE
+  ML (Malay Language): ML, MALAY, MALAYLANGUAGE
+  TL (Tamil Language): TL, TAMIL, TAMILLANGUAGE
+  HC (Higher Chinese Language): HCL, HIGHERCHINESE, HIGHERCHINESELANGUAGE
+  HM (Higher Malay Language): HML, HIGHERMALAY, HIGHERMALAYLANGUAGE
+  HT (Higher Tamil Language): HTL, HIGHERTAMIL, HIGHERTAMILLANGUAGE
+  HI (Hindi): HINDI
+  PU (Punjabi): PUNJABI
+  BU (Burmese): BURMESE
+  TH (Thai): THAI
+  JP (Japanese): JAPANESE
+  AB (Arabic): ARABIC, ARABICL3
+  FR (French): FRENCH
+  MA (Mathematics): MATHS, MATH, MATHEMATICS
+  AM (Additional Mathematics): AMATHS, AMATH, ADDITIONALMATHEMATICS
+  PB (Biology): BIO, BIOLOGY
+  PC (Chemistry): CHEM, CHEMISTRY
+  PP (Physics): PHY, PHYSICS
+  ST (Science): SCI, SCIENCE
+  SP;SC (Science (Physics) with Science (Chemistry)): SCIPC
+  SC;SB (Science (Chemistry) with Science (Biology)): SCICB
+  SP;SB (Science (Physics) with Science (Biology)): SCIPB
+  GE (Geography): GEOG, GEOGRAPHY, HUMGEOG
+  HE (History): HIST, HISTORY, HUMHIST
+  LI (Literature): LIT, LITERATURE, LITEL, HUMLITE
+  LT (Literature in Tamil): LITTL
+  SS;GE (Social Studies with Geography): HUMSSGEOG
+  SS;HE (Social Studies with History): HUMSSHIST
+  SS;LI (Social Studies with Literature): HUMSSLIT, HUMSSLITEL
+  HU (Humanities): SSHEMS
+  AR (Art): ART, CMNART, HIGHERART
+  MU (Music): MUSIC, CMNMUSIC
+  CB (Computing): COMPUTING
+  CA (Computer Applications): COMP
+  NF (Nutrition and Food Science): NFS
+  FC (Food and Consumer Education): FCE, CMNFCE
+  PO (Principles of Accounts): POA
+  DT (Design and Technology): DT, CMNDT
+  PE (Physical Education): PE</textarea></details><h3>Then check</h3><p class="mute">Use the made up Excel file here, in the app itself.</p><ul class="checks"><li><label><input type="checkbox" data-tick="3.0"><span><b>Choose the made up Excel file again. It now also reads the sheet School Staff List.</b> <em>As Ms Ivy</em><br>You should see: 105 people and 233 roles, with no question to answer</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Ivy, I did this: Choose the made up Excel file again. It now also reads the sheet School Staff List. I should see this: 105 people and 233 roles, with no question to answer. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="3.1"><span><b>Look at the table of posts.</b> <em>As Ms Ivy</em><br>You should see: HOD/Math is Mr Heron. P is Mdm Pebble</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Ivy, I did this: Look at the table of posts. I should see this: HOD/Math is Mr Heron. P is Mdm Pebble. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="3.2"><span><b>Look at School Cockpit Sec 1.</b> <em>As Ms Ivy</em><br>You should see: 90 students in 9 classes, 968 subjects (330 at G3, 248 at G2, 30 at G1)</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Ivy, I did this: Look at School Cockpit Sec 1. I should see this: 90 students in 9 classes, 968 subjects (330 at G3, 248 at G2, 30 at G1). I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="3.3"><span><b>Look at School Cockpit Sec 4.</b> <em>As Ms Ivy</em><br>You should see: 70 students in 7 classes, 547 subjects (253 at G3, 217 at G2, 7 at G1)</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Ivy, I did this: Look at School Cockpit Sec 4. I should see this: 70 students in 7 classes, 547 subjects (253 at G3, 217 at G2, 7 at G1). I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="3.4"><span><b>Look for marks. The two Cockpit sheets have made up marks in them.</b> <em>As Ms Ivy</em><br>You should see: No mark appears anywhere. The app says how many columns it left out</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Ivy, I did this: Look for marks. The two Cockpit sheets have made up marks in them. I should see this: No mark appears anywhere. The app says how many columns it left out. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="3.5"><span><b>In a copy of the Excel file, change the heading CMNART-NIL(-) to Robotics-NIL(-), and choose that file.</b><br>You should see: The app asks what Robotics is, and does not save until you answer</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: In a copy of the Excel file, change the heading CMNART-NIL(-) to Robotics-NIL(-), and choose that file. I should see this: The app asks what Robotics is, and does not save until you answer. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="4"><summary><span class="num">4</span><span><b>People</b><span>Find anyone, see teams, free time and the Org Chart.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="4">Copy Step 4</button><details class="see"><summary>See the text</summary><textarea readonly id="t4" aria-label="Text of Step 4">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Now add People, with five tabs: Students, Teachers, Teams, Free Time and Org Chart. Also add a page for one student, one class and one teacher, the search box, and the bar with Home, People, Calendar, Exams and Forms. For now, Home, Calendar, Exams and Forms can say &quot;Coming next&quot;.
+
+1. Follow the rules below word for word, most of all &quot;Where is this person?&quot; and &quot;Certainty&quot;. When the data cannot tell, the page says so.
+2. Teams shows committees, CCA, emergency teams, school events and exchange programmes from the table roles, with the IC first.
+3. The late record goes only to the form teachers of that class, the General Office and leaders. The server checks this and sends nothing to anyone else.
+4. Use the shared tables only.
+
+RULES THAT MUST NOT CHANGE
+
+**Dates.** A day has no school when it is a weekend, a public holiday or a school holiday. A Home Based Learning day has lessons, at home. Outside the terms there are no lessons.
+
+**Where is this person?** Take the first that is true: no school today; absent; seen out at the gate; waiting to leave early; out on an approved event; in a lesson; between lessons.
+
+**Certainty.** The subject combination says what a student takes. It does not say which teacher's group they are in. If `group_members` has the group, the answer is certain. If not, and only one group could fit, it is certain. If two or more could fit, show them all and say so. **Never show a guess as a fact.**
+
+**Free** means free of lessons and approved events, inside the school day. Meetings, duties and relief are not in the data yet, and the page says so.
+
+**Late** counts restart each term. A cancelled record does not count. If no records are loaded, say that; do not show 0.
+
+**Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief.
+
+PAGES AND MOVING ABOUT
+
+- Five places, always in the same bar: **Home, People, Calendar, Exams, Forms**. On a laptop the bar is in the header. On a phone it is fixed at the bottom. Settings is at the top right.
+- From any page, any place is one tap. No page is a dead end, and no module opens in another tab.
+- **Home** has the lesson now and next, Your Brief (Today or This Week) and four tiles: People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing, such as &quot;9 of 14 free now in Humanities&quot;. Other tiles are switched on in Settings.
+- **People** has tabs: Students, Teachers, Teams, Free Time, Org Chart. **Calendar** has Dates and Events.
+- One search box on every page. It takes names in any order, a class, a class and index number (2A1 5), and questions.
+- Phones first: nothing runs off the side, tables turn into short blocks, and buttons are at least 40 pixels high.
+- Look: navy `#000C53`, yellow `#FFE200`, white; Georgia for headings and Calibri for text, from the device, not from a font service; a space at the top left where the school crest will go later, and &quot;Non Vi Sed Arte&quot; in the footer. Plain words, no jargon, no dashes in the text.</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="4.0"><span><b>Search for Ms Garnet.</b> <em>As Mrs Amber</em><br>You should see: Now teaching Geography or History, Sec 3 TG B, until 10.15am</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Search for Ms Garnet. I should see this: Now teaching Geography or History, Sec 3 TG B, until 10.15am. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.1"><span><b>Search for Glen Orchid, 2A1.</b> <em>As Mrs Amber</em><br>You should see: In English Language G3, until 10.15am, with Ms Birch</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Search for Glen Orchid, 2A1. I should see this: In English Language G3, until 10.15am, with Ms Birch. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.2"><span><b>Search for Osprey Meadow, 4B1.</b> <em>As Mrs Amber</em><br>You should see: In Chinese Language G3, until 10.50am, with Ms Aspen</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Search for Osprey Meadow, 4B1. I should see this: In Chinese Language G3, until 10.50am, with Ms Aspen. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.3"><span><b>Search for Ivy Spruce, 3B4.</b> <em>As Mrs Amber</em><br>You should see: The app says that it is not certain. Social Studies, with Mdm Wren or Mr Indigo</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Search for Ivy Spruce, 3B4. I should see this: The app says that it is not certain. Social Studies, with Mdm Wren or Mr Indigo. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.4"><span><b>People, Teachers: which Mathematics teachers are free on Wed 13 Jan at 2pm?</b> <em>As Mrs Amber</em><br>You should see: 12 teachers: Mdm Marsh, Mr Thyme, Mr Heron, Ms Willow, Mrs Vale, Mdm Hazel, Mr Flint, Mr Alder, Mrs Glade, Mrs Dale, Mr Robin, Mr Meadow</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: People, Teachers: which Mathematics teachers are free on Wed 13 Jan at 2pm? I should see this: 12 teachers: Mdm Marsh, Mr Thyme, Mr Heron, Ms Willow, Mrs Vale, Mdm Hazel, Mr Flint, Mr Alder, Mrs Glade, Mrs Dale, Mr Robin, Mr Meadow. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.5"><span><b>People, Free Time: when are Mr Raven, Mrs Amber and Mdm Cedar all free on Wed 13 Jan?</b> <em>As Mrs Amber</em><br>You should see: 9.40am to 10.15am</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: People, Free Time: when are Mr Raven, Mrs Amber and Mdm Cedar all free on Wed 13 Jan? I should see this: 9.40am to 10.15am. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.6"><span><b>People, Teams: who leads the Headcount Team, and how many are in it?</b> <em>As Mrs Amber</em><br>You should see: Mrs Plum. 34 people</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: People, Teams: who leads the Headcount Team, and how many are in it? I should see this: Mrs Plum. 34 people. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.7"><span><b>People, Org Chart: how many are in the tree under the Principal, counting the Principal?</b> <em>As Mrs Amber</em><br>You should see: 88. Another 15 have no reporting officer, and are listed apart</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: People, Org Chart: how many are in the tree under the Principal, counting the Principal? I should see this: 88. Another 15 have no reporting officer, and are listed apart. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.8"><span><b>Open the page of Sage River, 1B4. How often late this term?</b> <em>As Mr Pine</em><br>You should see: 1. This person is the form teacher</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Pine, I did this: Open the page of Sage River, 1B4. How often late this term? I should see this: 1. This person is the form teacher. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="4.9"><span><b>Open the same page.</b> <em>As Mrs Amber</em><br>You should see: No late record at all. This person is not the form teacher</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Open the same page. I should see this: No late record at all. This person is not the form teacher. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="5"><summary><span class="num">5</span><span><b>Home and Calendar</b><span>What each person sees first.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="5">Copy Step 5</button><details class="see"><summary>See the text</summary><textarea readonly id="t5" aria-label="Text of Step 5">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Now build Home, My Day, Calendar (tabs: Dates and Events), Forms and Links, and Settings. Keep the bar and the look the same as on the People pages.
+
+1. Home shows a greeting with the person's roles, the lesson now and the next one, Your Brief (Today or This Week), and four tiles: People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing.
+2. Your Brief is put together from the timetable, the person's own event tasks with their due dates, the school calendar and the table brief_items. Today is at most four lines. Show a person only the lines for them: for all staff, for their role, or for a level that they teach. If the app cannot tell whom a line is for, show it.
+3. My Day shows five school days of lessons, the form class, what is coming, and the person's roles.
+4. For each event, show who goes, the lessons missed, the teachers to tell, and the lessons that need relief. An event changes where a person is shown to be only when it is approved.
+5. If a table is empty, say so in plain words. Never show 0 when there is no record.
+
+WHAT IS INSIDE, AND WHAT IS OUTSIDE
+
+| Inside: uses staff or student data | Outside: a link only |
+| --- | --- |
+| Home, My Day, People, Teams, Org Chart, Calendar, Events, Exam Admin, search, School Data | Beatty for Parents and Paths, for parents and students, on GitHub |
+| Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | AOR Form and Bus Booking on FormSG; Framework Builder; MOE Circulars |
+
+An outside link opens in a new tab. **Nothing is added to its address**: no name, email or code. Outside links are rows in the table `links`.</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="5.0"><span><b>Open Home. The strip says Tue 12 Jan, 10.05am.</b> <em>As Ms Garnet</em><br>You should see: Greeted by name, with HOD/Humanities. Form Teacher of 2A1. IP Head, Humanities. Lessons today: 9.40am Geography or History; 10.50am Social Studies</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Open Home. The strip says Tue 12 Jan, 10.05am. I should see this: Greeted by name, with HOD/Humanities. Form Teacher of 2A1. IP Head, Humanities. Lessons today: 9.40am Geography or History; 10.50am Social Studies. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="5.1"><span><b>Change the date to Wed 27 Jan.</b> <em>As Ms Garnet</em><br>You should see: A Home Based Learning day. Lessons are at home</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Change the date to Wed 27 Jan. I should see this: A Home Based Learning day. Lessons are at home. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="5.2"><span><b>Change the date to Mon 8 Feb.</b> <em>As Ms Garnet</em><br>You should see: No school: Chinese New Year (public holiday)</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Change the date to Mon 8 Feb. I should see this: No school: Chinese New Year (public holiday). I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="5.3"><span><b>Go back to Tue 12 Jan. Which week is it?</b> <em>As Ms Garnet</em><br>You should see: Term 1 Week 2, Even</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Go back to Tue 12 Jan. Which week is it? I should see this: Term 1 Week 2, Even. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="5.4"><span><b>Calendar, Events: open Learning Journey to the Science Centre.</b> <em>As Ms Garnet</em><br>You should see: 20 students go. 25 lessons are missed. 5 lessons need relief</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Calendar, Events: open Learning Journey to the Science Centre. I should see this: 20 students go. 25 lessons are missed. 5 lessons need relief. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="5.5"><span><b>Open the app on your phone. From any page, go to each of the five places.</b> <em>As Ms Garnet</em><br>You should see: One tap each. The bar is at the bottom</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Open the app on your phone. From any page, go to each of the five places. I should see this: One tap each. The bar is at the bottom. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="6"><summary><span class="num">6</span><span><b>Exam Admin</b><span>Booking assessments with the clash rules. It uses the same tables.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="6">Copy Step 6</button><details class="see"><summary>See the text</summary><textarea readonly id="t6" aria-label="Text of Step 6">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Now build Exams, inside this app and on the same tables.
+
+1. It has no list of its own. Lessons come from lessons and groups, dates from weeks and events, who takes what from student_subjects, and who may book from staff.
+2. Put all the clash rules in one place on the server. The page, the suggestions and the final check use the same rules.
+3. When a booking is saved, check it again against the latest bookings, in one transaction.
+4. A booking then shows in Calendar, in My Day of the teachers whose lessons it uses, on the page of each student who sits it, and on Home. Nothing is copied to make this happen.
+5. An IP Head sees under My Subjects only the subjects they lead. Other teachers see Plan and Share only.
+6. Every change can be undone for a short time, and is written in the table changes.
+
+EXAM ADMIN
+
+For exam admins first, then IP Heads. Tabs: My Subjects (IP Heads), Plan, Book, To Engage and Rules (exam admin), Share.
+
+**What a booking is.** One row in `assessments`: level, subject, term, kind. Then one row in `assessment_sittings` for each time it is sat, and one in `assessment_papers` for each of G3, G2 and G1: minutes, marks, topics.
+
+**The limits for each student** (each can be changed in Rules):
+
+| Rule | Usual |
+| --- | --- |
+| Assessments in a day | 2 |
+| Assessments in a week | 4 |
+| Never, even with an exception | more than 3 in a day or 5 in a week |
+| Students over the limit before a slot is refused | more than 5 in that level |
+| Weeks | Term 1: 4 to 9. Term 2: 2 to 9. Term 3: 1 to 9. Term 4: none |
+| Sec 4 and 5 | No WA3: they sit the preliminary examination |
+| Next to a public holiday | No assessment on the school day before or after |
+
+- All levels of a Teaching Group sit a paper together, in a lesson of that subject. If the timetable never puts G3 and G2 in class together, each level gets its own sitting.
+- TG A and TG B sit in the same week, and as close together as possible.
+- The lesson must be as long as the longest paper.
+- Combined Science and Combined Humanities count as one subject each. An oral counts. A performance task does not count.
+- Which lessons count as which subject: any Mother Tongue is `MT` and any Higher Mother Tongue is `HMT`. Science (`ST`) and the parts of Combined Science (`SP`, `SB`, `SC`) are `SCI`; pure Chemistry, Physics and Biology are `CHEM`, `PHY` and `BIO`. In Sec 3 to 5, Social Studies with its elective is `HUM`, Combined Humanities. Geography, History and Literature on their own are `GEO`, `HIST` and `LIT`; `HU` is G1 Humanities. Art, Design and Technology, Food and Consumer Education and Music are not booked in Sec 1 and 2. PE and other lessons are never booked.
+- An oral with two written papers in a day is allowed, with a flag, when there is no other choice.
+- Closed days: Home Based Learning days, days marked `closed`, and a timetable swap day until the exam admin says which day it follows. Days marked `avoid` are open but come last.
+
+**What the person sees.** For each week, the app works out every possible slot, best first: nobody over; then no day marked `avoid`; then TG A and TG B close together; then the fewest students over. It suggests one.
+
+- Nobody goes over: it can be booked.
+- 1 to 5 students go over: it can be booked, and the app lists how many students to engage. Only the exam admin sees who they are.
+- More than 5: refused. A window says why, what it clashes with, and which slots would work. The IP Head may send a request with a reason. The exam admin allows or declines it.
+
+**Two people at once.** When a booking is saved, the server checks the rules again against the latest bookings, in one transaction. If someone else took the room in between, it is refused with the reason.
+
+**Share.** A card for each level, class and G level, and one for each student with only their own subjects. Print or PDF, a calendar file, a message for parents, and a mail merge file for the exam admin only. Only confirmed bookings go out.</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="6.0"><span><b>Exams, My Subjects: which Sec 3 WA1 is not booked yet?</b> <em>As Mr Heron</em><br>You should see: Mathematics</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Exams, My Subjects: which Sec 3 WA1 is not booked yet? I should see this: Mathematics. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.1"><span><b>Book Sec 3 Mathematics WA1, 60 minutes. Choose Week 4. What does the app suggest?</b> <em>As Mr Heron</em><br>You should see: TG A Thu 28 Jan 12.00pm, TG B Thu 28 Jan 10.15am. No student goes over</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Book Sec 3 Mathematics WA1, 60 minutes. Choose Week 4. What does the app suggest? I should see this: TG A Thu 28 Jan 12.00pm, TG B Thu 28 Jan 10.15am. No student goes over. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.2"><span><b>Book Sec 3 Mathematics WA1, 60 minutes. Choose Week 7. What does the app suggest?</b> <em>As Mr Heron</em><br>You should see: TG A Tue 16 Feb 12.00pm, TG B Tue 16 Feb 1.10pm. No student goes over</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Book Sec 3 Mathematics WA1, 60 minutes. Choose Week 7. What does the app suggest? I should see this: TG A Tue 16 Feb 12.00pm, TG B Tue 16 Feb 1.10pm. No student goes over. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.3"><span><b>Choose Week 6.</b> <em>As Mr Heron</em><br>You should see: No open day: Chinese New Year, the day next to it, and a timetable swap</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Choose Week 6. I should see this: No open day: Chinese New Year, the day next to it, and a timetable swap. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.4"><span><b>Choose TG A Thu 18 Feb 10.50am, TG B Mon 15 Feb 9.05am by hand.</b> <em>As Mr Heron</em><br>You should see: Refused: 22 students would go over, and the limit is 5. It clashes with English Language, Design and Technology, Art. The app shows slots that work, and lets you ask for an exception</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Choose TG A Thu 18 Feb 10.50am, TG B Mon 15 Feb 9.05am by hand. I should see this: Refused: 22 students would go over, and the limit is 5. It clashes with English Language, Design and Technology, Art. The app shows slots that work, and lets you ask for an exception. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.5"><span><b>Book the slot suggested for Week 4. Then open Calendar.</b> <em>As Mr Heron</em><br>You should see: The booking is there. You did not type it twice</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mr Heron, I did this: Book the slot suggested for Week 4. Then open Calendar. I should see this: The booking is there. You did not type it twice. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.6"><span><b>Open the page of Lichen Fig, 3A1. Which Term 1 assessments are listed?</b> <em>As Mrs Amber</em><br>You should see: Mother Tongue Mon 25 Jan; Combined Humanities Thu 28 Jan; Chemistry Mon 1 Feb; English Language Mon 15 Feb; Physics Mon 22 Feb; and Mathematics, which you just booked</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Open the page of Lichen Fig, 3A1. Which Term 1 assessments are listed? I should see this: Mother Tongue Mon 25 Jan; Combined Humanities Thu 28 Jan; Chemistry Mon 1 Feb; English Language Mon 15 Feb; Physics Mon 22 Feb; and Mathematics, which you just booked. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.7"><span><b>Open Exams.</b> <em>As Mrs Amber</em><br>You should see: Plan and Share only. No Book</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Open Exams. I should see this: Plan and Share only. No Book. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="6.8"><span><b>Open Exams.</b> <em>As Mrs Heath</em><br>You should see: Plan, Book, To Engage, Share and Rules</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Heath, I did this: Open Exams. I should see this: Plan, Book, To Engage, Share and Rules. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="7"><summary><span class="num">7</span><span><b>Questions, and AI</b><span>Ask in plain words. AI only where it is needed.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="7">Copy Step 7</button><details class="see"><summary>See the text</summary><textarea readonly id="t7" aria-label="Text of Step 7">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Let the search box take questions.
+
+1. First, with fixed rules and no AI: who is free, where someone is, who teaches a class, who the form teachers are, what is due, what is on, when something is, who is in charge of a team, who I report to, and my roles.
+2. Then stop and tell me in simple words: is there an AI model that this app may use? Which one, where does it run, and does any data leave Spaceship?
+3. If there is one and no data leaves, use the lightest model that works, only to turn a question that the rules do not understand into one of the lookups above. Replace names, emails and numbers before the question goes to the model. The app then finds the answer itself, with the same access rules.
+4. If there is none, or if data would leave, stop after point 1. The app must work fully without AI.
+
+AI: HOW MUCH, AND WHERE
+
+Choose the smallest model that passes the test for the job. Most of the app needs none.
+
+| Job | AI | What goes in | What never goes in | It passes when |
+| --- | --- | --- | --- | --- |
+| Finding people, times and free slots; reading X marks and totals; clash rules; who may see what | **None.** Fixed rules | | | The checks give the right answer every time |
+| Understanding a typed question | Light | The question, with names, emails and numbers replaced by &quot;person 1&quot; | Any table, any real name | It picks the right lookup. The app then finds the answer by itself, so the AI cannot invent one |
+| Suggesting what a new heading means | Light | The heading only | The rows under it | A person confirms before it is used |
+| Shortening the weekly brief; drafting a message to parents or a risk assessment | Stronger | The text to shorten, or the facts of the event | Student names; medical or discipline details | A person reads and approves it. Dates, times and places are unchanged |
+
+- **Spaceship: before you build any of these, say which model will be used, where it runs, and whether any data leaves Spaceship.** The guide does not say that an app can call a model of Spaceship's own.
+- If data would leave, use only the masked question and the heading. Do not use the brief, which is confidential.
+- If no model is available, leave AI out. The app answers the common questions with fixed rules, and must work fully without AI.
+- An AI never books, approves, sends, saves or decides who may see something.</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="7.0"><span><b>Type: who do I report to</b> <em>As Ms Garnet</em><br>You should see: RO Ms Linden, CO Ms Ginger</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Type: who do I report to I should see this: RO Ms Linden, CO Ms Ginger. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="7.1"><span><b>Type: who is free now</b> <em>As Ms Garnet</em><br>You should see: A list of teachers with no lesson at 10.05am</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Type: who is free now I should see this: A list of teachers with no lesson at 10.05am. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="7.2"><span><b>Type: who teaches 2A1 maths</b> <em>As Ms Garnet</em><br>You should see: Mr Heron, Mr Alder, Mdm Marsh, Mdm Moss, Mr Flint</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Type: who teaches 2A1 maths I should see this: Mr Heron, Mr Alder, Mdm Marsh, Mdm Moss, Mr Flint. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="7.3"><span><b>Type: when is chinese new year</b> <em>As Ms Garnet</em><br>You should see: Sat 6 Feb and Sun 7 Feb, with Mon 8 Feb a holiday</span></label><button type="button" class="fix" data-fix="This is not right yet. As Ms Garnet, I did this: Type: when is chinese new year I should see this: Sat 6 Feb and Sun 7 Feb, with Mon 8 Feb a holiday. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="7.4"><span><b>Type: how many times was Sage River late</b> <em>As Mrs Amber</em><br>You should see: Not allowed for this person</span></label><button type="button" class="fix" data-fix="This is not right yet. As Mrs Amber, I did this: Type: how many times was Sage River late I should see this: Not allowed for this person. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="8"><summary><span class="num">8</span><span><b>Safety check</b><span>Before any real name goes in.</span></span></summary><div class="in"><button type="button" class="copy" data-copy="8">Copy Step 8</button><details class="see"><summary>See the text</summary><textarea readonly id="t8" aria-label="Text of Step 8">This is for an internal app for Beatty Secondary School, called Admin One-Stop. All people in the examples are made up.
+
+Now check the whole app before real data goes in. Show me the result of each point in simple words.
+
+1. For each data request in the app, list who may call it and how the server checks that. Try each one as a person who is not allowed. Nothing must come back.
+2. Try two bookings of the same slot at the same moment. Only one may be accepted.
+3. List every outside service that the app contacts. There must be none.
+4. Then remove the yellow strip and all the made up people, and keep the school dates, subjects, weeks and links.
+
+CARE WITH DATA
+
+- Spaceship takes data up to Restricted / Sensitive Normal. **The Principal confirms the classification of the real lists before they are loaded.**
+- **No real list ever goes into the build chat.** Build with made up people. Real lists go in only through the School Data page of the finished app, after the final checks pass.
+- Before a Cockpit file is loaded, delete the marks columns. The app drops them, but it is safer that they never arrive.
+- Emergency roles are for staff only. Assembly points, lockdown steps and the emergency plan do not go in.
+- No outside service may receive staff or student data: no outside fonts, analytics, maps or email service. Check with the Security report under the Testing tab.
+- Late and early leaving records: keep who looked at them, as well as who changed them.</textarea></details><h3>Then check</h3><ul class="checks"><li><label><input type="checkbox" data-tick="8.0"><span><b>Before Spaceship removes the made up people: ask a colleague to open the app and book the same slot as you, at the same moment.</b><br>You should see: One booking is accepted. The other person is told why not</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: Before Spaceship removes the made up people: ask a colleague to open the app and book the same slot as you, at the same moment. I should see this: One booking is accepted. The other person is told why not. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="8.1"><span><b>In Spaceship, open the Testing tab and press Generate my security report.</b><br>You should see: No outside service is listed</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: In Spaceship, open the Testing tab and press Generate my security report. I should see this: No outside service is listed. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li><li><label><input type="checkbox" data-tick="8.2"><span><b>Look for the yellow strip and the made up people.</b><br>You should see: Both are gone. School dates and subjects are still there</span></label><button type="button" class="fix" data-fix="This is not right yet. I did this: Look for the yellow strip and the made up people. I should see this: Both are gone. School dates and subjects are still there. I see something else. Find the cause, fix only this, and tell me in simple words what was wrong.">Not right</button></li></ul></div></details>
+<details class="step" data-step="9"><summary><span class="num">9</span><span><b>Your real lists</b><span>This step has no text to copy. You do it inside the finished app.</span></span></summary><div class="in"><ol><li>Publish the app to a few testers first.</li><li>In the app, open School Data and choose your real Excel file, BTY 2027 Admin One-Stop. Check that the Org Chart has you at the top, and that each tester sees the right roles.</li><li>Take the marks columns out of each School Cockpit file. Then choose the files in the same place.</li><li>Ask three teachers to compare their day in the app with their own timetable.</li></ol><p class="stop">Never paste a real name, list or the weekly brief into Spaceship's chat.</p></div></details>
+<section class="box" style="margin-top:26px"><h2>If you are stuck</h2><ul><li>Spaceship says that the text is too long: tell Claude, who will split that step.</li><li>The app refuses the Excel file: open the file, copy one sheet, and paste it into the box on School Data.</li><li>Anything else: send Claude what Spaceship said, or a picture of it. Use made up people only.</li></ul></section>
+</main>
+<script>
+const KEY='aos.spaceship',get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}},T=get(),keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(T))}catch{}};
+const old=async s=>{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok};
+const copy=async s=>{try{await navigator.clipboard.writeText(s);return true}catch{try{return await old(s)}catch{return false}}};
+const mark=()=>document.querySelectorAll('.step').forEach(d=>{const b=[...d.querySelectorAll('[data-tick]')];d.classList.toggle('done',b.length>0&&b.every(x=>x.checked))});
+document.querySelectorAll('[data-tick]').forEach(b=>{b.checked=!!T[b.dataset.tick];b.onchange=()=>{T[b.dataset.tick]=b.checked;keep();mark()}});mark();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy],[data-fix]');if(!b)return;const box=b.dataset.copy&&document.getElementById('t'+b.dataset.copy),was=b.dataset.was??=b.textContent,ok=await copy(box?box.value:b.dataset.fix);if(ok){b.textContent=box?'Copied. Now paste it into Spaceship':'Copied';b.classList.add('ok')}else if(box){box.closest('details').open=true;box.focus();box.select();b.textContent='Press Ctrl and C to copy'}setTimeout(()=>{b.textContent=was;b.classList.remove('ok')},4000)});
+</script></body></html>
