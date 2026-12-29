@@ -69,6 +69,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - Its chat takes no files, but it can read public links. It copies tested files well, so give it files and not descriptions.
 - Sign in is an email address ending in .gov.sg and a one time code. The app is told the email address and nothing else.
 - The Preview runs under a longer address, behind another server. Addresses that start at the root of the site fail there, and so may a check that compares the page's address with the server's own name.
+- The Preview refuses a request of about 100 KB (answer 413) before it reaches the app, so the server never sees it. A load travels zipped and in pieces of 60 KB, and in smaller ones if those are refused. The store keeps the pieces until the last one is in.
 - The database is DynamoDB: 400 KB in one record, 4 MB in one save. The store keeps each table as compressed text, in parts when it is long.
 - Two server settings must also be set on the published app: `DESK_OWNERS`, who may load the first list, and `DESK_TEST`, true only while it is tried.
 

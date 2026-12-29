@@ -57,6 +57,9 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Could the app know who I am? | Yes. Spaceship sends a code to your .gov.sg email. You type it in. No password. We tested it |
 | btyss.moe.edu.sg email is not accepted on Spaceship | Use schools.gov.sg. A few staff still need theirs added |
 | Cannot send files to Spaceship's chat | Spaceship can read web links. So we gave it the link to the test version |
+| On Spaceship, the page opened but the lists did not | Spaceship took our own page for another website. It now knows its own page |
+| On Spaceship, the Excel file was read but not saved | The door was too small for the parcel. We now squeeze it and send it in small pieces |
+| Something failed and nobody could see why | The page now says why, next to the button |
 | Instructions were too long, with too many files | One small step at a time |
 
 ## Who sees what
@@ -68,7 +71,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **General Office:** loads the lists, and sees late records.
 - **School leaders:** all of the above.
 
-The test version shows this on the screen only. On Spaceship, the server must check it as well. That is not built yet, so **no real lists go in before then**.
+The test version shows this on the screen only. On Spaceship, the server checks it as well. That part is built, and we are testing it with made up people. **No real lists go in before we have checked it**.
 
 ## What it does not do
 
@@ -78,8 +81,7 @@ The test version shows this on the screen only. On Spaceship, the server must ch
 
 ## Not done yet
 
-- Spaceship's copy of the app, and our check of it.
-- The lock on who sees what, on Spaceship.
+- Our check of Spaceship's copy: shared lists, and the lock on who sees what.
 - Real student lists. The General Office loads them, in the finished app only.
 - To decide: does Admin One-Stop stay on its own, or go inside CoCher? Spaceship apps cannot share lists. One app means one set of lists.
 - Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory, MOE Circulars.

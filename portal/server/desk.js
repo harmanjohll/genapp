@@ -5,7 +5,7 @@
      const { status, body } = await desk(email, request);        email comes from the sign in, never from the page
 
    S       the "tables" part of data/structure.json
-   store   where the tables are kept: version(), load(), save(). See memory.js for what each one does
+   store   where the tables are kept: version(), load(), save(), hold(), held(). See memory.js for what each one does
    seed    the lists that are the same for everyone before anything is loaded: subjects, weeks, events, choices, links
    owners  emails that may load the first list, and may try the app as any made up person
    test    true while the app is being tried. It has no effect once a real person is in the staff list */
@@ -122,8 +122,14 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
   };
   return async function desk(email, request) {
     try {
-      let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (!Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
-      if (q.do === 'save' && q.z !== undefined) { const k = await current(); if (!loads(whois(k, email, q))) no('Only the General Office and leaders load lists.'); q = { ...q, ops: await unzip(q.z), z: undefined }; }
+      let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (q.do !== 'part' && !Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
+      if (q.do === 'part' || q.do === 'save' && (q.z !== undefined || q.parts !== undefined)) {
+        const k = await current(), p = whois(k, email, q), { id, n, of, text } = q.parts ?? {}, whole = i => Number.isInteger(i) && i >= 0 && i <= 1000; if (!loads(p)) no('Only the General Office and leaders load lists.');
+        if (q.z === undefined && !/^[\w-]{8,40}$/.test(id)) no('This change could not be read.', 400); const name = `${p.mail}/${id}`; // a person can only ever join their own pieces
+        if (q.do === 'part') { if (!whole(n) || typeof text !== 'string' || !text || text.length > 200000) no('This change could not be read.', 400); await store.hold(name, n, text); return { status: 200, body: { state: state(k, p) } }; }
+        if (q.z === undefined) { const all = await store.held(name); if (!whole(of) || !all.length || all.length !== of) no('Part of this load did not arrive. Nothing was saved. Please try again.', 409); q = { ...q, z: all.join('') }; }
+        q = { ...q, ops: await unzip(q.z), z: undefined, parts: undefined };
+      }
       for (let tries = 0; ; tries++) {
         let k = await current(), p = whois(k, email, q);
         if (!DO[q.do]) return { status: 200, body: { state: state(k, p), ...(q.do === 'read' && { tables: read(k, p, q.tables) }) } };
