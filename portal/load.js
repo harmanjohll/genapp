@@ -22,7 +22,7 @@ const rolesIn = (c, r) => tidy(r[c.col]).split(/;|,\s*(?=NX\d)/).map(tidy).filte
 });
 /* A reporting officer may be written as a post, such as HOD/Math, P or VP Tan */
 const postKey = s => key(String(s).replace(/\(Ag\)/ig, '').replace(/\bSM\b/g, 'Student Management').replace(/^SSD$/, 'School Staff Developer').replace(/^P$/, 'Principal'));
-const GOV = /@([\w-]+\.)*(gov\.sg|moe\.edu\.sg)$/;
+export const GOV = /@([\w-]+\.)*(gov\.sg|moe\.edu\.sg)$/;
 const SUPPORT = /\b(SENO|SWO|SC|SSC|ECGC)\b|counsellor|allied educator|social worker/i;
 const OFFICE = /\boffice\b|\bclerk|\boperations\b|(corporate|management) support|^admin(istration)?$|\badmin(istrat\w+)? (officer|executive|manager|assistant)/i;
 const TONGUE = new Set(['CL', 'ML', 'TL', 'HC', 'HM', 'HT']);
@@ -79,7 +79,11 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
     }
     if (change.length) out.ops.push({ table, put: change });
   };
-  const active = rows => rows.filter(r => !r.active_to || r.active_to >= today), yesterday = addDays(today, -1);
+  const active = rows => rows.filter(r => !r.active_to || r.active_to >= today), yesterday = addDays(today, -1), LEFT = 'left', ends = old => old?.active_to >= today ? old.active_to : ''; // a last day still to come stays
+  /* Someone marked as left who is in a new list: perhaps they are back, perhaps the list is older than the change. So it is asked */
+  const returning = (rows, kind) => { const k = kind === 'staff' ? 'staff_id' : 'student_id', was = rows.filter(r => r.active_to && r.active_to < today), names = by(was, r => flat(r.name)); return (id, email, name, cls) => {
+    const p = was.find(r => r[k] === id) ?? (email && was.find(r => [r.email, ...(r.login_email ?? '').split(';')].includes(email))) ?? (x => x?.length === 1 && !(email && x[0].email) && !(cls && x[0].class_id !== cls) ? x[0] : undefined)(names.get(flat(name))); if (!p) return undefined;
+    return ask('back', p[k], `${p.name} left on ${p.active_to.split('-').reverse().map(Number).join('/')}, but is in this list. Are they back?`, [['no', 'No, they have left'], ['yes', 'Yes, they are back']], 'no') === 'yes' ? p : LEFT; }; };
   const missing = (rows, noun, name) => { // people who were here, and are not in the new list
     if (!rows.length) return []; const v = ask('missing', noun, `${rows.length} ${noun}${rows.length > 1 ? 's' : ''} already here ${rows.length > 1 ? 'are' : 'is'} not in this list: ${rows.slice(0, 6).map(name).join(', ')}${rows.length > 6 ? ` and ${rows.length - 6} more` : ''}`, [['keep', 'Keep them'], ['end', 'They have left']]);
     return v === 'end' ? rows.map(r => ({ ...r, active_to: r.active_from > yesterday ? r.active_from : yesterday })) : [];
@@ -115,27 +119,28 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
 
   if (kind === 'staff') {
     const list = active(T.staff), look = finder(list), mails = new Set(body.map(([r]) => cell(r, 'email').toLowerCase()).filter(Boolean)), used = new Set(T.staff.map(s => s.staff_id)), names = new Map(T.subjects.flatMap(s => [[key(s.subject_code), s.subject_code], [key(s.name), s.subject_code]])), code = v => names.get(key(v)) ?? KNOWN.get(key(v)), // a name alone is not enough when that person is in the file under their own address
-      find = (email, name) => { const p = look(email, name), own = p?.email.toLowerCase(); if (p) return email && own && own !== email && mails.has(own) ? undefined : p; const w = wordsOf(name, email), near = list.filter(s => !s.email && !s.login_email && s.type !== 'leader' && wordsOf(s.name).size > 1 && within(wordsOf(s.name), w)); return near.length === 1 ? near[0] : undefined; /* someone first met in the timetable, by a short name */ }, seen = new Set(), next = [], noType = [], odd = new Set(), form = new Map(), mine = [], deploy = roleColumns(rows[at]), badMail = [];
+      find = (email, name) => { const p = look(email, name), own = p?.email.toLowerCase(); if (p) return email && own && own !== email && mails.has(own) ? undefined : p; const w = wordsOf(name, email), near = list.filter(s => !s.email && !s.login_email && s.type !== 'leader' && wordsOf(s.name).size > 1 && within(wordsOf(s.name), w)); return near.length === 1 ? near[0] : undefined; /* someone first met in the timetable, by a short name */ }, seen = new Set(), next = [], first = !T.staff.some(s => s.email || s.login_email), back = returning(T.staff, 'staff'), noType = [], odd = new Set(), form = new Map(), mine = [], deploy = roleColumns(rows[at]), badMail = [];
     // an address on two lines belongs to the person whose name it holds. The other line keeps its person and loses the address
     const holders = new Map(), notTheirs = []; for (const [r, line] of body) for (const c of ['email', 'login', 'login2']) { const m = cell(r, c).toLowerCase(); if (m && cell(r, 'name')) holders.set(m, [...(holders.get(m) ?? []).filter(x => x.line !== line), { r, line, fit: [...wordsOf(cell(r, 'name'))].filter(x => wordsOf(m).has(x)).length }]); }
     for (const [m, who] of holders) if (who.length > 1) { const best = Math.max(...who.map(x => x.fit)), right = who.filter(x => x.fit === best); if (right.length > 1) continue; for (const x of who) if (x !== right[0]) { for (const c of ['email', 'login', 'login2']) if (cell(x.r, c).toLowerCase() === m) x.r[cols[c]] = ''; if (!notTheirs.some(n => n.line === x.line)) notTheirs.push({ line: x.line, name: cell(x.r, 'name'), of: cell(right[0].r, 'name') }); } }
     for (const x of notTheirs) out.notes.push(`Line ${x.line}: the address of ${x.name} belongs to ${x.of}, so it was left out. Please correct it in the file.`);
     for (const [r, line] of body) {
-      const name = cell(r, 'name'); if (!name) continue; const email = cell(r, 'email').toLowerCase(), id = cell(r, 'staff_id').toUpperCase(), old = list.find(s => s.staff_id === id) ?? find(email, name);
+      const name = cell(r, 'name'); if (!name) continue; const email = cell(r, 'email').toLowerCase(), id = cell(r, 'staff_id').toUpperCase(), old = list.find(s => s.staff_id === id) ?? find(email, name) ?? back(id, email, name); if (old === LEFT) continue;
       if (email && !fits('email', email)) { out.problems.push({ line, why: `“${email}” is not an email address` }); continue; }
       const staff_id = old?.staff_id ?? (fits('id', id) && !used.has(id) ? (used.add(id), id) : newCode('S', used)); if (seen.has(staff_id)) { out.problems.push({ line, why: `${name} is in the list twice` }); continue; } seen.add(staff_id);
       const post = cell(r, 'post') || cell(r, 'role') || old?.post || '', t = cell(r, 'type').toLowerCase(), type = fits('one of teacher, leader, office, support, relief', t) ? t : /principal/i.test(post) ? 'leader' : OFFICE.test(post) ? 'office' : SUPPORT.test(post) && !/^(HOD|SH)\b/.test(post) ? 'support' : /relief/i.test(cell(r, 'department')) ? 'relief' : old?.type || (noType.push(name), 'teacher');
       const subjects = [...new Set([cell(r, 's1'), cell(r, 's2')].flatMap(v => v.split(/[;,]/)).map(v => code(v)).filter(Boolean))].join(';');
-      const said = cell(r, 'duties'), duties = [/exam/i.test(said) && 'exam', /relief/i.test(said) && 'relief'].filter(Boolean).join(';'); if (said && !duties) odd.add(said);
+      const said = first ? cell(r, 'duties') : '', duties = ['master', 'data', 'exam', 'relief'].filter(d => new RegExp(d, 'i').test(said)).join(';'); if (said && !duties) odd.add(said);
       const where = cell(r, 'form'), part = where.match(/^S(?:EC)?\s*([1-5])\s*(AB|A|B)$/i); if (part) mine.push({ staff_id, kind: 'level', team: `Sec ${part[1]}${part[2].length > 1 ? '' : ` TG ${part[2].toUpperCase()}`}`, area: '', role: 'Member' });
       else if (!LEFT_OUT.test(where)) { const c = classFor(where); if (c && c !== '-') form.set(c, [...(form.get(c) ?? []), staff_id]); }
       for (const c of deploy) for (const x of rolesIn(c, r)) if (!mine.some(m => m.staff_id === staff_id && m.kind === x.kind && m.team === x.team)) mine.push({ staff_id, ...x });
       const others = [cell(r, 'login'), cell(r, 'login2')].map(x => x.toLowerCase()).filter(Boolean), good = others.filter(x => fits('email', x) && GOV.test(x) && x !== email); others.filter(x => !(fits('email', x) && GOV.test(x))).forEach(() => badMail.push(line));
-      next.push({ r, line, row: { staff_id, name, duties: cols.duties === undefined ? old?.duties || '' : duties, email: email || old?.email || '', login_email: [...new Set(good)].join(';') || old?.login_email || '', department: cell(r, 'department') || old?.department || '', post, type, subjects: subjects || old?.subjects || '', timetable_name: cell(r, 'timetable_name') || old?.timetable_name || name, active_from: old ? old.active_from : today, active_to: '' } });
+      next.push({ r, line, row: { staff_id, name, duties: first && cols.duties !== undefined ? duties : old?.duties || '', email: email || old?.email || '', login_email: [...new Set(good)].join(';') || old?.login_email || '', department: cell(r, 'department') || old?.department || '', post, type, subjects: subjects || old?.subjects || '', timetable_name: cell(r, 'timetable_name') || old?.timetable_name || name, active_from: old ? old.active_from : today, active_to: ends(old) } });
     }
-    if (cols.duties === undefined) { // no Duties column: the committee for assessment runs Exam Admin
+    if (cols.duties !== undefined && !first && body.some(([r]) => cell(r, 'duties'))) out.notes.push('Admin roles are given on the Admin Roles page now, so the Duties column was not read.');
+    if (first && cols.duties === undefined) { // the first list, with no Duties column: the committee for assessment runs Exam Admin. After that, the Admin Roles page decides
       const team = mine.filter(m => m.kind === 'committee' && /academic administration|assessment/i.test(m.team)), ids = new Set(team.map(m => m.staff_id)); let n = 0; for (const { row } of next) if (ids.has(row.staff_id) && !row.duties.includes('exam')) { row.duties = [row.duties, 'exam'].filter(Boolean).join(';'); n++; }
-      if (n) out.notes.push(`${n} people in ${team[0].team} may now run Exam Admin. Add a Duties column to choose others.`);
+      if (n) out.notes.push(`${n} people in ${team[0].team} may now run Exam Admin. The Principal can change this on the Admin Roles page.`);
     }
     const here = [...next.map(n => n.row), ...list.filter(s => !seen.has(s.staff_id))], all = finder(here), posts = by(here, s => postKey(s.post)), lost = new Set(), open = new Set(), newcomers = new Map();
     /* The deployment list leaves out the Principal and Vice Principals. They are added here once, and stay */
@@ -155,7 +160,7 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
     if (form.size) put('classes', [...form].map(([class_id, who]) => { const c = T.classes.find(x => x.class_id === class_id), had = [c?.ft1_id, c?.ft2_id].filter(x => who.includes(x)), [ft1_id = '', ft2_id = ''] = [...new Set([...had, ...who])]; return { class_id, ft1_id, ft2_id }; }));
     if (deploy.length) { const known = new Set(next.map(n => n.row.staff_id)), all2 = [...mine, ...T.roles.filter(r => !known.has(r.staff_id))]; out.ops.push({ table: 'roles', where: {}, put: all2 }); count('roles', mine.length); if (JSON.stringify(all2.map(r => Object.values(r).sort()).sort()) === JSON.stringify(T.roles.map(r => Object.values(r).sort()).sort())) { out.ops.pop(); delete out.sum.roles; } }
     if (badMail.length) out.notes.push(`${badMail.length} address${badMail.length > 1 ? 'es are' : ' is'} not a school or government address, so ${badMail.length > 1 ? 'they were' : 'it was'} left out: line ${badMail.slice(0, 8).join(', ')}.`);
-    if (odd.size) out.notes.push(`Duties not understood: ${[...odd].slice(0, 4).join(', ')}. Use Exam or Relief.`);
+    if (odd.size) out.notes.push(`Duties not understood: ${[...odd].slice(0, 4).join(', ')}. Use Master, Data, Exam or Relief.`);
     const ro = new Map(next.map(n => [n.row.staff_id, n.row.ro_id])), loop = next.filter(n => n.row.ro_id && ro.get(n.row.ro_id) === n.row.staff_id).map(n => n.row.name);
     if (loop.length) out.notes.push(`${loop.join(' and ')} report to each other, so the Org Chart cannot place them.`); if (lost.size) out.notes.push(`${lost.size} officer${lost.size > 1 ? 's are' : ' is'} not in the list: ${[...lost].slice(0, 5).join(', ')}.`);
     const blank = next.filter(n => !n.row.email).length; if (blank) out.notes.push(`${blank} ${blank > 1 ? 'have' : 'has'} no email.`); if (noType.length === next.length) out.notes.push('The list does not say who is a leader or in the General Office, so everyone is read as a teacher. A Designation column fixes this.');
@@ -164,14 +169,15 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
 
   if (kind === 'students') {
     const list = active(T.students), name = new Map(T.student_names.map(n => [n.student_id, n.name])), ids = new Map(list.map(s => [s.student_id, s])), inClass = by(list, s => `${flat(name.get(s.student_id))}|${s.class_id}`), anywhere = by(list, s => flat(name.get(s.student_id))), used = new Set(T.students.map(s => s.student_id));
-    const find = finder(active(T.staff)), put1 = [], names = [], seen = new Set(), classes = new Map(), noFt = new Set(), lines = [];
+    const find = finder(active(T.staff)), back = returning(T.students.map(s => ({ ...s, name: name.get(s.student_id) })), 'student'), put1 = [], names = [], seen = new Set(), classes = new Map(), noFt = new Set(), lines = [];
     for (const [r, line] of body) { const n = cell(r, 'name'), c = cell(r, 'class'); if (!n) continue; if (!c) { out.problems.push({ line, why: 'this student has no class' }); continue; } const cls = classFor(c); if (!cls || cls === '-') continue; lines.push({ r, line, n, cls, ix: cell(r, 'index').replace(/\D/g, ''), id: cell(r, 'student_id') }); }
     const inFile = by(lines, x => flat(x.n)), twins = by(lines, x => `${flat(x.n)}|${x.cls}`);
     for (const x of lines) {
       const same = twins.get(`${flat(x.n)}|${x.cls}`).length > 1; if (same && !x.id && (!x.ix || twins.get(`${flat(x.n)}|${x.cls}`).filter(y => y.ix === x.ix).length > 1)) { out.problems.push({ line: x.line, why: `two students are called ${x.n} in ${x.cls}. Add their index numbers` }); continue; }
       let old = ids.get(x.id); if (!old) { const here = inClass.get(`${flat(x.n)}|${x.cls}`) ?? [], moved = anywhere.get(flat(x.n)) ?? []; old = here.length === 1 && !same ? here[0] : here.length ? here.find(s => s.index_no === x.ix) : moved.length === 1 && inFile.get(flat(x.n)).length === 1 ? moved[0] : undefined; }
+      old ??= back(x.id, '', x.n, inFile.get(flat(x.n)).length === 1 ? undefined : x.cls); if (old === LEFT) continue;
       const student_id = old?.student_id ?? (fits('id', x.id) && !used.has(x.id) ? (used.add(x.id), x.id) : newCode('B', used)); if (seen.has(student_id)) { out.problems.push({ line: x.line, why: `${x.n} is in the list twice` }); continue; } seen.add(student_id);
-      if (old && old.class_id !== x.cls) count('in a new class'); put1.push({ student_id, class_id: x.cls, index_no: x.ix || (old?.class_id === x.cls ? old.index_no : ''), active_from: old ? old.active_from : today, active_to: '' }); names.push({ student_id, name: x.n });
+      if (old && old.class_id !== x.cls) count('in a new class'); put1.push({ student_id, class_id: x.cls, index_no: x.ix || (old?.class_id === x.cls ? old.index_no : ''), active_from: old ? old.active_from : today, active_to: ends(old) }); names.push({ student_id, name: x.n });
       const k = classes.get(x.cls) ?? { class_id: x.cls }; for (const f of ['ft1', 'ft2']) if (!k[f + '_id'] && (cell(x.r, f) || cell(x.r, f + '_email'))) { const p = find(cell(x.r, f + '_email'), cell(x.r, f)); if (p) k[f + '_id'] = p.staff_id; else noFt.add(cell(x.r, f) || cell(x.r, f + '_email')); } classes.set(x.cls, k);
     }
     const left = missing(list.filter(s => classes.has(s.class_id) && !seen.has(s.student_id)), 'student', s => name.get(s.student_id) ?? s.student_id);
@@ -191,7 +197,9 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
   if (kind === 'combi') {
     const list = active(T.students), names = new Map(T.student_names.map(n => [n.student_id, n.name]));
     newClasses(list, names); const heads = readHeadings(rows, answers.headings).columns, at1 = as => heads.find(x => x.as === as)?.i ?? -1, rooms = {}; for (const [r] of body) { const raw = tidy(r[at1('class')]); if (raw && tidy(r[at1('name')]) && !className(raw) && rooms[raw] === undefined) { const v = classFor(raw); if (v) rooms[raw] = v === '-' ? '' : v; } }
-    const c = readCombi(rows, list.map(s => ({ ...s, name: names.get(s.student_id) })), { headings: answers.headings, classes: rooms });
+    const goneBy = new Set(T.students.filter(s => s.active_to && s.active_to < today).map(s => `${flat(names.get(s.student_id))}|${s.class_id}`)), hereBy = new Set(list.map(s => `${flat(names.get(s.student_id))}|${s.class_id}`)), passed = new Set(), roomOf = v => rooms[tidy(v)] ?? className(v);
+    for (const [r, line] of body) { const who = `${flat(r[at1('name')])}|${roomOf(r[at1('class')])}`; if (goneBy.has(who) && !hereBy.has(who)) passed.add(line - 1); } if (passed.size) out.notes.push(`${passed.size} student${passed.size > 1 ? 's' : ''} in this file ${passed.size > 1 ? 'have' : 'has'} left the school, so ${passed.size > 1 ? 'they were' : 'the line was'} passed over.`);
+    const c = readCombi(rows.map((r, i) => passed.has(i) ? [] : r), list.map(s => ({ ...s, name: names.get(s.student_id) })), { headings: answers.headings, classes: rooms });
     for (const h of c.ask) ask('headings', h, `Which subject is “${h}”?`, [...T.subjects.map(s => [s.subject_code, s.name]), ['', '']].filter(x => x[0]).concat([['-', 'Not a subject: leave it out']]));
     const out1 = (answers.classes && Object.entries(answers.classes).filter(([, v]) => v === '-').map(([k]) => k)) || [];
     out.problems.push(...c.problems.filter(p => !out1.length || !out1.includes(tidy(rows[p.line - 1]?.[readHeadings(rows, answers.headings).columns.find(x => x.as === 'class')?.i]))));

@@ -12,6 +12,7 @@
 import { open } from '../engine.js';
 import { apply } from '../load.js';
 import { fits } from '../rules.js';
+import { checkPerson, onlyMaster } from '../people.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
 
@@ -20,7 +21,7 @@ const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 
 /* The rest, row by row. p is the person, with their role */
 const SOME = {
   movements: (r, p, db) => db.mayRead(p.id, r.class_id), student_absences: (r, p, db) => p.role.leader || p.role.office || db.formClass(p.id) !== undefined && db.students.get(r.student_id)?.class_id === db.formClass(p.id),
-  staff_absences: (r, p) => p.role.relief, changes: (r, p) => p.role.leader || p.role.office && r.action === 'load', answers: (r, p) => p.role.leader || p.role.office,
+  staff_absences: (r, p) => p.role.relief, changes: (r, p) => p.role.leader || p.role.master || p.role.data && r.action === 'load', answers: (r, p) => p.role.data,
 };
 const START = ['subjects', 'weeks', 'events', 'choices', 'links'], BOOKING = ['assessments', 'assessment_sittings', 'assessment_papers'];
 const SETTING = /^exam\.(capDay|capWeek|ceilDay|ceilWeek|beside|windows\.[123]\.[01]|limit\.[1-5]|effect\.[\w-]{1,20}|swap\.\d{4}-\d\d-\d\d)$/;
@@ -49,13 +50,14 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
     const mail = clean(email), owner = boss.has(mail), trial = test && madeUp(k.T), stamp = trial && owner && fits('date and time', String(at ?? '')) ? at : clock(), today = stamp.slice(0, 10); let s;
     if (trial) { if (owner) s = k.T.staff.find(x => x.staff_id === as) ?? k.T.staff.find(x => x.type === 'leader' && !x.ro_id) ?? k.T.staff[0]; }
     else { const all = k.T.staff.filter(x => !(x.active_to && x.active_to < today) && mails(x).includes(mail)); if (all.length > 1) no('Two people in the staff list have this email address. Ask the General Office to correct it.'); s = all[0]; }
-    return { mail, owner, trial, first: !k.T.staff.length && owner, id: s?.staff_id ?? '', role: k.db.roleOf(s?.staff_id), stamp, today };
+    k.db.today = today; const role = k.db.roleOf(s?.staff_id); if (owner && !trial && s) role.master = role.data = role.exam = role.relief = true; // the owner of the app can never be locked out
+    return { mail, owner, trial, first: !k.T.staff.length && owner, id: s?.staff_id ?? '', role, stamp, today };
   }
-  const loads = p => p.first || !!p.id && (p.role.leader || p.role.office);
-  const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version });
+  const loads = p => p.first || !!p.id && p.role.data;
+  const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version });
 
-  /* The address a person signs in with goes to leaders and the General Office, who keep the list, and to that person. Others get the school address only */
-  const staffFor = (rows, p) => p.role.leader || p.role.office ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
+  /* The address a person signs in with goes to those who keep the list, and to that person. Others get the school address only */
+  const staffFor = (rows, p) => p.role.data ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
   function read(k, p, names) {
     if (!Array.isArray(names)) no('Nothing was asked for.', 400); const out = {};
     for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)) : [];
@@ -73,6 +75,10 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
       return { table: o.table, put, ...(o.where && { where: { ...o.where } }) };
     });
   }
+  /* Every code must lead to a row that is there */
+  function linked(ops, T) { for (const o of ops) for (const c of S[o.table].columns) if (c.link && !c.link.startsWith('choices:')) { const [t, key] = c.link.split('.'), ok = new Set(T[t].map(r => r[key])); if (ok.size) for (const r of o.put) if (r[c.name] && !r[c.name].split(';').every(v => ok.has(v))) no(`${o.table}: ${c.name} “${r[c.name]}” is not in the ${t} list. Nothing was saved.`, 400); } }
+  /* Whoever changes the staff list must still be in it afterwards, and still keep it */
+  const returns = (T, p) => { const me = T.staff.filter(s => mails(s).includes(p.mail) && !(s.active_to && s.active_to < p.today)); return me.length === 1 && (p.owner || open(T).roleOf(me[0].staff_id).data); };
   const log = (k, p, rows) => ({ table: 'changes', put: rows.map((r, i) => ({ change_id: 'C' + String(k.T.changes.length + i + 1).padStart(6, '0'), at: p.stamp, by: p.id, action: 'change', table: '', record: '', before: '', after: '', ...r })) });
 
   /* Exam Admin. The same rules as the page, run again on the bookings as they are at this moment */
@@ -102,13 +108,20 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
     return { ops, log: lines };
   }
 
+  /* One person: added, changed, marked as left, or given an admin role. The rules are in people.js, which the page uses too */
+  function one(k, p, q) {
+    if (!p.id) no('Your sign in is not in the staff list.'); const ops = checked(q.ops, ['staff', 'students', 'student_names', 'student_subjects', 'classes']), x = checkPerson(k.T, ops, S, { role: p.role, today: p.today, trial: p.trial, was: q.was }); if (x.why) no(x.why, x.status);
+    linked(ops, x.tables); if (!p.trial && !returns(x.tables, p)) no('After this change you could not come back in. Ask another Master Admin to make it.', 409);
+    return { ops, log: x.log, undo: ops.some(o => k.undo?.tables[o.table]) ? null : k.undo };
+  }
+
   /* School Data. What one person loads, everyone uses */
   function take(k, p, all, what) {
-    if (!loads(p)) no('Only the General Office and leaders load lists.'); const free = p.trial || p.first || p.role.leader || p.role.exam, may = Object.keys(S).filter(t => t !== 'changes' && (free || ![...BOOKING, 'settings', 'movements', 'student_absences'].includes(t)));
-    const ops = checked(all.filter(o => o?.table !== 'changes'), may), T = apply(k.T, ops, S), had = t => new Set(T[t].map(r => r[S[t].key[0]]));
-    for (const o of ops) for (const c of S[o.table].columns) if (c.link && !c.link.startsWith('choices:')) { const [t, key] = c.link.split('.'), ok = key === S[t].key[0] ? had(t) : new Set(T[t].map(r => r[key])); if (ok.size) for (const r of o.put) if (r[c.name] && !r[c.name].split(';').every(v => ok.has(v))) no(`${o.table}: ${c.name} “${r[c.name]}” is not in the ${t} list. Nothing was saved.`, 400); }
-    const next = open(T), trial = test && madeUp(T); if (madeUp(k.T) && !madeUp(T)) no('The made up people are still here. Clear them first, then load the real lists.', 409);
-    if (!trial) { const me = T.staff.filter(s => mails(s).includes(p.mail) && !(s.active_to && s.active_to < p.today)); if (me.length !== 1 || !['leader', 'office'].includes(next.roleOf(me[0].staff_id).leader ? 'leader' : next.roleOf(me[0].staff_id).office ? 'office' : '')) no(`After this load you could not come back in, because ${p.mail} would not be a leader or General Office staff in the list. Add it to the staff file, then load again. Nothing was saved.`, 409); }
+    if (!loads(p)) no('Only leaders, the General Office and Data Admins load lists.'); const free = p.trial || p.first || p.role.leader || p.role.exam, may = Object.keys(S).filter(t => t !== 'changes' && (free || ![...BOOKING, 'settings', 'movements', 'student_absences'].includes(t)));
+    const ops = checked(all.filter(o => o?.table !== 'changes'), may), T = apply(k.T, ops, S); linked(ops, T);
+    const over = p.first ? '' : onlyMaster(k.T.staff, T.staff, p.role); if (over) no(`${over} Nothing was saved.`);
+    const trial = test && madeUp(T); if (madeUp(k.T) && !madeUp(T)) no('The made up people are still here. Clear them first, then load the real lists.', 409);
+    if (!trial && !returns(T, p)) no(`After this load you could not come back in, because ${p.mail} would not be a leader, General Office staff or a Data Admin in the list. Add it to the staff file, then load again. Nothing was saved.`, 409);
     const by = p.id || T.staff.find(s => mails(s).includes(p.mail))?.staff_id || '', lines = all.filter(o => o?.table === 'changes').flatMap(o => o.put ?? []).filter(r => r?.action === 'load' && Object.hasOwn(S, r.table)).slice(0, 50).map(r => ({ action: 'load', table: r.table, record: String(r.record ?? '').slice(0, 200), after: String(r.after ?? '').slice(0, 400), by }));
     for (const o of ops) if (o.table === 'answers') for (const r of o.put) { r.answered_by = by; r.answered_at = p.stamp; }
     const touched = [...new Set(ops.map(o => o.table))]; return { ops, log: lines.length ? lines : [{ action: 'load', table: touched[0], record: 'Lists', after: touched.join(', '), by }], undo: { what: String(what ?? '').slice(0, 200), tables: Object.fromEntries(touched.map(t => [t, k.T[t]])) } };
@@ -118,15 +131,16 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
   const DO = {
     read: null, state: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
+    person: one,
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
-    undo: (k, p) => { if (!loads(p) || p.first) no('Only the General Office and leaders load lists.'); if (!k.undo) no('There is nothing to undo.', 409); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
+    undo: (k, p) => { if (!loads(p) || p.first) no('Only leaders, the General Office and Data Admins load lists.'); if (!k.undo) no('There is nothing to undo.', 409); const over = k.undo.tables.staff && onlyMaster(k.T.staff, k.undo.tables.staff, p.role); if (over) no(over); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
     clear: (k, p) => { if (!p.trial || !p.owner) no('Only the made up lists can be cleared, and only by the owner of the app.'); return { ops: whole(empty()), log: [], undo: null }; },
   };
   return async function desk(email, request) {
     try {
       let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (q.do !== 'part' && !Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
       if (q.do === 'part' || q.do === 'save' && (q.z !== undefined || q.parts !== undefined)) {
-        const k = await current(), p = whois(k, email, q), { id, n, of, text } = q.parts ?? {}, whole = i => Number.isInteger(i) && i >= 0 && i <= 1000; if (!loads(p)) no('Only the General Office and leaders load lists.');
+        const k = await current(), p = whois(k, email, q), { id, n, of, text } = q.parts ?? {}, whole = i => Number.isInteger(i) && i >= 0 && i <= 1000; if (!loads(p)) no('Only leaders, the General Office and Data Admins load lists.');
         if (q.z === undefined && !/^[\w-]{8,40}$/.test(id)) no('This change could not be read.', 400); const name = `${p.mail}/${id}`; // a person can only ever join their own pieces
         if (q.do === 'part') { if (!whole(n) || typeof text !== 'string' || !text || text.length > 200000) no('This change could not be read.', 400); await store.hold(name, n, text); return { status: 200, body: { state: state(k, p) } }; }
         if (q.z === undefined) { const all = await store.held(name); if (!whole(of) || !all.length || all.length !== of) no('Part of this load did not arrive. Nothing was saved. Please try again.', 409); q = { ...q, z: all.join('') }; }

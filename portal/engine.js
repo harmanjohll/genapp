@@ -31,7 +31,7 @@ export function open(tables) {
   const memberOf = by(T.group_members, 'student_id'), roll = by(T.group_members, 'group_id'), takes = by(T.student_subjects, 'student_id');
   // Before the first day of school nobody has started yet, but people still need to be found: use the first date instead
   const begins = rows => rows.reduce((m, r) => r.active_from < m ? r.active_from : m, '9999'), opens = { staff: begins(T.staff), students: begins(T.students) }, present = (kind, d) => inUse(d < opens[kind] && opens[kind] < '9999' ? opens[kind] : d);
-  const db = { T, groups, staff, students, classes, subjects, memberOf, roll, takes, nameOf: id => names.get(id)?.name || id };
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' }), db = { T, today /* set by whoever knows the day in use */, groups, staff, students, classes, subjects, memberOf, roll, takes, nameOf: id => names.get(id)?.name || id };
 
   /* What kind of day it is, and what is on */
   db.day = d => {
@@ -159,17 +159,19 @@ export function open(tables) {
   db.classList = (c, d) => T.students.filter(s => s.class_id === c && present('students', d)(s)).sort((a, b) => a.index_no - b.index_no || a.student_id.localeCompare(b.student_id));
   db.formClass = id => T.classes.find(c => c.ft1_id === id || c.ft2_id === id)?.class_id;
   /** What the staff list says a person is. Nobody chooses a role: it comes with the name, and the name comes from the sign in.
-      head: an IP Head. exam: may run Exam Admin, which leaders may too. */
+      head: an IP Head. master: gives admin roles, which the Principal always may. data: keeps the lists. exam: runs Exam Admin. relief: arranges cover. Leaders may do the last three as well. */
+  db.left = id => { const x = staff.get(id) ?? students.get(id); return !!x?.active_to && x.active_to < db.today; };
+  db.formTeachers = c => [classes.get(c)?.ft1_id, classes.get(c)?.ft2_id].filter(id => id && staff.has(id) && !db.left(id));
   db.roleOf = id => {
-    const s = staff.get(id), here = x => !x.active_to, team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', duties = list(s?.duties ?? '');
-    const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, duties.includes('exam') && 'Exam Admin', duties.includes('relief') && 'Teacher Relief'].filter(Boolean);
-    return { person: !!s, leader, office: s?.type === 'office', head, form, exam: leader || duties.includes('exam'), relief: leader || duties.includes('relief'), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
+    const s = staff.get(id), here = x => !db.left(x.staff_id), team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', office = s?.type === 'office', duties = list(s?.duties ?? ''), principal = leader && /^principal$/i.test((s.post ?? '').trim()), master = principal || duties.includes('master');
+    const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, master && 'Master Admin', !master && duties.includes('data') && 'Data Admin', !master && duties.includes('exam') && 'Exam Admin', !master && duties.includes('relief') && 'Relief Admin'].filter(Boolean);
+    return { person: !!s, leader, office, head, form, principal, master, data: leader || office || master || duties.includes('data'), exam: leader || master || duties.includes('exam'), relief: leader || master || duties.includes('relief'), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
   };
   /** What a person does besides teaching: committees, CCA, emergency team, school events, programmes. */
   const roles = by(T.roles, 'staff_id'); db.rolesOf = id => roles.get(id) ?? [];
   const RANK = ['IC', '2IC', '3IC', 'Member'];
   /** Every team of one kind, or of all: { kind, team, area, people: [{ staff_id, role, area }] }, those in charge first. */
-  db.teams = kind => { const m = new Map(); for (const r of T.roles) if ((!kind || r.kind === kind) && staff.has(r.staff_id) && !staff.get(r.staff_id).active_to) { const k = r.kind + '|' + r.team; if (!m.has(k)) m.set(k, { kind: r.kind, team: r.team, area: r.kind === 'emergency' ? r.area : '', people: [] }); m.get(k).people.push({ staff_id: r.staff_id, role: r.role, area: r.kind === 'emergency' ? '' : r.area }); } for (const x of m.values()) x.people.sort((a, b) => RANK.indexOf(a.role) - RANK.indexOf(b.role) || staff.get(a.staff_id).name.localeCompare(staff.get(b.staff_id).name)); return [...m.values()].sort((a, b) => a.team.localeCompare(b.team)); };
+  db.teams = kind => { const m = new Map(); for (const r of T.roles) if ((!kind || r.kind === kind) && staff.has(r.staff_id) && !db.left(r.staff_id)) { const k = r.kind + '|' + r.team; if (!m.has(k)) m.set(k, { kind: r.kind, team: r.team, area: r.kind === 'emergency' ? r.area : '', people: [] }); m.get(k).people.push({ staff_id: r.staff_id, role: r.role, area: r.kind === 'emergency' ? '' : r.area }); } for (const x of m.values()) x.people.sort((a, b) => RANK.indexOf(a.role) - RANK.indexOf(b.role) || staff.get(a.staff_id).name.localeCompare(staff.get(b.staff_id).name)); return [...m.values()].sort((a, b) => a.team.localeCompare(b.team)); };
   /** Late counts and reasons: the office, leaders, and the student's own form teachers. */
   db.mayRead = (viewer, c) => ['office', 'leader'].includes(staff.get(viewer)?.type) || [classes.get(c)?.ft1_id, classes.get(c)?.ft2_id].includes(viewer);
 

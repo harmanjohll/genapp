@@ -181,6 +181,12 @@
 .aos .parts{display:flex;gap:2px}.aos .parts a{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:7px;color:var(--a-paper);text-decoration:none}.aos .parts a:hover{background:rgba(255,255,255,.13)}.aos .parts svg{display:none;width:23px;height:23px;flex:none}
 .aos .parts [aria-current]{background:var(--a-yellow);color:var(--a-navy);font-weight:700}
 .aos .bar form{flex:1 1 240px}
+/* One person at a time, and admin roles */
+.aos .edit-row{margin:10px 0 18px}.aos .edit{max-width:860px;display:grid;gap:26px;margin-top:18px}.aos .fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px 20px;align-items:start}
+.aos .field{display:grid;gap:4px}.aos .field>span:not(.vh){color:var(--a-navy);font-weight:700}.aos .field small{color:var(--a-mute);font-size:.88rem;line-height:1.35}
+.aos .field input,.aos .field select,.aos .takes-row select{min-height:44px;border:1px solid var(--a-navy);border-radius:6px;padding:8px 12px;background:var(--a-paper);color:var(--a-ink);width:100%;min-width:0}
+.aos .takes-list{margin-top:16px}.aos .takes-list:empty{display:none}.aos .takes-row{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:12px;align-items:center}
+.aos .admin{margin-bottom:30px}.aos .admin .list{margin-top:12px}.aos .admin li.act-row{justify-content:space-between;margin:0;flex-wrap:nowrap}.aos .admin form .field{flex:1 1 200px}.aos .warn[hidden]{display:none}
 /* Roles and teams */
 .aos .roles{margin:0;display:grid;grid-template-columns:7.4em minmax(0,1fr);border-top:2px solid var(--a-navy)}.aos .roles dt,.aos .roles dd{margin:0;padding:8px 0;border-bottom:1px solid var(--a-line)}.aos .roles dt{color:var(--a-mute)}.aos .roles a{text-decoration:none}.aos .roles a:hover{text-decoration:underline}
 .aos .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:26px 34px;align-items:start;margin-top:12px}.aos .own .list{border-top-color:var(--a-yellow);border-top-width:4px}.aos h2+.teams{margin-top:10px}

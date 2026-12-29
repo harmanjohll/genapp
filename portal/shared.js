@@ -24,7 +24,7 @@ export function shared(address) {
     /** Tables asked for together travel together. */
     read(t) { if (!wait) { const names = new Set(); wait = { names, got: Promise.resolve().then(() => { wait = undefined; return ask('read', { tables: [...names] }); }) }; } wait.names.add(t); return wait.got.then(b => b.tables[t] ?? []); },
     state: async () => last, start: async () => ({}),
-    write: ({ ops }) => ask('write', { ops }), save: ({ ops, what }) => load(ops, what), undo: () => ask('undo'), clear: () => ask('clear'),
+    write: ({ ops }) => ask('write', { ops }), person: ({ ops, was }) => ask('person', { ops, was }), save: ({ ops, what }) => load(ops, what), undo: () => ask('undo'), clear: () => ask('clear'),
     /** Only for trying the app on made up people. The server ignores both for anyone else. */
     as: v => as.set(v), clock: f => { at = f; },
   };

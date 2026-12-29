@@ -91,7 +91,7 @@
      "accepts": [
       "Duties"
      ],
-     "note": "What else the person runs. exam: Exam Admin. relief: Teacher Relief. More than one is fine"
+     "note": "Admin roles, given on the Admin Roles page. master: Master Admin. data: Data Admin. exam: Exam Admin. relief: Relief Admin. More than one is fine"
     },
     {
      "name": "ip_id",

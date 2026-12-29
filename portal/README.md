@@ -1,8 +1,8 @@
 # Admin One-Stop
 
-The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built here with made up data. Once Harman clears it, it goes back into CoCher, in both the GitHub and the Spaceship version. The folder is still called `portal/`, its first working title.
+The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built and tested here with made up data. **The real one is one app on Spaceship, and CoCher only links to it.** The folder is still called `portal/`, its first working title.
 
-Open: [`index.html`](index.html). To build it on Spaceship, open [`spaceship/index.html`](spaceship/index.html): one page, step by step.
+Open: [`index.html`](index.html). What Spaceship should do next is always in [`spaceship/NEXT.md`](spaceship/NEXT.md).
 
 ## The one rule about structure
 **One app, one Knowledge Base, many modules.** A module is a set of pages on the shared tables. It never keeps its own copy of staff, students, timetable or calendar, and it never opens another folder or app. What one module writes, the others show: an assessment booked in Exam Admin appears in Calendar, My Day, and the pages of the class and the student. Only what is truly public, or belongs to someone else, is a link.
@@ -37,21 +37,22 @@ Open: [`index.html`](index.html). To build it on Spaceship, open [`spaceship/ind
 - On GitHub a booking is kept on one device, so this is for trying out. Shared booking needs Spaceship, where the server must check the rules again before it saves.
 
 ## Roles and teams
-- **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, exam admin, office or leader. Nobody types it. It shows on Home, My Day, Settings and the person's page.
+- **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, office or leader, and any admin role. Nobody types it. It shows on Home, My Day, Settings and the person's page.
 - `roles` holds what people do besides teaching: committee, CCA, emergency team, school event, exchange programme, year head of a level or TG. People, Teams shows them. Search answers "who is in charge of the choir", "what is my emergency role" and "who do I report to".
 - The real emergency roles never go into this repository. The teams here are made up.
 
 ## Where it is going
-- **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. Set `shared: true` on Spaceship: only leaders and the General Office may then load lists, and the server must check that too. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
-- **The target is `cocher3/` in the pedagogies repository.** `cocher2/` and `app/` are frozen. Do not change that repository until Harman says so.
+- **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. `write({ tables, ops })` saves a booking and `person({ tables, ops, was })` a change to one person. Set `shared: true` on Spaceship: the server then decides who may load and change. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
+- **One app on Spaceship. CoCher gets a button that opens it, and nothing else** (decided 29 December 2026). Two copies would mean two sets of lists. The button waits for the published address, and for a yes from Harman to change the pedagogies repository.
+- The app can still be placed inside another page, as below. That is kept working, because the tests use it.
 - `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
-- Its colours and fonts are the `--a-` values at the top of `app.css`. In CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
-- In CoCher, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
-- **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page until they have data in this structure.
+- Its colours and fonts are the `--a-` values at the top of `app.css`. Inside CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
+- Inside another app, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
+- **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page.
 
-| | CoCher on GitHub | CoCher on Spaceship |
+| | On GitHub, for trying | On Spaceship |
 | --- | --- | --- |
-| Data | Files each teacher loads, kept on that device, as Student Finder does now | One set of shared tables |
+| Data | Made up, or files kept on one device | One set of shared tables |
 | Works fully | Find a Teacher, Common Free Time, Org Chart, search, forms | All modules |
 | Cannot work | Anything many people write to at once: Student Movement, relief, event approval, Emergency Ops. Show these with made up data only | |
 | Who may read what | A rule on the page only. No real protection | The server must hold it back |
@@ -61,6 +62,8 @@ Only the `source` and the `ai` change between the two (`config.js`).
 ### What Spaceship's own guide says (read on 29 December 2026)
 - Data up to Restricted / Sensitive Normal is allowed, but none of it may go to outside services: https://spaceship.guides.gov.sg/introduction/what-data-can-spaceship-handle
 - Only public officers with a .gov.sg email can open a published app. The staff list has btyss.moe.edu.sg addresses, so check that every teacher can sign in. Parents and students cannot, so Beatty for Parents and Paths stay public and are linked.
+- All prototype data is stored in Singapore, on the government cloud run by OGP. The guide does not say who can read an app's database, how long backups are kept, or whether the Preview and the published app have separate ones. Ask.
+- It gives no direct access to the environment variables of a published app, so ask Spaceship how the two server settings below reach it.
 - It is for prototypes. For a production app, talk to the team first. Code can be exported. **Bringing existing code in is not described**: https://spaceship.guides.gov.sg/frequently-asked-questions/faqs
 - Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
 - An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (support@spaceship.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
@@ -71,6 +74,8 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - The Preview runs under a longer address, behind another server. Addresses that start at the root of the site fail there, and so may a check that compares the page's address with the server's own name.
 - The Preview refuses a request of about 100 KB (answer 413) before it reaches the app, so the server never sees it. A load travels zipped and in pieces of 60 KB, and in smaller ones if those are refused. The store keeps the pieces until the last one is in.
 - The database is DynamoDB: 400 KB in one record, 4 MB in one save. The store keeps each table as compressed text, in parts when it is long.
+- **Its AI builder can read the Preview's database**, so real students never go into the Preview (it said so itself, 29 December 2026). The published app has its own database, which it says it cannot reach.
+- Its starter kit writes the address of everyone who asks for a sign in code to the log. That line should go before publishing.
 - Two server settings must also be set on the published app: `DESK_OWNERS`, who may load the first list, and `DESK_TEST`, true only while it is tried.
 
 ## Rules
@@ -89,7 +94,8 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | `server/desk.js` | The lock for a place with a sign in, such as Spaceship: who may read and who may change what. It runs on the server, on the same rules as the pages |
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
-| `spaceship/` | The handoff. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
+| `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
+| `spaceship/` | The handoff. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
 | `index.html`, `start.js` | A page of its own, for testing |
@@ -175,8 +181,8 @@ The search box also takes questions: who is free, where someone is, who teaches 
 
 - Columns may be in any order. **What is not understood is asked, once**: a heading, a class such as 1-3, a teacher's name. The answer is kept.
 - It shows what would change before anything is saved. Nothing is saved while a question is open or a line is in doubt.
-- Someone missing from a new list is asked about. If they left, they get an end date.
-- **The staff deployment list is read as it is**, with its repeated headings. Each Role and Area of Work column goes with its neighbour. RO and CO are posts, such as HOD/Math; the app finds the person in that post and asks when nobody has it. Committees, CCA, events, exchange programmes and emergency teams go to `roles`. With no Duties column, the committee for assessment gets the duty `exam`.
+- Someone missing from a new list is asked about. If they left, they get an end date. Someone marked as left who is still in a list is asked about too, because the list may be older.
+- **The staff deployment list is read as it is**, with its repeated headings. Each Role and Area of Work column goes with its neighbour. RO and CO are posts, such as HOD/Math; the app finds the person in that post and asks when nobody has it. Committees, CCA, events, exchange programmes and emergency teams go to `roles`. In the first staff list, the committee for assessment gets the duty `exam`, or those named in a Duties column. After that only the Admin Roles page gives admin roles, never a file.
 - **School Cockpit's list can start the student list by itself.** Nothing else is needed for names, classes and subjects. Index numbers are needed only where two students in a class share a name.
 - A sheet of notes in a workbook is left out.
 - NRIC numbers and marks are never read.
@@ -190,6 +196,29 @@ The search box also takes questions: who is free, where someone is, who teaches 
 - **The deployment list has no Principal or Vice Principals.** They are typed in once, with the address they sign in with. Later lists leave them as they are.
 - One address on two lines goes to the person whose name it holds. The page says which line to correct.
 - Classes written as 1-1 to 1-9: one question, whether the numbers follow the order of our classes, settles the whole file.
+
+## One Person at a Time
+For one person nobody needs a file. `#/edit/staff/new` and `#/edit/student/new` add, `#/edit/staff/<code>` and `#/edit/student/<code>` change. The buttons are on Teachers, Students, School Data and each person's page, for those who keep the lists.
+
+- **Removing someone is a last day.** After it they no longer show or sign in. Nothing is deleted. Clear the day to bring them back. School Data lists who has left.
+- A new student can take the subjects of a classmate, or have them one by one.
+- If two people change the same person at once, the second is told.
+- After such a change the last load can no longer be undone, because the undo would lose it.
+- Only school and gov.sg addresses are taken. An address or an index number belongs to one person. NRIC numbers are refused.
+
+## Admin Roles
+`#/admins`, from Settings, for Master Admins. Kept in `staff.duties`. A role works as soon as it is given.
+
+| Role | May |
+| --- | --- |
+| Master Admin (`master`) | Give and take away admin roles, add or remove leaders, change the address of a leader or an admin, and all of the below. **The Principal always is.** So is the owner of the app on Spaceship, so nobody can be locked out |
+| Data Admin (`data`) | Load lists, add and change people. Leaders and the General Office may already. It does not open late records |
+| Exam Admin (`exam`) | Book any subject, decide exceptions, set the limits. Leaders may already |
+| Relief Admin (`relief`) | See which staff are away. Leaders may already |
+
+- `onlyMaster` in `people.js` guards every way in: a page, a file and an undo. Without it, someone who loads lists could put their own address on the Principal's line.
+- There is always at least one Master Admin.
+- Every change is in the log, with who and when. The latest are at the foot of the page.
 
 ## Modules
 Everything in CoCher 3's Admin One-Stop is here or planned here.

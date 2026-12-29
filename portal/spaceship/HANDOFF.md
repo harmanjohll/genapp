@@ -44,7 +44,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 - Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
 - A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
 - What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
-- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **If CoCher is already an app on Spaceship, build this inside that app.**
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher only links to this app.**
 - Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
 - Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
 
@@ -73,7 +73,9 @@ Nobody chooses a name on shared data. The sign in decides what a person may read
 | Teacher | In `staff` | Own day, brief and roles; search; People; Calendar; Exam Admin, Plan and Share |
 | Form Teacher | `classes.ft1_id` or `ft2_id` | The late and early leaving record of that class |
 | IP Head | Other people's `ip_id` points to them | Books assessments for the subjects their team teaches most |
-| Exam admin | `staff.duties` holds `exam` | Books any subject, decides exceptions, sees To Engage and Rules |
+| Master Admin | The Principal, always; `staff.duties` holds `master` | Gives and takes away admin roles, adds and removes leaders, and all of the below |
+| Data Admin | `staff.duties` holds `data` | Loads lists; adds, changes and removes people |
+| Exam Admin | `staff.duties` holds `exam` | Books any subject, decides exceptions, sees To Engage and Rules |
 | General Office | `staff.type` is `office` | Loads lists; writes Student Movement; reads all late records |
 | Leader | `staff.type` is `leader` | Reads all of the above, and may do what the exam admin does |
 
@@ -83,7 +85,7 @@ A person can hold several roles. Show them on Home in one line, such as "Head of
 
 ## 4. The uploads
 
-One page, School Data, for the General Office and leaders. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx and .csv, several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
+One page, School Data, for the General Office, leaders and Data Admins. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx and .csv, several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
 
 Rules for every upload:
 
@@ -120,7 +122,7 @@ What goes where:
 Then:
 
 - The type of person comes from the appointment: Principal and Vice Principal are `leader`; SENO, counsellor, SWO and the like are `support`; General Relief is `relief`; office posts are `office`; all others are `teacher`.
-- There is no Duties column. Until there is one, the people in the committee Academic Administration & Assessment get the duty `exam`. Say so on the page.
+- In the first staff list, the people in the committee Academic Administration & Assessment get the duty `exam`. Say so on the page. After that, only the page Admin Roles gives duties, never a file.
 - The reporting structure must come out as one tree with the Principal at the top. Report anyone who reports to nobody, and any two who report to each other.
 - **The deployment list has no office staff and no leaders.** Add them as rows, or the app will not know them.
 

@@ -1,10 +1,11 @@
 /* Admin One-Stop: the pages, as one block that is placed inside another page.
-   index.html places it for testing. CoCher will place it at its own Admin address. It touches nothing outside the box it is given.
+   index.html places it for testing. Another app may place it at an address of its own. It touches nothing outside the box it is given.
      const stop = mount(box, { source, tables, user, base, routed, ai, test, clock, home });   stop() takes it away again */
 import { open, mins, addDays, dayOf } from './engine.js';
 import { briefFor, gist, action, told, startOf, endOf } from './brief.js';
 import { understand, answer, isQuestion, mask, fromAI, PROMPT } from './ask.js';
 import * as lists from './upload.js';
+import * as edit from './edit.js';
 import { apply } from './load.js';
 import * as exam from './exam/exam.js';
 import { papers, satBy, heldBy } from './exam/kb.js';
@@ -165,7 +166,7 @@ const TABS = { People: [['students', 'Students'], ['teachers', 'Teachers'], ['te
 const tabRow = (name, set, on) => `<h1>${name}</h1><nav class="tabs" aria-label="${name}">${set.map(([k, n, url]) => `<a href="${url ?? to(k)}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const tabs = (page, id) => { const [name, set] = page === 'events' && id ? [] : Object.entries(TABS).find(([, t]) => t.some(x => x[0] === page)) ?? []; return set ? tabRow(name, set, page) : ''; };
 /* The bar on every page, so that any part is one tap from any other. here: the pages that belong to each part */
-const PARTS = [['', 'Home', 'home', ['home', 'today', 'find']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
+const PARTS = [['', 'Home', 'home', ['home', 'today', 'find']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff', 'edit']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
 const bar = page => PARTS.map(([id, name, icon, here]) => `<a href="${id ? to(id) : top()}"${here.includes(page) ? ' aria-current="page"' : ''}>${ICON[icon]}<span>${name}</span></a>`).join('');
 /* What a module is given: the person, the data, the page and a way to save. Every module reads and writes the same tables */
 const forModule = () => ({ db, me: me(), today: clock()[0], stamp: clock().join('T'), loads: loadHere(), can: !!C.source.write, esc, short, dd, to, dialog: $('.box'), toast: $('.toast'),
@@ -205,7 +206,13 @@ const hm = t => t.replace(/\b(\d{1,2})[:.]00(?!\d)/g, '$1').replace(/\b(\d{1,2})
 const span = r => `${ap(r.start)} to ${ap(r.end)}`, whole = h => h.start === '00:00' && h.end === '23:59' ? 'All day' : span(h);
 const ticks = { key: () => 'aos.ticks.' + (me()?.staff_id ?? 'anyone'), get: () => (C.prefs ?? device).get(ticks.key()) ?? [], set: v => (C.prefs ?? device).set(ticks.key(), v) };
 const dueWord = (x, d) => !x ? 'To do' : x < d ? 'Overdue' : x === d ? 'Due today' : `Due ${dayOf(x)}${x > addDays(d, 6) ? ' ' + short(x) : ''}`;
-const loadHere = () => !!C.source.save && (!C.source.shared || held.first || ['office', 'leader'].includes(me()?.type));
+/* What this person may do. On shared data the server says so. On a device with your own lists, the lists are yours to keep */
+const role = () => { const r = db.roleOf(me()?.staff_id); return C.source.shared ? { ...r, master: !!held.master, data: r.data || !!held.master } : { ...r, data: r.data || !!held.own }; };
+const loadHere = () => !!C.source.save && (!C.source.shared || held.first || role().data);
+const mayEdit = () => !!C.source.person && db.T.staff.length > 0 && role().data;
+/* A person who has left, or whose last day is known. A day still to come is shown only to those who keep the lists */
+const leaving = s => db.left(s.staff_id ?? s.student_id) ? `<p class="warn">No longer at the school. The last day was ${dd(s.active_to)} ${s.active_to.slice(0, 4)}.</p>` : s.active_to && mayEdit() ? `<p class="warn">The last day will be ${dd(s.active_to)} ${s.active_to.slice(0, 4)}.</p>` : '';
+const editBtn = (kind, id) => mayEdit() ? `<p class="act-row edit-row"><a class="btn" href="${to('edit', kind, id)}">${id === 'new' ? kind === 'staff' ? 'Add a Staff Member' : 'Add a Student' : 'Change or Remove'}</a></p>` : '';
 /** The lines of one day, the ones that change a person's own day first. t: the time now, so that what is over is left out. */
 const linesOf = (x, t = '', brisk = !!t) => [
   ...x.out.map(a => [a.start && a.end ? brisk ? hm(ap(a.start)) : hm(span(a)) : 'Today', `You are out: ${a.title}`, to('events', a.activity_id)]),
@@ -287,7 +294,9 @@ const pages = {
     const all = db.T.links.filter(l => /^https:\/\//.test(l.url)).sort((a, b) => a.position - b.position), part = (h, k) => { const rows = all.filter(l => k.includes(l.kind)); return rows.length ? `<section><h2>${h}</h2><ul class="list away">${rows.map(l => `<li><a class="outside" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${ICON[l.link_id] ?? ICON[l.kind] ?? ICON.form}<span><b>${esc(l.title)}<span class="vh">, outside this app, opens in a new tab</span></b><br><span class="mute">${esc(l.note)}</span></span><i>${ICON.out}</i></a></li>`).join('')}</ul></section>` : ''; }, known = ['form', 'public'];
     return ['Forms and Links', `<h1>Forms and Links</h1><p class="sub">These open outside this app, in a new tab. Nothing about staff or students goes with them.</p><div class="cols even"><div>${part('Forms', ['form'])}</div><div>${part('Public Apps', ['public'])}${part('Tools', [...new Set(all.map(l => l.kind))].filter(k => !known.includes(k)))}</div></div><p class="mute gap-s">Use one often? <a href="${to('settings')}">Add it to your home page</a>.</p>`];
   },
-  data() { return ['School Data', loadHere() ? lists.view({ ...hand(), sure: ui.sure }) : `<h1>School Data</h1><p class="warn">${C.source.save ? 'Only leaders and the General Office load lists here.' : 'Lists cannot be loaded here.'}</p>`]; },
+  edit(kind, id) { return edit.view(hand(), kind, id) ?? pages.lost(); },
+  admins() { return edit.admins(hand()); },
+  data() { return ['School Data', loadHere() ? lists.view({ ...hand(), sure: ui.sure, one: mayEdit() ? [['edit', 'staff', 'new', 'Add a Staff Member'], ['edit', 'student', 'new', 'Add a Student']].filter(x => x[1] === 'staff' || db.T.classes.length).map(x => `<a class="btn" href="${to(...x.slice(0, 3))}">${x[3]}</a>`).join('') : '', left: mayEdit() ? [...db.T.staff.filter(s => db.left(s.staff_id)).map(s => ['staff', s.staff_id, s.name, s.active_to]), ...db.T.students.filter(s => db.left(s.student_id)).map(s => ['student', s.student_id, `${db.nameOf(s.student_id)}, ${s.class_id}`, s.active_to])].sort((a, b) => b[3].localeCompare(a[3])).slice(0, 30).map(([k, id, n, on]) => `<li><span>${L(k, id, n)}</span><span class="mute">${short(on)}</span></li>`).join('') : '' }) : `<h1>School Data</h1><p class="warn">${C.source.save ? 'Only leaders, the General Office and Data Admins load lists here.' : 'Lists cannot be loaded here.'}</p>`]; },
   home() {
     const [d, t] = clock(), day = db.day(d), m = me(), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), all = m && ['office', 'leader'].includes(m.type), c = m && db.formClass(m.staff_id), rows = own && day.school ? db.staffDay(m.staff_id, d).filter(r => r.kind === 'lesson') : [], late = upTo('LateArrival', d, t);
     const plain = x => x.replace(/<\/?a\b[^>]*>/g, ''), hi = t < '12' ? 'morning' : t < '18' ? 'afternoon' : 'evening';
@@ -300,11 +309,11 @@ const pages = {
   settings() {
     const m = me(), all = tiles(), main4 = TILES.filter(x => x[3]).map(x => x[0]), own = mine.get(), row = x => `<li><label>${x.icon}<span><b>${esc(x.name)}</b><br><span class="mute">${esc(x.note)}${x.out ? '. Opens in a new tab' : ''}</span></span><input type="checkbox" role="switch" data-tile="${esc(x.id)}"${shown(x) ? ' checked' : ''}></label></li>`;
     return ['Settings', `<h1>Settings</h1><p class="sub">Your choices are kept ${C.prefs ? 'with your account' : 'on this device'}.</p><div class="cols even"><div><section><h2>Main Tiles</h2><ul class="list switches">${all.filter(x => main4.includes(x.id)).map(row).join('')}</ul></section><section><h2>Shortcuts</h2><p class="mute">Everything here is already behind a main tile. Turn on the few you use often.</p><ul class="list switches">${all.filter(x => !main4.includes(x.id)).map(row).join('')}</ul></section>${all.some(x => own[x.id] !== undefined && own[x.id] !== x.usual) ? '<p><button type="button" class="btn" data-usual>Back to the four main tiles</button></p>' : ''}</div>
-    <div>${m || mayChoose() ? `<section><h2>You</h2><p class="act-row"><span><b>${m ? esc(m.name) : 'Not chosen yet'}</b>${m ? `<br><span class="mute">${esc(db.roleOf(m.staff_id).words.join('. '))}</span>` : ''}</span>${mayChoose() ? `<a class="btn" href="${to('me')}">${m ? 'Not You?' : 'Choose Your Name'}</a>` : ''}</p>${m ? '<p class="mute">Your role comes from the staff list. If it is wrong, the list needs correcting.</p>' : ''}</section>` : ''}${loadHere() ? `<section><h2>School Data</h2><p class="mute">Load staff, students, subject combinations, the timetable and the weekly brief.</p><p><a class="btn" href="${to('data')}">Open School Data</a></p></section>` : ''}${aiBox()}<section><h2>Still to Come</h2><dl class="takes soon">${NEXT.map(([n, m]) => `<dt>${n}</dt><dd>${m}</dd>`).join('')}</dl></section></div></div>`];
+    <div>${m || mayChoose() ? `<section><h2>You</h2><p class="act-row"><span><b>${m ? esc(m.name) : 'Not chosen yet'}</b>${m ? `<br><span class="mute">${esc(db.roleOf(m.staff_id).words.join('. '))}</span>` : ''}</span>${mayChoose() ? `<a class="btn" href="${to('me')}">${m ? 'Not You?' : 'Choose Your Name'}</a>` : ''}</p>${m ? '<p class="mute">Your role comes from the staff list and from the admin roles the Principal gives.</p>' : ''}</section>` : ''}${role().master && mayEdit() ? `<section><h2>Admin Roles</h2><p class="mute">Choose who may load lists, run Exam Admin and arrange relief.</p><p><a class="btn" href="${to('admins')}">Open Admin Roles</a></p></section>` : ''}${loadHere() ? `<section><h2>School Data</h2><p class="mute">Load staff, students, subject combinations, the timetable and the weekly brief.</p><p><a class="btn" href="${to('data')}">Open School Data</a></p></section>` : ''}${aiBox()}<section><h2>Still to Come</h2><dl class="takes soon">${NEXT.map(([n, m]) => `<dt>${n}</dt><dd>${m}</dd>`).join('')}</dl></section></div></div>`];
   },
   students() {
     const [d] = clock(), all = [...db.classes.keys()].sort(), n = c => db.classList(c, d).length;
-    return ['Find a Student', `<p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
+    return ['Find a Student', `<p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? editBtn('student', 'new') : ''}${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
   },
   dates(id) {
     const [d] = clock(), y = d.slice(0, 4), both = (a, z) => [...planned(a, z), ...tests(a, z)].sort((p, q) => p.start_date.localeCompare(q.start_date) || p.start.localeCompare(q.start)), months = MON.map((m, i) => `${y}-${String(i + 1).padStart(2, '0')}`), on = months.includes(id) ? id : d.slice(0, 7), i = months.indexOf(on), rows = both(on + '-01', on + '-31');
@@ -327,20 +336,20 @@ const pages = {
   },
   student(id) {
     const s = db.students.get(id); if (!s) return pages.lost(); const [d, t] = clock(), name = db.nameOf(id), c = db.classes.get(s.class_id), x = db.whereStudent(id, d, t), may = db.mayRead(me()?.staff_id, s.class_id), late = db.late(id, d), took = db.takesOn(id, d);
-    return [name, `<h1>${esc(name)}</h1><p class="sub">${L('class', s.class_id, s.class_id)}, index ${esc(s.index_no)}, code ${esc(id)}</p><div class="cols"><div>${panel(x, 'student', t)}${dayBlock('Lessons', y => db.studentDay(id, y), 'student', s.class_id[0])}<p class="mute">This follows the timetable. It does not know yet who is absent today.</p></div>
-    <div><section><h2>Form teachers</h2><ul class="list">${[c?.ft1_id, c?.ft2_id].filter(Boolean).map(f => `<li>${teacher(f)}<br>${mail(db.staff.get(f))}</li>`).join('')}</ul></section>
+    return [name, `<h1>${esc(name)}</h1><p class="sub">${L('class', s.class_id, s.class_id)}${s.index_no ? `, index ${esc(s.index_no)}` : ''}, code ${esc(id)}</p>${leaving(s)}${editBtn('student', id)}<div class="cols"><div>${panel(x, 'student', t)}${dayBlock('Lessons', y => db.studentDay(id, y), 'student', s.class_id[0])}<p class="mute">This follows the timetable. It does not know yet who is absent today.</p></div>
+    <div><section><h2>Form teachers</h2><ul class="list">${db.formTeachers(s.class_id).map(f => `<li>${teacher(f)}<br>${mail(db.staff.get(f))}</li>`).join('')}</ul></section>
     <section><h2>Subjects</h2>${took.length ? `<dl class="takes">${took.map(k => [db.subject(k.subjects), k.g_level]).sort((a, b) => !a[1] - !b[1] || a[0].localeCompare(b[0])).map(([n, g]) => `<dt>${esc(n)}</dt><dd>${g}</dd>`).join('')}</dl>` : '<p class="mute">The subject combination is not loaded yet.</p>'}</section>
     ${ahead6(satBy(db, id, d), d)}${may && !recorded() ? `<section><h2>Late This Term</h2>${noRecord}</section>` : may ? `<section><h2>Late this term: ${late.length}</h2>${late.length ? `<ul class="list names">${[...late].reverse().map(m => `<li><span>${dd(m.date)}, ${ap(m.time)}</span><span class="mute">${esc(m.other_reason || m.reason)}</span></li>`).join('')}</ul>` : ''}</section>` : '<p class="mute">The late record is open to the form teachers, General Office and leaders.</p>'}</div></div>`];
   },
   staff(id) {
     const s = db.staff.get(id); if (!s) return pages.lost(); const [d, t] = clock(), c = db.formClass(id), own = db.T.lessons.some(l => l.staff_id === id);
-    return [s.name, `<h1>${esc(s.name)}</h1><p class="sub">${s.post && !/^teacher$/i.test(s.post) ? esc(s.post) + '. ' : ''}${s.department ? L('teachers', s.department, s.department) : cap(s.type)}${c ? `. Form teacher of ${L('class', c, c)}` : ''}</p><div class="cols"><div>${own ? panel(db.whereStaff(id, d, t), 'staff', t) + dayBlock('Lessons', x => db.staffDay(id, x), 'staff') : '<p class="mute">No lessons in the timetable.</p>'}</div><div><section><h2>Contact</h2><p>${mail(s) || '<span class="mute">No email in the data yet.</span>'}</p>${s.ro_id && db.staff.has(s.ro_id) ? `<p class="mute">Reports to ${teacher(s.ro_id)}${s.co_id && db.staff.has(s.co_id) ? `. Countersigned by ${teacher(s.co_id)}` : ''}</p>` : ''}</section>${rolesBox(id)}${own && me() && id !== me().staff_id ? `<section><h2>To meet</h2><p><a href="${to('free', id)}">See when you are both free</a></p></section>` : ''}</div></div>`];
+    return [s.name, `<h1>${esc(s.name)}</h1><p class="sub">${s.post && !/^teacher$/i.test(s.post) ? esc(s.post) + '. ' : ''}${s.department ? L('teachers', s.department, s.department) : cap(s.type)}${c ? `. Form teacher of ${L('class', c, c)}` : ''}</p>${leaving(s)}${editBtn('staff', id)}<div class="cols"><div>${own ? panel(db.whereStaff(id, d, t), 'staff', t) + dayBlock('Lessons', x => db.staffDay(id, x), 'staff') : '<p class="mute">No lessons in the timetable.</p>'}</div><div><section><h2>Contact</h2><p>${mail(s) || '<span class="mute">No email in the data yet.</span>'}</p>${s.ro_id && db.staff.has(s.ro_id) ? `<p class="mute">Reports to ${teacher(s.ro_id)}${s.co_id && db.staff.has(s.co_id) ? `. Countersigned by ${teacher(s.co_id)}` : ''}</p>` : ''}</section>${rolesBox(id)}${own && me() && id !== me().staff_id ? `<section><h2>To meet</h2><p><a href="${to('free', id)}">See when you are both free</a></p></section>` : ''}</div></div>`];
   },
   class(id) {
     const c = db.classes.get(id); if (!c) return pages.lost(); const [d, t] = clock(), all = db.classList(id, d).map(s => [s, inWords(db.whereStudent(s.student_id, d, t))]), at = new Map(); for (const [, w] of all) at.set(w, (at.get(w) ?? 0) + 1);
     return [id, `<h1>${esc(id)}</h1><p class="sub">Sec ${id[0]}, TG ${id[1]}. ${many(all.length, 'student')}</p><div class="cols"><div><section><h2>Now, at ${ap(t)}</h2>${note(db.day(d), id[0])}${all.some(([s]) => db.studentDay(s.student_id, d).some(r => !r.sure)) ? unsure : ''}<ul class="list names">${[...at].sort((a, b) => b[1] - a[1]).map(([w, n]) => `<li><span>${esc(w)}</span><b>${n}</b></li>`).join('')}</ul></section>
     <section><h2>Students</h2>${people(all.map(([s, w]) => ['student', s.student_id, db.nameOf(s.student_id), 'no. ' + s.index_no, w]))}</section></div>
-    <div><section><h2>Form teachers</h2><ul class="list">${[c.ft1_id, c.ft2_id].filter(Boolean).map(f => `<li>${teacher(f)}<br>${mail(db.staff.get(f))}</li>`).join('')}</ul></section>${db.mayRead(me()?.staff_id, id) ? myClass(id, d, t, 'Late or leaving today') : ''}${ahead6(papers(db.T).filter(p => p.cohort === +id[0] && (!p.tg || p.tg === id[1])), d)}</div></div>`];
+    <div><section><h2>Form teachers</h2><ul class="list">${db.formTeachers(id).map(f => `<li>${teacher(f)}<br>${mail(db.staff.get(f))}</li>`).join('')}</ul></section>${db.mayRead(me()?.staff_id, id) ? myClass(id, d, t, 'Late or leaving today') : ''}${ahead6(papers(db.T).filter(p => p.cohort === +id[0] && (!p.tg || p.tg === id[1])), d)}</div></div>`];
   },
   find(q) {
     const [d, t] = clock(), asked = isQuestion(q), tm = asked || q.trim().length < 3 ? [] : db.teams().filter(x => x.kind !== 'level' && q.trim().toLowerCase().split(/\s+/).every(w => ` ${x.team}`.toLowerCase().includes(' ' + w))).slice(0, 6), f = asked ? null : db.search(q, d), total = f && tm.length + f.departments.length + f.classes.length + f.staff.length + f.students.length; if (asked || !total || f.close && !tm.length) { const a = quick(q, asked); if (a) return a; }
@@ -356,7 +365,7 @@ const pages = {
     const [d, t] = clock(), all = db.departments(d), dept = all.includes(id) ? id : all.includes(me()?.department) ? me().department : all[0], day = okDate(on) ?? d, info = db.day(day), now = day === d;
     const rows = db.T.staff.filter(s => s.department === dept && (!s.active_to || day <= s.active_to)).map(s => { const has = db.hasLessons(s.staff_id), x = has && db.whereStaff(s.staff_id, d, t), mine = has ? db.staffDay(s.staff_id, day).filter(r => r.kind === 'lesson') : []; return { s, has, x, n: mine.length, m: mine.reduce((a, r) => a + mins(r.end) - mins(r.start), 0), free: has && info.school ? db.free([s.staff_id], day) : [], at: !has ? 3 : now && ['lesson', 'out'].includes(x.state) ? 2 : 1 }; }).sort((a, b) => a.at - b.at || a.s.name.localeCompare(b.s.name));
     return ['Find a Teacher', `<div class="pick-row"><label>Department<select data-go="teachers">${all.map(x => `<option${x === dept ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><label>Date<input type="date" data-on="teachers" value="${day}"></label></div>
-    <section>${dayNote(info)}${info.school ? grid(['Name', ...(now ? [`Now, ${ap(t)}`] : []), `Free on ${dd(day)}`, 'Teaching'], rows.map(r => [`${teacher(r.s.staff_id)}${r.s.post ? `<br><span class="mute">${esc(r.s.post)}</span>` : ''}`, ...(!r.has ? [...(now ? [''] : []), '', '<span class="mute">No timetable in the data</span>'] : [...(now ? [`${r.at === 1 ? '<b>Free.</b> ' : ''}${esc(inWords(r.x, 'staff').replace(/^Free (until)/, (_, u) => cap(u)))}`] : []), slots(r.free), r.n ? `${many(r.n, 'lesson')}<br><span class="mute">${Math.floor(r.m / 60) ? Math.floor(r.m / 60) + ' h ' : ''}${r.m % 60 ? r.m % 60 + ' min' : ''}</span>` : 'None'])])) + freeMeans : ''}</section>`];
+    ${editBtn('staff', 'new')}<section>${dayNote(info)}${info.school ? grid(['Name', ...(now ? [`Now, ${ap(t)}`] : []), `Free on ${dd(day)}`, 'Teaching'], rows.map(r => [`${teacher(r.s.staff_id)}${r.s.post ? `<br><span class="mute">${esc(r.s.post)}</span>` : ''}`, ...(!r.has ? [...(now ? [''] : []), '', '<span class="mute">No timetable in the data</span>'] : [...(now ? [`${r.at === 1 ? '<b>Free.</b> ' : ''}${esc(inWords(r.x, 'staff').replace(/^Free (until)/, (_, u) => cap(u)))}`] : []), slots(r.free), r.n ? `${many(r.n, 'lesson')}<br><span class="mute">${Math.floor(r.m / 60) ? Math.floor(r.m / 60) + ' h ' : ''}${r.m % 60 ? r.m % 60 + ' min' : ''}</span>` : 'None'])])) + freeMeans : ''}</section>`];
   },
   free(id, on) {
     const [d] = clock(), m = me(), start = okDate(on) ?? d, self = m && db.hasLessons(m.staff_id) ? [m.staff_id] : [], ids = id.split(',').filter(x => db.staff.has(x) && x !== self[0]), q = (ui.q ?? '').trim().toLowerCase();
@@ -400,7 +409,10 @@ const aiBox = () => {
   return `<section><h2>Quick Ask</h2><p class="mute">Type a question in the box at the top. The app answers common ones by itself. ${n} helps with the rest: it reads the question with names taken out, never the data.</p>${!k ? `<p>${on ? `${n} is connected.` : `${n} is not connected.`}</p>` : on ? `<p class="act-row"><b>${n} is connected.</b><button type="button" class="btn" data-key-off>Remove the Key</button></p>` : `<form class="key" data-key><label>${n} key<input type="password" name="key" autocomplete="off" spellcheck="false" placeholder="Paste your own key"></label><button class="btn">Connect</button></form>`}<p class="mute" data-key-said>${esc(ui.key ?? (on ? '' : k ? 'It stays on this device.' : ''))}</p></section>`;
 };
 /* What the School Data page is given */
-const hand = () => ({ db, source: C.source, state: held, esc, many, dd, today: clock()[0], who: me()?.staff_id ?? '', at: realNow().join('T'), draw: move => { if (route()[0] === 'data') render(move); } });
+const hand = () => ({ db, source: C.source, state: held, esc, many, dd, today: clock()[0], who: me()?.staff_id ?? '', at: realNow().join('T'), draw: move => { if (route()[0] === 'data') render(move); },
+  // for one person at a time
+  to, role: role(), trial: C.source.shared ? !!held.test : !held.own, save: async (c, words, page) => { await C.source.person(c); db = await fetchAll(); ready.set(C.source, db); if (Array.isArray(page)) history.replaceState(null, '', to(...page)); render(Array.isArray(page)); tell(words); } });
+let told1; const tell = words => { const el = $('.toast'); el.textContent = words; clearTimeout(told1); told1 = setTimeout(() => { el.textContent = ''; }, 5000); };
 
 /* The strip for trying the app as someone else, on another day. It goes when test is false */
 function strip() {
@@ -415,15 +427,16 @@ const route = () => {
   const page = Object.hasOwn(ALSO, said) ? ALSO[said] : said; return [Object.hasOwn(pages, page) && page !== 'lost' ? page : 'home', rest[0] ?? '', rest[1]];
 };
 /* The way up, on a page inside another. Everything else is one tap away on the bar */
-const UP = { student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'] };
-const up = (page, id) => { const p = page === 'events' ? id && ['events', 'Events'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(p[0]) : top()}">${p[1]}</a></nav>` : ''; };
+const UP = { student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], admins: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'] };
+const up = (page, id, on) => { const p = page === 'edit' ? on === 'new' ? id === 'staff' ? ['teachers', 'Teachers'] : ['people', 'People'] : [[id, on], id === 'staff' ? db.staff.get(on)?.name : db.nameOf(on)] : page === 'events' ? id && ['events', 'Events'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(...[p[0]].flat()) : top()}">${esc(p[1])}</a></nav>` : ''; };
 /* Signed in, but not in the staff list. The server has sent nothing about anybody */
 const closed = page => held.first && page === 'data' ? pages.data() : held.first ? ['Start Here', `<h1>Start Here</h1><p class="sub">The app is empty. Load the staff list first. Then everyone in it can sign in.</p><p><a class="btn main-btn" href="${to('data')}">Open School Data</a></p>`] : ['Not in the Staff List', `<h1>We Do Not Know You Yet</h1><p class="sub">You are signed in as ${esc(held.email)}, but this address is not in the staff list. Ask the General Office to add it.</p>`];
 function render(move) {
+  db.today = clock()[0];
   const [page, id, on] = route(), was = document.activeElement, held = host.contains(was) && main.contains(was) && ['data-filter', 'data-pick', 'data-on', 'data-go', 'data-day', 'data-tile', 'data-span', 'data-whole', 'data-done', 'data-ask', 'data-start', 'data-files'].find(k => was.hasAttribute(k)), at = held && [held, was.getAttribute(held), was.tagName, held === 'data-filter' && was.selectionStart], deep = $('.pick')?.scrollTop, y = scrollY, ex = !move && page === 'exam' && main.contains(was) && was.closest('.ex') && Object.entries(was.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
   const shut = C.source.shared && !me(), [title, html] = shut ? closed(page) : pages[page](id, on);
   if (!C.routed) document.title = page === 'home' ? 'Admin One-Stop' : `${title}, Admin One-Stop`;
-  host.classList.toggle('shut', !!shut); main.innerHTML = (shut ? '' : up(page, id) + tabs(page, id)) + html; strip(); $('.parts').innerHTML = bar(page); host.classList.toggle('front', page === 'home');
+  host.classList.toggle('shut', !!shut); main.innerHTML = (shut ? '' : up(page, id, on) + tabs(page, id)) + html; strip(); $('.parts').innerHTML = bar(page); host.classList.toggle('front', page === 'home');
   if (deep) $('.pick')?.scrollTo(0, deep);
   if (at && !move) { const x = [...main.querySelectorAll(`[${at[0]}]`)].find(e => e.tagName === at[2] && (at[0] === 'data-filter' || at[0] === 'data-on' || at[0] === 'data-go' || e.getAttribute(at[0]) === at[1])); x?.focus({ preventScroll: true }); if (at[0] === 'data-filter') x?.setSelectionRange(at[3], at[3]); }
   if (ex) { main.querySelector(ex)?.focus({ preventScroll: true }); if (!C.routed) scrollTo(0, y); }
@@ -441,19 +454,22 @@ const act = {
   },
   submit(e) {
     e.preventDefault(); if ('key' in e.target.dataset) return connect(e.target.elements.key.value.trim());
+    if ('edit' in e.target.dataset || e.target.dataset.roleOn) return void edit.submit(e.target, hand());
     if ('whoami' in e.target.dataset) { const only = main.querySelectorAll('.whoami [data-iam]'); if (only.length === 1) choose(db.staff.get(only[0].dataset.iam)); return; }
     const go1 = main.querySelector('.reply>.ai [data-ask-ai]'); if (route()[0] === 'find' && go1) { box.blur(); return sendAsk(); }
     const a = main.querySelectorAll('.people a'); if (route()[0] === 'find' && a.length) { box.blur(); location.hash = a[0].getAttribute('href'); }
   },
   click(e) {
     const x = e.target.closest('[data-ex]'); if (x) return void exam.click(x, forModule()); if (e.target === $('.box')) return $('.box').close();
-    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank],[data-iam]'); if (!b) return;
+    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank],[data-iam],[data-role-off],[data-add-subject]'); if (!b) return;
     if ('skip' in b.dataset) { e.preventDefault(); main.focus(); }
     else if (b.dataset.span) { device.set('aos.brief', b.dataset.span); render(); }
     else if (b.dataset.whole) { ui.whole = b.dataset.whole === '1'; render(); }
     else if ('askAi' in b.dataset) sendAsk();
     else if ('iam' in b.dataset) choose(db.staff.get(b.dataset.iam));
     else if ('keyOff' in b.dataset) { C.ai.key.set(''); ui.key = 'The key is removed from this device.'; render(); }
+    else if (b.dataset.roleOff) edit.take(b, hand());
+    else if ('addSubject' in b.dataset) edit.click(b, hand());
     else if (b.dataset.blank) lists.blank(b.dataset.blank);
     else if (b.dataset.drop) lists.drop(b.dataset.drop, hand());
     else if ('cancel' in b.dataset) { lists.reset(); render(true); }
@@ -472,7 +488,7 @@ const act = {
   change(e) {
     if (e.target.closest('.ex')) return void exam.changed(e.target, forModule());
     const k = e.target.dataset, v = e.target.value, [page, id, on] = route();
-    if (k.pick) return act.pick(k.pick);
+    if (k.pick) return act.pick(k.pick); if ('editClass' in k) return edit.change(e.target, hand());
     if ('files' in k) return void lists.take([...e.target.files], hand());
     if (k.ask) return lists.answer(k.ask, v, hand());
     if (k.start) return lists.choose(k.start, hand());
@@ -504,7 +520,7 @@ export function mount(el, opts) {
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
-  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop'], tick = setInterval(() => { if (db && live() && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key,.ex input,.ex select,.ex textarea') && !$('.box').open && !lists.busy()) render(); }, 6e4);
+  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop'], tick = setInterval(() => { if (db && live() && !['edit', 'admins'].includes(route()[0]) && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key,.ex input,.ex select,.ex textarea') && !$('.box').open && !lists.busy()) render(); }, 6e4);
   const begin = move => {
     start();
     on.forEach(k => el.addEventListener(k, act[k])); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);

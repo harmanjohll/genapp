@@ -7,7 +7,7 @@ Admin One-Stop, Beatty Secondary School. Written 29 December 2026. Short words. 
 - **Before:** many files. Same name typed many times. Change one file, the others go wrong.
 - **Now:** one app. One set of lists. Every page reads the same lists.
 - **You sign in.** App knows you. App shows your day.
-- **Status:** test version works, with made up people. Spaceship is making its own copy. Real lists go in last.
+- **Status:** works on Spaceship's test page, with our real staff and timetable. Not published. Students go in last.
 
 Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the pages). No page keeps its own food.
 
@@ -37,7 +37,9 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 3. Put Exam Admin inside it. Same lists for both.
 4. Added the staff list with jobs, teams, CCA, emergency roles and reporting officers.
 5. Put it on the web, with made up people, to try.
-6. Started the move to Spaceship, which is the government's own app builder. The sign in works there.
+6. Moved it to Spaceship, which is the government's own app builder. The sign in works there.
+7. Loaded the real staff list and timetable there.
+8. Added pages to add, change or remove one person, and a page to give admin roles.
 
 ## Problems, and how we fixed them
 
@@ -61,6 +63,10 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Cannot send files to Spaceship's chat | Spaceship can read web links. So we gave it the link to the test version |
 | On Spaceship, the page opened but the lists did not | Spaceship took our own page for another website. It now knows its own page |
 | On Spaceship, the Excel file was read but not saved | The door was too small for the parcel. We now squeeze it and send it in small pieces |
+| One new teacher meant a whole new file | Add, change or remove one person on their own page |
+| A person left, but an old file still has them | App asks. It does not bring them back by itself |
+| Who may load lists? Who runs exams? | The Principal decides, on one page: Admin Roles |
+| Spaceship's AI can see the lists on its test page | So no student goes in there. Only in the finished app |
 | Something failed and nobody could see why | The page now says why, next to the button |
 | Instructions were too long, with too many files | One small step at a time |
 
@@ -69,12 +75,15 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **All staff:** timetable, teams, calendar.
 - **Form teachers:** late records of their own class only.
 - **Heads of department:** book tests for their own subjects.
-- **Exam admins:** book any test, and decide special cases.
-- **General Office:** loads the lists, and sees late records.
+- **Exam Admins:** book any test, and decide special cases.
+- **Relief Admins:** see which staff are away.
+- **Data Admins:** load the lists. Add, change and remove people. They do not see late records.
+- **General Office:** the same as Data Admins, and sees late records.
 - **School leaders:** all of the above.
-- **Sign in addresses:** leaders and General Office only. Others see the school address.
+- **Master Admins:** all of the above, and choose who holds these roles. The Principal always is one.
+- **Sign in addresses:** only those who keep the lists. Others see the school address.
 
-The test version shows this on the screen only. On Spaceship, the server checks it as well. That part is built, and we are testing it with made up people. **No real lists go in before we have checked it**.
+The GitHub version shows this on the screen only. On Spaceship, the server checks it as well.
 
 ## What it does not do
 
@@ -84,9 +93,8 @@ The test version shows this on the screen only. On Spaceship, the server checks 
 
 ## Not done yet
 
-- Our check of Spaceship's copy: shared lists, and the lock on who sees what.
-- Real student lists. The General Office loads them, in the finished app only.
-- To decide: does Admin One-Stop stay on its own, or go inside CoCher? Spaceship apps cannot share lists. One app means one set of lists.
+- Publish. Then load the real lists there. Students go in there only.
+- CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
 - Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory, MOE Circulars.
 
 ## Three rules to remember
