@@ -99,11 +99,13 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | `brief.js` | Reads the weekly staff brief, and works out one person's day and week |
 | `ask.js` | Quick Ask: understands a question, looks up the answer, and Gemini's part |
 | `upload.js`, `load.js`, `sheet.js`, `store.js` | School Data: the page, what a file would change, reading .xlsx and .csv, and keeping it on the device |
+| `pdf.js`, `grid.js` | Read the teachers' timetable PDF: the words and lines on each page, then the lessons in the grid |
 | `rules.js` | What a date, a time or a level must look like. Used by the loader and the checker |
 | `data/structure.json` | Every table and column: its type, what it links to, who sees it, and the headings it accepts from today's files |
 | `data/sample/` | Made up data in that structure. The lesson times are real; the people are not |
 | `data/cockpit/` | Made up files in the real layouts: Sec 1 and Sec 4 from School Cockpit, the staff deployment list, the weekly brief |
-| `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
+| `tools/timetable.py` | Made the made up lessons from the first timetable PDF. The app now reads the PDF itself |
+| `tools/ttpdf.mjs` | Makes a timetable PDF from the made up lessons, to test the reader. Never use a real one |
 | `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events`, `--exam`, `--roles` and `--brief` remake only those parts. `--book` puts all of it in one workbook |
 | `tools/desk.mjs` | Tests the lock: every rule, as a person who may and as one who may not. `check.mjs` runs it too |
 | `tools/shared.cjs` | Uses the app in a browser with a sign in, one server and two devices |
@@ -162,7 +164,14 @@ The search box also takes questions: who is free, where someone is, who teaches 
 - It was tested with a stand in for Gemini, not with a live key.
 
 ## School Data
-`#/data`, from Settings. It reads the staff list, the student list, School Cockpit's subject combinations, the timetable (one row a lesson) and the weekly brief. Several files at once is fine, in any order.
+`#/data`, from Settings. Each file goes in **exactly as its owner makes it**. Nobody prepares anything. When one changes, load that one again. Several at once is fine, in any order.
+
+| File | From | Load it again |
+| --- | --- | --- |
+| Total Deployment (.xlsx) | Staff developer or whoever keeps it | When staff or roles change |
+| Teachers' timetable (.pdf) | aSc Timetables | At each new version |
+| Subject combination (.xlsx) | School Cockpit | Each term, and when classes change. It holds student names, so it goes in last, on a server that has been checked |
+| Weekly brief (.html) | The Principal's email | Each week |
 
 - Columns may be in any order. **What is not understood is asked, once**: a heading, a class such as 1-3, a teacher's name. The answer is kept.
 - It shows what would change before anything is saved. Nothing is saved while a question is open or a line is in doubt.
@@ -174,8 +183,13 @@ The search box also takes questions: who is free, where someone is, who teaches 
 - The last load can be undone, and the device can be cleared.
 - On GitHub everything stays in this browser, on this device, so each teacher loads their own files. **Do not load real lists on a shared computer.** On Spaceship one load serves everyone.
 - One Excel file with a sheet for staff and a sheet for the timetable works as well as two files. That is the easiest thing to share with colleagues, inside the school's own Teams or SharePoint, never here.
-- The first timetable is taken to start with the half year, Term 1 or Term 3. The date can be changed.
-- The grid timetable from the PDF has no lesson times. Load the lessons list made by `timetable.py`.
+- The first timetable is taken to start with the half year, Term 1 or Term 3. A new version before that day corrects it. Once it is in use, a new version starts on the next school Monday, and past days keep the old one. The date can be changed.
+- **The timetable PDF** is measured from the lines on each page, so another size of paper or another PDF program does not matter. It reads boxes with group codes (1ST3A1: Sec 1, Science, G3, TG A, group 1) and older ones without. A box it cannot read is named, never guessed.
+- The class timetable is refused, because it does not say who teaches. It is still a good check by eye: a subject that is in it and not in the teachers' file has no teacher there.
+- **Short names in the timetable** are matched by their words: MS CLOVER TAN is Ms Tan Hui Min, Clover. If only a guess is possible, it is shown first and can be changed. If two people fit, it asks. Someone new is added, and the address comes with the next staff list.
+- **The deployment list has no Principal or Vice Principals.** They are typed in once, with the address they sign in with. Later lists leave them as they are.
+- One address on two lines goes to the person whose name it holds. The page says which line to correct.
+- Classes written as 1-1 to 1-9: one question, whether the numbers follow the order of our classes, settles the whole file.
 
 ## Modules
 Everything in CoCher 3's Admin One-Stop is here or planned here.
@@ -232,12 +246,12 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 | New | `approved_by`, `left_at` (seen out at the gate), `recorded_by`, `recorded_at`, `cancelled_by` |
 
 ## When data changes
-- **New timetable:** run `timetable.py`, then add a row to `timetables` with the date it starts, and close the old one. Old dates still read the old timetable.
+- **New timetable:** load the PDF. Old dates still read the old timetable.
 - **Student changes class or group:** end the old row and add a new one.
 - **Staff leave:** fill `active_to`. Their past records still make sense.
 
 ## Known gaps
-- **The deployment list has no leaders and no office staff.** They must be added as rows, or the app will not know them.
+- **The deployment list has no leaders and no office staff.** The page asks for the leaders. Office staff must be added as rows, or the app will not know them.
 - Late and early leaving records are not in any list yet, and the pages say so. No record is never shown as nobody late.
 - Free means free of lessons and events. Meetings, duties and relief are not in the data.
 - Rooms: to come. `rooms` and `lessons.room_id` are ready.

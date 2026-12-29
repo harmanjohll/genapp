@@ -59,18 +59,22 @@ export function open(tables) {
 
   /* The subject combination says what a student takes. The group list says with whom. Until there is a group list, name every group it could be. */
   // A subject on its own (Geography) goes to its own group; as part of a combined subject (Humanities with Geography) it goes to the shared block, where the cohort has one.
-  const alone = new Set(), block = new Set();
-  for (const g of T.groups) for (const c of list(g.cohorts)) for (const x of list(g.subjects)) (g.subjects.includes(';') ? block : alone).add(c + x);
-  const fits = (entry, g, c) => { const want = list(entry), has = list(g.subjects); return want.some(x => has.includes(x) && (want.length === 1 ? has.length === 1 || !alone.has(c + x) : has.length > 1 || !block.has(c + x))); };
+  // Only the groups of the timetable in use on that day count. Those of an older timetable stay in the table for past days.
+  const byTerm = new Map(), groupsNow = d => {
+    const t = (T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to)) ?? T.timetables.find(x => x.valid_from > d) ?? T.timetables.at(-1))?.timetable_id; if (byTerm.has(t)) return byTerm.get(t);
+    const used = new Set(T.lessons.filter(l => l.timetable_id === t).map(l => l.group_id)), rows = T.groups.filter(g => used.has(g.group_id)), out = { rows: rows.length ? rows : T.groups, alone: new Set(), block: new Set() };
+    for (const g of out.rows) for (const c of list(g.cohorts)) for (const x of list(g.subjects)) (g.subjects.includes(';') ? out.block : out.alone).add(c + x); byTerm.set(t, out); return out;
+  };
+  const fits = (entry, g, c, { alone, block }) => { const want = list(entry), has = list(g.subjects); return want.some(x => has.includes(x) && (want.length === 1 ? has.length === 1 || !alone.has(c + x) : has.length > 1 || !block.has(c + x))); };
   const level = (g, lv) => !g.g_level || !lv || list(g.g_level).includes(lv);
   const placed = new Map();
   db.groupsOf = (id, d) => {
-    const s = students.get(id), k = id + d; if (placed.has(k)) return placed.get(k);
-    const known = (memberOf.get(id) ?? []).filter(inUse(d)).map(m => groups.get(m.group_id)).filter(Boolean), mine = (takes.get(id) ?? []).filter(inUse(d)), cohort = s.class_id.slice(0, 2);
-    const entry = g => mine.find(t => fits(t.subjects, g, cohort)) ?? mine.find(t => list(t.subjects).some(c => list(g.subjects).includes(c)));
+    const s = students.get(id), k = id + d, now = groupsNow(d); if (placed.has(k)) return placed.get(k);
+    const known = (memberOf.get(id) ?? []).filter(inUse(d)).map(m => groups.get(m.group_id)).filter(g => g && now.rows.includes(g)), mine = (takes.get(id) ?? []).filter(inUse(d)), cohort = s.class_id.slice(0, 2);
+    const entry = g => mine.find(t => fits(t.subjects, g, cohort, now)) ?? mine.find(t => list(t.subjects).some(c => list(g.subjects).includes(c)));
     const out = known.map(g => ({ g, takes: entry(g), sure: true }));
-    for (const t of mine) if (!known.some(g => fits(t.subjects, g, cohort))) {
-      const could = T.groups.filter(g => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(cohort)) && fits(t.subjects, g, cohort) && level(g, t.g_level));
+    for (const t of mine) if (!known.some(g => fits(t.subjects, g, cohort, now))) {
+      const could = now.rows.filter(g => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(cohort)) && fits(t.subjects, g, cohort, now) && level(g, t.g_level));
       // certain only when no other group in the whole timetable would do
       for (const g of could) out.push({ g, takes: t, sure: could.filter(x => x.subjects === g.subjects).length === 1 });
     }

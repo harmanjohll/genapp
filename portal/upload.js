@@ -1,5 +1,7 @@
 /* School Data: the page where lists are loaded. It reads each file on this device, shows what would change, asks what it does not know, and saves only when told to. */
 import { readBook } from './sheet.js';
+import { readPdf } from './pdf.js';
+import { timetableRows } from './grid.js';
 import { planAll, apply, record, recognise, KINDS, HEADS } from './load.js';
 
 let S, up = null; // the files in hand: { sheets, answers, base, result, error, busy }
@@ -21,14 +23,15 @@ export async function take(files, h) {
       try {
         if (/\.html?$/i.test(f.name)) up.sheets.push({ name: f.name, file: f.name, html: await f.text() });
         else if (/\.(xlsx|csv)$/i.test(f.name)) { const book = (await readBook(await f.arrayBuffer(), f.name)).filter(s => s.rows.some(r => r.filter(Boolean).length > 1)); if (!book.length) throw new Error('This file is empty.'); up.sheets.push(...book.map(s => ({ name: book.length > 1 ? `${f.name}, ${s.name}` : f.name, file: f.name, rows: s.rows }))); }
-        else throw new Error('Only .xlsx, .csv and the weekly brief (.html) can be read.');
+        else if (/\.pdf$/i.test(f.name)) up.sheets.push({ name: f.name, file: f.name, ...timetableRows(await readPdf(await f.arrayBuffer())) });
+        else throw new Error('Only .xlsx, .csv, the timetable (.pdf) and the weekly brief (.html) can be read.');
       } catch (e) { bad.push([f.name, e.message]); }
     }
     up.bad = bad; up.busy = false; if (up.sheets.length) plan(h); else up.result = null;
   } catch (e) { up = { sheets: [], answers: {}, bad: [['The files', 'could not be read. ' + e.message]] }; }
   h.draw(true);
 }
-export function answer(k, v, h) { const [g, ...t] = k.split('|'); (up.answers[g] ??= {})[t.join('|')] = v; plan(h); h.draw(); }
+export function answer(k, v, h) { const [g, ...t] = k.split('|'); (up.answers[g] ??= {})[t.join('|')] = v; plan(h); setTimeout(() => h.draw()); /* the next box has the focus by then, and keeps it */ }
 export function choose(v, h) { up.start = v; plan(h); h.draw(); }
 export function drop(name, h) { up.sheets = up.sheets.filter(s => s.name !== name); if (up.sheets.length) plan(h); else up = null; h.draw(true); }
 export async function save(h) {
@@ -37,12 +40,12 @@ export async function save(h) {
 }
 export const blank = kind => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + HEADS[kind].join(',') + '\r\n'], { type: 'text/csv' })); a.download = `${KINDS[kind]}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e3); };
 
-const READS = [['staff', 'Name, and email or department. Designation, Duties (Exam or Relief), Form Class, IP Head and reporting officer give each person their role.'], ['students', 'Student name and class. Index number and form teachers if there are any.'], ['combi', 'School Cockpit’s subject combination list, one file or several. An X marks each subject taken. It can start the student list too.'], ['timetable', 'One row for each lesson: teacher, week, day, start, end, subject code, level and TG.'], ['brief', 'The weekly staff brief, as the .html file you receive.']];
+const READS = [['staff', 'The Total Deployment file as it is, or any list with name, and email or department. Designation, Duties (Exam or Relief), Form Class, IP Head and reporting officer give each person their role.'], ['students', 'Student name and class. Index number and form teachers if there are any.'], ['combi', 'School Cockpit’s subject combination list, one file or several. An X marks each subject taken. It can start the student list too.'], ['timetable', 'The teachers’ timetable as aSc Timetables prints it (.pdf). The class timetable is not needed. A list with one row for each lesson works too.'], ['brief', 'The weekly staff brief, as the .html file you receive.']];
 export function view(h) {
   const { esc, many, dd, state } = h, T = h.db.T, last = n => T.changes.filter(c => c.action === 'load' && c.record === n).at(-1)?.at, week = T.brief_items.reduce((m, r) => r.week_start > m ? r.week_start : m, ''), tt = T.timetables.at(-1);
   const loaded = [['staff', T.staff.length && many(T.staff.length, 'person', 'people')], ['students', T.students.length && `${many(T.students.length, 'student')}, ${many(T.classes.length, 'class', 'classes')}`], ['combi', T.student_subjects.length && many(new Set(T.student_subjects.map(r => r.student_id)).size, 'student')], ['timetable', T.lessons.length && `${many(new Set(T.lessons.map(r => r.staff_id)).size, 'teacher')}, from ${dd(tt.valid_from)}`], ['brief', week && `Week of ${dd(week)}`]];
-  const chooser = more => `<label class="drop${up?.busy ? ' wait' : ''}"><input type="file" data-files multiple accept=".xlsx,.csv,.html,.htm"><b>${up?.busy ? 'Reading' : more ? 'Add Another File' : 'Choose Files'}</b><span>${more ? '' : 'Excel (.xlsx), .csv, or the weekly brief (.html). Several at once is fine.'}</span></label>`;
-  const asked = a => `<label class="ask"><span>${esc(a.label)}</span>${a.options === 'date' ? `<input type="date" data-ask="${esc(a.group + '|' + a.text)}" value="${esc(a.value)}">` : `<select data-ask="${esc(a.group + '|' + a.text)}"><option value="">Choose</option>${a.options.map(([v, t]) => `<option value="${esc(v)}"${v === a.value ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`}</label>`;
+  const chooser = more => `<label class="drop${up?.busy ? ' wait' : ''}"><input type="file" data-files multiple accept=".xlsx,.csv,.pdf,.html,.htm"><b>${up?.busy ? 'Reading' : more ? 'Add Another File' : 'Choose Files'}</b><span>${more ? '' : 'Your own files, just as they are: Excel (.xlsx), .csv, the timetable (.pdf) or the weekly brief (.html). Several at once is fine.'}</span></label>`;
+  const asked = a => `<label class="ask"><span>${esc(a.label)}</span>${a.options === 'date' ? `<input type="date" data-ask="${esc(a.group + '|' + a.text)}" value="${esc(a.value)}">` : a.options === 'text' ? `<input type="text" autocomplete="off" data-ask="${esc(a.group + '|' + a.text)}" value="${esc(a.value)}">` : `<select data-ask="${esc(a.group + '|' + a.text)}"><option value="">Choose</option>${a.options.map(([v, t]) => `<option value="${esc(v)}"${v === a.value ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`}</label>`;
   const card = p => {
     const sum = Object.entries(p.sum).map(([k, v]) => `${v} ${k}`).join(', '), first = p.problems.slice(0, 6);
     return `<li class="plan"><div class="plan-top"><div><h2>${esc(p.title || 'Not known yet')}</h2><p class="mute">${esc(p.name)}</p></div><button type="button" class="btn" data-drop="${esc(p.name)}" aria-label="Remove ${esc(p.name)}">Remove</button></div>${sum ? `<p>${esc(sum)}${p.week ? `. Week of ${dd(p.week)}` : ''}${p.teachers ? `. ${many(p.teachers, 'teacher')}` : ''}</p>` : ''}

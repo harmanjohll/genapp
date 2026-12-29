@@ -44,7 +44,9 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Problem | Fix |
 | --- | --- |
 | Same facts in many files | One set of lists. Each fact is kept once |
-| Timetable came as a PDF. The app cannot use a picture of a table | Turned it into a list of 2,774 lessons |
+| Timetable came as a PDF. The app could not use it. Each new version needed work by hand | App now reads the PDF itself. Drop it in. Done |
+| Updating the lists took too many steps | Three files, just as they come: staff deployment, timetable, subject combination. Drop in the one that changed |
+| Timetable says MS CLOVER TAN. Staff list says Ms Tan Hui Min, Clover | App matches the words. If it is not sure, it asks once |
 | Staff list says "HOD/Math", not a name | App works out who holds the post. A person can check |
 | Student list says the subject, not which teacher's group | App does not guess. It shows the possible teachers and says "not certain" |
 | School Cockpit files have marks in them | App does not read the marks. We also take them out before loading |
@@ -70,6 +72,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **Exam admins:** book any test, and decide special cases.
 - **General Office:** loads the lists, and sees late records.
 - **School leaders:** all of the above.
+- **Sign in addresses:** leaders and General Office only. Others see the school address.
 
 The test version shows this on the screen only. On Spaceship, the server checks it as well. That part is built, and we are testing it with made up people. **No real lists go in before we have checked it**.
 

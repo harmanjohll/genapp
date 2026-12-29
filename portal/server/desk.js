@@ -54,9 +54,11 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
   const loads = p => p.first || !!p.id && (p.role.leader || p.role.office);
   const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version });
 
+  /* The address a person signs in with goes to leaders and the General Office, who keep the list, and to that person. Others get the school address only */
+  const staffFor = (rows, p) => p.role.leader || p.role.office ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
   function read(k, p, names) {
     if (!Array.isArray(names)) no('Nothing was asked for.', 400); const out = {};
-    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)) : [];
+    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)) : [];
     return out;
   }
 
