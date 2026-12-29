@@ -1,8 +1,30 @@
-# Admin Portal (working title)
+# Admin One-Stop
 
-One place for the school's admin modules, on one shared set of facts. It is developed here with made up data, then moved to Spaceship, where the real data is loaded.
+The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built here with made up data. Once Harman clears it, it goes back into CoCher, in both the GitHub and the Spaceship version. The folder is still called `portal/`, its first working title.
 
-Open: [`index.html`](index.html). Built so far: **Today** and **Search**.
+Open: [`index.html`](index.html).
+
+## Where it is going
+- **The target is `cocher3/` in the pedagogies repository.** `cocher2/` and `app/` are frozen. Do not change that repository until Harman says so.
+- `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
+- In CoCher, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
+- **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page until they have data in this structure.
+
+| | CoCher on GitHub | CoCher on Spaceship |
+| --- | --- | --- |
+| Data | Files each teacher loads, kept on that device, as Student Finder does now | One set of shared tables |
+| Works fully | Find a Teacher, Common Free Time, Org Chart, search, forms | All modules |
+| Cannot work | Anything many people write to at once: Student Movement, relief, event approval, Emergency Ops. Show these with made up data only | |
+| Who may read what | A rule on the page only. No real protection | The server must hold it back |
+
+Only the `source` changes between the two (`config.js`).
+
+### What Spaceship's own guide says (read on 29 December 2026)
+- Data up to Restricted / Sensitive Normal is allowed, but none of it may go to outside services: https://spaceship.guides.gov.sg/introduction/what-data-can-spaceship-handle
+- Only public officers with a .gov.sg email can open a published app. The staff list has btyss.moe.edu.sg addresses, so check that every teacher can sign in. Parents and students cannot, so Beatty for Parents and Paths stay public and are linked.
+- It is for prototypes. For a production app, talk to the team first. Code can be exported. **Bringing existing code in is not described**: https://spaceship.guides.gov.sg/frequently-asked-questions/faqs
+- Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
+- An app may call an AI model as an outside service, but the guide does not offer one of its own. CoCher's AI is Google Gemini on each teacher's own key, so no Restricted data may be sent to it.
 
 ## Rules
 - This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
@@ -16,17 +38,18 @@ Open: [`index.html`](index.html). Built so far: **Today** and **Search**.
 ## What is here
 | File | What it does |
 | --- | --- |
-| `index.html`, `app.css`, `app.js` | The pages. No build step |
+| `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
+| `index.html`, `start.js` | A page of its own, for testing |
 | `engine.js` | The rules: what day it is, who is where, who may read what, search. No screens in it. The pages and the checker use the same rules, and Spaceship should too |
-| `config.js` | The only file to change when the app moves: where the data is, and whether the yellow test strip shows |
+| `config.js` | The only file to change when the app moves: where the data comes from, and whether the yellow test strip shows |
 | `combi.js` | Reads School Cockpit's subject combination list |
 | `data/structure.json` | Every table and column: its type, what it links to, who sees it, and the headings it accepts from today's files |
 | `data/sample/` | Made up data in that structure. The lesson times are real; the people are not |
 | `data/cockpit/` | The made up Sec 1s and Sec 4s in School Cockpit's own layouts, to test the reader |
 | `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
-| `tools/sample.py` | Makes the made up data again from a new timetable |
+| `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit` and `--events` remake only those parts |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
-| `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader. Needs Playwright |
+| `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
 
 Run `node portal/tools/check.mjs` before every push that touches this folder, and `node portal/tools/walk.cjs` after a change to the pages. Every line must say PASS.
 
@@ -34,19 +57,30 @@ Run `node portal/tools/check.mjs` before every push that touches this folder, an
 - **Today** for a teacher: the lesson now and next, five school days of lessons, their form class, and school dates. For the General Office and leaders: who came late, who is leaving early, and who is late most often this term.
 - **Search** takes a name in any order, a class (2A1), a class and index number (2A1 5) or a student code. It allows one wrong letter. Each result says where that person should be now.
 - The yellow strip is for testing. It changes the person, date and time. It goes when `test` is false in `config.js`.
-- Who may read the late record: the student's form teachers, the General Office and leaders. **Here this is only a rule on the page**, because the data is made up. In Spaceship the server must hold back what a person may not read.
+- Who may read the late record: the student's form teachers, the General Office and leaders. **Here this is only a rule on the page**, because the data is made up. On Spaceship the server must hold back what a person may not read.
 - Not known yet, and said so on the page: who is absent today, rooms, and which day a timetable swap follows.
 - 3B4 has no group list on purpose, to show how the app behaves until the school supplies one.
 
 ## Modules
-| Module | Kind | Main tables |
+Everything in CoCher 3's Admin One-Stop is here or planned here.
+
+| Module | In CoCher today | Here |
 | --- | --- | --- |
-| Teacher Relief | Works on the data | `lessons`, `staff_absences`, `relief` |
-| Student Finder | Works on the data | `students`, `group_members`, `lessons` |
-| Student Movement | Works on the data | `movements` |
-| Exam Admin | Works on the data; built already in `exadmin/` | its own plan, plus `groups` and `events` |
-| Emergency Ops | Works on the data; built last, because it needs all the others | `student_absences`, `movements`, `staff` |
-| Beatty for Parents, Paths | Window: shows staff what the public app says | none |
+| Find a Teacher | One teacher at a time | Built. A whole department at once, free first, on any date |
+| Common Free Time | Yes | Built |
+| Student Finder | From a file on the device | Built, as Search |
+| Org Chart | Typed by hand, kept on the device | Built. Drawn from `staff.ro_id`, so there is one list to keep |
+| Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
+| Department Calendar | Empty card | Built, as `events.department`, shown on Today |
+| AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
+| Relief Timetable | Yes | To build: `staff_absences`, `relief` |
+| Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
+| MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
+| Student Movement | No | To build: `movements` |
+| Emergency Ops | No | Last, because it needs all the others |
+| Exam Admin, Beatty for Parents, Paths | Paths only, for students | Links to the live apps |
+
+In CoCher a teacher can mark their own event approved. Here the approver should do it; the AOR and Parents Gateway stay the official record.
 
 ## Naming
 A class name gives the level and Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 2, TG B. So there is no TG column for classes.
@@ -85,6 +119,8 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 - **Staff leave:** fill `active_to`. Their past records still make sense.
 
 ## Known gaps
+- **Two leaders in the real staff list report to each other.** The Org Chart cannot place them until the list is corrected. The made up list has this put right.
+- Free means free of lessons and events. Meetings, duties and relief are not in the data.
 - Rooms: to come. `rooms` and `lessons.room_id` are ready.
 - The PDF has no group numbers and prints few G levels. For now a group is one teacher's class in a subject and cohort. `groups.school_code` waits for the school's own code.
 - Upper secondary Science is printed as a shared block (such as `CHEM / SP / SB / SCI`), so the group lists every subject in it.

@@ -103,6 +103,19 @@ if (['lessons', 'groups', 'group_members', 'students', 'weeks', 'timetables', 'm
   const out = D.movements.find(m => m.type === 'EarlyLeave' && m.left_at && date(m.date));
   say(out && db.whereStudent(out.student_id, out.date, out.left_at).state === 'left', 'A student seen out at the gate shows as left, whatever the timetable says', ['still in class']);
   say(D.movements.some(m => date(m.date) && db.moves(m.date, 'EarlyLeave').length), 'Emergency Ops: students who left can be taken off the headcount; absentees need their own file', ['no movements']);
+  const early = '2026-12-29', c1 = D.classes[0].class_id; say(db.classList(c1, early).length === db.classList(c1, when[0]).length && db.departments(early).length > 0 && db.search(c1, early).classes.length === 1, 'Before the first day of school, people can already be found', [early]);
+  /* The tools that came from CoCher */
+  const some = D.staff.filter(s => db.hasLessons(s.staff_id)).map(s => s.staff_id), over = (a, b) => a.start < b.end && b.start < a.end;
+  say(some.every(id => days.every(d => { const f = db.free([id], d), b = db.staffDay(id, d); return f.every(x => !b.some(y => over(x, y))); })), 'Find a Teacher: a time shown as free never touches a lesson', ['it does']);
+  const trio = some.slice(0, 3), all3 = days.flatMap(d => db.free(trio, d).map(x => [d, x])); say(all3.length && all3.every(([d, x]) => trio.every(id => !db.staffDay(id, d).some(y => over(x, y)))), 'Common Free Time: all three are free at every time shown', ['somebody is not']);
+  const chart = db.chart(when[0]), size = s => 1 + s.team.reduce((n, x) => n + size(x), 0), inUse = D.staff.filter(s => (!s.active_from || s.active_from <= when[0]) && (!s.active_to || when[0] <= s.active_to)).length;
+  say(!chart.loop.length, 'Org Chart: nobody reports to someone who reports to them', chart.loop.map(s => s.staff_id));
+  say(chart.tops.reduce((n, s) => n + size(s), 0) + chart.alone.length + chart.lost === inUse, `Org Chart: all ${inUse} people are counted once`, ['some are missing or doubled']);
+  for (const a of D.activities ?? []) {
+    const x = db.activity(a.activity_id), end = a.end_date || a.start_date; let want = 0;
+    for (let d = a.start_date; d <= end; d = new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10)) for (const s of x.students) want += db.studentDay(s, d).filter(r => r.kind === 'lesson' && r.sure && r.start < (d === end && a.end || '24') && (d === a.start_date && a.start || '00') < r.end).reduce((n, r) => n + r.staff.length, 0);
+    say(x.missed.reduce((n, m) => n + m.students.size, 0) === want && x.staff.length, `Events: ${a.activity_id} takes ${x.students.length} students out of ${x.missed.length} lessons, and ${x.cover.filter(c => !c.known || c.left).length} lessons need relief`, [`${want} expected`]);
+  }
   console.log(`NOTE  ${D.groups.filter(g => !db.roll.has(g.group_id)).length} of ${D.groups.length} groups have no students yet`);
 }
 

@@ -3,6 +3,7 @@
 
     python3 portal/tools/sample.py <folder with the real staff.csv, lessons.csv, groups.csv>
     python3 portal/tools/sample.py --cockpit      only the School Cockpit lists, from the made up data already here
+    python3 portal/tools/sample.py --events       only posts, forms, department dates and the made up events, from the same
 
 The lessons keep their real times and subjects, so clashes and free periods behave as they do in
 school. Every person is made up, and teachers are shuffled with a number that is not kept, so the
@@ -190,6 +191,50 @@ def cockpits():
     cockpit("4", COCKPIT, ["PE-NIL(-)"], MARKS, COLUMN, True)
 
 
+def events():
+    """Two made up events, with who goes and what is still to do, plus job titles, department dates and the official forms."""
+    staff = read(OUT, "staff")
+    by, top = {s["staff_id"]: s for s in staff}, next(s["staff_id"] for s in staff if s["type"] == "leader" and not s["ro_id"])
+    heads = {s["ip_id"] for s in staff}
+    for s in staff:
+        path = []
+        while s["ro_id"] and s["staff_id"] not in path:
+            path.append(s["staff_id"])
+            s = by[s["ro_id"]]
+        if s["staff_id"] in path:  # two people reporting to each other: the made up list is put right here, the checker looks for it in a real one
+            s["ro_id"] = top
+    for s in staff:
+        s["post"] = "Principal" if s["staff_id"] == top else "Vice Principal" if s["type"] == "leader" else "Head of Department" if s["staff_id"] in heads else ""
+    write("staff", staff)
+
+    dates = [e for e in read(OUT, "events") if e["event_id"] not in ("X004", "X005")]
+    dates += [{"event_id": i, "start_date": d, "start": a, "end": b, "title": t + " (made up)", "effect": "info", "audience": "staff", "department": k} for i, d, a, b, t, k in (("X004", "2027-01-13", "15:00", "16:00", "Mathematics planning", "Mathematics"), ("X005", "2027-01-15", "14:30", "15:30", "Science practical set up", "Science"))]
+    write("events", dates)
+    kinds = ["Learning Journey", "Competition", "Workshop", "Camp", "CCA Activity", "Community Service", "Other"]
+    tasks = ["Risk assessment", "Bus booking", "Student list", "Notice to parents", "Notice to teachers", "AOR", "Venue booking", "Report after the event"]
+    write("choices", [c for c in read(OUT, "choices") if not c["list"].startswith("activity_")] + [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in (("activity_kind", kinds), ("activity_task", tasks)) for i, v in enumerate(vs)])
+    form = "https://form.gov.sg/"
+    write("links", [{"link_id": i, "title": t, "url": u, "kind": k, "note": n, "position": p + 1} for p, (i, t, u, k, n) in enumerate((
+        ("aor", "AOR Form", form + "6957392872041c1d962c3ab1", "form", "Approval for spending. Attach quotations separately"),
+        ("bus", "Bus Booking", form + "697319e97621e837dda7c331", "form", "The official bus booking form"),
+        ("framework", "Framework Builder", "https://harmanjohll.github.io/pedagogies/cocher3/btyrelief/framework.html", "tool", "Draw cycle diagrams for frameworks and processes")))])
+
+    form_of = {t: c["class_id"] for c in read(OUT, "classes") for t in (c["ft1_id"], c["ft2_id"])}
+    lead = {c: next(t for t, k in form_of.items() if k == c) for c in ("2A1", "2A2", "3A1")}
+    pupils = lambda *cs: [s["student_id"] for s in read(OUT, "students") if s["class_id"] in cs]
+    write("activities", [
+        {"activity_id": "A001", "title": "Learning Journey to the Science Centre", "kind": "Learning Journey", "start_date": "2027-01-14", "start": "09:00", "end": "13:00", "venue": "Science Centre Singapore", "owner_id": lead["2A1"], "purpose": "See forces and energy at work, for the first unit", "consent_by": "2027-01-11", "status": "approved"},
+        {"activity_id": "A002", "title": "Mathematics competition", "kind": "Competition", "start_date": "2027-01-21", "start": "11:00", "end": "15:30", "venue": "To be confirmed", "owner_id": lead["3A1"], "purpose": "", "consent_by": "2027-01-18", "status": "planning"}])
+    write("activity_students", [{"activity_id": "A001", "student_id": s} for s in pupils("2A1", "2A2")] + [{"activity_id": "A002", "student_id": s} for s in pupils("3A1")[:6]])
+    write("activity_staff", [{"activity_id": "A001", "staff_id": lead["2A1"]}, {"activity_id": "A001", "staff_id": lead["2A2"]}, {"activity_id": "A002", "staff_id": lead["3A1"]}])
+    state = {"A001": ["approved", "completed", "completed", "completed", "draft", "approved", "completed", "not started"], "A002": ["draft"] + ["not started"] * 7}
+    write("activity_tasks", [{"activity_id": a, "task": t, "status": v, "owner_id": lead["2A1" if a == "A001" else "3A1"]} for a, vs in state.items() for t, v in zip(tasks, vs)])
+    write("activity_details", [{"activity_id": "A001", "task": "Bus booking", "field": f, "value": v} for f, v in (("Pick up", "School gate"), ("Buses", "1"), ("Passengers", "22"))])
+    write("activity_risks", [
+        {"activity_id": "A001", "risk_no": 1, "step": "Bus to and from the venue", "hazard": "Road accident", "injury": "Injury to passengers", "severity": 4, "likelihood": 1, "controls": "Licensed operator. Seat belts on. Teacher counts students on and off", "officer_id": lead["2A1"]},
+        {"activity_id": "A001", "risk_no": 2, "step": "Moving around the galleries", "hazard": "Student separated from the group", "injury": "Distress, delay", "severity": 2, "likelihood": 3, "controls": "Groups of ten with one teacher. Head count every hour. Fixed meeting point", "officer_id": lead["2A2"]}])
+
+
 def main(real):
     os.makedirs(OUT, exist_ok=True)
     rnd = random.Random(secrets.randbits(64))
@@ -259,7 +304,8 @@ def main(real):
         h = rnd.randint(9, 12)
         moves.append({"student_id": s["student_id"], "class_id": s["class_id"], "type": "EarlyLeave", "date": d, "time": "%02d:10" % h, "centre": "General Office", "reason": "Unwell", "approved_by": office[1]["staff_id"], "left_at": "%02d:22" % h, "recorded_by": office[1]["staff_id"], "recorded_at": "%sT%02d:10" % (d, h)})
     write("movements", [dict(m, movement_id="M%04d" % (i + 1)) for i, m in enumerate(moves)])
+    events()
 
 
 if __name__ == "__main__":
-    cockpits() if sys.argv[1] == "--cockpit" else main(sys.argv[1])
+    {"--cockpit": cockpits, "--events": events}.get(sys.argv[1], lambda: main(sys.argv[1]))()

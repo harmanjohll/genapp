@@ -1,5 +1,5 @@
 {
- "name": "Admin Portal data structure",
+ "name": "Admin One-Stop data structure",
  "formats": {
   "file": "CSV, UTF-8, one row for each record, headings in the first row",
   "date": "2027-01-04",
@@ -64,6 +64,14 @@
      "name": "type",
      "type": "one of teacher, leader, office, support, relief",
      "need": true
+    },
+    {
+     "name": "post",
+     "type": "text",
+     "accepts": [
+      "Designation"
+     ],
+     "note": "Job title, for the Org Chart, such as HOD Mathematics"
     },
     {
      "name": "ip_id",
@@ -563,6 +571,11 @@
      "name": "audience",
      "type": "one of everyone, staff",
      "need": true
+    },
+    {
+     "name": "department",
+     "type": "text",
+     "note": "Fill this for a date that belongs to one department; blank is the whole school"
     }
    ]
   },
@@ -876,6 +889,386 @@
     },
     {
      "name": "after",
+     "type": "text"
+    }
+   ]
+  },
+  "activities": {
+   "what": "One row for each event a teacher organises: a learning journey, competition or camp",
+   "key": [
+    "activity_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff; the teacher in charge and leaders write",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_kind"
+    },
+    {
+     "name": "start_date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "note": "Blank for one day"
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "note": "When they leave"
+    },
+    {
+     "name": "end",
+     "type": "time",
+     "note": "When they are back"
+    },
+    {
+     "name": "venue",
+     "type": "text"
+    },
+    {
+     "name": "owner_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id",
+     "note": "Teacher in charge"
+    },
+    {
+     "name": "purpose",
+     "type": "text"
+    },
+    {
+     "name": "consent_by",
+     "type": "date",
+     "note": "Last day for consent in Parents Gateway"
+    },
+    {
+     "name": "status",
+     "type": "one of planning, approved, done, cancelled",
+     "need": true,
+     "note": "Only approved and done change where a person is shown to be"
+    }
+   ]
+  },
+  "activity_students": {
+   "what": "Which students go",
+   "key": [
+    "activity_id",
+    "student_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "student_id",
+     "type": "id",
+     "need": true,
+     "link": "students.student_id"
+    }
+   ]
+  },
+  "activity_staff": {
+   "what": "Which staff go. Their lessons need relief",
+   "key": [
+    "activity_id",
+    "staff_id"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    }
+   ]
+  },
+  "activity_tasks": {
+   "what": "What has to be done for the event, and how far each is",
+   "key": [
+    "activity_id",
+    "task"
+   ],
+   "source": "app",
+   "change": "As it is done",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "task",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_task"
+    },
+    {
+     "name": "status",
+     "type": "one of not started, draft, submitted, approved, completed",
+     "need": true
+    },
+    {
+     "name": "owner_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "due_date",
+     "type": "date"
+    },
+    {
+     "name": "record",
+     "type": "text",
+     "note": "Where the official record is, such as a FormSG or Parents Gateway reference"
+    }
+   ]
+  },
+  "activity_details": {
+   "what": "What is typed for a task, such as the number of buses. One row for each box",
+   "key": [
+    "activity_id",
+    "task",
+    "field"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "task",
+     "type": "text",
+     "need": true,
+     "link": "choices:activity_task"
+    },
+    {
+     "name": "field",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true
+    }
+   ]
+  },
+  "activity_risks": {
+   "what": "The risk assessment, one row for each hazard, in the columns of the RAMS form",
+   "key": [
+    "activity_id",
+    "risk_no"
+   ],
+   "source": "app",
+   "change": "As it is planned",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "activity_id",
+     "type": "text",
+     "need": true,
+     "link": "activities.activity_id"
+    },
+    {
+     "name": "risk_no",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "step",
+     "type": "text",
+     "need": true,
+     "note": "Description of the activity"
+    },
+    {
+     "name": "hazard",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "injury",
+     "type": "text",
+     "note": "Possible accident or ill health"
+    },
+    {
+     "name": "severity",
+     "type": "number",
+     "note": "1 to 5"
+    },
+    {
+     "name": "likelihood",
+     "type": "number",
+     "note": "1 to 5"
+    },
+    {
+     "name": "controls",
+     "type": "text"
+    },
+    {
+     "name": "officer_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "remarks",
+     "type": "text"
+    }
+   ]
+  },
+  "templates": {
+   "what": "Ready made messages to parents and staff",
+   "key": [
+    "template_id"
+   ],
+   "source": "upload",
+   "change": "As needed",
+   "who": "all staff",
+   "later": true,
+   "columns": [
+    {
+     "name": "template_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "audience",
+     "type": "one of parents, staff",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "subject",
+     "type": "text"
+    },
+    {
+     "name": "body",
+     "type": "text",
+     "need": true
+    }
+   ]
+  },
+  "links": {
+   "what": "Official forms, tools and circulars that live elsewhere. The app opens them and keeps no copy",
+   "key": [
+    "link_id"
+   ],
+   "source": "upload",
+   "change": "When an address changes",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "link_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "url",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "one of form, tool, circular",
+     "need": true
+    },
+    {
+     "name": "note",
+     "type": "text"
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    }
+   ]
+  },
+  "resources": {
+   "what": "Equipment and consumables, for a resource inventory",
+   "key": [
+    "resource_id"
+   ],
+   "source": "app",
+   "change": "As it changes",
+   "who": "all staff",
+   "later": true,
+   "columns": [
+    {
+     "name": "resource_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "department",
+     "type": "text"
+    },
+    {
+     "name": "quantity",
+     "type": "number"
+    },
+    {
+     "name": "place",
+     "type": "text"
+    },
+    {
+     "name": "keeper_id",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "note",
      "type": "text"
     }
    ]

@@ -5,3 +5,18 @@ reason,Overslept,1,yes
 reason,Unwell,2,yes
 reason,Traffic,3,yes
 reason,Others,4,yes
+activity_kind,Learning Journey,1,yes
+activity_kind,Competition,2,yes
+activity_kind,Workshop,3,yes
+activity_kind,Camp,4,yes
+activity_kind,CCA Activity,5,yes
+activity_kind,Community Service,6,yes
+activity_kind,Other,7,yes
+activity_task,Risk assessment,1,yes
+activity_task,Bus booking,2,yes
+activity_task,Student list,3,yes
+activity_task,Notice to parents,4,yes
+activity_task,Notice to teachers,5,yes
+activity_task,AOR,6,yes
+activity_task,Venue booking,7,yes
+activity_task,Report after the event,8,yes
