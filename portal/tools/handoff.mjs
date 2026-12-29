@@ -78,7 +78,7 @@ Before you build, answer these in simple words:
 - Can a published app know who is signed in? Which fields does it get, and can the server trust them?
 - Is Singpass or sgID used? Can the app receive the person's work email from it?
 - Which email address will a school teacher have there: schools.gov.sg, moe.gov.sg, moe.edu.sg or btyss.moe.edu.sg?`,
-    checks: [['You', 'Publish the app and open its link.', 'Your name or work email is shown'], ['One teacher', 'Ask them to open the same link.', 'It opens, and shows their email, not yours'], ['One General Office staff', 'Ask them to open the same link.', 'The same']], after: 'Stop here and tell Claude what each of the three saw: which fields, and the ending of the email address (such as schools.gov.sg). No need to send names. Step 2 can wait until then.' },
+    checks: [['You', 'Publish the app and open its link.', 'Your name or work email is shown'], ['You', 'Ask one teacher to open the same link.', 'It opens, and shows their email, not yours'], ['You', 'Ask one General Office staff to open the same link.', 'It opens, and shows their own email']], after: 'Stop here and tell Claude what each of the three saw: which fields, and the ending of the email address (such as schools.gov.sg). No need to send names. Step 2 can wait until then.' },
   { title: 'The shared tables', why: 'One Knowledge Base. Every later page reads from it.', copy: `${first}
 
 Add the shared tables and a first School Data page to this app.
