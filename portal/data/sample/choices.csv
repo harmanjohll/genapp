@@ -1,0 +1,7 @@
+list,value,position,active
+centre,General Office,1,yes
+centre,Gate,2,yes
+reason,Overslept,1,yes
+reason,Unwell,2,yes
+reason,Traffic,3,yes
+reason,Others,4,yes
