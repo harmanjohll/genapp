@@ -35,6 +35,8 @@ Replace:
 | `tools/desk.mjs` | https://raw.githubusercontent.com/harmanjohll/genapp/2d936f12eae904a0d2dfa89ffa669b83ac433ade/portal/tools/desk.mjs | `2ef152a80db95c7720003dc584e2b07164d1cfb9b2bcee0a6983d08d1a01a1f6` |
 | `upload.js` | https://raw.githubusercontent.com/harmanjohll/genapp/2d936f12eae904a0d2dfa89ffa669b83ac433ade/portal/upload.js | `04e929d76b9f176d8cec824bcddd047ac640dfb437cb24cd5fdd8929065f2904` |
 
+Before you replace a file, look whether your copy holds changes of your own. If it does, list them in your reply.
+
 `server/desk.js` now answers one more kind of request, `person`. The route `/api/desk` passes it on as it is, so the route needs no change. If you keep types for the desk, add it there.
 
 What they add: pages to add, change or remove one person; a page for admin roles; and the server's rules for both.
