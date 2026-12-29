@@ -81,13 +81,17 @@ function twin(x, parents) {
   const told = words(x.note), by = !x.end_date && parents.find(p => p.start_date === x.start_date && !p.end_date && words(p.title).size > 2 && lv({ levels: p.levels }) && [...words(p.title)].every(w => told.has(w))); if (by) return { same: by };
   const once = p => parents.filter(q => q.title === p.title).length === 1, else_ = mine.size > 1 && parents.find(p => !meet(p) && once(p) && lv(p) && [...mine].every(w => words(p.title).has(w)) && mine.size / words(p.title).size > .6); return else_ ? { other: else_ } : {};
 }
+const ap = t => { const [h, m] = t.split(':'); return `${h % 12 || 12}${m === '00' ? '' : `.${m}`}${h < 12 ? 'am' : 'pm'}`; };
 /** The dates for staff, next to the dates parents see. One that is on both lists is shown once, with what parents are told and what staff need to know kept apart. */
 export function putTogether(dates, parents, say) {
   const told = new Map(parents.map(p => [p.event_id, { ...p, staff_note: '' }])), staff = [], pairs = [], differ = [], alone = [], on = e => `${say(e.start_date)}${e.end_date ? ` to ${say(e.end_date)}` : ''}`;
   for (const x of dates) {
     const t = x.department ? {} : twin(x, parents); if (t.other && !differ.some(m => m.includes(`Parents see “${t.other.title}”`))) differ.push(`“${x.title}” is on ${on(x)} here. Parents see “${t.other.title}” on ${on(t.other)}.`);
     if (!t.same) { staff.push(x); if (!t.other && (['ph', 'holiday', 'hbl', 'swap'].includes(x.effect) || /\bPTM\b|\bPES\b|parent/i.test(x.title))) alone.push(`${x.title}, ${on(x)}`); continue; }
-    const p = told.get(t.same.event_id); pairs.push([x, p]); if (x.note && !p.staff_note.includes(x.note)) p.staff_note = [p.staff_note, x.note].filter(Boolean).join('\n').slice(0, 3000); if (x.follows && !p.follows) p.follows = x.follows;
+    const p = told.get(t.same.event_id); pairs.push([x, p]); if (x.note && !p.staff_note.includes(x.note)) p.staff_note = [p.staff_note, x.note].filter(Boolean).join('\n').slice(0, 3000);
+    // a time that parents are not told is kept for staff
+    if (x.start && !p.start) p.staff_note = [p.staff_note, `${say(x.start_date)}: ${ap(x.start)}${x.end ? ` to ${ap(x.end)}` : ''}`].filter(Boolean).join('\n').slice(0, 3000);
+    if (x.follows && !p.follows) p.follows = x.follows;
     if (x.follows && x.follows !== p.follows) differ.push(`${on(x)}: “${x.title}”, but parents are told it follows ${p.follows}.`); if (x.start_date < p.start_date || (x.end_date || x.start_date) > (p.end_date || p.start_date)) differ.push(`“${x.title}” is on ${on(x)} here. Parents see “${p.title}” on ${on(p)}.`); else if (x.start && p.start && !p.end_date && (x.start !== p.start || (x.end || p.end) !== p.end)) differ.push(`“${x.title}” is at ${x.start} to ${x.end} here. Parents see ${p.start} to ${p.end}.`);
   }
   return { rows: [...told.values(), ...staff], staff, pairs, differ, alone };
