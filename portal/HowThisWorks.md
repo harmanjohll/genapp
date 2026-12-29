@@ -7,7 +7,7 @@ Admin One-Stop, Beatty Secondary School. Written 29 December 2026. Short words. 
 - **Before:** many files. Same name typed many times. Change one file, the others go wrong.
 - **Now:** one app. One set of lists. Every page reads the same lists.
 - **You sign in.** App knows you. App shows your day.
-- **Status:** works on Spaceship's test page, with our real staff and timetable. Not published. Students go in last.
+- **Status:** works on Spaceship's test page, with our real staff and timetable. Not published yet.
 
 Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the pages). No page keeps its own food.
 
@@ -72,7 +72,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Timetable swap days showed the wrong lessons | The date says which day it follows. The app shows those lessons |
 | A brief is easy to skip | Play it. Each thing done fills a cell of the honeycomb. The comic comes last. Nobody keeps a score |
 | Who may load lists? Who runs exams? | The Principal decides, on one page: Admin Roles |
-| Spaceship's AI can see the lists on its test page | So no student goes in there. Only in the finished app |
+| Spaceship's AI can see the lists on its test page | We tell it not to open them. Marks and NRIC never go in |
 | Something failed and nobody could see why | The page now says why, next to the button |
 | Instructions were too long, with too many files | One small step at a time |
 
@@ -99,7 +99,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 ## Not done yet
 
-- Publish. Then load the real lists there. Students go in there only.
+- Publish. Then load the real lists there too.
 - CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
 - Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory, MOE Circulars.
 
@@ -107,4 +107,4 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 1. One fact, one place.
 2. If the app is not sure, it says so.
-3. Real names go in last.
+3. Real names stay inside Spaceship. Never in the public test page, never in a chat.

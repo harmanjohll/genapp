@@ -74,10 +74,10 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - The Preview runs under a longer address, behind another server. Addresses that start at the root of the site fail there, and so may a check that compares the page's address with the server's own name.
 - The Preview refuses a request of about 100 KB (answer 413) before it reaches the app, so the server never sees it. A load travels zipped and in pieces of 60 KB, and in smaller ones if those are refused. The store keeps the pieces until the last one is in.
 - The database is DynamoDB: 400 KB in one record, 4 MB in one save. The store keeps each table as compressed text, in parts when it is long.
-- **Its AI builder can read the Preview's database**, so real students never go into the Preview (it said so itself, 29 December 2026). The published app has its own database, which it says it cannot reach.
+- **Its AI builder can read the Preview's database** (it said so itself, 29 December 2026). Every step in `NEXT.md` tells it not to open the lists. Spaceship's guide clears the Preview and the published app up to Restricted / Sensitive Normal, so Harman decided that students' names, classes and subjects may go into the Preview too (30 December 2026). Marks and NRIC numbers go nowhere. The published app has its own database, which the AI builder says it cannot reach.
 - Its starter kit writes the address of everyone who asks for a sign in code to the log. That line should go before publishing.
 - **A published app cannot be given settings by us**, says Spaceship's guide (30 December 2026). So `DESK_OWNERS`, who may load the first list, falls back to a file that only the server reads. `DESK_TEST` is off when it is empty.
-- To try the app with real students before that, use the test page on GitHub on a school laptop: the lists stay in that browser. Clear This Device takes them out again.
+- A load sends only the rows the app needs. The file itself, with its columns of marks, stays on the person's computer.
 
 ## Rules
 - This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
@@ -184,7 +184,7 @@ The search box also takes questions: who is free, where someone is, who teaches 
 | --- | --- | --- |
 | Total Deployment (.xlsx) | Staff developer or whoever keeps it | When staff or roles change |
 | Teachers' timetable (.pdf) | aSc Timetables | At each new version |
-| Subject combination (.xlsx) | School Cockpit | Each term, and when classes change. It holds student names, so it goes in last, on a server that has been checked |
+| Subject combination (.xlsx) | School Cockpit | Each term, and when classes change. It holds student names: load it inside Spaceship, never into a chat or this repository |
 | School calendar (.xlsx, .csv or .ics) | Outlook, or a list with a subject and a start date | When dates change. For one date, use Add a Date |
 | Staff brief (.html), for the week or for one day | The Principal's email | Each week, or each day |
 

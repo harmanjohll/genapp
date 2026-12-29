@@ -8,7 +8,7 @@ This step makes the app ready for a first test publish. There are no files to co
 
 ## Rules for every step
 - Do not publish. The Principal does that.
-- Do not open, read, change or delete the lists in the app's database, and do not sign in as the owner on them. They are real. Tests run only in memory or in a new, empty test space.
+- Do not open, read, change or delete the lists in the app's database, and do not sign in as the owner on them. They are real, and hold students' names from now on. Tests run only in memory or in a new, empty test space.
 - Write setting names in your reply, never their values. Do not write any person's address.
 - Change nothing that is not named here. If something does not fit, stop and say what.
 
@@ -21,7 +21,7 @@ Spaceship's guide says that a published prototype has no direct access to its en
 4. **Everything else.** List every other setting that the published app needs, such as the secret that signs the sign in cookie, the key of the email service and the names of the database tables. For each, say whether Spaceship gives it by itself, or what happens without it. If a secret is missing, the app must refuse to sign anyone in. It must never use a default secret from the code.
 
 ## B. The published app must start empty
-Check what the build sends when Publish is pressed. It must hold no copy of the Preview's database, and no staff list, timetable or calendar from it. Search the build for the files of the test database and say what you found. If something is there, take it out of the build. Do not delete it from the Preview.
+Check what the build sends when Publish is pressed. It must hold no copy of the Preview's database, and no staff list, student list, timetable or calendar from it. Search the build for the files of the test database and say what you found. If something is there, take it out of the build. Do not delete it from the Preview.
 
 ## C. Test
 1. Run `tools/desk.mjs` in memory, and on a new, empty test space of the database. Expected: all 114 pass in both. Delete the test space afterwards.
