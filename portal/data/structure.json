@@ -866,8 +866,8 @@
     {
      "name": "by",
      "type": "id",
-     "need": true,
-     "link": "staff.staff_id"
+     "link": "staff.staff_id",
+     "note": "Blank when the person is not in the staff list yet"
     },
     {
      "name": "action",
@@ -1277,6 +1277,110 @@
     {
      "name": "note",
      "type": "text"
+    }
+   ]
+  },
+  "brief_items": {
+   "what": "The weekly staff brief, one row for each line of it",
+   "key": [
+    "item_id"
+   ],
+   "source": "upload",
+   "change": "Every week",
+   "who": "all staff; never on GitHub",
+   "columns": [
+    {
+     "name": "item_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "week_start",
+     "type": "date",
+     "need": true,
+     "note": "The Monday"
+    },
+    {
+     "name": "kind",
+     "type": "one of lead, do, day, ongoing, ahead",
+     "need": true,
+     "note": "lead: the summary. do: something to act on. day: on one day. ongoing: no fixed date. ahead: after this week"
+    },
+    {
+     "name": "date",
+     "type": "date"
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "note": "For do: when it is due"
+    },
+    {
+     "name": "time_text",
+     "type": "text",
+     "note": "As written in the brief, such as 8:30 am to 12:00 pm"
+    },
+    {
+     "name": "audience",
+     "type": "text",
+     "note": "As written, such as Form Teachers. Blank means everyone"
+    },
+    {
+     "name": "levels",
+     "type": "list",
+     "note": "1;2;3. Blank means every level"
+    },
+    {
+     "name": "important",
+     "type": "one of yes"
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "link",
+     "type": "text"
+    }
+   ]
+  },
+  "answers": {
+   "what": "What a person said when the app asked about a heading, class or teacher it did not know. Asked once, then used every time",
+   "key": [
+    "kind",
+    "text"
+   ],
+   "source": "app",
+   "change": "As files are loaded",
+   "who": "General Office and leaders",
+   "columns": [
+    {
+     "name": "kind",
+     "type": "one of heading, class, teacher",
+     "need": true
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "need": true,
+     "note": "As written in the file"
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true,
+     "note": "The subject code, class or staff code. - means leave it out"
+    },
+    {
+     "name": "answered_by",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "answered_at",
+     "type": "date and time",
+     "need": true
     }
    ]
   }

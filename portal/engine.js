@@ -77,6 +77,7 @@ export function open(tables) {
     placed.set(k, out); return out;
   };
 
+  db.takesOn = (id, d) => (takes.get(id) ?? []).filter(r => inUse(d < opens.students && opens.students < '9999' ? opens.students : d)(r));
   /* One person's day, in order. A row: start, end, title, level, staff, groups, sure */
   const same = (a, b) => a.start === b.start && a.end === b.end && a.title === b.title;
   db.studentDay = (id, d) => {
@@ -95,7 +96,7 @@ export function open(tables) {
     const day = db.day(d); if (!day.school) return { state: 'off', why: day.why, now: [] };
     const now = rows.filter(r => r.start <= t && t < r.end), next = rows.find(r => r.start > t);
     const from = rows.reduce((m, r) => r.end <= t && r.end > m ? r.end : m, '');
-    return { state: now.length ? 'lesson' : !rows.length ? 'none' : t < rows[0].start ? 'before' : next ? 'gap' : 'after', now, next, from, last: rows.reduce((m, r) => r.end > m ? r.end : m, ''), home: day.home, changed: day.changed };
+    return { state: now.length ? 'lesson' : !rows.length ? 'none' : t < rows[0].start ? 'before' : next ? 'gap' : 'after', taught: rows.some(r => r.kind === 'lesson'), now, next, from, last: rows.reduce((m, r) => r.end > m ? r.end : m, ''), home: day.home, changed: day.changed };
   };
 
   /* Free time. The school day runs from the first lesson anyone has to the last. Free means free of lessons and events: meetings, duties and relief are not in the data. */

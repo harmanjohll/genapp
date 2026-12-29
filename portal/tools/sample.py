@@ -3,7 +3,8 @@
 
     python3 portal/tools/sample.py <folder with the real staff.csv, lessons.csv, groups.csv>
     python3 portal/tools/sample.py --cockpit      only the School Cockpit lists, from the made up data already here
-    python3 portal/tools/sample.py --events       only posts, forms, department dates and the made up events, from the same
+    python3 portal/tools/sample.py --events       only posts, department dates and the made up events, from the same
+    python3 portal/tools/sample.py --brief        only the made up weekly brief: this week as data, next week as the page staff receive
 
 The lessons keep their real times and subjects, so clashes and free periods behave as they do in
 school. Every person is made up, and teachers are shuffled with a number that is not kept, so the
@@ -192,7 +193,7 @@ def cockpits():
 
 
 def events():
-    """Two made up events, with who goes and what is still to do, plus job titles, department dates and the official forms."""
+    """Two made up events, with who goes and what is still to do, plus job titles and department dates."""
     staff = read(OUT, "staff")
     by, top = {s["staff_id"]: s for s in staff}, next(s["staff_id"] for s in staff if s["type"] == "leader" and not s["ro_id"])
     heads = {s["ip_id"] for s in staff}
@@ -213,11 +214,7 @@ def events():
     kinds = ["Learning Journey", "Competition", "Workshop", "Camp", "CCA Activity", "Community Service", "Other"]
     tasks = ["Risk assessment", "Bus booking", "Student list", "Notice to parents", "Notice to teachers", "AOR", "Venue booking", "Report after the event"]
     write("choices", [c for c in read(OUT, "choices") if not c["list"].startswith("activity_")] + [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in (("activity_kind", kinds), ("activity_task", tasks)) for i, v in enumerate(vs)])
-    form = "https://form.gov.sg/"
-    write("links", [{"link_id": i, "title": t, "url": u, "kind": k, "note": n, "position": p + 1} for p, (i, t, u, k, n) in enumerate((
-        ("aor", "AOR Form", form + "6957392872041c1d962c3ab1", "form", "Approval for spending. Attach quotations separately"),
-        ("bus", "Bus Booking", form + "697319e97621e837dda7c331", "form", "The official bus booking form"),
-        ("framework", "Framework Builder", "https://harmanjohll.github.io/pedagogies/cocher3/btyrelief/framework.html", "tool", "Draw cycle diagrams for frameworks and processes")))])
+    # links.csv is kept by hand: it holds real public addresses, not made up data
 
     form_of = {t: c["class_id"] for c in read(OUT, "classes") for t in (c["ft1_id"], c["ft2_id"])}
     lead = {c: next(t for t, k in form_of.items() if k == c) for c in ("2A1", "2A2", "3A1")}
@@ -228,11 +225,61 @@ def events():
     write("activity_students", [{"activity_id": "A001", "student_id": s} for s in pupils("2A1", "2A2")] + [{"activity_id": "A002", "student_id": s} for s in pupils("3A1")[:6]])
     write("activity_staff", [{"activity_id": "A001", "staff_id": lead["2A1"]}, {"activity_id": "A001", "staff_id": lead["2A2"]}, {"activity_id": "A002", "staff_id": lead["3A1"]}])
     state = {"A001": ["approved", "completed", "completed", "completed", "draft", "approved", "completed", "not started"], "A002": ["draft"] + ["not started"] * 7}
-    write("activity_tasks", [{"activity_id": a, "task": t, "status": v, "owner_id": lead["2A1" if a == "A001" else "3A1"]} for a, vs in state.items() for t, v in zip(tasks, vs)])
+    due = {"A001": ["", "", "", "", "2027-01-13", "", "", "2027-01-21"], "A002": ["2027-01-14", "2027-01-15", "2027-01-15", "2027-01-15", "2027-01-18", "2027-01-15", "2027-01-15", "2027-01-28"]}
+    write("activity_tasks", [{"activity_id": a, "task": t, "status": v, "due_date": k, "owner_id": lead["2A1" if a == "A001" else "3A1"]} for a, vs in state.items() for t, v, k in zip(tasks, vs, due[a])])
     write("activity_details", [{"activity_id": "A001", "task": "Bus booking", "field": f, "value": v} for f, v in (("Pick up", "School gate"), ("Buses", "1"), ("Passengers", "22"))])
     write("activity_risks", [
         {"activity_id": "A001", "risk_no": 1, "step": "Bus to and from the venue", "hazard": "Road accident", "injury": "Injury to passengers", "severity": 4, "likelihood": 1, "controls": "Licensed operator. Seat belts on. Teacher counts students on and off", "officer_id": lead["2A1"]},
         {"activity_id": "A001", "risk_no": 2, "step": "Moving around the galleries", "hazard": "Student separated from the group", "injury": "Distress, delay", "severity": 2, "likelihood": 3, "controls": "Groups of ten with one teacher. Head count every hour. Fixed meeting point", "officer_id": lead["2A2"]}])
+
+
+# A made up weekly brief. kind, day of the week or date, time, levels, audience, important, text
+BRIEF = [
+    ("lead", "", "", "", "", 0, "The first full week of lessons. Class photographs are on Thursday, and the Sec 1 parents' evening is on Friday."),
+    ("do", "", "", "", "Form Teachers", 1, "Class photographs, Thu 14 Jan. By Wed 13 Jan, remind your class to come in full uniform. The order of classes is in the shared folder."),
+    ("do", "", "", "1", "Form Teachers", 1, "Sec 1 parents' evening, Fri 15 Jan. By Thu 14 Jan, send your class list with contact numbers to the General Office."),
+    ("do", "", "", "", "All staff", 0, "Common test papers. By Fri 15 Jan, send your paper to your Head of Department for checking."),
+    ("do", "", "", "4;5", "All staff", 1, "Subject changes for Sec 4 and Sec 5. By Fri 15 Jan, tell your Year Head about any student who is asking to change level."),
+    ("day", 0, "7:30 to 7:55 am", "", "", 0, "Assembly: a welcome from the Student Council."),
+    ("day", 0, "2:30 to 3:30 pm", "", "", 0, "Department meetings, in department rooms."),
+    ("day", 1, "7:30 to 7:55 am", "1;2", "", 0, "Fire drill briefing for Sec 1 and Sec 2 in the hall. Please walk your class down after attendance."),
+    ("day", 1, "Recess", "", "", 0, "The canteen's vegetarian stall is closed today."),
+    ("day", 1, "2:30 to 4:00 pm", "3", "", 1, "Sec 3 leadership training in the hall. Please excuse the 24 students named in the email from CCA."),
+    ("day", 2, "8:30 to 9:40 am", "4;5", "", 0, "Oral practice for Sec 4 and Sec 5 in the library, by class."),
+    ("day", 2, "3:00 to 4:00 pm", "", "", 0, "Staff briefing on the new relief process, in the staff lounge."),
+    ("day", 3, "8:00 am to 12:00 pm", "", "", 1, "Class photographs in the foyer. Teachers bring their class down five minutes early and go straight back to lessons after."),
+    ("day", 3, "9:00 am to 1:00 pm", "2", "", 0, "Sec 2 Science learning journey for 2A1 and 2A2. Their other lessons go on as usual."),
+    ("day", 4, "10:15 to 10:50 am", "", "", 0, "Book sale by the library in recess."),
+    ("day", 4, "6:30 to 8:30 pm", "1", "", 1, "Sec 1 parents' evening in the hall, then in form classrooms."),
+    ("ongoing", "", "", "", "", 0, "The lift near the General Office is being repaired. Please use the one by the library."),
+    ("ongoing", "", "", "", "", 0, "Locker keys are at the General Office. Form teachers collect them for the whole class."),
+    ("ahead", "2027-01-19", "Tue 19 Jan, 2:30 to 4:00 pm", "", "", 0, "Staff learning session: giving feedback that students use."),
+    ("ahead", "2027-01-27", "Wed 27 Jan", "", "", 0, "Home Based Learning for all levels. Please post your work by 7:30 am."),
+]
+
+
+def brief():
+    """Every line is made up. The page copies only the layout of the real one, which stays out of this repository."""
+    due = lambda t: (lambda m: "2027-01-%02d" % int(m[1]) if m else "")(re.search(r"By \w{3} (\d+) Jan", t))
+    start = dt.date(2027, 1, 11)
+    write("brief_items", [{"item_id": "%s-%d" % (start, i + 1), "week_start": start, "kind": k, "date": d if k == "ahead" else start + dt.timedelta(d) if k == "day" else "", "end_date": due(t) if k == "do" else "", "time_text": h,
+                           "levels": lv, "audience": a, "important": "yes" if imp else "", "text": t} for i, (k, d, h, lv, a, imp, t) in enumerate(BRIEF)])
+    esc = lambda t: t.replace("&", "&amp;").replace("'", "&#x27;")
+    star = '<span class="imp">Important</span>'
+    lv = lambda v: "".join(v.split(";")) or "all"
+    week = lambda t: re.sub(r"\b(1[1-9]|2\d) Jan", lambda m: "%d Jan" % (int(m[1]) + 7) if int(m[1]) < 25 else m[0], t)
+    row = lambda v, h, t, imp: '<div class="wkrow lvl-item" data-lv="%s"><div class="tm">%s</div><div class="ev">%s%s <a class="cal" href="https://outlook.office.com/calendar/deeplink/compose?subject=x" target="_blank" rel="noopener">+ Cal</a></div></div>' % (lv(v), h, esc(week(t)), star if imp else "")
+    of = lambda kind: [x for x in BRIEF if x[0] == kind]
+    page = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Weekly Staff Brief &middot; Week Ahead &middot; 18 to 24 Jan</title></head><body>', '<div class="wrap"><div class="card"><div class="hd"><div class="sch">BEATTY SECONDARY SCHOOL</div><div class="wk">18 to 24 Jan &middot; Term 1, Week 3</div></div>',
+            '<div class="overview"><b>TL;DR</b>, Made up, for trying the app. The second full week of lessons.</div>', '<div class="sec"><div class="sh"><span class="dot"></span>For your attention</div>']
+    page += ['<div class="act lvl-item" data-lv="%s"><input class="chk" type="checkbox" id="c_a%d"><label class="row" for="c_a%d"><span class="box"></span><span class="txt"><span class="lbl l-all">%s</span>%s%s</span></label></div>' % (lv(v), i, i, a, esc(week(t)), star if imp else "") for i, (_, _, _, v, a, imp, t) in enumerate(of("do"))]
+    page += ['</div><div class="sec"><div class="sh"><span class="dot"></span>The school&#x27;s week</div>']
+    for n, day in enumerate(DAYS):
+        page += ['<div class="day">%s %d Jan</div>' % (day, 18 + n)] + [row(v, h, t, imp) for _, d, h, v, _, imp, t in of("day") if d == n]
+    page += ['<details class="acc"><summary>Ongoing, no fixed date &#9662;</summary><div class="inner">'] + ['<div class="oi">%s</div>' % esc(x[6]) for x in of("ongoing")] + ['</div></details></div>']
+    page += ['<div class="sec"><div class="sh"><span class="dot"></span>Looking ahead</div>', row("", "Wed 27 Jan", "Home Based Learning for all levels. Please post your work by 7:30 am.", 0), row("3", "Thu 28 and Fri 29 Jan", "Sec 3 camp briefing for parents, in the hall.", 0), '</div></div></div></body></html>']
+    with open(os.path.join(HERE, "..", "data", "cockpit", "weekly_brief.html"), "w", encoding="utf-8") as f:
+        f.write("\n".join(page) + "\n")
 
 
 def main(real):
@@ -305,7 +352,8 @@ def main(real):
         moves.append({"student_id": s["student_id"], "class_id": s["class_id"], "type": "EarlyLeave", "date": d, "time": "%02d:10" % h, "centre": "General Office", "reason": "Unwell", "approved_by": office[1]["staff_id"], "left_at": "%02d:22" % h, "recorded_by": office[1]["staff_id"], "recorded_at": "%sT%02d:10" % (d, h)})
     write("movements", [dict(m, movement_id="M%04d" % (i + 1)) for i, m in enumerate(moves)])
     events()
+    brief()
 
 
 if __name__ == "__main__":
-    {"--cockpit": cockpits, "--events": events}.get(sys.argv[1], lambda: main(sys.argv[1]))()
+    {"--cockpit": cockpits, "--events": events, "--brief": brief}.get(sys.argv[1], lambda: main(sys.argv[1]))()
