@@ -2,7 +2,7 @@
 
 **Step 1, 29 December 2026.** Begin your reply with: "I read step 1 of 29 December 2026."
 
-If you have already done step 1, say so and stop.
+If you have already done step 1, check the SHA-256 of each file in part A against your copy. Copy again only those that differ, run the tests in part C, reply in the form of part E, and stop. If none differ, say so and stop.
 
 ## Rules for every step
 - Do not publish.
@@ -16,7 +16,7 @@ New:
 
 | File | Link | SHA-256 |
 | --- | --- | --- |
-| `calendar.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/calendar.js | `4f2b7b06236cc56d79ad060fa00b83056325486cf862478b890aa6f74a630a69` |
+| `calendar.js` | https://raw.githubusercontent.com/harmanjohll/genapp/16fe9dacfe9a1afa8555ad7b5232ad38f00889f0/portal/calendar.js | `944c3beb59a37427e980e4de60ab7f5dfd5d67ec4bafa36ae5a132e3350d262a` |
 | `edit.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/edit.js | `15840942903e52fcea2c54ef7b54f8c38b4f56d772b3653bafdad185cd2af57c` |
 | `people.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/people.js | `5295cfb8b60663dc9dd519b4106eddbd9fbaa0e4c84ada8b7f845ed6517b10b7` |
 | `play.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/play.js | `b423b263470c773d62e31a63d9375487dd9da99a5cd0485bb0d6c7d41f9b7192` |
@@ -31,7 +31,7 @@ Replace:
 | `brief.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/brief.js | `ece2fcde02e8ac73200f55988c2121a2a8604dc1daf369ef479e64f834dd4a97` |
 | `combi.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/combi.js | `115e562bdd5f7ebb18458b6e8819e25ec5e9d0aa41a0f6f4bb43a2d4f2d4fc5c` |
 | `data/sample/brief_items.csv` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/data/sample/brief_items.csv | `ec333b7431724aca1738b4cefd3b4cab8ad3034bb7ddf27c04fa885742f7cc77` |
-| `data/sample/events.csv` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/data/sample/events.csv | `9c02202f03687285f1763158497b4acbe20f5850c471c20c50470eaed045c42c` |
+| `data/sample/events.csv` | https://raw.githubusercontent.com/harmanjohll/genapp/16fe9dacfe9a1afa8555ad7b5232ad38f00889f0/portal/data/sample/events.csv | `9fc497a985a40b031748fedc7b9ac9603a74d9867cd47da442fb2d00bb8577c3` |
 | `data/structure.json` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/data/structure.json | `935e0029b3e6fa809a2e44482e55876dfdda2a44fe928c8b93243e12ad2cbffb` |
 | `engine.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/engine.js | `bdbb175c6f972bb912d58c0d2db95bef79a50d4e61f197d02a2e80f78b4cc984` |
 | `exam/exam.js` | https://raw.githubusercontent.com/harmanjohll/genapp/ace699aa1c9326e15dbc10eb4c9e4f99412a8d7c/portal/exam/exam.js | `67f3032f0e3abe7c3f54241a540bb5d01368b9e5ccf1d8aaccf3f8b3b86f813a` |
