@@ -45,22 +45,26 @@
      "type": "email",
      "accepts": [
       "Teacher's Email",
-      "Email"
+      "Email",
+      "BTYSS"
      ]
     },
     {
      "name": "login_email",
-     "type": "email",
+     "type": "emails",
      "accepts": [
-      "Login Email"
+      "Login Email",
+      "ICON",
+      "CES"
      ],
-     "note": "Only when the sign in gives another address, such as .gov.sg"
+     "note": "Other school or government addresses the sign in may return, such as moe.edu.sg and schools.gov.sg. A person is recognised by any of them"
     },
     {
      "name": "department",
      "type": "text",
      "accepts": [
-      "DEPARTMENT"
+      "DEPARTMENT",
+      "DEPT"
      ]
     },
     {
@@ -82,6 +86,14 @@
      "note": "Job title, for the Org Chart, such as HOD Mathematics"
     },
     {
+     "name": "duties",
+     "type": "list",
+     "accepts": [
+      "Duties"
+     ],
+     "note": "What else the person runs. exam: Exam Admin. relief: Teacher Relief. More than one is fine"
+    },
+    {
      "name": "ip_id",
      "type": "id",
      "link": "staff.staff_id",
@@ -91,7 +103,20 @@
      "name": "ro_id",
      "type": "id",
      "link": "staff.staff_id",
-     "note": "Reporting officer"
+     "note": "Reporting officer",
+     "accepts": [
+      "RO",
+      "RO's Email"
+     ]
+    },
+    {
+     "name": "co_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "accepts": [
+      "CO"
+     ],
+     "note": "Countersigning officer"
     },
     {
      "name": "active_from",
@@ -101,6 +126,47 @@
      "name": "active_to",
      "type": "date",
      "note": "Filled when the person leaves; the row stays"
+    }
+   ]
+  },
+  "roles": {
+   "what": "What each person does besides teaching: committees, CCA, the emergency team, school events and exchange programmes. One row for each role",
+   "key": [
+    "staff_id",
+    "kind",
+    "team"
+   ],
+   "source": "upload",
+   "change": "When the staff deployment changes",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "kind",
+     "type": "one of committee, cca, emergency, event, programme, level",
+     "need": true,
+     "note": "level: attached to a level or TG, without a form class"
+    },
+    {
+     "name": "team",
+     "type": "text",
+     "need": true,
+     "note": "Such as Examination Operations, Choir or Headcount Team"
+    },
+    {
+     "name": "area",
+     "type": "text",
+     "note": "The area of work in a committee, or the group an emergency team belongs to, such as ASG"
+    },
+    {
+     "name": "role",
+     "type": "one of IC, 2IC, 3IC, Member",
+     "need": true
     }
    ]
   },
@@ -574,6 +640,17 @@
     {
      "name": "levels",
      "type": "list"
+    },
+    {
+     "name": "subjects",
+     "type": "codes",
+     "link": "subjects.subject_code",
+     "note": "Only for an oral examination, so that Exam Admin counts it"
+    },
+    {
+     "name": "g_level",
+     "type": "list",
+     "note": "Only for an oral examination: G3, or blank for every level"
     },
     {
      "name": "audience",
@@ -1365,7 +1442,7 @@
    "columns": [
     {
      "name": "kind",
-     "type": "one of heading, class, teacher",
+     "type": "one of heading, class, teacher, post",
      "need": true
     },
     {
@@ -1389,6 +1466,204 @@
      "name": "answered_at",
      "type": "date and time",
      "need": true
+    }
+   ]
+  },
+  "assessments": {
+   "what": "One row for each weighted assessment, oral examination or performance task. Booked in Exam Admin, shown in Calendar, My Day and on student pages",
+   "key": [
+    "assessment_id"
+   ],
+   "source": "app",
+   "change": "When an IP Head or an exam admin books",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "assessment_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "cohort",
+     "type": "number",
+     "need": true,
+     "note": "1 to 5"
+    },
+    {
+     "name": "subject",
+     "type": "one of EL, MT, HMT, MA, AM, SCI, CHEM, PHY, BIO, HUM, GEO, HIST, LIT, HU, ART, DT, NFS, POA, CP",
+     "need": true,
+     "note": "A subject as it is assessed: any Mother Tongue is MT, Combined Science is SCI, Combined Humanities is HUM"
+    },
+    {
+     "name": "term",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "one of written, oral, task",
+     "need": true,
+     "note": "written: a weighted assessment. A task never counts towards the caps"
+    },
+    {
+     "name": "part",
+     "type": "text",
+     "note": "Which lessons it uses, when a subject has two, such as Chemistry"
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "note": "For a performance task"
+    },
+    {
+     "name": "weight",
+     "type": "number",
+     "note": "In percent"
+    },
+    {
+     "name": "state",
+     "type": "one of draft, booked, asked, declined, cancelled",
+     "need": true,
+     "note": "asked: an IP Head asks for an exception. A cancelled row stays, for the record"
+    },
+    {
+     "name": "reason",
+     "type": "text",
+     "note": "Why an exception is needed"
+    },
+    {
+     "name": "reply",
+     "type": "text",
+     "note": "What the exam admin said when turning it down"
+    },
+    {
+     "name": "booked_by",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "booked_at",
+     "type": "date and time"
+    }
+   ]
+  },
+  "assessment_sittings": {
+   "what": "When each Teaching Group sits it. Levels that are never in class together have a row each",
+   "key": [
+    "assessment_id",
+    "sitting_no"
+   ],
+   "source": "app",
+   "change": "With the booking",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "assessment_id",
+     "type": "text",
+     "need": true,
+     "link": "assessments.assessment_id"
+    },
+    {
+     "name": "sitting_no",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "tg",
+     "type": "one of A, B",
+     "note": "Blank: the whole cohort"
+    },
+    {
+     "name": "levels",
+     "type": "list",
+     "note": "Blank: every level"
+    },
+    {
+     "name": "date",
+     "type": "date",
+     "need": true
+    },
+    {
+     "name": "end_date",
+     "type": "date",
+     "note": "For a performance task"
+    },
+    {
+     "name": "start",
+     "type": "time",
+     "note": "The start of the lesson it uses"
+    },
+    {
+     "name": "end",
+     "type": "time",
+     "note": "The end of the lesson it uses"
+    }
+   ]
+  },
+  "assessment_papers": {
+   "what": "The paper at each level. Can be filled in later",
+   "key": [
+    "assessment_id",
+    "g_level"
+   ],
+   "source": "app",
+   "change": "With the booking",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "assessment_id",
+     "type": "text",
+     "need": true,
+     "link": "assessments.assessment_id"
+    },
+    {
+     "name": "g_level",
+     "type": "one of G1, G2, G3",
+     "need": true
+    },
+    {
+     "name": "minutes",
+     "type": "number"
+    },
+    {
+     "name": "marks",
+     "type": "number"
+    },
+    {
+     "name": "topics",
+     "type": "text"
+    }
+   ]
+  },
+  "settings": {
+   "what": "Rules a module lets its admin change, such as the most assessments in a day. Only values that differ from the usual are kept",
+   "key": [
+    "key"
+   ],
+   "source": "app",
+   "change": "When the module’s admin changes a rule",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "key",
+     "type": "text",
+     "need": true,
+     "note": "The module, then the rule, such as exam.capDay"
+    },
+    {
+     "name": "value",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time"
     }
    ]
   }

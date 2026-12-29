@@ -2,28 +2,44 @@
 
 The new version of CoCher's Admin One-Stop: the school's admin modules on one shared set of facts. It is built here with made up data. Once Harman clears it, it goes back into CoCher, in both the GitHub and the Spaceship version. The folder is still called `portal/`, its first working title.
 
-Open: [`index.html`](index.html).
+Open: [`index.html`](index.html). To move it to Spaceship, start with [`spaceship/HANDOFF.md`](spaceship/HANDOFF.md).
+
+## The one rule about structure
+**One app, one Knowledge Base, many modules.** A module is a set of pages on the shared tables. It never keeps its own copy of staff, students, timetable or calendar, and it never opens another folder or app. What one module writes, the others show: an assessment booked in Exam Admin appears in Calendar, My Day, and the pages of the class and the student. Only what is truly public, or belongs to someone else, is a link.
 
 ## What sits inside, and what looks out
 **Inside** means it uses staff or student data. On Spaceship it lives in this one app, behind sign in. **Looking out** means it is public or belongs to someone else. This app only links to it.
 
 | Inside | Looking out |
 | --- | --- |
-| Home, My Day, Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Org Chart | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
-| Exam Admin. Today it is its own app on GitHub and the tile opens it there. It holds staff names, so it has to be brought inside for Spaceship | AOR Form and Bus Booking, on FormSG |
-| Still to build: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | Framework Builder on GitHub; MOE Circulars |
+| Home, My Day, People (students, teachers, teams, free time, Org Chart), Calendar and events, Exam Admin | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
+| Still to build: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | AOR Form and Bus Booking, on FormSG; Framework Builder on GitHub; MOE Circulars |
 
 - An outside tile is a full https address in `links.csv`, marked with an arrow. It opens in a new tab. The app adds nothing to the address, so no name or code goes out. `tools/walk.cjs` checks this.
 - Public facts come **in** from GitHub: the school dates start in `parents/content/2027.json`. Nothing goes from inside to a public app by itself. A person decides and copies it.
 - `events.audience` says whether a date may be public. `staff` dates never go to Beatty for Parents.
 
-## Tiles
-- The layout follows CoCher 3's My School page: the tiles are the menu, with a large tile for what is on now. On a phone they are two columns, under the lesson now and the brief.
-- Eight are there from the start: Find a Student, Find a Teacher, Common Free Time, Events, Calendar, Exam Admin, AOR Form, Bus Booking. The others are add-ons in Settings: Org Chart, School Data, Beatty for Parents, Paths, Framework Builder.
-- Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new tile. `tile` is `usual` or `extra`.
-- Only a person's changes are kept, on their device, so a new usual tile still reaches everyone. To keep them with the account, pass `prefs: { get, set }` to `mount`.
+## Moving about
+- **Five places, one bar, on every page:** Home, People, Calendar, Exams, Forms (`PARTS` in `app.js`). In the header on a laptop, fixed at the bottom on a phone. Any page to any place is one tap. Inside another app the bar sits above the page.
+- Pages of one place are tabs. A page about one person, class or event has a link up to its place.
+- **Home has four tiles**: People, Calendar, Exam Admin, Forms and Links. Each says one useful thing, such as who is free now. Shortcuts to single pages and outside links are add ons in Settings.
+- Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new one.
+- Only a person's changes are kept, on their device. To keep them with the account, pass `prefs: { get, set }` to `mount`.
 - Modules that are not built are listed in Settings and never shown as tiles.
 - On a phone, each row of a table becomes a short block. Use `grid()` in `app.js` for any new table.
+
+## Exam Admin, inside
+- `exam/rules.js` is the same file as `exadmin/engine.js`; `check.mjs` fails if they differ. `exam/kb.js` gives it the shared tables; `exam/exam.js` is its pages. The app in `exadmin/` still works by itself and was not changed.
+- It has no lists of its own. Lessons come from `lessons` and `groups`, dates from `weeks` and `events`, who takes what from `student_subjects`, and who may book from `staff`.
+- **An IP Head** leads a subject when the teachers under them teach most of its lessons. **An exam admin** has the duty `exam`. Leaders can do the same. Other teachers see Plan and Share.
+- Bookings are in `assessments`, `assessment_sittings` and `assessment_papers`. Rules that differ from the usual are in `settings`.
+- The shared timetable holds every lesson that the first app's own file had, and more: two Mother Tongue slots for each TG, and the G1 Humanities lessons of 3A, 3B and 4B.
+- On GitHub a booking is kept on one device, so this is for trying out. Shared booking needs Spaceship, where the server must check the rules again before it saves.
+
+## Roles and teams
+- **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, exam admin, office or leader. Nobody types it. It shows on Home, My Day, Settings and the person's page.
+- `roles` holds what people do besides teaching: committee, CCA, emergency team, school event, exchange programme, year head of a level or TG. People, Teams shows them. Search answers "who is in charge of the choir", "what is my emergency role" and "who do I report to".
+- The real emergency roles never go into this repository. The teams here are made up.
 
 ## Where it is going
 - **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. Set `shared: true` on Spaceship: only leaders and the General Office may then load lists, and the server must check that too. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
@@ -47,7 +63,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - Only public officers with a .gov.sg email can open a published app. The staff list has btyss.moe.edu.sg addresses, so check that every teacher can sign in. Parents and students cannot, so Beatty for Parents and Paths stay public and are linked.
 - It is for prototypes. For a production app, talk to the team first. Code can be exported. **Bringing existing code in is not described**: https://spaceship.guides.gov.sg/frequently-asked-questions/faqs
 - Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
-- An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (space@open.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
+- An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (support@spaceship.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
 
 ## Rules
 - This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
@@ -61,6 +77,8 @@ Only the `source` and the `ai` change between the two (`config.js`).
 ## What is here
 | File | What it does |
 | --- | --- |
+| `spaceship/` | The handoff: what to build, the prompts in order, every table and heading, made up data in one workbook, and questions with the right answers |
+| `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
 | `index.html`, `start.js` | A page of its own, for testing |
 | `engine.js` | The rules: what day it is, who is where, who may read what, search. No screens in it. The pages and the checker use the same rules, and Spaceship should too |
@@ -72,9 +90,10 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | `rules.js` | What a date, a time or a level must look like. Used by the loader and the checker |
 | `data/structure.json` | Every table and column: its type, what it links to, who sees it, and the headings it accepts from today's files |
 | `data/sample/` | Made up data in that structure. The lesson times are real; the people are not |
-| `data/cockpit/` | The made up Sec 1s and Sec 4s in School Cockpit's own layouts, and a made up weekly brief, to test the readers |
+| `data/cockpit/` | Made up files in the real layouts: Sec 1 and Sec 4 from School Cockpit, the staff deployment list, the weekly brief |
 | `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
-| `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events` and `--brief` remake only those parts |
+| `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events`, `--exam`, `--roles` and `--brief` remake only those parts. `--book` puts all of it in one workbook |
+| `tools/handoff.mjs` | Writes `tables.csv`, `headings.csv` and `answers.csv` in `spaceship/`. Run it, and `sample.py --book`, after a change to the tables, the headings or the made up data |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
 | `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
 
@@ -97,7 +116,7 @@ The app settles this in order:
 
 - **On shared data nobody may choose** (`source.shared`). There the sign in decides what a person may read, so a choice would be a hole. Someone not in the list is told to ask the General Office.
 - Choosing a name is for convenience, not protection. It is safe here only because the lists are the person's own copy.
-- `login_email` is for a sign in that gives another address. The staff list has btyss.moe.edu.sg addresses; a government sign in may give a .gov.sg one.
+- `login_email` is for a sign in that gives another address, and can hold more than one. The deployment list has three for each person: BTYSS (`email`), ICON and CES (`login_email`). Any of them is a match.
 - **Singpass and Spaceship** (read on 29 December 2026). Spaceship's guide says a published app opens only for .gov.sg emails and that login can be added. It does not mention Singpass, or say whether the app is told who is signed in. Singpass proves who a person is, but the app still has to match that to the staff list. sgID, also from OGP and used with the Singpass app, can give a public officer's work email, which is what the match needs. Ask OGP whether a Spaceship app can use it, and which address it holds for school staff. Never use NRIC to match.
 - With a school's own lists the app follows the real date and time once a term is on. Before that it shows a school day, and says which.
 
@@ -134,6 +153,9 @@ The search box also takes questions: who is free, where someone is, who teaches 
 - Columns may be in any order. **What is not understood is asked, once**: a heading, a class such as 1-3, a teacher's name. The answer is kept.
 - It shows what would change before anything is saved. Nothing is saved while a question is open or a line is in doubt.
 - Someone missing from a new list is asked about. If they left, they get an end date.
+- **The staff deployment list is read as it is**, with its repeated headings. Each Role and Area of Work column goes with its neighbour. RO and CO are posts, such as HOD/Math; the app finds the person in that post and asks when nobody has it. Committees, CCA, events, exchange programmes and emergency teams go to `roles`. With no Duties column, the committee for assessment gets the duty `exam`.
+- **School Cockpit's list can start the student list by itself.** Nothing else is needed for names, classes and subjects. Index numbers are needed only where two students in a class share a name.
+- A sheet of notes in a workbook is left out.
 - NRIC numbers and marks are never read.
 - The last load can be undone, and the device can be cleared.
 - On GitHub everything stays in this browser, on this device, so each teacher loads their own files. **Do not load real lists on a shared computer.** On Spaceship one load serves everyone.
@@ -150,6 +172,7 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Common Free Time | Yes | Built |
 | Student Finder | From a file on the device | Built, as Find a Student and the search box |
 | Org Chart | Typed by hand, kept on the device | Built. Drawn from `staff.ro_id`, so there is one list to keep |
+| Teams | No | Built, from `roles` |
 | Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
 | Department Calendar | Empty card | Built, in Calendar and My Day, from `events.department` |
 | AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
@@ -157,8 +180,8 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
 | MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
 | Student Movement | No | To build: `movements` |
-| Emergency Ops | No | Last, because it needs all the others |
-| Exam Admin | No | Inside. A tile that opens today's app until it is brought in |
+| Emergency Ops | No | Last, because it needs all the others. The teams are in `roles` already |
+| Exam Admin | No | Built, inside, on the shared tables |
 | Beatty for Parents, Paths | Paths only, for students | Looking out: links |
 
 In CoCher a teacher can mark their own event approved. Here the approver should do it; the AOR and Parents Gateway stay the official record.
@@ -175,7 +198,7 @@ It does not say which subject group a student is in. In Sec 2 TG A there are fou
 - Marks, grades, totals and percentages are left out.
 - **Not understood means asked, never guessed.** A new heading, or a class written another way such as 1-1, stops the file until a person answers. The answer is passed in as `saved` and used from then on.
 - **The file checks itself.** Its Total Subjects column must equal the number of subjects read for every student, or the file is not accepted.
-- The list has names but no student code. The match is by name and class, so load the student list first. The names stay on the device, or in Spaceship. They never go into this repository. Two students with one name in one class are reported.
+- The list has names but no student code. The match is by name and class, so a student list, if there is one, goes in first. The names stay on the device, or in Spaceship. They never go into this repository. Two students with one name in one class are reported.
 - If an AI model is added, it may suggest what a new heading means, from the heading alone. A person confirms. It never reads the rows, so the same file always gives the same answer and no student data reaches it.
 - Some subjects have a marks column but no subject column. In the Sec 4 list: CL, ML and TL at G1, Arabic (L3) at G3, SS, HEMS at G1 and Comp at G1. They must come from another list.
 - The class says the TG. It does not say which teacher's group a student joins where a TG has more groups than classes. On its own the list settles about a fifth of lessons or fewer in Sec 1 to 4. `group_members` is still needed.
@@ -200,7 +223,8 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 - **Staff leave:** fill `active_to`. Their past records still make sense.
 
 ## Known gaps
-- **Two leaders in the real staff list report to each other.** The Org Chart cannot place them until the list is corrected. The made up list has this put right.
+- **The deployment list has no leaders and no office staff.** They must be added as rows, or the app will not know them.
+- Late and early leaving records are not in any list yet, and the pages say so. No record is never shown as nobody late.
 - Free means free of lessons and events. Meetings, duties and relief are not in the data.
 - Rooms: to come. `rooms` and `lessons.room_id` are ready.
 - The PDF has no group numbers and prints few G levels. For now a group is one teacher's class in a subject and cohort. `groups.school_code` waits for the school's own code.

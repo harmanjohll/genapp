@@ -4,6 +4,7 @@
 import { addDays, dayOf, monday, mins } from './engine.js';
 import { KNOWN } from './combi.js';
 import { briefFor, isFor, gist } from './brief.js';
+import { papers } from './exam/kb.js';
 
 const flat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), key = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const DAY = 'sunday monday tuesday wednesday thursday friday saturday'.split(' '), MONTH = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' '), pad = n => String(n).padStart(2, '0');
@@ -35,6 +36,10 @@ const subjectWords = db => db.subjectWords ??= new Map([...KNOWN].concat(db.T.su
 const subjectIn = (rest, db) => { const w = rest.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().split(' '), m = subjectWords(db); for (let n = 3; n; n--) for (let i = 0; i + n <= w.length; i++) { const k = key(w.slice(i, i + n).join('')); if (m.has(k) && !(n === 1 && (SMALL.has(k.toLowerCase()) || k.length < 3 && w[i] !== w[i].toUpperCase()))) return m.get(k); } };
 const deptIn = (rest, db, d) => { const w = new Set(flat(rest).split(' ')); return db.departments(d).find(x => flat(x).split(' ').some(p => w.has(p) || p === 'mathematics' && w.has('maths'))); };
 
+/* A committee, CCA or emergency team by the words of its name. Words that many teams share do not count on their own */
+const PLAIN = new Set('team group teams groups club post and the of for school boys girls events management committee committees cca ccas in is are who which runs run ic 2ic charge leads lead head heads member members emergency'.split(' '));
+const teamsIn = (rest, db) => { const said = new Set(flat(rest).split(' ')); let most = 0, out = []; for (const x of db.teams()) if (x.kind !== 'level') { const w = flat(x.team).split(' '), key = w.filter(k => !PLAIN.has(k)); if (!key.length || !key.every(k => said.has(k))) continue; const n = w.filter(k => said.has(k)).length; if (n > most) { most = n; out = [x]; } else if (n === most) out.push(x); } return out; };
+
 /** The question as one lookup, or nothing when the app is not sure. */
 export function understand(q, { db, me, d, t }) {
   const { from, to, time, rest } = whenIn(q, d, t), c = rest.match(/\b([1-5]) ?([ab]) ?(\d)\b/i), cls = c && (c[1] + c[2] + c[3]).toUpperCase(), plain = c ? rest.replace(c[0], ' ') : rest, original = (() => { let o = q; if (c) o = o.replace(new RegExp(c[0].replace(/ /g, ' ?'), 'i'), ' '); return o; })();
@@ -46,6 +51,9 @@ export function understand(q, { db, me, d, t }) {
   if (has(/ (free|available|cover|relieve|common free|common time) /)) return who.length ? { find: 'meet', who, ...x } : mine && !has(/ (who|which|anyone|any|teachers?|cover|relieve) /) ? { find: 'meet', who: [], ...x } : { find: 'free', dept, ...x, time: time ?? (from && from !== d ? undefined : t) };
   if (has(/ (late|latecomers?) /)) return { find: 'late', cls, who: one, ...x };
   if (has(/ (leaving early|left early|early|gone home) /)) return { find: 'early', cls, ...x };
+  if (has(/ (reports?|reporting|ro|boss|supervisor) /) && (one?.who[0][0] === 'staff' || mine)) return { find: 'boss', who: one ?? { said: 'you', who: [['staff', me]] } };
+  if (has(/ (roles?|ccas?|committees?|emergency|appointments?|portfolios?) /) && (one?.who[0][0] === 'staff' || mine)) return { find: 'roles', who: one ?? { said: 'you', who: [['staff', me]] } };
+  if (!one && !cls && !has(/ when /) && has(/ (who|whos|which|runs?|ic|2ic|charge|leads?|heads?|members?|team|teams|committee|cca) /)) { const teams = teamsIn(rest, db); if (teams.length) return { find: 'team', teams }; }
   if (one && has(/ (subjects?|combination|combi|take|takes|taking) /) && one.who[0][0] === 'student') return { find: 'takes', who: one };
   if (one) return has(/ (timetable|lessons?|schedule|teach|teaching|have|day) /) || from && !time && from !== d ? { find: 'day', who: one, ...x } : { find: 'where', who: one, ...x };
   if (cls) return has(/ (timetable|lessons?|have) /) || from && from !== d ? { find: 'day', cls, ...x } : { find: 'where', cls, ...x };
@@ -63,8 +71,9 @@ function results({ words = [], level, from, to }, { db, me, d }) {
   const hit = s => { const f = ` ${flat(s)} `; return words.every(w => f.includes(` ${w}`) || w.endsWith('s') && f.includes(` ${w.slice(0, -1)}`)); }, inside = (a, b) => !from || a && a <= (to ?? from) && (b || a) >= from, s = db.staff.get(me), lv = l => !level || !l || l.split(';').includes(level);
   const mine = isFor(db, me, d), out = [];
   for (const e of db.T.events) if (hit(e.title) && lv(e.levels) && (from ? inside(e.start_date, e.end_date) : (e.end_date || e.start_date) >= d) && (!e.department || e.department === s?.department || s?.type === 'leader')) out.push({ date: e.start_date, end: e.end_date, time: e.start, text: e.title });
+  for (const p of papers(db.T)) if ((words.length || level) && hit(`${p.title} assessment test`) && lv(String(p.cohort)) && (from ? inside(p.start_date, p.end_date) : (p.end_date || p.start_date) >= d)) out.push({ date: p.start_date, end: p.end_date, time: p.start, text: p.title, go: ['exam', 'plan'] });
   for (const a of db.T.activities) if (a.status !== 'cancelled' && hit(`${a.title} ${a.kind} ${a.venue}`) && (from ? inside(a.start_date, a.end_date) : (a.end_date || a.start_date) >= d)) out.push({ date: a.start_date, end: a.end_date, time: a.start, text: a.title, go: ['events', a.activity_id] });
-  for (const b of db.T.brief_items) if (b.kind !== 'lead' && hit(b.text) && lv(b.levels) && (words.length || mine(b) || level) && (from ? inside(b.date, b.end_date) : (b.end_date || b.date || addDays(b.week_start, 6)) >= d)) out.push({ date: b.kind === 'do' ? b.end_date : b.date, end: b.kind === 'do' ? '' : b.end_date, said: b.time_text, text: words.length ? b.text : gist(b.text), go: ['brief'], due: b.kind === 'do' });
+  for (const b of db.T.brief_items) if (b.kind !== 'lead' && hit(b.text) && lv(b.levels) && (words.length || mine(b) || level) && (from ? inside(b.date, b.end_date) : (b.end_date || b.date || addDays(b.week_start, 6)) >= d)) out.push({ date: b.kind === 'do' ? b.end_date : b.date, end: b.kind === 'do' ? '' : b.end_date, said: b.time_text, text: words.length ? b.text : gist(b.text), go: ['today'], due: b.kind === 'do' });
   if (words.length && !from) for (const l of db.T.links) if (hit(`${l.title} ${l.note}`)) out.push({ text: l.title, note: l.note, url: l.url });
   return out.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.time ?? '').localeCompare(b.time ?? ''));
 }
@@ -73,10 +82,13 @@ function results({ words = [], level, from, to }, { db, me, d }) {
 export function answer(l, ctx) {
   const { db, me, d, t } = ctx, viewer = me, cap = 12;
   if (l.find === 'nothing') return { kind: 'say', text: l.why };
-  if (['where', 'day', 'takes', 'form'].includes(l.find) && l.who?.who.length > 1) { const all = l.who.who; return { kind: 'which', find: l.find, said: l.who.said, who: all.slice(0, cap), more: all.length - cap, date: l.date, time: l.time ?? (l.date === d ? t : undefined) }; }
+  if (['where', 'day', 'takes', 'form', 'boss', 'roles'].includes(l.find) && l.who?.who.length > 1) { const all = l.who.who; return { kind: 'which', find: l.find, said: l.who.said, who: all.slice(0, cap), more: all.length - cap, date: l.date, time: l.time ?? (l.date === d ? t : undefined) }; }
   const one = l.who?.who?.[0];
   if (l.find === 'where') { if (l.cls) return { kind: 'class', cls: l.cls, date: l.date, time: l.time ?? t }; return { kind: 'where', who: one, date: l.date, time: l.time ?? (l.date === d ? t : '08:00') }; }
   if (l.find === 'day') return l.cls ? { kind: 'class', cls: l.cls, date: l.date, time: l.time ?? t } : { kind: 'day', who: one, date: l.date };
+  if (l.find === 'team') return { kind: 'team', teams: l.teams };
+  if (l.find === 'roles') return { kind: 'roles', who: one };
+  if (l.find === 'boss') return { kind: 'boss', who: one, ro: db.staff.get(one[1])?.ro_id, co: db.staff.get(one[1])?.co_id };
   if (l.find === 'takes') return { kind: 'takes', who: one };
   if (l.find === 'form') { const cls = l.cls ?? (one[0] === 'student' ? db.students.get(one[1]).class_id : db.formClass(one[1])), c = db.classes.get(cls); return c ? { kind: 'form', cls, staff: [c.ft1_id, c.ft2_id].filter(Boolean) } : { kind: 'say', text: 'No form class was found.' }; }
   if (l.find === 'teaches') {
@@ -110,13 +122,13 @@ export function mask(q, { db, d }) {
   out = out.replace(/\S+@\S+/g, '[address]').replace(/\b[A-Z]?\d{4,}[A-Z]?\b/gi, '[number]').replace(/(\[[^\]]*\])|\p{Lu}[\p{L}'’-]*/gu, (w, tag, i) => tag || known.has(flat(w).replace(/ /g, '')) || known.has(w.toLowerCase()) || depts.has(flat(w)) || /^(Sec|I)$/.test(w) || /[1-5]\s*$/.test(out.slice(0, i)) && w.length < 2 ? w : '[name]');
   return { text: out.trim(), who };
 }
-const FINDS = { where: 'where a person or class is at a time', day: 'the lessons of a person or class on a date', free: 'which teachers are free, in a department or all', meet: 'when the asker and the named teachers are all free', teaches: 'who teaches a class or student, for a subject or all', form: 'form teachers of a class or student', takes: 'the subjects a student takes', late: 'who came late', early: 'who is leaving early', out: 'who is out on an event', todo: 'what the asker has to do, and when it is due', dates: 'what is on in school between two dates', about: 'search school dates, events, the weekly brief and forms for words' };
+const FINDS = { where: 'where a person or class is at a time', day: 'the lessons of a person or class on a date', free: 'which teachers are free, in a department or all', meet: 'when the asker and the named teachers are all free', teaches: 'who teaches a class or student, for a subject or all', form: 'form teachers of a class or student', takes: 'the subjects a student takes', late: 'who came late', early: 'who is leaving early', out: 'who is out on an event', team: 'who is in a committee, CCA or emergency team, and who is in charge of it', roles: 'the roles of a teacher or the asker: committee, CCA, emergency team', boss: 'who a teacher or the asker reports to', todo: 'what the asker has to do, and when it is due', dates: 'what is on in school between two dates', about: 'search school dates, events, the weekly brief and forms for words' };
 export const PROMPT = (d, t, subjects) => `You turn a question from a teacher in a Singapore secondary school into ONE lookup. You never answer the question itself.
 Reply with JSON only: {"find": string, "person": number or null, "class": string or null, "subject": string or null, "level": "1" to "5" or null, "department": string or null, "date": "YYYY-MM-DD" or null, "to": "YYYY-MM-DD" or null, "time": "HH:MM" or null, "words": list of strings}
 "find" is one of:
 ${Object.entries(FINDS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
 - none: when no lookup fits
-People are written as [person 1], [person 2]: give the number. "class" looks like 2A1. "subject" is one of these codes: ${subjects}. "words" is only for about: one to three plain words that would appear in the title. Now it is ${dayOf(d)} ${d}, ${t}.`;
+People are written as [person 1], [person 2]: give the number. "class" looks like 2A1. "subject" is one of these codes: ${subjects}. "words" is only for about and team: one to three plain words that would appear in the title or in the name of the team. Now it is ${dayOf(d)} ${d}, ${t}.`;
 /** Turns the reply into a lookup. Anything outside the list is refused. */
 export function fromAI(reply, who, { db, me, d, t }) {
   let r; try { r = JSON.parse(String(reply).replace(/^[\s\S]*?(\{[\s\S]*\})[\s\S]*$/, '$1')); } catch { return null; }
@@ -124,7 +136,9 @@ export function fromAI(reply, who, { db, me, d, t }) {
   const cls = db.classes.has(str(r.class).toUpperCase()) ? r.class.toUpperCase() : undefined, p = who[+r.person - 1], date = ok(r.date) ?? d, l = { find: r.find, cls, who: p, subject: db.subjects.has(str(r.subject)) ? r.subject : undefined, level: /^[1-5]$/.test(r.level) ? String(r.level) : undefined, dept: str(r.department) && deptIn(r.department, db, d), date, to: ok(r.to), time: /^([01]\d|2[0-3]):[0-5]\d$/.test(str(r.time)) ? r.time : undefined };
   if (l.find === 'meet') return { ...l, who: who }; if (l.find === 'dates') return { ...l, from: date, to: l.to ?? date }; if (l.find === 'free') return { ...l, time: l.time ?? (date === d && !r.date ? t : undefined) };
   if (l.find === 'about') { const words = (Array.isArray(r.words) ? r.words : []).flatMap(w => flat(str(w)).split(' ')).filter(w => w.length > 2).slice(0, 4); return words.length ? { ...l, words, from: ok(r.date), to: l.to ?? ok(r.date) } : null; }
-  if (['where', 'day'].includes(l.find) && !p && !cls) return { ...l, who: { said: 'you', who: [['staff', me]] } };
+  if (l.find === 'team') { const teams = teamsIn((Array.isArray(r.words) ? r.words : []).map(str).join(' '), db); return teams.length ? { ...l, teams } : null; }
+  if (['roles', 'boss'].includes(l.find) && p && p.who[0][0] !== 'staff') return null;
+  if (['where', 'day', 'roles', 'boss'].includes(l.find) && !p && !cls) return { ...l, who: { said: 'you', who: [['staff', me]] } };
   return ['form', 'teaches'].includes(l.find) && !p && !cls || l.find === 'takes' && p?.who[0][0] !== 'student' ? null : l;
 }
 

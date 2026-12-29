@@ -1,0 +1,234 @@
+staff_id,kind,team,area,role
+S061,emergency,Command Group,CG,IC
+S073,emergency,Command Group,CG,Member
+S017,emergency,Records Team,CG,IC
+S077,emergency,Records Team,CG,2IC
+S086,emergency,Records Team,CG,Member
+S075,emergency,Records Team,CG,Member
+S016,emergency,Headcount Group,HG,IC
+S092,emergency,Headcount Team,HG,IC
+S065,emergency,Headcount Team,HG,2IC
+S046,emergency,Headcount Team,HG,Member
+S044,emergency,Headcount Team,HG,Member
+S102,emergency,Headcount Team,HG,Member
+S089,emergency,Headcount Team,HG,Member
+S021,emergency,Headcount Team,HG,Member
+S056,emergency,Headcount Team,HG,Member
+S100,emergency,Headcount Team,HG,Member
+S037,emergency,Headcount Team,HG,Member
+S029,emergency,Headcount Team,HG,Member
+S027,emergency,Headcount Team,HG,Member
+S001,emergency,Headcount Team,HG,Member
+S066,emergency,Headcount Team,HG,Member
+S003,emergency,Headcount Team,HG,Member
+S023,emergency,Headcount Team,HG,Member
+S070,emergency,Headcount Team,HG,Member
+S064,emergency,Headcount Team,HG,Member
+S020,emergency,Headcount Team,HG,Member
+S085,emergency,Headcount Team,HG,Member
+S093,emergency,Headcount Team,HG,Member
+S099,emergency,Headcount Team,HG,Member
+S050,emergency,Headcount Team,HG,Member
+S060,emergency,Headcount Team,HG,Member
+S033,emergency,Headcount Team,HG,Member
+S083,emergency,Headcount Team,HG,Member
+S074,emergency,Headcount Team,HG,Member
+S090,emergency,Headcount Team,HG,Member
+S088,emergency,Headcount Team,HG,Member
+S097,emergency,Headcount Team,HG,Member
+S005,emergency,Headcount Team,HG,Member
+S041,emergency,Headcount Team,HG,Member
+S049,emergency,Headcount Team,HG,Member
+S013,emergency,Headcount Team,HG,Member
+S006,emergency,Search Team,HG,IC
+S098,emergency,Search Team,HG,2IC
+S026,emergency,Search Team,HG,Member
+S028,emergency,Search Team,HG,Member
+S019,emergency,Search Team,HG,Member
+S008,emergency,Search Team,HG,Member
+S035,emergency,Search Team,HG,Member
+S018,emergency,Search Team,HG,Member
+S032,emergency,Search Team,HG,Member
+S078,emergency,First Response Group,FRG,IC
+S004,emergency,First Aid Team,FRG,IC
+S059,emergency,First Aid Team,FRG,2IC
+S014,emergency,First Aid Team,FRG,Member
+S079,emergency,First Aid Team,FRG,Member
+S053,emergency,First Aid Team,FRG,Member
+S009,emergency,First Aid Team,FRG,Member
+S057,emergency,First Aid Team,FRG,Member
+S043,emergency,First Aid Team,FRG,Member
+S069,emergency,Safe Area Team,FRG,IC
+S072,emergency,Safe Area Team,FRG,2IC
+S067,emergency,Safe Area Team,FRG,Member
+S071,emergency,Safe Area Team,FRG,Member
+S051,emergency,Safe Area Team,FRG,Member
+S101,emergency,Safe Area Team,FRG,Member
+S076,emergency,Safe Area Team,FRG,Member
+S052,emergency,Safe Area Team,FRG,Member
+S062,emergency,Safe Area Team,FRG,Member
+S054,emergency,Safe Area Team,FRG,Member
+S030,emergency,Safe Area Team,FRG,Member
+S091,emergency,Safe Area Team,FRG,Member
+S095,emergency,Parent Group,PG,IC
+S022,emergency,Parent Contact Team,PG,IC
+S031,emergency,Parent Contact Team,PG,2IC
+S068,emergency,Parent Contact Team,PG,Member
+S058,emergency,Parent Contact Team,PG,Member
+S081,emergency,Parent Contact Team,PG,Member
+S034,emergency,Parent Contact Team,PG,Member
+S010,emergency,Parent Contact Team,PG,Member
+S042,emergency,Parent Contact Team,PG,Member
+S047,emergency,Care Team,,IC
+S011,emergency,Care Team,,2IC
+S082,emergency,Care Team,,Member
+S040,emergency,Care Team,,Member
+S038,emergency,Care Team,,Member
+S024,emergency,Care Team,,Member
+S080,emergency,Care Team,,Member
+S048,emergency,Care Team,,Member
+S094,emergency,Care Team,,Member
+S096,emergency,Care Team,,Member
+S025,emergency,Care Team,,Member
+S084,emergency,Care Team,,Member
+S078,cca,Badminton,,IC
+S009,cca,Badminton,,2IC
+S040,cca,Badminton,,Member
+S084,cca,Badminton,,Member
+S052,cca,Choir,,IC
+S088,cca,Choir,,2IC
+S017,cca,Choir,,Member
+S090,cca,Choir,,Member
+S074,cca,Concert Band,,IC
+S053,cca,Concert Band,,2IC
+S022,cca,Concert Band,,Member
+S076,cca,Concert Band,,Member
+S064,cca,Drama,,IC
+S002,cca,Drama,,2IC
+S030,cca,Drama,,Member
+S055,cca,Drama,,Member
+S033,cca,Football,,IC
+S069,cca,Football,,2IC
+S038,cca,Football,,Member
+S096,cca,Football,,Member
+S066,cca,Infocomm,,IC
+S072,cca,Infocomm,,2IC
+S061,cca,Infocomm,,Member
+S042,cca,Infocomm,,Member
+S046,cca,Modern Dance,,IC
+S023,cca,Modern Dance,,2IC
+S044,cca,Modern Dance,,Member
+S094,cca,Modern Dance,,Member
+S005,cca,Scouts,,IC
+S102,cca,Scouts,,2IC
+S073,cca,Scouts,,Member
+S003,cca,Scouts,,Member
+S086,cca,Volleyball,,IC
+S001,cca,Volleyball,,2IC
+S006,cca,Volleyball,,Member
+S028,cca,Volleyball,,Member
+S048,cca,Wushu,,IC
+S016,cca,Wushu,,2IC
+S087,cca,Wushu,,Member
+S008,cca,Wushu,,Member
+S006,committee,Examinations,,IC
+S029,committee,Examinations,,2IC
+S038,committee,Examinations,,Member
+S069,committee,Examinations,,Member
+S090,committee,Examinations,,Member
+S071,committee,Examinations,,Member
+S098,committee,Examinations,,Member
+S074,committee,Staff Welfare,,IC
+S048,committee,Staff Welfare,,2IC
+S043,committee,Staff Welfare,,Member
+S013,committee,Staff Welfare,,Member
+S001,committee,Staff Welfare,,Member
+S075,committee,Staff Welfare,,Member
+S023,committee,Staff Welfare,,Member
+S034,committee,Staff Welfare,,Member
+S051,committee,Character Education,Student Leadership,IC
+S100,committee,Character Education,Student Leadership,2IC
+S059,committee,Character Education,Student Leadership,Member
+S091,committee,Character Education,Student Leadership,Member
+S065,committee,Character Education,Student Leadership,Member
+S017,committee,Character Education,Student Leadership,Member
+S022,committee,Character Education,Student Leadership,Member
+S087,committee,Character Education,Student Leadership,Member
+S079,committee,Character Education,Student Leadership,Member
+S042,committee,Character Education,Student Leadership,Member
+S021,committee,Character Education,Student Leadership,Member
+S102,committee,Character Education,Student Leadership,Member
+S050,committee,Character Education,Student Leadership,Member
+S082,committee,Character Education,Student Leadership,Member
+S073,committee,Character Education,Student Leadership,Member
+S003,committee,Character Education,Student Leadership,Member
+S010,committee,Communications,,IC
+S037,committee,Communications,,2IC
+S055,committee,Communications,,Member
+S044,committee,Communications,,Member
+S061,committee,Communications,,Member
+S004,committee,Communications,,Member
+S030,committee,Communications,,Member
+S054,committee,Digital Learning,,IC
+S057,committee,Digital Learning,,2IC
+S041,committee,Digital Learning,,Member
+S081,committee,Digital Learning,,Member
+S078,committee,Digital Learning,,Member
+S096,committee,Digital Learning,,Member
+S066,committee,Digital Learning,,Member
+S047,committee,Digital Learning,,Member
+S056,committee,Digital Learning,,Member
+S058,committee,Talent Development,Applied Learning,IC
+S016,committee,Talent Development,Applied Learning,2IC
+S005,committee,Talent Development,Applied Learning,Member
+S035,committee,Talent Development,Applied Learning,Member
+S095,committee,Talent Development,Applied Learning,Member
+S101,committee,Talent Development,Applied Learning,Member
+S089,committee,Talent Development,Applied Learning,Member
+S049,committee,Talent Development,Applied Learning,Member
+S015,committee,Talent Development,Applied Learning,Member
+S006,committee,Talent Development,Applied Learning,Member
+S045,committee,Talent Development,Applied Learning,Member
+S080,committee,Talent Development,Applied Learning,Member
+S058,event,Sports Day,,IC
+S075,event,Sports Day,,2IC
+S081,event,Sports Day,,Member
+S004,event,Sports Day,,Member
+S008,event,Sports Day,,Member
+S076,event,Sports Day,,Member
+S011,event,Sports Day,,Member
+S016,event,Sports Day,,Member
+S044,event,Sports Day,,Member
+S022,event,Sports Day,,Member
+S012,event,Sports Day,,Member
+S069,event,Sports Day,,Member
+S043,event,Awards Day,,IC
+S031,event,Awards Day,,2IC
+S040,event,Awards Day,,Member
+S015,event,Awards Day,,Member
+S018,event,Awards Day,,Member
+S072,event,Awards Day,,Member
+S078,event,Awards Day,,Member
+S074,event,Awards Day,,Member
+S020,event,Awards Day,,Member
+S055,event,Awards Day,,Member
+S017,event,Awards Day,,Member
+S037,event,Awards Day,,Member
+S002,event,Awards Day,,Member
+S093,event,Awards Day,,Member
+S052,event,Sec 1 Camp,,IC
+S090,event,Sec 1 Camp,,2IC
+S084,event,Sec 1 Camp,,Member
+S057,event,Sec 1 Camp,,Member
+S053,event,Sec 1 Camp,,Member
+S024,event,Sec 1 Camp,,Member
+S029,event,Sec 1 Camp,,Member
+S092,event,Sec 1 Camp,,Member
+S085,event,Sec 1 Camp,,Member
+S026,event,Sec 1 Camp,,Member
+S031,programme,Exchange with a school in Japan,,IC
+S076,programme,Exchange with a school in Japan,,2IC
+S057,programme,Exchange with a school in Japan,,Member
+S083,programme,Industry attachment,,IC
+S058,programme,Industry attachment,,2IC
+S096,programme,Industry attachment,,Member

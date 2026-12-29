@@ -1,0 +1,38 @@
+No,After step,Signed in as,Ask or do,The right answer
+1,2,Office,"Load made_up_data.xlsx. How many people, classes, students and lessons are there?","105 staff, 32 classes, 320 students, 2774 lessons"
+2,2,Office,Load made_up_data.xlsx again. What changes?,Nothing. The app says so before it saves
+3,2,Office,"In an empty app, load subject_combi_sec1.csv. What is read?","90 students in 9 classes and 968 subjects: 330 at G3, 248 at G2, 30 at G1, 360 with no level. No mark is kept"
+4,2,Office,"In an empty app, load subject_combi_sec4.csv. What is read?","70 students in 7 classes and 547 subjects: 253 at G3, 217 at G2, 7 at G1, 70 with no level. No mark is kept"
+5,2,Office,"In an empty app, load staff_deployment.csv. Who are the RO and CO of Mr Birch Tan?","RO Mdm Cedar Ong, because the list says HOD/Math. CO Mr Oak Lim, because it says VP Lim"
+6,2,Office,And his roles?,"Speech Day; Sec 1 Camp; Choir, IC; Academic Administration & Assessment (WA Timetable); Headcount Team (ASG)"
+7,2,Office,Change one heading of subject_combi_sec1.csv to Robotics-NIL(-) and load it. What happens?,"The app stops and asks what Robotics is. It never guesses, and nothing is saved until it is answered"
+8,3,Anyone,What kind of day is Tue 12 Jan?,"Term 1 Week 2, Even. School day"
+9,3,Anyone,What kind of day is Wed 27 Jan?,"Term 1 Week 4, Even. Home Based Learning"
+10,3,Anyone,What kind of day is Mon 8 Feb?,"Term 1 Week 6, Even. No school: Chinese New Year (public holiday)"
+11,3,Ms Garnet,"Home on Tue 12 Jan at 10.05am. Who am I, and what do I teach today?",Form Teacher of 2A1. 9.40am Geography or History; 10.50am Social Studies
+12,3,Anyone,Where is Ms Garnet on Tue 12 Jan at 10.05am?,"Teaching Geography or History, Sec 3 TG B, until 10.15am"
+13,3,Anyone,"Where is Glen Orchid, 2A1, on Tue 12 Jan at 10.05am?","In English Language G3, until 10.15am, with Ms Birch"
+14,3,Anyone,"Where is Osprey Meadow, 4B1, on Tue 12 Jan at 10.05am?","In Chinese Language G3, until 10.50am, with Ms Aspen"
+15,3,Anyone,"Where is Ivy Spruce, 3B4, on Tue 12 Jan at 10.05am?","Not certain, and the app says so, because the class has no group list. One of: Social Studies, with Mdm Wren or Mr Indigo"
+16,3,Anyone,Which Mathematics teachers are free on Wed 13 Jan at 2pm?,"12 of 17: Mdm Marsh, Mr Thyme, Mr Heron, Ms Willow, Mrs Vale, Mdm Hazel, Mr Flint, Mr Alder, Mrs Glade, Mrs Dale, Mr Robin, Mr Meadow"
+17,3,Anyone,"When are Mr Raven, Mrs Amber, Mdm Cedar all free on Wed 13 Jan?",9.40am to 10.15am
+18,3,Anyone,"In the Org Chart, how many people are under the Principal, counting the Principal? How many have no reporting officer and nobody under them?","88, and 15"
+19,3,Ms Garnet,Who do I report to?,RO Ms Linden. CO Ms Ginger
+20,3,Anyone,"Who is in charge of the Headcount Team, and how many are in it?",Mrs Plum. 34 people
+21,3,Mr Pine,"How often has Sage River, 1B4 come late this term, up to Tue 12 Jan?",1
+22,3,Mrs Amber,The same question,"No answer. This person is not a form teacher of the class, and the server must not send the record at all"
+23,3,Ms Ivy,The same question,1
+24,3,Anyone,"Learning Journey to the Science Centre, Thu 14 Jan: how many students go, how many lessons do they miss, and how many lessons need relief?","20 students, 25 lessons missed, 5 need relief"
+25,3,Office,"Load weekly_brief.html. What week is it for, and how many items?","Week of Mon 18 Jan, 20 items"
+26,4,Mr Heron,Which Sec 3 WA1 is not booked yet?,Mathematics
+27,4,Anyone,Which Sec 3 assessment comes first in Term 1?,"Mother Tongue, Mon 25 Jan, 10.15am"
+28,4,Mr Heron,"Book Sec 3 Mathematics WA1, 60 minutes, in Week 4. What is the best slot?",TG A: Thu 28 Jan 12.00pm; TG B: Thu 28 Jan 10.15am. No student goes over
+29,4,Mr Heron,"Book Sec 3 Mathematics WA1, 60 minutes, in Week 5. What is the best slot?",TG A: Tue 2 Feb 12.00pm; TG B: Tue 2 Feb 1.10pm. No student goes over
+30,4,Mr Heron,"Book Sec 3 Mathematics WA1, 60 minutes, in Week 7. What is the best slot?",TG A: Tue 16 Feb 12.00pm; TG B: Tue 16 Feb 1.10pm. No student goes over
+31,4,Mr Heron,"Book Sec 3 Mathematics WA1, 60 minutes, in Week 8. What is the best slot?",TG A: Thu 25 Feb 12.00pm; TG B: Thu 25 Feb 10.15am. No student goes over
+32,4,Mr Heron,And in Week 6?,"No. Chinese New Year (public holiday); Chinese New Year (school holiday); Next to Chinese New Year, a public holiday; Timetable swap: the exam admin has yet to say which day it follows"
+33,4,Mr Heron,Try Sec 3 Mathematics WA1 at TG A Thu 18 Feb 10.50am and TG B Mon 15 Feb 9.05am.,"Refused: 22 students would go over, and the limit is 5. It clashes with English Language, Design and Technology, Art. The app offers slots that work, or a request to the exam admin"
+34,4,Anyone,"Which Term 1 assessments does Lichen Fig, 3A1 sit?",Mother Tongue WA1 Mon 25 Jan; Combined Humanities WA1 Thu 28 Jan; Chemistry WA1 Mon 1 Feb; English Language WA1 Mon 15 Feb; Physics WA1 Mon 22 Feb
+35,4,Mrs Amber,Can this person book an assessment?,No. They see Plan and Share only
+36,4,Mrs Heath,And this one?,"Yes, for every subject. They also see To Engage and Rules, because the staff list gives them the duty exam"
+37,4,Mdm Pebble,And this one?,"Yes, as the exam admin"

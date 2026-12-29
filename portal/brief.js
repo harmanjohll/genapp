@@ -71,11 +71,12 @@ export function isFor(db, id, d, levels = levelsOf(db, id, d)) {
   };
 }
 
+/** A date that the weekly brief already tells of is not said twice. */
+export const told = (e, items) => { const w = flat(e.title.replace(/\(.*?\)/g, '')).split(' ').filter(x => x.length > 3); return w.length && items.some(i => { const t = flat(i.text); return w.every(x => t.includes(x)); }); };
+
 /** What one person needs to know: today, this week, and what is due. From Saturday the week is the one ahead. */
 export function briefFor(db, id, d) {
   const s = db.staff.get(id), from = ['Sat', 'Sun'].includes(dayOf(d)) ? addDays(monday(d), 7) : monday(d), mine = isFor(db, id, d), all = db.T.brief_items.filter(x => x.week_start === from).map(x => ({ ...x, mine: mine(x) })), own = !!s && db.hasLessons(id);
-  // a date that the weekly brief already tells of is not said twice
-  const told = (e, items) => { const w = flat(e.title.replace(/\(.*?\)/g, '')).split(' ').filter(x => x.length > 3); return w.length && items.some(i => { const t = flat(i.text); return w.every(x => t.includes(x)); }); };
   const days = [0, 1, 2, 3, 4].map(n => {
     const date = addDays(from, n), day = db.day(date), lessons = own && day.school ? db.staffDay(id, date).filter(r => r.kind === 'lesson') : [], items = all.filter(x => x.kind === 'day' && x.date === date);
     const trips = db.T.activities.filter(a => ['approved', 'done'].includes(a.status) && a.start_date <= date && date <= (a.end_date || a.start_date)).map(a => db.activity(a.activity_id));

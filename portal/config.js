@@ -2,13 +2,13 @@
      here            CSV files of made up data
      CoCher, GitHub  the files a teacher loads, kept on that teacher's own device
      Spaceship       the shared tables, behind sign in
-   Each one answers read(table) with a list of rows. One that lists can be loaded into also answers save, undo, clear, state and start: see store.js. */
+   Each one answers read(table) with a list of rows. One that lists can be loaded into also answers save, write, undo, clear, state and start: see store.js. */
 import { table } from './engine.js';
 import { onDevice } from './store.js';
 import { gemini } from './ask.js';
 
 export const files = folder => ({ read: async t => { const r = await fetch(`${folder}${t}.csv`); if (!r.ok) throw new Error(t); return table(await r.text()); } });
-export const tables = ['staff', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'weeks', 'events', 'choices', 'movements', 'links', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'brief_items', 'answers', 'changes'];
+export const tables = ['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'weeks', 'events', 'choices', 'movements', 'links', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'brief_items', 'answers', 'changes', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings'];
 // The same for everyone, so they stay when a person starts with their own lists. Lines marked made up do not
 const same = { keep: ['subjects', 'weeks', 'events', 'choices', 'links'], real: r => !/\(made up\)/.test(r.title ?? '') };
 const own = { get: () => { try { return localStorage.getItem('aos.gemini') ?? ''; } catch { return ''; } }, set: k => { try { if (k) localStorage.setItem('aos.gemini', k); else localStorage.removeItem('aos.gemini'); } catch { /* private window */ } } };
