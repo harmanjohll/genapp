@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { csv, open, mins } from '../engine.js';
-import { readCombi, heading, LABELS } from '../combi.js';
+import { readCombi, readHeadings, heading } from '../combi.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), sample = path.join(here, '../data/sample');
 const dir = process.argv[2] ? path.resolve(process.argv[2]) : sample, isSample = dir === path.resolve(sample);
@@ -106,17 +106,27 @@ if (['lessons', 'groups', 'group_members', 'students', 'weeks', 'timetables', 'm
   console.log(`NOTE  ${D.groups.filter(g => !db.roll.has(g.group_id)).length} of ${D.groups.length} groups have no students yet`);
 }
 
-/* School Cockpit's subject combination list, on the made up Sec 4s. Marks are put into its mark columns first, to prove that none gets through */
+/* School Cockpit's lists for the made up Sec 1s and Sec 4s: different headings, one with rows above them. Marks are put into the mark columns first, to prove that none gets through */
 if (isSample) {
-  const rows = csv(fs.readFileSync(path.join(here, '../data/cockpit/subject_combi.csv'), 'utf8')), head = rows.find(r => r.includes('Name')), name = new Map(D.student_names.map(n => [n.student_id, n.name])), people = D.students.map(s => ({ ...s, name: name.get(s.student_id) }));
-  const start = rows.indexOf(head) + 1, marks = head.map((h, i) => i > 3 && !heading(h)); rows.slice(start).forEach(r => marks.forEach((m, i) => { if (m) r[i] = '77'; }));
-  const got = readCombi(rows, people), key = r => `${r.student_id} ${r.subjects} ${r.g_level}`, four = new Set(D.students.filter(s => s.class_id[0] === '4').map(s => s.student_id));
-  const silent = new Set(got.marksOnly.map(x => `${LABELS[x.slice(0, -3).toUpperCase()]} ${x.slice(-2)}`)), have = new Set(got.rows.map(key)), want = D.student_subjects.filter(r => four.has(r.student_id)).map(key), lost = want.filter(k => !have.has(k) && !silent.has(k.slice(k.indexOf(' ') + 1))), extra = [...have].filter(k => !want.includes(k));
-  say(!lost.length && !extra.length && !got.unplaced.length && !got.unknown.length, `Subject combination list: ${got.students} students and ${got.rows.length} subjects read, as G3, G2 and G1`, [...lost, ...extra, ...got.unknown]);
-  console.log(`NOTE  The list has marks but no subject column for: ${got.marksOnly.join('; ')}`);
-  say(marks.filter(Boolean).length > 100 && !JSON.stringify(got).includes('77"') && !got.rows.some(r => Object.values(r).includes('77')), `Subject combination list: ${marks.filter(Boolean).length} other columns, marks included, were not read`, ['a mark got through']);
-  say(['EL - O-NIL(K300)', 'EL - N(A)-NIL(01190)', 'EL - N(T)-NIL(01195)', 'PE-NIL(-)'].map(h => heading(h).g_level).join() === 'G3,G2,G1,' && !heading('EL - G3') && !heading('B/AL/G'), 'O is G3, N(A) is G2, N(T) is G1', ['levels']);
-  const twin = readCombi(rows, [...people, { ...people.find(p => four.has(p.student_id)), student_id: 'B0000' }]); say(twin.unplaced.length === 1, 'Two students with one name in one class are reported, never guessed', ['not reported']);
+  const name = new Map(D.student_names.map(n => [n.student_id, n.name])), people = D.students.map(s => ({ ...s, name: name.get(s.student_id) })), kind = r => `${r.subjects} ${r.g_level}`.trim(), full = r => `${r.student_id} ${kind(r)}`;
+  const sheet = y => csv(fs.readFileSync(path.join(here, `../data/cockpit/subject_combi_sec${y}.csv`), 'utf8')), top = rows => rows.findIndex(r => r.includes('Name'));
+  const shuffled = rows => { const order = rows[top(rows)].map((_, i) => [(i * 7919 + 13) % 1009, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return rows.map(r => order.map(i => r[i] ?? '')); };
+  for (const y of ['1', '4']) {
+    const rows = sheet(y), { columns } = readHeadings(rows), has = new Set(columns.filter(c => c.as === 'subject').map(kind)); rows.slice(top(rows) + 1).forEach((r, n) => columns.forEach(c => { if (c.as === 'marks' || c.heading === 'B/AL/G') r[c.i] = n % 3 ? '77' : 'X'; }));
+    const mine = new Set(D.students.filter(s => s.class_id[0] === y).map(s => s.student_id)), all = D.student_subjects.filter(r => mine.has(r.student_id)), want = all.filter(r => has.has(kind(r))).map(full).sort().join('|'), got = readCombi(rows, people);
+    say(got.ready && got.rows.map(full).sort().join('|') === want, `Sec ${y} list: ${got.students} students, ${got.rows.length} subjects, and every student agrees with the file's own total`, [...got.ask, ...got.problems.map(x => `line ${x.line}: ${x.why}`), 'or subjects differ']);
+    const mixed = readCombi(shuffled(rows), people); say(mixed.ready && mixed.rows.map(full).sort().join('|') === want, `Sec ${y} list: the same answer with its ${columns.length} columns in another order`, mixed.ask);
+    say(!JSON.stringify(got).includes('"77"'), `Sec ${y} list: ${got.leftOut} other columns, marks included, were left out`, ['a mark got through']);
+    const none = [...new Set(all.filter(r => !has.has(kind(r))).map(kind))]; console.log(`NOTE  Sec ${y} list has no subject column for: ${[...new Set([...got.marksOnly, ...none.map(x => x.replace(/^(\S+)/, c => D.subjects.find(z => z.subject_code === c)?.name ?? c))])].join('; ') || 'nothing'}`);
+  }
+  // Another layout altogether, as someone might type it
+  const by2 = people.filter(p => p.class_id === '2A1').slice(0, 2), own = [['Form Class', 'G2 English', 'Mathematics (G3)', 'Robotics', 'Student Name', 'Remarks'], ['Sec 2A1', 'x', '', 'X', by2[0].name, 'moved in May'], ['2A1', '', 'X', '', by2[1].name.toUpperCase(), '']];
+  const first = readCombi(own, people); say(!first.ready && first.ask.join() === 'ROBOTICS', 'A heading never seen before stops the file and is asked about', first.ask);
+  const then = readCombi(own, people, { headings: { Robotics: 'AL' } }); say(then.ready && then.rows.map(kind).join() === 'EL G2,AL,MA G3', 'Answered once, the same file is read', then.rows.map(kind));
+  const old = own.map((r, i) => i ? ['2-1', ...r.slice(1)] : r), asks = readCombi(old, people, { headings: { Robotics: 'AL' } }); say(!asks.ready && asks.askClass.join() === '2-1' && readCombi(old, people, { headings: { Robotics: 'AL' }, classes: { '2-1': '2A1' } }).ready, 'A class written another way, such as 2-1, is asked about once', asks.askClass);
+  const lost = sheet('1'), col = lost[0].indexOf('EL - G3-NIL(-)'); lost[0][col] = 'Chess club'; const bad = readCombi(lost, people); say(!bad.ready, 'A subject column whose heading was changed by mistake is caught by the totals', ['not caught']);
+  const twin = readCombi(sheet('4'), [...people, { ...people.find(p => p.class_id === '4A1'), student_id: 'B0000' }]); say(twin.problems.length === 1 && !twin.ready, 'Two students with one name in one class are reported, never guessed', ['not reported']);
+  say(['EL - O-NIL(K300)', 'EL - N(A)-NIL(01190)', 'EL - N(T)-NIL(01195)', 'CMND&T-NIL(-)', 'EL - G2-NIL(-)'].map(h => heading(h).g_level).join() === 'G3,G2,G1,,G2', 'O is G3, N(A) is G2, N(T) is G1', ['levels']);
 }
 if (isSample) {
   const mail = Object.values(D).flat().flatMap(r => Object.values(r)).filter(v => kinds.email(v) && !v.endsWith('@example.org'));

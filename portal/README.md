@@ -22,7 +22,7 @@ Open: [`index.html`](index.html). Built so far: **Today** and **Search**.
 | `combi.js` | Reads School Cockpit's subject combination list |
 | `data/structure.json` | Every table and column: its type, what it links to, who sees it, and the headings it accepts from today's files |
 | `data/sample/` | Made up data in that structure. The lesson times are real; the people are not |
-| `data/cockpit/subject_combi.csv` | The made up Sec 4s in School Cockpit's own layout, to test the reader |
+| `data/cockpit/` | The made up Sec 1s and Sec 4s in School Cockpit's own layouts, to test the reader |
 | `tools/timetable.py` | Turns a new timetable PDF into `lessons.csv` and `groups.csv` |
 | `tools/sample.py` | Makes the made up data again from a new timetable |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
@@ -54,13 +54,16 @@ A class name gives the level and Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 
 It does not say which subject group a student is in. In Sec 2 TG A there are four classes, but seven English teachers teach at the same time. `group_members` holds that link.
 
 ## Subject combinations: from School Cockpit
-`combi.js` reads the list as exported. It finds the row with Name and Class, then keeps only the headings that end in an exam code, such as `EL - N(A)-NIL(01190)`: English, G2.
+`combi.js` reads the list as exported. It reads each heading for its meaning, not its place, so columns may move and rows above the headings do not matter. X means the student takes that subject at that level; `-` means no.
 
 - O is G3, N(A) is G2, N(T) is G1. Codes such as K300 are kept beside the level, in `exam_code`.
-- All other columns are left out: marks, grades, totals and percentages.
-- The list has names but no student code. The match is by name and class, so load it only in Spaceship. A name that fits nobody, or two students, is reported and not guessed.
-- Six subjects have a marks column but no subject column: CL, ML and TL at G1, Arabic (L3) at G3, SS, HEMS at G1 and Comp at G1. The reader names them. They must come from another list.
-- The list gives subjects and levels, not teaching groups. On its own it settles about a fifth of lessons or fewer in Sec 1 to 4. `group_members` is still needed.
+- Marks, grades, totals and percentages are left out.
+- **Not understood means asked, never guessed.** A new heading, or a class written another way such as 1-1, stops the file until a person answers. The answer is passed in as `saved` and used from then on.
+- **The file checks itself.** Its Total Subjects column must equal the number of subjects read for every student, or the file is not accepted.
+- The list has names but no student code. The match is by name and class, so load it only in Spaceship. Two students with one name in one class are reported.
+- If an AI model is added, it may suggest what a new heading means, from the heading alone. A person confirms. It never reads the rows, so the same file always gives the same answer and no student data reaches it.
+- Some subjects have a marks column but no subject column. In the Sec 4 list: CL, ML and TL at G1, Arabic (L3) at G3, SS, HEMS at G1 and Comp at G1. They must come from another list.
+- The class says the TG. It does not say which teacher's group a student joins where a TG has more groups than classes. On its own the list settles about a fifth of lessons or fewer in Sec 1 to 4. `group_members` is still needed.
 
 ## Student Movement: from the two Microsoft Lists
 Student Directory and StudentDailyMovementLog repeat the student's name, class and both form teachers on every row. Here each is kept once.
@@ -87,5 +90,5 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 - Upper secondary Science is printed as a shared block (such as `CHEM / SP / SB / SCI`), so the group lists every subject in it.
 - Sec 3 and 4 class names are assumed in the made up data; the PDF prints only Sec 1, Sec 2 and 5A1.
 - Which student is in which group is made up until that list is supplied.
-- How School Cockpit marks a subject as taken is not known: the reader accepts anything except blank, 0, N, No, Nil or NA.
+- The 2026 list writes classes as 1-1, which does not give the TG. The 2027 list should write 1A3; if not, each class is answered once.
 - Subject codes `PG` and `CA` come from the 2026 file. `CA` is probably the Comp G1 of School Cockpit; both are to be confirmed.

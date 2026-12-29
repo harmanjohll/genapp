@@ -2,6 +2,7 @@
 """Makes the made up data in portal/data/sample/ from a real staff, lessons and groups set.
 
     python3 portal/tools/sample.py <folder with the real staff.csv, lessons.csv, groups.csv>
+    python3 portal/tools/sample.py --cockpit      only the School Cockpit lists, from the made up data already here
 
 The lessons keep their real times and subjects, so clashes and free periods behave as they do in
 school. Every person is made up, and teachers are shuffled with a number that is not kept, so the
@@ -23,7 +24,7 @@ SUBJECTS = {"EL": ("English Language", "EL"), "LI": ("Literature", "LIT"), "MA":
             "HC": ("Higher Chinese Language", "HMT"), "HM": ("Higher Malay Language", "HMT"), "HT": ("Higher Tamil Language", "HMT"), "MT": ("Mother Tongue", "MT"), "HMT": ("Higher Mother Tongue", "HMT"), "AR": ("Art", "ART"), "DT": ("Design and Technology", "DT"),
             "FC": ("Food and Consumer Education", "FCE"), "NF": ("Nutrition and Food Science", "NFS"), "MU": ("Music", "MU"), "AL": ("Applied Learning Programme", "ALP"), "PE": ("Physical Education", "PE;PE(A)"), "SE": ("SET", "SET"),
             "PG": ("Geography, full subject", ""), "CA": ("Computer Applications", ""),
-            "LT": ("Literature in Tamil", ""), "HI": ("Hindi", ""), "PU": ("Punjabi", ""), "BU": ("Burmese", ""), "TH": ("Thai", ""), "JP": ("Japanese", ""), "AB": ("Arabic", "")}
+            "LT": ("Literature in Tamil", ""), "HI": ("Hindi", ""), "PU": ("Punjabi", ""), "BU": ("Burmese", ""), "TH": ("Thai", ""), "JP": ("Japanese", ""), "AB": ("Arabic", ""), "FR": ("French", "")}
 # The headings of School Cockpit's subject combination list, as exported in 2026. O is G3, N(A) is G2, N(T) is G1.
 COCKPIT = """EL - O-NIL(01184)|EL - O-NIL(K300)|EL - N(A)-NIL(01190)|EL - N(A)-NIL(K200)|EL - N(T)-NIL(01195)|CL - O-NIL(21160)|CL - N(A)-NIL(21196)|CL - N(A)-NIL(K220)|HCL - O-NIL(21116)|HCL - O-NIL(K355)
 ML - O-NIL(31148)|ML - N(A)-NIL(31197)|TL - O-NIL(41157)|TL - N(A)-NIL(41198)|HTL - O-NIL(41147)|Hindi - N(A)-NIL(03238)|Punjabi - N(A)-NIL(03239)|Burmese - O-NIL(03249)|Thai - O-NIL(03260)|Japanese - O-NIL(03919)
@@ -34,9 +35,17 @@ Art - O-NIL(06114)|Music - O-NIL(06085)|Art - N(A)-NIL(06127)|Computing - O-NIL(
 MARKS = """EL - G3|EL - G2|EL - G1|CL - G3|CL - G2|CL - G1|HCL - G3|ML - G3|ML - G2|ML - G1|TL - G3|TL - G2|TL - G1|HTL - G3|Punjabi - G2|Hindi - G2|Thai - G3|Burmese - G3|Japanese - G3|Arabic (L3) - G3|Maths - G3|A Maths - G3|Maths - G2|Maths - G1
 Sci (P,C) - G3|Sci (C,B) - G3|Phy - G3|Chem - G3|Bio - G3|Sci (P,C) - G2|Sci - G1|Hum(SS, Hist) - G3|Hum(SS, Geog) - G3|Lit (TL) - G3|Lit (EL) - G3|Geog - G3|Hum(SS, Hist) - G2|Hum(SS, Geog) - G2|Music - G3|Higher Art - G3|Art - G3|Art - G2
 POA - G3|NFS - G3|Computing - G3|NFS - G2|D&T - G2|SS, HEMS - G1|PE|Comp - G1""".replace("\n", "|").split("|")
+# The same list for Sec 1. Its columns differ from Sec 4's in name, in order, and in having no rows above the headings.
+COCKPIT_S1 = """EL - G2-NIL(-)|CL - G2-NIL(-)|Maths - G2-NIL(-)|Sci - G2-NIL(-)|HUM(GEOG) - G2-NIL(-)|HUM(HIST) - G2-NIL(-)|HUM(LIT E) - G2-NIL(-)|CMNART-NIL(-)|CMND&T-NIL(-)|CMNFCE-NIL(-)|EL - G3-NIL(-)|EL - G1-NIL(-)|CL - G3-NIL(-)|CL - G1-NIL(-)|HCL - G3-NIL(-)
+ML - G3-NIL(-)|ML - G2-NIL(-)|ML - G1-NIL(-)|HML - G3-NIL(-)|TL - G3-NIL(-)|TL - G2-NIL(-)|TL - G1-NIL(-)|HTL - G3-NIL(-)|Arabic (L3) - G3-NIL(-)|French - G3-NIL(-)|Maths - G3-NIL(-)|Maths - G1-NIL(-)|Sci - G3-NIL(-)|Sci - G1-NIL(-)
+HUM(GEOG) - G3-NIL(-)|HUM(HIST) - G3-NIL(-)|HUM(LIT E) - G3-NIL(-)""".replace("\n", "|").split("|")
+OTHER_S1 = ["Music-NIL(-)", "PE-NIL(-)", "SS, HEMS - G1-NIL(-)"]
+MARKS_S1 = """EL - G3|EL - G2|EL - G1|CL - G3|CL - G2|CL - G1|HCL - G3|ML - G3|ML - G2|ML - G1|HML - G3|TL - G3|TL - G2|TL - G1|HTL - G3|French - G3|Arabic (L3) - G3|Maths - G3|Maths - G2|Maths - G1|Sci - G3|Sci - G2|Sci - G1
+HUM(LIT E) - G3|HUM(HIST) - G3|HUM(GEOG) - G3|HUM(LIT E) - G2|HUM(HIST) - G2|HUM(GEOG) - G2|CMNART|CMNFCE|CMND&T|SS, HEMS - G1|Music|PE""".replace("\n", "|").split("|")
 COLUMN = {"EL": "EL", "CL": "CL", "HC": "HCL", "ML": "ML", "TL": "TL", "HT": "HTL", "HI": "Hindi", "AM": "A Maths", "MA": "Maths", "PB": "Bio", "PC": "Chem", "PP": "Phy", "SC;SB": "Sci (C,B)", "SP;SC": "Sci (P,C)", "ST": "Sci",
-          "GE": "Geog", "LI": "Lit (EL)", "SS;GE": "Hum(SS, Geog)", "SS;HE": "Hum(SS, Hist)", "AR": "Art", "CB": "Computing", "NF": "NFS", "PO": "POA", "DT": "D&T"}
-EXAM = {"G3": "O", "G2": "N(A)", "G1": "N(T)"}
+          "GE": "Geog", "LI": "Lit (EL)", "SS;GE": "Hum(SS, Geog)", "SS;HE": "Hum(SS, Hist)", "AR": "Art", "CB": "Computing", "NF": "NFS", "PO": "POA", "DT": "D&T", "PE": "PE"}
+COLUMN_S1 = {"EL": "EL", "CL": "CL", "HC": "HCL", "ML": "ML", "TL": "TL", "HT": "HTL", "MA": "Maths", "ST": "Sci", "GE": "HUM(GEOG)", "HE": "HUM(HIST)", "LI": "HUM(LIT E)", "HU": "SS, HEMS", "AR": "CMNART", "DT": "CMND&T", "FC": "CMNFCE", "MU": "Music", "PE": "PE"}
+EXAM = {"G3": ["O", "G3"], "G2": ["N(A)", "G2"], "G1": ["N(T)", "G1"]}
 LEVELS = {"AM": [3], "PC": [3], "PP": [3], "PB": [3], "CB": [3], "GE": [3], "LI": [3], "HC": [3], "HM": [3], "HT": [3], "PO": [3, 2], "NF": [3, 2], "AR": [3, 2], "DT": [3, 2], "HI": [2], "SC;SB": [3], "SP;SC": [3, 2], "ST": [1], "HU": [1], "SS;GE": [3, 2], "SS;HE": [3, 2]}
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"]
 
@@ -147,34 +156,38 @@ def combinations(rnd, lessons, groups):
     return students, called, takes, [m for m in members if m["student_id"] not in bare]
 
 
-def cockpit(students, called, takes):
-    """The same facts for Sec 4, laid out as School Cockpit exports them, to test the reader. The mark columns are left empty."""
-    head = ["S/N", "Name", "Class", "Subject Combi /Course Type (For Secondary)"] + COCKPIT + ["Total /Course Type (For Secondary)", "PE-NIL(-)", "Total /Course Type (For Secondary)", "Total Subjects /Course Type (For Secondary)"]
+def cockpit(year, taught, other, marks, column, above):
+    """The made up students of one level, laid out as School Cockpit exports them, to test the reader. A dash means no, as in the real file, and the mark columns hold nothing else."""
+    course = " /Course Type (For Secondary)"
+    head = ["S/N", "Name", "Class", "Subject Combi" + course] + taught + ["Total" + course] + other + ["Total" + course, "Total Subjects" + course]
     first = len(head)
-    head += [x for m in MARKS for x in (m, "B/AL/G")] + ["OVERALL Total /Course Type (For Secondary)", "OVERALL Percentage"]
-    name, mine = {c["student_id"]: c["name"] for c in called}, {}
-    for t in takes:
+    head += [x for m in marks for x in (m, "B/AL/G")] + ["OVERALL Total" + course, "OVERALL Percentage"]
+    name, mine = {c["student_id"]: c["name"] for c in read(OUT, "student_names")}, {}
+    for t in read(OUT, "student_subjects"):
         mine.setdefault(t["student_id"], {})[t["subjects"]] = t["g_level"]
-    band = lambda word, start: [""] * start + [word if (i - start) % 2 == 0 else "" for i in range(start, len(head))]
-    rows = [band("2026", first), ["" if i != 4 else "MOE Subjects" for i in range(first)] + band("S3", first)[first:], ["" if i != 4 else "Examinable Subjects" for i in range(first)] + band("OVERALL", first)[first:], head]
-    n = 0
-    for s in students:
-        if s["class_id"][0] != "4":
-            continue
-        n += 1
-        row = [n, name[s["student_id"]], s["class_id"], ""] + [""] * (len(head) - 4)
+    band = lambda word: ["" if i < first or (i - first) % 2 else word for i in range(len(head))]
+    rows = [band("2026"), ["MOE Subjects" if i == 4 else x for i, x in enumerate(band("S3"))], ["Examinable Subjects" if i == 4 else x for i, x in enumerate(band("OVERALL"))]] if above else []
+    rows.append(head)
+    people = [s for s in read(OUT, "students") if s["class_id"][0] == year]
+    for n, s in enumerate(people, 1):
+        row = [n, name[s["student_id"]], s["class_id"], ""] + ["-"] * (len(head) - 4)
         for sub, lv in mine[s["student_id"]].items():
-            if sub == "PE":
-                row[head.index("PE-NIL(-)")] = 1
-            elif sub in COLUMN:
-                fit = [i for i, h in enumerate(head) if h.startswith("%s - %s-NIL" % (COLUMN[sub], EXAM[lv]))]
-                if fit:
-                    row[fit[n % len(fit)]] = 1
+            starts = tuple("%s - %s-NIL" % (column.get(sub), e) for e in EXAM[lv]) if lv else ("%s-NIL" % column.get(sub),)
+            fit = [i for i, h in enumerate(head) if h.startswith(starts)]
+            if fit:
+                row[fit[n % len(fit)]] = "X"
+        inner = [row[4:4 + len(taught)].count("X"), row[5 + len(taught):5 + len(taught) + len(other)].count("X")]
+        row[4 + len(taught)], row[first - 2], row[first - 1] = inner[0], inner[1], sum(inner)
         rows.append(row)
     os.makedirs(os.path.join(OUT, "..", "cockpit"), exist_ok=True)
-    with open(os.path.join(OUT, "..", "cockpit", "subject_combi.csv"), "w", newline="", encoding="utf-8") as f:
+    with open(os.path.join(OUT, "..", "cockpit", "subject_combi_sec%s.csv" % year), "w", newline="", encoding="utf-8") as f:
         csv.writer(f, lineterminator="\n").writerows(rows)
-    print("%-16s %5d  in School Cockpit's layout" % ("subject_combi", n))
+    print("%-16s %5d  in School Cockpit's layout" % ("sec %s list" % year, len(people)))
+
+
+def cockpits():
+    cockpit("1", COCKPIT_S1, OTHER_S1, MARKS_S1, COLUMN_S1, False)
+    cockpit("4", COCKPIT, ["PE-NIL(-)"], MARKS, COLUMN, True)
 
 
 def main(real):
@@ -218,7 +231,7 @@ def main(real):
     write("student_names", called)
     write("student_subjects", sorted(takes, key=lambda t: (t["student_id"], t["subjects"])))
     write("group_members", sorted(members, key=lambda m: (m["student_id"], m["group_id"])))
-    cockpit(students, called, takes)
+    cockpits()
 
     cal = json.load(open(os.path.join(HERE, "..", "..", "exadmin", "data", "calendar-2027.json")))
     weeks = []
@@ -249,4 +262,4 @@ def main(real):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    cockpits() if sys.argv[1] == "--cockpit" else main(sys.argv[1])
