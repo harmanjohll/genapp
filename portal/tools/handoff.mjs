@@ -128,7 +128,7 @@ ${section(7)}` },
 Now build Home, My Day, Calendar (tabs: Dates and Events), Forms and Links, and Settings. Keep the bar and the look the same as on the People pages.
 
 1. Home shows a greeting with the person's roles, the lesson now and the next one, Your Brief (Today or This Week), and four tiles: People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing.
-2. Your Brief is put together from the timetable, the person's own event tasks with their due dates, the school calendar and the table brief_items. Today is at most four lines. Show a person only the lines for them: for all staff, for their role, or for a level that they teach. If the app cannot tell whom a line is for, show it.
+2. Your Brief is put together from the timetable, the person's own event tasks with their due dates, the school calendar and the table brief_items. Today is at most four lines. Show a person only the lines for them: for all staff, for their role, or for a level that they teach. If the app cannot tell whom a line is for, show it. Play shows the same brief one card at a time, with a honeycomb that fills as things are done, a quick check and the comic. No score, no ranking, and nobody else sees what is ticked.
 3. My Day shows five school days of lessons, the form class, what is coming, and the person's roles.
 4. For each event, show who goes, the lessons missed, the teachers to tell, and the lessons that need relief. An event changes where a person is shown to be only when it is approved.
 5. If a table is empty, say so in plain words. Never show 0 when there is no record.

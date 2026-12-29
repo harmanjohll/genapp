@@ -24,6 +24,9 @@ const by = (rows, k) => rows.reduce((m, r) => (m.get(r[k])?.push(r) ?? m.set(r[k
 const list = v => v ? v.split(';') : [], inUse = d => r => (!r.active_from || r.active_from <= d) && (!r.active_to || d <= r.active_to);
 const sorted = rows => rows.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
 
+/** What sort of date it is, from what it does and what it is called. */
+const HEADS = /^(HOD|SH|LH|YH|AYH|SSD|VP|P)\b|\bhead\b|principal|staff developer/i;
+export const dateKind = e => e.department ? 'staff' : ['ph', 'holiday', 'hbl'].includes(e.effect) ? 'off' : /\bSMC\b/.test(e.title) ? 'smc' : /\bSEC\b|\bexam|\boral\b|prelim|\bmarking\b|\bresults\b/i.test(e.title) ? 'exam' : /\bstaff\b|\bSCT\b|\bWFH\b|protected leave|year head|department meeting/i.test(e.title) ? 'staff' : 'school';
 /** Tables by name, each a list of rows. Those not there yet are treated as empty. */
 export function open(tables) {
   const T = new Proxy(tables, { get: (o, k) => o[k] ?? [] }), names = one(T.student_names, 'student_id'), cache = new Map();
@@ -36,14 +39,16 @@ export function open(tables) {
   /* What kind of day it is, and what is on */
   db.day = d => {
     const week = T.weeks.find(w => w.week_start === monday(d)), events = T.events.filter(e => e.start_date <= d && d <= (e.end_date || e.start_date));
-    const timetable = T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to))?.timetable_id, dow = dayOf(d), off = events.find(e => ['ph', 'holiday'].includes(e.effect));
+    const timetable = T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to))?.timetable_id, dow = dayOf(d), off = events.find(e => ['ph', 'holiday'].includes(e.effect)), follows = events.find(e => e.effect === 'swap' && e.follows)?.follows ?? '', runs = follows ? follows.split(' ') : [week?.week, dow];
     const why = off ? off.title : dow === 'Sat' || dow === 'Sun' ? 'Weekend' : !week ? 'Outside the school terms' : !timetable ? 'No timetable for this date' : '';
-    return { date: d, dow, term: week?.term, week_no: week?.week_no, week: week?.week, timetable, events, school: !why, why, home: events.find(e => e.effect === 'hbl'), changed: events.filter(e => ['closed', 'swap'].includes(e.effect)) };
+    return { date: d, dow, term: week?.term, week_no: week?.week_no, week: week?.week, timetable, events, follows, runs, school: !why, why, home: events.find(e => e.effect === 'hbl'), changed: events.filter(e => ['closed', 'swap'].includes(e.effect)) };
   };
+  /** Is this date for this person? A department's own dates go to that department, and the School Management Committee's to those who sit in it. Leaders see all. all: the Calendar page, where SMC dates show to everyone. */
+  db.dateFor = (id, all) => { const s = staff.get(id), lead = s?.type === 'leader', smc = all || lead || HEADS.test(s?.post ?? '') || T.staff.some(x => x.ip_id === id && x.staff_id !== id); return e => (!e.department || lead || e.department === s?.department) && (smc || dateKind(e) !== 'smc'); };
   /* Every lesson on a date */
   db.lessons = d => {
     if (cache.has(d)) return cache.get(d);
-    const i = db.day(d), rows = i.school ? T.lessons.filter(l => l.timetable_id === i.timetable && l.week === i.week && l.day === i.dow) : [], x = { rows, staff: by(rows, 'staff_id'), group: by(rows.filter(l => l.group_id), 'group_id'), school: [...by(rows.filter(l => l.kind === 'school'), 'title').values()].map(v => v[0]) };
+    const i = db.day(d), rows = i.school ? T.lessons.filter(l => l.timetable_id === i.timetable && l.week === i.runs[0] && l.day === i.runs[1]) : [], x = { rows, staff: by(rows, 'staff_id'), group: by(rows.filter(l => l.group_id), 'group_id'), school: [...by(rows.filter(l => l.kind === 'school'), 'title').values()].map(v => v[0]) };
     cache.set(d, x); return x;
   };
 

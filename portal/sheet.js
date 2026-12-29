@@ -2,6 +2,8 @@
 import { csv } from './engine.js';
 
 const text = b => new TextDecoder().decode(b);
+/* Outlook and older Excel save a .csv in the letters of Windows, where ’ is one byte that is not UTF-8 */
+const plain = b => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { return new TextDecoder('windows-1252').decode(b); } };
 async function unzip(buf) {
   const v = new DataView(buf), u = new Uint8Array(buf), files = {};
   let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
@@ -20,7 +22,7 @@ const runs = x => [...x.replace(/<rPh[\s\S]*?<\/rPh>/g, '').matchAll(/<t(?:\s[^>
 const col = r => [...r.replace(/\d+/g, '')].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 /** [{ name, rows: [[cell, …], …] }] */
 export async function readBook(buf, filename = '') {
-  if (/\.csv$/i.test(filename)) return [{ name: filename, rows: csv(text(new Uint8Array(buf)).replace(/^\ufeff/, '')).map(r => r.map(c => c.trim())) }];
+  if (/\.csv$/i.test(filename)) return [{ name: filename, rows: csv(plain(new Uint8Array(buf)).replace(/^\ufeff/, '')).map(r => r.map(c => c.trim())) }];
   const f = await unzip(buf), get = async n => f[n] ? f[n]() : '';
   const strings = [...(await get('xl/sharedStrings.xml')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => runs(m[1]));
   const rels = Object.fromEntries([...(await get('xl/_rels/workbook.xml.rels')).matchAll(/<Relationship\s[^>]*>/g)].map(m => [m[0].match(/Id="([^"]+)"/)[1], m[0].match(/Target="([^"]+)"/)[1]]));

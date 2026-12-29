@@ -16,7 +16,8 @@ export function calendar(T) {
   return {
     // a term is from its first school day to its last Friday; the days that are not school days are events of their own
     terms: [...starts].map(([t, w]) => ({ id: +t, start: w[0].week_start, end: addDays(w.at(-1).week_start, 4) })).sort((a, b) => a.id - b.id),
-    events: T.events.filter(e => e.audience !== 'staff' && !e.department).map(e => ({ id: e.event_id, d: e.start_date, ...(e.end_date && { e: e.end_date }), t: e.title, ...(e.levels && { lv: list(e.levels).map(Number) }), fx: e.effect || 'info', ...(e.effect === 'oral' && { s: ONE[list(e.subjects)[0]], ...(e.g_level && { lvl: list(e.g_level) }) }) })),
+    // a date for staff only counts here when it changes the lessons, such as a special timetable. A meeting does not
+    events: T.events.filter(e => (e.audience !== 'staff' || !['info', ''].includes(e.effect)) && !e.department).map(e => ({ id: e.event_id, d: e.start_date, ...(e.end_date && { e: e.end_date }), t: e.title, ...(e.levels && { lv: list(e.levels).map(Number) }), fx: e.effect || 'info', ...(e.effect === 'oral' && { s: ONE[list(e.subjects)[0]], ...(e.g_level && { lvl: list(e.g_level) }) }) })),
   };
 }
 
@@ -53,6 +54,8 @@ export function candidates(db, d) {
 /* Settings: one row for each value that differs from the usual, such as exam.capDay */
 export function settingsOf(T) {
   const S = structuredClone(DEFAULTS); S.effects = {}; S.swaps = {};
+  // which day a swap follows comes with the date. An exam admin can still say otherwise
+  for (const e of T.events) if (e.effect === 'swap' && e.follows) { const [w, d] = e.follows.split(' '); S.swaps[e.start_date] = DAY.indexOf(d) + (w === 'Even' ? 5 : 0); }
   for (const { key, value } of T.settings) {
     const [app, a, b, c] = key.split('.'); if (app !== 'exam') continue;
     if (a === 'effect') S.effects[b] = value; else if (a === 'swap') { if (value !== '') S.swaps[b] = +value; } else if (a === 'beside') S.beside = value; else if (a === 'windows') S.windows[b][c] = +value; else if (a === 'limit') S.limit[b] = +value; else if (typeof S[a] === 'number') S[a] = +value;

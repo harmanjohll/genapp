@@ -23,7 +23,8 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 
 | You ask | App answers |
 | --- | --- |
-| What must I do today? | Home shows your lessons and a short list |
+| What must I do today? | Home shows your lessons and a short list. Tap Play to go through it card by card |
+| What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
 | Who is free now? | People shows the names |
 | Who is in which team? Who reports to whom? | Teams and Org Chart |
@@ -40,6 +41,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 6. Moved it to Spaceship, which is the government's own app builder. The sign in works there.
 7. Loaded the real staff list and timetable there.
 8. Added pages to add, change or remove one person, and a page to give admin roles.
+9. Added the full calendar for staff, and a brief you can play.
 
 ## Problems, and how we fixed them
 
@@ -65,6 +67,10 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | On Spaceship, the Excel file was read but not saved | The door was too small for the parcel. We now squeeze it and send it in small pieces |
 | One new teacher meant a whole new file | Add, change or remove one person on their own page |
 | A person left, but an old file still has them | App asks. It does not bring them back by itself |
+| Calendar had only the dates for parents. Staff meetings and other staff dates were missing | App now reads the full school calendar. Staff see all of it. Parents see only what is on their own site |
+| Could a staff date reach parents by mistake? | No. This app sends nothing to the parents' site. A test checks both lists each time |
+| Timetable swap days showed the wrong lessons | The date says which day it follows. The app shows those lessons |
+| A brief is easy to skip | Play it. Each thing done fills a cell of the honeycomb. The comic comes last. Nobody keeps a score |
 | Who may load lists? Who runs exams? | The Principal decides, on one page: Admin Roles |
 | Spaceship's AI can see the lists on its test page | So no student goes in there. Only in the finished app |
 | Something failed and nobody could see why | The page now says why, next to the button |

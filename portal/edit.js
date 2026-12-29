@@ -1,6 +1,8 @@
 /* The pages for one person at a time: add, change, mark as left. And the page where a Master Admin gives admin roles.
    app.js places them and hands over h: the data, the person using the app, and a way to save. The rules are in people.js. */
 import { ADMIN, checkPerson, staffChange, studentChange, roleChange, isMaster, gone } from './people.js';
+import { LESSONS, dateChange, checkDate } from './calendar.js';
+import { apply } from './load.js';
 import { structure } from './upload.js';
 
 const TYPES = [['teacher', 'Teacher'], ['support', 'Support staff'], ['office', 'General Office'], ['relief', 'Relief teacher'], ['leader', 'School leader']], LEVELS = [['G3', 'G3'], ['G2', 'G2'], ['G1', 'G1'], ['', 'No level']];
@@ -13,7 +15,19 @@ const subjectsOf = h => [...new Set([...h.db.T.student_subjects.map(r => r.subje
 const classmates = (h, cls) => cls ? h.db.classList(cls, h.today).filter(s => h.db.T.student_subjects.some(r => r.student_id === s.student_id && !gone(r, h.today))).map(s => [s.student_id, `${s.index_no ? s.index_no + '. ' : ''}${h.db.nameOf(s.student_id)}`]) : [];
 const subjectRow = (h, code, level, add) => `<li class="takes-row"${add ? ' data-added' : ` data-subject="${h.esc(code)}"`}>${add ? `<label class="vh" for="aos-add-${add}">Subject</label><select id="aos-add-${add}" data-new-subject>${opts(h.esc, [['', 'Choose a subject'], ...subjectsOf(h)], '')}</select>` : `<span>${h.esc(h.db.subject(code))}</span>`}<select data-level aria-label="${add ? 'Level' : `${h.esc(h.db.subject(code))}: level`}">${opts(h.esc, [...LEVELS, ...(add ? [] : [['-', 'Not taking it']])], level)}</select></li>`;
 
+/* One date. What parents see is not changed here, and a date added here never reaches them */
+function dateView(h, id) {
+  const { db, esc, to, role, dd } = h, fresh = id === 'new', e = fresh ? undefined : db.T.events.find(x => x.event_id === id), depts = [...new Set([...db.T.staff.map(s => s.department), e?.department].filter(Boolean))].sort(), box = (label, inner, note = '') => `<label class="field"><span>${label}</span>${inner}${note ? `<small>${note}</small>` : ''}</label>`, put = (n, type, v) => `<input type="${type}" name="${n}" value="${esc(v ?? '')}">`;
+  if (!role.data) return ['Not Open to You', '<h1>Not Open to You</h1><p class="sub">Leaders, the General Office and Data Admins add and change dates.</p>']; if (!fresh && !e) return null;
+  if (e?.audience === 'everyone') return [e.title, `<h1>${esc(e.title)}</h1><p class="sub">${dd(e.start_date)}. Parents see this date too, so it is changed on Beatty for Parents first. It then comes here with the next version of the app.</p><p><a class="btn" href="${to('dates', e.start_date.slice(0, 7))}">Back to Calendar</a></p>`];
+  return [fresh ? 'Add a Date' : 'Change a Date', `<h1>${fresh ? 'Add a Date' : 'Change a Date'}</h1><p class="sub">For staff only. Parents do not see it.${e?.source === 'calendar' ? ' This one came from the school calendar in Outlook. Change it there too, or the next load brings the old one back.' : ''}</p><form class="edit" data-edit="date" data-id="${esc(id)}" novalidate>
+    <section><h2>What and When</h2><div class="fields">${box('What it is', `<input name="title" value="${esc(e?.title ?? '')}" autocomplete="off" maxlength="200" required>`, 'If it is for some levels only, say so, such as Sec 3 talk')}${box('First day', put('start_date', 'date', e?.start_date))}${box('Last day', put('end_date', 'date', e?.end_date), 'Only if it is more than one day')}${box('Starts', put('start', 'time', e?.start), 'Leave empty for the whole day')}${box('Ends', put('end', 'time', e?.end))}</div></section>
+    <section><h2>Who and How</h2><div class="fields">${box('For', `<select name="department">${opts(esc, [['', 'All staff'], ...depts.map(d => [d, d])], e?.department)}</select>`)}${box('Lessons that day', `<select name="lessons">${opts(esc, LESSONS, e?.effect === 'swap' ? e.follows : e?.effect === 'closed' ? 'closed' : '')}</select>`)}${box('Details', `<textarea name="note" rows="4" maxlength="2000">${esc(e?.note ?? '')}</textarea>`, 'Such as the venue, or a link')}</div></section>
+    <p class="warn" role="alert" data-edit-said hidden></p><p class="act-row"><button class="btn main-btn">${fresh ? 'Add' : 'Save'}</button>${fresh ? '' : '<button class="btn" name="remove" value="yes">Remove This Date</button>'}<a class="btn" href="${to('dates', ...(e ? [e.start_date.slice(0, 7)] : []))}">Cancel</a></p></form>`];
+}
+
 export function view(h, kind, id) {
+  if (kind === 'date') return dateView(h, id);
   const { db, esc, to, role } = h, T = db.T, fresh = id === 'new', staff = kind === 'staff', p = fresh ? undefined : (staff ? db.staff : db.students).get(id);
   if (!role.data) return ['Not Open to You', '<h1>Not Open to You</h1><p class="sub">Leaders, the General Office and Data Admins add and change people.</p>'];
   if (!['staff', 'student'].includes(kind) || !fresh && !p) return null;
@@ -39,6 +53,7 @@ const MADE = { name: 'name', email: 'address', login_email: 'sign in address', d
 /* What was changed lately, in plain words */
 const story = (h, c) => {
   const { db } = h, code = c.record.split('|')[0], who = db.staff.get(c.by)?.name ?? 'Someone', whom = db.staff.get(code)?.name ?? (db.students.has(code) ? db.nameOf(code) : code), what = [...new Set((c.after || '').split('; ').map(x => MADE[x.split(':')[0]]).filter(Boolean))].join(', ');
+  if (c.table === 'events' && c.action !== 'load' && !/load was undone/.test(c.after)) return `${who} ${{ add: 'added', change: 'changed', cancel: 'removed' }[c.action]} a date: ${c.after || c.before}`;
   return c.action === 'load' ? `${who} loaded: ${c.record}` : c.action === 'cancel' ? `${who} undid a load` : c.action === 'add' ? `${who} added ${c.table === 'student_subjects' ? `a subject for ${whom}` : whom}` : `${who} changed ${whom}${what ? `: ${what}` : ''}`;
 };
 export function admins(h) {
@@ -49,21 +64,22 @@ export function admins(h) {
     return `<section class="admin"><h2>${name}</h2><p class="mute">${does} ${also}</p>${has.length ? `<ul class="list">${has.map(s => `<li class="act-row"><span><a href="${to('staff', s.staff_id)}">${esc(s.name)}</a>${s.post ? ` <span class="mute">${esc(s.post)}</span>` : ''}</span>${list(s.duties).includes(d) ? `<button type="button" class="btn" data-role-off="${d}" data-who="${esc(s.staff_id)}" aria-label="Take ${name} from ${esc(s.name)}">Remove</button>` : '<span class="mute">Always</span>'}</li>`).join('')}</ul>` : '<p>Nobody yet.</p>'}
     <form class="act-row" data-role-on="${d}"><label class="field"><span class="vh">Give ${name} to</span><select name="who">${opts(esc, [['', 'Choose a person'], ...can.map(s => [s.staff_id, s.name])])}</select></label><button class="btn">Add</button></form></section>`;
   };
-  const log = [...db.T.changes].filter(c => ['load', 'cancel'].includes(c.action) && c.table !== 'assessments' || ['staff', 'students', 'student_names', 'student_subjects', 'classes'].includes(c.table)).slice(-12).reverse();
+  const log = [...db.T.changes].filter(c => ['load', 'cancel'].includes(c.action) && c.table !== 'assessments' || ['staff', 'students', 'student_names', 'student_subjects', 'classes', 'events'].includes(c.table)).slice(-12).reverse();
   return ['Admin Roles', `<h1>Admin Roles</h1><p class="sub">A role works as soon as you add it. Everyone else can still read, as before.</p><p class="warn" role="alert" data-edit-said hidden></p><div class="cols even"><div>${block('master')}${block('data')}</div><div>${block('exam')}${block('relief')}</div></div>${log.length ? `<section><h2>Latest Changes</h2><ul class="list names">${log.map(c => `<li><span>${esc(story(h, c))}</span><span class="mute">${dd(c.at.slice(0, 10))}</span></li>`).join('')}</ul></section>` : ''}`];
 }
 
 const say = (root, why) => { const el = root.querySelector('[data-edit-said]'); if (!el) return; el.textContent = why; el.hidden = !why; if (why) el.scrollIntoView({ block: 'center' }); };
 /* Looks at the change here first, so that a person hears at once what is wrong. Then it is saved, and the server looks again */
 async function save(h, c, root, words) {
-  if (c.why) return say(root, c.why); const S = await structure(), x = checkPerson(h.db.T, c.ops, S, { role: h.role, today: h.today, trial: h.trial, was: c.was }); if (x.why) return say(root, x.why);
+  if (c.why) return say(root, c.why); const S = await structure(), x = c.ops[0].table === 'events' ? { tables: apply({ ...h.db.T }, c.ops, S), ...checkDate(h.db.T, c.ops, { role: h.role, was: c.was }) } : checkPerson(h.db.T, c.ops, S, { role: h.role, today: h.today, trial: h.trial, was: c.was }); if (x.why) return say(root, x.why);
   const log = { table: 'changes', put: x.log.map((r, i) => ({ change_id: 'C' + String(h.db.T.changes.length + i + 1).padStart(6, '0'), at: h.at, by: h.who, ...r })) }, tables = { ...x.tables, changes: [...h.db.T.changes, ...log.put] };
   root.querySelectorAll('button').forEach(b => { b.disabled = true; });
   try { await h.save({ ops: h.source.shared ? c.ops : [...c.ops, log], was: c.was, tables }, words, c.id); } catch (e) { if (!e.say) console.error(e); root.querySelectorAll('button').forEach(b => { b.disabled = false; }); say(root, e.say ?? 'This could not be saved. Nothing was changed.'); }
 }
-export function submit(form, h) {
+export function submit(form, h, by) {
   const f = Object.fromEntries(new FormData(form)), root = form.closest('.main'), { edit, id, roleOn } = form.dataset; say(root, '');
   if (roleOn) return f.who ? save(h, roleChange(h.db.T, f.who, roleOn, true), root, `${h.db.staff.get(f.who).name}: ${ADMIN[roleOn][0]}`) : say(root, 'Choose a person first.');
+  if (edit === 'date') { if (by?.name) f[by.name] = by.value; const c = dateChange(h.db.T, id, f), day = f.start_date || h.today; return save(h, { ...c, id: ['dates', day.slice(0, 7)] }, root, f.remove ? 'The date is removed' : id === 'new' ? 'The date is added, for staff only' : 'Saved'); }
   if (edit === 'student') f.subjects = [...form.querySelectorAll('.takes-row')].map(r => ({ subjects: r.dataset.subject ?? r.querySelector('[data-new-subject]').value, g_level: r.querySelector('[data-level]').value })).filter(r => r.subjects).map(r => ({ ...r, on: r.g_level !== '-' }));
   const c = (edit === 'staff' ? staffChange : studentChange)(h.db.T, id, f, h.today); return save(h, { ...c, id: [edit, c.id] }, root, id === 'new' ? `${f.name.trim()} is added` : 'Saved');
 }

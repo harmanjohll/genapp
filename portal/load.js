@@ -5,6 +5,7 @@ import { addDays } from './engine.js';
 import { readCombi, readHeadings, KNOWN, className } from './combi.js';
 import { fits, date as isDate } from './rules.js';
 import { readBrief } from './brief.js';
+import { datesFrom, putTogether, lines } from './calendar.js';
 
 const key = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 const flat = s => tidy(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(), bare = s => flat(s).replace(/^(mr|mrs|ms|mdm|miss|dr) /, '');
@@ -27,19 +28,21 @@ const SUPPORT = /\b(SENO|SWO|SC|SSC|ECGC)\b|counsellor|allied educator|social wo
 const OFFICE = /\boffice\b|\bclerk|\boperations\b|(corporate|management) support|^admin(istration)?$|\badmin(istrat\w+)? (officer|executive|manager|assistant)/i;
 const TONGUE = new Set(['CL', 'ML', 'TL', 'HC', 'HM', 'HT']);
 
-export const KINDS = { staff: 'Staff list', students: 'Student list', combi: 'Subject combinations', timetable: 'Timetable', brief: 'Weekly brief' };
+export const KINDS = { staff: 'Staff list', students: 'Student list', combi: 'Subject combinations', timetable: 'Timetable', calendar: 'School calendar', brief: 'Staff brief' };
 /** Headings each list needs, for the page and for blank templates. */
 export const HEADS = {
   staff: ['Name', 'Email', 'Department', 'Designation', 'Duties', 'Form Class', "RO's Email", "IP Head's Email", 'TT Name'], students: ['StudentName', 'Class', 'Index No', 'FT1Name', 'FT1Email', 'FT2Name', 'FT2Email'],
   combi: ['Name', 'Class', ...['EL', 'Maths', 'Sci'].flatMap(x => ['G3', 'G2', 'G1'].map(g => `${x} - ${g}-NIL(-)`)), 'Total Subjects'], timetable: ['teacher', 'teacher_email', 'week', 'day', 'start', 'end', 'kind', 'subject_code', 'sec_level', 'tg', 'g_level', 'form_class'],
+  calendar: ['Subject', 'Start Date', 'Start Time', 'End Date', 'End Time', 'Location', 'Description', 'Department'],
 };
 /* What each heading may be called. Column order never matters. */
 export const COLS = Object.fromEntries(Object.entries({
   staff: { staff_id: 'STAFFID STAFFCODE', name: 'NAME STAFFNAME TEACHER TEACHERNAME FULLNAME NAMEOFSTAFF NAMEOFTEACHER', timetable_name: 'TTNAME TIMETABLENAME', email: 'EMAIL TEACHERSEMAIL TEACHEREMAIL STAFFEMAIL EMAILADDRESS WORKEMAIL BTYSS', department: 'DEPARTMENT DEPT', post: 'DESIGNATION POST APPOINTMENT', role: 'ROLE', type: 'TYPE STAFFTYPE', s1: 'SUBJECT SUBJECTS SUBJECT1', s2: 'SUBJECT2', ro: 'ROSEMAIL ROEMAIL RO REPORTINGOFFICER RONAME', co: 'COSEMAIL COEMAIL CO COUNTERSIGNINGOFFICER', login: 'LOGINEMAIL SIGNINEMAIL GOVEMAIL GOVSGEMAIL CES', login2: 'ICON', ip: 'IPHEADSEMAIL IPHEADEMAIL IPHEAD IP', duties: 'DUTIES DUTY', form: 'FORMCLASS FORMTEACHEROF' },
   students: { student_id: 'STUDENTID STUDENTCODE', name: 'STUDENTNAME NAME FULLNAME NAMEOFSTUDENT', class: 'CLASS FORMCLASS REGCLASS REGISTRATIONCLASS', index: 'INDEX INDEXNO INDEXNUMBER REGISTERNO REGNO CLASSINDEX', ft1: 'FT1NAME FT1 FORMTEACHER FORMTEACHER1', ft1_email: 'FT1EMAIL', ft2: 'FT2NAME FT2 FORMTEACHER2 COFORMTEACHER', ft2_email: 'FT2EMAIL' },
+  calendar: { subject: 'SUBJECT TITLE SUMMARY EVENT', start_date: 'STARTDATE DATE', start: 'STARTTIME', end_date: 'ENDDATE', end: 'ENDTIME', allday: 'ALLDAYEVENT ALLDAY', note: 'DESCRIPTION DETAILS NOTES', where: 'LOCATION VENUE', private: 'PRIVATE', department: 'DEPARTMENT' },
   timetable: { name: 'TEACHER TEACHERNAME NAME', email: 'TEACHEREMAIL EMAIL', week: 'WEEK', day: 'DAY', start: 'START STARTTIME', end: 'END ENDTIME', kind: 'KIND', code: 'SUBJECTCODE', sec: 'SECLEVEL LEVEL', tg: 'TG TEACHINGGROUPAB', g: 'GLEVEL', form: 'FORMCLASS', cohorts: 'COHORTS', group: 'GROUPCODE TEACHINGGROUP' },
 }).map(([k, cols]) => [k, new Map(Object.entries(cols).flatMap(([c, words]) => words.split(' ').map(w => [w, c])))]));
-export const MUST = { staff: ['name'], students: ['name', 'class'], timetable: ['name', 'week', 'day', 'start', 'end', 'code', 'sec', 'tg'] };
+export const MUST = { calendar: ['subject', 'start_date'], staff: ['name'], students: ['name', 'class'], timetable: ['name', 'week', 'day', 'start', 'end', 'code', 'sec', 'tg'] };
 
 const columnsOf = (kind, row, saved = {}) => { const out = {}; row.forEach((h, i) => { const c = saved[`${kind}|${key(h)}`] ?? COLS[kind].get(key(h)); if (c && out[c] === undefined) out[c] = i; }); return out; };
 /** What kind of list a sheet is, and which row holds its headings. */
@@ -47,6 +50,7 @@ export function recognise(rows, S, answers = {}) {
   const top = rows.slice(0, 20), best = f => top.reduce((b, r, i) => { const n = f(r); return n > b[0] ? [n, i] : b; }, [0, -1]);
   const own = Object.entries(S).find(([, T]) => T.columns.every(c => !c.need || rows[0]?.includes(c.name)) && rows[0].filter(Boolean).every(h => T.columns.some(c => c.name === h))); if (own) return { kind: 'own', table: own[0], at: 0 };
   const at = kind => best(r => { const c = columnsOf(kind, r, answers.columns); return MUST[kind].every(m => c[m] !== undefined) ? Object.keys(c).length : 0; });
+  const cal = at('calendar'); if (cal[0]) return { kind: 'calendar', at: cal[1] };
   const t = at('timetable'); if (t[0]) return { kind: 'timetable', at: t[1] };
   try { const { at, columns } = readHeadings(rows, answers.headings); if (columns.filter(c => c.as === 'subject').length > 1) return { kind: 'combi', at }; } catch { /* no class and name together */ }
   const p = at('students'), s = at('staff'); if (p[0] && p[0] >= s[0]) return { kind: 'students', at: p[1] };
@@ -55,7 +59,8 @@ export function recognise(rows, S, answers = {}) {
 
 /** Identity numbers are taken out before anything else looks at the sheet. */
 function scrub(rows) {
-  const gone = new Set(); rows.forEach((r, i) => r.forEach((c, j) => { if (NRIC.test(tidy(c)) || i < 20 && PRIVATE.test(c) && c.length < 40) gone.add(j); }));
+  const gone = new Set(), dates = rows.slice(0, 20).some(r => { const k = r.map(key); return k.includes('SUBJECT') && k.includes('STARTDATE'); }); // “Sec 3 NRIC registration” in a calendar is the name of a day, not a number
+  rows.forEach((r, i) => r.forEach((c, j) => { if (NRIC.test(tidy(c)) || !dates && i < 20 && PRIVATE.test(c) && c.length < 40) gone.add(j); }));
   return { rows: gone.size ? rows.map(r => r.map((c, j) => gone.has(j) ? '' : c)) : rows, gone: gone.size };
 }
 const newCode = (letter, used) => { let c; do c = letter + String(crypto.getRandomValues(new Uint32Array(1))[0] % 90000 + 10000); while (used.has(c)); used.add(c); return c; };
@@ -65,7 +70,7 @@ const halfYear = (weeks, today) => { const now = weeks.filter(w => w.week_start 
 const dayGap = (a, b) => (new Date(b) - new Date(a)) / 864e5;
 
 /** One sheet against the tables. ready is false until every question has an answer and no line is in doubt. */
-export function planSheet(sheet, tables, S, answers = {}, today) {
+export function planSheet(sheet, tables, S, answers = {}, today, first = {}) {
   const T = new Proxy(tables, { get: (o, k) => o[k] ?? [] }), out = { name: sheet.name, kind: '', title: '', ops: [], sum: {}, ask: [], problems: [], notes: [], log: [] };
   const ask = (group, text, label, options, value) => { const had = answers[group]?.[text]; if (!out.ask.some(a => a.group === group && a.text === text)) out.ask.push({ group, text, label, options, value: had ?? value ?? '' }); return had ?? value; };
   const count = (what, n = 1) => { if (n) out.sum[what] = (out.sum[what] ?? 0) + n; }, done = () => { out.ready = !out.problems.length && out.ask.every(a => a.value !== '') && out.ops.length > 0; return out; };
@@ -91,7 +96,8 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
 
   if (sheet.html !== undefined) {
     out.kind = 'brief'; out.title = KINDS.brief;
-    try { const b = readBrief(sheet.html, today); out.ops.push({ table: 'brief_items', where: { week_start: b.week_start }, put: b.items }); count(T.brief_items.some(x => x.week_start === b.week_start) ? 'replaced' : 'added', b.items.length); out.week = b.week_start; if (b.items.some(i => i.kind === 'do' && !i.end_date)) out.notes.push('Where a task has no date written as “by Mon 19 Oct”, it is shown with no due date.'); } catch (e) { out.problems.push({ why: e.message }); }
+    try { const b = readBrief(sheet.html, today); const old = T.brief_items.filter(x => x.week_start === b.week_start && (x.of_day ?? '') === b.of_day), rest = T.brief_items.filter(x => x.week_start === b.week_start && (x.of_day ?? '') !== b.of_day).map(x => ({ of_day: '', pose: '', ...x })); // a brief for one day sits next to the weekly one
+      out.ops.push({ table: 'brief_items', where: { week_start: b.week_start }, put: [...rest, ...b.items] }); count(old.length ? 'lines replaced' : 'lines added', b.items.filter(i => i.kind !== 'comic').length); out.week = b.week_start; out.day = b.of_day; if (b.items.some(i => i.kind === 'comic')) out.notes.push('The comic is in it too.'); if (b.items.some(i => i.kind === 'do' && !i.end_date)) out.notes.push('Where a task has no date written as “by Mon 19 Oct”, it is shown with no due date.'); } catch (e) { out.problems.push({ why: e.message }); }
     return done();
   }
   if (sheet.left?.length) out.notes.push(`${sheet.left.length} box${sheet.left.length > 1 ? 'es' : ''} could not be read and ${sheet.left.length > 1 ? 'were' : 'was'} left out: ${sheet.left.slice(0, 3).join('; ')}.`);
@@ -251,8 +257,23 @@ export function planSheet(sheet, tables, S, answers = {}, today) {
     }
   }
 
+  if (kind === 'calendar') {
+    // Dates parents see come from Beatty for Parents, as the app holds them. Everything in this file is for staff
+    const parents = (first.events?.length ? first.events : T.events).filter(e => e.audience === 'everyone'), told = d => `${+d.slice(8)} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.slice(5, 7) - 1]}${d.slice(0, 4) === today.slice(0, 4) ? '' : ' ' + d.slice(0, 4)}`, got = datesFrom(body, (r, c) => cols[c] === undefined ? '' : String(r[cols[c]] ?? '').trim()); out.problems.push(...got.problems); for (const x of sheet.rows.odd ?? []) out.notes.push(`“${x}” repeats in a way the app cannot follow, so only the first day is here. Add the others by hand.`);
+    const depts = new Set(T.staff.map(s => s.department).filter(Boolean)); for (const x of got.dates) if (x.department && depts.size && !depts.has(x.department)) { x.department = ask('departments', x.department, `Which department is “${x.department}”?`, [...depts].sort().map(d => [d, d]).concat([['*', 'The whole school']])) ?? ''; if (x.department === '*') x.department = ''; }
+    const y = putTogether(got.dates, parents, told), from = got.dates.reduce((m, r) => r.start_date < m ? r.start_date : m, '9999'), to = got.dates.reduce((m, r) => r.start_date > m ? r.start_date : m, ''), whose = new Set(got.dates.map(r => r.department)), now = new Map(y.staff.map(r => [r.event_id, r]));
+    // the file replaces what an earlier school calendar said for the same months. Dates added on the page stay
+    const others = T.events.filter(e => e.audience !== 'everyone'), old = others.filter(e => e.source === 'calendar' && e.start_date >= from && e.start_date <= to && whose.has(e.department ?? '')), gone = old.filter(e => !now.has(e.event_id));
+    const lost = gone.length > 10 ? ask('dates', sheet.name, `${gone.length} dates loaded earlier are not in this file. What should happen to them?`, [['keep', 'Keep them. This file only adds dates'], ['drop', 'Take them out. This file is the whole calendar']]) : 'drop', keep = new Set(lost === 'drop' ? gone : []);
+    const next = [...y.rows.filter(r => !(others.some(e => e.event_id === r.event_id && e.source !== 'calendar'))), ...others.filter(e => !keep.has(e) && !now.has(e.event_id))], line = r => JSON.stringify(S.events.columns.map(c => r[c.name] ?? '')), had = new Map(T.events.map(e => [e.event_id, line(e)])), same = next.length === T.events.length && next.every(r => had.get(r.event_id) === line(r));
+    count(y.staff.length === 1 ? 'date for staff' : 'dates for staff', y.staff.length); const fresh = y.staff.filter(r => !had.has(r.event_id)).length, moved = y.staff.filter(r => had.has(r.event_id) && had.get(r.event_id) !== line(r)).length; if (old.length) { count('of them new', fresh); count('changed', moved); } if (keep.size) count('taken out', keep.size);
+    if (y.pairs.length) out.notes.push(`${y.pairs.length} of the dates in this file ${y.pairs.length > 1 ? 'are ones' : 'is one'} parents see too. Each is shown once.`); if (got.dates.length) out.notes.push('Parents see exactly what they saw before. Nothing in this file reaches them.'); if (y.differ.length) out.notes.push(...y.differ.map(x => `Please check: ${x}`)); if (y.alone.length) out.notes.push(`In this file but not on Beatty for Parents: ${y.alone.slice(0, 6).join('; ')}${y.alone.length > 6 ? ` and ${y.alone.length - 6} more` : ''}.`);
+    if (keep.size && old.length) out.notes.push(`No longer in the calendar: ${[...keep].slice(0, 6).map(e => `${e.title}, ${told(e.start_date)}`).join('; ')}${keep.size > 6 ? ` and ${keep.size - 6} more` : ''}.`); const left = [got.left.labels && `${got.left.labels} names of weeks and holidays`, got.left.private && `${got.left.private} private entries`].filter(Boolean); if (left.length) out.notes.push(`Left out: ${left.join(' and ')}.`);
+    if (!same && next.length) out.ops.push({ table: 'events', where: {}, put: next }); if (!got.dates.length && !out.problems.length) out.problems.push({ line: 0, why: 'there are no dates in this file' });
+  }
+
   if (kind === 'own') {
-    const t = r0.table, head = rows[0], cs = S[t].columns, list = body.map(([r, line]) => [Object.fromEntries(cs.map(c => [c.name, head.includes(c.name) ? tidy(r[head.indexOf(c.name)]) : ''])), line]), seen = new Set();
+    const t = r0.table, head = rows[0], cs = S[t].columns, list = body.map(([r, line]) => [Object.fromEntries(cs.map(c => [c.name, head.includes(c.name) ? /note$/.test(c.name) ? lines(r[head.indexOf(c.name)]) : tidy(r[head.indexOf(c.name)]) : ''])), line]), seen = new Set();
     for (const [r, line] of list) {
       for (const c of cs) if (!r[c.name] ? c.need : !fits(c.type, r[c.name])) out.problems.push({ line, why: r[c.name] ? `${c.name} “${r[c.name]}” is not ${c.type}` : `${c.name} is empty` });
       for (const c of cs) if (c.link && r[c.name] && !c.link.startsWith('choices:')) { const [a, b] = c.link.split('.'); if (a !== t && T[a].length && !r[c.name].split(';').every(v => T[a].some(x => x[b] === v))) out.problems.push({ line, why: `${c.name} “${r[c.name]}” is not in the ${a} list` }); }
@@ -278,15 +299,15 @@ export function apply(tables, ops, S) {
   return out;
 }
 
-const ORDER = ['own', 'staff', 'students', 'combi', 'timetable', 'brief', 'none', ''], KEEP = { headings: 'heading', classes: 'class', people: 'teacher', posts: 'post' };
+const ORDER = ['own', 'staff', 'students', 'combi', 'timetable', 'calendar', 'brief', 'none', ''], KEEP = { headings: 'heading', classes: 'class', people: 'teacher', posts: 'post' };
 /** Several files at once. Each is planned on top of the ones before it: staff, then students, then the rest. */
-export function planAll(sheets, tables, S, answers, today) {
+export function planAll(sheets, tables, S, answers, today, first) {
   const saved = { ...answers }; for (const r of tables.answers ?? []) for (const [g, k] of Object.entries(KEEP)) if (r.kind === k) saved[g] = { [r.text]: r.value, ...saved[g] };
   if (saved.headings) saved.headings = Object.fromEntries(Object.entries(saved.headings).map(([k, v]) => [k, v === '-' ? '' : v]));
   // a workbook with one list in it often has a sheet of notes too. Those sheets are left out unless a person says what they are
   const files = by(sheets.filter(s => s.rows), s => s.file ?? s.name); for (const f of files.values()) if (f.length > 1) { const plain = f.filter(s => !recognise(scrub(s.rows).rows, S, saved).kind); if (plain.length < f.length) saved.kind = { ...Object.fromEntries(plain.map(s => [s.name, 'none'])), ...saved.kind }; }
   const kindOf = s => s.html !== undefined ? 'brief' : recognise(scrub(s.rows).rows, S, saved).kind || answers.kind?.[s.name] || '', order = sheets.map((s, i) => [ORDER.indexOf(kindOf(s)), i, s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]); let now = tables;
-  const plans = order.map(([, , s]) => { const p = planSheet(s, now, S, saved, today); if (p.ops.length) now = apply(now, p.ops, S); return { ...p, file: s.file ?? s.name }; });
+  const plans = order.map(([, , s]) => { const p = planSheet(s, now, S, saved, today, first); if (p.ops.length) now = apply(now, p.ops, S); return { ...p, file: s.file ?? s.name }; });
   return { plans, tables: now, ready: plans.length > 0 && plans.every(p => p.ready) && plans.some(p => p.ops.length) };
 }
 /** The rows for the log and for the saved answers, added when a load is saved. */

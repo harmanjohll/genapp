@@ -597,7 +597,7 @@
    ]
   },
   "events": {
-   "what": "School dates. Copied from Beatty for Parents, plus dates for staff only",
+   "what": "School dates. Those parents see are copied from Beatty for Parents. The rest come from the school calendar in Outlook, or are added here, and are for staff only",
    "key": [
     "event_id"
    ],
@@ -655,12 +655,33 @@
     {
      "name": "audience",
      "type": "one of everyone, staff",
-     "need": true
+     "need": true,
+     "note": "everyone: parents see it, on Beatty for Parents. staff: they do not. This app never sends a date to parents"
     },
     {
      "name": "department",
      "type": "text",
      "note": "Fill this for a date that belongs to one department; blank is the whole school"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "note": "Details. For a date parents see, this is what parents are told"
+    },
+    {
+     "name": "staff_note",
+     "type": "text",
+     "note": "What staff need to know about a date that parents see too. Never shown to parents"
+    },
+    {
+     "name": "follows",
+     "type": "one of Odd Mon, Odd Tue, Odd Wed, Odd Thu, Odd Fri, Even Mon, Even Tue, Even Wed, Even Thu, Even Fri",
+     "note": "Only for a timetable swap: the day whose lessons run"
+    },
+    {
+     "name": "source",
+     "type": "one of parents, calendar, page",
+     "note": "Where the date came from. Loading the school calendar again replaces only its own dates"
     }
    ]
   },
@@ -1387,9 +1408,9 @@
     },
     {
      "name": "kind",
-     "type": "one of lead, do, day, ongoing, ahead",
+     "type": "one of lead, do, day, ongoing, ahead, comic",
      "need": true,
-     "note": "lead: the summary. do: something to act on. day: on one day. ongoing: no fixed date. ahead: after this week"
+     "note": "lead: the summary. do: something to act on. day: on one day. ongoing: no fixed date. ahead: after this week. comic: one panel of the comic at the end, with *the pun* between two stars"
     },
     {
      "name": "date",
@@ -1427,6 +1448,16 @@
     {
      "name": "link",
      "type": "text"
+    },
+    {
+     "name": "of_day",
+     "type": "date",
+     "note": "Only for a brief for one day: that day. Blank for the weekly brief"
+    },
+    {
+     "name": "pose",
+     "type": "text",
+     "note": "Only for the comic: the figures in the panel, such as a-grin b-deadpan, or hook for the line under it"
     }
    ]
   },

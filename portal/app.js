@@ -1,8 +1,9 @@
 /* Admin One-Stop: the pages, as one block that is placed inside another page.
    index.html places it for testing. Another app may place it at an address of its own. It touches nothing outside the box it is given.
      const stop = mount(box, { source, tables, user, base, routed, ai, test, clock, home });   stop() takes it away again */
-import { open, mins, addDays, dayOf } from './engine.js';
-import { briefFor, gist, action, told, startOf, endOf } from './brief.js';
+import { open, mins, addDays, dayOf, dateKind } from './engine.js';
+import { briefFor, gist, action, told, startOf, endOf, quizOf } from './brief.js';
+import { deck, card, comb, comic } from './play.js';
 import { understand, answer, isQuestion, mask, fromAI, PROMPT } from './ask.js';
 import * as lists from './upload.js';
 import * as edit from './edit.js';
@@ -85,7 +86,7 @@ const week = d => { const out = []; for (let x = d; out.length < 5; x = addDays(
 const lv = e => e.levels ? `Sec ${and(e.levels.split(';'))}` : '';
 const note = (day, year) => {
   const mine = day.changed.filter(e => !year || !e.levels || e.levels.split(';').includes(year));
-  return [day.home && 'Home Based Learning: students are at home and lessons are online.', ...mine.map(e => e.effect === 'swap' ? 'Timetable swap. Which day it follows is not in the data yet, so these lessons may be wrong.' : `${e.title}${e.levels ? ` (${lv(e)})` : ''}. Lessons may not run as shown.`)].filter(Boolean).map(x => `<p class="warn">${esc(x)}</p>`).join('');
+  return [day.home && 'Home Based Learning: students are at home and lessons are online.', ...mine.map(e => e.effect === 'swap' ? e.follows ? `Timetable swap: lessons follow the ${e.follows.split(' ')[0]} Week ${LONG[e.follows.split(' ')[1]]} timetable.` : 'Timetable swap. Which day it follows is not in the data yet, so these lessons may be wrong.' : `${e.title}${e.levels ? ` (${lv(e)})` : ''}. Lessons may not run as shown.`)].filter(Boolean).map(x => `<p class="warn">${esc(x)}</p>`).join('');
 };
 const dayBlock = (title, rowsOn, who, year, also) => {
   const [d, t] = clock(), days = week(d), on = days.includes(ui.day) ? ui.day : days[0], info = db.day(on), rows = rowsOn(on), out = [];
@@ -100,7 +101,7 @@ const dayBlock = (title, rowsOn, who, year, also) => {
 };
 
 /* Pieces of Today */
-const seen = (from, end) => { const w = me(); return db.T.events.filter(e => (!e.department || e.department === w?.department || w?.type === 'leader') && (e.end_date || e.start_date) >= from && e.start_date <= end).sort((a, b) => a.start_date.localeCompare(b.start_date) || a.start.localeCompare(b.start)); };
+const seen = (from, end, all) => { const mine = db.dateFor(me()?.staff_id, all); return db.T.events.filter(e => mine(e) && (e.end_date || e.start_date) >= from && e.start_date <= end).sort((a, b) => a.start_date.localeCompare(b.start_date) || a.start.localeCompare(b.start)); };
 /* Assessments: one line for each day, for everyone */
 const tests = (from, end) => { const days = new Map(); for (const p of papers(db.T)) if (p.start_date >= from && p.start_date <= end) days.set(p.start_date, [...(days.get(p.start_date) ?? []), p]); return [...days].map(([start_date, p]) => ({ title: 'Assessments', start_date, start: '~', papers: [...new Set(p.map(x => `Sec ${x.cohort} ${x.short}`))] })); };
 /* The ones that touch one person: held in their own lessons, or sat by their form class */
@@ -108,11 +109,23 @@ const mineOf = m => { if (!m) return []; const all = papers(db.T), c = db.formCl
 const withPapers = (b, m) => { const own = mineOf(m); for (const x of new Set([...b.days, b.today])) if (x) x.papers = own.filter(p => p.start_date <= x.date && x.date <= (p.end_date || p.start_date)); return b; };
 const ahead6 = (rows, d) => { const next = rows.filter(p => (p.end_date || p.start_date) >= d); return next.length ? `<section><h2>Assessments</h2><ul class="list names">${some(next, 6).map(p => `<li><a href="${to('exam', 'plan')}">${esc(p.short)}</a><span class="mute">${p.start_date === d ? 'Today' : dd(p.start_date)}${p.start ? `, ${ap(p.start)}` : ''}</span></li>`).join('')}</ul>${rest(next, 6)}</section>` : ''; };
 /* School and department dates, with the events that staff organise among them */
-const planned = (from, end) => [...seen(from, end), ...db.T.activities.filter(a => a.status !== 'cancelled' && (a.end_date || a.start_date) >= from && a.start_date <= end)].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.start.localeCompare(b.start));
-const dateRow = (e, d) => e.papers ? `<li><b>${e.start_date === d ? 'Today' : dd(e.start_date)}</b> <span class="tag">Assessments</span><br><a href="${to('exam', 'plan')}">${esc(e.papers.slice(0, 4).join(', '))}${e.papers.length > 4 ? ` and ${e.papers.length - 4} more` : ''}</a></li>` : `<li><b>${e.start_date <= d && e.end_date > d ? `Today to ${dd(e.end_date)}` : e.start_date === d || e.start_date < d && e.end_date === d ? 'Today' : e.end_date ? `${dd(e.start_date)} to ${dd(e.end_date)}` : dd(e.start_date)}</b>${e.start ? ', ' + ap(e.start) : ''}${e.audience === 'staff' ? ` <span class="tag">${esc(e.department || 'Staff only')}</span>` : ''}${e.activity_id ? ` <span class="tag">${e.status === 'planning' ? 'Event, not approved yet' : 'Event'}</span>` : ''}<br>${e.activity_id ? L('events', e.activity_id, e.title) : esc(e.title)}${e.levels ? ` <span class="mute">${lv(e)}</span>` : ''}</li>`;
-const seenBy = '<p class="sub">Parents see these too, unless marked Event, Assessments, Staff only or with a department.</p>';
+const planned = (from, end, all) => [...seen(from, end, all), ...db.T.activities.filter(a => a.status !== 'cancelled' && (a.end_date || a.start_date) >= from && a.start_date <= end)].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.start.localeCompare(b.start));
+/* Something that comes back often, such as enrichment every Wednesday and Thursday, takes one line and not ten */
+const fold = rows => { const often = new Map(), k = e => [e.title, e.start, e.end, e.audience, e.department].join('|'), one = e => e.event_id && !e.end_date; for (const e of rows) if (one(e)) often.set(k(e), [...(often.get(k(e)) ?? []), e]); return rows.flatMap(e => { const all = one(e) ? often.get(k(e)) : []; return all.length < 3 ? [e] : all[0] === e ? [{ ...e, days: all.map(x => x.start_date) }] : []; }); };
+const daysOf = days => and([...new Set(days.map(x => x.slice(0, 7)))].map(m => { const n = days.filter(x => x.startsWith(m)); return `${and(n.map(x => `${dayOf(x)} ${+x.slice(8)}`))} ${MON[m.slice(5) - 1]}`; }));
+const linked = t => esc(t).replace(/https:\/\/[^\s<>"&]+(?:&amp;[^\s<>"&]+)*/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer">Open the link<span class="vh">, in a new tab</span></a>`);
+/* The name of a date. Its details open under it. What parents are told and what is for staff are kept apart */
+const dateName = (e, change) => {
+  const levels = e.levels ? ` <span class="mute">${lv(e)}</span>` : '', staff = e.audience === 'staff', told = e.note ?? '', ours = e.staff_note ?? '', may = change && staff && !e.days && mayEdit(), part = (h, t) => t ? `<p class="told">${h ? `<b>${h}</b>\n` : ''}${linked(t)}</p>` : '';
+  return told || ours || may ? `<details><summary>${esc(e.title)}${levels}</summary>${part(staff || !ours ? '' : 'Parents are told', told)}${part('For staff only', ours)}${may ? `<p><a href="${to('edit', 'date', e.event_id)}">Change or remove</a></p>` : ''}</details>` : `${esc(e.title)}${levels}`;
+};
+const dateRow = (e, d, change) => e.papers ? `<li><b>${e.start_date === d ? 'Today' : dd(e.start_date)}</b> <span class="tag">Assessments</span><br><a href="${to('exam', 'plan')}">${esc(e.papers.slice(0, 4).join(', '))}${e.papers.length > 4 ? ` and ${e.papers.length - 4} more` : ''}</a></li>`
+  : `<li><b>${e.days ? daysOf(e.days) : e.start_date <= d && e.end_date > d ? `Today to ${dd(e.end_date)}` : e.start_date === d || e.start_date < d && e.end_date === d ? 'Today' : e.end_date ? `${dd(e.start_date)} to ${dd(e.end_date)}` : dd(e.start_date)}</b>${e.start ? ', ' + (e.end && !e.activity_id ? hm(span(e)) : ap(e.start)) : ''}${e.audience === 'everyone' ? ' <span class="tag pub">Parents see this</span>' : e.department ? ` <span class="tag">${esc(e.department)}</span>` : ''}${e.activity_id ? ` <span class="tag">${e.status === 'planning' ? 'Event, not approved yet' : 'Event'}</span>` : ''}<br>${e.activity_id ? L('events', e.activity_id, e.title) + (e.levels ? ` <span class="mute">${lv(e)}</span>` : '') : dateName(e, change)}</li>`;
+const seenBy = '<p class="sub">Dates marked Parents see this are also on Beatty for Parents. Everything else is for staff only. Please do not share it outside school.</p>';
+/* The kinds of date a person can choose to see */
+const SHOW = [['', 'Everything'], ['staff', 'Staff meetings and PD'], ['school', 'School and student events'], ['exam', 'Examinations'], ['off', 'Holidays and HBL'], ['smc', 'SMC'], ['parents', 'What parents see']];
 /** From tomorrow, two weeks: the calendar, and what the staff brief says is ahead, in one list. */
-const coming = (d, ahead = []) => { const own = mineOf(me()).filter(p => p.start_date > d && p.start_date <= addDays(d, 13)), all = ['office', 'leader'].includes(me()?.type), rows = [...own.map(p => [p.start_date, `<li><b>${dd(p.start_date)}</b>${p.start ? `, ${ap(p.start)}` : ''}<br><a href="${to('exam', 'plan')}">${esc(p.say)}</a></li>`]), ...all ? tests(addDays(d, 1), addDays(d, 13)).map(e => [e.start_date, dateRow(e, d)]) : [], ...ahead.map(i => [i.date || '9', `<li><b>${esc(hm(i.time_text))}</b><br>${said(i)}</li>`]), ...planned(addDays(d, 1), addDays(d, 13)).filter(e => !told(e, ahead)).map(e => [e.start_date, dateRow(e, d)])].sort((a, b) => a[0].localeCompare(b[0])); return `<section><h2>Coming Up</h2>${rows.length ? `<ul class="list">${some(rows).map(r => r[1]).join('')}</ul>${rest(rows)}` : '<p class="mute">Nothing in the next two weeks.</p>'}<p class="sub"><a href="${to('dates')}">Open Calendar</a></p></section>`; };
+const coming = (d, ahead = []) => { const own = mineOf(me()).filter(p => p.start_date > d && p.start_date <= addDays(d, 13)), all = ['office', 'leader'].includes(me()?.type), rows = [...own.map(p => [p.start_date, `<li><b>${dd(p.start_date)}</b>${p.start ? `, ${ap(p.start)}` : ''}<br><a href="${to('exam', 'plan')}">${esc(p.say)}</a></li>`]), ...all ? tests(addDays(d, 1), addDays(d, 13)).map(e => [e.start_date, dateRow(e, d)]) : [], ...ahead.map(i => [i.date || '9', `<li><b>${esc(hm(i.time_text))}</b><br>${said(i)}</li>`]), ...fold(planned(addDays(d, 1), addDays(d, 13)).filter(e => !told(e, ahead))).map(e => [e.start_date, dateRow(e, d)])].sort((a, b) => a[0].localeCompare(b[0])); return `<section><h2>Coming Up</h2>${rows.length ? `<ul class="list">${some(rows).map(r => r[1]).join('')}</ul>${rest(rows)}` : '<p class="mute">Nothing in the next two weeks.</p>'}<p class="sub"><a href="${to('dates')}">Open Calendar</a></p></section>`; };
 const lateRow = (m, d) => { const n = db.late(m.student_id, d).length; return `<li><span>${L('student', m.student_id, db.nameOf(m.student_id))}<br><span class="mute">${ap(m.time)}, ${esc(m.reason === 'Others' ? m.other_reason : m.reason.toLowerCase())}</span></span><span class="mute">${nth(n)} time this term</span></li>`; };
 const outState = m => m.left_at && m.left_at <= clock()[1] ? `Left at ${ap(m.left_at)}` : 'Not seen out yet';
 /* Until there is a record of who came late, the app says so. No record is not the same as nobody late */
@@ -166,10 +179,10 @@ const TABS = { People: [['students', 'Students'], ['teachers', 'Teachers'], ['te
 const tabRow = (name, set, on) => `<h1>${name}</h1><nav class="tabs" aria-label="${name}">${set.map(([k, n, url]) => `<a href="${url ?? to(k)}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const tabs = (page, id) => { const [name, set] = page === 'events' && id ? [] : Object.entries(TABS).find(([, t]) => t.some(x => x[0] === page)) ?? []; return set ? tabRow(name, set, page) : ''; };
 /* The bar on every page, so that any part is one tap from any other. here: the pages that belong to each part */
-const PARTS = [['', 'Home', 'home', ['home', 'today', 'find']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff', 'edit']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
+const PARTS = [['', 'Home', 'home', ['home', 'today', 'play', 'find']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff', 'edit']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
 const bar = page => PARTS.map(([id, name, icon, here]) => `<a href="${id ? to(id) : top()}"${here.includes(page) ? ' aria-current="page"' : ''}>${ICON[icon]}<span>${name}</span></a>`).join('');
 /* What a module is given: the person, the data, the page and a way to save. Every module reads and writes the same tables */
-const forModule = () => ({ db, me: me(), today: clock()[0], stamp: clock().join('T'), loads: loadHere(), can: !!C.source.write, esc, short, dd, to, dialog: $('.box'), toast: $('.toast'),
+const forModule = () => ({ db, me: me(), today: clock()[0], stamp: clock().join('T'), loads: loadHere(), can: !!C.source.write, esc, short, dd, to, dialog: $('dialog.box'), toast: $('.toast'),
   draw: move => route()[0] === 'exam' && (render(move), true), open: (part, quiet) => { history[quiet ? 'replaceState' : 'pushState'](null, '', to('exam', ...(part ? [part] : []))); if (!quiet) render(true); },
   read: async names => { for (const t of names) db.T[t] = await C.source.read(t); },
   write: async ops => { const tables = apply({ ...db.T }, ops, await lists.structure()), names = [...new Set(ops.map(o => o.table))]; await C.source.write({ tables, ops }); const got = C.source.shared ? await Promise.all(names.map(t => C.source.read(t))) : names.map(t => tables[t]); names.forEach((t, i) => { db.T[t] = got[i]; }); held = await C.source.state?.() ?? {}; } });
@@ -186,7 +199,7 @@ const fact = {
   exam: () => exam.waiting(forModule()),
   links() { const n = db.T.links.filter(l => /^https:\/\//.test(l.url)).sort((a, b) => a.position - b.position).map(l => l.title); return n.length > 3 ? `${n.slice(0, 2).join(', ')} and ${n.length - 2} more` : n.join(', '); },
   events(d) { const n = db.T.activities.filter(a => (a.end_date || a.start_date) >= d).sort((a, b) => a.start_date.localeCompare(b.start_date))[0]; return n ? `${dd(n.start_date)}: ${n.title}` : ''; },
-  dates(d) { const n = planned(d, addDays(d, 60)).find(e => e.start_date >= d); return n ? `${n.start_date === d ? 'Today' : dd(n.start_date)}: ${n.title}` : ''; },
+  dates(d) { const n = fold(planned(d, addDays(d, 60))).find(e => e.start_date >= d && !e.days); return n ? `${n.start_date === d ? 'Today' : dd(n.start_date)}: ${n.title}` : ''; },
 };
 /* The day as a thin line: a block for each lesson, and a mark for now */
 const line = (rows, t) => { const a = 450, z = Math.max(860, ...rows.map(r => mins(r.end))), x = m => ((m - a) / (z - a) * 100).toFixed(2), n = mins(t); return `<span class="line"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="l0" y="3" width="100" height="4"/>${rows.map(r => `<rect class="l1" x="${x(mins(r.start))}" y="1" width="${((mins(r.end) - mins(r.start)) / (z - a) * 100 - .5).toFixed(2)}" height="8"/>`).join('')}${n >= a && n <= z ? `<rect class="l2" x="${x(n)}" width=".9" height="10"/>` : ''}</svg><small>7.30am</small><small>${ap(`${String(Math.floor(z / 60)).padStart(2, '0')}:${String(z % 60).padStart(2, '0')}`)}</small></span>`; };
@@ -201,6 +214,8 @@ const freeMeans = '<p class="mute">Free means free of lessons and events. Meetin
 const when = a => `${dd(a.start_date)}${a.end_date ? ` to ${dd(a.end_date)}` : ''}${a.start ? `, ${ap(a.start)}${a.end ? ` to ${ap(a.end)}` : ''}` : ''}`;
 const person = (s, n = 0) => { const line = `${L('staff', s.staff_id, s.name)} <span class="mute">${esc(s.post || s.department || cap(s.type))}</span>`; return s.team.length ? `<li><details${n < 1 || ui.all ? ' open' : ''}><summary>${line} <span class="count">${s.team.length}</span></summary><ul>${s.team.map(x => person(x, n + 1)).join('')}</ul></details></li>` : `<li>${line}</li>`; };
 
+/* The honeycomb over a list of things to do. Tasks of an event are ticked on the page of the event, so they are not in it */
+const hive = (todo, done) => { const own = todo.filter(x => !x.activity_id); return own.length ? `<div class="hive">${comb(own.map(x => done.has(x.key)), own.findIndex(x => x.key === ui.last))}<span class="mute">${own.filter(x => done.has(x.key)).length} of ${own.length} from the brief done</span></div>` : ''; };
 /* The brief: what this person needs to know, in a few lines */
 const hm = t => t.replace(/\b(\d{1,2})[:.]00(?!\d)/g, '$1').replace(/\b(\d{1,2}):(\d\d)/g, '$1.$2').replace(/ (?=[ap]m\b)/g, '');
 const span = r => `${ap(r.start)} to ${ap(r.end)}`, whole = h => h.start === '00:00' && h.end === '23:59' ? 'All day' : span(h);
@@ -231,7 +246,20 @@ const briefCard = (m, d, t) => {
     more = due.length + day.length - first.length - then.length; rows = [...first, ...then].map(row);
   }
   const seg = [['today', 'Today'], ['week', b.from > d ? 'Next Week' : 'This Week']].map(([k, n]) => `<button type="button" data-span="${k}" aria-pressed="${(k === 'week') === wk}">${n}</button>`).join('');
-  return `<div class="brief"><div class="brief-top"><h2>Your Brief</h2><div class="seg" role="group" aria-label="Show">${seg}</div></div>${rows.length ? `<ul class="lines${wk ? ' wk' : ''}">${rows.join('')}</ul>` : '<p class="mute">Nothing to act on today.</p>'}<p class="brief-end"><a href="${to('today')}">Open My Day</a>${more ? `<span class="mute">${more} more</span>` : ''}${!b.loaded && loadHere() ? `<a href="${to('data')}">Load this week's staff brief</a>` : ''}</p></div>`;
+  return `<div class="brief"><div class="brief-top"><h2>Your Brief</h2><div class="seg" role="group" aria-label="Show">${seg}</div></div>${rows.length ? `<ul class="lines${wk ? ' wk' : ''}">${rows.join('')}</ul>` : '<p class="mute">Nothing to act on today.</p>'}<p class="brief-end"><a class="btn go" href="${to('play', wk ? 'week' : 'today')}">${PLAY}${wk ? b.from > d ? 'Play Next Week' : 'Play This Week' : 'Play Today'}</a><a href="${to('today')}">Open My Day</a>${more ? `<span class="mute">${more} more</span>` : ''}${!b.loaded && loadHere() ? `<a href="${to('data')}">Load this week's staff brief</a>` : ''}</p></div>`;
+};
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+/* The brief as a walk through, one card at a time. play.js draws it. Here it gets the words, for today or for the week */
+const playing = (span, on) => {
+  const [now, t0] = clock(), d = okDate(on) ? on : now, t = d === now ? t0 : '', week = span === 'week', m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), done = new Set(ticks.get()), day = db.day(d), own = m && db.hasLessons(m.staff_id), row = ([k, x, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(x)}</span></a></li>`, list = rows => rows.length ? `<ul class="lines">${rows.map(row).join('')}</ul>` : '';
+  const all = b.todo.filter(x => x.mine && !x.activity_id && (week || !x.due || x.due <= addDays(d, 3) || x.important)).map(x => { const short = action(x.text); return { key: x.key, short, when: dueWord(x.due, d), soon: x.due && x.due <= d, important: x.important, who: x.audience || 'For you', more: x.text.length > short.length + 12 || x.link ? `<p class="mute more-text">${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : ''}</p>` : '' }; });
+  const lessons = x => x.lessons.map(l => [l.start, [ap(l.start), what(l), to('staff', m.staff_id)]]), today = b.days.find(x => x.date === d), left = today && day.school ? lessons(today).filter(([s, ], i) => !t || today.lessons[i].end > t).map(x => x[1]) : [], lines = today ? linesOf(today, t) : [], events = b.todo.filter(x => x.activity_id), hour = +(t || '08:00').slice(0, 2);
+  const days = b.days.map(x => ({ name: dayOf(x.date), n: x.day.school ? +x.date.slice(8) : 'Off', title: dd(x.date), rows: x.day.school ? `${own ? `<p class="mute">${x.lessons.length ? `${many(x.lessons.length, 'lesson')}, the first at ${ap(x.lessons[0].start)}` : 'No lessons'}</p>` : ''}${list(linesOf(x).slice(0, 5))}` : `<p>${esc(x.day.why)}</p>` }));
+  const x = { esc, many, week, done, all, todo: all.filter(k => !done.has(k.key) || ui.play?.seen?.has(k.key)), when: week ? `${b.from > now ? 'Next week' : 'This week'}, ${dd(b.from)} to ${dd(addDays(b.from, 4))}` : `${d === now ? 'Today, ' : ''}${dd(d)}`, hello: m ? week ? `Your Week, ${m.name}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, ${m.name}` : week ? 'Your Week' : 'Your Day', lead: (l => l.length > 170 ? gist(l, 170) : l)(week ? b.lead : b.leadToday),
+    nums: week ? [[b.days.reduce((n, y) => n + y.lessons.length, 0), 'lessons'], [all.length, all.length === 1 ? 'thing to do' : 'things to do'], [b.days.reduce((n, y) => n + linesOf(y).length, 0), 'dates and notices']] : [[left.length, left.length === 1 ? 'lesson to go' : 'lessons to go'], [all.length, all.length === 1 ? 'thing to do' : 'things to do'], [lines.length, lines.length === 1 ? 'date or notice' : 'dates and notices'], [events.length, events.length === 1 ? 'event task' : 'event tasks']],
+    dayTitle: !day.school ? day.why : left.length ? `${t && today.lessons.some(l => l.start <= t && t < l.end) ? 'Now' : 'Next'}: ${left[0][1]}, ${left[0][0]}` : own ? 'No More Lessons Today' : 'On Today', dayRows: `${list(left.slice(1, 7))}${lines.length ? `${left.length > 1 ? '<h2>Also Today</h2>' : ''}${list(lines.slice(0, 6))}` : ''}`, days, dayAt: Math.max(0, b.days.findIndex(y => y.date === d)), quiz: quizOf(b, d, { week, most: week ? 2 : 1, who: m?.staff_id }), word: (q, o) => q.week ? LONG[dayOf(o)] : hm(ap(o)), comic: week ? b.comic : b.comicToday,
+    links: { today: to('today'), home: top(), other: week ? ['Play Today', to('play', 'today')] : ['Play the Week', to('play', 'week')] } };
+  return [x, deck(x)];
 };
 /* One line of the weekly brief. The rest of it opens in place */
 const said = i => { const g = i.do ? action(i.text) : gist(i.text), full = i.text.length > g.length + 12, tag = i.important ? ' <span class="tag">Important</span>' : '', link = i.link ? ` <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : ''; return full ? `<details><summary>${esc(g)}${tag}</summary><p>${esc(i.text)}${link}</p></details>` : `<span>${esc(i.text)}${tag}${link}</span>`; };
@@ -296,7 +324,7 @@ const pages = {
   },
   edit(kind, id) { return edit.view(hand(), kind, id) ?? pages.lost(); },
   admins() { return edit.admins(hand()); },
-  data() { return ['School Data', loadHere() ? lists.view({ ...hand(), sure: ui.sure, one: mayEdit() ? [['edit', 'staff', 'new', 'Add a Staff Member'], ['edit', 'student', 'new', 'Add a Student']].filter(x => x[1] === 'staff' || db.T.classes.length).map(x => `<a class="btn" href="${to(...x.slice(0, 3))}">${x[3]}</a>`).join('') : '', left: mayEdit() ? [...db.T.staff.filter(s => db.left(s.staff_id)).map(s => ['staff', s.staff_id, s.name, s.active_to]), ...db.T.students.filter(s => db.left(s.student_id)).map(s => ['student', s.student_id, `${db.nameOf(s.student_id)}, ${s.class_id}`, s.active_to])].sort((a, b) => b[3].localeCompare(a[3])).slice(0, 30).map(([k, id, n, on]) => `<li><span>${L(k, id, n)}</span><span class="mute">${short(on)}</span></li>`).join('') : '' }) : `<h1>School Data</h1><p class="warn">${C.source.save ? 'Only leaders, the General Office and Data Admins load lists here.' : 'Lists cannot be loaded here.'}</p>`]; },
+  data() { return ['School Data', loadHere() ? lists.view({ ...hand(), sure: ui.sure, one: mayEdit() ? [['edit', 'staff', 'new', 'Add a Staff Member'], ['edit', 'student', 'new', 'Add a Student'], ['edit', 'date', 'new', 'Add a Date']].filter(x => x[1] !== 'student' || db.T.classes.length).map(x => `<a class="btn" href="${to(...x.slice(0, 3))}">${x[3]}</a>`).join('') : '', left: mayEdit() ? [...db.T.staff.filter(s => db.left(s.staff_id)).map(s => ['staff', s.staff_id, s.name, s.active_to]), ...db.T.students.filter(s => db.left(s.student_id)).map(s => ['student', s.student_id, `${db.nameOf(s.student_id)}, ${s.class_id}`, s.active_to])].sort((a, b) => b[3].localeCompare(a[3])).slice(0, 30).map(([k, id, n, on]) => `<li><span>${L(k, id, n)}</span><span class="mute">${short(on)}</span></li>`).join('') : '' }) : `<h1>School Data</h1><p class="warn">${C.source.save ? 'Only leaders, the General Office and Data Admins load lists here.' : 'Lists cannot be loaded here.'}</p>`]; },
   home() {
     const [d, t] = clock(), day = db.day(d), m = me(), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), all = m && ['office', 'leader'].includes(m.type), c = m && db.formClass(m.staff_id), rows = own && day.school ? db.staffDay(m.staff_id, d).filter(r => r.kind === 'lesson') : [], late = upTo('LateArrival', d, t);
     const plain = x => x.replace(/<\/?a\b[^>]*>/g, ''), hi = t < '12' ? 'morning' : t < '18' ? 'afternoon' : 'evening';
@@ -315,24 +343,29 @@ const pages = {
     const [d] = clock(), all = [...db.classes.keys()].sort(), n = c => db.classList(c, d).length;
     return ['Find a Student', `<p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? editBtn('student', 'new') : ''}${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
   },
-  dates(id) {
-    const [d] = clock(), y = d.slice(0, 4), both = (a, z) => [...planned(a, z), ...tests(a, z)].sort((p, q) => p.start_date.localeCompare(q.start_date) || p.start.localeCompare(q.start)), months = MON.map((m, i) => `${y}-${String(i + 1).padStart(2, '0')}`), on = months.includes(id) ? id : d.slice(0, 7), i = months.indexOf(on), rows = both(on + '-01', on + '-31');
-    return ['Calendar', `<div class="pick-row"><label>Month<select data-go="dates">${months.map((m, k) => `<option value="${m}"${m === on ? ' selected' : ''}>${MON[k]} ${y}</option>`).join('')}</select></label></div><section>${rows.length ? `<ul class="list">${rows.map(e => dateRow(e, d)).join('')}</ul>` : '<p class="mute">Nothing this month.</p>'}<p class="pair">${i ? `<a href="${to('dates', months[i - 1])}">${MON[i - 1]}</a>` : ''}${i < 11 ? `<a href="${to('dates', months[i + 1])}">${MON[i + 1]}</a>` : ''}</p>${seenBy}</section>`];
+  dates(id, kind = '') {
+    const [d] = clock(), days = [...db.T.events.map(e => e.start_date), ...db.T.weeks.map(w => w.week_start)].sort(), last = days.at(-1) ?? d, y = d.slice(0, 4), months = []; for (let m = y + (days[0]?.startsWith(y) && +days[0].slice(5, 7) > 1 && days[0] <= d ? days[0].slice(4, 7) : '-01'); m <= (last > y + '-12' ? last.slice(0, 7) : y + '-12') && months.length < 26; m = addDays(m + '-28', 5).slice(0, 7)) months.push(m);
+    const on = months.includes(id) ? id : months.includes(d.slice(0, 7)) ? d.slice(0, 7) : months[0], i = months.indexOf(on), show = SHOW.some(x => x[0] === kind) ? kind : '', name = m => `${MON[m.slice(5) - 1]}${m.startsWith(y) ? '' : ' ' + m.slice(0, 4)}`, fits = e => !show || (show === 'parents' ? e.audience === 'everyone' : e.papers ? show === 'exam' : e.activity_id ? show === 'school' : dateKind(e) === show);
+    const rows = fold([...planned(on + '-01', on + '-31', true), ...tests(on + '-01', on + '-31')].filter(fits).sort((p, q) => p.start_date.localeCompare(q.start_date) || p.start.localeCompare(q.start))), staffOnly = db.T.events.some(e => e.audience === 'staff'), go = m => to('dates', m, ...(show ? [show] : []));
+    return ['Calendar', `<div class="pick-row"><label>Month<select data-go="dates">${months.map(m => `<option value="${m}"${m === on ? ' selected' : ''}>${name(m)}${m.startsWith(y) ? ' ' + y : ''}</option>`).join('')}</select></label><label>Show<select data-show>${SHOW.map(([k, n]) => `<option value="${k}"${k === show ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>${mayEdit() ? `<p class="act-row edit-row"><a class="btn" href="${to('edit', 'date', 'new')}">Add a Date</a></p>` : ''}${staffOnly || C.source.shared && !loadHere() ? '' : `<p class="warn">The school calendar is not loaded yet, so most dates for staff are missing.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}<section>${rows.length ? `<ul class="list">${rows.map(e => dateRow(e, d, true)).join('')}</ul>` : `<p class="mute">Nothing${show ? ' of this kind' : ''} this month.</p>`}<p class="pair">${i ? `<a href="${go(months[i - 1])}">${name(months[i - 1])}</a>` : ''}${i < months.length - 1 ? `<a href="${go(months[i + 1])}">${name(months[i + 1])}</a>` : ''}</p>${seenBy}</section>`];
+  },
+  play(span, on) {
+    const s = ui.play ??= { n: 0, said: {}, seen: new Set(), still: false }, [x, cards] = playing(span, on); s.n = Math.min(s.n, cards.length - 1); return [span === 'week' ? 'Your Week' : 'Your Day', card(x, cards, s)];
   },
   today() {
-    const [d, t] = clock(), day = db.day(d), m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), whole = !!ui.whole, is = x => whole || x.mine, done = new Set(ticks.get()), lead = ['office', 'leader'].includes(m?.type), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), c = m && db.formClass(m.staff_id), todo = b.todo.filter(is), row = (k, i) => `<li><span class="mute">${esc(k)}</span>${said(i)}</li>`;
+    const [d, t] = clock(), day = db.day(d), m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), lens = ui.lens ?? '', whole = lens === 'all', is = x => !lens ? x.mine : whole || !x.levels || x.levels.split(';').some(l => lens.includes(l)), done = new Set(ticks.get()), lead = ['office', 'leader'].includes(m?.type), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), c = m && db.formClass(m.staff_id), todo = b.todo.filter(is), row = (k, i) => `<li><span class="mute">${esc(k)}</span>${said(i)}</li>`;
     // what is on a day besides lessons: being out, students away, lines of the staff brief, dates
-    const more = x => [...linesOf({ ...x, items: [], dates: [] }).map(([k, t, u]) => `<li><span class="mute">${esc(k)}</span><a href="${u}">${esc(t)}</a></li>`), ...x.items.filter(is).map(i => row(hm(i.time_text), i)), ...x.dates.map(e => `<li><span class="mute">${e.start ? hm(ap(e.start)) : 'All day'}</span><span>${esc(e.title)}${e.levels ? ` <span class="mute">${lv(e)}</span>` : ''}</span></li>`)];
+    const more = x => [...linesOf({ ...x, items: [], dates: [] }).map(([k, t, u]) => `<li><span class="mute">${esc(k)}</span><a href="${u}">${esc(t)}</a></li>`), ...x.items.filter(is).map(i => row(hm(i.time_text), i)), ...x.dates.map(e => `<li><span class="mute">${e.start ? hm(ap(e.start)) : 'All day'}</span><div>${dateName(e)}</div></li>`)];
     const also = (on, lessons) => { const x = withPapers(briefFor(db, m?.staff_id, on), m).days.find(x => x.date === on), rows = x ? more(x) : []; return `${rows.length ? `<ul class="list day also">${rows.join('')}</ul>` : lessons ? '' : '<p class="mute">Nothing else listed.</p>'}${lessons ? '<h3>Lessons</h3>' : ''}`; };
     const task = x => x.activity_id ? `<li class="do"><span class="box">${ICON.events}</span><span>${L('events', x.activity_id, x.text)}<br><span class="mute">${dueWord(x.due, d)}</span></span></li>` : `<li class="do${done.has(x.key) ? ' done' : ''}"><input type="checkbox" data-done="${esc(x.key)}" aria-label="Done: ${esc(gist(x.text))}"${done.has(x.key) ? ' checked' : ''}><div>${said({ do: true, text: x.text, important: x.important, link: x.link })}<span class="mute">${dueWord(x.due, d)}${x.audience && !/^all staff$/i.test(x.audience) ? `. ${esc(x.audience)}` : ''}</span></div></li>`;
     const early = b.days.filter(x => x.date < d).map(x => [x, more(x)]).filter(x => x[1].length), ongoing = b.ongoing.filter(is);
     return ['My Day', `<h1>${LONG[day.dow]}, ${short(d)}</h1><p class="sub">${[m && esc(m.name), day.term && `Term ${day.term}, Week ${day.week_no} (${day.week})`].filter(Boolean).join('. ')}</p>${m ? '' : `<p class="warn">${C.user ? 'Your address is not in the staff list, so there is no timetable to show.' : 'The app does not know who you are yet.'} ${mayChoose() ? `<a href="${to('me')}">Choose your name</a>` : 'Search still works.'}</p>`}
-    ${b.loaded ? `<div class="seg wide" role="group" aria-label="Show">${[[0, 'For You'], [1, 'Whole School']].map(([k, n]) => `<button type="button" data-whole="${k}" aria-pressed="${!!k === whole}">${n}</button>`).join('')}</div>` : ''}${whole && b.lead ? `<p class="lead">${esc(b.lead)}</p>` : ''}
+    ${b.loaded ? `<div class="seg wide" role="group" aria-label="Show">${[['', 'For You'], ['all', 'Whole School'], ['1', 'Sec 1'], ['2', 'Sec 2'], ['3', 'Sec 3'], ['45', 'Sec 4/5']].map(([k, n]) => `<button type="button" data-whole="${k}" aria-pressed="${k === lens}">${n}</button>`).join('')}</div>` : ''}<p class="act-row"><a class="btn go" href="${to('play', 'today')}">${PLAY}Play Today</a><a class="btn go" href="${to('play', 'week')}">${PLAY}Play ${b.from > d ? 'Next' : 'This'} Week</a></p>${whole && b.lead ? `<p class="lead">${esc(b.lead)}</p>` : ''}
     <div class="cols"><div>${own ? panel(db.whereStaff(m.staff_id, d, t), 'staff', t) : day.school ? '' : panel({ state: 'off', why: day.why }, 'staff', t)}
-    ${todo.length ? `<section><h2>To Do: ${todo.filter(x => !done.has(x.key)).length}</h2><ul class="list todo">${todo.map(task).join('')}</ul></section>` : ''}
+    ${todo.length ? `<section><h2>To Do: ${todo.filter(x => !done.has(x.key)).length}</h2>${hive(todo, done)}<ul class="list todo">${todo.map(task).join('')}</ul></section>` : ''}
     ${dayBlock('Day by Day', x => own ? db.staffDay(m.staff_id, x) : [], own ? 'staff' : '', '', also)}${lead ? school(d, t) : ''}</div>
     <div>${c ? myClass(c, d, t) : ''}${coming(d, b.ahead.filter(is))}${ongoing.length ? `<section><h2>All Week</h2><ul class="list">${ongoing.map(i => `<li>${said(i)}</li>`).join('')}</ul></section>` : ''}${early.length ? `<details class="over"><summary>Earlier This Week</summary>${early.map(([x, rows]) => `<section><h2>${dd(x.date)}</h2><ul class="list day">${rows.join('')}</ul></section>`).join('')}</details>` : ''}
-    ${m ? rolesBox(m.staff_id, 'Your Roles') : ''}<p class="mute">${b.loaded ? `The staff brief is for staff only. Please do not share it outside school.${lead ? ' You see every level.' : ''}` : `This week's staff brief is not loaded.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}`}</p></div></div>`];
+    ${b.comic.length ? `<section class="still"><h2>A Lighter Note</h2>${comic(b.comic, 9, esc)}</section>` : ''}${m ? rolesBox(m.staff_id, 'Your Roles') : ''}<p class="mute">${b.loaded ? `The staff brief is for staff only. Please do not share it outside school.${lead ? ' You see every level.' : ''}` : `This week's staff brief is not loaded.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}`}</p></div></div>`];
   },
   student(id) {
     const s = db.students.get(id); if (!s) return pages.lost(); const [d, t] = clock(), name = db.nameOf(id), c = db.classes.get(s.class_id), x = db.whereStudent(id, d, t), may = db.mayRead(me()?.staff_id, s.class_id), late = db.late(id, d), took = db.takesOn(id, d);
@@ -427,26 +460,28 @@ const route = () => {
   const page = Object.hasOwn(ALSO, said) ? ALSO[said] : said; return [Object.hasOwn(pages, page) && page !== 'lost' ? page : 'home', rest[0] ?? '', rest[1]];
 };
 /* The way up, on a page inside another. Everything else is one tap away on the bar */
-const UP = { student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], admins: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'] };
-const up = (page, id, on) => { const p = page === 'edit' ? on === 'new' ? id === 'staff' ? ['teachers', 'Teachers'] : ['people', 'People'] : [[id, on], id === 'staff' ? db.staff.get(on)?.name : db.nameOf(on)] : page === 'events' ? id && ['events', 'Events'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(...[p[0]].flat()) : top()}">${esc(p[1])}</a></nav>` : ''; };
+const UP = { student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], admins: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'], play: ['', 'Home'] };
+const up = (page, id, on) => { const p = page === 'edit' ? id === 'date' ? ['dates', 'Calendar'] : on === 'new' ? id === 'staff' ? ['teachers', 'Teachers'] : ['people', 'People'] : [[id, on], id === 'staff' ? db.staff.get(on)?.name : db.nameOf(on)] : page === 'events' ? id && ['events', 'Events'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(...[p[0]].flat()) : top()}">${esc(p[1])}</a></nav>` : ''; };
 /* Signed in, but not in the staff list. The server has sent nothing about anybody */
 const closed = page => held.first && page === 'data' ? pages.data() : held.first ? ['Start Here', `<h1>Start Here</h1><p class="sub">The app is empty. Load the staff list first. Then everyone in it can sign in.</p><p><a class="btn main-btn" href="${to('data')}">Open School Data</a></p>`] : ['Not in the Staff List', `<h1>We Do Not Know You Yet</h1><p class="sub">You are signed in as ${esc(held.email)}, but this address is not in the staff list. Ask the General Office to add it.</p>`];
 function render(move) {
   db.today = clock()[0];
-  const [page, id, on] = route(), was = document.activeElement, held = host.contains(was) && main.contains(was) && ['data-filter', 'data-pick', 'data-on', 'data-go', 'data-day', 'data-tile', 'data-span', 'data-whole', 'data-done', 'data-ask', 'data-start', 'data-files'].find(k => was.hasAttribute(k)), at = held && [held, was.getAttribute(held), was.tagName, held === 'data-filter' && was.selectionStart], deep = $('.pick')?.scrollTop, y = scrollY, ex = !move && page === 'exam' && main.contains(was) && was.closest('.ex') && Object.entries(was.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
+  const [page, id, on] = route(), was = document.activeElement, held = host.contains(was) && main.contains(was) && ['data-filter', 'data-pick', 'data-on', 'data-go', 'data-show', 'data-day', 'data-tile', 'data-span', 'data-whole', 'data-done', 'data-ask', 'data-start', 'data-files'].find(k => was.hasAttribute(k)), at = held && [held, was.getAttribute(held), was.tagName, held === 'data-filter' && was.selectionStart], deep = $('.pick')?.scrollTop, y = scrollY, ex = !move && page === 'exam' && main.contains(was) && was.closest('.ex') && Object.entries(was.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}="${CSS.escape(v)}"]`).join('');
   const shut = C.source.shared && !me(), [title, html] = shut ? closed(page) : pages[page](id, on);
   if (!C.routed) document.title = page === 'home' ? 'Admin One-Stop' : `${title}, Admin One-Stop`;
-  host.classList.toggle('shut', !!shut); main.innerHTML = (shut ? '' : up(page, id, on) + tabs(page, id)) + html; strip(); $('.parts').innerHTML = bar(page); host.classList.toggle('front', page === 'home');
+  host.classList.toggle('shut', !!shut); main.innerHTML = (shut ? '' : up(page, id, on) + tabs(page, id)) + html; strip(); $('.parts').innerHTML = bar(page === 'edit' && id === 'date' ? 'dates' : page); host.classList.toggle('front', page === 'home');
   if (deep) $('.pick')?.scrollTo(0, deep);
-  if (at && !move) { const x = [...main.querySelectorAll(`[${at[0]}]`)].find(e => e.tagName === at[2] && (at[0] === 'data-filter' || at[0] === 'data-on' || at[0] === 'data-go' || e.getAttribute(at[0]) === at[1])); x?.focus({ preventScroll: true }); if (at[0] === 'data-filter') x?.setSelectionRange(at[3], at[3]); }
+  if (at && !move) { const x = [...main.querySelectorAll(`[${at[0]}]`)].find(e => e.tagName === at[2] && (at[0] === 'data-filter' || at[0] === 'data-on' || at[0] === 'data-go' || at[0] === 'data-show' || e.getAttribute(at[0]) === at[1])); x?.focus({ preventScroll: true }); if (at[0] === 'data-filter') x?.setSelectionRange(at[3], at[3]); }
   if (ex) { main.querySelector(ex)?.focus({ preventScroll: true }); if (!C.routed) scrollTo(0, y); }
   if (page !== 'find') { if (move) box.value = ''; } else if (document.activeElement !== box) box.value = id;
   if (move && document.activeElement !== box) { if (!C.routed) scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
+let swipe = null;
+const tickIt = (key, yes) => ticks.set(yes ? [...new Set([...ticks.get(), key])].slice(-200) : ticks.get().filter(x => x !== key));
 const go = (url, how = 'replaceState') => { history[how](null, '', url); render(); };
 
 const act = {
-  hashchange() { ui = {}; $('.box').close(); if (route()[0] !== 'data') lists.reset(); render(true); },
+  hashchange() { ui = {}; $('dialog.box').close(); if (route()[0] !== 'data') lists.reset(); render(true); },
   input(e) {
     if (e.target.closest('.ex')) return exam.input(e.target, forModule());
     if (e.target === box) { const q = box.value.trim(), was = route()[0]; ui = {}; go(q ? to('find', q) : top(), was === 'find' ? 'replaceState' : 'pushState'); }
@@ -454,17 +489,18 @@ const act = {
   },
   submit(e) {
     e.preventDefault(); if ('key' in e.target.dataset) return connect(e.target.elements.key.value.trim());
-    if ('edit' in e.target.dataset || e.target.dataset.roleOn) return void edit.submit(e.target, hand());
+    if ('edit' in e.target.dataset || e.target.dataset.roleOn) return void edit.submit(e.target, hand(), e.submitter);
     if ('whoami' in e.target.dataset) { const only = main.querySelectorAll('.whoami [data-iam]'); if (only.length === 1) choose(db.staff.get(only[0].dataset.iam)); return; }
     const go1 = main.querySelector('.reply>.ai [data-ask-ai]'); if (route()[0] === 'find' && go1) { box.blur(); return sendAsk(); }
     const a = main.querySelectorAll('.people a'); if (route()[0] === 'find' && a.length) { box.blur(); location.hash = a[0].getAttribute('href'); }
   },
   click(e) {
-    const x = e.target.closest('[data-ex]'); if (x) return void exam.click(x, forModule()); if (e.target === $('.box')) return $('.box').close();
-    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank],[data-iam],[data-role-off],[data-add-subject]'); if (!b) return;
+    const x = e.target.closest('[data-ex]'); if (x) return void exam.click(x, forModule()); if (e.target === $('dialog.box')) return $('dialog.box').close();
+    const b = e.target.closest('[data-day],[data-all],[data-real],[data-skip],button[data-pick],[data-usual],[data-span],[data-whole],[data-play],[data-ask-ai],[data-key-off],[data-save],[data-cancel],[data-drop],[data-undo],[data-clear],[data-blank],[data-iam],[data-role-off],[data-add-subject]'); if (!b) return;
     if ('skip' in b.dataset) { e.preventDefault(); main.focus(); }
     else if (b.dataset.span) { device.set('aos.brief', b.dataset.span); render(); }
-    else if (b.dataset.whole) { ui.whole = b.dataset.whole === '1'; render(); }
+    else if ('whole' in b.dataset) { ui.lens = b.dataset.whole; render(); }
+    else if (b.dataset.play) act.play(b.dataset.play);
     else if ('askAi' in b.dataset) sendAsk();
     else if ('iam' in b.dataset) choose(db.staff.get(b.dataset.iam));
     else if ('keyOff' in b.dataset) { C.ai.key.set(''); ui.key = 'The key is removed from this device.'; render(); }
@@ -482,6 +518,17 @@ const act = {
     else if ('usual' in b.dataset) { mine.set({}); render(); $('.say').textContent = 'The four main tiles are back'; $('[data-tile]').focus(); }
     else { keep.set('real', !live()); ui.day = null; render(); $('[data-real]').focus(); }
   },
+  /* One tap in the walk through of the brief. Only a new card slides in: what changes on the same card stays still */
+  play(does) {
+    const s = ui.play, [, span, on] = route(), [x, cards] = playing(span, on), [what, i] = does.split('.'), at = s.n, c = cards[s.n]; s.back = what === 'back'; s.last = '';
+    if (what === 'next') s.n = Math.min(at + 1, cards.length - 1); else if (what === 'back') s.n = Math.max(0, at - 1); else if (what === 'again') ui.play = { n: 0, said: {}, seen: new Set() };
+    else if (what === 'day') s.day = +i; else if (what === 'panel') s.panel = (s.panel ?? 1) + 1; else if (what === 'pick') s.said[c.q.key] = c.q.options[+i];
+    else if (what === 'done') { s.seen.add(c.t.key); tickIt(c.t.key, true); s.last = c.t.key; } else if (what === 'undo') { s.seen.add(c.t.key); tickIt(c.t.key, false); }
+    s.still = s.n === at && what !== 'again'; render(); const el = main.querySelector('.play-card'), to_ = s.still ? el.querySelector(what === 'day' ? `[data-play="${does}"]` : '.act-row .main-btn') ?? el.querySelector('[data-play]') : el.querySelector('h1'); if (!s.still) to_?.setAttribute('tabindex', '-1'); to_?.focus({ preventScroll: true }); if (!s.still && !C.routed) scrollTo(0, 0);
+  },
+  keydown(e) { if (route()[0] !== 'play' || !main.contains(e.target) || e.altKey || e.metaKey || e.ctrlKey) return; const to_ = { ArrowRight: 'next', ArrowLeft: 'back' }[e.key]; if (to_) { e.preventDefault(); act.play(to_); } },
+  touchstart(e) { swipe = route()[0] === 'play' && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; },
+  touchend(e) { if (!swipe) return; const t = e.changedTouches[0], x = t.clientX - swipe[0], y = t.clientY - swipe[1]; swipe = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) act.play(x < 0 ? 'next' : 'back'); },
   dragover(e) { if (e.target.closest('.drop')) e.preventDefault(); },
   drop(e) { if (e.target.closest('.drop')) { e.preventDefault(); lists.take([...e.dataTransfer.files], hand()); } },
   pick(x) { const [, id, on] = route(), ids = id.split(',').filter(Boolean), now = ids.includes(x) ? ids.filter(i => i !== x) : [...ids, x]; go(now.length ? to('free', now.join(','), ...(on ? [on] : [])) : to('free')); },
@@ -492,8 +539,9 @@ const act = {
     if ('files' in k) return void lists.take([...e.target.files], hand());
     if (k.ask) return lists.answer(k.ask, v, hand());
     if (k.start) return lists.choose(k.start, hand());
-    if (k.done) { ticks.set(e.target.checked ? [...ticks.get(), k.done].slice(-200) : ticks.get().filter(x => x !== k.done)); return render(); }
+    if (k.done) { tickIt(k.done, e.target.checked); ui.last = e.target.checked ? k.done : ''; render(); ui.last = ''; return; }
     if (k.tile) { const v = mine.get(), x = tiles().find(y => y.id === k.tile); if (e.target.checked === x.usual) delete v[x.id]; else v[x.id] = e.target.checked; mine.set(v); $('.say').textContent = 'Saved'; return render(); }
+    if ('show' in k) return go(to('dates', $('[data-go]').value, ...(v ? [v] : [])));
     if (k.go) return go(to(k.go, v, ...(on ? [on] : [])));
     if (k.on) return okDate(v) && go(to(k.on, id || $('[data-go]').value, v));
     if (!k.set || !v) return; const [d, t] = clock();
@@ -520,10 +568,10 @@ export function mount(el, opts) {
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
-  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop'], tick = setInterval(() => { if (db && live() && !['edit', 'admins'].includes(route()[0]) && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key,.ex input,.ex select,.ex textarea') && !$('.box').open && !lists.busy()) render(); }, 6e4);
+  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop', 'keydown', 'touchstart', 'touchend'], tick = setInterval(() => { if (db && live() && !['edit', 'admins', 'play'].includes(route()[0]) && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key,.ex input,.ex select,.ex textarea') && !$('dialog.box').open && !lists.busy()) render(); }, 6e4);
   const begin = move => {
     start();
-    on.forEach(k => el.addEventListener(k, act[k])); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);
+    on.forEach(k => el.addEventListener(k, act[k], k.startsWith('touch') ? { passive: true } : undefined)); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);
   };
   const had = ready.get(C.source); db = had;
   if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (here) { db = made; begin(); } }).catch(e => { if (here) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });

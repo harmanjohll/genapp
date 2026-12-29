@@ -20,10 +20,10 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 
 **What each part does**
 
-- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Four tiles lead to the other parts.
+- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Play turns the same brief into a short walk through, with a honeycomb that fills as things are done, a quick check and the comic. Four tiles lead to the other parts.
 - **My Day.** Five school days of lessons, the form class, what is coming up, and the person's roles.
 - **People.** Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.
-- **Calendar and events.** School and department dates. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.
+- **Calendar and events.** Every school date for staff, with its details, and a mark on those that parents see too. Department dates. One date can be added or changed on its own page. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.
 - **Exam Admin.** Plan and book weighted assessments, orals and performance tasks. The app suggests the best lesson for each. It stops a booking when too many students would sit more than two in a day or four in a week, says why, and shows what would work. It then makes the cards for students and parents.
 - **Forms and Links.** Official forms and public apps that live elsewhere, one tap away.
 - **Search.** One box on every page, for a name, a class or a question in plain words, such as "who is free now" or "who do I report to".
@@ -85,7 +85,7 @@ A person can hold several roles. Show them on Home in one line, such as "Head of
 
 ## 4. The uploads
 
-One page, School Data, for the General Office, leaders and Data Admins. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx and .csv, several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
+One page, School Data, for the General Office, leaders and Data Admins. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx, .csv, .pdf (timetable), .ics (calendar) and .html (staff brief), several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
 
 Rules for every upload:
 
@@ -148,9 +148,15 @@ One row a lesson: `teacher, teacher_email, week, day, start, end, kind, subject_
 
 `Student Directory` (StudentName, Class, FT1Name, FT1Email, FT2Name, FT2Email) and `StudentDailyMovementLog` (MovementType, ReportingCentre, Reason, OtherReason, ArrivalTime, DepartureTime, Instance and the same names again). Here the form teachers are kept once, with the class. `Instance` is not stored: it is counted from the log and **restarts each term**.
 
-### 4.5 Weekly staff brief
+### 4.5 Staff brief, for a week or for one day
 
-An HTML file. It is confidential. Keep each line as one row of `brief_items`: which day, for whom, and which levels. If the app cannot tell whom a line is for, show it to everyone; never hide it.
+An HTML file. It is confidential. Keep each line as one row of `brief_items`: which day, for whom, and which levels. If the app cannot tell whom a line is for, show it to everyone; never hide it. A brief for one day has `of_day`, and sits next to the weekly one. The comic is kept as words (`kind` comic, one row a panel) and the app draws it. Never put HTML from the file on a page.
+
+What a person ticks is theirs. Do not count it, compare it or show it to anyone else.
+
+### 4.6 School calendar
+
+From Outlook: .csv, .ics, or an Excel list with a subject and a start date. **Every date in it is for staff only.** The dates that parents see are already in the app, from the school's public site for parents, and are marked `audience` everyone. This app never sends a date to parents. A load or a page may never mark another date as everyone: the server refuses it. Where both lists have the same date it is shown once, with what parents are told in `note` and what staff need to know in `staff_note`.
 
 ## 5. Rules that must not change
 
