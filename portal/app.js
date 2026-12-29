@@ -457,7 +457,7 @@ const act = {
     else if (b.dataset.blank) lists.blank(b.dataset.blank);
     else if (b.dataset.drop) lists.drop(b.dataset.drop, hand());
     else if ('cancel' in b.dataset) { lists.reset(); render(true); }
-    else if ('save' in b.dataset) { b.disabled = true; settle(lists.save(hand()), 'Saved. The lists are in use'); }
+    else if ('save' in b.dataset) { b.disabled = true; b.textContent = 'Saving'; settle(lists.save(hand()), 'Saved. The lists are in use'); }
     else if ('undo' in b.dataset) settle(C.source.undo(), 'The last load is undone');
     else if ('clear' in b.dataset) { if (ui.sure) { ui = {}; settle(C.source.clear(), C.source.shared ? 'The made up lists are gone' : 'This device is clear'); } else { ui.sure = true; render(); $('[data-clear]').focus(); } }
     else if (b.dataset.day) { ui.day = b.dataset.day; render(); }
@@ -495,12 +495,12 @@ const start = () => { if (!C.test || C.source.shared || first && db.staff.has(fi
 const choose = s => { iam.set(s ?? null); keep.set('me', null); ui = {}; if (s) history.replaceState(null, '', to()); render(true); $('.say').textContent = s ? `You are ${s.name}` : 'This device no longer knows who you are'; };
 /* Read every table again after lists were loaded, undone or cleared */
 const fetchAll = async () => { const got = await Promise.all(C.tables.map(async t => [t, await C.source.read(t)])); held = await C.source.state?.() ?? {}; if (C.source.shared) C.test = !!held.test; return open(Object.fromEntries(got)); };
-const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && (held.own || !db.staff.has(keep.get('me')))) keep.set('me', null); start(); if (mayChoose() && !me() && route()[0] !== 'me') { ui = {}; history.replaceState(null, '', to('me')); } render(true); $('.say').textContent = words; }).catch(e => { console.error(e); lists.reset(); main.insertAdjacentHTML('afterbegin', `<p class="warn">${esc(e.say ?? 'This browser could not keep the files, so nothing was changed. A private window may be the reason.')}</p>`); });
+const settle = (work, words) => work.then(async () => { db = await fetchAll(); ready.set(C.source, db); if (C.test && (held.own || !db.staff.has(keep.get('me')))) keep.set('me', null); start(); if (mayChoose() && !me() && route()[0] !== 'me') { ui = {}; history.replaceState(null, '', to('me')); } render(true); $('.say').textContent = words; }).catch(e => { console.error(e); const say = e.say ?? 'This browser could not keep the files, so nothing was changed. A private window may be the reason.'; if (lists.failed(say, e.detail)) { render(); return void main.querySelector('[role=alert]')?.scrollIntoView({ block: 'center' }); } main.insertAdjacentHTML('afterbegin', `<p class="warn" role="alert">${esc(say)}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`); scrollTo(0, 0); });
 
 const ready = new WeakMap();
 /** source: { read(table) } gives the rows of one table. user: the signed in person's email or staff_id. base: where in the address it lives, '#' here and '#/admin' in CoCher. routed: the page around it follows the address. */
 export function mount(el, opts) {
-  C = { base: '#', ...opts }; host = el; ui = {}; let live = true; C.source.clock?.(() => C.test && db ? clock().join('T') : (keep.get('clock') ?? C.clock)?.join('T'));
+  C = { base: '#', ...opts }; host = el; ui = {}; let here = true; C.source.clock?.(() => C.test && db ? clock().join('T') : (keep.get('clock') ?? C.clock)?.join('T'));
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
@@ -510,6 +510,6 @@ export function mount(el, opts) {
     on.forEach(k => el.addEventListener(k, act[k])); if (!C.routed) addEventListener('hashchange', act.hashchange); render(move);
   };
   const had = ready.get(C.source); db = had;
-  if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (live) { db = made; begin(); } }).catch(e => { if (live) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
-  return () => { live = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); };
+  if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (here) { db = made; begin(); } }).catch(e => { if (here) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
+  return () => { here = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); };
 }

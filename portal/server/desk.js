@@ -29,6 +29,12 @@ class No extends Error { constructor(status, why) { super(why); this.status = st
 const no = (why, status = 403) => { throw new No(status, why); }, clean = e => String(e ?? '').trim().toLowerCase(), mails = s => [s.email, ...(s.login_email ?? '').split(';')].map(clean).filter(Boolean);
 /* Made up people have addresses at example.org, which nobody can own. One real address and the trying stops */
 const madeUp = T => T.staff.length > 0 && T.staff.every(s => mails(s).length && mails(s).every(e => e.endsWith('@example.org')));
+/* A load travels zipped. Unzipping stops when it grows past any list a school could have */
+async function unzip(z) {
+  if (typeof z !== 'string') no('This change could not be read.', 400); const out = [], most = 40e6; let n = 0;
+  try { const r = new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > most) { await r.cancel(); break; } out.push(value); } if (n <= most) return JSON.parse(await new Blob(out).text()); } catch { no('This change could not be read.', 400); }
+  no('This is too much at once.', 400);
+}
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).replace(' ', 'T');
 
 export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock = now }) {
@@ -116,7 +122,8 @@ export function makeDesk({ S, store, seed = {}, owners = [], test = false, clock
   };
   return async function desk(email, request) {
     try {
-      const q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (!Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
+      let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (!Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
+      if (q.do === 'save' && q.z !== undefined) { const k = await current(); if (!loads(whois(k, email, q))) no('Only the General Office and leaders load lists.'); q = { ...q, ops: await unzip(q.z), z: undefined }; }
       for (let tries = 0; ; tries++) {
         let k = await current(), p = whois(k, email, q);
         if (!DO[q.do]) return { status: 200, body: { state: state(k, p), ...(q.do === 'read' && { tables: read(k, p, q.tables) }) } };
