@@ -114,7 +114,8 @@ def main(real):
     lists = {"centre": ["General Office", "Gate"], "reason": ["Overslept", "Unwell", "Traffic", "Others"]}
     write("choices", [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in lists.items() for i, v in enumerate(vs)])
 
-    days = [dt.date(2027, 1, 11) + dt.timedelta(k) for k in range(26) if (dt.date(2027, 1, 11) + dt.timedelta(k)).weekday() < 5]
+    # Four weeks of Term 1 and two of Term 2, so that a count which restarts each term can be tested.
+    days = [d for start, n in ((dt.date(2027, 1, 11), 26), (dt.date(2027, 3, 29), 12)) for d in (start + dt.timedelta(k) for k in range(n)) if d.weekday() < 5]
     often, moves = rnd.sample(students, 12), []
     for d in days:
         for s in {x["student_id"]: x for x in rnd.sample(often, 2) + rnd.sample(students, rnd.randint(1, 4))}.values():

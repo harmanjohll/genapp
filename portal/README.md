@@ -42,7 +42,7 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 | StudentName | `student_names`, loaded only in Spaceship. All else uses `student_id` |
 | Class | `students.class_id`. The log also keeps the class on that day |
 | FT1Name, FT1Email, FT2Name, FT2Email (both lists) | `classes.ft1_id` and `ft2_id`, once for each class. A change of form teacher is one edit |
-| Instance | Not stored. Counted from the log, so it is always right and can be shown by term or year |
+| Instance | Not stored. Counted from the log, and restarts each term (decided by Harman). Earlier terms stay in the log |
 | EntryTitle | Not needed. `movement_id` is made by the app |
 | MovementType, ReportingCentre, Reason, OtherReason | `type`, `centre`, `reason`, `other_reason` |
 | ArrivalTime, DepartureTime | `date` and one `time`; `type` says which it is |

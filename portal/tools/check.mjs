@@ -103,9 +103,18 @@ if (['lessons', 'groups', 'group_members', 'students', 'weeks', 'timetables', 'm
   say(found > D.students.length * .7, `Student Finder: on ${when.join(' at ')}, ${found} of ${D.students.length} students have a lesson and a teacher`, ['too few']);
   const busy = new Set(D.lessons.filter(at(...when)).map(l => l.staff_id)), free = D.staff.filter(s => s.type === 'teacher' && !busy.has(s.staff_id));
   say(free.length && busy.size, `Relief: at that time ${busy.size} teachers are teaching and ${free.length} are free`, ['nobody']);
-  const late = by(D.movements.filter(m => m.type === 'LateArrival' && !m.cancelled_by), 'student_id'), most = [...late].sort((a, b) => b[1].length - a[1].length)[0];
-  const cls = D.classes.find(c => c.class_id === D.students.find(s => s.student_id === most[0]).class_id), ft = D.staff.find(s => s.staff_id === cls.ft1_id);
-  say(most[1].length > 1 && ft?.email, `Student Movement: ${most[0]} was late ${most[1].length} times, counted from the log; the form teacher is found through ${cls.class_id}`, ['not found']);
+  /* The late count restarts each term */
+  const monday = d => new Date(Date.parse(d) - ((new Date(d).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+  const term = d => date(d) ? D.weeks.find(w => w.week_start === monday(d))?.term : undefined;
+  const lates = D.movements.filter(m => m.type === 'LateArrival' && !m.cancelled_by), late = by(lates, 'student_id');
+  const count = (s, t) => (late.get(s) ?? []).filter(m => term(m.date) === t).length;
+  const both = [...late.keys()].filter(s => count(s, '1') && count(s, '2')).sort((a, b) => count(b, '1') - count(a, '1'))[0];
+  const cls = D.classes.find(c => c.class_id === D.students.find(s => s.student_id === (both ?? lates[0].student_id)).class_id), ft = D.staff.find(s => s.staff_id === cls.ft1_id);
+  say(ft?.email, `Student Movement: the form teacher is found through the class, ${cls.class_id}`, ['not found']);
+  const noTerm = lates.filter(m => !term(m.date));
+  say(!noTerm.length, 'Student Movement: every late arrival falls in a term', noTerm.map(m => `${m.movement_id} ${m.date}`));
+  if (both) say(count(both, '1') + count(both, '2') === late.get(both).length, `Student Movement: the count restarts each term. ${both}: ${count(both, '1')} in Term 1, ${count(both, '2')} in Term 2`, ['the terms do not add up']);
+  else if (isSample) say(false, 'Student Movement: the count restarts each term', ['nobody in the made up data was late in both terms']);
   const day = D.movements[0].date, gone = D.movements.filter(m => m.date === day && m.type === 'EarlyLeave' && m.left_at).length;
   say(gone > 0, `Emergency Ops: on ${day}, expect ${D.students.length} students less ${gone} who left, less absentees once that file exists`, ['no movements']);
   const bare = D.groups.filter(g => !roll.has(g.group_id));
