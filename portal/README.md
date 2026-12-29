@@ -76,7 +76,8 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - The database is DynamoDB: 400 KB in one record, 4 MB in one save. The store keeps each table as compressed text, in parts when it is long.
 - **Its AI builder can read the Preview's database**, so real students never go into the Preview (it said so itself, 29 December 2026). The published app has its own database, which it says it cannot reach.
 - Its starter kit writes the address of everyone who asks for a sign in code to the log. That line should go before publishing.
-- Two server settings must also be set on the published app: `DESK_OWNERS`, who may load the first list, and `DESK_TEST`, true only while it is tried.
+- **A published app cannot be given settings by us**, says Spaceship's guide (30 December 2026). So `DESK_OWNERS`, who may load the first list, falls back to a file that only the server reads. `DESK_TEST` is off when it is empty.
+- To try the app with real students before that, use the test page on GitHub on a school laptop: the lists stay in that browser. Clear This Device takes them out again.
 
 ## Rules
 - This repository is public. Only `data/sample/` holds people, and every one is made up. Never commit a real staff list, student list, timetable with names, or the school's real emergency plan.
