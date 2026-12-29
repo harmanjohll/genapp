@@ -1,113 +1,137 @@
-event_id,start_date,end_date,start,end,title,effect,levels,subjects,g_level,audience,department
-E001,2027-01-01,,,,New Year's Day (public holiday),ph,,,,everyone,
-E002,2027-01-04,,,,First day of the school year,info,,,,everyone,
-E003,2027-01-04,2027-01-07,,,"The first week, day by day",info,,,,everyone,
-E004,2027-01-07,,,,NEXUS@BTY Conference,closed,3;4;5,,,everyone,
-E005,2027-01-07,,14:00,18:00,Polytechnic open house visits,info,4;5,,,everyone,
-E006,2027-01-13,,,,GCE O Level results,info,,,,everyone,
-E007,2027-01-15,,17:00,20:00,Sec 1 Parent Engagement Session,avoid,1,,,everyone,
-E008,2027-01-27,,08:00,16:30,"Experience ITE visit, Sec 3 G2",avoid,3,,,everyone,
-E009,2027-01-27,,,,Home Based Learning Day 1,hbl,,,,everyone,
-E010,2027-01-29,,17:30,20:30,Sec 3 Parent Teacher Meeting,avoid,3,,,everyone,
-E011,2027-02-05,,,,Chinese New Year celebrations,closed,,,,everyone,
-E012,2027-02-06,2027-02-08,,,Chinese New Year (public holiday),ph,,,,everyone,
-E013,2027-02-09,,,,Chinese New Year (school holiday),holiday,,,,everyone,
-E014,2027-02-11,,,,Timetable swap,swap,,,,everyone,
-E015,2027-02-12,,,,Timetable swap,swap,,,,everyone,
-E016,2027-02-15,2027-02-26,,,Mother Tongue Fortnight,info,,,,everyone,
-E017,2027-02-19,,18:00,20:00,Sec 2 Parent Engagement Session,avoid,2,,,everyone,
-E018,2027-02-20,,,,Founders' Day celebration,info,,,,everyone,
-E019,2027-02-26,,,,Home Based Learning Day 2,hbl,,,,everyone,
-E020,2027-03-05,,17:30,20:30,Sec 4/5 Parent Teacher Meeting,avoid,4;5,,,everyone,
-E021,2027-03-09,,,,Home Based Learning Day 3,hbl,,,,everyone,
-E022,2027-03-10,,,,Hari Raya Puasa (public holiday),ph,,,,everyone,
-E023,2027-03-11,,,,Learning devices (PLD) reach Sec 1 students,info,1,,,everyone,
-E024,2027-03-12,,,,Last day of Term 1,info,,,,everyone,
-E025,2027-03-13,2027-03-21,,,March school holidays,holiday,,,,everyone,
-E026,2027-03-22,,,,Term 2 begins,info,,,,everyone,
-E027,2027-03-22,2027-03-25,,,Level Activities Week,closed,,,,everyone,
-E028,2027-03-26,,,,Good Friday (public holiday),ph,,,,everyone,
-E029,2027-04-13,,14:00,16:00,Early Admissions Exercise (EAE) workshop,info,4;5,,,everyone,
-E030,2027-04-13,,,,Home Based Learning Day 4,hbl,,,,everyone,
-E031,2027-04-16,2027-04-17,,,Unity Camp and Parade,avoid,,,,everyone,
-E032,2027-04-23,,,,Beatty Mass Run,closed,,,,everyone,
-E033,2027-04-30,,,,Annual Awards Day,closed,,,,everyone,
-E034,2027-04-30,,,,Home Based Learning Day 5,hbl,,,,everyone,
-E035,2027-04-30,,,,Last day of CCA for graduating students,info,4;5,,,everyone,
-E036,2027-05-01,,,,Labour Day (public holiday),ph,,,,everyone,
-E037,2027-05-03,,,,Labour Day (school holiday),holiday,,,,everyone,
-E038,2027-05-04,,,,Home Based Learning Day 6,hbl,,,,everyone,
-E039,2027-05-04,,,,Learning device training for Sec 1,info,1,,,everyone,
-E040,2027-05-12,,13:00,16:00,Sec 3 NRIC registration,avoid,3,,,everyone,
-E041,2027-05-12,2027-05-21,,,Sec 1 and 2 health screening,avoid,1;2,,,everyone,
-E042,2027-05-17,,,,Hari Raya Haji (public holiday),ph,,,,everyone,
-E043,2027-05-20,,,,Vesak Day (public holiday),ph,,,,everyone,
-E044,2027-05-24,2027-05-28,,,Level Activities Week,closed,,,,everyone,
-E045,2027-05-24,2027-05-28,,,Sec 3 OBS,closed,3,,,everyone,
-E046,2027-05-28,,,,Last day of Term 2,info,,,,everyone,
-E047,2027-05-28,,,,Parent Teacher Meeting,avoid,,,,everyone,
-E048,2027-05-29,2027-06-27,,,June school holidays,holiday,,,,everyone,
-E049,2027-05-31,2027-06-03,,,Sec 4/5 academic support,info,4;5,,,everyone,
-E050,2027-05-31,2027-06-04,,,NEXUS@BTY trip to Bali,info,,,,everyone,
-E051,2027-06-17,2027-06-26,,,NEXUS@BTY trip to New Zealand,info,,,,everyone,
-E052,2027-06-22,2027-06-23,,,Sec 4/5 academic support,info,4;5,,,everyone,
-E053,2027-06-28,,,,Term 3 begins,info,,,,everyone,
-E054,2027-06-29,2027-06-30,,,Sec 2 HPV vaccination,avoid,2,,,everyone,
-E055,2027-07-02,,,,Beatty Sports Carnival,closed,,,,everyone,
-E056,2027-07-04,,,,Youth Day,holiday,,,,everyone,
-E057,2027-07-05,,,,Youth Day (school holiday),holiday,,,,everyone,
-E058,2027-07-12,2027-07-16,,,SEC English and Mother Tongue oral examinations,closed,4;5,,,everyone,
-E059,2027-07-13,,08:00,16:30,"Experience ITE visit, Sec 2 G1",avoid,2,,,everyone,
-E060,2027-07-13,,,,Home Based Learning Day 7,hbl,,,,everyone,
-E061,2027-07-14,,,,Home Based Learning Day 8,hbl,,,,everyone,
-E062,2027-07-15,,,,Home Based Learning Day 9,hbl,,,,everyone,
-E063,2027-07-22,,15:00,18:30,Sec 2 Mother Tongue oral examination,oral,2,MT,,everyone,
-E064,2027-07-28,2027-07-29,,,"Preliminary Examination, English and Mother Tongue",closed,4;5,,,everyone,
-E065,2027-08-06,,,,National Day celebrations,closed,,,,everyone,
-E066,2027-08-09,,,,National Day (public holiday),ph,,,,everyone,
-E067,2027-08-10,,,,Day after National Day (school holiday),holiday,,,,everyone,
-E068,2027-08-12,2027-08-23,,,Preliminary Examination,closed,4;5,,,everyone,
-E069,2027-08-24,,15:00,18:00,"Sec 1 English oral examination, G3",oral,1,EL,G3,everyone,
-E070,2027-08-30,,,,CCA stand down for Sec 1 to 3,info,1;2;3,,,everyone,
-E071,2027-09-01,,,,Home Based Learning Day 10,hbl,,,,everyone,
-E072,2027-09-02,,,,Teachers' Day celebrations,closed,,,,everyone,
-E073,2027-09-03,,,,Teachers' Day (school holiday),holiday,,,,everyone,
-E074,2027-09-04,2027-09-12,,,September school holidays,holiday,,,,everyone,
-E075,2027-09-06,2027-09-08,,,Science practicals and academic support,info,4;5,,,everyone,
-E076,2027-09-13,,,,Term 4 begins,info,,,,everyone,
-E077,2027-09-14,,,,Home Based Learning Day 11,hbl,4;5,,,everyone,
-E078,2027-09-14,,15:00,17:30,"Sec 1 English oral examination, G1, G2 and G3",oral,1,EL,,everyone,
-E079,2027-09-15,2027-09-16,,,Early dismissal at 12.00pm,info,1;2;3,,,everyone,
-E080,2027-09-15,2027-09-16,,,SEC English and Mother Tongue written papers,closed,4;5,,,everyone,
-E081,2027-09-20,2027-09-21,,,Early dismissal at 12.35pm,info,1;2;3,,,everyone,
-E082,2027-09-20,2027-09-21,,,SEC English and Mother Tongue Listening Comprehension,closed,4;5,,,everyone,
-E083,2027-09-21,,,,Timetable swap,swap,,,,everyone,
-E084,2027-09-29,,,,Home Based Learning Day 12,hbl,,,,everyone,
-E085,2027-09-29,2027-10-12,,,SEC practical examinations,closed,4;5,,,everyone,
-E086,2027-09-30,2027-10-12,,,End of Year Examinations,closed,1;2;3,,,everyone,
-E087,2027-10-01,,10:30,12:30,Graduation Day,closed,4;5,,,everyone,
-E088,2027-10-04,2027-10-08,,,Blocked Consultations,info,4;5,,,everyone,
-E089,2027-10-13,,,,Marking Day (students stay home),holiday,,,,everyone,
-E090,2027-10-14,2027-10-21,,,End of Year Examination review,info,1;2;3,,,everyone,
-E091,2027-10-18,2027-11-11,,,SEC written examinations,closed,4;5,,,everyone,
-E092,2027-10-22,,,,Promotion Day (students stay home),holiday,,,,everyone,
-E093,2027-10-25,2027-10-29,,,Level Activities Week,closed,,,,everyone,
-E094,2027-10-27,,,,Beatty Recognition Day,closed,,,,everyone,
-E095,2027-10-28,,,,Deepavali (public holiday),ph,,,,everyone,
-E096,2027-10-29,,,,Last day of the school year,info,,,,everyone,
-E097,2027-10-29,,,,Parent Teacher Meeting,avoid,,,,everyone,
-E098,2027-11-01,2027-11-05,,,Full SBB Bridging for Sec 1 and 2,info,1;2,,,everyone,
-E099,2027-11-01,2027-11-05,,,Social Emotional Learning for Sec 1 to 3,info,1;2;3,,,everyone,
-E100,2027-11-01,2027-11-08,,,Sec 3 Headstart Programme,info,3,,,everyone,
-E101,2027-11-09,2027-11-15,,,NEXUS@BTY overseas trips,info,,,,everyone,
-E102,2027-11-12,,,,Prom Night,info,4;5,,,everyone,
-E103,2027-11-20,,,,Beatty Open House,info,,,,everyone,
-E104,2027-11-20,2027-12-31,,,Year end school holidays,holiday,,,,everyone,
-E105,2027-12-15,,,,Secondary 1 posting results,info,,,,everyone,
-E106,2027-12-25,,,,Christmas Day (public holiday),ph,,,,everyone,
-E107,2027-12-27,,,,Christmas Day (school holiday),holiday,,,,everyone,
-X001,2027-01-12,,15:00,16:00,Department meetings (made up),info,,,,staff,
-X002,2027-01-14,,14:45,15:45,Staff briefing (made up),info,,,,staff,
-X003,2027-01-19,,15:00,16:00,Year Head meeting (made up),info,,,,staff,
-X004,2027-01-13,,15:00,16:00,Mathematics planning (made up),info,,,,staff,Mathematics
-X005,2027-01-15,,14:30,15:30,Science practical set up (made up),info,,,,staff,Science
+event_id,start_date,end_date,start,end,title,effect,levels,subjects,g_level,audience,department,note,staff_note,follows,source
+E270101-4289,2027-01-01,,,,New Year's Day (public holiday),ph,,,,everyone,,,,,parents
+E270104-e009,2027-01-04,,,,First day of the school year,info,,,,everyone,,Dismissal is at 1.45pm for every level.,,,parents
+E270104-80b3,2027-01-04,2027-01-07,,,"The first week, day by day",info,,,,everyone,,"Mon 4 Jan, Sec 1: Principal's Address, Orientation. Dismissed at 1.45pm
+Mon 4 Jan, Sec 2: Principal's Address, ICT Briefing, Values in Action, Form Class Time. Dismissed at 1.45pm
+Mon 4 Jan, Sec 3: Principal's Address, Tuning in and Journalling, ICT Briefing, Values in Action, Form Class Time. Dismissed at 1.45pm
+Mon 4 Jan, Sec 4/5: Principal's Address, Education and Career Guidance (ECG) Programme, ICT Briefing, Values in Action. Dismissed at 1.45pm
+Tue 5 Jan, Sec 1: Orientation. Dismissed at 3.00pm
+Tue 5 Jan, Sec 2: Learning Practice and GROW, Tuning in and Journalling. Dismissed at 1.45pm
+Tue 5 Jan, Sec 3: Learning Practice and GROW, Concept Mapping Workshop, Student Leadership Briefing. Dismissed at 1.45pm
+Tue 5 Jan, Sec 4/5: Learning Practice and GROW, Mind Mapping Workshop, Tuning in and GROW, LEAPS Briefing, Form Class Time. Dismissed at 1.45pm
+Wed 6 Jan, Sec 1: Orientation. Dismissed at 5.00pm
+Wed 6 Jan, Sec 2: Learning Journey to Punggol Eco Town. Dismissed at 12.35pm
+Wed 6 Jan, Sec 3: Level Workshop. Dismissed at 1.45pm
+Wed 6 Jan, Sec 4/5: Level Workshop. Dismissed at 1.45pm
+Thu 7 Jan, Sec 1: Full SBB Briefing, Learning Practice and GROW, Embracing Inclusivity, Note Making Workshop, Movie Screening. Dismissed at 2.20pm
+Thu 7 Jan, Sec 2: Note Making Workshop, NEXUS@BTY: Pathways with Purpose, Movie Screening. Dismissed at 2.20pm
+Thu 7 Jan, Sec 3: NEXUS@BTY Conference, Movie Screening. Dismissed at 2.20pm
+Thu 7 Jan, Sec 4/5, G3 and G2 students: NEXUS@BTY Conference, Education and Career Guidance (ECG) Learning Journey. Various timings
+Thu 7 Jan, Sec 4, G1 students: NEXUS@BTY Conference, Movie Screening. Dismissed at 12.35pm",,,parents
+E270107-4c7b,2027-01-07,,,,NEXUS@BTY Conference,closed,3;4;5,,,everyone,,Our students present the work they did for NX301 and NX302 last year.,,,parents
+E270107-d68c,2027-01-07,,14:00,18:00,Polytechnic open house visits,info,4;5,,,everyone,,For Sec 4/5 students.,,,parents
+E270113-c697,2027-01-13,,,,GCE O Level results,info,,,,everyone,,"To be confirmed.
+In the afternoon. For the 2026 graduating students.",,,parents
+E270115-3f31,2027-01-15,,17:00,20:00,Sec 1 Parent Engagement Session,avoid,1,,,everyone,,,,,parents
+E270127-b832,2027-01-27,,08:00,16:30,"Experience ITE visit, Sec 3 G2",avoid,3,,,everyone,,,,,parents
+E270127-2a9a,2027-01-27,,,,Home Based Learning Day 1,hbl,,,,everyone,,,,,parents
+E270129-e29e,2027-01-29,,17:30,20:30,Sec 3 Parent Teacher Meeting,avoid,3,,,everyone,,,,,parents
+E270205-2ad9,2027-02-05,,,,Chinese New Year celebrations,closed,,,,everyone,,,,,parents
+E270206-e997,2027-02-06,2027-02-08,,,Chinese New Year (public holiday),ph,,,,everyone,,"Monday 8 February is also a public holiday, as the second day falls on a Sunday.",,,parents
+E270209-45c1,2027-02-09,,,,Chinese New Year (school holiday),holiday,,,,everyone,,A day off in lieu for schools. The General Office is closed.,,,parents
+E270211-9fa2,2027-02-11,,,,Timetable swap,swap,,,,everyone,,Odd week Monday timetable.,,Odd Mon,parents
+E270212-9fa2,2027-02-12,,,,Timetable swap,swap,,,,everyone,,Odd week Friday timetable.,,Odd Fri,parents
+E270215-2f4a,2027-02-15,2027-02-26,,,Mother Tongue Fortnight,info,,,,everyone,,,,,parents
+E270219-6669,2027-02-19,,18:00,20:00,Sec 2 Parent Engagement Session,avoid,2,,,everyone,,,,,parents
+E270220-0049,2027-02-20,,,,Founders' Day celebration,info,,,,everyone,,"Held in person, on a Saturday.",,,parents
+E270226-e67c,2027-02-26,,,,Home Based Learning Day 2,hbl,,,,everyone,,,,,parents
+E270305-8530,2027-03-05,,17:30,20:30,Sec 4/5 Parent Teacher Meeting,avoid,4;5,,,everyone,,,,,parents
+E270309-5589,2027-03-09,,,,Home Based Learning Day 3,hbl,,,,everyone,,,,,parents
+E270310-54dd,2027-03-10,,,,Hari Raya Puasa (public holiday),ph,,,,everyone,,,,,parents
+E270311-1158,2027-03-11,,,,Learning devices (PLD) reach Sec 1 students,info,1,,,everyone,,,,,parents
+E270312-a233,2027-03-12,,,,Last day of Term 1,info,,,,everyone,,,,,parents
+E270313-849e,2027-03-13,2027-03-21,,,March school holidays,holiday,,,,everyone,,,,,parents
+E270322-c732,2027-03-22,,,,Term 2 begins,info,,,,everyone,,,,,parents
+E270322-ed60,2027-03-22,2027-03-25,,,Level Activities Week,closed,,,,everyone,,Each level has its own programme.,,,parents
+E270326-31b8,2027-03-26,,,,Good Friday (public holiday),ph,,,,everyone,,,,,parents
+E270413-d770,2027-04-13,,14:00,16:00,Early Admissions Exercise (EAE) workshop,info,4;5,,,everyone,,For Sec 4 G3 and Sec 5 students.,,,parents
+E270413-9915,2027-04-13,,,,Home Based Learning Day 4,hbl,,,,everyone,,,,,parents
+E270416-c4b1,2027-04-16,2027-04-17,,,Unity Camp and Parade,avoid,,,,everyone,,To be confirmed.,,,parents
+E270423-8299,2027-04-23,,,,Beatty Mass Run,closed,,,,everyone,,,,,parents
+E270430-850a,2027-04-30,,,,Annual Awards Day,closed,,,,everyone,,This is also Home Based Learning Day 5.,,,parents
+E270430-2c0d,2027-04-30,,,,Home Based Learning Day 5,hbl,,,,everyone,,Annual Awards Day is on the same day.,,,parents
+E270430-cbb6,2027-04-30,,,,Last day of CCA for graduating students,info,4;5,,,everyone,,,,,parents
+E270501-0f14,2027-05-01,,,,Labour Day (public holiday),ph,,,,everyone,,,,,parents
+E270503-2ec1,2027-05-03,,,,Labour Day (school holiday),holiday,,,,everyone,,A day off in lieu for schools. The General Office is closed.,,,parents
+E270504-1660,2027-05-04,,,,Home Based Learning Day 6,hbl,,,,everyone,,,,,parents
+E270504-ef23,2027-05-04,,,,Learning device training for Sec 1,info,1,,,everyone,,An online session.,,,parents
+E270512-5e37,2027-05-12,,13:00,16:00,Sec 3 NRIC registration,avoid,3,,,everyone,,,,,parents
+E270512-af5c,2027-05-12,2027-05-21,,,Sec 1 and 2 health screening,avoid,1;2,,,everyone,,"On 12 to 14, 18, 19 and 21 May.",,,parents
+E270517-7b35,2027-05-17,,,,Hari Raya Haji (public holiday),ph,,,,everyone,,,,,parents
+E270520-7b98,2027-05-20,,,,Vesak Day (public holiday),ph,,,,everyone,,,,,parents
+E270524-ed60,2027-05-24,2027-05-28,,,Level Activities Week,closed,,,,everyone,,Each level has its own programme.,,,parents
+E270524-30db,2027-05-24,2027-05-28,,,Sec 3 OBS,closed,3,,,everyone,,,,,parents
+E270528-c409,2027-05-28,,,,Last day of Term 2,info,,,,everyone,,,,,parents
+E270528-616c,2027-05-28,,,,Parent Teacher Meeting,avoid,,,,everyone,,,,,parents
+E270529-882d,2027-05-29,2027-06-27,,,June school holidays,holiday,,,,everyone,,,,,parents
+E270531-444c,2027-05-31,2027-06-03,,,Sec 4/5 academic support,info,4;5,,,everyone,,During the June holidays.,,,parents
+E270531-5386,2027-05-31,2027-06-04,,,NEXUS@BTY trip to Bali,info,,,,everyone,,For students who have been selected.,,,parents
+E270617-6999,2027-06-17,2027-06-26,,,NEXUS@BTY trip to New Zealand,info,,,,everyone,,For students who have been selected.,,,parents
+E270622-444c,2027-06-22,2027-06-23,,,Sec 4/5 academic support,info,4;5,,,everyone,,During the June holidays.,,,parents
+E270628-cfe8,2027-06-28,,,,Term 3 begins,info,,,,everyone,,,,,parents
+E270629-bbca,2027-06-29,2027-06-30,,,Sec 2 HPV vaccination,avoid,2,,,everyone,,,,,parents
+E270702-18e9,2027-07-02,,,,Beatty Sports Carnival,closed,,,,everyone,,,,,parents
+E270704-0695,2027-07-04,,,,Youth Day,holiday,,,,everyone,,Youth Day falls on a Sunday. Monday 5 July is the school holiday.,,,parents
+E270705-1d3a,2027-07-05,,,,Youth Day (school holiday),holiday,,,,everyone,,,,,parents
+E270712-7e8a,2027-07-12,2027-07-16,,,SEC English and Mother Tongue oral examinations,closed,4;5,,,everyone,,"In the afternoon on 12 and 16 July, and through the day on 13 to 15 July. Refer to the examination schedule for each paper.",,,parents
+E270713-4ce5,2027-07-13,,08:00,16:30,"Experience ITE visit, Sec 2 G1",avoid,2,,,everyone,,,,,parents
+E270713-ef2d,2027-07-13,,,,Home Based Learning Day 7,hbl,,,,everyone,,During the SEC oral examinations.,,,parents
+E270714-456f,2027-07-14,,,,Home Based Learning Day 8,hbl,,,,everyone,,During the SEC oral examinations.,,,parents
+E270715-2898,2027-07-15,,,,Home Based Learning Day 9,hbl,,,,everyone,,During the SEC oral examinations.,,,parents
+E270722-4fbe,2027-07-22,,15:00,18:30,Sec 2 Mother Tongue oral examination,oral,2,MT,,everyone,,G3 Higher Mother Tongue and G2 Mother Tongue.,,,parents
+E270728-e60b,2027-07-28,2027-07-29,,,"Preliminary Examination, English and Mother Tongue",closed,4;5,,,everyone,,Refer to the examination schedule for each paper.,,,parents
+E270806-4604,2027-08-06,,,,National Day celebrations,closed,,,,everyone,,,,,parents
+E270809-585f,2027-08-09,,,,National Day (public holiday),ph,,,,everyone,,,,,parents
+E270810-5228,2027-08-10,,,,Day after National Day (school holiday),holiday,,,,everyone,,,,,parents
+E270812-7a6b,2027-08-12,2027-08-23,,,Preliminary Examination,closed,4;5,,,everyone,,Refer to the examination schedule for each paper.,,,parents
+E270824-2c7e,2027-08-24,,15:00,18:00,"Sec 1 English oral examination, G3",oral,1,EL,G3,everyone,,,,,parents
+E270830-0586,2027-08-30,,,,CCA stand down for Sec 1 to 3,info,1;2;3,,,everyone,,,,,parents
+E270901-f26d,2027-09-01,,,,Home Based Learning Day 10,hbl,,,,everyone,,,,,parents
+E270902-e89c,2027-09-02,,,,Teachers' Day celebrations,closed,,,,everyone,,,,,parents
+E270903-7004,2027-09-03,,,,Teachers' Day (school holiday),holiday,,,,everyone,,Term 3 ends on this day in the MOE school calendar.,,,parents
+E270904-f500,2027-09-04,2027-09-12,,,September school holidays,holiday,,,,everyone,,,,,parents
+E270906-d3ee,2027-09-06,2027-09-08,,,Science practicals and academic support,info,4;5,,,everyone,,"During the September holidays. G3 Science practicals, and support for English and Mother Tongue.",,,parents
+E270913-9870,2027-09-13,,,,Term 4 begins,info,,,,everyone,,,,,parents
+E270914-8ae9,2027-09-14,,,,Home Based Learning Day 11,hbl,4;5,,,everyone,,For Sec 4/5 only.,,,parents
+E270914-eec6,2027-09-14,,15:00,17:30,"Sec 1 English oral examination, G1, G2 and G3",oral,1,EL,,everyone,,,,,parents
+E270915-2c5b,2027-09-15,2027-09-16,,,Early dismissal at 12.00pm,info,1;2;3,,,everyone,,"To be confirmed.
+Sec 4/5 sit for their SEC papers in the afternoon. The time depends on when the paper starts.",,,parents
+E270915-f700,2027-09-15,2027-09-16,,,SEC English and Mother Tongue written papers,closed,4;5,,,everyone,,In the afternoon. Refer to the examination schedule for each paper.,,,parents
+E270920-e633,2027-09-20,2027-09-21,,,Early dismissal at 12.35pm,info,1;2;3,,,everyone,,Sec 4/5 sit for their SEC papers in the afternoon.,,,parents
+E270920-9200,2027-09-20,2027-09-21,,,SEC English and Mother Tongue Listening Comprehension,closed,4;5,,,everyone,,In the afternoon. Refer to the examination schedule for each paper.,,,parents
+E270921-9fa2,2027-09-21,,,,Timetable swap,swap,,,,everyone,,Even week Friday timetable.,,Even Fri,parents
+E270929-7fe6,2027-09-29,,,,Home Based Learning Day 12,hbl,,,,everyone,,,,,parents
+E270929-9eab,2027-09-29,2027-10-12,,,SEC practical examinations,closed,4;5,,,everyone,,"G3 Chemistry on 29 September, G3 Physics on 4 October, G1 Computing on 6 October, G3 Science (Combined) on 7 October, G3 Computing on 11 October and G3 Biology on 12 October. Refer to the examination schedule for each paper.",,,parents
+E270930-8d09,2027-09-30,2027-10-12,,,End of Year Examinations,closed,1;2;3,,,everyone,,Refer to the examination schedule for each paper.,,,parents
+E271001-fd5a,2027-10-01,,10:30,12:30,Graduation Day,closed,4;5,,,everyone,,For our Sec 4/5 students.,,,parents
+E271004-913f,2027-10-04,2027-10-08,,,Blocked Consultations,info,4;5,,,everyone,,Sec 4/5 students meet their teachers for consultations.,,,parents
+E271013-68b8,2027-10-13,,,,Marking Day (students stay home),holiday,,,,everyone,,Students do not report to school.,,,parents
+E271014-c8e1,2027-10-14,2027-10-21,,,End of Year Examination review,info,1;2;3,,,everyone,,Students go through their examination papers in class. Lessons end by 1.10pm.,,,parents
+E271018-340b,2027-10-18,2027-11-11,,,SEC written examinations,closed,4;5,,,everyone,,There is no paper on 5 November. Refer to the examination schedule for each paper.,,,parents
+E271022-2a22,2027-10-22,,,,Promotion Day (students stay home),holiday,,,,everyone,,Students do not report to school. Sec 4/5 students with an SEC paper that day still report for it.,,,parents
+E271025-ed60,2027-10-25,2027-10-29,,,Level Activities Week,closed,,,,everyone,,Each level has its own programme.,,,parents
+E271027-c698,2027-10-27,,,,Beatty Recognition Day,closed,,,,everyone,,,,,parents
+E271028-27f4,2027-10-28,,,,Deepavali (public holiday),ph,,,,everyone,,,,,parents
+E271029-5cdf,2027-10-29,,,,Last day of the school year,info,,,,everyone,,"Lessons for the year end on this day.
+After 29 October, programmes such as international exchanges, workshops and CCAs run through to 19 November.",,,parents
+E271029-616c,2027-10-29,,,,Parent Teacher Meeting,avoid,,,,everyone,,,,,parents
+E271101-149d,2027-11-01,2027-11-05,,,Full SBB Bridging for Sec 1 and 2,info,1;2,,,everyone,,,,,parents
+E271101-785e,2027-11-01,2027-11-05,,,Social Emotional Learning for Sec 1 to 3,info,1;2;3,,,everyone,,,,,parents
+E271101-3d03,2027-11-01,2027-11-08,,,Sec 3 Headstart Programme,info,3,,,everyone,,For various subjects.,,,parents
+E271109-287d,2027-11-09,2027-11-15,,,NEXUS@BTY overseas trips,info,,,,everyone,,For students who have been selected.,,,parents
+E271112-f9ae,2027-11-12,,,,Prom Night,info,4;5,,,everyone,,For our graduating students.,,,parents
+E271120-2d7a,2027-11-20,,,,Beatty Open House,info,,,,everyone,,,,,parents
+E271120-9c80,2027-11-20,2027-12-31,,,Year end school holidays,holiday,,,,everyone,,,,,parents
+E271215-f123,2027-12-15,,,,Secondary 1 posting results,info,,,,everyone,,"To be confirmed.
+For Primary 6 students entering secondary school.",,,parents
+E271225-1398,2027-12-25,,,,Christmas Day (public holiday),ph,,,,everyone,,,,,parents
+E271227-179f,2027-12-27,,,,Christmas Day (school holiday),holiday,,,,everyone,,A day off in lieu for schools. The General Office is closed.,,,parents
+X001,2027-01-12,,15:00,16:00,Department meetings (made up),info,,,,staff,,,,,page
+X002,2027-01-14,,14:45,15:45,Staff briefing (made up),info,,,,staff,,In the hall. Bring your laptop.,,,page
+X003,2027-01-19,,15:00,16:00,Year Head meeting (made up),info,,,,staff,,,,,page
+X004,2027-01-13,,15:00,16:00,Mathematics planning (made up),info,,,,staff,Mathematics,,,,page
+X005,2027-01-15,,14:30,15:30,Science practical set up (made up),info,,,,staff,Science,,,,page
+X006,2027-01-22,,14:00,17:00,SMC meeting (made up),info,,,,staff,,,,,page
+X007,2027-01-15,,15:00,17:00,Enrichment activities (made up),info,,,,staff,,The programme for each day is in the schedule.,,,page
+X008,2027-01-22,,15:00,17:00,Enrichment activities (made up),info,,,,staff,,The programme for each day is in the schedule.,,,page
+X009,2027-01-29,,15:00,17:00,Enrichment activities (made up),info,,,,staff,,The programme for each day is in the schedule.,,,page

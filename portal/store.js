@@ -25,6 +25,8 @@ export function onDevice(base, { keep = [], real = () => true } = {}) {
       const m = await held(), next = new Map(m), u = m.get('#undo'), names = new Set(ops.map(o => o.table)); for (const t of names) next.set(t, tables[t]); next.set('#made', [...new Set([...(m.get('#made') ?? []), ...names])]);
       if (u) { const before = new Map(u.before); if (before.has('#fresh') === m.has('#fresh')) for (const t of names) before.set(t, tables[t]); next.set('#undo', { ...u, before }); } await write(next);
     },
+    /** One person added, changed or marked as left. The last load can no longer be undone, because this came after it. */
+    async person({ tables, ops }) { const m = await held(), next = new Map([...m].filter(([k]) => k !== '#undo')), names = new Set(ops.map(o => o.table)); for (const t of names) next.set(t, tables[t]); next.set('#made', [...new Set([...(m.get('#made') ?? []), ...names])]); await write(next); },
     async undo() { const u = (await held()).get('#undo'); if (u) await write(u.before); },
     clear: () => write(new Map()),
   };

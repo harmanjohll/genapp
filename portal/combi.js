@@ -59,7 +59,7 @@ export function readCombi(rows, people, saved = {}) {
     // a class written another way, such as 1-1, does not say which of our classes it is, so a person answers once
     const room = classes.get(tidy(r[cls])) ?? className(r[cls]), coded = id >= 0 && codes.has(tidy(r[id])); if (!coded && !room) { askClass.add(tidy(r[cls])); return; }
     const ids = coded ? [tidy(r[id])] : who.get(`${plain(r[name])}|${room}`) ?? [];
-    if (ids.length !== 1) return say(ids.length ? 'two students have this name in this class' : 'no student with this name in this class');
+    if (ids.length !== 1) return say(ids.length ? 'two students have this name in this class' : 'no student with this name in this class. If they are new, add them under People first');
     if (seen.has(ids[0])) return say('this student is in the file twice'); seen.add(ids[0]);
     const mine = new Map(); let crosses = 0;
     for (const c of cols) {

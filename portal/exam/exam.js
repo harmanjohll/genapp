@@ -184,7 +184,7 @@ function pageRules() {
   return `<p class="sub">These apply to the whole plan, for everyone.</p><div class="cols even"><div><section><h2>Most for Each Student</h2><div class="act-row end">${n('capDay', S.capDay, 'In a day')}${n('capWeek', S.capWeek, 'In a week')}${n('ceilDay', S.ceilDay, 'Never more in a day')}${n('ceilWeek', S.ceilWeek, 'Never more in a week')}</div></section>
   <section><h2>Students Over Before a Booking Is Refused</h2><p class="mute">At or below this number, the booking goes through with a flag.</p><div class="act-row end">${E.COHORTS.map(c => n('limit.' + c, S.limit[c], 'Sec ' + c)).join('')}</div></section><section><h2>Paper Length Until One Is Keyed In</h2><div class="act-row end">${n('duration', S.duration, 'Minutes')}</div></section></div>
   <div><section><h2>Weeks Open for Weighted Assessments</h2>${[1, 2, 3].map(t => `<div class="act-row end">${n(`windows.${t}.0`, S.windows[t][0], `Term ${t}, from`)}${n(`windows.${t}.1`, S.windows[t][1], 'to week')}</div>`).join('')}</section><section><h2>Next to a Public Holiday</h2><label class="f">Closed on<select data-ex-set="beside"><option value="school">the school day before and after</option><option value="calendar"${S.beside === 'calendar' ? ' selected' : ''}>the calendar day before and after</option></select></label></section></div></div>
-  ${swaps.length ? `<section class="gap-s"><h2>Timetable Swaps</h2><p class="mute">Closed until we know which day each one follows.</p><div class="act-row end">${swaps.map(e => `<label class="f">${dLong(e.d)} follows<select data-ex-set="swap.${e.d}"><option value="">Not said yet</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<option value="${i}"${S.swaps[e.d] === i ? ' selected' : ''}>${i < 5 ? 'Odd' : 'Even'} ${E.DAYS[i % 5]}</option>`).join('')}</select></label>`).join('')}</div></section>` : ''}
+  ${swaps.length ? `<section class="gap-s"><h2>Timetable Swaps</h2><p class="mute">Which day each one follows comes from Calendar. Change it here only if that is wrong.</p><div class="act-row end">${swaps.map(e => `<label class="f">${dLong(e.d)} follows<select data-ex-set="swap.${e.d}"><option value="">Not said yet</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<option value="${i}"${S.swaps[e.d] === i ? ' selected' : ''}>${i < 5 ? 'Odd' : 'Even'} ${E.DAYS[i % 5]}</option>`).join('')}</select></label>`).join('')}</div></section>` : ''}
   <section class="gap-s"><h2>What Each School Date Does</h2><p class="mute">The dates come from Calendar. This changes only their effect on assessments.</p><ul class="list fx">${dated.map(e => `<li><label><span><b>${dLong(e.d)}${e.e ? ' to ' + dLong(e.e) : ''}</b><br>${esc(e.t)}${e.lv ? ` <span class="mute">Sec ${e.lv.join(', ')}</span>` : ''}</span><select data-ex-set="effect.${esc(e.id)}">${Object.entries(FX).filter(([k]) => k !== 'oral' || e.fx === 'oral').map(([k, l]) => `<option value="${k}"${k === (S.effects[e.id] || e.fx) ? ' selected' : ''}>${l}</option>`).join('')}</select></label></li>`).join('')}</ul></section>`;
 }
 
@@ -193,7 +193,7 @@ const MINE = ['assessments', 'assessment_sittings', 'assessment_papers', 'settin
 async function reload() { await h.read(MINE); seen.get(h.db).x = undefined; ready(h); }
 async function keep(list, said, back) {
   const was = list.map(b => copy([...X.bookings, ...X.asked].find(x => x.id === b.id) ?? { ...b, state: 'cancelled' }));
-  try { await h.write(list.flatMap(b => rowsOf(b, W.tt.times))); } catch (e) { console.error(e); h.draw(true); return toast('This could not be saved. Nothing was changed.'); }
+  try { await h.write(list.flatMap(b => rowsOf(b, W.tt.times))); } catch (e) { if (!e.say) console.error(e); await reload().catch(() => {}); h.draw(true); return toast(e.say ?? 'This could not be saved. Nothing was changed.'); }
   seen.get(h.db).x = undefined; h.dialog.close(); undo = back ? null : () => keep(was, 'Undone', true); if (!h.draw(true)) ready(h); toast(said, !back);
 }
 function toast(t, can) { const el = h.toast; el.innerHTML = `${esc(t)}${can ? '<button type="button" data-ex="undo">Undo</button>' : ''}`; clearTimeout(timer); timer = setTimeout(() => { el.textContent = ''; undo = null; }, can ? 12000 : 5000); }
@@ -247,7 +247,7 @@ export async function changed(el, app) {
   ready(app); const d = el.dataset, v = el.value;
   if (d.exUi) { ui[d.exUi] = v; if (d.exUi === 's' || d.exUi === 'type') { if (d.exUi === 's') { ui.det = {}; ui.part = ''; } setSubject(); } fresh(); h.draw(); }
   else if (d.exDet?.endsWith('.dur')) h.draw(); else if (d.exDate) { ui.dates[d.exDate] = v; h.draw(); }
-  else if (d.exSet && role().run) { await h.write([{ table: 'settings', put: [{ key: `exam.${d.exSet}`, value: /^(beside|effect|swap)/.test(d.exSet) ? v : String(Math.max(0, +v || 0)), set_by: who, set_at: stampNow() }] }]); seen.get(h.db).x = undefined; h.draw(); toast('Saved'); }
+  else if (d.exSet && role().run) { try { await h.write([{ table: 'settings', put: [{ key: `exam.${d.exSet}`, value: /^(beside|effect|swap)/.test(d.exSet) ? v : String(Math.max(0, +v || 0)), set_by: who, set_at: stampNow() }] }]); } catch (e) { h.draw(); return toast(e.say ?? 'This could not be saved.'); } seen.get(h.db).x = undefined; h.draw(); toast('Saved'); }
 }
 /** One line for the tile and for My Day: what waits for this person. */
 export function waiting(app) {

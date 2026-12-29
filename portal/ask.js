@@ -69,11 +69,11 @@ export function understand(q, { db, me, d, t }) {
 /* Everything with a date or an address, for questions about a thing and not a person */
 function results({ words = [], level, from, to }, { db, me, d }) {
   const hit = s => { const f = ` ${flat(s)} `; return words.every(w => f.includes(` ${w}`) || w.endsWith('s') && f.includes(` ${w.slice(0, -1)}`)); }, inside = (a, b) => !from || a && a <= (to ?? from) && (b || a) >= from, s = db.staff.get(me), lv = l => !level || !l || l.split(';').includes(level);
-  const mine = isFor(db, me, d), out = [];
-  for (const e of db.T.events) if (hit(e.title) && lv(e.levels) && (from ? inside(e.start_date, e.end_date) : (e.end_date || e.start_date) >= d) && (!e.department || e.department === s?.department || s?.type === 'leader')) out.push({ date: e.start_date, end: e.end_date, time: e.start, text: e.title });
+  const mine = isFor(db, me, d), forMe = db.dateFor(me, words.length > 0), out = [];
+  for (const e of db.T.events) if (hit(e.title) && lv(e.levels) && (from ? inside(e.start_date, e.end_date) : (e.end_date || e.start_date) >= d) && forMe(e)) out.push({ date: e.start_date, end: e.end_date, time: e.start, text: e.title });
   for (const p of papers(db.T)) if ((words.length || level) && hit(`${p.title} assessment test`) && lv(String(p.cohort)) && (from ? inside(p.start_date, p.end_date) : (p.end_date || p.start_date) >= d)) out.push({ date: p.start_date, end: p.end_date, time: p.start, text: p.title, go: ['exam', 'plan'] });
   for (const a of db.T.activities) if (a.status !== 'cancelled' && hit(`${a.title} ${a.kind} ${a.venue}`) && (from ? inside(a.start_date, a.end_date) : (a.end_date || a.start_date) >= d)) out.push({ date: a.start_date, end: a.end_date, time: a.start, text: a.title, go: ['events', a.activity_id] });
-  for (const b of db.T.brief_items) if (b.kind !== 'lead' && hit(b.text) && lv(b.levels) && (words.length || mine(b) || level) && (from ? inside(b.date, b.end_date) : (b.end_date || b.date || addDays(b.week_start, 6)) >= d)) out.push({ date: b.kind === 'do' ? b.end_date : b.date, end: b.kind === 'do' ? '' : b.end_date, said: b.time_text, text: words.length ? b.text : gist(b.text), go: ['today'], due: b.kind === 'do' });
+  for (const b of db.T.brief_items) if (!['lead', 'comic'].includes(b.kind) && hit(b.text) && lv(b.levels) && (words.length || mine(b) || level) && (from ? inside(b.date, b.end_date) : (b.end_date || b.date || addDays(b.week_start, 6)) >= d)) out.push({ date: b.kind === 'do' ? b.end_date : b.date, end: b.kind === 'do' ? '' : b.end_date, said: b.time_text, text: words.length ? b.text : gist(b.text), go: ['today'], due: b.kind === 'do' });
   if (words.length && !from) for (const l of db.T.links) if (hit(`${l.title} ${l.note}`)) out.push({ text: l.title, note: l.note, url: l.url });
   return out.sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || (a.time ?? '').localeCompare(b.time ?? ''));
 }

@@ -4,6 +4,7 @@
     python3 portal/tools/sample.py <folder with the real staff.csv, lessons.csv, groups.csv>
     python3 portal/tools/sample.py --cockpit      only the School Cockpit lists, from the made up data already here
     python3 portal/tools/sample.py --events       only posts, department dates and the made up events, from the same
+    python3 portal/tools/sample.py --dates        only the dates. Run it when parents/content/2027.json changes, after exadmin/tools/calendar.mjs
     python3 portal/tools/sample.py --book         all of it in one workbook, for the handoff to Spaceship
     python3 portal/tools/sample.py --exam         only the exam admin and the made up bookings for Term 1
     python3 portal/tools/sample.py --brief        only the made up weekly brief: this week as data, next week as the page staff receive
@@ -12,7 +13,7 @@ The lessons keep their real times and subjects, so clashes and free periods beha
 school. Every person is made up, and teachers are shuffled with a number that is not kept, so the
 sample cannot be turned back into the real list. Run it again when the timetable changes.
 """
-import csv, datetime as dt, json, os, random, re, secrets, subprocess, sys
+import csv, datetime as dt, hashlib, json, os, random, re, secrets, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "data", "sample")
@@ -189,9 +190,38 @@ def cockpit(year, taught, other, marks, column, above):
     print("%-16s %5d  in School Cockpit's layout" % ("sec %s list" % year, len(people)))
 
 
+HOD = {"English Language & Literature": "HOD/ELL", "Mathematics": "HOD/Math", "Science": "HOD/Science", "Humanities": "HOD/Humanities", "Mother Tongue Languages": "HOD/MTL", "Aesthetics & Technology": "HOD/A&T"}
+
+
 def cockpits():
     cockpit("1", COCKPIT_S1, OTHER_S1, MARKS_S1, COLUMN_S1, False)
     cockpit("4", COCKPIT, ["PE-NIL(-)"], MARKS, COLUMN, True)
+
+
+# Said to parents, and of no use to staff
+FOR_PARENTS = re.compile(r"\s*(Details reach you through Parents Gateway nearer the date\.|From the MOE school calendar\.|Public holiday\. There is no school\.|There is no school\.|Come and speak with your child's Form Teachers about progress in school\.|When your child is dismissed each day\. Open a day to see what it holds\.|The first week, day by day, is the next date below\.)")
+
+
+def dates():
+    """The dates parents see, copied from Beatty for Parents with what parents are told, and a few made up ones for staff only.
+    The real dates for staff only are never here: they come from the school calendar, loaded in the app."""
+    here = lambda *f: json.load(open(os.path.join(HERE, "..", "..", *f), encoding="utf-8"))
+    told, effect, rows = here("parents", "content", "2027.json")["events"], {e["id"]: e for e in here("exadmin", "data", "calendar-2027.json")["events"]}, []
+    day = lambda d: dt.date.fromisoformat(d).strftime("%a %-d %b")
+    clock = lambda t: "%d.%spm" % (int(t[:2]) - 12, t[3:]) if t >= "13" else "%d.%s%s" % (int(t[:2]), t[3:], "pm" if t >= "12" else "am")
+    for e in told:
+        x, note = effect[e["d"] + " " + e["t"]], FOR_PARENTS.sub("", e.get("n", "")).strip()
+        for p in e.get("plan", []):
+            for r in p["rows"]:
+                note += "\n%s, %s: %s. %s" % (day(p["d"]), r.get("who") or "Sec " + "/".join(map(str, r["lv"])), ", ".join(r["do"]), "Dismissed at " + clock(r["end"]) if r.get("end") else r.get("when", ""))
+        note = "\n".join(v for v in ("To be confirmed." if e.get("tbc") else "", note.strip(), e.get("foot", "")) if v)
+        swap = re.match(r"(Odd|Even) week (\w{3})\w* timetable", e.get("n", "")) if x["fx"] == "swap" else None
+        rows.append({"event_id": "E%s-%s" % (e["d"][2:].replace("-", ""), hashlib.md5(e["t"].encode()).hexdigest()[:4]), "start_date": e["d"], "end_date": e.get("e", ""), "start": e.get("tm", ""), "end": e.get("te", ""), "title": e["t"], "effect": x["fx"],
+                     "levels": ";".join(map(str, e.get("lv", []))), "subjects": x.get("s", ""), "g_level": ";".join(x.get("lvl", [])), "audience": "everyone", "note": note, "follows": " ".join(swap.groups()) if swap else "", "source": "parents"})
+    assert len({r["event_id"] for r in rows}) == len(rows)
+    made = [("2027-01-12", "15:00", "16:00", "Department meetings", "", ""), ("2027-01-14", "14:45", "15:45", "Staff briefing", "", "In the hall. Bring your laptop."), ("2027-01-19", "15:00", "16:00", "Year Head meeting", "", ""), ("2027-01-13", "15:00", "16:00", "Mathematics planning", "Mathematics", ""), ("2027-01-15", "14:30", "15:30", "Science practical set up", "Science", ""), ("2027-01-22", "14:00", "17:00", "SMC meeting", "", "")]
+    made += [("2027-01-%d" % d, "15:00", "17:00", "Enrichment activities", "", "The programme for each day is in the schedule.") for d in (15, 22, 29)]
+    write("events", rows + [{"event_id": "X%03d" % (i + 1), "start_date": d, "start": a, "end": b, "title": t + " (made up)", "effect": "info", "audience": "staff", "department": k, "note": n, "source": "page"} for i, (d, a, b, t, k, n) in enumerate(made)])
 
 
 def events():
@@ -207,12 +237,10 @@ def events():
         if s["staff_id"] in path:  # two people reporting to each other: the made up list is put right here, the checker looks for it in a real one
             s["ro_id"] = top
     for s in staff:
-        s["post"] = "Principal" if s["staff_id"] == top else "Vice Principal" if s["type"] == "leader" else "Head of Department" if s["staff_id"] in heads else ""
+        s["post"] = "Principal" if s["staff_id"] == top else "Vice Principal" if s["type"] == "leader" else HOD.get(s["department"], "Head of Department") if s["staff_id"] in heads else ""
     write("staff", staff)
 
-    dates = [e for e in read(OUT, "events") if e["event_id"] not in ("X004", "X005")]
-    dates += [{"event_id": i, "start_date": d, "start": a, "end": b, "title": t + " (made up)", "effect": "info", "audience": "staff", "department": k} for i, d, a, b, t, k in (("X004", "2027-01-13", "15:00", "16:00", "Mathematics planning", "Mathematics"), ("X005", "2027-01-15", "14:30", "15:30", "Science practical set up", "Science"))]
-    write("events", dates)
+    dates()
     kinds = ["Learning Journey", "Competition", "Workshop", "Camp", "CCA Activity", "Community Service", "Other"]
     tasks = ["Risk assessment", "Bus booking", "Student list", "Notice to parents", "Notice to teachers", "AOR", "Venue booking", "Report after the event"]
     write("choices", [c for c in read(OUT, "choices") if not c["list"].startswith("activity_")] + [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in (("activity_kind", kinds), ("activity_task", tasks)) for i, v in enumerate(vs)])
@@ -269,11 +297,6 @@ def exam():
     for s in staff:
         s["duties"] = "exam" if s is who else ""
     write("staff", staff)
-    rows = read(OUT, "events")
-    for e in rows:
-        if e["effect"] == "oral":
-            e["subjects"], e["g_level"] = "MT" if "Mother Tongue" in e["title"] else "EL", "G3" if e["title"].endswith("examination, G3") else ""
-    write("events", rows)
     subprocess.run(["node", os.path.join(HERE, "book.mjs")], check=True)
 
 
@@ -314,12 +337,23 @@ def roles():
     write("roles", out)
 
 
+COMIC = [("How do you stay so cheerful at class photographs?", "b-neutral"), ("It is easy these days.", "a-talk"), ("There are no *negatives* any more.", "a-grin b-deadpan"), ("This week: a joke that needed more time to develop.", "hook")]
+
+
+def strip(rows):
+    """The comic as it stands in the page: three panels, and a line under them."""
+    pun = lambda t: re.sub(r"\*([^*]+)\*", r'<span class="pun">\1</span>', t)
+    panels = ['<div class="panel"><div class="bubble">%s</div><div class="stage"><svg class="fig" viewBox="0 0 %d 185">%s</svg></div></div>' % (pun(t), 120 * len(p.split()), "".join('<use href="#%s"/>' % x for x in p.split())) for t, p in rows if p != "hook"]
+    return '<div class="sec comicwrap"><div class="ch">A lighter note to end</div><div class="btycomic" role="img"><div class="strip">%s</div><div class="hook">%s</div></div></div>' % ("".join(panels), next(t for t, p in rows if p == "hook"))
+
+
 def brief():
     """Every line is made up. The page copies only the layout of the real one, which stays out of this repository."""
     due = lambda t: (lambda m: "2027-01-%02d" % int(m[1]) if m else "")(re.search(r"By \w{3} (\d+) Jan", t))
     start = dt.date(2027, 1, 11)
     write("brief_items", [{"item_id": "%s-%d" % (start, i + 1), "week_start": start, "kind": k, "date": d if k == "ahead" else start + dt.timedelta(d) if k == "day" else "", "end_date": due(t) if k == "do" else "", "time_text": h,
-                           "levels": lv, "audience": a, "important": "yes" if imp else "", "text": t} for i, (k, d, h, lv, a, imp, t) in enumerate(BRIEF)])
+                           "levels": lv, "audience": a, "important": "yes" if imp else "", "text": t} for i, (k, d, h, lv, a, imp, t) in enumerate(BRIEF)]
+          + [{"item_id": "%s-%d" % (start, len(BRIEF) + i + 1), "week_start": start, "kind": "comic", "text": t, "pose": p} for i, (t, p) in enumerate(COMIC)])
     esc = lambda t: t.replace("&", "&amp;").replace("'", "&#x27;")
     star = '<span class="imp">Important</span>'
     lv = lambda v: "".join(v.split(";")) or "all"
@@ -333,9 +367,15 @@ def brief():
     for n, day in enumerate(DAYS):
         page += ['<div class="day">%s %d Jan</div>' % (day, 18 + n)] + [row(v, h, t, imp) for _, d, h, v, _, imp, t in of("day") if d == n]
     page += ['<details class="acc"><summary>Ongoing, no fixed date &#9662;</summary><div class="inner">'] + ['<div class="oi">%s</div>' % esc(x[6]) for x in of("ongoing")] + ['</div></details></div>']
-    page += ['<div class="sec"><div class="sh"><span class="dot"></span>Looking ahead</div>', row("", "Wed 27 Jan", "Home Based Learning for all levels. Please post your work by 7:30 am.", 0), row("3", "Thu 28 and Fri 29 Jan", "Sec 3 camp briefing for parents, in the hall.", 0), '</div></div></div></body></html>']
+    page += ['<div class="sec"><div class="sh"><span class="dot"></span>Looking ahead</div>', row("", "Wed 27 Jan", "Home Based Learning for all levels. Please post your work by 7:30 am.", 0), row("3", "Thu 28 and Fri 29 Jan", "Sec 3 camp briefing for parents, in the hall.", 0), '</div>', strip(COMIC), '</div></div></body></html>']
     with open(os.path.join(HERE, "..", "data", "cockpit", "weekly_brief.html"), "w", encoding="utf-8") as f:
         f.write("\n".join(page) + "\n")
+    act = '<div class="act lvl-item" data-lv="all"><input class="chk" type="checkbox" id="c_d%d"><label class="row" for="c_d%d"><span class="box"></span><span class="txt"><span class="lbl l-all">%s</span>%s</span></label></div>'
+    one = ['<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Daily Staff Brief &middot; Tue 12 Jan</title></head><body>', '<div class="wrap"><div class="card"><div class="hd"><div class="sch">BEATTY SECONDARY SCHOOL</div><div class="wk">Tue 12 Jan &middot; Term 1, Week 2</div></div>',
+           '<div class="overview"><b>TL;DR</b>, Made up, for one day. Rain is likely, so recess is indoors.</div>', '<div class="sec"><div class="sh"><span class="dot"></span>For your attention</div>', act % (0, 0, "All staff", "Lost property. By Tue 12 Jan, collect what belongs to your class from the General Office."), '</div>',
+           '<div class="sec"><div class="sh"><span class="dot"></span>Today</div>', row("", "10:15 to 10:50 am", "Recess is in the hall because of the rain.", 1).replace("\n", ""), row("", "3:30 to 4:00 pm", "Badminton coaches meet in the staff lounge.", 0), '</div></div></div></body></html>']
+    with open(os.path.join(HERE, "..", "data", "cockpit", "daily_brief.html"), "w", encoding="utf-8") as f:
+        f.write("\n".join(one) + "\n")
 
 
 def main(real):
@@ -390,8 +430,7 @@ def main(real):
             weeks.append({"week_start": d, "term": t["id"], "week_no": n, "week": "Odd" if n % 2 else "Even"})
             d, n = d + dt.timedelta(7), n + 1
     write("weeks", weeks)
-    write("events", [{"event_id": "E%03d" % (i + 1), "start_date": e["d"], "end_date": e.get("e", ""), "start": e.get("tm", ""), "end": e.get("te", ""), "title": e["t"], "effect": e["fx"], "levels": ";".join(map(str, e.get("lv", []))), "audience": "everyone"} for i, e in enumerate(cal["events"])] +
-          [{"event_id": "X%03d" % (i + 1), "start_date": d, "start": a, "end": b, "title": t + " (made up)", "effect": "info", "audience": "staff"} for i, (d, a, b, t) in enumerate((("2027-01-12", "15:00", "16:00", "Department meetings"), ("2027-01-14", "14:45", "15:45", "Staff briefing"), ("2027-01-19", "15:00", "16:00", "Year Head meeting")))])
+    dates()
     lists = {"centre": ["General Office", "Gate"], "reason": ["Overslept", "Unwell", "Traffic", "Others"]}
     write("choices", [{"list": k, "value": v, "position": i + 1, "active": "yes"} for k, vs in lists.items() for i, v in enumerate(vs)])
 
@@ -414,24 +453,57 @@ def main(real):
     book()
 
 
+DEPLOY = "Name,DEPT,Work Scheme,RO,CO,Role,Designation,Form Class Level,Form Class,AA/RecogDay/GradProm/S1Camp/Others,Role,CCA,1st Committee,Area of Work,2nd Committee,Area of Work,3rd Committee,Area of Work,NX301/302,SES Group/ Team,SES Role,ICON,CES,BTYSS".split(",")
+
+
+def deployment():
+    """The made up staff again, in the layout of the school's own deployment list: posts for officers, headings that repeat."""
+    staff, does = read(OUT, "staff"), {}
+    for r in read(OUT, "roles"):
+        does.setdefault((r["staff_id"], r["kind"]), []).append(r)
+    form = {t: c["class_id"] for c in read(OUT, "classes") for t in (c["ft1_id"], c["ft2_id"]) if t}
+    post = {s["staff_id"]: "P" if s["post"] == "Principal" else "VP " + s["name"].split()[-1] if s["type"] == "leader" else s["post"] if s["post"].startswith("HOD") else s["name"] for s in staff}
+    said = lambda r: r["team"] + (" (%s)" % r["role"] if r["role"] != "Member" else "")
+    out = [DEPLOY]
+    for s in staff:
+        of = lambda kind: does.get((s["staff_id"], kind), [])
+        cca, ses, cls, com = of("cca"), of("emergency"), form.get(s["staff_id"], ""), [(said(r), r["area"]) for r in of("committee")] + [("", "")] * 2
+        role = "Head of Department" if s["post"].startswith("HOD") else s["post"] or ("Teacher" if s["type"] == "teacher" else "General Office")
+        out.append([s["name"], s["department"], "EO", post.get(s["ro_id"], ""), post.get(s["co_id"], ""), role, s["post"] or role, "Sec " + cls[0] if cls else "N.A.", "S" + cls if cls else "N.A.",
+                    "; ".join(said(r) for r in of("event")) or "N.A.", cca[0]["role"] if cca and cca[0]["role"] != "Member" else "", cca[0]["team"] if cca else "N.A.", com[0][0] or "N.A.", com[0][1], com[1][0], com[1][1], "", "",
+                    "; ".join(said(r) for r in of("programme")), ("[%s] " % ses[0]["area"] if ses[0]["area"] else "") + ses[0]["team"] if ses else "", ses[0]["role"] if ses and ses[0]["role"] != "Member" else "", "", "", s["email"]])
+    return out
+
+
+def cockpit_sheet(level):
+    """The made up School Cockpit list, with made up marks in the marks columns. No app may ever show them."""
+    rows, rnd = list(csv.reader(open(os.path.join(HERE, "../data/cockpit/subject_combi_sec%s.csv" % level), encoding="utf-8"))), random.Random(int(level))
+    top = next(i for i, r in enumerate(rows) if "Name" in r)
+    marks = next(i for i, h in enumerate(rows[top]) if h.startswith("Total Subjects")) + 1
+    return [r if i <= top or not any(r) else r[:marks] + [str(rnd.randint(41, 89)) for _ in r[marks:]] for i, r in enumerate(rows)]
+
+
 def book():
-    """All the made up lists in one workbook, a sheet for each table, for Spaceship. Every cell is text, so no date or code is changed by Excel."""
+    """All the made up lists in one workbook, for Spaceship: a sheet for each table, then the same people in the school's own layouts. Every cell is text, so no date or code is changed by Excel."""
     import openpyxl
     from openpyxl.styles import Font
     w = openpyxl.Workbook(); s = w.active; s.title = "Read me"
-    for line in ["Admin One-Stop: made up data", "Every person here is made up. The lesson times are real.", "One sheet for each table. tables.csv says what each column means."]: s.append([line])
-    s["A1"].font = Font(bold=True); s.column_dimensions["A"].width = 70
-    for name in json.load(open(os.path.join(HERE, "../data/structure.json"), encoding="utf-8"))["tables"]:
-        f = os.path.join(OUT, name + ".csv")
-        if not os.path.exists(f): continue
-        rows = list(csv.reader(open(f, encoding="utf-8"))); s = w.create_sheet(name)
+    for line in ["Admin One-Stop: made up data", "Every person here is made up. The lesson times are real.", "Sheets with small letters are the tables of the app.", "The sheets School Staff List, School Cockpit Sec 1 and School Cockpit Sec 4 hold the same people again, in the layout of the school's own files."]: s.append([line])
+    s["A1"].font = Font(bold=True); s.column_dimensions["A"].width = 110
+    def sheet(name, rows):
+        s = w.create_sheet(name)
         for r in rows: s.append(r)
         for r in s.iter_rows():
             for c in r: c.number_format = "@"
         for c in s[1]: c.font = Font(bold=True)
         s.freeze_panes = "A2"
-    w.save(os.path.join(HERE, "../spaceship/made_up_data.xlsx")); print("made_up_data.xlsx", len(w.sheetnames) - 1, "tables")
+    for name in json.load(open(os.path.join(HERE, "../data/structure.json"), encoding="utf-8"))["tables"]:
+        f = os.path.join(OUT, name + ".csv")
+        if os.path.exists(f): sheet(name, csv.reader(open(f, encoding="utf-8")))
+    sheet("School Staff List", deployment())
+    for level in "14": sheet("School Cockpit Sec " + level, cockpit_sheet(level))
+    w.save(os.path.join(HERE, "../spaceship/made_up_data.xlsx")); print("made_up_data.xlsx", len(w.sheetnames) - 1, "sheets")
 
 
 if __name__ == "__main__":
-    {"--exam": exam, "--roles": roles, "--cockpit": cockpits, "--events": events, "--brief": brief, "--book": book}.get(sys.argv[1], lambda: main(sys.argv[1]))()
+    {"--exam": exam, "--roles": roles, "--cockpit": cockpits, "--events": events, "--dates": dates, "--brief": brief, "--book": book}.get(sys.argv[1], lambda: main(sys.argv[1]))()

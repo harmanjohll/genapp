@@ -2,19 +2,40 @@
 
 Beatty Secondary School. Written 29 December 2026. Everything in this folder is made up data or rules; it holds no real person.
 
-**In short.** Build one app. It has one Knowledge Base (shared tables) and several modules that read and write it. A person signs in, the app matches the sign in to the staff list, and it already knows their role. A working version exists on GitHub with made up data, so each rule below has been tested. Build in the order of `PROMPTS.md` and check each step against `answers.csv`.
+**To build it, open `index.html` in this folder.** It is one page: each step has a Copy button and a list of checks. Spaceship's chat takes no files, so each step carries all the text it needs. `made_up_data.xlsx` is the one test file; it goes into the app that Spaceship builds, not into the chat.
 
-| File | What it is for |
-| --- | --- |
-| `HANDOFF.md` | What to build, and the rules |
-| `PROMPTS.md` | What to type into Spaceship, one step at a time |
-| `tables.csv` | Every table and column: type, key, links, who may read it |
-| `headings.csv` | Every heading the uploads accept, and what each means |
-| `made_up_data.xlsx` | All the tables, filled with made up people. The lesson times are real |
-| `answers.csv` | Questions with the right answers, worked out by the working version from the made up data |
-| `../data/cockpit/` | Made up files in the exact layout of the real ones: the staff deployment list, two School Cockpit lists, the weekly brief |
+This document is the source of the rules on that page. `node portal/tools/handoff.mjs` makes the page from it. Change the rules here, then run that.
 
-The working version: https://harmanjohll.github.io/genapp/portal/ and its code: https://github.com/harmanjohll/genapp/tree/main/portal
+The working version: https://harmanjohll.github.io/genapp/portal/
+
+## 0. What this app does
+
+**In short.** Admin One-Stop is one place for the daily administration of Beatty Secondary School. A staff member signs in. The app already knows who they are, what they teach and which roles they hold. It then answers what today takes several files, calls and messages: Where is this student now? Who is free? What must I do today? When can we hold this test without overloading students?
+
+**Who uses it.** About 120 staff: teachers, form teachers, IP Heads (heads of department), exam admins, the General Office and school leaders. Students and parents do not use it.
+
+**The problem.** The facts sit in separate files: the staff deployment list, the timetable, the School Cockpit subject lists, two Microsoft Lists for late and early leaving, the school calendar and the weekly staff brief. The same names are typed many times. When one file changes, the others are wrong.
+
+**The idea.** Keep each fact once, in one shared Knowledge Base. Every part of the app reads from it and writes to it. When an assessment is booked, it appears in the calendar, in the teacher's day and on the student's page by itself.
+
+**What each part does**
+
+- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Play turns the same brief into a short walk through, with a honeycomb that fills as things are done, a quick check and the comic. Four tiles lead to the other parts.
+- **My Day.** Five school days of lessons, the form class, what is coming up, and the person's roles.
+- **People.** Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.
+- **Calendar and events.** Every school date for staff, with its details, and a mark on those that parents see too. Department dates. One date can be added or changed on its own page. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.
+- **Exam Admin.** Plan and book weighted assessments, orals and performance tasks. The app suggests the best lesson for each. It stops a booking when too many students would sit more than two in a day or four in a week, says why, and shows what would work. It then makes the cards for students and parents.
+- **Forms and Links.** Official forms and public apps that live elsewhere, one tap away.
+- **Search.** One box on every page, for a name, a class or a question in plain words, such as "who is free now" or "who do I report to".
+- **School Data.** The General Office uploads the school's own files as they are. The app shows what would change, asks about what it does not understand, and saves only when a person agrees.
+
+**Who sees what.** Every staff member sees the timetable, teams and calendar. Only the form teachers of a class, the General Office and leaders see its late records. IP Heads book for their own subjects. Exam admins and leaders decide exceptions. The server checks this for every request.
+
+**An example.** It is Tuesday, 10.05am. Ms Garnet opens the app on her phone. It greets her as Head of Humanities and form teacher of 2A1. It shows that her lesson ends at 10.15am, that the next is at 10.50am, that one student in her class came late, and that a notice is due tomorrow. She taps People and sees which colleagues are free now.
+
+**What it does not do.** It holds no marks, grades or NRIC numbers. It does not replace School Cockpit, Parents Gateway or the approval forms; those stay the official records. When the data cannot give a sure answer, it says so. AI never books, approves or decides.
+
+**To come later.** Teacher Relief, Student Movement (late and early leaving), Emergency Ops (headcount), Resource Inventory and MOE Circulars. They will use the same Knowledge Base.
 
 ## 1. The one rule about structure
 
@@ -23,7 +44,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/ and its code: 
 - Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
 - A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
 - What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
-- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **If CoCher is already an app on Spaceship, build this inside that app.**
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher only links to this app.**
 - Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
 - Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
 
@@ -43,15 +64,18 @@ Nobody chooses a name on shared data. The sign in decides what a person may read
 1. The person signs in. The app receives an email address.
 2. The app looks for that address in `staff.email` and `staff.login_email`. School staff can have three: `btyss.moe.edu.sg`, `schools.gov.sg` and `moe.edu.sg`. Any of the three is a match. Capitals do not matter.
 3. Found: the role is known, from the table below. Not found: a plain page says to ask the General Office. No data is sent.
+4. While the staff table is empty, only the owner of the app may open School Data, to load the first list.
 
-**To be tested first (Prompt 1): what does the sign in return?** Spaceship's guide says that only public officers with a `.gov.sg` email can open a published app. It does not say what the app is told about them, and it does not mention Singpass. If the sign in returns only a code, link it to a person once, with a one time code. The code goes to the school mailbox in the staff list if Spaceship can send email; if not, the General Office gives it. The link is then kept. Never match by NRIC and never store it.
+**To be tested first: what does the sign in return?** Spaceship's guide says that only public officers with a `.gov.sg` email can open a published app. It does not say what the app is told about them, and it does not mention Singpass. If the sign in returns only a code, link it to a person once, with a one time code. The code goes to the school mailbox in the staff list if Spaceship can send email; if not, the General Office gives it. The link is then kept. Never match by NRIC and never store it.
 
 | Role | How the app knows | What it adds |
 | --- | --- | --- |
 | Teacher | In `staff` | Own day, brief and roles; search; People; Calendar; Exam Admin, Plan and Share |
 | Form Teacher | `classes.ft1_id` or `ft2_id` | The late and early leaving record of that class |
 | IP Head | Other people's `ip_id` points to them | Books assessments for the subjects their team teaches most |
-| Exam admin | `staff.duties` holds `exam` | Books any subject, decides exceptions, sees To Engage and Rules |
+| Master Admin | The Principal, always; `staff.duties` holds `master` | Gives and takes away admin roles, adds and removes leaders, and all of the below |
+| Data Admin | `staff.duties` holds `data` | Loads lists; adds, changes and removes people |
+| Exam Admin | `staff.duties` holds `exam` | Books any subject, decides exceptions, sees To Engage and Rules |
 | General Office | `staff.type` is `office` | Loads lists; writes Student Movement; reads all late records |
 | Leader | `staff.type` is `leader` | Reads all of the above, and may do what the exam admin does |
 
@@ -61,11 +85,11 @@ A person can hold several roles. Show them on Home in one line, such as "Head of
 
 ## 4. The uploads
 
-One page, School Data, for the General Office and leaders. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx and .csv, several at once, in any order.
+One page, School Data, for the General Office, leaders and Data Admins. Each file is read, the page shows what would change in plain numbers, and nothing is saved until the person agrees. Files: .xlsx, .csv, .pdf (timetable), .ics (calendar) and .html (staff brief), several at once, in any order. Next to the file button is a box where a person can paste rows copied from Excel, with the headings, in case a file is refused.
 
 Rules for every upload:
 
-- **Read each heading for its meaning, not its place.** Columns may move. There may be rows above the headings: find the heading row in the first 20 rows. Capitals, spaces and signs in a heading do not matter. The accepted headings are in `headings.csv`.
+- **Read each heading for its meaning, not its place.** Columns may move. There may be rows above the headings: find the heading row in the first 20 rows. Capitals, spaces and signs in a heading do not matter. The accepted headings are listed at the end.
 - **Not understood means asked, never guessed.** A new heading, a class written another way or a name that is not found stops the save and asks one question. The answer is kept in `answers`, so it is asked once.
 - **People are matched** by email, then by name. Two people with the same name are reported and not merged. A name alone is not a match when the person already in the list has another address that is also in the file.
 - **Someone missing from a new list** is asked about: left the school, or not in this file? If they left, fill `active_to`.
@@ -98,7 +122,7 @@ What goes where:
 Then:
 
 - The type of person comes from the appointment: Principal and Vice Principal are `leader`; SENO, counsellor, SWO and the like are `support`; General Relief is `relief`; office posts are `office`; all others are `teacher`.
-- There is no Duties column. Until there is one, the people in the committee Academic Administration & Assessment get the duty `exam`. Say so on the page.
+- In the first staff list, the people in the committee Academic Administration & Assessment get the duty `exam`. Say so on the page. After that, only the page Admin Roles gives duties, never a file.
 - The reporting structure must come out as one tree with the Principal at the top. Report anyone who reports to nobody, and any two who report to each other.
 - **The deployment list has no office staff and no leaders.** Add them as rows, or the app will not know them.
 
@@ -110,7 +134,7 @@ One file for each level. The names of students come from here, so this file can 
 
 - `X` means that the student takes this subject at this level. `-` means that they do not.
 - O is G3, N(A) is G2, N(T) is G1. Show G3, G2 and G1 only. Keep a code such as 01184 or K300 in `exam_code`.
-- `Sci (P,C)` is one subject with two parts, `SP;SC`. `Hum(SS, Geog)` is `SS;GE`. The full list of names is in `headings.csv`.
+- `Sci (P,C)` is one subject with two parts, `SP;SC`. `Hum(SS, Geog)` is `SS;GE`. The full list of names is at the end.
 - After the subjects come `Total Subjects /Course Type (For Secondary)` and then the marks: each subject again, each followed by `B/AL/G`, then `OVERALL Total` and `OVERALL Percentage`. **Read none of these except Total Subjects.**
 - **The file checks itself.** For every student, the number of X read must equal Total Subjects. If one differs, do not save; say which line.
 - The class gives the Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 2, TG B. A class written as 1-3 does not say TG A or TG B, so ask once for each class.
@@ -124,9 +148,15 @@ One row a lesson: `teacher, teacher_email, week, day, start, end, kind, subject_
 
 `Student Directory` (StudentName, Class, FT1Name, FT1Email, FT2Name, FT2Email) and `StudentDailyMovementLog` (MovementType, ReportingCentre, Reason, OtherReason, ArrivalTime, DepartureTime, Instance and the same names again). Here the form teachers are kept once, with the class. `Instance` is not stored: it is counted from the log and **restarts each term**.
 
-### 4.5 Weekly staff brief
+### 4.5 Staff brief, for a week or for one day
 
-An HTML file. It is confidential. Keep each line as one row of `brief_items`: which day, for whom, and which levels. If the app cannot tell whom a line is for, show it to everyone; never hide it.
+An HTML file. It is confidential. Keep each line as one row of `brief_items`: which day, for whom, and which levels. If the app cannot tell whom a line is for, show it to everyone; never hide it. A brief for one day has `of_day`, and sits next to the weekly one. The comic is kept as words (`kind` comic, one row a panel) and the app draws it. Never put HTML from the file on a page.
+
+What a person ticks is theirs. Do not count it, compare it or show it to anyone else.
+
+### 4.6 School calendar
+
+From Outlook: .csv, .ics, or an Excel list with a subject and a start date. **Every date in it is for staff only.** The dates that parents see are already in the app, from the school's public site for parents, and are marked `audience` everyone. This app never sends a date to parents. A load or a page may never mark another date as everyone: the server refuses it. Where both lists have the same date it is shown once, with what parents are told in `note` and what staff need to know in `staff_note`.
 
 ## 5. Rules that must not change
 
@@ -164,6 +194,7 @@ For exam admins first, then IP Heads. Tabs: My Subjects (IP Heads), Plan, Book, 
 - TG A and TG B sit in the same week, and as close together as possible.
 - The lesson must be as long as the longest paper.
 - Combined Science and Combined Humanities count as one subject each. An oral counts. A performance task does not count.
+- Which lessons count as which subject: any Mother Tongue is `MT` and any Higher Mother Tongue is `HMT`. Science (`ST`) and the parts of Combined Science (`SP`, `SB`, `SC`) are `SCI`; pure Chemistry, Physics and Biology are `CHEM`, `PHY` and `BIO`. In Sec 3 to 5, Social Studies with its elective is `HUM`, Combined Humanities. Geography, History and Literature on their own are `GEO`, `HIST` and `LIT`; `HU` is G1 Humanities. Art, Design and Technology, Food and Consumer Education and Music are not booked in Sec 1 and 2. PE and other lessons are never booked.
 - An oral with two written papers in a day is allowed, with a flag, when there is no other choice.
 - Closed days: Home Based Learning days, days marked `closed`, and a timetable swap day until the exam admin says which day it follows. Days marked `avoid` are open but come last.
 
@@ -185,7 +216,7 @@ For exam admins first, then IP Heads. Tabs: My Subjects (IP Heads), Plan, Book, 
 - **People** has tabs: Students, Teachers, Teams, Free Time, Org Chart. **Calendar** has Dates and Events.
 - One search box on every page. It takes names in any order, a class, a class and index number (2A1 5), and questions.
 - Phones first: nothing runs off the side, tables turn into short blocks, and buttons are at least 40 pixels high.
-- Look: navy `#000C53`, yellow `#FFE200`, white; Georgia for headings and Calibri for text, from the device, not from a font service; the school crest, and "Non Vi Sed Arte" in the footer. Plain words, no jargon, no dashes in the text.
+- Look: navy `#000C53`, yellow `#FFE200`, white; Georgia for headings and Calibri for text, from the device, not from a font service; a space at the top left where the school crest will go later, and "Non Vi Sed Arte" in the footer. Plain words, no jargon, no dashes in the text.
 
 ## 8. AI: how much, and where
 
@@ -193,7 +224,7 @@ Choose the smallest model that passes the test for the job. Most of the app need
 
 | Job | AI | What goes in | What never goes in | It passes when |
 | --- | --- | --- | --- | --- |
-| Finding people, times and free slots; reading X marks and totals; clash rules; who may see what | **None.** Fixed rules | | | `answers.csv` matches every time |
+| Finding people, times and free slots; reading X marks and totals; clash rules; who may see what | **None.** Fixed rules | | | The checks give the right answer every time |
 | Understanding a typed question | Light | The question, with names, emails and numbers replaced by "person 1" | Any table, any real name | It picks the right lookup. The app then finds the answer by itself, so the AI cannot invent one |
 | Suggesting what a new heading means | Light | The heading only | The rows under it | A person confirms before it is used |
 | Shortening the weekly brief; drafting a message to parents or a risk assessment | Stronger | The text to shorten, or the facts of the event | Student names; medical or discipline details | A person reads and approves it. Dates, times and places are unchanged |
@@ -205,8 +236,8 @@ Choose the smallest model that passes the test for the job. Most of the app need
 
 ## 9. Care with data
 
-- Spaceship takes data up to Restricted / Sensitive Normal. **Harman confirms the classification of the real lists before they are loaded.**
-- **Never paste or attach a real list to the build chat.** Build with `made_up_data.xlsx`. Real lists go in only through the School Data page of the finished app, after section 10 passes.
+- Spaceship takes data up to Restricted / Sensitive Normal. **The Principal confirms the classification of the real lists before they are loaded.**
+- **No real list ever goes into the build chat.** Build with made up people. Real lists go in only through the School Data page of the finished app, after the final checks pass.
 - Before a Cockpit file is loaded, delete the marks columns. The app drops them, but it is safer that they never arrive.
 - Emergency roles are for staff only. Assembly points, lockdown steps and the emergency plan do not go in.
 - No outside service may receive staff or student data: no outside fonts, analytics, maps or email service. Check with the Security report under the Testing tab.
@@ -214,8 +245,8 @@ Choose the smallest model that passes the test for the job. Most of the app need
 
 ## 10. Before real data goes in
 
-1. Every line of `answers.csv` gives the right answer.
-2. Sign in as six people: a teacher, a form teacher, an IP Head, an exam admin, a General Office staff and a leader. Each sees only what section 3 allows.
+1. Every check of every step gives the right answer.
+2. Sign in as six people: a teacher, a form teacher, an IP Head, an exam admin, a General Office staff and a leader. Each sees only what the table of roles allows.
 3. A teacher opens the address of a page that is not for them, and calls the data request directly. Nothing comes back.
 4. Two IP Heads book the last good slot at the same moment. One is accepted and one is told why not.
 5. The Security report shows no data going out.

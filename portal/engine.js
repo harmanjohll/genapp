@@ -24,6 +24,9 @@ const by = (rows, k) => rows.reduce((m, r) => (m.get(r[k])?.push(r) ?? m.set(r[k
 const list = v => v ? v.split(';') : [], inUse = d => r => (!r.active_from || r.active_from <= d) && (!r.active_to || d <= r.active_to);
 const sorted = rows => rows.sort((a, b) => a.start.localeCompare(b.start) || a.end.localeCompare(b.end));
 
+/** What sort of date it is, from what it does and what it is called. */
+const HEADS = /^(HOD|SH|LH|YH|AYH|SSD|VP|P)\b|\bhead\b|principal|staff developer/i;
+export const dateKind = e => e.department ? 'staff' : ['ph', 'holiday', 'hbl'].includes(e.effect) ? 'off' : /\bSMC\b/.test(e.title) ? 'smc' : /\bSEC\b|\bexam|\boral\b|prelim|\bmarking\b|\bresults\b/i.test(e.title) ? 'exam' : /\bstaff\b|\bSCT\b|\bWFH\b|protected leave|year head|department meeting/i.test(e.title) ? 'staff' : 'school';
 /** Tables by name, each a list of rows. Those not there yet are treated as empty. */
 export function open(tables) {
   const T = new Proxy(tables, { get: (o, k) => o[k] ?? [] }), names = one(T.student_names, 'student_id'), cache = new Map();
@@ -31,19 +34,21 @@ export function open(tables) {
   const memberOf = by(T.group_members, 'student_id'), roll = by(T.group_members, 'group_id'), takes = by(T.student_subjects, 'student_id');
   // Before the first day of school nobody has started yet, but people still need to be found: use the first date instead
   const begins = rows => rows.reduce((m, r) => r.active_from < m ? r.active_from : m, '9999'), opens = { staff: begins(T.staff), students: begins(T.students) }, present = (kind, d) => inUse(d < opens[kind] && opens[kind] < '9999' ? opens[kind] : d);
-  const db = { T, groups, staff, students, classes, subjects, memberOf, roll, takes, nameOf: id => names.get(id)?.name || id };
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Singapore' }), db = { T, today /* set by whoever knows the day in use */, groups, staff, students, classes, subjects, memberOf, roll, takes, nameOf: id => names.get(id)?.name || id };
 
   /* What kind of day it is, and what is on */
   db.day = d => {
     const week = T.weeks.find(w => w.week_start === monday(d)), events = T.events.filter(e => e.start_date <= d && d <= (e.end_date || e.start_date));
-    const timetable = T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to))?.timetable_id, dow = dayOf(d), off = events.find(e => ['ph', 'holiday'].includes(e.effect));
+    const timetable = T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to))?.timetable_id, dow = dayOf(d), off = events.find(e => ['ph', 'holiday'].includes(e.effect)), follows = events.find(e => e.effect === 'swap' && e.follows)?.follows ?? '', runs = follows ? follows.split(' ') : [week?.week, dow];
     const why = off ? off.title : dow === 'Sat' || dow === 'Sun' ? 'Weekend' : !week ? 'Outside the school terms' : !timetable ? 'No timetable for this date' : '';
-    return { date: d, dow, term: week?.term, week_no: week?.week_no, week: week?.week, timetable, events, school: !why, why, home: events.find(e => e.effect === 'hbl'), changed: events.filter(e => ['closed', 'swap'].includes(e.effect)) };
+    return { date: d, dow, term: week?.term, week_no: week?.week_no, week: week?.week, timetable, events, follows, runs, school: !why, why, home: events.find(e => e.effect === 'hbl'), changed: events.filter(e => ['closed', 'swap'].includes(e.effect)) };
   };
+  /** Is this date for this person? A department's own dates go to that department, and the School Management Committee's to those who sit in it. Leaders see all. all: the Calendar page, where SMC dates show to everyone. */
+  db.dateFor = (id, all) => { const s = staff.get(id), lead = s?.type === 'leader', smc = all || lead || HEADS.test(s?.post ?? '') || T.staff.some(x => x.ip_id === id && x.staff_id !== id); return e => (!e.department || lead || e.department === s?.department) && (smc || dateKind(e) !== 'smc'); };
   /* Every lesson on a date */
   db.lessons = d => {
     if (cache.has(d)) return cache.get(d);
-    const i = db.day(d), rows = i.school ? T.lessons.filter(l => l.timetable_id === i.timetable && l.week === i.week && l.day === i.dow) : [], x = { rows, staff: by(rows, 'staff_id'), group: by(rows.filter(l => l.group_id), 'group_id'), school: [...by(rows.filter(l => l.kind === 'school'), 'title').values()].map(v => v[0]) };
+    const i = db.day(d), rows = i.school ? T.lessons.filter(l => l.timetable_id === i.timetable && l.week === i.runs[0] && l.day === i.runs[1]) : [], x = { rows, staff: by(rows, 'staff_id'), group: by(rows.filter(l => l.group_id), 'group_id'), school: [...by(rows.filter(l => l.kind === 'school'), 'title').values()].map(v => v[0]) };
     cache.set(d, x); return x;
   };
 
@@ -59,18 +64,22 @@ export function open(tables) {
 
   /* The subject combination says what a student takes. The group list says with whom. Until there is a group list, name every group it could be. */
   // A subject on its own (Geography) goes to its own group; as part of a combined subject (Humanities with Geography) it goes to the shared block, where the cohort has one.
-  const alone = new Set(), block = new Set();
-  for (const g of T.groups) for (const c of list(g.cohorts)) for (const x of list(g.subjects)) (g.subjects.includes(';') ? block : alone).add(c + x);
-  const fits = (entry, g, c) => { const want = list(entry), has = list(g.subjects); return want.some(x => has.includes(x) && (want.length === 1 ? has.length === 1 || !alone.has(c + x) : has.length > 1 || !block.has(c + x))); };
+  // Only the groups of the timetable in use on that day count. Those of an older timetable stay in the table for past days.
+  const byTerm = new Map(), groupsNow = d => {
+    const t = (T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to)) ?? T.timetables.find(x => x.valid_from > d) ?? T.timetables.at(-1))?.timetable_id; if (byTerm.has(t)) return byTerm.get(t);
+    const used = new Set(T.lessons.filter(l => l.timetable_id === t).map(l => l.group_id)), rows = T.groups.filter(g => used.has(g.group_id)), out = { rows: rows.length ? rows : T.groups, alone: new Set(), block: new Set() };
+    for (const g of out.rows) for (const c of list(g.cohorts)) for (const x of list(g.subjects)) (g.subjects.includes(';') ? out.block : out.alone).add(c + x); byTerm.set(t, out); return out;
+  };
+  const fits = (entry, g, c, { alone, block }) => { const want = list(entry), has = list(g.subjects); return want.some(x => has.includes(x) && (want.length === 1 ? has.length === 1 || !alone.has(c + x) : has.length > 1 || !block.has(c + x))); };
   const level = (g, lv) => !g.g_level || !lv || list(g.g_level).includes(lv);
   const placed = new Map();
   db.groupsOf = (id, d) => {
-    const s = students.get(id), k = id + d; if (placed.has(k)) return placed.get(k);
-    const known = (memberOf.get(id) ?? []).filter(inUse(d)).map(m => groups.get(m.group_id)).filter(Boolean), mine = (takes.get(id) ?? []).filter(inUse(d)), cohort = s.class_id.slice(0, 2);
-    const entry = g => mine.find(t => fits(t.subjects, g, cohort)) ?? mine.find(t => list(t.subjects).some(c => list(g.subjects).includes(c)));
+    const s = students.get(id), k = id + d, now = groupsNow(d); if (placed.has(k)) return placed.get(k);
+    const known = (memberOf.get(id) ?? []).filter(inUse(d)).map(m => groups.get(m.group_id)).filter(g => g && now.rows.includes(g)), mine = (takes.get(id) ?? []).filter(inUse(d)), cohort = s.class_id.slice(0, 2);
+    const entry = g => mine.find(t => fits(t.subjects, g, cohort, now)) ?? mine.find(t => list(t.subjects).some(c => list(g.subjects).includes(c)));
     const out = known.map(g => ({ g, takes: entry(g), sure: true }));
-    for (const t of mine) if (!known.some(g => fits(t.subjects, g, cohort))) {
-      const could = T.groups.filter(g => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(cohort)) && fits(t.subjects, g, cohort) && level(g, t.g_level));
+    for (const t of mine) if (!known.some(g => fits(t.subjects, g, cohort, now))) {
+      const could = now.rows.filter(g => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(cohort)) && fits(t.subjects, g, cohort, now) && level(g, t.g_level));
       // certain only when no other group in the whole timetable would do
       for (const g of could) out.push({ g, takes: t, sure: could.filter(x => x.subjects === g.subjects).length === 1 });
     }
@@ -155,17 +164,19 @@ export function open(tables) {
   db.classList = (c, d) => T.students.filter(s => s.class_id === c && present('students', d)(s)).sort((a, b) => a.index_no - b.index_no || a.student_id.localeCompare(b.student_id));
   db.formClass = id => T.classes.find(c => c.ft1_id === id || c.ft2_id === id)?.class_id;
   /** What the staff list says a person is. Nobody chooses a role: it comes with the name, and the name comes from the sign in.
-      head: an IP Head. exam: may run Exam Admin, which leaders may too. */
+      head: an IP Head. master: gives admin roles, which the Principal always may. data: keeps the lists. exam: runs Exam Admin. relief: arranges cover. Leaders may do the last three as well. */
+  db.left = id => { const x = staff.get(id) ?? students.get(id); return !!x?.active_to && x.active_to < db.today; };
+  db.formTeachers = c => [classes.get(c)?.ft1_id, classes.get(c)?.ft2_id].filter(id => id && staff.has(id) && !db.left(id));
   db.roleOf = id => {
-    const s = staff.get(id), here = x => !x.active_to, team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', duties = list(s?.duties ?? '');
-    const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, duties.includes('exam') && 'Exam Admin', duties.includes('relief') && 'Teacher Relief'].filter(Boolean);
-    return { person: !!s, leader, office: s?.type === 'office', head, form, exam: leader || duties.includes('exam'), relief: leader || duties.includes('relief'), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
+    const s = staff.get(id), here = x => !db.left(x.staff_id), team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', office = s?.type === 'office', duties = list(s?.duties ?? ''), principal = leader && /^principal$/i.test((s.post ?? '').trim()), master = principal || duties.includes('master');
+    const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, master && 'Master Admin', !master && duties.includes('data') && 'Data Admin', !master && duties.includes('exam') && 'Exam Admin', !master && duties.includes('relief') && 'Relief Admin'].filter(Boolean);
+    return { person: !!s, leader, office, head, form, principal, master, data: leader || office || master || duties.includes('data'), exam: leader || master || duties.includes('exam'), relief: leader || master || duties.includes('relief'), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
   };
   /** What a person does besides teaching: committees, CCA, emergency team, school events, programmes. */
   const roles = by(T.roles, 'staff_id'); db.rolesOf = id => roles.get(id) ?? [];
   const RANK = ['IC', '2IC', '3IC', 'Member'];
   /** Every team of one kind, or of all: { kind, team, area, people: [{ staff_id, role, area }] }, those in charge first. */
-  db.teams = kind => { const m = new Map(); for (const r of T.roles) if ((!kind || r.kind === kind) && staff.has(r.staff_id) && !staff.get(r.staff_id).active_to) { const k = r.kind + '|' + r.team; if (!m.has(k)) m.set(k, { kind: r.kind, team: r.team, area: r.kind === 'emergency' ? r.area : '', people: [] }); m.get(k).people.push({ staff_id: r.staff_id, role: r.role, area: r.kind === 'emergency' ? '' : r.area }); } for (const x of m.values()) x.people.sort((a, b) => RANK.indexOf(a.role) - RANK.indexOf(b.role) || staff.get(a.staff_id).name.localeCompare(staff.get(b.staff_id).name)); return [...m.values()].sort((a, b) => a.team.localeCompare(b.team)); };
+  db.teams = kind => { const m = new Map(); for (const r of T.roles) if ((!kind || r.kind === kind) && staff.has(r.staff_id) && !db.left(r.staff_id)) { const k = r.kind + '|' + r.team; if (!m.has(k)) m.set(k, { kind: r.kind, team: r.team, area: r.kind === 'emergency' ? r.area : '', people: [] }); m.get(k).people.push({ staff_id: r.staff_id, role: r.role, area: r.kind === 'emergency' ? '' : r.area }); } for (const x of m.values()) x.people.sort((a, b) => RANK.indexOf(a.role) - RANK.indexOf(b.role) || staff.get(a.staff_id).name.localeCompare(staff.get(b.staff_id).name)); return [...m.values()].sort((a, b) => a.team.localeCompare(b.team)); };
   /** Late counts and reasons: the office, leaders, and the student's own form teachers. */
   db.mayRead = (viewer, c) => ['office', 'leader'].includes(staff.get(viewer)?.type) || [classes.get(c)?.ft1_id, classes.get(c)?.ft2_id].includes(viewer);
 
