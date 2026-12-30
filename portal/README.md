@@ -43,7 +43,7 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 - **What happens during the day has a store of its own** (`day` in `makeDesk`). A busy morning then never rewrites the loaded lists or their undo copy. Without a second store everything works, with more waiting. `LIVE` in `live/rules.js` names the tables.
 - Each open page asks once a minute if something changed, and every 15 seconds during a headcount.
 - **Relief.** Arranged by HODs, Relief Admins and leaders. A teacher, or one of them, enters the absence; no reason is kept. The order: same subject, same department, then the lightest day with the fewest reliefs this term. Anyone over 210 minutes comes last. The relief teacher is told; there is nothing to accept. Everyone sees a relief once that person is told.
-- **Late and Early.** Recorded by the General Office, Movement Admins and leaders. Leaving early needs the name of who approved it, and "Seen Out" at the gate. The form teachers of the class are told in one Teams message.
+- **Late and Early.** Recorded by the General Office, Movement Admins and leaders. Leaving early needs the name of who approved it, and "Seen Out" at the gate. The form teachers of the class are told in one Teams message, with the reason.
 - **Emergency.** Started by leaders, Master Admins, and the ICs and 2ICs of the emergency teams. Any teacher can count any class. Everyone is here until somebody taps Missing or Absent. Staff tap I Am Safe. With no connection a count waits on the phone and goes by itself later. Class lists can be printed first. After it ends, the names are only for leaders and those ICs.
 - **Teams.** `teams()` in `live/words.js` makes a link that opens a chat with the message written, to `staff.email`, the school address. A person presses send. Nothing leaves the app by itself.
 - Nobody loads daily absences yet, so absent students are tapped during the count. Visitors are not in the app. No assembly point, lockdown step or real assignment belongs on GitHub.
@@ -69,7 +69,7 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 | Cannot work | Anything many people write to at once: Student Movement, relief, event approval, Emergency Ops. Show these with made up data only | |
 | Who may read what | A rule on the page only. No real protection | The server must hold it back |
 
-Only the `source` and the `ai` change between the two (`config.js`).
+Only the `source` and the `ai` change between the two (`start.js` and `start.shared.js`).
 
 ### What Spaceship's own guide says (read on 29 December 2026)
 - Data up to Restricted / Sensitive Normal is allowed, but none of it may go to outside services: https://spaceship.guides.gov.sg/introduction/what-data-can-spaceship-handle
@@ -78,9 +78,10 @@ Only the `source` and the `ai` change between the two (`config.js`).
 - It gives no direct access to the environment variables of a published app, so ask Spaceship how the two server settings below reach it.
 - It is for prototypes. For a production app, talk to the team first. Code can be exported. **Bringing existing code in is not described**: https://spaceship.guides.gov.sg/frequently-asked-questions/faqs
 - Each app is sealed off from the others, so everything that shares data must be one app: https://spaceship.guides.gov.sg/introduction/is-spaceship-secure
-- An app may call an AI model as an outside service, but the guide does not say that Spaceship has a model of its own for an app to call. Ask the team (support@spaceship.gov.sg). Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
+- An app may call an AI model as an outside service, and its starter has one, `LLMClient`; see below. Gemini on a teacher's own key is an outside service, so no Restricted data may be sent to it. See Quick Ask for how that is kept.
 
 ### What we found by building there (December 2026)
+- It has an AI model for apps after all: `LLMClient` in its starter, with GPT and Claude models and no key to set. Where it runs is not known. Its guide does not say how a published app keeps a secret, or which outside addresses it may call: ask support.
 - Its chat takes no files, but it can read public links. It copies tested files well, so give it files and not descriptions.
 - Sign in is an email address ending in .gov.sg and a one time code. The app is told the email address and nothing else.
 - The Preview runs under a longer address, behind another server. Addresses that start at the root of the site fail there, and so may a check that compares the page's address with the server's own name.

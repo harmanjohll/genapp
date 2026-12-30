@@ -175,7 +175,7 @@ From Outlook: .csv, .ics, or an Excel list with a subject and a start date. **Ev
 
 **Relief.** HODs, Relief Admins and leaders arrange it. A teacher may enter their own absence. No reason is asked or kept. Suggest a person who is free for the whole lesson, in this order: teaches the same subject; same department; lightest day plus fewest reliefs this term. A person with over 210 minutes that day comes last. The relief teacher is told and has nothing to accept. Everyone sees a relief once that person has been told; before that, only those who arrange it and the teacher who is away.
 
-**Late and early.** The General Office, Movement Admins and leaders record it, once a day for each student. Leaving early needs the name of who approved it. A mistake is cancelled, never deleted. The message to the form teachers leaves out the reason.
+**Late and early.** The General Office, Movement Admins and leaders record it, once a day for each student. Leaving early needs the name of who approved it. A mistake is cancelled, never deleted. The message to the form teachers gives the reason. A typed reason must not hold medical details, and the page says so.
 
 **Headcount.** Leaders, Master Admins, and ICs and 2ICs of the emergency teams start and end it, and say if it is a drill. Everyone is here until somebody taps Missing or Absent. A student who was seen out at the gate is not expected. Any teacher may count any class. If there is no connection, the count stays on the phone and goes later. Afterwards only leaders and those ICs may read the names.
 
@@ -266,7 +266,7 @@ Choose the smallest model that passes the test for the job. Most of the app need
 - Rooms.
 - Who approves an event.
 - What Resource Inventory and MOE Circulars must do.
-- How a Teams message is sent. It goes to the person's `@btyss.moe.edu.sg` address, which is `email` in the staff list, never to another address of theirs. It says who, class, time and late or leaving early, and leaves out the reason. Whether a published app may call a Power Automate flow is not known yet. Until then, one tap opens the chat with the message written, and a person presses send.
+- How a Teams message is sent. It goes to the person's `@btyss.moe.edu.sg` address, which is `email` in the staff list, never to another address of theirs. It says who, class, time, late or leaving early, and the reason. Whether a published app may call a Power Automate flow is not known yet. Until then, one tap opens the chat with the message written, and a person presses send.
 - Whether the app may be used daily. Spaceship says it is for prototypes. Before daily use, write to support@spaceship.gov.sg.
 
 Not built in the working version, so there is no tested example: Resource Inventory, adding and changing an event.
