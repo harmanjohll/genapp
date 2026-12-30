@@ -17,6 +17,7 @@ import { apply } from '../load.js';
 import { fits } from '../rules.js';
 import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
+import { saveRoster, classesOf } from '../roster.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
 import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, later, stands } from '../live/rules.js';
@@ -25,7 +26,7 @@ import { TABLES as PLANS, READ as PLANNED } from '../live/plan.js';
 import { PROMPT } from '../ask.js';
 
 /* Every table a signed in member of staff may read in full. A table that is in neither list is never sent */
-const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'headcounts', 'headcount_classes', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
+const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'group_checks', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'headcounts', 'headcount_classes', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
 /* The rest, row by row. p is the person, with their role */
 const SOME = {
   // who is missing or absent, and who is in which room: all staff while a headcount is running. Afterwards leaders and the ICs of the emergency teams. Who left early that day: those who record it, too
@@ -152,6 +153,9 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     return { ops, log: x.log, undo: ops.some(o => k.undo?.tables[o.table]) ? null : k.undo };
   }
 
+  /* The list of one teaching group, checked by its teacher. The rules are in roster.js, which the page uses too */
+  function group(k, p, q) { const x = saveRoster(k.db, q, { me: p.id, role: p.role, today: p.today, stamp: p.stamp }); if (x.why) no(x.why, x.status); const ops = checked(x.ops, ['group_members', 'group_checks']); linked(ops, apply(k.T, ops, S)); return { ops, log: x.log, undo: ops.some(o => k.undo?.tables[o.table]) ? null : k.undo }; }
+
   /* School Data. What one person loads, everyone uses */
   function take(k, p, all, what) {
     if (!loads(p)) no('Only leaders, the General Office and Data Admins load lists.'); const free = p.trial || p.first || p.role.leader || p.role.exam, may = Object.keys(S).filter(t => t !== 'changes' && (free || ![...BOOKING, 'settings', ...LIVE, 'student_absences'].includes(t)));
@@ -187,7 +191,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
   const DO = {
     read: null, state: null, start: null, reach: null, practice: null, ask: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
-    person: one, live,
+    person: one, live, roster: group, classes: null,
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
     undo: (k, p) => { if (!loads(p) || p.first) no('Only leaders, the General Office and Data Admins load lists.'); if (!k.undo) no('There is nothing to undo.', 409); const over = k.undo.tables.staff && onlyMaster(k.T.staff, k.undo.tables.staff, p.role); if (over) no(over); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
     clear: (k, p) => { if (!p.trial || !p.owner) no('Only the made up lists can be cleared, and only by the owner of the app.'); return { ops: whole(empty()), log: [], undo: null }; },
@@ -216,6 +220,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
       }
       if (q.do === 'reach') { const k = await current(), p = whois(k, email, q); if (!state(k, p).reach) no('Only a Master Admin checks the connections.'); return { status: 200, body: { state: state(k, p), reached: await reach() } }; }
       if (q.do === 'ask') { const k = await current(), p = whois(k, email, q); return { status: 200, body: { state: state(k, p), reply: await think(k, p, q) } }; }
+      if (q.do === 'classes') { const k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.'); return { status: 200, body: { state: state(k, p), classes: classesOf(k.db, p.id, p.today) } }; }
       if (q.do === 'practice') return await rehearse(email, q);
       const inside = ['read', 'state', 'live'].includes(q.do);
       for (let tries = 0; ; tries++) {

@@ -26,6 +26,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | What must I do today? | Home shows your lessons and a short list. Tap Play and it runs like a short film. Pause any time |
 | What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
+| Who is in my class? | People, My Class Lists. Check each list once. Everyone then uses it, and CoCher can read yours |
 | Who is free now? | People shows the names |
 | Who is in which team? Who reports to whom? | Teams and Org Chart |
 | When can we hold this test? | Exam Admin suggests a slot, and stops a bad one |
@@ -112,8 +113,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 ## Not done yet
 
-- CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
-- Next for Spaceship: planning and approving events.
+- CoCher gets a card that opens this app, and a teacher's own class lists. One app, one set of lists.
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
 - Wrong tap: Undo, within 10 minutes.

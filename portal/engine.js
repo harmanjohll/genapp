@@ -69,21 +69,28 @@ export function open(tables) {
   // Only the groups of the timetable in use on that day count. Those of an older timetable stay in the table for past days.
   const byTerm = new Map(), groupsNow = d => {
     const t = (T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to)) ?? T.timetables.find(x => x.valid_from > d) ?? T.timetables.at(-1))?.timetable_id; if (byTerm.has(t)) return byTerm.get(t);
-    const used = new Set(T.lessons.filter(l => l.timetable_id === t).map(l => l.group_id)), rows = T.groups.filter(g => used.has(g.group_id)), out = { rows: rows.length ? rows : T.groups, alone: new Set(), block: new Set() };
+    const used = new Set(T.lessons.filter(l => l.timetable_id === t).map(l => l.group_id)), rows = T.groups.filter(g => used.has(g.group_id)), out = { rows: rows.length ? rows : T.groups, alone: new Set(), block: new Set(), meets: by(T.lessons.filter(l => l.timetable_id === t && l.group_id), 'group_id') };
     for (const g of out.rows) for (const c of list(g.cohorts)) for (const x of list(g.subjects)) (g.subjects.includes(';') ? out.block : out.alone).add(c + x); byTerm.set(t, out); return out;
   };
   const fits = (entry, g, c, { alone, block }) => { const want = list(entry), has = list(g.subjects); return want.some(x => has.includes(x) && (want.length === 1 ? has.length === 1 || !alone.has(c + x) : has.length > 1 || !block.has(c + x))); };
   const level = (g, lv) => !g.g_level || !lv || list(g.g_level).includes(lv);
+  const could = (s, t, g, now) => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(s.class_id.slice(0, 2))) && fits(t.subjects, g, s.class_id.slice(0, 2), now) && level(g, t.g_level);
+  db.groupsNow = groupsNow;
+  /** Do two groups have a lesson at the same time? Then nobody can be in both. */
+  db.meetTogether = (a, b, d) => { const { meets } = groupsNow(d); return (meets.get(a) ?? []).some(x => (meets.get(b) ?? []).some(y => x.week === y.week && x.day === y.day && x.start < y.end && y.start < x.end)); };
+  /** Could this student sit in this group? By class and by the subjects they take. A student whose subjects are not known yet could. */
+  db.couldSit = (id, g, d) => { const s = students.get(id), mine = (takes.get(id) ?? []).filter(inUse(d)), now = groupsNow(d); return mine.length ? mine.some(t => could(s, t, g, now)) : g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(s.class_id.slice(0, 2)); };
   const placed = new Map();
   db.groupsOf = (id, d) => {
     const s = students.get(id), k = id + d, now = groupsNow(d); if (placed.has(k)) return placed.get(k);
     const known = (memberOf.get(id) ?? []).filter(inUse(d)).map(m => groups.get(m.group_id)).filter(g => g && now.rows.includes(g)), mine = (takes.get(id) ?? []).filter(inUse(d)), cohort = s.class_id.slice(0, 2);
     const entry = g => mine.find(t => fits(t.subjects, g, cohort, now)) ?? mine.find(t => list(t.subjects).some(c => list(g.subjects).includes(c)));
     const out = known.map(g => ({ g, takes: entry(g), sure: true }));
-    for (const t of mine) if (!known.some(g => fits(t.subjects, g, cohort, now))) {
-      const could = now.rows.filter(g => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(cohort)) && fits(t.subjects, g, cohort, now) && level(g, t.g_level));
+    for (const t of mine) {
+      // A group whose list is known, without this student in it, is out. One subject can have two teachers, each with a group of their own: the second still counts until its list is known, unless it meets at the same time as the first
+      const has = known.filter(g => fits(t.subjects, g, cohort, now)), all = now.rows.filter(g => !known.includes(g) && could(s, t, g, now)), open = all.filter(g => !roll.has(g.group_id) && !has.some(k => db.meetTogether(k.group_id, g.group_id, d))), may = has.length || open.length ? open : all;
       // certain only when no other group in the whole timetable would do
-      for (const g of could) out.push({ g, takes: t, sure: could.filter(x => x.subjects === g.subjects).length === 1 });
+      for (const g of may) out.push({ g, takes: t, sure: !has.length && may.filter(x => x.subjects === g.subjects).length === 1 });
     }
     placed.set(k, out); return out;
   };

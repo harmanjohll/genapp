@@ -45,7 +45,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 - Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
 - A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
 - What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
-- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher only links to this app.**
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher links to this app, and may read one thing: a teacher's own class lists, through `server/cocher.js`.** It never writes here.
 - Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
 - Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
 
@@ -266,7 +266,7 @@ Choose the smallest model that passes the test for the job. Most of the app need
 ## 11. Not decided, or not known
 
 - What the sign in returns, and whether every teacher can open a Spaceship app.
-- Which students are in which teaching group. Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher.
+- Which students are in which teaching group, until each teacher has checked their lists (People, My Class Lists). Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher.
 - Rooms.
 - The limits for low, medium and high risk. The app uses up to 4, up to 9, and above; compare them with the school's own RAMS form.
 - What Resource Inventory and MOE Circulars must do.

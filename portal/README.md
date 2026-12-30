@@ -76,7 +76,9 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 
 ## Where it is going
 - **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. `write({ tables, ops })` saves a booking and `person({ tables, ops, was })` a change to one person. Set `shared: true` on Spaceship: the server then decides who may load and change. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
-- **One app on Spaceship. CoCher gets a button that opens it, and nothing else** (decided 29 December 2026). Two copies would mean two sets of lists. The button waits for the published address, and for a yes from Harman to change the pedagogies repository.
+- **One app on Spaceship. CoCher gets a card that opens it, and a teacher's own class lists** (decided 29 and 30 December 2026). Two copies would mean two sets of lists. Harman makes the change through CoCher's own Spaceship chat, with `spaceship/cocher/COCHER.md`. The pedagogies repository is not changed.
+- **My Class Lists** (`#/lists`). The timetable names a teaching group and its teacher, but not its students. So the teacher checks each list once: the app shows who could be in the group, and the teacher ticks or pastes the names. A check is kept in `group_checks`, the students in `group_members`, and every page uses them at once. A list nobody has checked gives way to a checked one; nobody can sit in two places at the same time.
+- **What CoCher may read:** `GET /api/classes`, in `server/cocher.js`. The teacher's own browser asks, with the sign in they already have here. The desk sends the groups they teach whose list is checked, and their form class. It answers one address only, and does not exist until `COCHER_ORIGIN` is set. No shared password, no database link, nothing written from CoCher.
 - The app can still be placed inside another page, as below. That is kept working, because the tests use it.
 - `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
 - Its colours and fonts are the `--a-` values at the top of `app.css`. Inside CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
@@ -128,11 +130,13 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | --- | --- |
 | `HowThisWorks.md` | For anyone: what this is, what went wrong and how it was fixed, in short words |
 | `server/desk.js` | The lock for a place with a sign in, such as Spaceship: who may read and who may change what. It runs on the server, on the same rules as the pages |
+| `server/cocher.js` | The one address that CoCher may read: a teacher's own class lists |
 | `server/reach.js` | Connection Check, for Master Admins: can this server reach Microsoft? It sends nothing. Shown only where `reach` is given to `makeDesk` |
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
+| `roster.js`, `mylists.js` | My Class Lists: the rules, which the server uses too, and the page |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
-| `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
+| `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `cocher/` holds what CoCher needs: `COCHER.md` says what Spaceship should do in CoCher's own chat, with two small files that go into CoCher. `tools/cocher.cjs` makes those changes on a copy of Co-Cher 3 and tests both apps together. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
 | `live/` | Daily Ops and Events: `rules.js` and `plan.js` (used by the server too), the pages, and the words they share |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |

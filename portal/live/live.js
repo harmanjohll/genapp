@@ -1,4 +1,4 @@
-/* Daily Ops: relief, late coming and early leaving, headcounts, and the table top exercise. Events use the same frame.
+/* Daily Ops: relief, late coming and early leaving, headcounts, and the table top exercise. Events and My Class Lists use the same frame.
    Each page draws for the person the app already knows, on the app's own tables, and saves through h.live(action, details). What may be done is decided in rules.js.
    h is what the app hands over: db, me, role, today, stamp, words and dates, live, draw, dialog, toast. */
 import * as relief from './relief.js';
@@ -7,10 +7,11 @@ import * as emergency from './emergency.js';
 import * as practice from './practice.js';
 import * as ttx from './ttx.js';
 import * as events from './events.js';
+import * as lists from '../mylists.js';
 import { btn } from './words.js';
 
-const PAGES = { relief, movement, emergency, practice, ttx, events };
-const ALONE = ['practice', 'ttx']; // pages with a heading of their own
+const PAGES = { relief, movement, emergency, practice, ttx, events, lists };
+const ALONE = ['practice', 'ttx', 'lists']; // pages with a heading of their own
 export const names = Object.keys(PAGES);
 let busy = false, said = '', at = '', done = '';
 /* The last change of this person, which they can take back for some minutes. The words are the ones they just read, or these */

@@ -427,7 +427,35 @@
     }
    ]
   },
-  "timetables": {
+  "group_checks": {
+   "what": "One row for each teaching group whose teacher has said that its list of students is right",
+   "key": [
+    "group_id"
+   ],
+   "source": "app",
+   "change": "When a teacher checks a list",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "group_id",
+     "type": "text",
+     "need": true,
+     "link": "groups.group_id"
+    },
+    {
+     "name": "checked_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "checked_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+   "timetables": {
    "what": "One row for each version of the timetable, with the dates it applies",
    "key": [
     "timetable_id"

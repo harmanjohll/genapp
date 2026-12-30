@@ -87,7 +87,7 @@ THE ONE RULE ABOUT STRUCTURE
 - Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
 - A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
 - What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
-- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher only links to this app.**
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher links to this app, and may read one thing: a teacher's own class lists, through `server/cocher.js`.** It never writes here.
 - Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
 - Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
 
@@ -138,6 +138,8 @@ groups: One row for each teaching group: the students who sit together for a sub
   group_id* (text, KEY); school_code (text); subjects* (codes, links to subjects.subject_code); g_level (one of G1, G2, G3, G3;G2); cohorts* (cohorts); class_id (class, links to classes.class_id)
 group_members: Which students are in which teaching group. This gives each student a timetable. Read by all staff.
   group_id* (text, KEY, links to groups.group_id); student_id* (id, KEY, links to students.student_id); active_from (date); active_to (date)
+group_checks: One row for each teaching group whose teacher has said that its list of students is right. Read by all staff.
+  group_id* (text, KEY, links to groups.group_id); checked_by* (id, links to staff.staff_id); checked_at* (date and time)
 timetables: One row for each version of the timetable, with the dates it applies. Read by all staff.
   timetable_id* (text, KEY); name* (text); valid_from* (date); valid_to (date)
 lessons: One row for each lesson of each teacher. Read by all staff.

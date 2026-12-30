@@ -14,6 +14,8 @@ import * as daily from './live/live.js';
 import * as ahead from './ahead.js';
 import { act as decide, LIVE, CHANGED, undoable, reverse, later, stands } from './live/rules.js';
 import { TABLES as PLANS } from './live/plan.js';
+import { saveRoster, progress } from './roster.js';
+import { heading } from './mylists.js';
 
 let C, host, main, box, db, first, held = {}, ui = {};
 const $ = q => host.querySelector(q);
@@ -193,7 +195,7 @@ const TABS = { 'Daily Ops': [['relief', 'Relief'], ['movement', 'Late and Early'
 const tabRow = (name, set, on) => `<h1>${name}</h1><nav class="tabs" aria-label="${name}">${set.map(([k, n, url]) => `<a href="${url ?? to(k)}"${k === on ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
 const tabs = (page, id) => { const [name, set] = page === 'events' && id || daily.counting(hall(), page, id) ? [] : Object.entries(TABS).find(([, t]) => t.some(x => x[0] === page)) ?? []; return set ? tabRow(name, set, page) : ''; };
 /* The bar on every page, so that any part is one tap from any other. here: the pages that belong to each part */
-const PARTS = [['', 'Home', 'home', ['home', 'today', 'play', 'find']], ['daily', 'Daily', 'daily', ['relief', 'movement', 'emergency', 'practice', 'ttx']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff', 'edit']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
+const PARTS = [['', 'Home', 'home', ['home', 'today', 'play', 'find']], ['daily', 'Daily', 'daily', ['relief', 'movement', 'emergency', 'practice', 'ttx']], ['people', 'People', 'people', ['students', 'teachers', 'teams', 'free', 'org', 'student', 'class', 'staff', 'edit', 'lists']], ['dates', 'Calendar', 'dates', ['dates', 'events']], ['exam', 'Exams', 'exam', ['exam']], ['links', 'Forms', 'links', ['links']]];
 const bar = page => PARTS.map(([id, name, icon, here]) => `<a href="${id ? to(id) : top()}"${here.includes(page) ? ' aria-current="page"' : ''}>${ICON[icon]}<span>${name}</span></a>`).join('');
 /* What a module is given: the person, the data, the page and a way to save. Every module reads and writes the same tables */
 const forModule = () => ({ db, me: me(), today: truly()[0], stamp: truly().join('T'), loads: loadHere(), can: !!C.source.write, esc, short, dd, to, dialog: $('dialog.box'), toast: $('.toast'),
@@ -210,6 +212,11 @@ const hall = () => ({ db, me: me(), role: role(), today: onDay()[0], stamp: onDa
   rehearse: async (what, date, words) => { try { await C.source.rehearse(what, date); if (what !== 'reset') await C.source.join(what === 'open'); await everything(); tell(words); } catch (e) { tell(e.say ?? 'That did not work. Please try again.'); } render(); }, esc, short, dd, ap, many, to, L, grid, what, unsure, dialog: $('dialog.box'), tell,
   draw: () => { if (daily.names.includes(route()[0])) render(); else alarm(); }, go: (page, id) => { history.pushState(null, '', to(page, ...(id ? [id] : []))); render(true); }, focus: q => main.querySelector(q)?.focus(),
   live: async (name, q) => {
+    if (name === 'roster') { // the list of a teaching group is one of the school's lists, not a record of the day
+      const two = ['group_members', 'group_checks'], again = async rows => { rows.forEach((r, i) => { db.T[two[i]] = r; }); db = open({ ...db.T }); ready.set(C.source, db); held = await C.source.state?.() ?? {}; };
+      if (C.source.shared) return C.source.roster(q).finally(async () => again(await Promise.all(two.map(t => C.source.read(t))))); if (!C.source.write) throw Object.assign(new Error(name), { say: 'Nothing can be saved here.' });
+      const x = saveRoster(db, q, { me: me()?.staff_id, role: role(), today: onDay()[0], stamp: onDay().join('T') }); if (x.why) throw Object.assign(new Error(x.why), { say: x.why }); const tables = apply({ ...db.T }, x.ops, await lists.structure()); await C.source.person({ tables, ops: x.ops }); return again(two.map(t => tables[t]));
+    }
     if (C.source.shared) return C.source.live({ act: name, q }).catch(async e => { if (e.status === 409) await fresh().catch(() => {}); throw e; }).then(fresh);
     if (!C.source.write) throw Object.assign(new Error(name), { say: 'Nothing can be saved here.', status: 400 }); const S = await lists.structure(); if (name === 'undo' && !(last1 && stands(db.T, last1.ops, S))) { last1 = null; throw Object.assign(new Error(name), { say: CHANGED, status: 409 }); }
     const x = name === 'undo' ? { ops: later(db.T, last1.back) } : decide(name, q, { db, me: me()?.staff_id, role: role(), stamp: onDay().join('T') }); if (x.why) throw Object.assign(new Error(x.why), { say: x.why, status: x.status });
@@ -359,6 +366,8 @@ const roleList = id => { const all = db.rolesOf(id); return `<dl class="roles">$
 const rolesBox = (id, title = 'Roles') => db.rolesOf(id).length ? `<section><h2>${title}</h2>${roleList(id)}</section>` : '';
 
 /* Pages */
+/* A teacher's own groups, and how many lists are still to be checked */
+const myLists = h => { const { all, left } = progress(db, me()?.staff_id, clock()[0]), a = `<a href="${to('lists')}">${left.length ? `Check your class lists: ${left.length} of ${all.length} to do` : 'Your class lists are checked'}</a>`; return !all.length || h && !left.length ? '' : h ? `<section><h2>${h}</h2><p>${a}</p></section>` : `<p class="my-lists">${a}</p>`; };
 const pages = {
   me() {
     const m = me(); if (!mayChoose()) return ['Who Are You?', `<h1>${m ? `You are ${esc(m.name)}` : 'Who Are You?'}</h1><p class="sub">${signed() ? 'Your sign in says so.' : db.T.staff.length && C.test ? `These are made up people. ${loadHere() ? `<a href="${to('data')}">Load your own lists</a> to use real names.` : ''}` : C.source.shared ? 'Your sign in is not in the staff list. Ask the General Office to add it.' : `The staff list is not loaded yet. <a href="${to('data')}">Load it</a> first.`}</p>`];
@@ -388,7 +397,7 @@ const pages = {
   },
   students() {
     const [d] = clock(), all = [...db.classes.keys()].sort(), n = c => db.classList(c, d).length;
-    return ['Find a Student', `<p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? editBtn('student', 'new') : ''}${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
+    return ['Find a Student', `${myLists()}<p class="sub">Type a name or a class and index number, such as 2A1 5, in the box above. Or choose a class.</p>${all.length ? editBtn('student', 'new') : ''}${all.length ? '' : `<p class="warn">No student list is loaded yet.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}</p>`}${[...new Set(all.map(c => c[0]))].map(y => `<section class="gap-s"><h2>Sec ${y}</h2><ul class="classes">${all.filter(c => c[0] === y).map(c => `<li><a href="${to('class', c)}"><b>${esc(c)}</b><span class="mute">${many(n(c), 'student')}</span></a></li>`).join('')}</ul></section>`).join('')}`];
   },
   dates(id, kind = '') {
     const [d] = clock(), days = [...db.T.events.map(e => e.start_date), ...db.T.weeks.map(w => w.week_start)].sort(), last = days.at(-1) ?? d, y = d.slice(0, 4), months = []; for (let m = y + (days[0]?.startsWith(y) && +days[0].slice(5, 7) > 1 && days[0] <= d ? days[0].slice(4, 7) : '-01'); m <= (last > y + '-12' ? last.slice(0, 7) : y + '-12') && months.length < 26; m = addDays(m + '-28', 5).slice(0, 7)) months.push(m);
@@ -412,7 +421,7 @@ const pages = {
     <div class="cols"><div>${own ? panel(db.whereStaff(m.staff_id, d, t), 'staff', t) : day.school ? '' : panel({ state: 'off', why: day.why }, 'staff', t)}
     ${todo.length ? `<section><h2>To Do: ${todo.filter(x => !done.has(x.key)).length}</h2>${hive(todo, done)}<ul class="list todo">${todo.map(task).join('')}</ul></section>` : ''}
     ${dayBlock('Day by Day', x => own ? db.staffDay(m.staff_id, x) : [], own ? 'staff' : '', '', also)}${lead ? school(d, t) : ''}</div>
-    <div>${c ? myClass(c, d, t) : ''}${coming(d, b.ahead.filter(is))}${ongoing.length ? `<section><h2>All Week</h2><ul class="list">${ongoing.map(i => `<li>${said(i)}</li>`).join('')}</ul></section>` : ''}${early.length ? `<details class="over"><summary>Earlier This Week</summary>${early.map(([x, rows]) => `<section><h2>${dd(x.date)}</h2><ul class="list day">${rows.join('')}</ul></section>`).join('')}</details>` : ''}
+    <div>${c ? myClass(c, d, t) : ''}${myLists('Your Class Lists')}${coming(d, b.ahead.filter(is))}${ongoing.length ? `<section><h2>All Week</h2><ul class="list">${ongoing.map(i => `<li>${said(i)}</li>`).join('')}</ul></section>` : ''}${early.length ? `<details class="over"><summary>Earlier This Week</summary>${early.map(([x, rows]) => `<section><h2>${dd(x.date)}</h2><ul class="list day">${rows.join('')}</ul></section>`).join('')}</details>` : ''}
     ${b.comic.length ? `<section class="still"><h2>A Lighter Note</h2>${comic(b.comic, 9, esc)}</section>` : ''}${m ? rolesBox(m.staff_id, 'Your Roles') : ''}<p class="mute">${b.loaded ? `The staff brief is for staff only. Please do not share it outside school.${lead ? ' You see every level.' : ''}` : `This week's staff brief is not loaded.${loadHere() ? ` <a href="${to('data')}">Load it</a>` : ''}`}</p></div></div>`];
   },
   student(id) {
@@ -464,6 +473,7 @@ const pages = {
     return ['Teams', `<div class="pick-row"><label>Show<select data-go="teams">${kinds.map(k => `<option value="${k}"${k === on ? ' selected' : ''}>${ROLE[k][1]}</option>`).join('')}</select></label></div>${areas.map(a => `${a ? `<h2 class="gap-s">${esc(long(a))}</h2>` : areas.length > 1 ? '<h2 class="gap-s">Other Groups</h2>' : ''}<div class="teams">${set.filter(x => x.area === a).sort((p, q) => (q.team === long(a)) - (p.team === long(a))).map(box).join('')}</div>`).join('')}`];
   },
   relief: id => ['Relief', daily.view(hall(), 'relief', id)], movement: id => ['Late and Early', daily.view(hall(), 'movement', id)], emergency: id => ['Emergency', daily.view(hall(), 'emergency', id)], practice: () => ['Practice', daily.view(hall(), 'practice')], ttx: id => ['Table Top Exercise', daily.view(hall(), 'ttx', id)],
+  lists: id => [heading(hall(), id), `${id ? '' : '<h1>My Class Lists</h1>'}${daily.view(hall(), 'lists', id)}`],
   exam(part) { const h = forModule(), [on, html] = exam.view(h, part); return ['Exam Admin', tabRow('Exam Admin', exam.tabs(h).map(([k, n]) => [k, n, to('exam', k)]), on) + html]; },
   org() {
     const c = db.chart(clock()[0]), names = a => and(a.map(s => teacher(s.staff_id)));
@@ -498,8 +508,8 @@ const route = () => {
   const page = Object.hasOwn(ALSO, said) ? ALSO[said]() : said; return [Object.hasOwn(pages, page) && page !== 'lost' ? page : 'home', rest[0] ?? '', rest[1]];
 };
 /* The way up, on a page inside another. Everything else is one tap away on the bar */
-const UP = { practice: ['daily', 'Daily Ops'], student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], admins: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'], play: ['', 'Home'], ahead: ['settings', 'Settings'] };
-const up = (page, id, on) => { const p = page === 'edit' ? id === 'date' ? ['dates', 'Calendar'] : on === 'new' ? id === 'staff' ? ['teachers', 'Teachers'] : ['people', 'People'] : [[id, on], id === 'staff' ? db.staff.get(on)?.name : db.nameOf(on)] : page === 'events' ? daily.upFrom(db, id, on) : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(...[p[0]].flat()) : top()}">${esc(p[1])}</a></nav>` : ''; };
+const UP = { practice: ['daily', 'Daily Ops'], student: ['people', 'People'], class: ['people', 'People'], staff: ['teachers', 'Teachers'], data: ['settings', 'Settings'], admins: ['settings', 'Settings'], me: ['settings', 'Settings'], today: ['', 'Home'], play: ['', 'Home'], ahead: ['settings', 'Settings'], lists: ['people', 'People'] };
+const up = (page, id, on) => { const p = page === 'edit' ? id === 'date' ? ['dates', 'Calendar'] : on === 'new' ? id === 'staff' ? ['teachers', 'Teachers'] : ['people', 'People'] : [[id, on], id === 'staff' ? db.staff.get(on)?.name : db.nameOf(on)] : page === 'events' ? daily.upFrom(db, id, on) : page === 'lists' && id ? ['lists', 'My Class Lists'] : UP[page]; return p ? `<nav class="up" aria-label="Back to"><a href="${p[0] ? to(...[p[0]].flat()) : top()}">${esc(p[1])}</a></nav>` : ''; };
 /* Signed in, but not in the staff list. The server has sent nothing about anybody */
 const closed = page => held.first && page === 'data' ? pages.data() : held.first ? ['Start Here', `<h1>Start Here</h1><p class="sub">The app is empty. Load the staff list first. Then everyone in it can sign in.</p><p><a class="btn main-btn" href="${to('data')}">Open School Data</a></p>`] : ['Not in the Staff List', `<h1>We Do Not Know You Yet</h1><p class="sub">You are signed in as ${esc(held.email)}, but this address is not in the staff list. Ask the General Office to add it.</p>`];
 function render(move) {
