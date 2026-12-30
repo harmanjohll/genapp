@@ -19,24 +19,24 @@ It builds on step 11. If step 11 is not done, stop and say so. If you have alrea
 ## A. Add these 3 files to `src/portal/`
 | File | Link | SHA-256 |
 | --- | --- | --- |
-| `feed.js` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/feed.js | `0e97306a15b01ad521cc3aa44e5e06d2dce1119f734cf71439d46cdb7079629a` |
-| `matters.js` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/matters.js | `2f77323e0a7ee4b9f000ec6da0dca5b725b37bb212b7b69da3a1eb307cc18b21` |
-| `scenes.js` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/scenes.js | `5bd377547aee609cda8b71a5233abc66935468ca19e54eaf14210ad617e06764` |
+| `feed.js` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/feed.js | `0e97306a15b01ad521cc3aa44e5e06d2dce1119f734cf71439d46cdb7079629a` |
+| `matters.js` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/matters.js | `7bb772ddb49e2ff10cb68e284ac220e0f98f073e67d83a5ea60bbe6d502dba7d` |
+| `scenes.js` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/scenes.js | `5bd377547aee609cda8b71a5233abc66935468ca19e54eaf14210ad617e06764` |
 
 ## B. Replace these 9 files in `src/portal/`
 Before you replace a file, check that the SHA-256 of your copy begins with the "before" value. If it does not, and it does not already have the "after" value, do not replace it: tell us which file.
 
 | File | SHA-256 before, first 16 | Link | SHA-256 after |
 | --- | --- | --- | --- |
-| `ahead.js` | `79cf36dc14ad4185` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/ahead.js | `38ae8ed0fdcbc0efd300f16c7fbb42d47d9abbb54dde599e13b897c3d736db0b` |
-| `app.css` | `e398d3f2efd8503e` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/app.css | `3ede74e1a3a080f8ed109c1ed2789739e0b54ccd16a3d6b50026ce1fea6c9b61` |
-| `app.js` | `929b048dd9f42a2f` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/app.js | `271f8564788cad36118df1d6bb7117b924c28d6412b812c395a2f4b0f0d34132` |
-| `brief.js` | `3b0b0655c141175c` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/brief.js | `345bcf0e6e756eadd3b5116139972ab2db28b9fc9eaff1963d634fcdeb080247` |
-| `play.js` | `95c5a0bd741e849f` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/play.js | `e9596acac0f5e3ce49d2c200eee7d8b0d46d0cddad20d7f72b4497010eb85a5e` |
-| `roster.js` | `1dd5789ede73dbee` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/roster.js | `ef449b4bc926242aa8cfa2759472a60f1d795cde8875f43e4600d58ce4c8c360` |
-| `server/cocher.js` | `7aef1f4dd08cbaeb` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/server/cocher.js | `0e04788c004dd4abe34354eae1ce7484eda8fbb1e67698877fd5541d43eb5096` |
-| `server/desk.js` | `cc536b9df2809613` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/server/desk.js | `82d110344f7c639b07bd601a2563ecb6eda21ed85a44102e146bb4a498015b80` |
-| `tools/desk.mjs` | `f64ac7ae980e3219` | https://raw.githubusercontent.com/harmanjohll/genapp/76ee011ca5434916d0c6846df70971b85f28b2e6/portal/tools/desk.mjs | `4e31ced8ad6b286238b62bd7388a2e6c613085370ce0e542d40cc68f2e17afbc` |
+| `ahead.js` | `79cf36dc14ad4185` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/ahead.js | `38ae8ed0fdcbc0efd300f16c7fbb42d47d9abbb54dde599e13b897c3d736db0b` |
+| `app.css` | `e398d3f2efd8503e` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/app.css | `3ede74e1a3a080f8ed109c1ed2789739e0b54ccd16a3d6b50026ce1fea6c9b61` |
+| `app.js` | `929b048dd9f42a2f` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/app.js | `9f8f92f61f4494551ef227b9bfebb63d6231f11b692afcb30d5664f3c1605069` |
+| `brief.js` | `3b0b0655c141175c` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/brief.js | `345bcf0e6e756eadd3b5116139972ab2db28b9fc9eaff1963d634fcdeb080247` |
+| `play.js` | `95c5a0bd741e849f` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/play.js | `e9596acac0f5e3ce49d2c200eee7d8b0d46d0cddad20d7f72b4497010eb85a5e` |
+| `roster.js` | `1dd5789ede73dbee` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/roster.js | `ef449b4bc926242aa8cfa2759472a60f1d795cde8875f43e4600d58ce4c8c360` |
+| `server/cocher.js` | `7aef1f4dd08cbaeb` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/server/cocher.js | `0e04788c004dd4abe34354eae1ce7484eda8fbb1e67698877fd5541d43eb5096` |
+| `server/desk.js` | `cc536b9df2809613` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/server/desk.js | `82d110344f7c639b07bd601a2563ecb6eda21ed85a44102e146bb4a498015b80` |
+| `tools/desk.mjs` | `f64ac7ae980e3219` | https://raw.githubusercontent.com/harmanjohll/genapp/2d96c391d6ad195be4ae946ac219375d06e7b09b/portal/tools/desk.mjs | `4e31ced8ad6b286238b62bd7388a2e6c613085370ce0e542d40cc68f2e17afbc` |
 
 ## C. Your own code
 Change nothing. If a test of yours expects 271 desk tests, it is now 282. The browser must be able to load the three new files, in the same way as `play.js`.
