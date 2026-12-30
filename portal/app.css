@@ -310,3 +310,4 @@ html:has(.alone){font-size:106.25%;-webkit-text-size-adjust:100%}
 .aos .in-practice button{border:0;background:none;padding:0;min-height:32px;font:inherit;font-weight:700;color:inherit;text-decoration:underline;cursor:pointer}
 .aos .ask-card{display:flex;gap:8px;margin:0}.aos .ask-card label{flex:1;min-width:0}.aos .ask-card input{width:100%;min-height:44px;border:1px solid var(--a-navy);border-radius:6px;padding:8px 12px;background:var(--a-paper);color:var(--a-ink);font:inherit}
 .aos .said-back{padding:14px 16px;border-radius:10px;background:var(--a-soft);max-height:20em;overflow:auto;animation:aos-in .28s ease-out}.aos .said-back h2{margin:0 0 6px}.aos .said-back .cols{display:block}.aos .said-back .sub{margin:0}
+@media(max-width:720px){.aos .play{overflow-x:clip}} /* a card that slides in must not make the page wider for a moment */
