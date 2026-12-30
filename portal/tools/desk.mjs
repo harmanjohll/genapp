@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { makeDesk } from '../server/desk.js';
 import { memory } from '../server/memory.js';
+import { reach, PLACES } from '../server/reach.js';
 import { table } from '../engine.js';
 import { open } from '../engine.js';
 import { load as exams, rowsOf, leads } from '../exam/kb.js';
@@ -24,6 +25,11 @@ export async function dayTests(say, fresh = memory) {
   const as = (id, q) => desk(OWNER, { as: id, at: clock, ...q }), rows = async (id, t) => (await as(id, { do: 'read', tables: [t] })).body.tables[t], go = (id, act, w = {}) => as(id, { do: 'live', act, with: w }), ok = r => r.status === 200, turned = (r, s) => r.status === s && !r.body.tables && !r.body.state && r.body.why?.length > 5;
   await desk(OWNER, { do: 'save', ops: Object.entries(T).filter(([, r]) => r.length).map(([table, put]) => ({ table, put })), what: 'Everything' });
   const boss = T.staff.find(s => s.type === 'leader' && !s.ro_id).staff_id, office = T.staff.find(s => s.type === 'office').staff_id, hod = T.staff.find(s => /^HOD/.test(s.post) || /^Head of Department/i.test(s.post)).staff_id, plain = T.staff.filter(s => s.type === 'teacher' && !db.formClass(s.staff_id) && !s.duties && !db.roleOf(s.staff_id).relief && !db.roleOf(s.staff_id).emergency && db.staffDay(s.staff_id, d).some(r => r.kind === 'lesson')).map(s => s.staff_id), [me, other] = plain, before = await S1.version();
+
+  /* Connection check */
+  { const sent = [], calls = async (u, o) => { sent.push([u, o]); if (/graph/.test(u)) throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }); return { status: 401 }; }, wired = makeDesk({ S, store: S1, day: S2, reach: () => reach(calls), seed, owners: [OWNER], test: true, clock: () => clock }), got = await wired(OWNER, { do: 'reach', as: boss, place: 'https://example.org/' });
+    say(ok(got) && got.body.reached.length === 2 && got.body.reached[0].answer === 401 && got.body.reached[1].why === 'ECONNREFUSED', 'Connection check: one line for each address, reached or not', got.body); say(sent.length === 2 && sent.every(([u, o]) => PLACES.includes(u) && !o.body && !o.headers && o.credentials === 'omit' && o.redirect === 'manual'), 'It asks only the fixed addresses, and sends nothing with it');
+    say(turned(await wired(OWNER, { do: 'reach', as: me }), 403) && sent.length === 2 && turned(await as(boss, { do: 'reach' }), 403), 'A teacher is refused, and so is everyone where it is not switched on'); }
 
   /* Relief */
   say(turned(await go(other, 'away.add', { staff_id: me, start_date: d }), 403), 'Relief: a teacher cannot mark somebody else as away'); say(ok(await go(me, 'away.add', { start_date: d })), 'A teacher can say when they will be away');

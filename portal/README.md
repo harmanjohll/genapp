@@ -106,6 +106,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | --- | --- |
 | `HowThisWorks.md` | For anyone: what this is, what went wrong and how it was fixed, in short words |
 | `server/desk.js` | The lock for a place with a sign in, such as Spaceship: who may read and who may change what. It runs on the server, on the same rules as the pages |
+| `server/reach.js` | Connection Check, for Master Admins: can this server reach Microsoft? It sends nothing. Shown only where `reach` is given to `makeDesk` |
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |

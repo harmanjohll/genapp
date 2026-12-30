@@ -47,7 +47,7 @@ async function unzip(z) {
 const DAY = [...LIVE, 'changes'], rest = n => new Promise(f => setTimeout(f, Math.random() * Math.min(400, 20 * (n + 1)))); // a short wait of chance length, so that people who save together do not keep meeting
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).replace(' ', 'T');
 
-export function makeDesk({ S, store, day, seed = {}, owners = [], test = false, clock = now }) {
+export function makeDesk({ S, store, day, reach, seed = {}, owners = [], test = false, clock = now }) {
   const boss = new Set(owners.map(clean)), empty = () => Object.fromEntries(Object.keys(S).map(t => [t, START.includes(t) ? seed[t] ?? [] : []])); let kept;
   /* The tables as they are now. Kept in memory until a version changes. When many people ask at the same moment, the lists are read once for all of them */
   const held = new Map(), reading = new Map();
@@ -69,7 +69,7 @@ export function makeDesk({ S, store, day, seed = {}, owners = [], test = false, 
     return { mail, owner, trial, first: !k.T.staff.length && owner, id: s?.staff_id ?? '', role, stamp, today };
   }
   const loads = p => p.first || !!p.id && p.role.data;
-  const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
+  const state = (k, p) => ({ me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
 
   /* The address a person signs in with goes to those who keep the list, and to that person. Others get the school address only */
   const staffFor = (rows, p) => p.role.data ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
@@ -152,7 +152,7 @@ export function makeDesk({ S, store, day, seed = {}, owners = [], test = false, 
 
   const whole = tables => Object.entries(tables).map(([table, put]) => ({ table, where: {}, put })); // every row of these tables, replaced
   const DO = {
-    read: null, state: null, start: null,
+    read: null, state: null, start: null, reach: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
     person: one, live,
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
@@ -169,6 +169,7 @@ export function makeDesk({ S, store, day, seed = {}, owners = [], test = false, 
         if (q.z === undefined) { const all = await store.held(name); if (!whole(of) || !all.length || all.length !== of) no('Part of this load did not arrive. Nothing was saved. Please try again.', 409); q = { ...q, z: all.join('') }; }
         q = { ...q, ops: await unzip(q.z), z: undefined, parts: undefined };
       }
+      if (q.do === 'reach') { const k = await current(), p = whois(k, email, q); if (!state(k, p).reach) no('Only a Master Admin checks the connections.'); return { status: 200, body: { state: state(k, p), reached: await reach() } }; }
       for (let tries = 0; ; tries++) {
         let k = await current(), p = whois(k, email, q);
         if (!DO[q.do]) return { status: 200, body: { state: state(k, p), ...(q.do === 'read' && { tables: read(k, p, q.tables) }), ...(q.do === 'start' && { tables: loads(p) ? { events: (seed.events ?? []).filter(e => e.audience === 'everyone') } : {} }) } };
