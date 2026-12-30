@@ -2040,7 +2040,7 @@
    "columns": [
     {
      "name": "kind",
-     "type": "one of heading, class, teacher, post",
+     "type": "one of heading, class, teacher, post, group",
      "need": true
     },
     {

@@ -26,7 +26,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | What must I do today? | Home shows your lessons and a short list. Tap Play and it runs like a short film. Pause any time |
 | What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
-| Who is in my class? | People, My Class Lists. Check each list once. Everyone then uses it, and CoCher can read yours |
+| Who is in my class? | People, My Class Lists. The office loads the lists. Check yours once. Everyone then uses it, and CoCher can read yours |
 | Who is free now? | People shows the names |
 | Who is in which team? Who reports to whom? | Teams and Org Chart |
 | When can we hold this test? | Exam Admin suggests a slot, and stops a bad one |
@@ -51,7 +51,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | --- | --- |
 | Same facts in many files | One set of lists. Each fact is kept once |
 | Timetable came as a PDF. The app could not use it. Each new version needed work by hand | App now reads the PDF itself. Drop it in. Done |
-| Updating the lists took too many steps | Three files, just as they come: staff deployment, timetable, subject combination. Drop in the one that changed |
+| Updating the lists took too many steps | Four files, just as they come: staff deployment, subject combination, timetable, teaching groups. Drop in the one that changed |
 | Timetable says MS CLOVER TAN. Staff list says Ms Tan Hui Min, Clover | App matches the words. If it is not sure, it asks once |
 | Staff list says "HOD/Math", not a name | App works out who holds the post. A person can check |
 | Student list says the subject, not which teacher's group | App does not guess. It shows the possible teachers and says "not certain" |

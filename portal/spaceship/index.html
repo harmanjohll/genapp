@@ -195,7 +195,7 @@ links: Everything that looks out: public apps, official forms, tools and circula
 brief_items: The weekly staff brief, one row for each line of it. Read by all staff; never on GitHub.
   item_id* (text, KEY); week_start* (date); kind* (one of lead, do, day, ongoing, ahead, comic); date (date); end_date (date); time_text (text); audience (text); levels (list); important (one of yes); text* (text); link (text); of_day (date); pose (text)
 answers: What a person said when the app asked about a heading, class or teacher it did not know. Asked once, then used every time. Read by General Office and leaders.
-  kind* (one of heading, class, teacher, post, KEY); text* (text, KEY); value* (text); answered_by (id, links to staff.staff_id); answered_at* (date and time)
+  kind* (one of heading, class, teacher, post, group, KEY); text* (text, KEY); value* (text); answered_by (id, links to staff.staff_id); answered_at* (date and time)
 assessments: One row for each weighted assessment, oral examination or performance task. Booked in Exam Admin, shown in Calendar, My Day and on student pages. Read by all staff.
   assessment_id* (text, KEY); cohort* (number); subject* (one of EL, MT, HMT, MA, AM, SCI, CHEM, PHY, BIO, HUM, GEO, HIST, LIT, HU, ART, DT, NFS, POA, CP); term* (number); kind* (one of written, oral, task); part (text); title (text); weight (number); state* (one of draft, booked, asked, declined, cancelled); reason (text); reply (text); booked_by (id, links to staff.staff_id); booked_at (date and time)
 assessment_sittings: When each Teaching Group sits it. Levels that are never in class together have a row each. Read by all staff.

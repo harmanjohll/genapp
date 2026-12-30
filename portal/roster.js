@@ -10,11 +10,14 @@ export const groupsOf = (db, me, d) => { const { meets } = db.groupsNow(d); retu
 export const title = (db, g) => `${db.sitting(g)} ${db.subject(g.subjects)}${g.g_level ? ` ${list(g.g_level).join(' and ')}` : ''}`;
 export const checkOf = (db, g) => db.T.group_checks.find(c => c.group_id === g);
 
+/** Two teachers of one group, as the school's own file names it. They teach the same students at the same time. */
+const together = (db, a, b) => { const x = db.groups.get(a)?.school_code; return !!x && x === db.groups.get(b)?.school_code; };
+
 /** One group: everyone who could be in it, who is in it now, and who cannot be because they sit somewhere else at that time. */
 export function roster(db, id, d) {
   const g = db.groups.get(id), { meets } = db.groupsNow(d), check = checkOf(db, id), held = new Set(ids(db, id)), lv = levels(g);
   const rows = db.T.students.filter(s => !db.left(s.student_id) && (held.has(s.student_id) || lv.has(s.class_id[0]) && db.couldSit(s.student_id, g, d))).sort(byName).map(s => {
-    const other = (db.memberOf.get(s.student_id) ?? []).find(m => m.group_id !== id && checkOf(db, m.group_id) && db.meetTogether(id, m.group_id, d))?.group_id;
+    const other = (db.memberOf.get(s.student_id) ?? []).find(m => m.group_id !== id && checkOf(db, m.group_id) && db.meetTogether(id, m.group_id, d) && !together(db, id, m.group_id))?.group_id;
     return { s, held: held.has(s.student_id), sure: db.groupsOf(s.student_id, d).some(x => x.g === g && x.sure), other };
   });
   // where the list starts: as it is kept, or else with those who can be in no other group
@@ -33,7 +36,7 @@ export function saveRoster(db, q, { me, role, today, stamp }) {
   const strange = want.find(s => !db.students.has(s) || db.left(s) || !lv.has(db.students.get(s).class_id[0])); if (strange !== undefined) return no(db.students.has(strange) ? `${name(strange)} is not in this level now.` : 'A student in this list is not known.');
   const set = new Set(want), was = (db.roll.get(g.group_id) ?? []), ops = [{ table: 'group_members', where: { group_id: g.group_id }, put: want.map(s => was.find(m => m.student_id === s) ?? { group_id: g.group_id, student_id: s, active_from: '', active_to: '' }) }], out = new Map();
   /* Nobody can sit in two places. A list that its teacher has checked stays as it is. One that nobody has checked gives way */
-  for (const s of want) for (const m of db.memberOf.get(s) ?? []) if (m.group_id !== g.group_id && db.groups.has(m.group_id) && db.meetTogether(g.group_id, m.group_id, today)) {
+  for (const s of want) for (const m of db.memberOf.get(s) ?? []) if (m.group_id !== g.group_id && db.groups.has(m.group_id) && db.meetTogether(g.group_id, m.group_id, today) && !together(db, g.group_id, m.group_id)) {
     if (checkOf(db, m.group_id)) return no(`${name(s)} is in the list of ${db.staff.get(meets.get(m.group_id)?.[0]?.staff_id)?.name ?? 'another teacher'} at the same time. Ask them to take ${name(s)} off first.`, 409); out.set(m.group_id, [...(out.get(m.group_id) ?? []), s]);
   }
   if (q.checked) for (const [k, gone] of out) ops.push({ table: 'group_members', where: { group_id: k }, put: db.roll.get(k).filter(m => !gone.includes(m.student_id)) });
@@ -41,10 +44,10 @@ export function saveRoster(db, q, { me, role, today, stamp }) {
   return { ops, log: [{ action: check ? 'change' : 'add', table: 'group_checks', record: g.group_id, before: `${was.length} students${check ? ', checked' : ''}`, after: `${set.size} students${q.checked ? ', checked' : ', not checked'}` }] };
 }
 
-/** What CoCher may read for one teacher: the groups they teach whose list is checked, and their own form class. Nothing about any other class. */
+/** What CoCher may read for one teacher: the groups they teach that have a list, and their own form class. Nothing about any other class. checked is empty when the list came from the school and the teacher has not said that it is right. */
 export function classesOf(db, me, d) {
   const { all, left } = progress(db, me, d), seen = new Map(), pupil = s => ({ id: s.student_id, name: db.nameOf(s.student_id), class: s.class_id, no: s.index_no ?? '' }), form = db.formClass(me);
-  const lists = all.filter(g => !left.includes(g)).map(g => { const t = title(db, g), n = (seen.get(t) ?? 0) + 1; seen.set(t, n); return { id: g.group_id, kind: 'teaching', name: n > 1 ? `${t} (${n})` : t, subject: db.subject(g.subjects), level: [...levels(g)].map(l => `Sec ${l}`)[0], g: g.g_level ?? '', checked: checkOf(db, g.group_id).checked_at, students: ids(db, g.group_id).map(s => db.students.get(s)).sort(byName).map(pupil) }; });
+  const has = all.filter(g => !left.includes(g) || ids(db, g.group_id).length), lists = has.map(g => { const t = title(db, g), n = (seen.get(t) ?? 0) + 1; seen.set(t, n); return { id: g.group_id, kind: 'teaching', name: n > 1 ? `${t} (${n})` : t, subject: db.subject(g.subjects), level: [...levels(g)].map(l => `Sec ${l}`)[0], g: g.g_level ?? '', checked: checkOf(db, g.group_id)?.checked_at ?? '', students: ids(db, g.group_id).map(s => db.students.get(s)).sort(byName).map(pupil) }; });
   if (form) lists.push({ id: `form-${form}`, kind: 'form', name: form, subject: '', level: `Sec ${form[0]}`, g: '', checked: '', students: db.classList(form, d).map(pupil) });
-  return { teacher: db.staff.get(me)?.name ?? '', lists, waiting: left.length };
+  return { teacher: db.staff.get(me)?.name ?? '', lists, waiting: all.length - has.length };
 }

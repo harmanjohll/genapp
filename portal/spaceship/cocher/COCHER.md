@@ -5,7 +5,7 @@ Begin your reply with: "I read the Co-Cher step."
 ## What this is for
 Beatty has another app, Admin One-Stop. It holds the school's lists.
 1. **The Admin page** becomes one card that opens Admin One-Stop. Beatty's old admin tools here are hidden.
-2. **My Classes** shows a teacher the classes they teach, read from Admin One-Stop. The teacher looks through the names and taps one button.
+2. **My Classes** shows a teacher the classes they teach, read from Admin One-Stop. The school's office loads the lists there. The teacher looks through the names here and taps one button.
 3. **Full names of students are taken out before anything goes to the AI**, and put back in the answer. Real names will now arrive by themselves, so this must be in place first.
 
 All three are for Beatty only: `currentSchoolId() === 'bty'`. Other schools must see no change.
@@ -182,7 +182,7 @@ import { Store, currentSchoolId } from '../state.js';
 1. Beatty, Admin page: only the card shows. It opens the address in a new tab. Student Finder, Quick Tools, Find a Teacher and New Event are not there.
 2. Beatty, with an event planned before: it shows under "Your Earlier Events", opens, and can be finished. With none, that part is not there.
 3. Beatty, My Classes, when Admin One-Stop does not answer: it asks the teacher to sign in there. Everything else on the page works.
-4. Beatty, My Classes, with a made up answer in place of `/api/classes` (the form is in F): the classes are listed with their names. Untick one, then tap "These Are Right". The others are in My Classes, and doing it again adds nobody twice.
+4. Beatty, My Classes, with a made up answer in place of `/api/classes` (the form is in F): the classes are listed with their names. Untick one, then tap "These Are Right". The others are in My Classes, and doing it again adds nobody twice. A list whose `checked` is empty starts without a tick and with its names open; tick it, and it is added in the same way.
 5. Beatty: put a made up class in My Classes, then use Suggest Grouping. In the browser's network panel, the question to the AI must have `Pupil-N1` and no names. The groups on the page must have the names.
 6. Another school, such as OEPS: Admin, My Classes and Start Here are exactly as before.
 7. A phone width of 390: nothing is cut off.
@@ -202,7 +202,7 @@ import { Store, currentSchoolId } from '../state.js';
 }
 ```
 
-`waiting` is how many of the teacher's groups have no checked list yet.
+`checked` is when the teacher said, in Admin One-Stop, that the list is right. It is empty when the list came from the school's file and the teacher has not looked at it yet. `waiting` is how many of the teacher's groups have no list at all.
 
 ## G. Reply in this form
 - The version you found, and the new one.

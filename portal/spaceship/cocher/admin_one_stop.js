@@ -12,6 +12,9 @@
  * the classes they teach. Nothing is sent to it but the question. Nothing is
  * added to My Classes until the teacher taps the button, and nothing is ever
  * taken away: a student who has left a list is named, for the teacher to remove.
+ *
+ * A list that came from the school's file, and that the teacher has not checked
+ * yet, is not ticked. The names are open, and the teacher ticks it once they are right.
  */
 import { Store } from '../state.js';
 import { commitGroup, linkedClass, studentKey, normName } from './student-finder.js';
@@ -81,32 +84,33 @@ const ask = async url => {
 
 /** Draws the panel into host. done() is called after classes were added, so that the page can show them. */
 export async function classLists(host, { url, done }) {
-  let got = null; const off = new Set(), apart = new Set();
+  let got = null; const off = new Set(), yes = new Set(), apart = new Set();
+  const chosen = l => yes.has(l.id) || !off.has(l.id) && (l.checked || l.kind === 'form'); // a form class comes from the school's class list
   const row = l => {
     const g = asGroup(l, got.teacher), s = standing(g), n = many(l.students.length, 'student');
     const say = s.state === 'same' ? 'In My Classes' : s.state === 'changed' ? `${s.add.length} to add: ${s.add.map(x => x.name).slice(0, 3).join(', ')}${s.add.length > 3 ? ' and others' : ''}` : s.like && !apart.has(l.id) ? `Goes into your class \u201c${s.like.name}\u201d, which has ${s.common} of these students` : 'New';
     return `<li style="padding:var(--sp-3) 0;border-top:1px solid var(--border);display:flex;gap:var(--sp-3);align-items:flex-start;">
-      ${s.state === 'same' ? '<span aria-hidden="true" style="width:22px;text-align:center;color:var(--success,#16a34a);">&#10003;</span>' : `<input type="checkbox" data-aos="${esc(l.id)}" aria-label="${esc(l.name)}" ${off.has(l.id) ? '' : 'checked'} style="width:22px;height:22px;flex:none;">`}
-      <div style="min-width:0;flex:1;"><b>${esc(l.name)}</b> <span style="color:var(--ink-muted);">${n}</span><br><span style="font-size:.875rem;color:var(--ink-secondary);">${esc(say)}</span>
+      ${s.state === 'same' ? '<span aria-hidden="true" style="width:22px;text-align:center;color:var(--success,#16a34a);">&#10003;</span>' : `<input type="checkbox" data-aos="${esc(l.id)}" aria-label="${esc(l.name)}" ${chosen(l) ? 'checked' : ''} style="width:22px;height:22px;flex:none;">`}
+      <div style="min-width:0;flex:1;"><b>${esc(l.name)}</b> <span style="color:var(--ink-muted);">${n}</span><br>${l.checked || l.kind === 'form' ? '' : '<span style="font-size:.875rem;color:var(--ink);">From the school. Tick it if the names are right.</span><br>'}<span style="font-size:.875rem;color:var(--ink-secondary);">${esc(say)}</span>
       ${s.like ? `<br><label style="font-size:.875rem;"><input type="checkbox" data-aos-apart="${esc(l.id)}" ${apart.has(l.id) ? 'checked' : ''}> Make a separate class instead</label>` : ''}
       ${s.gone.length ? `<br><span style="font-size:.875rem;color:var(--ink-secondary);">No longer in this list: ${esc(s.gone.map(x => x.name).join(', '))}. Open the class to remove them.</span>` : ''}
-      <details style="margin-top:4px;"><summary style="cursor:pointer;font-size:.875rem;color:var(--accent);">See the names</summary><p style="font-size:.875rem;line-height:1.6;margin:6px 0 0;">${l.students.map(x => esc(`${x.name} (${x.class})`)).join(', ')}</p></details></div></li>`;
+      <details style="margin-top:4px;"${l.checked || l.kind === 'form' ? '' : ' open'}><summary style="cursor:pointer;font-size:.875rem;color:var(--accent);">See the names</summary><p style="font-size:.875rem;line-height:1.6;margin:6px 0 0;">${l.students.map(x => esc(`${x.name} (${x.class})`)).join(', ')}</p></details></div></li>`;
   };
   const draw = () => {
     if (!host.isConnected) return; const box = inner => { host.innerHTML = `<section class="card" aria-label="Your class lists from Admin One-Stop" style="padding:var(--sp-5);margin-bottom:var(--sp-6);"><h2 style="margin:0 0 6px;font-size:1.0625rem;color:var(--ink);">Your Class Lists from Admin One-Stop</h2>${inner}</section>`; };
     const link = (hash, words, cls = 'btn-secondary') => `<a class="btn ${cls}" href="${esc(url)}/${hash}" ${out}>${words}</a>`, p = t => `<p style="margin:0 0 var(--sp-3);line-height:1.55;color:var(--ink-secondary);">${t}</p>`;
     if (!got) return box(p('Looking for your classes.'));
     if (got.fail !== undefined) return box(p(got.fail === 403 || got.fail === 404 ? 'Admin One-Stop does not share your class lists with Co-Cher yet.' : 'Sign in to Admin One-Stop, then come back to this page. Your classes will then be here.') + `<div style="display:flex;gap:var(--sp-3);flex-wrap:wrap;">${link('', 'Open Admin One-Stop')}<button type="button" class="btn btn-secondary" data-aos-again>Try Again</button></div>`);
-    const open = got.lists.filter(l => l.students.length && standing(asGroup(l, got.teacher)).state !== 'same'), on = open.filter(l => !off.has(l.id)), check = got.waiting ? p(`${many(got.waiting, 'group')} of yours ${got.waiting === 1 ? 'has' : 'have'} no checked list yet. Check ${got.waiting === 1 ? 'it' : 'them'} once in Admin One-Stop, then come back.`) + `<div style="margin-bottom:var(--sp-3);">${link('#/lists', 'Check My Class Lists', open.length ? 'btn-secondary' : 'btn-primary')}</div>` : '';
+    const open = got.lists.filter(l => l.students.length && standing(asGroup(l, got.teacher)).state !== 'same'), on = open.filter(chosen), fix = open.some(l => !l.checked && l.kind !== 'form') ? p('A name is wrong or missing? Correct the list in Admin One-Stop, then come back.') + `<div style="margin-bottom:var(--sp-3);">${link('#/lists', 'Correct My Class Lists')}</div>` : '', check = got.waiting ? p(`${many(got.waiting, 'group')} of yours ${got.waiting === 1 ? 'has' : 'have'} no list yet. Make ${got.waiting === 1 ? 'it' : 'them'} once in Admin One-Stop, then come back.`) + `<div style="margin-bottom:var(--sp-3);">${link('#/lists', 'Check My Class Lists', open.length ? 'btn-secondary' : 'btn-primary')}</div>` : '';
     if (!open.length && !got.waiting) return box(`<p style="margin:0;color:var(--ink-secondary);">${got.lists.length ? `All ${got.lists.length} are in My Classes.` : `${esc(got.teacher)} has no classes in Admin One-Stop.`}</p>`);
-    box(p(`For ${esc(got.teacher)}. ${open.length ? 'Look through the names, then add the classes that are yours.' : 'Nothing new to add.'}`) + check + (open.length ? `<ul style="list-style:none;margin:0;padding:0;">${open.map(row).join('')}</ul><div style="display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:center;margin-top:var(--sp-3);"><button type="button" class="btn btn-primary" data-aos-add ${on.length ? '' : 'disabled'}>${on.length ? `These Are Right: Add ${many(on.length, 'Class')}` : 'Nothing Chosen'}</button><span style="font-size:.8125rem;color:var(--ink-muted);">Full names are taken out before anything goes to the AI.</span></div>` : ''));
+    box(p(`For ${esc(got.teacher)}. ${open.length ? 'Look through the names, then add the classes that are yours.' : 'Nothing new to add.'}`) + (check || fix) + (open.length ? `<ul style="list-style:none;margin:0;padding:0;">${open.map(row).join('')}</ul><div style="display:flex;gap:var(--sp-3);flex-wrap:wrap;align-items:center;margin-top:var(--sp-3);"><button type="button" class="btn btn-primary" data-aos-add ${on.length ? '' : 'disabled'}>${on.length ? `These Are Right: Add ${many(on.length, 'Class')}` : 'Nothing Chosen'}</button><span style="font-size:.8125rem;color:var(--ink-muted);">Full names are taken out before anything goes to the AI.</span></div>` : ''));
   };
   const load = async () => { const b = await ask(url); if (!host.isConnected) return; got = b; draw(); };
-  host.addEventListener('change', e => { const a = e.target.dataset; if (a.aos) { if (e.target.checked) off.delete(a.aos); else off.add(a.aos); } else if (a.aosApart) { if (e.target.checked) apart.add(a.aosApart); else apart.delete(a.aosApart); } else return; const k = a.aos ? `[data-aos="${CSS.escape(a.aos)}"]` : `[data-aos-apart="${CSS.escape(a.aosApart)}"]`; draw(); host.querySelector(k)?.focus(); });
+  host.addEventListener('change', e => { const a = e.target.dataset; if (a.aos) { if (e.target.checked) { off.delete(a.aos); yes.add(a.aos); } else { yes.delete(a.aos); off.add(a.aos); } } else if (a.aosApart) { if (e.target.checked) apart.add(a.aosApart); else apart.delete(a.aosApart); } else return; const k = a.aos ? `[data-aos="${CSS.escape(a.aos)}"]` : `[data-aos-apart="${CSS.escape(a.aosApart)}"]`; draw(); host.querySelector(k)?.focus(); });
   host.addEventListener('click', e => {
     if (e.target.closest('[data-aos-again]')) { got = null; draw(); return void load(); } if (!e.target.closest('[data-aos-add]')) return; let n = 0, added = 0;
     for (const l of got.lists) {
-      if (!l.students.length || off.has(l.id)) continue; const g = asGroup(l, got.teacher), s = standing(g); if (s.state === 'same') continue;
+      if (!l.students.length || !chosen(l)) continue; const g = asGroup(l, got.teacher), s = standing(g); if (s.state === 'same') continue;
       if (s.like && !apart.has(l.id)) Store.updateClass(s.like.id, { sf: { ...(s.like.sf || {}), key: g.key } }); // from now on this class follows the list, under the name the teacher gave it
       else if (!s.cls && (Store.getClasses() || []).some(c => normName(c.name) === normName(g.name))) g.name += ' (Admin One-Stop)';
       const r = commitGroup(g); n++; added += r.added;
@@ -114,6 +118,6 @@ export async function classLists(host, { url, done }) {
     showToast(`${many(n, 'class')} ready, with ${many(added, 'new student')}`, 'success'); if (done) done(); else draw();
   });
   /* The teacher goes to the other tab to sign in or to check a list. On coming back, look again */
-  const back = () => { if (!host.isConnected) return document.removeEventListener('visibilitychange', back); if (!document.hidden && (got?.fail !== undefined || got?.waiting)) load(); };
+  const back = () => { if (!host.isConnected) return document.removeEventListener('visibilitychange', back); if (!document.hidden && (got?.fail !== undefined || got?.waiting || got?.lists?.some(l => !l.checked))) load(); };
   document.addEventListener('visibilitychange', back); draw(); await load();
 }

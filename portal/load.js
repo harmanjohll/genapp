@@ -1,10 +1,12 @@
 /* Reads the lists staff already have and works out what would change. Files and tables go in, a plan comes out.
    Nothing is saved here and nothing is guessed: what is not understood is asked, and the answer is kept for next time.
    Nothing is deleted either: a person or subject that is no longer in a list gets an end date. */
-import { addDays } from './engine.js';
+import { addDays, open } from './engine.js';
 import { readCombi, readHeadings, KNOWN, className } from './combi.js';
 import { fits, date as isDate } from './rules.js';
 import { readBrief } from './brief.js';
+import { WORDS as GROUPS, enough, blocks, match } from './grouplists.js';
+import { title as groupTitle, checkOf } from './roster.js';
 import { datesFrom, putTogether, lines } from './calendar.js';
 
 const key = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), tidy = s => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -28,11 +30,11 @@ const SUPPORT = /\b(SENO|SWO|SC|SSC|ECGC)\b|counsellor|allied educator|social wo
 const OFFICE = /\boffice\b|\bclerk|\boperations\b|(corporate|management) support|^admin(istration)?$|\badmin(istrat\w+)? (officer|executive|manager|assistant)/i;
 const TONGUE = new Set(['CL', 'ML', 'TL', 'HC', 'HM', 'HT']);
 
-export const KINDS = { staff: 'Staff list', students: 'Student list', combi: 'Subject combinations', timetable: 'Timetable', calendar: 'School calendar', brief: 'Staff brief' };
+export const KINDS = { staff: 'Staff list', students: 'Student list', combi: 'Subject combinations', groups: 'Teaching groups', timetable: 'Timetable', calendar: 'School calendar', brief: 'Staff brief' };
 /** Headings each list needs, for the page and for blank templates. */
 export const HEADS = {
   staff: ['Name', 'Email', 'Department', 'Designation', 'Duties', 'Form Class', "RO's Email", "IP Head's Email", 'TT Name'], students: ['StudentName', 'Class', 'Index No', 'FT1Name', 'FT1Email', 'FT2Name', 'FT2Email'],
-  combi: ['Name', 'Class', ...['EL', 'Maths', 'Sci'].flatMap(x => ['G3', 'G2', 'G1'].map(g => `${x} - ${g}-NIL(-)`)), 'Total Subjects'], timetable: ['teacher', 'teacher_email', 'week', 'day', 'start', 'end', 'kind', 'subject_code', 'sec_level', 'tg', 'g_level', 'form_class'],
+  combi: ['Name', 'Class', ...['EL', 'Maths', 'Sci'].flatMap(x => ['G3', 'G2', 'G1'].map(g => `${x} - ${g}-NIL(-)`)), 'Total Subjects'], groups: ['Name', 'Class', 'Teaching Group', 'Subject', 'Teacher'], timetable: ['teacher', 'teacher_email', 'week', 'day', 'start', 'end', 'kind', 'subject_code', 'sec_level', 'tg', 'g_level', 'form_class'],
   calendar: ['Subject', 'Start Date', 'Start Time', 'End Date', 'End Time', 'Location', 'Description', 'Department'],
 };
 /* What each heading may be called. Column order never matters. */
@@ -41,6 +43,7 @@ export const COLS = Object.fromEntries(Object.entries({
   students: { student_id: 'STUDENTID STUDENTCODE', name: 'STUDENTNAME NAME FULLNAME NAMEOFSTUDENT', class: 'CLASS FORMCLASS REGCLASS REGISTRATIONCLASS', index: 'INDEX INDEXNO INDEXNUMBER REGISTERNO REGNO CLASSINDEX', ft1: 'FT1NAME FT1 FORMTEACHER FORMTEACHER1', ft1_email: 'FT1EMAIL', ft2: 'FT2NAME FT2 FORMTEACHER2 COFORMTEACHER', ft2_email: 'FT2EMAIL' },
   calendar: { subject: 'SUBJECT TITLE SUMMARY EVENT', start_date: 'STARTDATE DATE', start: 'STARTTIME', end_date: 'ENDDATE', end: 'ENDTIME', allday: 'ALLDAYEVENT ALLDAY', note: 'DESCRIPTION DETAILS NOTES', where: 'LOCATION VENUE', private: 'PRIVATE', department: 'DEPARTMENT' },
   timetable: { name: 'TEACHER TEACHERNAME NAME', email: 'TEACHEREMAIL EMAIL', week: 'WEEK', day: 'DAY', start: 'START STARTTIME', end: 'END ENDTIME', kind: 'KIND', code: 'SUBJECTCODE', sec: 'SECLEVEL LEVEL', tg: 'TG TEACHINGGROUPAB', g: 'GLEVEL', form: 'FORMCLASS', cohorts: 'COHORTS', group: 'GROUPCODE TEACHINGGROUP' },
+  groups: GROUPS,
 }).map(([k, cols]) => [k, new Map(Object.entries(cols).flatMap(([c, words]) => words.split(' ').map(w => [w, c])))]));
 export const MUST = { calendar: ['subject', 'start_date'], staff: ['name'], students: ['name', 'class'], timetable: ['name', 'week', 'day', 'start', 'end', 'code', 'sec', 'tg'] };
 
@@ -52,6 +55,8 @@ export function recognise(rows, S, answers = {}) {
   const at = kind => best(r => { const c = columnsOf(kind, r, answers.columns); return MUST[kind].every(m => c[m] !== undefined) ? Object.keys(c).length : 0; });
   const cal = at('calendar'); if (cal[0]) return { kind: 'calendar', at: cal[1] };
   const t = at('timetable'); if (t[0]) return { kind: 'timetable', at: t[1] };
+  const g = best(r => { const c = columnsOf('groups', r, answers.columns); return enough(c) ? Object.keys(c).length : 0; }); if (g[0]) return { kind: 'groups', at: g[1] };
+  const b = blocks(rows, r => columnsOf('groups', r, answers.columns)); if (b) return { kind: 'groups', at: 0, ...b };
   try { const { at, columns } = readHeadings(rows, answers.headings); if (columns.filter(c => c.as === 'subject').length > 1) return { kind: 'combi', at }; } catch { /* no class and name together */ }
   const p = at('students'), s = at('staff'); if (p[0] && p[0] >= s[0]) return { kind: 'students', at: p[1] };
   return s[0] > 1 ? { kind: 'staff', at: s[1] } : { kind: '', at: Math.max(0, top.findIndex(r => r.filter(Boolean).length > 1)) };
@@ -101,8 +106,8 @@ export function planSheet(sheet, tables, S, answers = {}, today, first = {}) {
     return done();
   }
   if (sheet.left?.length) out.notes.push(`${sheet.left.length} box${sheet.left.length > 1 ? 'es' : ''} could not be read and ${sheet.left.length > 1 ? 'were' : 'was'} left out: ${sheet.left.slice(0, 3).join('; ')}.`);
-  const { rows, gone } = scrub(sheet.rows); if (gone) out.notes.push(`${gone} column${gone > 1 ? 's hold' : ' holds'} NRIC or similar numbers. ${gone > 1 ? 'They were' : 'It was'} not read. Please remove ${gone > 1 ? 'them' : 'it'} from the file.`);
-  const r0 = recognise(rows, S, answers), kind = r0.kind || answers.kind?.[sheet.name] || '', at = r0.at; out.kind = kind; out.title = kind === 'own' ? cap(r0.table.replace(/_/g, ' ')) : KINDS[kind] ?? '';
+  let { rows, gone } = scrub(sheet.rows); if (gone) out.notes.push(`${gone} column${gone > 1 ? 's hold' : ' holds'} NRIC or similar numbers. ${gone > 1 ? 'They were' : 'It was'} not read. Please remove ${gone > 1 ? 'them' : 'it'} from the file.`);
+  const r0 = recognise(rows, S, answers); rows = r0.rows ?? rows; const kind = r0.kind || answers.kind?.[sheet.name] || '', at = r0.at; out.kind = kind; out.title = kind === 'own' ? cap(r0.table.replace(/_/g, ' ')) : KINDS[kind] ?? '';
   if (!r0.kind) {
     const v = ask('kind', sheet.name, 'What is this list?', [['staff', KINDS.staff], ['students', KINDS.students], ['none', 'Something else: leave it out']]);
     if (v === 'none') { out.kind = 'none'; out.title = 'Left out'; return { ...out, ready: true }; } if (!v) return done();
@@ -110,8 +115,8 @@ export function planSheet(sheet, tables, S, answers = {}, today, first = {}) {
       const v2 = ask('column', `${sheet.name}|${m}`, `Which column holds the ${v === 'staff' ? 'staff' : 'student'} ${m}?`, rows[at].map((h, i) => [String(i), tidy(h) || `Column ${i + 1}`]).filter(([i]) => rows.slice(at + 1).some(r => tidy(r[i])))); if (!v2) return done();
     }
   }
-  const cols = MUST[kind] ? columnsOf(kind, rows[at], answers.columns) : {}; for (const [k, i] of Object.entries(answers.column ?? {})) { const [n, m] = k.split('|'); if (n === sheet.name && cols[m] === undefined) cols[m] = +i; }
-  const cell = (r, c) => cols[c] === undefined ? '' : tidy(r[cols[c]]), body = rows.slice(at + 1).map((r, i) => [[...r], at + i + 2]).filter(([r]) => r.some(c => tidy(c)));
+  const cols = MUST[kind] || kind === 'groups' ? columnsOf(kind, rows[at], answers.columns) : {}; for (const [k, i] of Object.entries(answers.column ?? {})) { const [n, m] = k.split('|'); if (n === sheet.name && cols[m] === undefined) cols[m] = +i; }
+  const cell = (r, c) => cols[c] === undefined ? '' : tidy(r[cols[c]]), body = rows.slice(at + 1).map((r, i) => [[...r], r0.line?.[i + 1] ?? at + i + 2]).filter(([r]) => r.some(c => tidy(c)));
 
   /* Finding a person in the staff list: by email first, then by name, with or without the title */
   const finder = list => { const e = new Map(list.filter(s => s.email).map(s => [s.email.toLowerCase(), s])), n = by(list, s => flat(s.name)), t = by(list, s => flat(s.timetable_name)), b = by(list, s => bare(s.name)); return (...v) => { for (const x of v.filter(Boolean)) { const hit = e.get(x.toLowerCase()); if (hit) return hit; for (const m of [n.get(flat(x)), t.get(flat(x)), b.get(bare(x))]) if (m?.length === 1) return m[0]; } }; };
@@ -240,7 +245,7 @@ export function planSheet(sheet, tables, S, answers = {}, today, first = {}) {
         const school = cell(r, 'group').replace(/;/g, '/'), whole = cell(r, 'cohorts'), cohorts = whole ? whole.split(';') : [...new Set(cell(r, 'sec').split(/[/;]/).flatMap(l => l.trim() === '5' ? ['5A'] : (cell(r, 'tg') || 'A/B').split(/[/;]/).map(t => l.trim() + t.trim())))].sort(), g_level = subjects.every(x => TONGUE.has(x)) ? '' : cell(r, 'g').replace(/\//g, ';'), form = className(cell(r, 'form'));
         if (!cohorts.every(c => fits('cohorts', c)) || g_level && !fits('one of G1, G2, G3, G3;G2', g_level)) { out.problems.push({ line, why: 'the level or TG cannot be read' }); continue; }
         for (const x of subjects) taught.set(p.staff_id, (taught.get(p.staff_id) ?? new Map()).set(x, (taught.get(p.staff_id)?.get(x) ?? 0) + 1));
-        row.group_id = school ? school.replace(/\//g, '.') : form ? `${subjects.join('.')}-${form}` : [subjects.join('.'), cohorts.join('.'), g_level.replace(/;/g, '.'), p.staff_id].filter(Boolean).join('-'); groups.set(row.group_id, { group_id: row.group_id, school_code: school, subjects: subjects.join(';'), g_level, cohorts: cohorts.join(';'), class_id: form });
+        row.group_id = school ? school.replace(/\//g, '.') : form ? `${subjects.join('.')}-${form}` : [subjects.join('.'), cohorts.join('.'), g_level.replace(/;/g, '.'), p.staff_id].filter(Boolean).join('-'); groups.set(row.group_id, { group_id: row.group_id, school_code: school || undefined, subjects: subjects.join(';'), g_level, cohorts: cohorts.join(';'), class_id: form });
       }
       lessons.push(row);
     }
@@ -255,6 +260,31 @@ export function planSheet(sheet, tables, S, answers = {}, today, first = {}) {
       put('groups', [...groups.values()]); out.ops.push({ table: 'lessons', where: { timetable_id: id }, put: lessons }); count('lessons', lessons.length); if (was.length) count('of them new or different', fresh); out.teachers = new Set(lessons.map(l => l.staff_id)).size;
       const members = new Set(T.group_members.map(m => m.group_id)), none = [...groups.keys()].filter(g => !members.has(g)).length; if (alike.length) out.notes.push(`${alike.length} teacher${alike.length > 1 ? 's were' : ' was'} matched by the words of their name: ${alike.slice(0, 6).join('; ')}${alike.length > 6 ? ` and ${alike.length - 6} more` : ''}.`); if (none) out.notes.push(`${none} of ${groups.size} teaching groups have no student list yet. Until then, the app names every group a student could be in.`);
     }
+  }
+
+  if (kind === 'groups') {
+    if (!T.lessons.length || !T.students.length) { out.problems.push({ why: 'Load the student list and the timetable first, so that the groups can be matched.' }); return done(); }
+    const db = open(Object.fromEntries(Object.keys(S).map(t => [t, T[t]]))), here = active(T.students), staff = active(T.staff), find = finder(staff), names = by(here, s => flat(db.nameOf(s.student_id))), units = new Map(), lost = [], nobody = new Set(), met = new Map(); db.today = today;
+    const who = v => { if (!met.has(v)) met.set(v, find(v) ?? (w => { const x = w.size > 1 ? staff.filter(s => within(w, wordsOf(s.name, s.email, s.login_email))) : []; return x.length === 1 ? x[0] : undefined; })(wordsOf(v))); return met.get(v); };
+    const teachers = (v, email) => { const whole = email && find(email) || v && who(v); if (whole) return [whole.staff_id]; const some = v.split(/[;/&\n]| and /).map(tidy).filter(Boolean).map(x => [x, who(x)]); for (const [x, p] of some) if (!p) nobody.add(x); return [...new Set(some.filter(x => x[1]).map(x => x[1].staff_id))]; };
+    for (const [r, line] of body) {
+      const n = cell(r, 'name'), group = cell(r, 'group') || cell(r, 'grp'), subject = cell(r, 'subject'), teacher = cell(r, 'teacher'); if (!n || !group && !subject) { if (!n || !teacher) continue; } const cls = cell(r, 'class') && classFor(cell(r, 'class')); if (cls === '-' || cell(r, 'class') && !cls) continue;
+      const same = names.get(flat(n)) ?? [], in1 = same.filter(s => s.class_id === cls), ix = cell(r, 'index').replace(/\D/g, ''), s = here.find(x => x.student_id === cell(r, 'student_id')) ?? (in1.length > 1 ? in1.find(x => ix && +x.index_no === +ix) : in1[0] ?? (same.length === 1 ? same[0] : undefined)); if (!s) { lost.push(`${n}${cls ? `, ${cls}` : ''} (line ${line})`); continue; }
+      const id = [group, subject, teacher || cell(r, 'email')].filter(Boolean).join(', '), u = units.get(id) ?? { id, group, subject, g: cell(r, 'g'), teachers: teachers(teacher, cell(r, 'email')), students: [] }; if (!u.students.includes(s)) u.students.push(s); units.set(id, u);
+    }
+    const { found, ask: open1 } = match([...units.values()], db, today, KNOWN, answers.groups);
+    if (open1.length > 30) out.problems.push({ why: `${open1.length} of ${units.size} groups in this file could not be matched to the timetable. ${[...units.values()].some(u => u.teachers.length) ? '' : 'The file does not say who teaches each group, or no name in it is in the staff list. '}The first is “${open1[0].unit.id}”.` });
+    else for (const a of open1) { if (a.old) delete answers.groups[a.unit.id]; const v = ask('groups', a.unit.id, `Which group is “${a.unit.id}”, with ${a.unit.students.length} student${a.unit.students.length > 1 ? 's' : ''}?`, [...a.options.slice(0, 60).map(g => [g.group_id, `${groupTitle(db, g)}, ${[...new Set(db.groupsNow(today).meets.get(g.group_id).map(l => staff.find(s => s.staff_id === l.staff_id)?.name))].filter(Boolean).join(' and ')}`]), ['-', 'Leave this group out']]); if (v && v !== '-') found.set(a.unit.id, [[v, a.unit.students]]); }
+    const next = new Map(), code = new Map(); for (const [id, gs] of found) for (const [g, ss] of gs) { const x = next.get(g) ?? new Set(); for (const s of ss) x.add(s.student_id); next.set(g, x); if (units.get(id).group) code.set(g, code.has(g) && code.get(g) !== units.get(id).group ? '' : units.get(id).group); }
+    const sits = g => new Set((db.roll.get(g) ?? []).map(m => m.student_id).filter(s => !db.left(s))), like = (g, x) => { const h = sits(g); return h.size === x.size && [...x].every(s => h.has(s)); }, checked = [...next].filter(([g, x]) => x.size && checkOf(db, g) && !like(g, x));
+    const over = checked.length ? ask('lists', '*', `${checked.length} of these lists ${checked.length > 1 ? 'are' : 'is'} different from what the teacher has checked: ${checked.slice(0, 4).map(([g]) => groupTitle(db, db.groups.get(g))).join('; ')}${checked.length > 4 ? ` and ${checked.length - 4} more` : ''}`, [['keep', 'Keep what the teacher checked'], ['new', 'Use this file, and ask the teacher to check again']], 'keep') : 'keep'; if (over === 'keep') for (const [g] of checked) next.delete(g);
+    /* A list that its teacher has checked stays as it is, so its students are left out of any other list at the same time. Two teachers of one group in the file teach it together */
+    let gave = 0; for (const [g, x] of next) for (const s of x) if ((db.memberOf.get(s) ?? []).some(m => m.group_id !== g && !next.has(m.group_id) && checkOf(db, m.group_id) && db.meetTogether(g, m.group_id, today))) { x.delete(s); gave++; }
+    const put1 = [...code].filter(([g, c]) => next.has(g) && c && db.groups.get(g).school_code !== c).map(([g, c]) => ({ ...db.groups.get(g), school_code: c })); if (put1.length) put('groups', put1);
+    for (const [g, x] of next) { if (!x.size) continue; if (like(g, x)) { count('same'); continue; } const had = db.roll.get(g) ?? []; out.ops.push({ table: 'group_members', where: { group_id: g }, put: [...x].map(s => had.find(m => m.student_id === s) ?? { group_id: g, student_id: s, active_from: '', active_to: '' }) }); if (checkOf(db, g)) out.ops.push({ table: 'group_checks', where: { group_id: g }, put: [] }); count('lists new or different'); }
+    const all = db.groupsNow(today).meets.size, none = [...db.groupsNow(today).meets.keys()].filter(g => db.groups.has(g) && !next.has(g) && !sits(g).size).length, few = (a, n = 4) => `${a.slice(0, n).join('; ')}${a.length > n ? ` and ${a.length - n} more` : ''}`;
+    if (lost.length) out.notes.push(`${lost.length} line${lost.length > 1 ? 's' : ''} left out, because no student by that name is in that class: ${few(lost)}.`); if (nobody.size) out.notes.push(`Not in the staff list: ${few([...nobody])}.`);
+    if (gave) out.notes.push(`${gave} name${gave > 1 ? 's were' : ' was'} left out of a list, because a teacher has checked them into another group at the same time.`); if (none) out.notes.push(`${none} of ${all} groups in the timetable have no list in this file.`); if (out.ops.length) out.notes.push('Each teacher is then asked to look through their lists and say that they are right.');
   }
 
   if (kind === 'calendar') {
@@ -299,7 +329,7 @@ export function apply(tables, ops, S) {
   return out;
 }
 
-const ORDER = ['own', 'staff', 'students', 'combi', 'timetable', 'calendar', 'brief', 'none', ''], KEEP = { headings: 'heading', classes: 'class', people: 'teacher', posts: 'post' };
+const ORDER = ['own', 'staff', 'students', 'combi', 'timetable', 'groups', 'calendar', 'brief', 'none', ''], KEEP = { headings: 'heading', classes: 'class', people: 'teacher', posts: 'post', groups: 'group' };
 /** Several files at once. Each is planned on top of the ones before it: staff, then students, then the rest. */
 export function planAll(sheets, tables, S, answers, today, first) {
   const saved = { ...answers }; for (const r of tables.answers ?? []) for (const [g, k] of Object.entries(KEEP)) if (r.kind === k) saved[g] = { [r.text]: r.value, ...saved[g] };
