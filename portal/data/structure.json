@@ -1505,7 +1505,7 @@
    ],
    "source": "app",
    "change": "As it is planned",
-   "who": "all staff; the teacher in charge and leaders write",
+   "who": "all staff read; the teacher in charge, the staff who go, the General Office and leaders write",
    "columns": [
     {
      "name": "activity_id",
@@ -1568,6 +1568,46 @@
      "type": "one of planning, approved, done, cancelled",
      "need": true,
      "note": "Only approved and done change where a person is shown to be"
+    },
+    {
+     "name": "in_school",
+     "type": "text",
+     "note": "yes when it is inside the school. In an emergency these students are counted with their class"
+    },
+    {
+     "name": "rev",
+     "type": "number",
+     "note": "Goes up with every change to the event or to anything in it"
+    },
+    {
+     "name": "sent_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Who sent it for approval"
+    },
+    {
+     "name": "sent_at",
+     "type": "date and time"
+    },
+    {
+     "name": "checked_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Who checked it: the reporting officer or a Head of Department"
+    },
+    {
+     "name": "checked_at",
+     "type": "date and time"
+    },
+    {
+     "name": "approved_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "The school leader who approved it"
+    },
+    {
+     "name": "approved_at",
+     "type": "date and time"
     }
    ]
   },
@@ -1579,7 +1619,7 @@
    ],
    "source": "app",
    "change": "As it is planned",
-   "who": "all staff",
+   "who": "all staff read; the teacher in charge, the staff who go, the General Office and leaders write",
    "columns": [
     {
      "name": "activity_id",
@@ -1603,7 +1643,7 @@
    ],
    "source": "app",
    "change": "As it is planned",
-   "who": "all staff",
+   "who": "all staff read; the teacher in charge, the staff who go, the General Office and leaders write",
    "columns": [
     {
      "name": "activity_id",
@@ -1627,7 +1667,7 @@
    ],
    "source": "app",
    "change": "As it is done",
-   "who": "all staff",
+   "who": "all staff read; the teacher in charge, the staff who go, the General Office and leaders write",
    "columns": [
     {
      "name": "activity_id",
@@ -1671,7 +1711,7 @@
    ],
    "source": "app",
    "change": "As it is planned",
-   "who": "all staff",
+   "who": "those who plan, check or approve the event",
    "columns": [
     {
      "name": "activity_id",
@@ -1705,7 +1745,7 @@
    ],
    "source": "app",
    "change": "As it is planned",
-   "who": "all staff",
+   "who": "all staff read; the teacher in charge, the staff who go, the General Office and leaders write",
    "columns": [
     {
      "name": "activity_id",

@@ -176,17 +176,17 @@ exercise_fixes: What to put right after an exercise. Read by The emergency teams
   fix_id* (text, KEY); exercise_id* (text, links to exercises.exercise_id); text* (text); owner_id (id, links to staff.staff_id); set_by* (id, links to staff.staff_id); set_at* (date and time)
 changes: The log: who changed or looked up what, and when. Read by leaders.
   change_id* (text, KEY); at* (date and time); by (id, links to staff.staff_id); action* (one of add, change, cancel, look up, load); table* (text); record (text); before (text); after (text)
-activities: One row for each event a teacher organises: a learning journey, competition or camp. Read by all staff; the teacher in charge and leaders write.
-  activity_id* (text, KEY); title* (text); kind* (text, links to choices, list activity_kind); start_date* (date); end_date (date); start (time); end (time); venue (text); owner_id* (id, links to staff.staff_id); purpose (text); consent_by (date); status* (one of planning, approved, done, cancelled)
-activity_students: Which students go. Read by all staff.
+activities: One row for each event a teacher organises: a learning journey, competition or camp. Read by all staff read; the teacher in charge, the staff who go, the General Office and leaders write.
+  activity_id* (text, KEY); title* (text); kind* (text, links to choices, list activity_kind); start_date* (date); end_date (date); start (time); end (time); venue (text); owner_id* (id, links to staff.staff_id); purpose (text); consent_by (date); status* (one of planning, approved, done, cancelled); in_school (text); rev (number); sent_by (id, links to staff.staff_id); sent_at (date and time); checked_by (id, links to staff.staff_id); checked_at (date and time); approved_by (id, links to staff.staff_id); approved_at (date and time)
+activity_students: Which students go. Read by all staff read; the teacher in charge, the staff who go, the General Office and leaders write.
   activity_id* (text, KEY, links to activities.activity_id); student_id* (id, KEY, links to students.student_id)
-activity_staff: Which staff go. Their lessons need relief. Read by all staff.
+activity_staff: Which staff go. Their lessons need relief. Read by all staff read; the teacher in charge, the staff who go, the General Office and leaders write.
   activity_id* (text, KEY, links to activities.activity_id); staff_id* (id, KEY, links to staff.staff_id)
-activity_tasks: What has to be done for the event, and how far each is. Read by all staff.
+activity_tasks: What has to be done for the event, and how far each is. Read by all staff read; the teacher in charge, the staff who go, the General Office and leaders write.
   activity_id* (text, KEY, links to activities.activity_id); task* (text, KEY, links to choices, list activity_task); status* (one of not started, draft, submitted, approved, completed); owner_id (id, links to staff.staff_id); due_date (date); record (text)
-activity_details: What is typed for a task, such as the number of buses. One row for each box. Read by all staff.
+activity_details: What is typed for a task, such as the number of buses. One row for each box. Read by those who plan, check or approve the event.
   activity_id* (text, KEY, links to activities.activity_id); task* (text, KEY, links to choices, list activity_task); field* (text, KEY); value* (text)
-activity_risks: The risk assessment, one row for each hazard, in the columns of the RAMS form. Read by all staff.
+activity_risks: The risk assessment, one row for each hazard, in the columns of the RAMS form. Read by all staff read; the teacher in charge, the staff who go, the General Office and leaders write.
   activity_id* (text, KEY, links to activities.activity_id); risk_no* (number, KEY); step* (text); hazard* (text); injury (text); severity (number); likelihood (number); controls (text); officer_id (id, links to staff.staff_id); remarks (text)
 links: Everything that looks out: public apps, official forms, tools and circulars that live elsewhere. The app opens them, sends nothing with them and keeps no copy. Read by all staff.
   link_id* (text, KEY); title* (text); url* (text); kind* (one of form, public, tool, circular); note (text); position* (number); tile* (one of usual, extra)
@@ -396,7 +396,7 @@ RULES THAT MUST NOT CHANGE
 
 **Late** counts restart each term. A cancelled record does not count. If no records are loaded, say that; do not show 0.
 
-**Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief.
+**Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief. Any teacher plans one in their own name. Their reporting officer or a Head of Department checks it, and a school leader approves it. Nobody checks or approves their own, except the Principal. After approval, a new day, time, place or risk needs approval again. The app sends nothing to parents: the message is copied into Parents Gateway.
 
 **Relief.** HODs, Relief Admins and leaders arrange it. A teacher may enter their own absence. No reason is asked or kept. Suggest a person who is free for the whole lesson, in this order: teaches the same subject; same department; lightest day plus fewest reliefs this term. A person with over 210 minutes that day comes last. The relief teacher is told and has nothing to accept. Everyone sees a relief once that person has been told; before that, only those who arrange it and the teacher who is away.
 

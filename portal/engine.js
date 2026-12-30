@@ -18,6 +18,8 @@ export const table = text => { const [head, ...rows] = csv(text.replace(/^\uFEFF
 
 /* Dates and times: 2027-01-12 and 10:05, always the school's own clock */
 export const mins = t => +t.slice(0, 2) * 60 + +t.slice(3), addDays = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
+/** A risk of up to the first number is low, up to the second is medium, and above it is high. */
+export const RISK = [4, 9];
 export const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], dayOf = d => DAYS[new Date(d).getUTCDay()], monday = d => addDays(d, -((new Date(d).getUTCDay() + 6) % 7));
 
 const by = (rows, k) => rows.reduce((m, r) => (m.get(r[k])?.push(r) ?? m.set(r[k], [r]), m), new Map()), one = (rows, k) => new Map(rows.map(r => [r[k], r]));
@@ -127,13 +129,15 @@ export function open(tables) {
   };
 
   /* Events that take people out of lessons. Only an approved one changes where a person is shown to be. */
-  const acts = one(T.activities, 'activity_id'), going = { student: by(T.activity_students, 'student_id'), staff: by(T.activity_staff, 'staff_id') };
+  const kept = (t, f) => { let was, got; return () => was === T[t] ? got : got = f(was = T[t]); }; // worked out again when the table is a new one, because events change during the day
+  const acts = kept('activities', r => one(r, 'activity_id')), going = { student: kept('activity_students', r => by(r, 'student_id')), staff: kept('activity_staff', r => by(r, 'staff_id')) };
+  db.event = id => acts().get(id); db.goesOn = (id, activity) => (going.staff().get(id) ?? []).some(r => r.activity_id === activity);
   const hours = (a, d) => ({ start: d === a.start_date && a.start || '00:00', end: d === (a.end_date || a.start_date) && a.end || '23:59' }), on = (a, d) => a.start_date <= d && d <= (a.end_date || a.start_date);
-  db.eventsOf = (kind, id, d) => (going[kind].get(id) ?? []).map(x => acts.get(x.activity_id)).filter(a => a && ['approved', 'done'].includes(a.status) && on(a, d)).map(a => ({ ...hours(a, d), activity: a }));
+  db.eventsOf = (kind, id, d) => (going[kind]().get(id) ?? []).map(x => acts().get(x.activity_id)).filter(a => a && ['approved', 'done'].includes(a.status) && on(a, d)).map(a => ({ ...hours(a, d), activity: a }));
   const away = (kind, id, d, t, x) => { const e = db.eventsOf(kind, id, d).find(e => e.start <= t && t < e.end); return e ? { ...x, state: 'out', activity: e.activity, until: e.end } : x; };
   /** One event: who goes, the lessons the students miss, and the lessons of the staff who go. `left` is how many students of that lesson stay behind. */
   db.activity = id => {
-    const a = acts.get(id); if (!a) return; const pick = t => T[t].filter(r => r.activity_id === id), ids = pick('activity_students').map(r => r.student_id), who = pick('activity_staff').map(r => r.staff_id), missed = new Map(), cover = [], gone = new Set(ids); let guess = 0;
+    const a = acts().get(id); if (!a) return; const pick = t => T[t].filter(r => r.activity_id === id), ids = pick('activity_students').map(r => r.student_id), who = pick('activity_staff').map(r => r.staff_id), missed = new Map(), cover = [], gone = new Set(ids); let guess = 0;
     const roll = r => new Set(r.groups.flatMap(g => (db.roll.get(g) ?? []).map(m => m.student_id)));
     for (let d = a.start_date; d <= (a.end_date || a.start_date); d = addDays(d, 1)) {
       const h = hours(a, d), hit = r => r.kind === 'lesson' && r.start < h.end && h.start < r.end;
@@ -144,7 +148,7 @@ export function open(tables) {
     return { ...a, students: ids, staff: who, tasks: pick('activity_tasks'), details: pick('activity_details'), risks: pick('activity_risks'), missed: [...missed.values()].sort(order), cover: cover.sort(order), guess };
   };
   /** The risk score as CoCher works it out: severity times likelihood. */
-  db.risk = r => { const n = r.severity * r.likelihood; return n ? `${n}, ${n <= 4 ? 'low' : n <= 9 ? 'medium' : 'high'}` : ''; };
+  db.risk = r => { const n = r.severity * r.likelihood; return n ? `${n}, ${n <= RISK[0] ? 'low' : n <= RISK[1] ? 'medium' : 'high'}` : ''; };
 
   /* Who reports to whom. Two people who report to each other have no place in a chart, so they are named instead. */
   db.chart = d => {
@@ -182,7 +186,7 @@ export function open(tables) {
   db.roleOf = id => {
     const s = staff.get(id), here = x => !db.left(x.staff_id), team = s ? T.staff.filter(x => x.ip_id === id && here(x)) : [], head = team.some(x => x.staff_id !== id), form = s ? db.formClass(id) : undefined, leader = s?.type === 'leader', office = s?.type === 'office', duties = list(s?.duties ?? ''), hod = /\bHOD\b|^head of department/i.test(s?.post ?? ''), principal = leader && /^principal$/i.test((s.post ?? '').trim()), master = principal || duties.includes('master');
     const job = (s?.post ?? '').replace(/^N\.?A\.?$/i, ''), words = [job && !/^teacher$/i.test(job) ? job : leader ? 'School Leader' : s?.type === 'office' ? 'General Office' : '', form && `Form Teacher of ${form}`, head && `IP Head${s.department ? `, ${s.department}` : ''}`, master && 'Master Admin', !master && duties.includes('data') && 'Data Admin', !master && duties.includes('exam') && 'Exam Admin', !master && duties.includes('relief') && 'Relief Admin', !master && duties.includes('gate') && 'Movement Admin', !master && duties.includes('emergency') && 'Emergency Admin'].filter(Boolean);
-    return { person: !!s, leader, office, head, form, principal, master, data: leader || office || master || duties.includes('data'), exam: leader || master || duties.includes('exam'), relief: leader || master || hod || duties.includes('relief'), move: leader || office || master || duties.includes('gate'), emergency: leader || master || duties.includes('emergency') || !!s && db.rolesOf(id).some(r => r.kind === 'emergency' && ['IC', '2IC'].includes(r.role)), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
+    return { person: !!s, leader, office, head, hod, form, principal, master, data: leader || office || master || duties.includes('data'), exam: leader || master || duties.includes('exam'), relief: leader || master || hod || duties.includes('relief'), move: leader || office || master || duties.includes('gate'), emergency: leader || master || duties.includes('emergency') || !!s && db.rolesOf(id).some(r => r.kind === 'emergency' && ['IC', '2IC'].includes(r.role)), reports: s ? T.staff.filter(x => x.ro_id === id && here(x)).length : 0, words: words.length ? words : s ? [s.type === 'relief' ? 'Relief Teacher' : s.type === 'support' ? 'Support Staff' : 'Teacher'] : [] };
   };
   /** What a person does besides teaching: committees, CCA, emergency team, school events, programmes. */
   const roles = by(T.roles, 'staff_id'); db.rolesOf = id => roles.get(id) ?? [];

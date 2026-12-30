@@ -171,7 +171,7 @@ From Outlook: .csv, .ics, or an Excel list with a subject and a start date. **Ev
 
 **Late** counts restart each term. A cancelled record does not count. If no records are loaded, say that; do not show 0.
 
-**Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief.
+**Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief. Any teacher plans one in their own name. Their reporting officer or a Head of Department checks it, and a school leader approves it. Nobody checks or approves their own, except the Principal. After approval, a new day, time, place or risk needs approval again. The app sends nothing to parents: the message is copied into Parents Gateway.
 
 **Relief.** HODs, Relief Admins and leaders arrange it. A teacher may enter their own absence. No reason is asked or kept. Suggest a person who is free for the whole lesson, in this order: teaches the same subject; same department; lightest day plus fewest reliefs this term. A person with over 210 minutes that day comes last. The relief teacher is told and has nothing to accept. Everyone sees a relief once that person has been told; before that, only those who arrange it and the teacher who is away.
 
@@ -268,9 +268,9 @@ Choose the smallest model that passes the test for the job. Most of the app need
 - What the sign in returns, and whether every teacher can open a Spaceship app.
 - Which students are in which teaching group. Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher.
 - Rooms.
-- Who approves an event.
+- The limits for low, medium and high risk. The app uses up to 4, up to 9, and above; compare them with the school's own RAMS form.
 - What Resource Inventory and MOE Circulars must do.
 - How a Teams message is sent. It goes to the person's `@btyss.moe.edu.sg` address, which is `email` in the staff list, never to another address of theirs. It says who, class, time, late or leaving early, and the reason. Whether a published app may call a Power Automate flow is not known yet. Until then, one tap opens the chat with the message written, and a person presses send.
 - Whether the app may be used daily. Spaceship says it is for prototypes. Before daily use, write to support@spaceship.gov.sg.
 
-Not built in the working version, so there is no tested example: Resource Inventory, adding and changing an event.
+Not built in the working version, so there is no tested example: Resource Inventory.

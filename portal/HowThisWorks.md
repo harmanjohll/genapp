@@ -29,7 +29,8 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Who is free now? | People shows the names |
 | Who is in which team? Who reports to whom? | Teams and Org Chart |
 | When can we hold this test? | Exam Admin suggests a slot, and stops a bad one |
-| Who goes for this event? Who needs relief? | Calendar shows it |
+| How do I plan a learning journey? | Calendar, Events, Plan an Event. The app makes the list of tasks and says what is next |
+| Who goes for this event? Who needs relief? | The event's page shows it |
 
 ## What we did, in order
 
@@ -74,6 +75,8 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | A student left early, but nobody is sure | The headcount asks: Did Leave, or Missing? The answer is kept in the log |
 | In a lockdown, classes are not together | Each teacher reports the room, not the class |
 | Teams cannot practise an emergency at a table | TTX: one step at a time, each team writes, then all see. One page at the end |
+| Event papers were in many places | One page for each event: student list, risks, message to parents, approval |
+| A teacher could approve their own event | No more. A school leader approves. The app checks |
 | The brief can be seen only when the week comes | Fast Forward, in Settings. It plays any week now. Nothing is saved |
 | Who may load lists? Who runs exams? | The Principal decides, on one page: Admin Roles |
 | Spaceship's AI can see the lists on its test page | We tell it not to open them. Marks and NRIC never go in |
@@ -87,6 +90,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **Heads of department:** book tests for their own subjects.
 - **Exam Admins:** book any test, and decide special cases.
 - **HODs and Relief Admins:** see who is away, and arrange relief. Others see a relief once the relief teacher is told.
+- **Who is planning an event:** only they, their team, the checker and the leaders see its risks, costs and messages. All staff see who goes and when.
 - **Movement Admins:** record who comes late or leaves early.
 - **In a headcount:** all staff see who is missing. Afterwards, only leaders, Emergency Admins and the emergency ICs.
 - **Emergency Admins:** start and end a headcount, and lead a table top exercise.
@@ -108,7 +112,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 ## Not done yet
 
 - CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
-- Next for Spaceship: more kinds of headcount, TTX, Fast Forward, and questions with AI.
+- Next for Spaceship: planning and approving events.
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
 - Wrong tap: Undo, within 10 minutes.

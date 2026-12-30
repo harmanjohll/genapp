@@ -4,9 +4,10 @@
 import { addDays, mins } from '../engine.js';
 import { date as isDate, kinds } from '../rules.js';
 import { TABLES, exercise } from './exercise.js';
+import { TABLES as PLANS, plan } from './plan.js';
 
 /** The tables these actions write. On a server they may have a store of their own, so that a busy morning never touches the loaded lists. */
-export const LIVE = ['staff_absences', 'relief', 'movements', 'headcounts', 'headcount_classes', 'headcount_rooms', 'headcount_people', ...TABLES];
+export const LIVE = ['staff_absences', 'relief', 'movements', 'headcounts', 'headcount_classes', 'headcount_rooms', 'headcount_people', ...TABLES, ...PLANS];
 
 const list = v => v ? v.split(';') : [], clean = v => String(v ?? '').replace(/\s+/g, ' ').trim(), NRIC = /\b[STFGM]\d{7}[A-Z]\b/i, over = (a, b) => a.start < b.end && b.start < a.end;
 class No extends Error { constructor(why, status) { super(why); this.status = status; } }
@@ -139,9 +140,9 @@ const DO = {
     let headcount_id = `H${c.stamp}`; for (let i = 2; db.T.headcounts.some(h => h.headcount_id === headcount_id); i++) headcount_id = `H${c.stamp}.${i}`; const row = (person_id, class_id, state, note) => ({ headcount_id, person_id, class_id, state, note, set_by: c.me, set_at: c.stamp }), rows = new Map(), add = (id, state, note) => { if (!rows.has(id) && db.students.has(id) && !db.left(id)) rows.set(id, row(id, db.students.get(id).class_id, state, note)); };
     // who left early. Seen out at the gate: not expected. Due to leave by now, but nobody saw them go: they may have left, so somebody has to say
     for (const m of db.moves(today, 'EarlyLeave')) if (m.left_at && m.left_at <= time) add(m.student_id, 'Out', `Left at ${twelve(m.left_at)}`); else if (!m.left_at && m.time <= time) add(m.student_id, 'Left', `Due to leave at ${twelve(m.time)}. Not seen out at the gate`);
-    for (const a of db.T.activity_students) { const e = db.eventsOf('student', a.student_id, today).find(e => e.start <= time && time < e.end); if (e) add(a.student_id, 'Out', `At ${e.activity.title}`); } for (const a of db.T.student_absences) if (a.date === today) add(a.student_id, 'Out', 'Absent today');
+    for (const a of db.T.activity_students) { const e = db.eventsOf('student', a.student_id, today).find(e => e.start <= time && time < e.end); if (e && !e.activity.in_school) add(a.student_id, 'Out', `At ${e.activity.title}`); } /* at an event in school they are counted with their class */ for (const a of db.T.student_absences) if (a.date === today) add(a.student_id, 'Out', 'Absent today');
     if (on) { const was = new Map(db.T.headcount_people.filter(r => r.headcount_id === on.headcount_id).map(r => [r.person_id, r])); for (const k of board(db, on).classes) for (const [state, ids] of [['Out', k.out], ['Missing', k.missing], ['Absent', k.absent], ['Left', k.left]]) for (const id of ids) { rows.delete(id); add(id, state, was.get(id).note); } }
-    const staff = [...awayOn(db, today)].filter(([, spans]) => spans.some(s => s.start <= time && time < s.end)).map(([id]) => row(id, '', 'Out', '')), put = [...rows.values(), ...staff];
+    const staff = [...awayOn(db, today)].filter(([, spans]) => spans.some(s => s.start <= time && time < s.end && !s.activity?.in_school)).map(([id]) => row(id, '', 'Out', '')), put = [...rows.values(), ...staff];
     return { ops: [{ table: 'headcounts', put: [...(on ? [{ ...on, ended_by: c.me, ended_at: c.stamp }] : []), { headcount_id, kind: q.kind, type: q.type ?? '', started_by: c.me, started_at: c.stamp, ended_by: '', ended_at: '' }] }, ...(put.length ? [{ table: 'headcount_people', put }] : [])], log: [...(on ? [['change', 'headcounts', on.headcount_id, 'running', 'counted again']] : []), ['add', 'headcounts', headcount_id, '', [q.kind, TYPES[q.type]?.[0]].filter(Boolean).join(', ')]] };
   },
   /* missing, absent, left: who is not there. here: somebody who was not expected, and is */
@@ -166,7 +167,7 @@ const DO = {
   },
   'head.safe'(c, q) { const h = live(c, q), id = q.staff_id || c.me; if (id !== c.me && !c.role.emergency) no('You can mark only yourself.', 403); if (!c.db.staff.has(id)) no('This person is not in the staff list.'); return { ops: [{ table: 'headcount_people', put: [{ headcount_id: h.headcount_id, person_id: id, class_id: '', state: 'Here', note: '', set_by: c.me, set_at: c.stamp }] }] }; },
   'head.end'(c, q) { if (!c.role.emergency) no('Leaders, Emergency Admins and the ICs of the emergency teams end a headcount.', 403); const h = live(c, q); return { ops: [{ table: 'headcounts', put: [{ ...h, ended_by: c.me, ended_at: c.stamp }] }], log: [['change', 'headcounts', h.headcount_id, 'running', 'ended']] }; },
-  ...exercise({ no, words, clean }),
+  ...exercise({ no, words, clean }), ...plan({ no, words, clean }),
 };
 const UNFIT = 'This count does not fit the class list. Please open the class again.';
 function marks(q, among, is = id => among.includes(id)) { const of = k => [...new Set(Array.isArray(q[k]) ? q[k] : [])], x = { missing: of('missing'), absent: of('absent'), left: of('left'), here: of('here') }, all = [...x.missing, ...x.absent, ...x.left]; if (new Set(all).size !== all.length || !all.every(is)) no(UNFIT, 409); return { ...x, all }; }
@@ -191,11 +192,14 @@ const live = (c, q) => { const h = running(c.db, c.today); return h && h.headcou
 /* ---------- One step back ---------- */
 const keyOf = (S, t, r) => Object.fromEntries(S[t].key.map(k => [k, r[k]])), rowAt = (T, S, t, r) => T[t].find(x => S[t].key.every(k => x[k] === r[k]));
 export const BACK = 10; // minutes in which a person may undo what they just did. A headcount is never undone: it is ended, or a class is counted again
-export const undoable = name => /^(away|relief|move)\./.test(name);
+export const undoable = name => /^(away|relief|move|event)\./.test(name);
+const fit = (r, where) => Object.entries(where).every(([k, v]) => r[k] === v);
+/** The version of an event only goes up, also when a change is taken back. So nobody saves on top of a page that is out of date */
+export const later = (T, ops) => ops.map(o => o.table !== 'activities' ? o : { ...o, put: o.put.map(a => ({ ...a, rev: String(Math.max(+a.rev || 0, +T.activities.find(x => x.activity_id === a.activity_id)?.rev || 0) + 1) })) });
 /** What puts the tables back as they were before these ops. A row that was new goes away again. */
-export const reverse = (T, ops, S) => ops.flatMap(({ table, put }) => put.map(r => { const o = rowAt(T, S, table, r); return o ? { table, put: [o] } : { table, where: keyOf(S, table, r), put: [] }; }));
+export const reverse = (T, ops, S) => ops.flatMap(({ table, put, where }) => where ? [{ table, where, put: T[table].filter(r => fit(r, where)) }] : put.map(r => { const o = rowAt(T, S, table, r); return o ? { table, put: [o] } : { table, where: keyOf(S, table, r), put: [] }; }));
 /** Are the rows still as this step left them? If somebody changed one since, undoing would take away their change too. */
-export const stands = (T, ops, S) => ops.every(({ table, put }) => put.every(r => { const o = rowAt(T, S, table, r); return o && S[table].columns.every(({ name }) => (o[name] ?? '') === (r[name] ?? '')); }));
+export const stands = (T, ops, S) => ops.every(({ table, put, where }) => (!where || T[table].filter(r => fit(r, where)).length === put.length) && put.every(r => { const o = rowAt(T, S, table, r); return o && S[table].columns.every(({ name }) => (o[name] ?? '') === (r[name] ?? '')); }));
 export const CHANGED = 'Somebody changed this since, so it cannot be undone. Please correct it by hand.';
 
 /** One action. Answers { ops, log } or { why, status }. me and role come from the sign in, stamp is the time now (2027-01-12T10:05). */

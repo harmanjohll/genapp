@@ -1,6 +1,7 @@
 /* The staff brief, for a week or for one day. First it is read from its page into rows. Then each person is shown only their part of it,
    next to their own lessons and tasks. No screens and no storage here. */
 import { addDays, dayOf, monday } from './engine.js';
+import { asks, turn } from './live/plan.js';
 
 const MON = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' '), un = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', middot: '·' };
 const text = h => h.replace(/<span class="imp"[\s\S]*?<\/span>|<a class="cal"[\s\S]*?<\/a>/g, '').replace(/<[^>]+>/g, '').replace(/&(#x?[\da-f]+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : un[e] ?? m).replace(/\s+/g, ' ').trim();
@@ -94,7 +95,9 @@ export function briefFor(db, id, d) {
     return { date, day, lessons, out, away, items, dates };
   });
   const open = db.T.activity_tasks.filter(k => k.owner_id === id && !['approved', 'completed'].includes(k.status)).map(k => ({ ...k, activity: db.T.activities.find(a => a.activity_id === k.activity_id) })).filter(k => k.activity && k.activity.status !== 'cancelled');
-  const todo = [...all.filter(x => x.kind === 'do').map(x => ({ key: x.item_id, text: x.text, due: x.end_date, important: !!x.important, audience: x.audience, levels: x.levels, link: x.link, mine: x.mine })), ...open.map(k => ({ key: `${k.activity_id}.${k.task}`, text: `${k.task}: ${k.activity.title}`, due: k.due_date, important: false, audience: '', levels: '', activity_id: k.activity_id, mine: true }))].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || b.important - a.important);
+  // events that wait for this person come first, two at most. The rest are on the Events page
+  const wait = asks(db, id, db.roleOf(id)).slice(0, 2).map(a => ({ key: `${a.activity_id}.ask`, text: `${turn(db, a) === 'check' ? 'Check' : 'Approve'} the event: ${a.title}`, due: '', important: true, audience: '', levels: '', activity_id: a.activity_id, mine: true }));
+  const todo = [...wait, ...[...all.filter(x => x.kind === 'do').map(x => ({ key: x.item_id, text: x.text, due: x.end_date, important: !!x.important, audience: x.audience, levels: x.levels, link: x.link, mine: x.mine })), ...open.map(k => ({ key: `${k.activity_id}.${k.task}`, text: `${k.task}: ${k.activity.title}`, due: k.due_date, important: false, audience: '', levels: '', activity_id: k.activity_id, mine: true }))].sort((a, b) => (a.due || '9').localeCompare(b.due || '9') || b.important - a.important)];
   return { from, loaded: all.length > 0, lead: all.find(x => x.kind === 'lead' && !x.of_day)?.text ?? '', leadToday: all.find(x => x.kind === 'lead' && x.of_day === d)?.text ?? '', comic: all.filter(x => x.kind === 'comic' && !x.of_day), comicToday: all.filter(x => x.kind === 'comic' && x.of_day === d), days, today: days.find(x => x.date === d), todo, ongoing: all.filter(x => x.kind === 'ongoing'), ahead: all.filter(x => x.kind === 'ahead') };
 }
 

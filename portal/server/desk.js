@@ -19,17 +19,18 @@ import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
-import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, stands } from '../live/rules.js';
+import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, later, stands } from '../live/rules.js';
 import { READ, masked } from '../live/exercise.js';
+import { TABLES as PLANS, READ as PLANNED } from '../live/plan.js';
 import { PROMPT } from '../ask.js';
 
 /* Every table a signed in member of staff may read in full. A table that is in neither list is never sent */
-const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'headcounts', 'headcount_classes', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
+const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'headcounts', 'headcount_classes', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
 /* The rest, row by row. p is the person, with their role */
 const SOME = {
   // who is missing or absent, and who is in which room: all staff while a headcount is running. Afterwards leaders and the ICs of the emergency teams. Who left early that day: those who record it, too
   headcount_people: (r, p, db) => p.role.emergency || running(db, p.today)?.headcount_id === r.headcount_id || p.role.move && (r.state === 'Left' || r.note === LEFT) && r.set_at.startsWith(p.today), headcount_rooms: (r, p, db) => p.role.emergency || running(db, p.today)?.headcount_id === r.headcount_id,
-  ...READ, // the table top exercise
+  ...READ, ...PLANNED, // the table top exercise, and what is typed for the tasks of an event
   movements: (r, p, db) => db.mayRead(p.id, r.class_id), student_absences: (r, p, db) => p.role.leader || p.role.office || db.formClass(p.id) !== undefined && db.students.get(r.student_id)?.class_id === db.formClass(p.id),
   // who is away: those who arrange relief, and the person. A lesson's relief: everyone, once the relief teacher is told. Before that, those who arrange it, and the teacher whose lesson it is
   staff_absences: (r, p) => p.role.relief || r.staff_id === p.id, relief: (r, p) => r.status === 'told' || p.role.relief || [r.staff_id, r.stood_down_id].includes(p.id),
@@ -48,6 +49,8 @@ async function unzip(z) {
   try { const r = new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip')).getReader(); for (;;) { const { done, value } = await r.read(); if (done) break; if ((n += value.length) > most) { await r.cancel(); break; } out.push(value); } if (n <= most) return JSON.parse(await new Blob(out).text()); } catch { no('This change could not be read.', 400); }
   no('This is too much at once.', 400);
 }
+/* Which events there are, and which version of each, in a few letters. A page reads the events again only when this is another one */
+const marks = new WeakMap(), mark = rows => { if (!marks.has(rows)) { let h = 5381; for (const a of rows) for (const c of `${a.activity_id}.${a.rev ?? ''};`) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; marks.set(rows, `${rows.length}.${h.toString(36)}`); } return marks.get(rows); };
 const DAY = [...LIVE, 'changes'], rest = n => new Promise(f => setTimeout(f, Math.random() * Math.min(400, 20 * (n + 1)))); // a short wait of chance length, so that people who save together do not keep meeting
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).replace(' ', 'T');
 
@@ -62,7 +65,9 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
   /* room: the practice, for the people who joined it. It has a store of its own, so it never touches a real record */
   async function current(room) {
     const d = room ? practice : day, [x, y] = await Promise.all([latest(store, 'lists'), d ? latest(d, room ? 'practice' : 'day') : null]), had = kept[+!!room]; if (had?.x === x && had.y === y) return had;
-    const T = x.version ? { ...empty(), ...Object.fromEntries(Object.keys(S).map(t => [t, x.tables[t] ?? []])) } : empty(), over = y ? DAY.filter(t => y.tables[t]?.length).map(t => ({ table: t, put: y.tables[t] })) : [], all = over.length ? apply(T, over, S) : T;
+    const T = x.version ? { ...empty(), ...Object.fromEntries(Object.keys(S).map(t => [t, x.tables[t] ?? []])) } : empty(), over = y ? DAY.filter(t => y.tables[t]?.length).map(t => ({ table: t, put: y.tables[t] })) : [], own = new Set((y?.tables.activities ?? []).map(a => a.activity_id));
+    // an event that came with the lists, and was changed since, counts only as it is in the day's store
+    const all = over.length ? apply(own.size ? { ...T, ...Object.fromEntries(PLANS.map(t => [t, T[t].filter(r => !own.has(r.activity_id))])) } : T, over, S) : T;
     return kept[+!!room] = { x, y, version: x.version, undo: x.undo ?? null, T: all, lists: T, db: open(all) };
   }
   /** Who this is. as and at count only while the owner tries the app on made up people. */
@@ -76,7 +81,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
   const loads = p => p.first || !!p.id && p.role.data;
   const mins = (a, b) => (Date.parse(b + ':00Z') - Date.parse(a + ':00Z')) / 6e4, step = (k, p) => { const s = p.id && k.y?.undo?.steps?.[p.id]; return s && mins(s.at, p.real) >= 0 && mins(s.at, p.real) <= BACK ? s : null; };
   const opened = async () => (day && practice && (await latest(practice, 'practice')).undo?.open) || null;
-  const state = (k, p, open) => ({ step: step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, ai: ai && p.id ? ai.name : '', own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
+  const state = (k, p, open) => ({ step: step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, ai: ai && p.id ? ai.name : '', own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, plans: mark(k.T.activities), head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
 
   /* The address a person signs in with goes to those who keep the list, and to that person. Others get the school address only */
   const staffFor = (rows, p) => p.role.data ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
@@ -102,7 +107,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     return ops.map(o => {
       if (!o || !tables.includes(o.table) || !Array.isArray(o.put)) no('This change is not allowed here.'); const cols = new Map(S[o.table].columns.map(c => [c.name, c])), bad = w => no(`A row for ${o.table} is not right: ${w}.`, 400); if ((n += o.put.length) > 60000) no('This is too much at once.', 400);
       if (o.where !== undefined) { const w = Object.entries(o.where ?? {}); if (!w.length && !(['roles', 'events'].includes(o.table) && o.put.length) /* a staff list brings every role again, and a school calendar every date */ || w.some(([c, v]) => !cols.has(c) || typeof v !== 'string' || !v)) bad('its rows are not named'); }
-      const put = o.put.map(r => { const row = {}; for (const [c, v] of Object.entries(r ?? {})) { if (!cols.has(c)) bad(`${String(c).slice(0, 40)} is not a column`); if (typeof v !== 'string' || v.length > 4000) bad(`${c} is not text`); if (v && !fits(cols.get(c).type, v)) bad(`${c} is not ${cols.get(c).type}`); row[c] = v; }
+      const put = o.put.map(r => { const row = {}; for (const [c, v] of Object.entries(r ?? {})) { if (!cols.has(c)) bad(`${String(c).slice(0, 40)} is not a column`); if (v === undefined) continue; /* a row saved before this column was there */ if (typeof v !== 'string' || v.length > 4000) bad(`${c} is not text`); if (v && !fits(cols.get(c).type, v)) bad(`${c} is not ${cols.get(c).type}`); row[c] = v; }
         for (const c of cols.values()) { row[c.name] ??= ''; if (c.need && !row[c.name] && o.table !== 'settings') bad(`${c.name} is empty`); } if (o.where && Object.entries(o.where).some(([c, v]) => row[c] !== v)) bad('it belongs somewhere else'); return row; });
       return { table: o.table, put, ...(o.where && { where: { ...o.where } }) };
     });
@@ -161,15 +166,21 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     const touched = [...new Set(ops.map(o => o.table))]; return { ops, log: lines.length ? lines : [{ action: 'load', table: touched[0], record: 'Lists', after: touched.join(', '), by }], undo: { what: String(what ?? '').slice(0, 200), tables: Object.fromEntries(touched.map(t => [t, k.T[t]])) } };
   }
 
-  /* Relief, late coming and headcounts. The page says what is wanted. The rows are worked out here, from the tables as they are at this moment */
+  /* The first change to an event that came with the lists takes all of it along into the day's store */
+  function adopt(k, ops) {
+    if (!k.y) return []; const ids = new Set(ops.filter(o => PLANS.includes(o.table)).flatMap(o => [...o.put, ...(o.where ? [o.where] : [])]).map(r => r.activity_id)), here = new Set((k.y.tables.activities ?? []).map(a => a.activity_id)), take = r => ids.has(r.activity_id) && !here.has(r.activity_id);
+    return ids.size ? PLANS.map(table => ({ table, put: k.lists[table].filter(take) })).filter(o => o.put.length) : [];
+  }
+  /* Relief, late coming, headcounts and events. The page says what is wanted. The rows are worked out here, from the tables as they are at this moment */
   function live(k, p, q) {
     if (q.act === 'undo') {
       if (!p.id) no('Your sign in is not in the staff list.'); const s = step(k, p); if (!s) no(`There is nothing to undo. Only your last change can be undone, within ${BACK} minutes.`, 409); if (!stands(k.T, s.ops, S)) no(CHANGED, 409);
-      return { ops: s.back, log: [{ action: 'cancel', table: s.ops[0].table, record: s.act, after: 'Undone' }], day: true, step: null };
+      return { ops: later(k.T, s.back), log: [{ action: 'cancel', table: s.ops[0].table, record: s.act, after: 'Undone' }], day: true, step: null };
     }
     if (p.room && /^ttx\./.test(String(q.act))) no('A table top exercise keeps its own record. Leave the practice first.', 409);
     const x = act(String(q.act), q.with, { db: k.db, me: p.id, role: p.role, stamp: p.stamp }); if (x.why) no(x.why, x.status);
-    const ops = checked(x.ops, LIVE); linked(ops, apply(k.T, ops, S)); return { ops, log: x.log, day: true, step: undoable(q.act) ? { act: String(q.act), at: p.real, ops, back: reverse(k.T, ops, S) } : undefined };
+    const ops = checked(x.ops, LIVE); linked(ops, apply(k.T, ops, S)); const copy = adopt(k, ops), gone = q.act === 'event.remove' && k.y && k.lists.activities.some(a => a.activity_id === q.with.activity_id); if (gone) no('This one came with the lists. Cancel it instead.', 409);
+    return { ops: [...copy, ...ops], log: x.log, day: true, step: undoable(q.act) ? { act: String(q.act), at: p.real, ops, back: reverse(k.T, ops, S) } : undefined };
   }
 
   const whole = tables => Object.entries(tables).map(([table, put]) => ({ table, where: {}, put })); // every row of these tables, replaced

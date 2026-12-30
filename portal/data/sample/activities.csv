@@ -1,3 +1,4 @@
-activity_id,title,kind,start_date,end_date,start,end,venue,owner_id,purpose,consent_by,status
-A001,Learning Journey to the Science Centre,Learning Journey,2027-01-14,,09:00,13:00,Science Centre Singapore,S030,"See forces and energy at work, for the first unit",2027-01-11,approved
-A002,Mathematics competition,Competition,2027-01-21,,11:00,15:30,To be confirmed,S052,,2027-01-18,planning
+activity_id,title,kind,start_date,end_date,start,end,venue,owner_id,purpose,consent_by,status,in_school,rev,sent_by,sent_at,checked_by,checked_at,approved_by,approved_at
+A001,Learning Journey to the Science Centre,Learning Journey,2027-01-14,,09:00,13:00,Science Centre Singapore,S030,"See forces and energy at work, for the first unit",2027-01-11,approved,,9,S030,2027-01-05T15:10,,,S036,2027-01-06T08:20
+A002,Mathematics competition,Competition,2027-01-21,,11:00,15:30,To be confirmed,S052,,2027-01-18,planning,,2,,,,,,
+A003,Poster workshop,Workshop,2027-01-28,,13:30,15:30,Art Room 1,S095,Make the posters for the open house,,planning,yes,6,S095,2027-01-11T15:40,S022,2027-01-12T07:35,,

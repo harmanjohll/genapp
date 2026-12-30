@@ -36,6 +36,19 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 - The shared timetable holds every lesson that the first app's own file had, and more: two Mother Tongue slots for each TG, and the G1 Humanities lessons of 3A, 3B and 4B.
 - On GitHub a booking is kept on one device, so this is for trying out. Shared booking needs Spaceship, where the server must check the rules again before it saves.
 
+## Events
+Learning journeys, competitions, camps and workshops, in Calendar. Rules in `live/plan.js`, pages in `live/events.js`, usual hazards in `live/hazards.js`.
+
+- **Any teacher plans one**, in their own name. The app makes the list of tasks: student list, risk assessment, venue, bus, AOR, notice to parents, notice to teachers, report. Each has a suggested due date, which can be changed.
+- **Approval.** The person in charge sends it. Their reporting officer or a Head of Department checks it. A school leader approves it, and may do so before the check. Nobody checks or approves their own, except the Principal. Whoever must act sees it on Home. Nothing else counts as approved.
+- **After approval**, a new day, time or place, or a changed risk, needs approval again, unless a leader made the change.
+- **Only an approved event takes people out of lessons.** Then Relief, My Day, search and the headcount know. At an event in school, students are counted with their class; at one outside, they are marked as out.
+- **Risk** is how bad times how likely. The limits for low, medium and high are `RISK` in `engine.js`, in one place. They follow CoCher and must be compared with the school's own RAMS form.
+- **The app sends nothing.** The message to parents is copied into Parents Gateway. Messages to teachers open in Teams or email, and hold no student's name. The bus and the AOR stay on their official forms.
+- No phone number and no medical detail goes in. The page with the student list says so.
+- The six `activity` tables are kept in the day's store. An event that came with a load of lists moves there, whole, on its first change. After that a new load does not touch it.
+- An open page reads the events again only when one has changed.
+
 ## Daily Ops
 Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 
@@ -120,7 +133,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
 | `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
-| `live/` | Daily Ops: `rules.js` (used by the server too), the three pages, and the words they share |
+| `live/` | Daily Ops and Events: `rules.js` and `plan.js` (used by the server too), the pages, and the words they share |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
 | `index.html`, `start.js` | A page of its own, for testing |
@@ -145,6 +158,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `tools/shared.cjs` | Uses the app in a browser with a sign in, one server and two devices |
 | `tools/practice.cjs` | Uses the app as the school first meets it: real sign ins, before the term. Gives roles, opens a practice, records a student as late |
 | `tools/emergency.cjs` | Uses the app in a drill, a second count, a lockdown and a table top exercise, with many devices |
+| `tools/events.cjs` | Plans an event on a phone, then checks and approves it as other people. Looks at Relief and at another teacher's page |
 | `tools/brief.cjs` | Plays the Weekly Brief before its week is here, with a made up AI |
 | `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
@@ -282,7 +296,7 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Student Finder | From a file on the device | Built, as Find a Student and the search box |
 | Org Chart | Typed by hand, kept on the device | Built. Drawn from `staff.ro_id`, so there is one list to keep |
 | Teams | No | Built, from `roles` |
-| Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
+| Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Built, in Calendar, shared by everyone in it. Student list by class, usual hazards, the RAMS form to print, the message to parents, approval by a leader. The app also works out the lessons missed, the teachers to tell and the lessons that need relief. **Not built: AI drafts, Word copy of the RAMS** |
 | Department Calendar | Empty card | Built, in Calendar and My Day, from `events.department` |
 | AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
 | Relief Timetable | Yes | Built, in Daily Ops, on `staff_absences` and `relief` |
@@ -293,7 +307,7 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Exam Admin | No | Built, inside, on the shared tables |
 | Beatty for Parents, Paths | Paths only, for students | Looking out: links |
 
-In CoCher a teacher can mark their own event approved. Here the approver should do it; the AOR and Parents Gateway stay the official record.
+In CoCher a teacher can mark their own event approved. Here a school leader does it. The AOR and Parents Gateway stay the official record.
 
 ## Naming
 A class name gives the level and Teaching Group: 1A3 is Sec 1, TG A; 2B2 is Sec 2, TG B. So there is no TG column for classes.
