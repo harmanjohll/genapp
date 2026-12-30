@@ -2,7 +2,8 @@
    index.html places it for testing. Another app may place it at an address of its own. It touches nothing outside the box it is given.
      const stop = mount(box, { source, tables, user, base, routed, ai, test, clock, home });   stop() takes it away again */
 import { open, mins, addDays, dayOf, dateKind } from './engine.js';
-import { briefFor, gist, action, told, startOf, endOf, quizOf } from './brief.js';
+import { gist, action, told } from './brief.js';
+import { short, dd, ap, many, hm, span, dueWord, what, dayBrief, examsOf, linesOf as lineRows, matters, fewest } from './matters.js';
 import { deck, card, comb, comic, pace, film } from './play.js';
 import { understand, answer, isQuestion, mask, fromAI, PROMPT } from './ask.js';
 import * as lists from './upload.js';
@@ -22,9 +23,7 @@ const $ = q => host.querySelector(q);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const keep = { get: k => { try { return JSON.parse(sessionStorage.getItem('portal.' + k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem('portal.' + k, JSON.stringify(v)); } catch { /* private window */ } } };
 const MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
-const short = d => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`, dd = d => `${dayOf(d)} ${short(d)}`;
-const ap = t => { const h = +t.slice(0, 2); return `${h % 12 || 12}.${t.slice(3)}${h < 12 ? 'am' : 'pm'}`; };
-const many = (n, w, p = w + 's') => `${n} ${n === 1 ? w : p}`, cap = s => s[0].toUpperCase() + s.slice(1), and = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
+const cap = s => s[0].toUpperCase() + s.slice(1), and = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`;
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 
 const realNow = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).split(' ');
@@ -50,7 +49,6 @@ const top = () => C.base + (C.routed ? '' : '/');
 const to = (...parts) => C.base + '/' + parts.map(encodeURIComponent).join('/');
 const L = (kind, id, text) => `<a href="${to(kind, id)}">${esc(text)}</a>`;
 const teacher = id => L('staff', id, db.staff.get(id)?.name ?? id), mail = s => s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : '';
-const what = r => [r.title, r.level && r.level.replace(';', ', ')].filter(Boolean).join(' ');
 /* A short gap is a break. A longer one may be a lesson the data is missing, so it is not called one */
 const gapName = (from, to, who) => who === 'staff' ? 'Free' : mins(to) - mins(from) <= 40 ? 'Break' : 'No lesson found';
 const unsure = '<p class="warn">The group list is not loaded for some subjects here. Where more than one group is possible, it says so.</p>';
@@ -117,8 +115,7 @@ const seen = (from, end, all) => { const mine = db.dateFor(me()?.staff_id, all);
 /* Assessments: one line for each day, for everyone */
 const tests = (from, end) => { const days = new Map(); for (const p of papers(db.T)) if (p.start_date >= from && p.start_date <= end) days.set(p.start_date, [...(days.get(p.start_date) ?? []), p]); return [...days].map(([start_date, p]) => ({ title: 'Assessments', start_date, start: '~', papers: [...new Set(p.map(x => `Sec ${x.cohort} ${x.short}`))] })); };
 /* The ones that touch one person: held in their own lessons, or sat by their form class */
-const mineOf = m => { if (!m) return []; const all = papers(db.T), c = db.formClass(m.staff_id), own = new Set(heldBy(db, m.staff_id, all)); return all.flatMap(p => own.has(p) ? [{ ...p, say: `${p.title}, in your lesson` }] : c && +c[0] === p.cohort && (!p.tg || p.tg === c[1]) ? [{ ...p, say: `${c}: ${p.short}` }] : []); };
-const withPapers = (b, m) => { const own = mineOf(m); for (const x of new Set([...b.days, b.today])) if (x) x.relief = m ? db.staffDay(m.staff_id, x.date).filter(r => r.for) : []; for (const x of new Set([...b.days, b.today])) if (x) x.papers = own.filter(p => p.start_date <= x.date && x.date <= (p.end_date || p.start_date)); return b; };
+const mineOf = m => examsOf(db, m?.staff_id), briefOf = (m, d) => dayBrief(db, m?.staff_id, d);
 const ahead6 = (rows, d) => { const next = rows.filter(p => (p.end_date || p.start_date) >= d); return next.length ? `<section><h2>Assessments</h2><ul class="list names">${some(next, 6).map(p => `<li><a href="${to('exam', 'plan')}">${esc(p.short)}</a><span class="mute">${p.start_date === d ? 'Today' : dd(p.start_date)}${p.start ? `, ${ap(p.start)}` : ''}</span></li>`).join('')}</ul>${rest(next, 6)}</section>` : ''; };
 /* School and department dates, with the events that staff organise among them */
 const planned = (from, end, all) => [...seen(from, end, all), ...db.T.activities.filter(a => a.status !== 'cancelled' && (a.end_date || a.start_date) >= from && a.start_date <= end)].sort((a, b) => a.start_date.localeCompare(b.start_date) || a.start.localeCompare(b.start));
@@ -262,10 +259,8 @@ const person = (s, n = 0) => { const line = `${L('staff', s.staff_id, s.name)} <
 /* The honeycomb over a list of things to do. Tasks of an event are ticked on the page of the event, so they are not in it */
 const hive = (todo, done) => { const own = todo.filter(x => !x.activity_id); return own.length ? `<div class="hive">${comb(own.map(x => done.has(x.key)), own.findIndex(x => x.key === ui.last))}<span class="mute">${own.filter(x => done.has(x.key)).length} of ${own.length} from the brief done</span></div>` : ''; };
 /* The brief: what this person needs to know, in a few lines */
-const hm = t => t.replace(/\b(\d{1,2})[:.]00(?!\d)/g, '$1').replace(/\b(\d{1,2}):(\d\d)/g, '$1.$2').replace(/ (?=[ap]m\b)/g, '');
-const span = r => `${ap(r.start)} to ${ap(r.end)}`, whole = h => h.start === '00:00' && h.end === '23:59' ? 'All day' : span(h);
+const whole = h => h.start === '00:00' && h.end === '23:59' ? 'All day' : span(h);
 const ticks = { key: () => 'aos.ticks.' + (me()?.staff_id ?? 'anyone'), get: () => ahead1() ? ahead1().ticks ?? [] : (C.prefs ?? device).get(ticks.key()) ?? [], set: v => { if (ahead1()) ahead.put({ ...ahead1(), ticks: v }); else (C.prefs ?? device).set(ticks.key(), v); } }; // what is ticked while looking ahead is not kept
-const dueWord = (x, d) => !x ? 'To do' : x < d ? 'Overdue' : x === d ? 'Due today' : `Due ${dayOf(x)}${x > addDays(d, 6) ? ' ' + short(x) : ''}`;
 /* What this person may do. On shared data the server says so. On a device with your own lists, the lists are yours to keep */
 const role = () => { const r = db.roleOf(me()?.staff_id), all = !!held.master; return C.source.shared ? { ...r, master: all, data: r.data || all, relief: r.relief || all, move: r.move || all, emergency: r.emergency || all } : { ...r, data: r.data || !!held.own }; };
 const loadHere = () => !!C.source.save && (!C.source.shared || held.first || role().data);
@@ -274,18 +269,11 @@ const mayEdit = () => !!C.source.person && db.T.staff.length > 0 && role().data;
 const leaving = s => db.left(s.staff_id ?? s.student_id) ? `<p class="warn">No longer at the school. The last day was ${dd(s.active_to)} ${s.active_to.slice(0, 4)}.</p>` : s.active_to && mayEdit() ? `<p class="warn">The last day will be ${dd(s.active_to)} ${s.active_to.slice(0, 4)}.</p>` : '';
 const editBtn = (kind, id) => mayEdit() ? `<p class="act-row edit-row"><a class="btn" href="${to('edit', kind, id)}">${id === 'new' ? kind === 'staff' ? 'Add a Staff Member' : 'Add a Student' : 'Change or Remove'}</a></p>` : '';
 /** The lines of one day, the ones that change a person's own day first. t: the time now, so that what is over is left out. */
-const linesOf = (x, t = '', brisk = !!t) => [
-  ...(x.relief ?? []).filter(r => !t || r.end > t).map(r => [hm(ap(r.start)), `Relief: ${what(r)}, ${r.sitting}`, to('relief')]),
-  ...x.out.map(a => [a.start && a.end ? brisk ? hm(ap(a.start)) : hm(span(a)) : 'Today', `${a.in_school ? 'You are at' : 'You are out'}: ${a.title}`, to('events', a.activity_id)]),
-  ...x.away.filter(a => a.start >= t).map(a => [ap(a.start), `${many(a.n, 'student')} away from your ${a.title}: ${a.activity.title}`, to('events', a.activity.activity_id)]),
-  ...(x.papers ?? []).filter(p => !p.end || p.end > t).map(p => [p.start ? hm(ap(p.start)) : 'Today', p.say, to('exam', 'plan'), 1]),
-  ...x.items.filter(i => i.mine && !(t && endOf(i.time_text) && endOf(i.time_text) <= t)).map(i => [hm(brisk ? startOf(i.time_text) : i.time_text), gist(i.text), to('today'), i.important ? 1 : 2]),
-  ...x.dates.filter(e => !e.end || e.end > t).map(e => [e.start ? hm(ap(e.start)) : 'Today', e.title, to('dates'), 3]),
-];
+const linesOf = (x, t, brisk) => lineRows(x, t, brisk).map(([k, w, page, far]) => [k, w, to(...page), far]);
 /** The few that matter most, still in the order of the day. */
 const most = (rows, n) => { const keep = new Set([...rows].sort((a, b) => (a[3] ?? 0) - (b[3] ?? 0)).slice(0, n)); return rows.filter(r => keep.has(r)); };
 const briefCard = (m, d, t) => {
-  const b = withPapers(briefFor(db, m?.staff_id, d), m), on = (device.get('aos.brief') ?? 'today') === 'week', done = new Set(ticks.get()), row = ([k, t, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(t)}</span></a></li>`;
+  const b = briefOf(m, d), on = (device.get('aos.brief') ?? 'today') === 'week', done = new Set(ticks.get()), row = ([k, t, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(t)}</span></a></li>`;
   const face = wk => {
   let rows, more = 0;
   if (wk) rows = b.days.map(x => { const all = linesOf(x), n = x.lessons.length; return `<li${x.date === d ? ' class="on"' : ''}><a href="${to('today')}"><span class="k">${dayOf(x.date)} ${+x.date.slice(8)}</span><span class="t">${x.day.school ? esc([n && many(n, 'lesson'), most(all, 1)[0]?.[1]].filter(Boolean).join('. ') || 'Nothing listed')   : esc(x.day.why)}</span>${x.day.school && all.length > 1 ? `<span class="plus">+${all.length - 1}<span class="vh"> more</span></span>` : ''}</a></li>`; });
@@ -302,16 +290,20 @@ const briefCard = (m, d, t) => {
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
 /* The brief as a walk through, one card at a time. play.js draws it. Here it gets the words, for today or for the week */
 const playing = (span, on) => {
-  const [now, t0] = clock(), d = okDate(on) ? on : now, t = d === now ? t0 : '', week = span === 'week', m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), done = new Set(ticks.get()), day = db.day(d), own = m && db.hasLessons(m.staff_id), row = ([k, x, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(x)}</span></a></li>`, list = rows => rows.length ? `<ul class="lines">${rows.map(row).join('')}</ul>` : '';
-  const all = b.todo.filter(x => x.mine && !x.activity_id && (week || !x.due || x.due <= addDays(d, 3) || x.important)).map(x => { const short = action(x.text); return { key: x.key, short, when: dueWord(x.due, d), soon: x.due && x.due <= d, important: x.important, who: x.audience || 'For you', more: x.text.length > short.length + 12 || x.link ? `<p class="mute more-text">${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : ''}</p>` : '' }; });
-  const lessons = x => x.lessons.map(l => [l.start, [ap(l.start), what(l), to('staff', m.staff_id)]]), today = b.days.find(x => x.date === d), left = today && day.school ? lessons(today).filter(([s, ], i) => !t || today.lessons[i].end > t).map(x => x[1]) : [], lines = today ? linesOf(today, t) : [], events = b.todo.filter(x => x.activity_id), hour = +(t || '08:00').slice(0, 2);
-  const days = b.days.map(x => ({ name: dayOf(x.date), n: x.day.school ? +x.date.slice(8) : 'Off', title: dd(x.date), rows: x.day.school ? `${own ? `<p class="mute">${x.lessons.length ? `${many(x.lessons.length, 'lesson')}, the first at ${ap(x.lessons[0].start)}` : 'No lessons'}</p>` : ''}${list(linesOf(x).slice(0, 5))}` : `<p>${esc(x.day.why)}</p>` }));
-  const x = { esc, many, week, done, all, todo: all.filter(k => !done.has(k.key) || ui.play?.seen?.has(k.key)), when: week ? `${b.from > now ? 'Next week' : 'This week'}, ${dd(b.from)} to ${dd(addDays(b.from, 4))}` : `${d === now ? 'Today, ' : ''}${dd(d)}`, hello: m ? week ? `Your Week, ${m.name}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, ${m.name}` : week ? 'Your Week' : 'Your Day', lead: (l => l.length > 170 ? gist(l, 170) : l)(week ? b.lead : b.leadToday),
-    nums: week ? [[b.days.reduce((n, y) => n + y.lessons.length, 0), 'lessons'], [all.length, all.length === 1 ? 'thing to do' : 'things to do'], [b.days.reduce((n, y) => n + linesOf(y).length, 0), 'dates and notices']] : [[left.length, left.length === 1 ? 'lesson to go' : 'lessons to go'], [all.length, all.length === 1 ? 'thing to do' : 'things to do'], [lines.length, lines.length === 1 ? 'date or notice' : 'dates and notices'], [events.length, events.length === 1 ? 'event task' : 'event tasks']],
-    dayTitle: !day.school ? day.why : left.length ? `${t && today.lessons.some(l => l.start <= t && t < l.end) ? 'Now' : 'Next'}: ${left[0][1]}, ${left[0][0]}` : own ? 'No More Lessons Today' : 'On Today', dayRows: `${list(left.slice(1, 7))}${lines.length ? `${left.length > 1 ? '<h2>Also Today</h2>' : ''}${list(lines.slice(0, 6))}` : ''}`, days, dayAt: Math.max(0, b.days.findIndex(y => y.date === d)), quiz: quizOf(b, d, { week, most: week ? 2 : 1, who: m?.staff_id }), asks: [week ? 'What is due this week?' : 'What is due today?', week ? 'What is on this Friday?' : 'What is on tomorrow?', 'Who is free at 11am?'], answer: q => (quick(q, true, true)[1]).replace(/<(\/?)h1>/g, '<$1h2>'), word: (q, o) => q.week ? LONG[dayOf(o)] : hm(ap(o)), comic: week ? b.comic : b.comicToday,
+  const [now, t0] = clock(), d = okDate(on) ? on : now, t = d === now ? t0 : '', week = span === 'week', m = me(), b = briefOf(m, d), done = new Set(ticks.get()), day = db.day(d), own = m && db.hasLessons(m.staff_id), row = ([k, x, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(x)}</span></a></li>`, list = rows => rows.length ? `<ul class="lines">${rows.map(row).join('')}</ul>` : '';
+  const all = b.todo.filter(x => x.mine && !x.activity_id && (week || !x.due || x.due <= addDays(d, 3) || x.important)).slice(0, 12).map(x => ({ key: x.key, short: action(x.text), when: dueWord(x.due, d) })), fresh = new Set([...done].filter(k => !ui.play?.seen?.has(k))); // what was ticked during this film keeps its place in it
+  const every = matters(db, m?.staff_id, d, { t, week, done: fresh, b }), few = fewest(every, week ? 5 : 3, week), today = b.days.find(x => x.date === d), left = own && today && day.school ? today.lessons.filter(l => !t || l.end > t) : [], hour = +(t || '08:00').slice(0, 2), at = m => week ? m.task || /^All day$/.test(m.when) || m.when.startsWith(dayOf(m.date)) ? m.task ? m.when : `${dayOf(m.date)}, ${m.when.toLowerCase()}` : `${dayOf(m.date)}, ${m.when}` : m.when;
+  /* The whole day on one path: lessons and everything else, by time. What has a picture is what the film showed, or is as important */
+  const here = every.filter(m => m.date === d && !m.task), path = [...left.map(l => [l.start, hm(ap(l.start)), what(l), to('staff', m.staff_id), '']), ...here.map(m => [m.start || '00', m.when, m.say, to(...m.go), m.kind])].sort((p, q) => p[0].localeCompare(q[0])).slice(0, 11).map(p => p.slice(1));
+  const days = b.days.map(x => ({ name: dayOf(x.date), n: x.day.school ? +x.date.slice(8) : 'Off', title: dd(x.date), kinds: [...new Set(every.filter(m => m.date === x.date && m.weight > 45).map(m => m.kind))].slice(0, 2), rows: x.day.school ? `${own ? `<p class="mute">${x.lessons.length ? `${many(x.lessons.length, 'lesson')}, the first at ${ap(x.lessons[0].start)}` : 'No lessons'}</p>` : ''}${list(linesOf(x).slice(0, 5))}` : `<p>${esc(x.day.why)}</p>` }));
+  const count = [[week ? b.days.reduce((n, y) => n + y.lessons.length, 0) : left.length, week ? 'lesson' : 'lesson to go', week ? 'lessons' : 'lessons to go'], [all.filter(k => !done.has(k.key)).length, 'thing to do', 'things to do']].filter(x => x[0]).map(x => many(...x)).join(', ');
+  const x = { esc, many, week, done, all, top: few, at, path, days, less: less() ? lively.on() ? 'on' : 'off' : '', when: week ? `${b.from > now ? 'Next week' : 'This week'}, ${dd(b.from)} to ${dd(addDays(b.from, 4))}` : `${d === now ? 'Today, ' : ''}${dd(d)}`, hello: m ? week ? `Your Week, ${m.name}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, ${m.name}` : week ? 'Your Week' : 'Your Day', lead: (l => l.length > 170 ? gist(l, 170) : l)(week ? b.lead : b.leadToday), sum: count,
+    dayTitle: !day.school ? day.why : t && left.some(l => l.start <= t) ? 'The Rest of Your Day' : 'Your Whole Day', dayAt: Math.max(0, b.days.findIndex(y => y.date === d)), asks: [week ? 'What is due this week?' : 'What is due today?', week ? 'What is on this Friday?' : 'What is on tomorrow?', 'Who is free at 11am?'], answer: q => (quick(q, true, true)[1]).replace(/<(\/?)h1>/g, '<$1h2>'), comic: week ? b.comic : b.comicToday,
     links: { today: to('today'), home: top(), other: week ? ['Play Today', to('play', 'today')] : ['Play the Week', to('play', 'week')] } };
   return [x, deck(x)];
 };
+/* Some laptops ask every page for less motion, often without the person knowing. Then the pictures stand still until that person turns the animation on, once for this device */
+const less = () => matchMedia('(prefers-reduced-motion: reduce)').matches, lively = { on: () => !!device.get('aos.lively'), set: v => { device.set('aos.lively', v); host.classList.toggle('lively', v); } };
 /* The card that is on now, and how long it stays. The film moves only itself: the page around it is not drawn again */
 const turn = () => { const [, span, on] = route(), s = ui.play, [x, cards] = playing(span, on); s.n = Math.min(s.n, cards.length - 1); const html = card(x, cards, s); return [html, { ...pace(x, cards[s.n], s, html), n: s.n, of: cards.length, run: s.run }]; };
 const reel = film(() => main?.querySelector('.play'), does => act.play(does, true)), again = () => { ui.play.still = true; ui.play.last = ''; return reel.show(...turn(), true); };
@@ -407,13 +399,13 @@ const pages = {
   },
   ahead: () => ahead.page({ db, esc, to, today: truly()[0], inside: !!held.practice?.in }),
   play(span, on) {
-    ui.play ??= { n: 0, said: {}, seen: new Set(), still: false, run: true }; const [html, at] = turn(); ui.play.at = at; return [span === 'week' ? 'Your Week' : 'Your Day', html];
+    ui.play ??= { n: 0, seen: new Set(), still: false, run: true }; const [html, at] = turn(); ui.play.at = at; return [span === 'week' ? 'Your Week' : 'Your Day', html];
   },
   today() {
-    const [d, t] = clock(), day = db.day(d), m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), lens = ui.lens ?? '', whole = lens === 'all', is = x => !lens ? x.mine : whole || !x.levels || x.levels.split(';').some(l => lens.includes(l)), done = new Set(ticks.get()), lead = ['office', 'leader'].includes(m?.type), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), c = m && db.formClass(m.staff_id), todo = b.todo.filter(is), row = (k, i) => `<li><span class="mute">${esc(k)}</span>${said(i)}</li>`;
+    const [d, t] = clock(), day = db.day(d), m = me(), b = briefOf(m, d), lens = ui.lens ?? '', whole = lens === 'all', is = x => !lens ? x.mine : whole || !x.levels || x.levels.split(';').some(l => lens.includes(l)), done = new Set(ticks.get()), lead = ['office', 'leader'].includes(m?.type), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), c = m && db.formClass(m.staff_id), todo = b.todo.filter(is), row = (k, i) => `<li><span class="mute">${esc(k)}</span>${said(i)}</li>`;
     // what is on a day besides lessons: being out, students away, lines of the staff brief, dates
     const more = x => [...linesOf({ ...x, items: [], dates: [], relief: [] }).map(([k, t, u]) => `<li><span class="mute">${esc(k)}</span><a href="${u}">${esc(t)}</a></li>`), ...x.items.filter(is).map(i => row(hm(i.time_text), i)), ...x.dates.map(e => `<li><span class="mute">${e.start ? hm(ap(e.start)) : 'All day'}</span><div>${dateName(e)}</div></li>`)];
-    const also = (on, lessons) => { const x = withPapers(briefFor(db, m?.staff_id, on), m).days.find(x => x.date === on), rows = x ? more(x) : []; return `${rows.length ? `<ul class="list day also">${rows.join('')}</ul>` : lessons ? '' : '<p class="mute">Nothing else listed.</p>'}${lessons ? '<h3>Lessons</h3>' : ''}`; };
+    const also = (on, lessons) => { const x = briefOf(m, on).days.find(x => x.date === on), rows = x ? more(x) : []; return `${rows.length ? `<ul class="list day also">${rows.join('')}</ul>` : lessons ? '' : '<p class="mute">Nothing else listed.</p>'}${lessons ? '<h3>Lessons</h3>' : ''}`; };
     const task = x => x.activity_id ? `<li class="do"><span class="box">${ICON.events}</span><span>${L('events', x.activity_id, x.text)}<br><span class="mute">${dueWord(x.due, d)}</span></span></li>` : `<li class="do${done.has(x.key) ? ' done' : ''}"><input type="checkbox" data-done="${esc(x.key)}" aria-label="Done: ${esc(gist(x.text))}"${done.has(x.key) ? ' checked' : ''}><div>${said({ do: true, text: x.text, important: x.important, link: x.link })}<span class="mute">${dueWord(x.due, d)}${x.audience && !/^all staff$/i.test(x.audience) ? `. ${esc(x.audience)}` : ''}</span></div></li>`;
     const early = b.days.filter(x => x.date < d).map(x => [x, more(x)]).filter(x => x[1].length), ongoing = b.ongoing.filter(is);
     return ['My Day', `<h1>${LONG[day.dow]}, ${short(d)}</h1><p class="sub">${[m && esc(m.name), day.term && `Term ${day.term}, Week ${day.week_no} (${day.week})`].filter(Boolean).join('. ')}</p>${m ? '' : `<p class="warn">${C.user ? 'Your address is not in the staff list, so there is no timetable to show.' : 'The app does not know who you are yet.'} ${mayChoose() ? `<a href="${to('me')}">Choose your name</a>` : 'Search still works.'}</p>`}
@@ -575,10 +567,12 @@ const act = {
   /* One tap in the walk through of the brief. Only a new card slides in: what changes on the same card stays still */
   play(does, auto) {
     if (does === 'hold') { ui.play.run = !ui.play.run; return reel.hold(ui.play.run); }
-    const s = ui.play, on_ = document.activeElement, inside = main.querySelector('.play-card')?.contains(on_), [, span, on] = route(), [x, cards] = playing(span, on), [what, i] = does.split('.'), at = s.n, c = cards[s.n]; s.back = what === 'back'; s.last = '';
-    if (what === 'next') s.n = Math.min(at + 1, cards.length - 1); else if (what === 'back') s.n = Math.max(0, at - 1); else if (what === 'again') ui.play = { n: 0, said: {}, seen: new Set(), run: s.run };
-    else if (what === 'day') s.day = +i; else if (what === 'ask') s.q = x.asks[+i]; else if (what === 'panel') s.panel = (s.panel ?? 1) + 1; else if (what === 'pick') s.said[c.q.key] = c.q.options[+i];
-    else if (what === 'done') { s.seen.add(c.t.key); tickIt(c.t.key, true); s.last = c.t.key; } else if (what === 'undo') { s.seen.add(c.t.key); tickIt(c.t.key, false); }
+    const s = ui.play, on_ = document.activeElement, inside = main.querySelector('.play-card')?.contains(on_), [, span, on] = route(), [x, cards] = playing(span, on), [what, i] = does.split('.'), at = s.n; s.back = what === 'back'; s.last = '';
+    if (what === 'next') s.n = Math.min(at + 1, cards.length - 1); else if (what === 'back') s.n = Math.max(0, at - 1); else if (what === 'again') ui.play = { n: 0, seen: new Set(), run: true };
+    else if (what === 'day') s.day = +i; else if (what === 'ask') s.q = x.asks[+i]; else if (what === 'panel') s.panel = (s.panel ?? 1) + 1; else if (what === 'lively') { lively.set(!lively.on()); ui.play = { n: 0, seen: new Set(), run: true }; return render(); }
+    else if (what === 'turn') { const k = i ? +i : x.top.findIndex((_, k) => !s.open?.has(k)); s.open = new Set([...s.open ?? [], k]); s.turned = k; }
+    else if (what === 'done' || what === 'undo') { const key = does.slice(5); s.seen.add(key); tickIt(key, what === 'done'); if (what === 'done') s.last = key; }
+    if (s.n !== at) s.open = null;
     s.still = s.n === at && what !== 'again'; const el = reel.show(...turn(), s.still); if (!el) return render();
     /* By itself the film never takes the place of the keyboard, unless it stood on the card that left */
     if (auto) $('.say').textContent = el.querySelector(s.still ? '.fresh h2,.comic .new' : 'h1')?.textContent ?? ''; if (auto && !inside) return;
@@ -625,7 +619,7 @@ const ready = new WeakMap();
 /** source: { read(table) } gives the rows of one table. user: the signed in person's email or staff_id. base: where in the address it lives, '#' here and '#/admin' in CoCher. routed: the page around it follows the address. */
 export function mount(el, opts) {
   C = { base: '#', ...opts }; host = el; ui = {}; let here = true; C.source.clock?.(() => C.test && db ? clock().join('T') : (keep.get('clock') ?? C.clock)?.join('T'));
-  el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
+  el.classList.add('aos'); el.classList.toggle('within', !!C.routed); el.classList.toggle('lively', lively.on());
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="alarm" role="status"></div><div class="rehearsal" role="status"></div><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
   const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop', 'keydown', 'touchstart', 'touchend'], seen = () => { if (!document.hidden) look(); }; let wide = innerWidth; const turned = () => { if (innerWidth !== wide) { wide = innerWidth; reel.size(); } }; let n = 0; const tick = setInterval(() => { if (!db) return; n++; if (n % 4 === 0 && live() && idle()) render(); if (n % 4 === 0 || $('.alarm').innerHTML) look(); }, 15e3); // every minute, and four times as often while a headcount is on

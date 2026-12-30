@@ -19,6 +19,7 @@ import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
 import { saveRoster, classesOf, testClasses } from '../roster.js';
 import { testLists } from '../testlists.js';
+import { feed, WHAT } from '../feed.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
 import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, later, stands } from '../live/rules.js';
@@ -194,7 +195,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
   const DO = {
     read: null, state: null, start: null, reach: null, practice: null, ask: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
-    person: one, live, roster: group, classes: null,
+    person: one, live, roster: group, classes: null, teacher: null,
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
     undo: (k, p) => { if (!loads(p) || p.first) no('Only leaders, the General Office and Data Admins load lists.'); if (!k.undo) no('There is nothing to undo.', 409); const over = k.undo.tables.staff && onlyMaster(k.T.staff, k.undo.tables.staff, p.role); if (over) no(over); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
     clear: (k, p) => { if (!p.trial || !p.owner) no('Only the made up lists can be cleared, and only by the owner of the app.'); return { ops: whole(empty()), log: [], undo: null }; },
@@ -227,6 +228,12 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
         const k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.'); const classes = classesOf(k.db, p.id, p.today), room = await opened();
         if (room?.by === p.id) classes.lists.push(...testClasses((await current(room)).db, p.id, room.date)); // whoever opened the practice can try CoCher too
         return { status: 200, body: { state: state(k, p), classes } };
+      }
+      /* CoCher shows a teacher their day. It is made from what this person would be sent here, and from nothing else. Whoever opened a practice sees the day of the practice there */
+      if (q.do === 'teacher') {
+        if (!WHAT.includes(q.what)) no('This was not understood.', 400); let k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.');
+        const room = await opened(), mine = room?.by === p.id; if (mine) { k = await current(room); p = whois(k, email, {}, room); }
+        const db = open(read(k, p, Object.keys(S))); db.today = p.today; return { status: 200, body: { answer: feed(q.what, db, p.id, p.today, p.stamp.slice(11), { practice: mine }) } };
       }
       if (q.do === 'roster' && q.practice === true) no('Class lists are always real. Leave the practice first, then check yours.', 409);
       if (q.do === 'practice') return await rehearse(email, q);

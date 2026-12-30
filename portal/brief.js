@@ -101,13 +101,5 @@ export function briefFor(db, id, d) {
   return { from, loaded: all.length > 0, lead: all.find(x => x.kind === 'lead' && !x.of_day)?.text ?? '', leadToday: all.find(x => x.kind === 'lead' && x.of_day === d)?.text ?? '', comic: all.filter(x => x.kind === 'comic' && !x.of_day), comicToday: all.filter(x => x.kind === 'comic' && x.of_day === d), days, today: days.find(x => x.date === d), todo, ongoing: all.filter(x => x.kind === 'ongoing'), ahead: all.filter(x => x.kind === 'ahead') };
 }
 
-/* Quick checks, made from the brief itself: on which day, or at what time. Only from lines with a date or a time of their own, and never from one that gives the answer away */
-const GIVES = /\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b(today|tomorrow|week)\b|\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i, NUM = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const clockAt = s => { const m = startOf(s).match(/^(\d{1,2})(?:[:.](\d\d))? (am|pm)$/); return m ? `${String(+m[1] % 12 + (m[3] === 'pm' ? 12 : 0)).padStart(2, '0')}:${m[2] ?? '00'}` : ''; };
-/** b: what briefFor() gave. week: true for the week. most: how many. who: so that two people side by side get different ones. */
-export function quizOf(b, d, { week, most = 1, who = '' }) {
-  const days = week ? b.days : b.days.filter(x => x.date === d), all = days.flatMap(x => [...x.items.filter(i => i.mine).map(i => ({ text: gist(i.text), date: x.date, time: clockAt(i.time_text) })), ...x.dates.filter(e => !e.end_date && e.effect !== 'swap').map(e => ({ text: e.title.replace(/ \(made up\)$/, ''), date: x.date, time: e.start }))]);
-  const open = b.days.filter(x => x.day.school).map(x => x.date), good = all.filter(x => !GIVES.test(x.text) && (week ? open.length > 2 && open.includes(x.date) : x.time) && !all.some(y => y !== x && flat(y.text) === flat(x.text))), pick = good.sort((x, y) => NUM(x.text + who + b.from) - NUM(y.text + who + b.from)).slice(0, most);
-  const shift = (t, n) => { const m = +t.slice(0, 2) * 60 + +t.slice(3) + n; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-  return pick.map(x => { const times = [...new Set([...all.map(y => y.time).filter(t => t && t !== x.time && t >= '07:00'), shift(x.time || '10:00', 60), shift(x.time || '10:00', -30), shift(x.time || '10:00', 90)])].filter(t => t !== x.time).slice(0, 2); return { key: x.text, text: x.text, week: !!week, answer: week ? x.date : x.time, options: week ? open : [x.time, ...times].sort(), ask: week ? 'Which Day Is It?' : 'What Time Does It Start?' }; });
-}
+/** The start of a line of the brief as a 24 hour time, or empty. */
+export const clockAt = s => { const m = startOf(s).match(/^(\d{1,2})(?:[:.](\d\d))? (am|pm)$/); return m ? `${String(+m[1] % 12 + (m[3] === 'pm' ? 12 : 0)).padStart(2, '0')}:${m[2] ?? '00'}` : ''; };
