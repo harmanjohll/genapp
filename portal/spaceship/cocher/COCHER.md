@@ -22,7 +22,9 @@ All three are for Beatty only: `currentSchoolId() === 'bty'`. Other schools must
 ## A. Add these 3 files
 | Put it at | Link | SHA-256 |
 | --- | --- | --- |
-@FILES
+| `js/utils/hide_names.js` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher/hide_names.js | `dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38` |
+| `js/utils/admin_one_stop.js` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher/admin_one_stop.js | `61abec65ab30b2790bd499e825252ff5ba7146cfa70f93271dd755fdd097a536` |
+| `assets/admin_one_stop.svg` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher_card.svg | `6d4463a7b043880dcbd5e1dceff5c68110ae0682ad8912a9e21a307b49bfe963` |
 
 ## B. Add one more file, with the address
 `js/utils/admin_one_stop_address.js`, with this one line. The Principal gave you the address in the chat. It has no `/` at the end.
