@@ -28,19 +28,25 @@ export function subjectsIn(text, subjects, known) {
   return got;
 }
 
+/** The codes that the timetable gives to a group: 3MA3A2, or several with / between them. A group of the school's own file keeps its name in the same place. */
+export const codesOf = g => [...new Set([g?.school_code, ...(g?.school_code ?? '').split('/')].filter(Boolean).map(key))];
+
 /** units: [{ id, group, subject, g, teachers: [staff_id], students: [student rows] }]. Answers with found: unit id to [[group_id, students]], and ask: what is still in doubt, with the groups it could be. */
 export function match(units, db, d, known, saved = {}) {
   const { meets } = db.groupsNow(d), groups = [...meets.keys()].map(g => db.groups.get(g)).filter(Boolean), found = new Map(), ask = [], fit = (g, s) => g.class_id ? s.class_id === g.class_id : list(g.cohorts).includes(s.class_id.slice(0, 2)), share = (g, u) => u.students.filter(s => fit(g, s)).length / u.students.length, takes = (g, u) => u.students.filter(s => fit(g, s) && db.couldSit(s.student_id, g, d)).length / u.students.length;
   const jobs = units.flatMap(u => (u.teachers.length ? u.teachers : ['']).map(t => {
     let c = groups.filter(g => (!t || meets.get(g.group_id).some(l => l.staff_id === t)) && share(g, u) > 0); const less = f => { const x = c.filter(f); if (x.length) c = x; };
     const codes = subjectsIn(u.subject, db.T.subjects, known); for (const x of codes.size ? [] : subjectsIn(u.group, db.T.subjects, known)) codes.add(x); if (codes.size) { less(g => list(g.subjects).some(x => codes.has(x))); less(g => list(g.subjects).length === codes.size && list(g.subjects).every(x => codes.has(x))); }
-    const lv = (u.g || `${u.group} ${u.subject}`).toUpperCase().match(/G\s?([123])(?!\d)/)?.[1]; if (lv) less(g => list(g.g_level).includes(`G${lv}`)); if (u.group) less(g => key(g.school_code) === key(u.group)); // a name we have seen before
+    const lv = (u.g || `${u.group} ${u.subject}`).toUpperCase().match(/G\s?([123])(?!\d)/)?.[1]; if (lv) less(g => list(g.g_level).includes(`G${lv}`));
+    // the code in the timetable, or a name we have seen before. Then the teacher and the subject need not be there at all
+    const named = u.group ? groups.filter(g => codesOf(g).includes(key(u.group))) : [], both = named.filter(g => !t || meets.get(g.group_id).some(l => l.staff_id === t)); if (named.length) return { u, t, c: both.length ? both : named, codes: 'named', named: true };
     return { u, t, c, codes: [...codes].sort().join() };
   }));
   // one name in the file for two groups of the timetable, such as G3 and G2: each student goes where their class and their subjects say
   const sits = (g, s, gs) => gs.length === 1 || fit(g, s) && (db.couldSit(s.student_id, g, d) || !gs.some(x => fit(x, s) && db.couldSit(s.student_id, x, d)));
   const say = (j, gs) => found.set(j.u.id, [...(found.get(j.u.id) ?? []), ...gs.map(g => [g.group_id, j.u.students.filter(s => sits(g, s, gs))])]);
   for (const j of jobs) { const v = saved[j.u.id]; if (v === '-') j.done = true; else if (v && j.c.some(g => g.group_id === v)) { say(j, [db.groups.get(v)]); j.done = true; } else if (v) j.old = true; }
+  for (const j of jobs) if (!j.done && j.named) { say(j, j.c); j.done = true; }
   /* The only group this teacher has in the file for this subject and these classes: it is every lesson of theirs that fits. Otherwise each group of the file takes one of the timetable */
   const rivals = j => jobs.filter(k => k !== j && k.t === j.t && k.c.some(g => j.c.includes(g)));
   for (const j of jobs) if (!j.done && j.t && j.c.length && !rivals(j).length && new Set(j.c.map(g => g.subjects)).size === 1) { say(j, j.c); j.done = true; }

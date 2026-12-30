@@ -51,3 +51,8 @@ export function classesOf(db, me, d) {
   if (form) lists.push({ id: `form-${form}`, kind: 'form', name: form, subject: '', level: `Sec ${form[0]}`, g: '', checked: '', students: db.classList(form, d).map(pupil) });
   return { teacher: db.staff.get(me)?.name ?? '', lists, waiting: all.length - has.length };
 }
+/** The same for whoever opened a practice, from its test lists. Someone who teaches no group gets two of another teacher's. The names begin with TEST, and the codes are not those of the real groups, so a test class never becomes a real one. */
+export function testClasses(db, me, d) {
+  const of = id => classesOf(db, id, d).lists.filter(l => l.kind === 'teaching' && db.testList(l.id)), { meets } = db.groupsNow(d), full = [...meets.keys()].filter(g => db.groups.has(g) && db.testList(g)).sort((a, b) => ids(db, b).length - ids(db, a).length || a.localeCompare(b))[0], own = of(me);
+  return (own.length || !full ? own : of(meets.get(full)[0].staff_id).slice(0, 2)).map(l => ({ ...l, id: `test-${l.id}`, name: `TEST ${l.name}`, checked: '' }));
+}

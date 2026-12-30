@@ -115,6 +115,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 - CoCher gets a card that opens this app, and a teacher's own class lists. One app, one set of lists.
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
+- Who sits in which teaching group is not loaded yet. In Practice the app fills it at random, for testing only. The real list replaces it by itself.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
 - Wrong tap: Undo, within 10 minutes.
 - Teams messages: the app writes, a person presses send. Sending by itself needs answers from Spaceship and MOE.

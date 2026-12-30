@@ -17,7 +17,8 @@ import { apply } from '../load.js';
 import { fits } from '../rules.js';
 import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
-import { saveRoster, classesOf } from '../roster.js';
+import { saveRoster, classesOf, testClasses } from '../roster.js';
+import { testLists } from '../testlists.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
 import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, later, stands } from '../live/rules.js';
@@ -63,13 +64,15 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     const v = await s.version(), had = held.get(name); if (had?.version === v) return had; const k = `${name} ${v}`;
     if (!reading.has(k)) reading.set(k, s.load().then(x => { const now = held.get(name); if (!now || now.version <= x.version) held.set(name, x); return x; }).finally(() => reading.delete(k))); return reading.get(k);
   }
+  let filled = null; // the test lists of a practice: made once for each version of the lists
   /* room: the practice, for the people who joined it. It has a store of its own, so it never touches a real record */
   async function current(room) {
     const d = room ? practice : day, [x, y] = await Promise.all([latest(store, 'lists'), d ? latest(d, room ? 'practice' : 'day') : null]), had = kept[+!!room]; if (had?.x === x && had.y === y) return had;
     const T = x.version ? { ...empty(), ...Object.fromEntries(Object.keys(S).map(t => [t, x.tables[t] ?? []])) } : empty(), over = y ? DAY.filter(t => y.tables[t]?.length).map(t => ({ table: t, put: y.tables[t] })) : [], own = new Set((y?.tables.activities ?? []).map(a => a.activity_id));
     // an event that came with the lists, and was changed since, counts only as it is in the day's store
-    const all = over.length ? apply(own.size ? { ...T, ...Object.fromEntries(PLANS.map(t => [t, T[t].filter(r => !own.has(r.activity_id))])) } : T, over, S) : T;
-    return kept[+!!room] = { x, y, version: x.version, undo: x.undo ?? null, T: all, lists: T, db: open(all) };
+    let all = over.length ? apply(own.size ? { ...T, ...Object.fromEntries(PLANS.map(t => [t, T[t].filter(r => !own.has(r.activity_id))])) } : T, over, S) : T;
+    let db = open(all); if (room && !(filled?.x === x && filled.date === room.date)) filled = { x, date: room.date, rows: testLists(db, room.date) }; const made = room ? filled.rows : []; if (made.length) { all = { ...all, group_members: [...all.group_members, ...made] }; db = open(all); } // only in a practice, and never saved
+    return kept[+!!room] = { x, y, version: x.version, undo: x.undo ?? null, T: all, lists: T, db };
   }
   /** Who this is. as and at count only while the owner tries the app on made up people. */
   function whois(k, email, { as, at } = {}, room) {
@@ -220,7 +223,12 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
       }
       if (q.do === 'reach') { const k = await current(), p = whois(k, email, q); if (!state(k, p).reach) no('Only a Master Admin checks the connections.'); return { status: 200, body: { state: state(k, p), reached: await reach() } }; }
       if (q.do === 'ask') { const k = await current(), p = whois(k, email, q); return { status: 200, body: { state: state(k, p), reply: await think(k, p, q) } }; }
-      if (q.do === 'classes') { const k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.'); return { status: 200, body: { state: state(k, p), classes: classesOf(k.db, p.id, p.today) } }; }
+      if (q.do === 'classes') {
+        const k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.'); const classes = classesOf(k.db, p.id, p.today), room = await opened();
+        if (room?.by === p.id) classes.lists.push(...testClasses((await current(room)).db, p.id, room.date)); // whoever opened the practice can try CoCher too
+        return { status: 200, body: { state: state(k, p), classes } };
+      }
+      if (q.do === 'roster' && q.practice === true) no('Class lists are always real. Leave the practice first, then check yours.', 409);
       if (q.do === 'practice') return await rehearse(email, q);
       const inside = ['read', 'state', 'live'].includes(q.do);
       for (let tries = 0; ; tries++) {

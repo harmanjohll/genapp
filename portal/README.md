@@ -66,7 +66,7 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 - **Table top exercise, TTX** (`live/ttx.js`, rules in `live/exercise.js`). The same people lead it, for the emergency teams. One step at a time: each team writes what it would do, then all the answers are shown, with what to check against. It ends with one page: answers, times, and what to put right. It starts no headcount, touches no student record, and does not run inside a practice. The four cases in `live/scenarios.js` are made up. The school writes its own steps in the app on Spaceship, never here.
 - Nobody loads daily absences yet, so absent students are tapped during the count. Visitors are not in the app. No assembly point, lockdown step or real assignment belongs on GitHub.
 - **Undo.** After a change in Relief or Late and Early, the person who made it can take it back once, within 10 minutes, unless somebody changed it since. The server keeps the step (`undo` in the day's store). A headcount is ended, not undone. For a load of lists, see Go Back in School Data.
-- **Practice** (`live/practice.js`). A Master Admin opens it on any school day, even before the term. It has a store of its own (`practice` in `makeDesk`), so it cannot touch a real record. Only people who join see it, one browser tab at a time. Reset empties it and End closes it. Lists, roles and exam bookings stay real. Teams messages begin with “Practice only”.
+- **Practice** (`live/practice.js`). A Master Admin opens it on any school day, even before the term. It has a store of its own (`practice` in `makeDesk`), so it cannot touch a real record. Only people who join see it, one browser tab at a time. Reset empties it and End closes it. Lists, roles and exam bookings stay real. Teams messages begin with “Practice only”. Teaching groups that have no list yet are filled at random there (`testlists.js`), by class, subject and level, so that every page can be tried. A real list always wins, and as soon as one is loaded it takes the place of the test list. Test lists are made when they are read and are never saved: the desk turns them away. Whoever opened the practice also gets them in CoCher, with names that begin with TEST.
 - **995 and 999 are words, never links.** One wrong tap must not call them. `check.mjs` fails if any page has a `tel:` link.
 
 ## Roles and teams
@@ -134,6 +134,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `server/reach.js` | Connection Check, for Master Admins: can this server reach Microsoft? It sends nothing. Shown only where `reach` is given to `makeDesk` |
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
+| `testlists.js` | Random class lists for a practice, until the real ones are loaded |
 | `roster.js`, `mylists.js` | My Class Lists: the rules, which the server uses too, and the page |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
 | `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `cocher/` holds what CoCher needs: `COCHER.md` says what Spaceship should do in CoCher's own chat, with two small files that go into CoCher. `tools/cocher.cjs` makes those changes on a copy of Co-Cher 3 and tests both apps together. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
@@ -324,6 +325,7 @@ It does not say which subject group a student is in. In Sec 2 TG A there are fou
 ## Subject combinations: from School Cockpit
 `combi.js` reads the list as exported. It reads each heading for its meaning, not its place, so columns may move and rows above the headings do not matter. X means the student takes that subject at that level; `-` means no.
 
+- In place of an X, a cell may hold the group code from the timetable, such as 3MA3A2. Then the same sheet gives the class lists as well, and no other file is needed.
 - O is G3, N(A) is G2, N(T) is G1. Codes such as K300 are kept beside the level, in `exam_code`.
 - Marks, grades, totals and percentages are left out.
 - **Not understood means asked, never guessed.** A new heading, or a class written another way such as 1-1, stops the file until a person answers. The answer is passed in as `saved` and used from then on.

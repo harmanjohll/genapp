@@ -266,7 +266,7 @@ Choose the smallest model that passes the test for the job. Most of the app need
 ## 11. Not decided, or not known
 
 - What the sign in returns, and whether every teacher can open a Spaceship app.
-- Which students are in which teaching group, until the General Office loads that file (School Data) or each teacher has made their lists (People, My Class Lists). Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher.
+- Which students are in which teaching group, until the General Office loads that file (School Data) or each teacher has made their lists (People, My Class Lists). Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher. In a practice it is filled at random. The subject combination list can carry it too, with the group code in place of the X.
 - Rooms.
 - The limits for low, medium and high risk. The app uses up to 4, up to 9, and above; compare them with the school's own RAMS form.
 - What Resource Inventory and MOE Circulars must do.

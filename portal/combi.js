@@ -23,6 +23,8 @@ export function heading(h) {
   if (g) { g_level = 'G' + g[1]; t = t.replace(g[0], ' '); } else if (old) { g_level = LEVEL[key(old[1])]; t = t.slice(0, old.index); }
   return { label: tidy(t.replace(/\(\s*\)/g, ' ').replace(/^[\s\-:]+|[\s\-:]+$/g, '')), g_level, exam_code, nil };
 }
+/* In place of an X, a cell may hold the code of the group that the student sits in, as the timetable writes it: 3MA3A2. Then one sheet gives the subjects and the class lists */
+const CODES = /^[1-5][A-Z]{2}[0-3]([A-Z]\d{1,2}|\d{2})([ ,;/&+]+[1-5][A-Z]{2}[0-3]([A-Z]\d{1,2}|\d{2}))*$/, codesIn = v => CODES.test(v) ? v.split(/[ ,;/&+]+/) : [];
 const TICK = new Set(['X', '✓', '✔', '×']), NOT = new Set(['', '-', '0', 'NIL', 'N/A', 'NA']), isLevel = v => /^G[123]$/.test(v), WHO = { name: ['NAME', 'STUDENTNAME', 'FULLNAME', 'NAMEOFSTUDENT'], class: ['CLASS', 'FORMCLASS', 'REGCLASS', 'REGISTRATIONCLASS'], id: ['STUDENTCODE', 'STUDENTID', 'INDEXCODE'] };
 const whoIs = h => Object.keys(WHO).find(k => WHO[k].includes(key(h)));
 /** '4A1', 'S4A1' and 'Sec 4A1' are the same class. */
@@ -39,7 +41,7 @@ export function readHeadings(rows, saved = {}) {
     const p = parsed[i], c = { i, heading: h, ...p }, who = whoIs(h); if (!h) return { ...c, as: 'other' };
     if (who) return { ...c, as: who };
     if (/^TOTAL SUBJECTS/i.test(h)) return { ...c, as: 'total' };
-    const cells = body.map(r => tidy(r[i]).toUpperCase()).filter(v => !NOT.has(v)), marked = cells.filter(v => TICK.has(v) || isLevel(v)).length;
+    const cells = body.map(r => tidy(r[i]).toUpperCase()).filter(v => !NOT.has(v)), marked = cells.filter(v => TICK.has(v) || isLevel(v) || codesIn(v).length).length;
     // School Cockpit writes NIL in the headings that say who takes a subject. Without that, the cells must be crosses or levels, not numbers.
     if (anyNil ? !p.nil : !marked || marked < cells.length) return { ...c, as: KNOWN.has(key(p.label)) ? 'marks' : 'other' };
     const subjects = answers.get(key(p.label)) ?? KNOWN.get(key(p.label));
@@ -53,7 +55,7 @@ export function readHeadings(rows, saved = {}) {
 export function readCombi(rows, people, saved = {}) {
   const { at, columns, ask } = readHeadings(rows, saved.headings), one = as => columns.find(c => c.as === as)?.i ?? -1, name = one('name'), cls = one('class'), id = one('id'), total = one('total'), cols = columns.filter(c => c.as === 'subject');
   const who = new Map(), codes = new Set(people.map(p => p.student_id)); for (const p of people) { const k = `${plain(p.name)}|${p.class_id}`; who.set(k, [...(who.get(k) ?? []), p.student_id]); }
-  const out = [], problems = [], seen = new Set(), askClass = new Set(), classes = new Map(Object.entries(saved.classes ?? {}));
+  const out = [], seats = [], problems = [], seen = new Set(), askClass = new Set(), classes = new Map(Object.entries(saved.classes ?? {}));
   rows.slice(at + 1).forEach((r, n) => {
     const line = at + n + 2, say = why => problems.push({ line, why }); if (!tidy(r[name]) && !tidy(r[id])) return;
     // a class written another way, such as 1-1, does not say which of our classes it is, so a person answers once
@@ -64,8 +66,8 @@ export function readCombi(rows, people, saved = {}) {
     const mine = new Map(); let crosses = 0;
     for (const c of cols) {
       const v = tidy(r[c.i]).toUpperCase(); if (NOT.has(v)) continue;
-      if (!TICK.has(v) && !isLevel(v)) { say(`${c.heading} has something other than X`); continue; }
-      crosses++; const g_level = isLevel(v) ? v : c.g_level, had = mine.get(c.subjects);
+      const codes = codesIn(v); if (!TICK.has(v) && !isLevel(v) && !codes.length) { say(`${c.heading} has something other than X or a group code`); continue; }
+      crosses++; for (const code of codes) seats.push({ student_id: ids[0], code }); const g_level = isLevel(v) ? v : c.g_level || (/[1-3]/.test(codes[0]?.[3]) ? `G${codes[0][3]}` : ''), had = mine.get(c.subjects);
       if (had && had.g_level !== g_level) say(`${c.label} is marked at two levels`); else mine.set(c.subjects, { student_id: ids[0], subjects: c.subjects, g_level, exam_code: c.exam_code });
     }
     if (total >= 0 && /^\d+$/.test(tidy(r[total])) && +r[total] !== crosses) say(`the file says ${+r[total]} subjects, but ${crosses} were read`);
@@ -73,5 +75,5 @@ export function readCombi(rows, people, saved = {}) {
   });
   // Some subjects have a column for marks but none to say who takes them. Only the heading is looked at, to name them.
   const marksOnly = columns.filter(c => c.as === 'marks' && !cols.some(x => x.subjects === KNOWN.get(key(c.label)) && x.g_level === c.g_level)).map(c => tidy(`${c.label} ${c.g_level}`));
-  return { rows: out, ready: !ask.length && !askClass.size && !problems.length, ask, askClass: [...askClass], problems, marksOnly: [...new Set(marksOnly)], students: seen.size, columns: cols.length, leftOut: columns.filter(c => ['marks', 'other'].includes(c.as)).length };
+  return { rows: out, seats, ready: !ask.length && !askClass.size && !problems.length, ask, askClass: [...askClass], problems, marksOnly: [...new Set(marksOnly)], students: seen.size, columns: cols.length, leftOut: columns.filter(c => ['marks', 'other'].includes(c.as)).length };
 }

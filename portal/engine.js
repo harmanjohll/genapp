@@ -76,6 +76,8 @@ export function open(tables) {
   const level = (g, lv) => !g.g_level || !lv || list(g.g_level).includes(lv);
   const could = (s, t, g, now) => (g.class_id ? g.class_id === s.class_id : list(g.cohorts).includes(s.class_id.slice(0, 2))) && fits(t.subjects, g, s.class_id.slice(0, 2), now) && level(g, t.g_level);
   db.groupsNow = groupsNow;
+  /** Was this list picked at random, for a practice? See testlists.js. */
+  db.testList = g => (roll.get(g) ?? []).some(m => m.test);
   /** Do two groups have a lesson at the same time? Then nobody can be in both. */
   db.meetTogether = (a, b, d) => { const { meets } = groupsNow(d); return (meets.get(a) ?? []).some(x => (meets.get(b) ?? []).some(y => x.week === y.week && x.day === y.day && x.start < y.end && y.start < x.end)); };
   /** Could this student sit in this group? By class and by the subjects they take. A student whose subjects are not known yet could. */
