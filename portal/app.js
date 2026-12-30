@@ -224,7 +224,9 @@ const hall = () => ({ db, me: me(), role: role(), today: onDay()[0], stamp: onDa
 const alarm = () => { const x = db.T.staff.length ? daily.banner(hall()) : ''; if ($('.alarm').innerHTML !== x) $('.alarm').innerHTML = x; };
 /* Has anybody saved anything since? A small question to the server. Only if so are the day's tables read again */
 let looking = false;
+let looked = 0;
 async function look() {
+  looked = Date.now();
   if (!db || looking || document.hidden || !me()) return; looking = true;
   try { await daily.again(hall()); if (C.source.check) { const was = held, spot = x => `${x.practice?.in} ${x.practice?.date}`; await C.source.check(); const now = await C.source.state(); if (was.practice?.in && !now.practice?.in) { await C.source.join(false); await everything(); tell('The practice has ended. You are back on the real records'); render(true); } else if (now.day !== was.day || spot(now) !== spot(was)) { await fresh(); alarm(); if (idle()) render(); } } } catch { /* it asks again soon */ } finally { looking = false; }
 }
@@ -628,6 +630,6 @@ export function mount(el, opts) {
     on.forEach(k => el.addEventListener(k, act[k], k.startsWith('touch') ? { passive: true } : undefined)); if (!C.routed) addEventListener('hashchange', act.hashchange); addEventListener('online', seen); addEventListener('resize', turned); document.addEventListener('visibilitychange', seen); render(move);
   };
   const had = ready.get(C.source); db = had;
-  if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (here) { db = made; begin(); } }).catch(e => { if (here) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
+  if (had) { begin(true); if (Date.now() - looked > 5000) look(); } /* inside another app every page is a new start: something may have changed since */ else fetchAll().then(made => { ready.set(C.source, made); if (here) { db = made; begin(); } }).catch(e => { if (here) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
   return () => { here = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); removeEventListener('online', seen); removeEventListener('resize', turned); document.removeEventListener('visibilitychange', seen); };
 }

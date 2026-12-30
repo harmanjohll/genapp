@@ -23,7 +23,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 
 | You ask | App answers |
 | --- | --- |
-| What must I do today? | Home shows your lessons and a short list. Tap Play and it runs like a short film. Pause any time |
+| What must I do today? | Home shows your lessons and a short list. Tap Play. A few moving pictures show what to remember. It runs by itself. Pause any time |
 | What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
 | Who is in my class? | People, My Class Lists. The office loads the lists. Check yours once. Everyone then uses it, and CoCher can read yours |
@@ -113,7 +113,8 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 ## Not done yet
 
-- CoCher gets a card that opens this app, and a teacher's own class lists. One app, one set of lists.
+- CoCher opens this app and reads a teacher's own class lists. Next: CoCher's own Now, Week and Term pages read from here too. Built and tested, not live yet.
+- To decide: keep two apps, or put all of this inside CoCher, with one sign in. Both work with the same code.
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Who sits in which teaching group is not loaded yet. In Practice the app fills it at random, for testing only. The real list replaces it by itself.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.

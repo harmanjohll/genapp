@@ -270,6 +270,9 @@
 @media print{body.printing>*:not(.aos-print){display:none!important}body.printing .aos-print{display:block}.aos-print .sheet{border:1px solid #000C53;margin:0 0 8mm;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact;font:10pt/1.4 Calibri,Carlito,sans-serif}.aos-print table{border-collapse:collapse;width:100%}.aos-print th,.aos-print td{text-align:left;vertical-align:top;padding:6px 8px 6px 14px;border-bottom:1px solid #DCDEE6}.aos-print footer{padding:8px 14px}@page{size:A4;margin:12mm}}
 
 /* Inside another app, which already has its own bar and background */
+/* Inside CoCher (within.js marks it with aos-look) it takes CoCher's paper, lines and letters. In a dark look, what is navy becomes the colour of the ink, so that it stays readable */
+.aos-look.aos.within{--a-ink:var(--ink,#1B1E2E);--a-mute:var(--ink-muted,#5C6070);--a-line:var(--border-light,#DCDEE6);--a-paper:var(--bg-card,#fff);--a-soft:var(--bg-subtle,#F4F5F8);--a-sans:var(--font-sans,Calibri,Carlito,"Segoe UI",system-ui,sans-serif);--a-serif:var(--font-serif,Georgia,"Times New Roman",serif)}
+.dark .aos-look.aos.within{--a-navy:var(--ink,#ECE7DB);color-scheme:dark}.dark .aos-look.aos.within :is(.big,.here,.toast){--a-navy:#101E78;--a-paper:#fff;--a-ink:#fff}
 .aos.within,.aos.within .bar{background:none}.aos.within .bar,.aos.within .main{padding-inline:0}.aos.within .bar{color:var(--a-ink)}.aos.within .gear{color:var(--a-navy)}.aos.within .bar input{border-color:var(--a-line)}.aos.within .main{max-width:none;padding-top:12px}
 @media(prefers-reduced-motion:reduce){.aos:not(.lively),.aos:not(.lively) *{transition:none!important;animation:none!important}}
 
@@ -279,7 +282,7 @@
 .aos:not(.within) .stick{bottom:calc(59px + env(safe-area-inset-bottom))}.aos:not(.within) .toast{bottom:calc(76px + env(safe-area-inset-bottom))}.aos:not(.within):has(.stick) .toast{bottom:210px}.alone{padding-bottom:calc(59px + env(safe-area-inset-bottom))}
 .aos.within .parts{flex:1 1 100%;order:3;overflow-x:auto}
 }
-.aos.within .parts a{color:var(--a-navy)}.aos.within .parts a:hover{background:var(--a-soft)}.aos.within .parts [aria-current]{background:var(--a-navy);color:var(--a-paper)}
+.aos.within :is(.stick,.send){bottom:calc(-1*var(--aos-room,0px));background:var(--bg,var(--a-paper))}.aos.within .toast{bottom:calc(92px + env(safe-area-inset-bottom))}@media(max-width:640px){.aos.within:has(.play) .bar{display:none}}.aos.within .parts a{color:var(--a-navy)}.aos.within .parts a:hover{background:var(--a-soft)}.aos.within .parts [aria-current]{background:var(--a-navy);color:var(--a-paper)}
 
 /* On its own page, for testing */
 html:has(.alone){font-size:106.25%;-webkit-text-size-adjust:100%}

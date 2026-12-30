@@ -76,12 +76,13 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 
 ## Where it is going
 - **What to plug in.** `source`: `read(table)`, and for loading lists `state`, `start`, `save({ tables, ops, fresh, what })`, `undo`, `clear`. `ops` holds only the changed rows, for a server. `write({ tables, ops })` saves a booking and `person({ tables, ops, was })` a change to one person. Set `shared: true` on Spaceship: the server then decides who may load and change. `ai`: `{ name, ready(), ask(instructions, question) }`, and `key: { get, set }` only where each teacher brings their own.
-- **One app on Spaceship. CoCher gets a card that opens it, and a teacher's own class lists** (decided 29 and 30 December 2026). Two copies would mean two sets of lists. Harman makes the change through CoCher's own Spaceship chat, with `spaceship/cocher/COCHER.md`. The pedagogies repository is not changed.
+- **One set of lists, and one place where they are kept** (decided 29 and 30 December 2026). Today that place is an app of its own on Spaceship. CoCher has a card that opens it, and reads what a teacher needs for the day. Changes to CoCher go through its own Spaceship chat, with `spaceship/cocher/COCHER.md`. The pedagogies repository is not changed.
+- **Two ways to join the two apps, with the same code.** Harman asked on 30 December 2026 for everything inside CoCher, with one sign in. That way is built and tested on a copy; it is not decided and not live. `js/utils/admin_one_stop_address.js` in CoCher decides: an address there means two apps; an empty one means that Admin One-Stop runs inside CoCher, at `#/admin`, on CoCher's own server and sign in. `within.js` places it there. Never run both with real lists: that would be two sets.
 - **My Class Lists** (`#/lists`). The timetable names a teaching group and its teacher, but not its students. The General Office loads one file that does (`grouplists.js`). Then the teacher looks through each list once and says that it is right. Without the file, the app shows who could be in the group, and the teacher ticks or pastes the names. A load never calls a list checked, and never replaces one that its teacher has checked unless a person says so. A check is kept in `group_checks`, the students in `group_members`, and every page uses them at once. A list nobody has checked gives way to a checked one; nobody can sit in two places at the same time.
-- **What CoCher may read:** `GET /api/classes`, in `server/cocher.js`. The teacher's own browser asks, with the sign in they already have here. The desk sends the groups they teach that have a list, says which of them the teacher has checked, and adds their form class. It answers one address only, and does not exist until `COCHER_ORIGIN` is set. No shared password, no database link, nothing written from CoCher.
+- **What CoCher may read.** Only what the signed in teacher may already see here, and nothing is written from CoCher except a teacher's own check of their own class list, and that only when both are one app. The desk decides (`do: 'teacher'`): the teacher's day and weeks, with relief once it is told; what matters today; their class lists; the subjects and teachers of a student they teach; the names and free times of colleagues. In two apps these are `GET /api/classes` and `GET /api/cocher?what=` in `server/cocher.js`: they answer one address only, and do not exist until `COCHER_ORIGIN` is set. No shared password, no database link. In a practice, CoCher keeps nothing on the device.
 - The app can still be placed inside another page, as below. That is kept working, because the tests use it.
 - `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
-- Its colours and fonts are the `--a-` values at the top of `app.css`. Inside CoCher, one rule after `app.css` gives it CoCher's look: `.aos{--a-navy:var(--ink);--a-ink:var(--ink);--a-mute:var(--ink-muted);--a-line:var(--border-light);--a-paper:var(--bg-card);--a-soft:transparent;--a-serif:var(--font-serif);--a-sans:var(--font-sans)}`
+- Its colours and fonts are the `--a-` values at the top of `app.css`. Inside CoCher (`.aos.within`) they take CoCher's own paper, lines and letters, light or dark. Navy stays the school's.
 - Inside another app, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
 - **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page.
 
@@ -130,14 +131,14 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | --- | --- |
 | `HowThisWorks.md` | For anyone: what this is, what went wrong and how it was fixed, in short words |
 | `server/desk.js` | The lock for a place with a sign in, such as Spaceship: who may read and who may change what. It runs on the server, on the same rules as the pages |
-| `server/cocher.js` | The one address that CoCher may read: a teacher's own class lists |
+| `server/cocher.js` | The two addresses that CoCher may read when it is a separate app |
 | `server/reach.js` | Connection Check, for Master Admins: can this server reach Microsoft? It sends nothing. Shown only where `reach` is given to `makeDesk` |
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
 | `testlists.js` | Random class lists for a practice, until the real ones are loaded |
 | `roster.js`, `mylists.js` | My Class Lists: the rules, which the server uses too, and the page |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
-| `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `cocher/` holds what CoCher needs: `COCHER.md` says what Spaceship should do in CoCher's own chat, with two small files that go into CoCher. `tools/cocher.cjs` makes those changes on a copy of Co-Cher 3 and tests both apps together. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
+| `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `cocher/` holds what CoCher needs: `COCHER.md` says what Spaceship should do in CoCher's own chat, `changes.json` holds every change to a CoCher file, and the `.js` files are the new ones. `tools/cocher.cjs` makes those changes on a copy of Co-Cher 3 and tests both apps together. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
 | `live/` | Daily Ops and Events: `rules.js` and `plan.js` (used by the server too), the pages, and the words they share |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
@@ -149,6 +150,9 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `brief.js` | Reads the staff brief, for a week or for one day, and works out one person's day and week. The quick checks are made here |
 | `ahead.js` | Fast Forward: a later day for one person, and the made up brief for a week that has none |
 | `play.js` | Plays the brief as a short film: the cards, the bee on its trail, the honeycomb and the comic. `pace()` says how long a card stays; `film()` moves it |
+| `matters.js`, `scenes.js` | What is worth remembering today or this week, in order of weight, and the moving picture for each kind |
+| `feed.js` | What CoCher's own pages show of a teacher's day, weeks, students and colleagues |
+| `within.js` | Places the whole app inside CoCher |
 | `calendar.js` | Reads the school calendar, puts it together with the dates parents see, and holds the rules for one date |
 | `ask.js` | Quick Ask: understands a question, looks up the answer, and Gemini's part |
 | `upload.js`, `load.js`, `sheet.js`, `store.js` | School Data: the page, what a file would change, reading .xlsx and .csv, and keeping it on the device |
@@ -166,6 +170,8 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `tools/emergency.cjs` | Uses the app in a drill, a second count, a lockdown and a table top exercise, with many devices |
 | `tools/events.cjs` | Plans an event on a phone, then checks and approves it as other people. Looks at Relief and at another teacher's page |
 | `tools/brief.cjs` | Plays the Weekly Brief before its week is here, with a made up AI |
+| `tools/one.cjs` | Puts this app inside a copy of CoCher 3 and uses both with one sign in: the day, relief, class lists, a headcount, a practice |
+| `tools/cc.cjs` | Makes that copy, with every change in `spaceship/cocher/changes.json` |
 | `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
 | `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
@@ -210,7 +216,8 @@ On Home, beside the lesson now. **Today** is at most four lines, **This Week** o
 - `#/brief` is the whole week. A tick is kept on the device.
 - From Saturday it shows the week ahead.
 - The staff brief is confidential. It is read on the device and never sent to an AI. The app shortens a line by cutting it, not by rewriting it, so it cannot say something the brief did not.
-- **Play Today** and **Play This Week** (`#/play/today`, `#/play/week`) are the same brief as a short film, one card flowing into the next: the day or the week, each thing to do, a quick check, and the comic one panel at a time. It runs by itself, and waits at a question. Pause, tap, swipe, or use the arrow keys or the space bar. For a person whose device asks for less motion, it waits for a tap at every card.
+- **Play Today** and **Play This Week** (`#/play/today`, `#/play/week`) are the same brief as a short film that runs by itself. It shows few things: three for a day, up to five for a week, each with a moving picture of its own (`scenes.js`), when it is, and one line of detail. Then the whole day or week on one trail, then the same pictures again without their words, so that a person says them from memory before the words appear. It ends with what is left to do. `matters.js` decides what is worth a card and why; a notice that asks nothing of the person, such as a stall that is closed, is on the trail but not among the few.
+- **It asks for a tap only where a tap does something:** Done on a thing to do, and a question of the person's own at the end. Pause, swipe, or use the arrow keys or the space bar. Where the device asks for less motion, the pictures stand still and the film says so, with a button to turn the motion on for this person.
 - **The film has one size.** Only the card inside changes, never the page, so no tap moves the screen. `tools/brief.cjs` measures this. On Home, Today and This Week take the same room for the same reason.
 - **Each thing done fills a cell of the honeycomb**, here and in My Day. Nobody else sees it, there is no score and no ranking, and a quick check is not kept. Keep it so: a brief that scores people is not read for its news.
 - Playing is a choice. The short list on Home always says everything that matters without a tap. With reduced motion set on the device, nothing moves.

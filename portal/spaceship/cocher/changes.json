@@ -1,0 +1,444 @@
+[
+ {
+  "step": 2,
+  "file": "js/views/admin.js",
+  "what": "load the card",
+  "edits": [
+   {
+    "find": "import { renderStudentFinder } from './student-finder.js';",
+    "put": "import { renderStudentFinder } from './student-finder.js';\nimport { beattyAdmin } from '../utils/admin_one_stop.js';\nimport { ADMIN_ONE_STOP } from '../utils/admin_one_stop_address.js';"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/views/admin.js",
+  "what": "show it at Beatty",
+  "edits": [
+   {
+    "find": "export function render(container) {\n  const events = Store.get('adminEvents') || [];",
+    "put": "export function render(container) {\n  const events = Store.get('adminEvents') || [];\n  if (currentSchoolId() === 'bty') return beattyAdmin(container, { url: ADMIN_ONE_STOP, picture: 'assets/admin_one_stop.svg', events: events.filter(e => !e.isSample), list: renderEventsList });"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/views/classes.js",
+  "what": "load the class lists",
+  "edits": [
+   {
+    "find": "import { openStudentProfile } from '../components/student-profile.js';",
+    "put": "import { openStudentProfile } from '../components/student-profile.js';\nimport { currentSchoolId } from '../components/login.js';\nimport { classLists } from '../utils/admin_one_stop.js';\nimport { ADMIN_ONE_STOP } from '../utils/admin_one_stop_address.js';"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/views/classes.js",
+  "what": "a place for them",
+  "edits": [
+   {
+    "find": "            Add Class\n          </button>\n        </div>\n\n        ${classes.length === 0 ? `",
+    "put": "            Add Class\n          </button>\n        </div>\n\n        <div id=\"aos-lists\"></div>\n        ${classes.length === 0 ? `"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/views/classes.js",
+  "what": "fill it at Beatty",
+  "edits": [
+   {
+    "find": "  if (addBtn) addBtn.addEventListener('click', () => showAddClassModal());",
+    "put": "  if (addBtn) addBtn.addEventListener('click', () => showAddClassModal());\n  if (currentSchoolId() === 'bty') classLists(container.querySelector('#aos-lists'), { url: ADMIN_ONE_STOP, done: () => renderList(container) });"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/api.js",
+  "what": "load the file that hides names",
+  "edits": [
+   {
+    "find": "import { Store } from './state.js';",
+    "put": "import { Store, currentSchoolId } from './state.js';\nimport { hideNames } from './utils/hide_names.js';"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/api.js",
+  "what": "hide the names on the way out, and put them back on the way in",
+  "edits": [
+   {
+    "find": "export async function sendChat(messages, options = {}) {",
+    "put": "export async function sendChat(messages, options = {}) {\n  if (currentSchoolId() !== 'bty') return sendChatAsIs(messages, options);\n  const names = hideNames();\n  return names.show(await sendChatAsIs(names.hide(messages), { ...options, ...(options.systemPrompt && { systemPrompt: names.hide(options.systemPrompt) }) }));\n}\n\nasync function sendChatAsIs(messages, options = {}) {"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/v3/start.js",
+  "what": "the words of the second step",
+  "edits": [
+   {
+    "find": "s: 'From the school timetable in Student Finder, or add one by hand.'",
+    "put": "s: currentSchoolId() === 'bty' ? 'Your class lists come from Admin One-Stop. Check them, then add them.' : 'From the school timetable in Student Finder, or add one by hand.'"
+   },
+   {
+    "find": "import { Store } from '../state.js';",
+    "put": "import { Store, currentSchoolId } from '../state.js';"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/v3/places.js",
+  "what": "the words under Admin",
+  "edits": [
+   {
+    "find": "desc: 'Find a teacher, Student Finder, forms and events', demo: 'admin'",
+    "put": "desc: currentSchoolId() === 'bty' ? 'Opens Admin One-Stop' : 'Find a teacher, Student Finder, forms and events', demo: 'admin'"
+   },
+   {
+    "find": "import { learningLogOpen } from '../views/learning-log.js';",
+    "put": "import { learningLogOpen } from '../views/learning-log.js';\nimport { currentSchoolId } from '../state.js';"
+   }
+  ]
+ },
+ {
+  "step": 2,
+  "file": "js/components/student-profile.js",
+  "what": "who teaches a student",
+  "edits": [
+   {
+    "find": "'<div class=\"sp-empty\">Load the school timetable in Admin, Student Finder, to see who teaches them each subject.</div>'",
+    "put": "(currentSchoolId() === 'bty' ? '<div class=\"sp-empty\">Look this student up in Admin One-Stop to see who teaches them each subject.</div>' : '<div class=\"sp-empty\">Load the school timetable in Admin, Student Finder, to see who teaches them each subject.</div>')"
+   },
+   {
+    "find": "import { Store } from '../state.js';",
+    "put": "import { Store, currentSchoolId } from '../state.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/admin.js",
+  "what": "the Admin page",
+  "edits": [
+   {
+    "find": "import { ADMIN_ONE_STOP } from '../utils/admin_one_stop_address.js';\n",
+    "put": ""
+   },
+   {
+    "find": "beattyAdmin(container, { url: ADMIN_ONE_STOP, picture:",
+    "put": "beattyAdmin(container, { picture:"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/classes.js",
+  "what": "My Classes",
+  "edits": [
+   {
+    "find": "import { ADMIN_ONE_STOP } from '../utils/admin_one_stop_address.js';\n",
+    "put": ""
+   },
+   {
+    "find": "{ url: ADMIN_ONE_STOP, done:",
+    "put": "{ done:"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/app.js",
+  "what": "the pages of Admin One-Stop have addresses of their own",
+  "edits": [
+   {
+    "find": "  registerRoute('/admin', renderAdmin);",
+    "put": "  registerRoute('/admin', renderAdmin);\n  if (INSIDE && atBeatty()) ['/admin/:a', '/admin/:a/:b', '/admin/:a/:b/:c'].forEach(p => registerRoute(p, renderAdmin));"
+   },
+   {
+    "find": "import { maybeClaimTimetable } from './components/claim-timetable.js';",
+    "put": "import { maybeClaimTimetable } from './components/claim-timetable.js';\nimport { INSIDE, here as atBeatty, keepReading } from './utils/admin_one_stop_day.js';"
+   },
+   {
+    "find": "  maybeClaimTimetable().then(ok => {",
+    "put": "  keepReading();\n  maybeClaimTimetable().then(ok => {"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/v3/places.js",
+  "what": "the words under Admin",
+  "edits": [
+   {
+    "find": "'Opens Admin One-Stop'",
+    "put": "'Relief, late and early, emergencies, events, students and teachers'"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/school.js",
+  "what": "odd and even weeks",
+  "edits": [
+   {
+    "find": "  _packs.set(id, pack);\n  return pack;\n}",
+    "put": "  _packs.set(id, id === 'bty' ? ourWeeks(pack) : pack);\n  return pack;\n}"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/calendar.js",
+  "what": "the older list of odd and even weeks",
+  "edits": [
+   {
+    "find": "import { getCurrentUser, currentSchoolId } from '../components/login.js';",
+    "put": "import { getCurrentUser, currentSchoolId } from '../components/login.js';\nimport { ourMondays } from './admin_one_stop_day.js';"
+   },
+   {
+    "find": "  if (_calCache && _calCacheSchool === schoolId) return _calCache;",
+    "put": "  if (_calCache && _calCacheSchool === schoolId) return schoolId === 'bty' ? ourMondays(_calCache) : _calCache;"
+   },
+   {
+    "find": "  } catch {\n    _calCache = [];\n  }\n  return _calCache;",
+    "put": "  } catch {\n    _calCache = [];\n  }\n  return ourMondays(_calCache);"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/timetable.js",
+  "what": "the lessons of a date, with relief",
+  "edits": [
+   {
+    "find": "import { cycleForDate } from './school.js';",
+    "put": "import { cycleForDate } from './school.js';\nimport { dated } from './admin_one_stop_day.js';"
+   },
+   {
+    "find": "      kind: ['lesson', 'duty', 'pd', 'school'].includes(e?.kind) ? e.kind : 'lesson',",
+    "put": "      kind: ['lesson', 'duty', 'pd', 'school'].includes(e?.kind) ? e.kind : 'lesson',\n      ...(e?.group && { group: String(e.group) }),"
+   },
+   {
+    "find": "export async function entriesForDate(date = new Date(), email = getCurrentUser()?.email) {",
+    "put": "export async function entriesForDate(date = new Date(), email = getCurrentUser()?.email) {\n  const day = email === getCurrentUser()?.email ? dated(date) : null; if (day) return day;"
+   },
+   {
+    "find": "  const day = DAYS[date.getDay()];",
+    "put": "  const name = DAYS[date.getDay()];"
+   },
+   {
+    "find": "doc.entries.filter(e => e.day === day &&",
+    "put": "doc.entries.filter(e => e.day === name &&"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/dashboard.js",
+  "what": "the older screens: the teacher's own row",
+  "edits": [
+   {
+    "find": "import { entriesForDate, rangeLabel } from '../utils/timetable.js';",
+    "put": "import { entriesForDate, rangeLabel } from '../utils/timetable.js';\nimport { withOwn } from '../utils/admin_one_stop_day.js';"
+   },
+   {
+    "find": "export async function loadTT() {",
+    "put": "export async function loadTT() { return withOwn(await loadOldTT()); }\n\nasync function loadOldTT() {"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/spatial-designer.js",
+  "what": "the room layout: the same row",
+  "edits": [
+   {
+    "find": "import { loadCalendarReference, getWeekType } from '../utils/calendar.js';",
+    "put": "import { loadCalendarReference, getWeekType } from '../utils/calendar.js';\nimport { withOwn } from '../utils/admin_one_stop_day.js';"
+   },
+   {
+    "find": "async function loadTimetable() {",
+    "put": "async function loadTimetable() { return withOwn(await loadOldTimetable()); }\n\nasync function loadOldTimetable() {"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/directory.js",
+  "what": "when colleagues teach",
+  "edits": [
+   {
+    "find": "export async function fetchBundledRoster(schoolId) {",
+    "put": "export async function fetchBundledRoster(schoolId) { const file = await fetchRosterFile(schoolId); return (schoolId === 'bty' && await colleagues(file)) || file; }\n\nasync function fetchRosterFile(schoolId) {"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/components/claim-timetable.js",
+  "what": "no offer of last year's timetable",
+  "edits": [
+   {
+    "find": "import { loadPack } from '../utils/school.js';",
+    "put": "import { loadPack } from '../utils/school.js';\nimport { here, readDay } from '../utils/admin_one_stop_day.js';"
+   },
+   {
+    "find": "  if (!user?.schoolId || user.timetableClaimed) return false;",
+    "put": "  if (here()) { const had = !!await getMyTimetable(); await readDay(); return !had && !!await getMyTimetable(); } // Beatty: from Admin One-Stop, never from an older file\n  if (!user?.schoolId || user.timetableClaimed) return false;"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/components/student-profile.js",
+  "what": "the subjects of a student, and who teaches them",
+  "edits": [
+   {
+    "find": "  loadDataset().then(d => {",
+    "put": "  subjectsFor(student).then(ours => { if (ours) { finder = { ours }; draw(); return; } return loadDataset().then(d => {"
+   },
+   {
+    "find": "    finder = s ? { student: s } : { missing: true };\n    draw();\n  }).catch(",
+    "put": "    finder = s ? { student: s } : { missing: true };\n    draw();\n  }); }).catch("
+   },
+   {
+    "find": "              : f ? `<table class=\"sp-table\">${subjectsOf(f).map(",
+    "put": "              : f || finder.ours ? `<table class=\"sp-table\">${(finder.ours ? finder.ours.subjects : subjectsOf(f)).map("
+   },
+   {
+    "find": "'<div class=\"sp-empty\">Look this student up in Admin One-Stop to see who teaches them each subject.</div>'",
+    "put": "`<div class=\"sp-empty\">Shown for the students you teach. <a href=\"${pageOf('#/')}\"${newTab} data-close>Look in Admin One-Stop</a>.</div>`"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/components/student-profile.js",
+  "what": "the same page, the lines that load it",
+  "edits": [
+   {
+    "find": "import { loadDataset, buildIndex, studentKey, subjectsOf } from '../utils/student-finder.js';",
+    "put": "import { loadDataset, buildIndex, studentKey, subjectsOf } from '../utils/student-finder.js';\nimport { subjectsFor, pageOf, newTab } from '../utils/admin_one_stop_day.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/school.js",
+  "what": "the same for odd and even weeks",
+  "edits": [
+   {
+    "find": "import { fetchSchoolIndex, fetchSchoolConfig, isBackendConfigured } from './backend.js';",
+    "put": "import { fetchSchoolIndex, fetchSchoolConfig, isBackendConfigured } from './backend.js';\nimport { ourWeeks } from './admin_one_stop_day.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/directory.js",
+  "what": "the same for colleagues",
+  "edits": [
+   {
+    "find": "import { loadPack, schoolName, cycleForDate } from './school.js';",
+    "put": "import { loadPack, schoolName, cycleForDate } from './school.js';\nimport { colleagues } from './admin_one_stop_day.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/v3/screens.js",
+  "what": "Now, Week and Term",
+  "edits": [
+   {
+    "find": "import { getIdentity } from '../utils/identity.js';",
+    "put": "import { getIdentity } from '../utils/identity.js';\nimport { theDay, dayOf } from '../utils/admin_one_stop_day.js';\nimport { nowPanel, homeLine, weekLines, weekPanel, termPanel, watchDay, subjectOf } from './admin_day.js';"
+   },
+   {
+    "find": "function classForCode(code) {\n  const c =",
+    "put": "function classForCode(code, group) {\n  const ours = group && Store.getClasses().find(k => k.sf?.key === `aos:${group}`); if (ours) return ours;\n  const c ="
+   },
+   {
+    "find": "const cls = e.kind === 'lesson' ? classForCode(e.class) : null;",
+    "put": "const cls = e.kind === 'lesson' ? classForCode(e.class, e.group) : null;"
+   },
+   {
+    "find": "  const list = tt ? await entriesForDate(date).catch(() => []) : [];",
+    "put": "  const day = dayOf(date), list = tt || day ? await entriesForDate(date).catch(() => []) : [];"
+   },
+   {
+    "find": "  return { has: !!tt, list, cycle, mins, current, next };",
+    "put": "  return { has: !!tt || !!day?.rows.length, list, cycle, mins, current, next, day };"
+   },
+   {
+    "find": "      <div class=\"facts\"><span><b>${t.list.filter(x => x.kind === 'lesson').length}</b> lessons today</span>",
+    "put": "      ${homeLine()}<div class=\"facts\"><span><b>${t.list.filter(x => x.kind === 'lesson').length}</b> lessons today</span>"
+   },
+   {
+    "find": "      : t.has ? 'Nothing on your timetable today'",
+    "put": "      : t.day && !t.day.school ? `No lessons today${t.day.why ? `: ${esc(t.day.why)}` : ''}`\n      : t.has ? 'Nothing on your timetable today'"
+   },
+   {
+    "find": "      ${dayLine(t)}\n      ${nowCard(t)}",
+    "put": "      ${nowPanel()}\n      ${dayLine(t)}\n      ${nowCard(t)}"
+   },
+   {
+    "find": "<span><span class=\"v3-row-t\">${esc(e.class || e.title)}</span>${e.room ? `<br><span class=\"v3-row-s\">${esc(e.room)}</span>` : ''}</span></div>`),\n              t.has",
+    "put": "<span><span class=\"v3-row-t\">${esc(e.class || e.title)}</span>${e.room || subjectOf(e) ? `<br><span class=\"v3-row-s\">${esc([subjectOf(e), e.room].filter(Boolean).join(', '))}</span>` : ''}</span></div>`),\n              t.has"
+   },
+   {
+    "find": "b.addEventListener('click', () => openQuickReflect(b.dataset.reflect, redraw)));\n  });\n  return () => { alive = false; };",
+    "put": "b.addEventListener('click', () => openQuickReflect(b.dataset.reflect, redraw)));\n    });\n  }; draw(); const off = watchDay(container, draw);\n  return () => { alive = false; off(); };"
+   },
+   {
+    "find": "  container.innerHTML = `<div class=\"main-scroll\"><div class=\"v3-page\" id=\"v3-now\"><p class=\"v3-empty\">Reading your day…</p></div></div>`;\n  let alive = true;\n\n  today().then(t => {",
+    "put": "  container.innerHTML = `<div class=\"main-scroll\"><div class=\"v3-page\" id=\"v3-now\"><p class=\"v3-empty\">Reading your day…</p></div></div>`;\n  let alive = true;\n\n  const draw = () => { today().then(t => {"
+   },
+   {
+    "find": "  today().then(t => {\n    if (!alive) return;\n    const e = t.current || t.next;\n    const mine",
+    "put": "  const tell = () => today().then(t => {\n    if (!alive) return;\n    const e = t.current || t.next;\n    const mine"
+   },
+   {
+    "find": "<span><b>${need}</b> lessons need a next step</span></div>`;\n  });",
+    "put": "<span><b>${need}</b> lessons need a next step</span></div>`;\n  }); tell(); const off = watchDay(container, tell);"
+   },
+   {
+    "find": "  tilesFromDock(container);\n  return () => { alive = false; };",
+    "put": "  tilesFromDock(container);\n  return () => { alive = false; off(); };"
+   },
+   {
+    "find": " · ' + esc(e.title) : ''}${e.kind === 'lesson' && !cls ?",
+    "put": " · ' + esc(e.title) : subjectOf(e) ? ' · ' + esc(subjectOf(e)) : ''}${e.kind === 'lesson' && !cls ?"
+   },
+   {
+    "find": "<b>${esc(e.class || e.title)}</b><span>${esc(rangeLabel(e))}${e.room ? ' · ' + esc(e.room) : ''}</span></div>`).join('') : (tt ?",
+    "put": "<b>${esc(e.class || e.title)}</b>${subjectOf(e) ? `<span style=\"display:block;\">${esc(subjectOf(e))}</span>` : ''}<span>${esc(rangeLabel(e))}${e.room ? ' · ' + esc(e.room) : ''}</span></div>`).join('') : (tt ?"
+   },
+   {
+    "find": "  Promise.all([getMyTimetable().catch(() => null), cycleForDate(currentSchoolId(), monday).catch(() => null),",
+    "put": "  const draw = () => Promise.all([getMyTimetable().catch(() => null), cycleForDate(currentSchoolId(), monday).catch(() => null),"
+   },
+   {
+    "find": "        ${mine.map(e => entryHTML(e, { compact: true })).join('')}",
+    "put": "        ${weekLines(d)}\n        ${mine.map(e => entryHTML(e, { compact: true })).join('')}"
+   },
+   {
+    "find": "      <div class=\"v3-grid\" style=\"margin-top:calc(var(--gap) * 1.2);\">\n        <div class=\"v3-col-7\"><div class=\"v3-panel\"><div class=\"v3-h\">Lessons in Progress",
+    "put": "      ${weekPanel()}\n      <div class=\"v3-grid\" style=\"margin-top:calc(var(--gap) * 1.2);\">\n        <div class=\"v3-col-7\"><div class=\"v3-panel\"><div class=\"v3-h\">Lessons in Progress"
+   },
+   {
+    "find": "    wireEntries(container, redraw);\n  });\n  return () => { alive = false; };\n}\n\n/* ── Term ── */",
+    "put": "    wireEntries(container, redraw);\n  }); draw(); const off = watchDay(container, draw);\n  return () => { alive = false; off(); };\n}\n\n/* ── Term ── */"
+   },
+   {
+    "find": "      <div class=\"v3-panel\" style=\"margin-bottom:var(--gap);\"><div class=\"v3-h\">What You Have Built</div>",
+    "put": "      ${termPanel()}\n      <div class=\"v3-panel\" style=\"margin-bottom:var(--gap);\"><div class=\"v3-h\">What You Have Built</div>"
+   }
+  ]
+ }
+]
