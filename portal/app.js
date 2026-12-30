@@ -3,7 +3,7 @@
      const stop = mount(box, { source, tables, user, base, routed, ai, test, clock, home });   stop() takes it away again */
 import { open, mins, addDays, dayOf, dateKind } from './engine.js';
 import { gist, action, told } from './brief.js';
-import { short, dd, ap, many, hm, span, dueWord, what, dayBrief, examsOf, linesOf as lineRows, matters, fewest } from './matters.js';
+import { about, short, dd, ap, many, hm, span, dueWord, what, dayBrief, examsOf, linesOf as lineRows, matters, fewest } from './matters.js';
 import { deck, card, comb, comic, pace, film } from './play.js';
 import { understand, answer, isQuestion, mask, fromAI, PROMPT } from './ask.js';
 import * as lists from './upload.js';
@@ -296,7 +296,7 @@ const playing = (span, on) => {
   const all = b.todo.filter(x => x.mine && !x.activity_id && (week || !x.due || x.due <= addDays(d, 3) || x.important)).slice(0, 12).map(x => ({ key: x.key, short: action(x.text), when: dueWord(x.due, d) })), fresh = new Set([...done].filter(k => !ui.play?.seen?.has(k))); // what was ticked during this film keeps its place in it
   const every = matters(db, m?.staff_id, d, { t, week, done: fresh, b }), few = fewest(every, week ? 5 : 3, week), today = b.days.find(x => x.date === d), left = own && today && day.school ? today.lessons.filter(l => !t || l.end > t) : [], hour = +(t || '08:00').slice(0, 2), at = m => week ? m.task || /^All day$/.test(m.when) || m.when.startsWith(dayOf(m.date)) ? m.task ? m.when : `${dayOf(m.date)}, ${m.when.toLowerCase()}` : `${dayOf(m.date)}, ${m.when}` : m.when;
   /* The whole day on one path: lessons and everything else, by time. What has a picture is what the film showed, or is as important */
-  const here = every.filter(m => m.date === d && !m.task), path = [...left.map(l => [l.start, hm(ap(l.start)), what(l), to('staff', m.staff_id), '']), ...here.map(m => [m.start || '00', m.when, m.say, to(...m.go), m.kind])].sort((p, q) => p[0].localeCompare(q[0])).slice(0, 11).map(p => p.slice(1));
+  const here = every.filter(m => m.date === d && !m.task), path = [...left.map(l => [l.start, hm(ap(l.start)), what(l), to('staff', m.staff_id), '']), ...here.map(m => [about(m) || '00', m.when, m.say, to(...m.go), m.kind])].sort((p, q) => p[0].localeCompare(q[0])).slice(0, 11).map(p => p.slice(1));
   const days = b.days.map(x => ({ name: dayOf(x.date), n: x.day.school ? +x.date.slice(8) : 'Off', title: dd(x.date), kinds: [...new Set(every.filter(m => m.date === x.date && m.weight > 45).map(m => m.kind))].slice(0, 2), rows: x.day.school ? `${own ? `<p class="mute">${x.lessons.length ? `${many(x.lessons.length, 'lesson')}, the first at ${ap(x.lessons[0].start)}` : 'No lessons'}</p>` : ''}${list(linesOf(x).slice(0, 5))}` : `<p>${esc(x.day.why)}</p>` }));
   const count = [[week ? b.days.reduce((n, y) => n + y.lessons.length, 0) : left.length, week ? 'lesson' : 'lesson to go', week ? 'lessons' : 'lessons to go'], [all.filter(k => !done.has(k.key)).length, 'thing to do', 'things to do']].filter(x => x[0]).map(x => many(...x)).join(', ');
   const x = { esc, many, week, done, all, top: few, at, path, days, less: less() ? lively.on() ? 'on' : 'off' : '', when: week ? `${b.from > now ? 'Next week' : 'This week'}, ${dd(b.from)} to ${dd(addDays(b.from, 4))}` : `${d === now ? 'Today, ' : ''}${dd(d)}`, hello: m ? week ? `Your Week, ${m.name}` : `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}, ${m.name}` : week ? 'Your Week' : 'Your Day', lead: (l => l.length > 170 ? gist(l, 170) : l)(week ? b.lead : b.leadToday), sum: count,
