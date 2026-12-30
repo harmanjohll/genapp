@@ -1,6 +1,8 @@
 # Co-Cher 3 for Beatty: a link to Admin One-Stop, and class lists that fill themselves
 
-Begin your reply with: "I read the Co-Cher step."
+Begin your reply with: "I read the Co-Cher step, version 2."
+
+If you have already done version 1 of this step: copy the files in A again, check that B and C are in place, and run the tests in E.
 
 ## What this is for
 Beatty has another app, Admin One-Stop. It holds the school's lists.
@@ -22,9 +24,9 @@ All three are for Beatty only: `currentSchoolId() === 'bty'`. Other schools must
 ## A. Add these 3 files
 | Put it at | Link | SHA-256 |
 | --- | --- | --- |
-| `js/utils/hide_names.js` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher/hide_names.js | `dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38` |
-| `js/utils/admin_one_stop.js` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher/admin_one_stop.js | `61abec65ab30b2790bd499e825252ff5ba7146cfa70f93271dd755fdd097a536` |
-| `assets/admin_one_stop.svg` | https://raw.githubusercontent.com/harmanjohll/genapp/7e0a4e4e9f298fddb086ee89155f5550df49b447/portal/spaceship/cocher_card.svg | `6d4463a7b043880dcbd5e1dceff5c68110ae0682ad8912a9e21a307b49bfe963` |
+| `js/utils/hide_names.js` | https://raw.githubusercontent.com/harmanjohll/genapp/e7d55e8fc889b21fb8ff381002baef98c11ff04c/portal/spaceship/cocher/hide_names.js | `dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38` |
+| `js/utils/admin_one_stop.js` | https://raw.githubusercontent.com/harmanjohll/genapp/e7d55e8fc889b21fb8ff381002baef98c11ff04c/portal/spaceship/cocher/admin_one_stop.js | `85010c33c0f183c5cff271d3317bce901d6bda07f72329367a958f68b68538f0` |
+| `assets/admin_one_stop.svg` | https://raw.githubusercontent.com/harmanjohll/genapp/e7d55e8fc889b21fb8ff381002baef98c11ff04c/portal/spaceship/cocher_card.svg | `6d4463a7b043880dcbd5e1dceff5c68110ae0682ad8912a9e21a307b49bfe963` |
 
 ## B. Add one more file, with the address
 `js/utils/admin_one_stop_address.js`, with this one line. The Principal gave you the address in the chat. It has no `/` at the end.
