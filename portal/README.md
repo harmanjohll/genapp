@@ -119,7 +119,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `server/memory.js` | What a store must do, and one in memory for tests |
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
-| `spaceship/` | The handoff. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
+| `spaceship/` | The handoff. `cocher_card.svg` is the picture for the link in CoCher. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
 | `live/` | Daily Ops: `rules.js` (used by the server too), the three pages, and the words they share |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
