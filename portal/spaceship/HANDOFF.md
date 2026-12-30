@@ -260,6 +260,7 @@ Choose the smallest model that passes the test for the job. Most of the app need
 - Who approves an event, and who approves a student leaving early.
 - What Resource Inventory and MOE Circulars must do.
 - Who in the General Office does Teacher Relief.
+- How a Teams message is sent. It goes to the person's `@btyss.moe.edu.sg` address, which is `email` in the staff list, never to another address of theirs. It says who, class, time and late or leaving early, and leaves out the reason. Whether a published app may call a Power Automate flow is not known yet. Until then, one tap opens the chat with the message written, and a person presses send.
 - Whether the app may be used daily. Spaceship says it is for prototypes. Before daily use, write to support@spaceship.gov.sg.
 
 Not built in the working version, so there is no tested example: Teacher Relief, Student Movement entry, Emergency Ops, Resource Inventory, adding and changing an event.
