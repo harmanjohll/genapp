@@ -141,6 +141,16 @@ const move = (c, s, q, type) => { const all = new Set(c.db.T.movements.map(m => 
 const moved = (c, id) => c.db.moves(c.today).find(m => m.movement_id === id) ?? no('This record is no longer there.', 409);
 const live = (c, q) => { const h = running(c.db, c.today); return h && h.headcount_id === q.headcount_id ? h : no('This headcount has ended.', 409); };
 
+/* ---------- One step back ---------- */
+const keyOf = (S, t, r) => Object.fromEntries(S[t].key.map(k => [k, r[k]])), rowAt = (T, S, t, r) => T[t].find(x => S[t].key.every(k => x[k] === r[k]));
+export const BACK = 10; // minutes in which a person may undo what they just did. A headcount is never undone: it is ended, or a class is counted again
+export const undoable = name => /^(away|relief|move)\./.test(name);
+/** What puts the tables back as they were before these ops. A row that was new goes away again. */
+export const reverse = (T, ops, S) => ops.flatMap(({ table, put }) => put.map(r => { const o = rowAt(T, S, table, r); return o ? { table, put: [o] } : { table, where: keyOf(S, table, r), put: [] }; }));
+/** Are the rows still as this step left them? If somebody changed one since, undoing would take away their change too. */
+export const stands = (T, ops, S) => ops.every(({ table, put }) => put.every(r => { const o = rowAt(T, S, table, r); return o && S[table].columns.every(({ name }) => (o[name] ?? '') === (r[name] ?? '')); }));
+export const CHANGED = 'Somebody changed this since, so it cannot be undone. Please correct it by hand.';
+
 /** One action. Answers { ops, log } or { why, status }. me and role come from the sign in, stamp is the time now (2027-01-12T10:05). */
 export function act(name, q, { db, me, role, stamp }) {
   try {

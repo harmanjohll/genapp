@@ -40,13 +40,16 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 
 - **The page sends what a person did, never rows.** `do: 'live', act: 'relief.set', with: {...}`. `live/rules.js` decides if the person may, and what is written. On shared data only the server runs it. On a device the page runs it, so the two cannot differ.
-- **What happens during the day has a store of its own** (`day` in `makeDesk`). A busy morning then never rewrites the loaded lists or their undo copy. Without a second store everything works, with more waiting. `LIVE` in `live/rules.js` names the tables.
+- **What happens during the day has a store of its own** (`day` in `makeDesk`). A busy morning then never rewrites the loaded lists or their undo copy. Without a second store everything works, with more waiting, and without Undo and Practice. `LIVE` in `live/rules.js` names the tables.
 - Each open page asks once a minute if something changed, and every 15 seconds during a headcount.
 - **Relief.** Arranged by HODs, Relief Admins and leaders. A teacher, or one of them, enters the absence; no reason is kept. The order: same subject, same department, then the lightest day with the fewest reliefs this term. Anyone over 210 minutes comes last. The relief teacher is told; there is nothing to accept. Everyone sees a relief once that person is told.
 - **Late and Early.** Recorded by the General Office, Movement Admins and leaders. Leaving early needs the name of who approved it, and "Seen Out" at the gate. The form teachers of the class are told in one Teams message, with the reason.
 - **Emergency.** Started by leaders, Master Admins, and the ICs and 2ICs of the emergency teams. Any teacher can count any class. Everyone is here until somebody taps Missing or Absent. Staff tap I Am Safe. With no connection a count waits on the phone and goes by itself later. Class lists can be printed first. After it ends, the names are only for leaders and those ICs.
 - **Teams.** `teams()` in `live/words.js` makes a link that opens a chat with the message written, to `staff.email`, the school address. A person presses send. Nothing leaves the app by itself.
 - Nobody loads daily absences yet, so absent students are tapped during the count. Visitors are not in the app. No assembly point, lockdown step or real assignment belongs on GitHub.
+- **Undo.** After a change in Relief or Late and Early, the person who made it can take it back once, within 10 minutes, unless somebody changed it since. The server keeps the step (`undo` in the day's store). A headcount is ended, not undone. For a load of lists, see Go Back in School Data.
+- **Practice** (`live/practice.js`). A Master Admin opens it on any school day, even before the term. It has a store of its own (`practice` in `makeDesk`), so it cannot touch a real record. Only people who join see it, one browser tab at a time. Reset empties it and End closes it. Lists, roles and exam bookings stay real. Teams messages begin with “Practice only”.
+- **995 and 999 are words, never links.** One wrong tap must not call them. `check.mjs` fails if any page has a `tel:` link.
 
 ## Roles and teams
 - **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, office or leader, and any admin role. Nobody types it. It shows on Home, My Day, Settings and the person's page.
@@ -134,6 +137,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `tools/sample.py` | Makes the made up data again from a new timetable. `--cockpit`, `--events`, `--exam`, `--roles` and `--brief` and `--dates` remake only those parts. `--book` puts all of it in one workbook |
 | `tools/desk.mjs` | Tests the lock: every rule, as a person who may and as one who may not. `check.mjs` runs it too |
 | `tools/shared.cjs` | Uses the app in a browser with a sign in, one server and two devices |
+| `tools/practice.cjs` | Uses the app as the school first meets it: real sign ins, before the term. Gives roles, opens a practice, records a student as late |
 | `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
 | `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |

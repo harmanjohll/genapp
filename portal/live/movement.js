@@ -1,5 +1,5 @@
 /* Late coming and early leaving: record it in three taps, then tell the form teachers */
-import { teams, btn, text, seg, people, device } from './words.js';
+import { teams, btn, text, seg, people, device, ONLY } from './words.js';
 
 const START = () => ({ q: '', who: '', type: 'LateArrival', time: '', by: '', reason: '', other: '', sure: '', all: false });
 let ui = START(); export const leave = () => { ui = { ...START(), type: ui.type }; };
@@ -19,7 +19,7 @@ function card(h) {
   ${ui.reason === 'Others' ? `<form class="work" data-lv-form="others"><label>What is the reason?<input name="other" data-lv-keep="other" maxlength="200" autocomplete="off" value="${h.esc(ui.other)}"></label><button class="btn main-btn">Record</button><p class="mute">The form teachers see this on Teams. Leave out medical details.</p></form>` : ''}</section>`;
 }
 /* The message to the two form teachers of one class. It says who, when, which, and the reason */
-const wordsFor = (h, c, rows) => [`${c}, ${h.dd(h.today)}:`, ...rows.map(m => `${h.db.nameOf(m.student_id)}: ${m.type === 'LateArrival' ? `came late, ${h.ap(m.time)}` : m.left_at ? `left early, ${h.ap(m.left_at)}` : `leaving early, ${h.ap(m.time)}`}. Reason: ${why(m)}`), 'Sent from Admin One-Stop.'].join('\n');
+const wordsFor = (h, c, rows) => [...(h.practice?.in ? [ONLY] : []), `${c}, ${h.dd(h.today)}:`, ...rows.map(m => `${h.db.nameOf(m.student_id)}: ${m.type === 'LateArrival' ? `came late, ${h.ap(m.time)}` : m.left_at ? `left early, ${h.ap(m.left_at)}` : `leaving early, ${h.ap(m.time)}`}. Reason: ${why(m)}`), 'Sent from Admin One-Stop.'].join('\n');
 function tell(h, rows) {
   const by = new Map(); for (const m of rows) if (!m.told_at) by.set(m.class_id, [...(by.get(m.class_id) ?? []), m]); const done = new Set(rows.filter(m => m.told_at).map(m => m.class_id)).size;
   return `<section><h2>Tell Form Teachers</h2>${by.size ? `<p class="mute">Teams opens with the message written to both form teachers. You press send.</p><ul class="list needs">${[...by].sort((a, b) => a[0].localeCompare(b[0])).map(([c, all]) => { const ft = h.db.formTeachers(c), url = teams(h.db, ft, wordsFor(h, c, all)); return `<li class="need"><span class="wide"><b>${h.L('class', c, c)}</b> <span class="mute">${h.many(all.length, 'student')}</span><br><span class="mute">${ft.map(x => h.esc(h.db.staff.get(x)?.name)).join(', ') || 'No form teacher in the list'}</span></span><span class="who">${url ? `<a class="btn" href="${h.esc(url)}" target="_blank" rel="noopener noreferrer" data-lv="told" data-ids="${h.esc(all.map(m => m.movement_id).join(' '))}">Teams<span class="vh"> message about ${h.esc(c)}, opens in a new tab</span></a>` : '<span class="mute">No address in the staff list</span>'}</span></li>`; }).join('')}</ul>` : `<p class="mute">${rows.length ? 'All form teachers have been told.' : 'Nobody to tell yet.'}</p>`}${by.size && done ? `<p class="mute">${h.many(done, 'class', 'classes')} told already.</p>` : ''}</section>`;

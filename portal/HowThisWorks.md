@@ -104,6 +104,8 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 - Publish. Then load the real lists there too.
 - CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
 - Built here, not yet on Spaceship: relief, late and early, headcount.
+- Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
+- Wrong tap: Undo, within 10 minutes.
 - Teams messages: the app writes, a person presses send. Sending by itself needs answers from Spaceship and MOE.
 - Later: Resource Inventory, MOE Circulars.
 

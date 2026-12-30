@@ -3,6 +3,8 @@
     It goes to the school address in the staff list. */
 export const teams = (db, ids, text) => { const to = [...new Set(ids)].map(i => db.staff.get(i)?.email).filter(Boolean); return to.length ? `https://teams.microsoft.com/l/chat/0/0?users=${to.map(encodeURIComponent).join(',')}&message=${encodeURIComponent(text)}` : ''; };
 export const mailto = (db, ids, subject, text) => { const to = [...new Set(ids)].map(i => db.staff.get(i)?.email).filter(Boolean); return to.length ? `mailto:${to.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : ''; };
+/** The first line of every message written during a practice. */
+export const ONLY = 'Practice only. Nothing here is real.';
 export const btn = (act, text, more = '', cls = '') => `<button type="button" class="btn ${cls}" data-lv="${act}"${more ? ' ' + more : ''}>${text}</button>`;
 /** A small action that stands back, such as taking something away. */
 export const text = (act, words, more = '') => `<button type="button" class="more" data-lv="${act}"${more ? ' ' + more : ''}>${words}</button>`;

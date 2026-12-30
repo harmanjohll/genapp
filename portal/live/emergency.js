@@ -3,7 +3,7 @@ import { board, running } from './rules.js';
 import { btn, seg, device } from './words.js';
 
 let ui = { cls: '', off: {}, sure: '', all: false }; export const leave = () => { ui = { cls: '', off: {}, sure: '', all: false }; };
-const KEPT = 'aos.counts', LINES = '<p class="calls"><a class="btn" href="tel:995">Call 995<span class="mute"> fire, ambulance</span></a><a class="btn" href="tel:999">Call 999<span class="mute"> police</span></a></p>';
+const KEPT = 'aos.counts', LINES = '<p class="calls"><span><b>995</b> fire, ambulance</span><span><b>999</b> police</span></p>'; // words only, never a link: one wrong tap must not call them (Harman, 30 December 2026)
 const minutes = (a, b) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 6e4)), at = s => s.slice(11, 16), kind = h1 => h1.kind === 'Drill' ? 'Drill' : 'Real emergency';
 const own = (h, b) => { const c = h.db.formClass(h.me.staff_id); return b.classes.find(x => x.class_id === c); }, kept = () => device.get(KEPT) ?? {};
 const known = h => { const m = new Map(); for (const a of h.db.T.student_absences) if (a.date === h.today) m.set(a.student_id, 'Absent today'); for (const x of h.db.moves(h.today, 'EarlyLeave')) if (x.left_at) m.set(x.student_id, `Left at ${h.ap(x.left_at)}`); return m; };

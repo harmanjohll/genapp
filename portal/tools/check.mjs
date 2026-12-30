@@ -254,6 +254,9 @@ if (isSample) {
 
 /* Teams, roles and Exam Admin, all on the shared tables */
 
+/* One wrong tap must never call the police or an ambulance */
+{ const all = ['.', 'live', 'exam', 'server'].flatMap(d => fs.readdirSync(path.join(here, '..', d)).filter(f => /\.(js|html)$/.test(f)).map(f => path.join(here, '..', d, f))), hot = all.filter(f => /tel:/i.test(fs.readFileSync(f, 'utf8'))); say(!hot.length && /name="format-detection" content="telephone=no"/.test(fs.readFileSync(path.join(here, '../index.html'), 'utf8')), 'Emergency numbers are words only: no page can place a call', hot); }
+
 /* Daily Ops: who takes a lesson, on a day when many are away */
 if (isSample) {
   const d = '2027-01-13', bare = { ...D, ...Object.fromEntries(LIVE.filter(t => t !== 'movements').map(t => [t, []])) }, lesson = (db, id) => db.staffDay(id, d).filter(r => r.kind === 'lesson'), db0 = open(bare), out = D.staff.filter(s => s.type === 'teacher' && lesson(db0, s.staff_id).length > 1).slice(0, 12).map(s => s.staff_id);

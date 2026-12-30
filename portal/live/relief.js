@@ -1,7 +1,7 @@
 /* Relief: who is away, who takes each lesson, and telling them */
 import { addDays } from '../engine.js';
 import { needs, choices } from './rules.js';
-import { teams, mailto, btn, text, people } from './words.js';
+import { teams, mailto, btn, text, people, ONLY } from './words.js';
 
 const START = () => ({ away: null, all: false, pick: null, sure: '' });
 let ui = START(); export const leave = () => { ui = START(); };
@@ -12,7 +12,7 @@ const hours = (h, s) => s.start === '00:00' && s.end === '23:59' ? 'All day' : s
 const work = (h, n) => n.note ? `<br><span class="note-line">Work for the class: ${h.esc(n.note)}</span>` : '';
 
 /* The message to one relief teacher, for a day */
-const wordsFor = (h, d, mine, off) => [mine.length ? `Relief for you on ${h.dd(d)}:` : `Relief on ${h.dd(d)} has changed.`, ...mine.map(n => `${span(h, n)}: ${lesson(n)}, for ${name(h, n.staff_id)}.${n.note ? ` Work for the class: ${n.note}` : ''}`), ...off.map(r => `No longer needed: ${span(h, r)}, for ${name(h, r.staff_id)}.`), 'Sent from Admin One-Stop.'].join('\n');
+const wordsFor = (h, d, mine, off) => [...(h.practice?.in ? [ONLY] : []), mine.length ? `Relief for you on ${h.dd(d)}:` : `Relief on ${h.dd(d)} has changed.`, ...mine.map(n => `${span(h, n)}: ${lesson(n)}, for ${name(h, n.staff_id)}.${n.note ? ` Work for the class: ${n.note}` : ''}`), ...off.map(r => `No longer needed: ${span(h, r)}, for ${name(h, r.staff_id)}.`), 'Sent from Admin One-Stop.'].join('\n');
 
 /* The day, for whoever arranges relief */
 function arrange(h, d) {
