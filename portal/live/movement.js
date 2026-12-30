@@ -1,5 +1,6 @@
 /* Late coming and early leaving: record it in three taps, then tell the form teachers */
 import { teams, btn, text, seg, people, device, ONLY } from './words.js';
+import { LEFT } from './rules.js';
 
 const START = () => ({ q: '', who: '', type: 'LateArrival', time: '', by: '', reason: '', other: '', sure: '', all: false });
 let ui = START(); export const leave = () => { ui = { ...START(), type: ui.type }; };
@@ -32,12 +33,15 @@ const today = (h, may, own) => {
 };
 const often = (h, own) => { const n = new Map(); for (const m of h.db.T.movements) if (m.type === 'LateArrival' && !m.cancelled_by && (!own || m.class_id === own) && h.db.term(m.date) === h.db.term(h.today) && m.date <= h.today) n.set(m.student_id, (n.get(m.student_id) ?? 0) + 1); const all = [...n].filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 8); return all.length ? `<section><h2>Late Most Often This Term</h2><ul class="list names">${all.map(([id, k]) => `<li><span>${h.L('student', id, h.db.nameOf(id))}, ${h.esc(h.db.students.get(id)?.class_id)}</span><b>${k}</b></li>`).join('')}</ul></section>` : ''; };
 
+/* In a headcount somebody was said to have left early, but there is no early leave record. The office writes one, so that it is not lost */
+const unlogged = h => { const has = new Set(h.db.moves(h.today, 'EarlyLeave').map(m => m.student_id)), rows = new Map(h.db.T.headcount_people.filter(r => r.class_id && r.set_at.startsWith(h.today) && (r.state === 'Left' || r.note === LEFT) && !has.has(r.person_id)).map(r => [r.person_id, r])); return rows.size ? `<section><h2>Left Without a Record: ${rows.size}</h2><p class="mute">Marked as left early in a headcount today. Record each of them, with the time they left.</p><ul class="list names">${[...rows.values()].map(r => `<li><span>${h.L('student', r.person_id, h.db.nameOf(r.person_id))} <span class="mute">${h.esc(r.class_id)}${r.state === 'Left' ? ', not confirmed' : ''}</span></span>${btn('log', 'Record', `data-id="${h.esc(r.person_id)}" aria-label="Record that ${h.esc(h.db.nameOf(r.person_id))} left early"`)}</li>`).join('')}</ul></section>` : ''; };
+
 export function view(h) {
   if (!h.me) return '<p class="mute">Choose your name first.</p>'; const own = h.db.formClass(h.me.staff_id), all = h.role.move || h.me.type === 'office' || h.me.type === 'leader';
   if (!h.role.move) return own ? `<p class="sub">Your form class, ${h.L('class', own, own)}. The General Office records this.</p><div class="cols"><div>${today(h, false, own)}</div><div>${often(h, own)}</div></div>` : '<p class="sub">The General Office records who comes late and who leaves early. Form teachers see it here for their own class.</p>';
   if (ui.who && !h.db.students.has(ui.who)) ui.who = ''; const found = hits(h), day = h.db.day(h.today);
   const pick = `<section class="record"><form data-lv-form="first"><label class="find">Student: a name, or class and index number such as 2A1 5<input type="search" name="q" data-lv-keep="q" value="${h.esc(ui.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label></form>${found.length ? `<ul class="list ranks">${found.map(s => `<li><button type="button" data-lv="who" data-id="${h.esc(s.student_id)}"><b>${h.esc(h.db.nameOf(s.student_id))}</b><span class="mute">${h.esc(s.class_id)}${s.index_no ? `, index ${h.esc(s.index_no)}` : ''}</span></button></li>`).join('')}</ul>` : ui.q.trim().length > 1 ? '<p class="mute">No student by that name or number.</p>' : ''}</section>`;
-  return `<div class="cols"><div>${!day.school ? `<p class="warn">No school today: ${h.esc(day.why)}.</p>` : ui.who ? card(h) : pick}${today(h, true)}</div><div>${tell(h, h.db.moves(h.today))}${all ? often(h) : ''}</div></div>`;
+  return `<div class="cols"><div>${!day.school ? `<p class="warn">No school today: ${h.esc(day.why)}.</p>` : ui.who ? card(h) : pick}${unlogged(h)}${today(h, true)}</div><div>${tell(h, h.db.moves(h.today))}${all ? often(h) : ''}</div></div>`;
 }
 const pickOne = (h, id) => { Object.assign(ui, { who: id, time: '', reason: '', other: '', by: '' }); h.draw(); h.focus('.reasons .btn:not(:disabled), [data-lv-keep="by"]'); };
 const record = async (h, reason) => {
@@ -45,6 +49,7 @@ const record = async (h, reason) => {
   if (await h.run(early ? 'move.early' : 'move.late', q, `${h.db.nameOf(s)}: ${early ? 'leaving early' : 'late'}, recorded`)) { ui = { ...START(), type: ui.type }; h.draw(); h.focus('[data-lv-keep="q"]'); }
 };
 export const ACT = {
+  log: (h, d) => { ui.type = 'EarlyLeave'; pickOne(h, d.id); },
   who: (h, d) => pickOne(h, d.id), drop: h => { ui.who = ''; ui.q = ''; h.draw(); h.focus('[data-lv-keep="q"]'); }, type: (h, d) => { ui.type = d.k; ui.reason = ''; h.draw(); }, centre: (h, d) => { device.set('aos.centre', d.k); h.draw(); },
   record: (h, d) => record(h, d.k), others: h => { ui.reason = 'Others'; h.draw(); h.focus('[data-lv-keep="other"]'); }, all: h => { ui.all = true; h.draw(); },
   out: (h, d) => h.run('move.out', { movement_id: d.id }, 'Seen out'), cancel: async (h, d) => { if (ui.sure !== d.id) { ui.sure = d.id; return h.draw(); } ui.sure = ''; await h.run('move.cancel', { movement_id: d.id }, 'Removed. The log keeps it'); },

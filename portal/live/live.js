@@ -1,13 +1,15 @@
-/* Daily Ops: relief, late coming and early leaving, and headcounts. Three pages in one frame.
+/* Daily Ops: relief, late coming and early leaving, headcounts, and the table top exercise. All in one frame.
    Each page draws for the person the app already knows, on the app's own tables, and saves through h.live(action, details). What may be done is decided in rules.js.
    h is what the app hands over: db, me, role, today, stamp, words and dates, live, draw, dialog, toast. */
 import * as relief from './relief.js';
 import * as movement from './movement.js';
 import * as emergency from './emergency.js';
 import * as practice from './practice.js';
+import * as ttx from './ttx.js';
 import { btn } from './words.js';
 
-const PAGES = { relief, movement, emergency, practice };
+const PAGES = { relief, movement, emergency, practice, ttx };
+const ALONE = ['practice', 'ttx']; // pages with a heading of their own
 export const names = Object.keys(PAGES);
 let busy = false, said = '', at = '', done = '';
 /* The last change of this person, which they can take back for some minutes. The words are the ones they just read, or these */
@@ -23,7 +25,7 @@ async function run(h, name, q, words) {
   finally { h.draw(); }
 }
 const kit = h => ({ ...h, run: (name, q, words) => run(h, name, q, words), say: t => { said = t; h.draw(); } });
-export const view = (app, page, id) => { if (at !== page) { at = page; said = ''; } const h = kit(app); return `<div class="lv">${said ? `<p class="warn bad" role="alert">${h.esc(said)}</p>` : ''}${page === 'practice' || counting(app, page, id) ? '' : back(h)}${PAGES[page].view(h, id)}${page === 'practice' || counting(app, page, id) ? '' : invite(h)}</div>`; };
+export const view = (app, page, id) => { if (at !== page) { at = page; said = ''; } const h = kit(app); return `<div class="lv">${said ? `<p class="warn bad" role="alert">${h.esc(said)}</p>` : ''}${ALONE.includes(page) || counting(app, page, id) ? '' : back(h)}${PAGES[page].view(h, id)}${ALONE.includes(page) || counting(app, page, id) ? '' : invite(h)}</div>`; };
 export const click = (el, app, page) => { if (el.dataset.lv === 'undo') return run(kit(app), 'undo', {}, 'Undone'); if (!el.disabled) return PAGES[page].ACT[el.dataset.lv]?.(kit(app), el.dataset, el); };
 export const submit = (el, app, page) => PAGES[page].SEND[el.dataset.lvForm]?.(kit(app), el.elements);
 /** input: as a person types. changed: once a choice is made. Both keep what was given, so that drawing the page again never loses it. */

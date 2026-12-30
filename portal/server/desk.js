@@ -10,6 +10,7 @@
            and it never touches the loaded lists. Without it, everything goes to the first store
    seed    the lists that are the same for everyone before anything is loaded: subjects, weeks, events, choices, links
    owners  emails that may load the first list, and may try the app as any made up person
+   ai      { name, ask: async (system, text) => reply }: the server's own AI model, for questions the app cannot read by itself. It gets the question with the names taken out, and never any data. Without it the app says so
    test    true while the app is being tried. It has no effect once a real person is in the staff list */
 import { open } from '../engine.js';
 import { apply } from '../load.js';
@@ -18,14 +19,17 @@ import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
 import { judge, place, day as schoolDay, samePaper } from '../exam/rules.js';
-import { act, running, LIVE, BACK, CHANGED, undoable, reverse, stands } from '../live/rules.js';
+import { act, running, LIVE, BACK, CHANGED, LEFT, undoable, reverse, stands } from '../live/rules.js';
+import { READ, masked } from '../live/exercise.js';
+import { PROMPT } from '../ask.js';
 
 /* Every table a signed in member of staff may read in full. A table that is in neither list is never sent */
 const OPEN = new Set(['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'rooms', 'weeks', 'events', 'choices', 'headcounts', 'headcount_classes', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'templates', 'links', 'resources', 'brief_items', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings']);
 /* The rest, row by row. p is the person, with their role */
 const SOME = {
-  // who is missing or absent: all staff while a headcount is running. Afterwards leaders and the ICs of the emergency teams
-  headcount_people: (r, p, db) => p.role.emergency || running(db, p.today)?.headcount_id === r.headcount_id,
+  // who is missing or absent, and who is in which room: all staff while a headcount is running. Afterwards leaders and the ICs of the emergency teams. Who left early that day: those who record it, too
+  headcount_people: (r, p, db) => p.role.emergency || running(db, p.today)?.headcount_id === r.headcount_id || p.role.move && (r.state === 'Left' || r.note === LEFT) && r.set_at.startsWith(p.today), headcount_rooms: (r, p, db) => p.role.emergency || running(db, p.today)?.headcount_id === r.headcount_id,
+  ...READ, // the table top exercise
   movements: (r, p, db) => db.mayRead(p.id, r.class_id), student_absences: (r, p, db) => p.role.leader || p.role.office || db.formClass(p.id) !== undefined && db.students.get(r.student_id)?.class_id === db.formClass(p.id),
   // who is away: those who arrange relief, and the person. A lesson's relief: everyone, once the relief teacher is told. Before that, those who arrange it, and the teacher whose lesson it is
   staff_absences: (r, p) => p.role.relief || r.staff_id === p.id, relief: (r, p) => r.status === 'told' || p.role.relief || [r.staff_id, r.stood_down_id].includes(p.id),
@@ -47,7 +51,7 @@ async function unzip(z) {
 const DAY = [...LIVE, 'changes'], rest = n => new Promise(f => setTimeout(f, Math.random() * Math.min(400, 20 * (n + 1)))); // a short wait of chance length, so that people who save together do not keep meeting
 const now = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Singapore' }).slice(0, 16).replace(' ', 'T');
 
-export function makeDesk({ S, store, day, practice, reach, seed = {}, owners = [], test = false, clock = now }) {
+export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners = [], test = false, clock = now }) {
   const boss = new Set(owners.map(clean)), empty = () => Object.fromEntries(Object.keys(S).map(t => [t, START.includes(t) ? seed[t] ?? [] : []])), kept = [];
   /* The tables as they are now. Kept in memory until a version changes. When many people ask at the same moment, the lists are read once for all of them */
   const held = new Map(), reading = new Map();
@@ -72,14 +76,24 @@ export function makeDesk({ S, store, day, practice, reach, seed = {}, owners = [
   const loads = p => p.first || !!p.id && p.role.data;
   const mins = (a, b) => (Date.parse(b + ':00Z') - Date.parse(a + ':00Z')) / 6e4, step = (k, p) => { const s = p.id && k.y?.undo?.steps?.[p.id]; return s && mins(s.at, p.real) >= 0 && mins(s.at, p.real) <= BACK ? s : null; };
   const opened = async () => (day && practice && (await latest(practice, 'practice')).undo?.open) || null;
-  const state = (k, p, open) => ({ step: step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
+  const state = (k, p, open) => ({ step: step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, ai: ai && p.id ? ai.name : '', own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
 
   /* The address a person signs in with goes to those who keep the list, and to that person. Others get the school address only */
   const staffFor = (rows, p) => p.role.data ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
   function read(k, p, names) {
     if (!Array.isArray(names)) no('Nothing was asked for.', 400); const out = {};
-    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)) : [];
+    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)).map(r => t === 'exercise_steps' ? masked(r, p, k.db) : r) : [];
     return out;
+  }
+
+  /* A question for the AI. The page has taken the names out. The desk writes what the AI is asked to do, so that nobody can use it for anything else. The reply names one lookup, which the page checks again */
+  const asked = new Map(), hour = () => Math.floor(Date.now() / 36e5);
+  async function think(k, p, q) {
+    if (!ai) no('No AI is connected here.', 400); if (!p.id) no('Only staff can ask.'); const text = typeof q.text === 'string' ? q.text.trim() : ''; if (!text || text.length > 300) no('Ask in one or two sentences.', 400);
+    const n = asked.get(p.id), used = n?.[0] === hour() ? n[1] : 0; if (used >= 60) no('That is many questions in one hour. Please try again later.', 429); asked.set(p.id, [hour(), used + 1]);
+    const date = /^\d{4}-\d\d-\d\d$/.test(q.date) && !isNaN(Date.parse(q.date)) ? q.date : p.today, time = /^([01]\d|2[0-3]):[0-5]\d$/.test(q.time) ? q.time : '08:00'; let r;
+    try { r = await ai.ask(PROMPT(date, time, k.T.subjects.map(s => `${s.subject_code} ${s.name}`).join(', ')), text); } catch { no('The AI did not answer. Please try again.', 502); }
+    return String(r ?? '').slice(0, 4000);
   }
 
   /* Changes come as a list of { table, put: rows, where }. Every row is checked against data/structure.json before anything else */
@@ -153,13 +167,14 @@ export function makeDesk({ S, store, day, practice, reach, seed = {}, owners = [
       if (!p.id) no('Your sign in is not in the staff list.'); const s = step(k, p); if (!s) no(`There is nothing to undo. Only your last change can be undone, within ${BACK} minutes.`, 409); if (!stands(k.T, s.ops, S)) no(CHANGED, 409);
       return { ops: s.back, log: [{ action: 'cancel', table: s.ops[0].table, record: s.act, after: 'Undone' }], day: true, step: null };
     }
+    if (p.room && /^ttx\./.test(String(q.act))) no('A table top exercise keeps its own record. Leave the practice first.', 409);
     const x = act(String(q.act), q.with, { db: k.db, me: p.id, role: p.role, stamp: p.stamp }); if (x.why) no(x.why, x.status);
     const ops = checked(x.ops, LIVE); linked(ops, apply(k.T, ops, S)); return { ops, log: x.log, day: true, step: undoable(q.act) ? { act: String(q.act), at: p.real, ops, back: reverse(k.T, ops, S) } : undefined };
   }
 
   const whole = tables => Object.entries(tables).map(([table, put]) => ({ table, where: {}, put })); // every row of these tables, replaced
   const DO = {
-    read: null, state: null, start: null, reach: null, practice: null,
+    read: null, state: null, start: null, reach: null, practice: null, ask: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
     person: one, live,
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
@@ -189,6 +204,7 @@ export function makeDesk({ S, store, day, practice, reach, seed = {}, owners = [
         q = { ...q, ops: await unzip(q.z), z: undefined, parts: undefined };
       }
       if (q.do === 'reach') { const k = await current(), p = whois(k, email, q); if (!state(k, p).reach) no('Only a Master Admin checks the connections.'); return { status: 200, body: { state: state(k, p), reached: await reach() } }; }
+      if (q.do === 'ask') { const k = await current(), p = whois(k, email, q); return { status: 200, body: { state: state(k, p), reply: await think(k, p, q) } }; }
       if (q.do === 'practice') return await rehearse(email, q);
       const inside = ['read', 'state', 'live'].includes(q.do);
       for (let tries = 0; ; tries++) {

@@ -14,6 +14,7 @@ export const ADMIN = {
   exam: ['Exam Admin', 'Books any subject, decides exceptions and sets the limits.', 'Leaders can do this already.'],
   relief: ['Relief Admin', 'Sees which staff are away, and arranges relief.', 'HODs and leaders can do this already.'],
   gate: ['Movement Admin', 'Records who comes late and who leaves early.', 'The General Office and leaders can do this already.'],
+  emergency: ['Emergency Admin', 'Starts and ends a headcount, and leads a table top exercise.', 'Leaders and the ICs and 2ICs of the emergency teams can do this already.'],
 };
 export const gone = (x, today) => !!x?.active_to && x.active_to < today;
 const guarded = s => !!s && (s.type === 'leader' || list(s.duties).some(d => d === 'master' || d === 'data'));

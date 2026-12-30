@@ -71,6 +71,10 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Could a staff date reach parents by mistake? | No. This app sends nothing to the parents' site. A test checks both lists each time |
 | Timetable swap days showed the wrong lessons | The date says which day it follows. The app shows those lessons |
 | A brief is easy to skip | Play it. Each thing done fills a cell of the honeycomb. The comic comes last. Nobody keeps a score |
+| A student left early, but nobody is sure | The headcount asks: Did Leave, or Missing? The answer is kept in the log |
+| In a lockdown, classes are not together | Each teacher reports the room, not the class |
+| Teams cannot practise an emergency at a table | TTX: one step at a time, each team writes, then all see. One page at the end |
+| The brief can be seen only when the week comes | Fast Forward, in Settings. It plays any week now. Nothing is saved |
 | Who may load lists? Who runs exams? | The Principal decides, on one page: Admin Roles |
 | Spaceship's AI can see the lists on its test page | We tell it not to open them. Marks and NRIC never go in |
 | Something failed and nobody could see why | The page now says why, next to the button |
@@ -84,7 +88,9 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **Exam Admins:** book any test, and decide special cases.
 - **HODs and Relief Admins:** see who is away, and arrange relief. Others see a relief once the relief teacher is told.
 - **Movement Admins:** record who comes late or leaves early.
-- **In a headcount:** all staff see who is missing. Afterwards, only leaders and the emergency ICs.
+- **In a headcount:** all staff see who is missing. Afterwards, only leaders, Emergency Admins and the emergency ICs.
+- **Emergency Admins:** start and end a headcount, and lead a table top exercise.
+- **In a table top exercise:** only the emergency teams. They see the other answers when the leader shows them.
 - **Data Admins:** load the lists. Add, change and remove people. They do not see late records.
 - **General Office:** the same as Data Admins, and sees late records.
 - **School leaders:** all of the above.
@@ -101,9 +107,9 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 ## Not done yet
 
-- Publish. Then load the real lists there too.
 - CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
-- Built here, not yet on Spaceship: relief, late and early, headcount.
+- Next for Spaceship: more kinds of headcount, TTX, Fast Forward, and questions with AI.
+- Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
 - Wrong tap: Undo, within 10 minutes.
 - Teams messages: the app writes, a person presses send. Sending by itself needs answers from Spaceship and MOE.

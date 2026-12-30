@@ -155,11 +155,25 @@ staff_absences: When a teacher is away. The reason is not kept. Read by Whoever 
 relief: One row for each lesson whose teacher is away: who takes it, and what the class does. Read by Whoever arranges relief. All staff, once the relief teacher is told.
   date* (date, KEY); start* (time, KEY); end* (time); staff_id* (id, KEY, links to staff.staff_id); group_id* (text, links to groups.group_id); relief_staff_id (id, links to staff.staff_id); stood_down_id (id, links to staff.staff_id); note (text); status* (one of open, told, none, off); set_by* (id, links to staff.staff_id); set_at* (date and time)
 headcounts: One row for each headcount, in a drill or a real emergency. Read by all staff.
-  headcount_id* (text, KEY); kind* (one of Drill, Real); started_by* (id, links to staff.staff_id); started_at* (date and time); ended_by (id, links to staff.staff_id); ended_at (date and time)
+  headcount_id* (text, KEY); kind* (one of Drill, Real); type (one of Fire, Holding, Lockdown, Other); started_by* (id, links to staff.staff_id); started_at* (date and time); ended_by (id, links to staff.staff_id); ended_at (date and time)
 headcount_classes: One row for each class that has been counted. Read by all staff.
   headcount_id* (text, KEY, links to headcounts.headcount_id); class_id* (class, KEY, links to classes.class_id); counted_by* (id, links to staff.staff_id); counted_at* (date and time)
-headcount_people: The people of a headcount who need a row of their own. A student of a counted class without a row is here. Read by All staff while it is running. Afterwards leaders and the ICs of the emergency teams.
-  headcount_id* (text, KEY, links to headcounts.headcount_id); person_id* (id, KEY); class_id (class); state* (one of Out, Missing, Absent, Here); set_by* (id, links to staff.staff_id); set_at* (date and time)
+headcount_rooms: In a lockdown, one row for each teacher who has reported: where they are and who is with them. Read by All staff while it is running. Afterwards leaders and the ICs of the emergency teams.
+  headcount_id* (text, KEY, links to headcounts.headcount_id); staff_id* (id, KEY, links to staff.staff_id); place (text); students (list, links to students.student_id); others (number); set_by* (id, links to staff.staff_id); set_at* (date and time)
+headcount_people: The people of a headcount who need a row of their own. A student of a counted class without a row is here. Read by All staff while it is running. Afterwards leaders and the ICs of the emergency teams, and those who record early leaving for who left early that day.
+  headcount_id* (text, KEY, links to headcounts.headcount_id); person_id* (id, KEY); class_id (class); state* (one of Out, Missing, Absent, Left, Here); note (text); set_by* (id, links to staff.staff_id); set_at* (date and time)
+scenarios: One row for each case that the school has written for its table top exercises (TTX). Read by Those who may lead an exercise.
+  scenario_id* (text, KEY); title* (text); type* (one of Fire, Holding, Lockdown, Other); kept_by* (id, links to staff.staff_id); kept_at* (date and time)
+scenario_steps: The steps of a written case. Read by Those who may lead an exercise.
+  scenario_id* (text, KEY, links to scenarios.scenario_id); position* (number, KEY); time_text (text); says* (text); asks* (text); checks (text)
+exercises: One row for each table top exercise that was held. Read by The emergency teams and leaders.
+  exercise_id* (text, KEY); title* (text); type* (one of Fire, Holding, Lockdown, Other); led_by* (id, links to staff.staff_id); started_at* (date and time); position* (number); ended_at (date and time)
+exercise_steps: The steps of one exercise, as they were that day. Read by The emergency teams, once a step is opened. Whoever leads sees all of them.
+  exercise_id* (text, KEY, links to exercises.exercise_id); position* (number, KEY); time_text (text); says* (text); asks* (text); checks (text); opened_at (date and time); shown_at (date and time)
+exercise_answers: What each team would do at each step. Read by The team, and whoever leads. All teams once the answers are shown.
+  exercise_id* (text, KEY, links to exercises.exercise_id); position* (number, KEY); team* (text, KEY); answer* (text); first_at* (date and time); set_by* (id, links to staff.staff_id); set_at* (date and time)
+exercise_fixes: What to put right after an exercise. Read by The emergency teams and leaders.
+  fix_id* (text, KEY); exercise_id* (text, links to exercises.exercise_id); text* (text); owner_id (id, links to staff.staff_id); set_by* (id, links to staff.staff_id); set_at* (date and time)
 changes: The log: who changed or looked up what, and when. Read by leaders.
   change_id* (text, KEY); at* (date and time); by (id, links to staff.staff_id); action* (one of add, change, cancel, look up, load); table* (text); record (text); before (text); after (text)
 activities: One row for each event a teacher organises: a learning journey, competition or camp. Read by all staff; the teacher in charge and leaders write.
@@ -388,7 +402,9 @@ RULES THAT MUST NOT CHANGE
 
 **Late and early.** The General Office, Movement Admins and leaders record it, once a day for each student. Leaving early needs the name of who approved it. A mistake is cancelled, never deleted. The message to the form teachers gives the reason. A typed reason must not hold medical details, and the page says so.
 
-**Headcount.** Leaders, Master Admins, and ICs and 2ICs of the emergency teams start and end it, and say if it is a drill. Everyone is here until somebody taps Missing or Absent. A student who was seen out at the gate is not expected. Any teacher may count any class. If there is no connection, the count stays on the phone and goes later. Afterwards only leaders and those ICs may read the names. Emergency numbers are shown as words. They are never links, because one wrong tap must not call them.
+**Headcount.** Leaders, Master Admins, Emergency Admins, and ICs and 2ICs of the emergency teams start and end it, and say if it is a drill, and of which kind: Fire, External Holding Area, Lockdown or Others. Everyone is here until somebody taps Missing, Absent or Left. Attendance stays in SCMobile, the app teachers already use: they look there, then add it up here. A student who was seen out at the gate is not expected. One who was due to leave but was not seen out is marked as may have left, until the office or an IC says Did Leave or Missing. A student marked absent who came late today is counted as missing. Count Again ends one count and starts the next, and loses nobody. In a lockdown each teacher reports a room, not a class. Any teacher may count any class. If there is no connection, the count stays on the phone and goes later. Afterwards only leaders and those ICs may read the names. Emergency numbers are shown as words. They are never links, because one wrong tap must not call them.
+
+**Table top exercise (TTX).** The same people lead one for the emergency teams. One step at a time, each team writes what it would do. The others see an answer only when all are shown. It ends with one page: answers, times, and what to put right. It never starts a headcount or touches a student record. The school’s own steps are typed into the app by the school. Do not ask for them.
 
 **Undo and Practice.** A person can take back their own last change in Relief or Late and Early, once, within 10 minutes, unless somebody changed it since. A Master Admin can open a practice on any school day. It has a store of its own, only those who join see it, and it never touches a real record.
 

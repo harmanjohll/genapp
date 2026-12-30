@@ -3,9 +3,10 @@
    The page runs it to say what is wrong before it asks. The server's desk runs it again, on its own tables, because only the desk can be trusted. */
 import { addDays, mins } from '../engine.js';
 import { date as isDate, kinds } from '../rules.js';
+import { TABLES, exercise } from './exercise.js';
 
 /** The tables these actions write. On a server they may have a store of their own, so that a busy morning never touches the loaded lists. */
-export const LIVE = ['staff_absences', 'relief', 'movements', 'headcounts', 'headcount_classes', 'headcount_people'];
+export const LIVE = ['staff_absences', 'relief', 'movements', 'headcounts', 'headcount_classes', 'headcount_rooms', 'headcount_people', ...TABLES];
 
 const list = v => v ? v.split(';') : [], clean = v => String(v ?? '').replace(/\s+/g, ' ').trim(), NRIC = /\b[STFGM]\d{7}[A-Z]\b/i, over = (a, b) => a.start < b.end && b.start < a.end;
 class No extends Error { constructor(why, status) { super(why); this.status = status; } }
@@ -57,17 +58,35 @@ export function fill(db, d) {
 }
 
 /* ---------- Headcounts ---------- */
+/** What a headcount can be for: its name, and how people are counted. A lockdown is counted by room, because the classes stay where they are. */
+export const TYPES = { Fire: ['Fire', 'Classes go to the assembly area and are counted there'], Holding: ['External Holding Area', 'Count before the school moves out, then count again on arrival'], Lockdown: ['Lockdown', 'Everyone stays inside. Each teacher reports who is in the room'], Other: ['Others', 'Classes are counted wherever they are'] };
+export const LEFT = 'Left early, confirmed'; // said by the gate, the office or an IC, for a student whose teacher marked them as left
+const twelve = t => `${+t.slice(0, 2) % 12 || 12}.${t.slice(3)}${t < '12' ? 'am' : 'pm'}`;
 /** The headcount that is running now, if there is one. One that nobody ended stops counting the next day. */
 export const running = (db, d) => db.T.headcounts.find(h => !h.ended_at && h.started_at.slice(0, 10) === d);
-/** Where a headcount stands. Classes, with who is expected and who is not there, and the staff. */
+/** Where a headcount stands. Classes, with who is expected and who is not there, and the staff. left: may have left early, and nobody has confirmed it. open: nobody has said anything yet.
+    In a lockdown a student is safe once a teacher has them in a room, whatever was said before. */
 export function board(db, h) {
   const d = h.started_at.slice(0, 10), rows = new Map(db.T.headcount_people.filter(r => r.headcount_id === h.headcount_id).map(r => [r.person_id, r])), counts = new Map(db.T.headcount_classes.filter(r => r.headcount_id === h.headcount_id).map(r => [r.class_id, r]));
+  const lock = h.type === 'Lockdown', rooms = lock ? db.T.headcount_rooms.filter(r => r.headcount_id === h.headcount_id) : [], inside = new Set(rooms.flatMap(r => list(r.students)));
   const classes = [...db.classes.keys()].sort().map(class_id => {
-    const all = db.classList(class_id, d).map(s => s.student_id), is = st => all.filter(id => rows.get(id)?.state === st), out = is('Out'), missing = is('Missing'), absent = is('Absent'), count = counts.get(class_id);
-    return { class_id, expected: all.filter(id => !out.includes(id)), out, missing, absent, count, here: count ? all.length - out.length - missing.length - absent.length : 0 };
-  }).filter(c => c.expected.length || c.out.length);
+    const all = db.classList(class_id, d).map(s => s.student_id), of = id => inside.has(id) ? 'Here' : rows.get(id)?.state, is = st => all.filter(id => of(id) === st), out = is('Out'), missing = is('Missing'), absent = is('Absent'), left = is('Left'), count = counts.get(class_id);
+    const rest = all.length - out.length - missing.length - absent.length - left.length, here = lock ? is('Here').length : count ? rest : 0; return { class_id, expected: all.filter(id => !out.includes(id)), out, missing, absent, left, count, here, open: lock ? all.filter(id => !of(id)) : count ? [] : all.filter(id => !['Out', 'Missing', 'Absent', 'Left'].includes(of(id))) };
+  }).filter(c => c.expected.length || c.out.length), total = k => classes.reduce((n, c) => n + c[k].length, 0), named = k => classes.flatMap(c => c[k].map(id => ({ id, class_id: c.class_id, row: rows.get(id) })));
   const people = db.T.staff.filter(s => s.active_from <= d && !(s.active_to && s.active_to < d)).map(s => s.staff_id), state = id => rows.get(id)?.state;
-  return { classes, counted: classes.filter(c => c.count).length, expected: classes.reduce((n, c) => n + c.expected.length, 0), here: classes.reduce((n, c) => n + c.here, 0), absent: classes.reduce((n, c) => n + c.absent.length, 0), missing: classes.flatMap(c => c.missing.map(id => ({ id, class_id: c.class_id, row: rows.get(id) }))), staff: { here: people.filter(id => state(id) === 'Here'), out: people.filter(id => state(id) === 'Out'), waiting: people.filter(id => !['Here', 'Out'].includes(state(id))) } };
+  return { classes, counted: classes.filter(c => c.count).length, expected: classes.reduce((n, c) => n + c.expected.length, 0), here: classes.reduce((n, c) => n + c.here, 0), absent: total('absent'), out: total('out'), open: total('open'), roll: total('expected') + total('out'), missing: named('missing'), left: named('left'), lock, rooms, staff: { here: people.filter(id => state(id) === 'Here'), out: people.filter(id => state(id) === 'Out'), waiting: people.filter(id => !['Here', 'Out'].includes(state(id))) } };
+}
+/** In a lockdown: who was teaching when it began, and who else has reported. A room: { staff_id, title, place, row } */
+export function roomsOf(db, h) {
+  const d = h.started_at.slice(0, 10), t = h.started_at.slice(11), rows = new Map(db.T.headcount_rooms.filter(r => r.headcount_id === h.headcount_id).map(r => [r.staff_id, r])), off = new Set(db.T.headcount_people.filter(r => r.headcount_id === h.headcount_id && r.state === 'Out').map(r => r.person_id));
+  const due = db.T.staff.filter(s => !db.left(s.staff_id) && !off.has(s.staff_id)).flatMap(s => { const now = db.staffDay(s.staff_id, d).find(r => ['lesson', 'relief'].includes(r.kind) && !r.cover && r.start <= t && t < r.end); return now || rows.has(s.staff_id) ? [{ staff_id: s.staff_id, title: now ? [now.title, now.sitting].filter(Boolean).join(', ') : '', place: now?.room ?? '', row: rows.get(s.staff_id) }] : []; });
+  return due.sort((a, b) => !!a.row - !!b.row || db.staff.get(a.staff_id).name.localeCompare(db.staff.get(b.staff_id).name));
+}
+/** Who should be with this teacher when the lockdown began. sure: from the group list. maybe: students whose subjects fit this group and another one. */
+export function withTeacher(db, h, staff_id) {
+  const d = h.started_at.slice(0, 10), t = h.started_at.slice(11), sure = [], maybe = [], now = db.staffDay(staff_id, d).find(r => ['lesson', 'relief'].includes(r.kind) && !r.cover && r.start <= t && t < r.end); if (!now) return { sure, maybe };
+  for (const s of db.T.students) if (!db.left(s.student_id) && db.classes.has(s.class_id)) for (const r of db.studentDay(s.student_id, d)) if (r.start <= t && t < r.end && r.staff.includes(staff_id)) { (r.sure && r.staff.length === 1 ? sure : maybe).push(s.student_id); break; }
+  const by = id => { const s = db.students.get(id); return `${s.class_id} ${String(s.index_no).padStart(2, '0')}`; }, order = (a, b) => by(a).localeCompare(by(b)); return { sure: sure.sort(order), maybe: maybe.sort(order) };
 }
 
 /* ---------- What a person may do ---------- */
@@ -109,25 +128,53 @@ const DO = {
     const s = arrives(c, q), had = c.db.moves(c.today, 'EarlyLeave').find(m => m.student_id === s.student_id); if (had) no(`${c.db.nameOf(s.student_id)} is already recorded as leaving early today, at ${had.time}.`, 409);
     if (!kinds.time(String(q.time ?? ''))) no('Please give the time.'); if (!c.db.staff.has(q.approved_by) || c.db.left(q.approved_by)) no('Please choose who approved it.'); return { ops: [{ table: 'movements', put: [move(c, s, q, 'EarlyLeave')] }] };
   },
-  'move.out'(c, q) { records(c); const m = moved(c, q.movement_id); if (m.type !== 'EarlyLeave' || m.left_at) no('This student has already been seen out.', 409); return { ops: [{ table: 'movements', put: [{ ...m, left_at: c.time }] }] }; },
+  // during a headcount, a student who is seen out is no longer expected
+  'move.out'(c, q) { records(c); const m = moved(c, q.movement_id); if (m.type !== 'EarlyLeave' || m.left_at) no('This student has already been seen out.', 409); const h = running(c.db, c.today), r = h && c.db.T.headcount_people.find(x => x.headcount_id === h.headcount_id && x.person_id === m.student_id); return { ops: [{ table: 'movements', put: [{ ...m, left_at: c.time }] }, ...(h && !['Out', 'Here'].includes(r?.state) ? [{ table: 'headcount_people', put: [{ headcount_id: h.headcount_id, person_id: m.student_id, class_id: m.class_id, state: 'Out', note: `Left at ${twelve(c.time)}`, set_by: c.me, set_at: c.stamp }] }] : [])] }; },
   'move.cancel'(c, q) { records(c); const m = moved(c, q.movement_id); return { ops: [{ table: 'movements', put: [{ ...m, cancelled_by: c.me }] }], log: [['cancel', 'movements', m.movement_id, `${m.type} ${m.time}`, 'A mistake']] }; },
   'move.told'(c, q) { records(c); const ids = new Set(Array.isArray(q.ids) ? q.ids : []), rows = c.db.moves(c.today).filter(m => ids.has(m.movement_id)); if (!rows.length) no('There is nothing to tell.'); return { ops: [{ table: 'movements', put: rows.map(m => ({ ...m, told_at: c.stamp })) }] }; },
 
+  /* after: the headcount that is running, when the school is counted again. What is known by then is kept */
   'head.start'(c, q) {
-    if (!c.role.emergency) no('Leaders and the ICs of the emergency teams start a headcount.', 403); if (!['Drill', 'Real'].includes(q.kind)) no('Please say whether it is a drill.'); const { db, today, time } = c; if (running(db, today)) no('A headcount is already running.', 409); if (!db.T.students.length) no('There is no student list yet.');
-    const headcount_id = `H${c.stamp}`, set = { headcount_id, set_by: c.me, set_at: c.stamp, state: 'Out' }, gone = new Set([...db.moves(today, 'EarlyLeave').filter(m => m.left_at && m.left_at <= time).map(m => m.student_id), ...db.T.activity_students.filter(a => db.eventsOf('student', a.student_id, today).some(e => e.start <= time && time < e.end)).map(a => a.student_id)]), off = new Set(db.T.student_absences.filter(a => a.date === today).map(a => a.student_id));
-    const rows = [...new Set([...gone, ...off])].filter(id => db.students.has(id) && !db.left(id)).map(id => ({ ...set, person_id: id, class_id: db.students.get(id).class_id })), staff = [...awayOn(db, today)].filter(([, spans]) => spans.some(s => s.start <= time && time < s.end)).map(([id]) => ({ ...set, person_id: id, class_id: '' }));
-    return { ops: [{ table: 'headcounts', put: [{ headcount_id, kind: q.kind, started_by: c.me, started_at: c.stamp, ended_by: '', ended_at: '' }] }, ...(rows.length + staff.length ? [{ table: 'headcount_people', put: [...rows, ...staff] }] : [])], log: [['add', 'headcounts', headcount_id, '', q.kind]] };
+    if (!c.role.emergency) no('Leaders, Emergency Admins and the ICs of the emergency teams start a headcount.', 403); if (!['Drill', 'Real'].includes(q.kind)) no('Please say whether it is a drill.'); if (q.type && !Object.hasOwn(TYPES, q.type)) no('Please say what kind of emergency it is.'); const { db, today, time } = c, on = running(db, today); if (on && q.after !== on.headcount_id) no('A headcount is already running.', 409); if (!on && q.after) no('This headcount has ended.', 409); if (!db.T.students.length) no('There is no student list yet.');
+    let headcount_id = `H${c.stamp}`; for (let i = 2; db.T.headcounts.some(h => h.headcount_id === headcount_id); i++) headcount_id = `H${c.stamp}.${i}`; const row = (person_id, class_id, state, note) => ({ headcount_id, person_id, class_id, state, note, set_by: c.me, set_at: c.stamp }), rows = new Map(), add = (id, state, note) => { if (!rows.has(id) && db.students.has(id) && !db.left(id)) rows.set(id, row(id, db.students.get(id).class_id, state, note)); };
+    // who left early. Seen out at the gate: not expected. Due to leave by now, but nobody saw them go: they may have left, so somebody has to say
+    for (const m of db.moves(today, 'EarlyLeave')) if (m.left_at && m.left_at <= time) add(m.student_id, 'Out', `Left at ${twelve(m.left_at)}`); else if (!m.left_at && m.time <= time) add(m.student_id, 'Left', `Due to leave at ${twelve(m.time)}. Not seen out at the gate`);
+    for (const a of db.T.activity_students) { const e = db.eventsOf('student', a.student_id, today).find(e => e.start <= time && time < e.end); if (e) add(a.student_id, 'Out', `At ${e.activity.title}`); } for (const a of db.T.student_absences) if (a.date === today) add(a.student_id, 'Out', 'Absent today');
+    if (on) { const was = new Map(db.T.headcount_people.filter(r => r.headcount_id === on.headcount_id).map(r => [r.person_id, r])); for (const k of board(db, on).classes) for (const [state, ids] of [['Out', k.out], ['Missing', k.missing], ['Absent', k.absent], ['Left', k.left]]) for (const id of ids) { rows.delete(id); add(id, state, was.get(id).note); } }
+    const staff = [...awayOn(db, today)].filter(([, spans]) => spans.some(s => s.start <= time && time < s.end)).map(([id]) => row(id, '', 'Out', '')), put = [...rows.values(), ...staff];
+    return { ops: [{ table: 'headcounts', put: [...(on ? [{ ...on, ended_by: c.me, ended_at: c.stamp }] : []), { headcount_id, kind: q.kind, type: q.type ?? '', started_by: c.me, started_at: c.stamp, ended_by: '', ended_at: '' }] }, ...(put.length ? [{ table: 'headcount_people', put }] : [])], log: [...(on ? [['change', 'headcounts', on.headcount_id, 'running', 'counted again']] : []), ['add', 'headcounts', headcount_id, '', [q.kind, TYPES[q.type]?.[0]].filter(Boolean).join(', ')]] };
   },
+  /* missing, absent, left: who is not there. here: somebody who was not expected, and is */
   'head.count'(c, q) {
-    const h = live(c, q), b = board(c.db, h).classes.find(x => x.class_id === q.class_id); if (!b) no('This class is not in the list.'); const missing = new Set(Array.isArray(q.missing) ? q.missing : []), absent = new Set(Array.isArray(q.absent) ? q.absent : []); for (const id of [...missing, ...absent]) if (!b.expected.includes(id) || missing.has(id) && absent.has(id)) no('This count does not fit the class list. Please open the class again.', 409);
-    const set = { headcount_id: h.headcount_id, class_id: b.class_id, set_by: c.me, set_at: c.stamp }, put = [...[...missing].map(person_id => ({ ...set, person_id, state: 'Missing' })), ...[...absent].map(person_id => ({ ...set, person_id, state: 'Absent' })), ...[...b.missing, ...b.absent].filter(id => !missing.has(id) && !absent.has(id)).map(person_id => ({ ...set, person_id, state: 'Here' }))];
+    const h = live(c, q), b = board(c.db, h).classes.find(x => x.class_id === q.class_id); if (h.type === 'Lockdown') no('In a lockdown each teacher reports a room.', 409); if (!b) no('This class is not in the list.'); const { missing, absent, left, here, all } = marks(q, b.expected); if (here.some(id => !b.out.includes(id) || all.includes(id))) no(UNFIT, 409);
+    const set = { headcount_id: h.headcount_id, class_id: b.class_id, set_by: c.me, set_at: c.stamp }, put = [...told(c, set, { missing, absent, left }), ...[...here, ...[...b.missing, ...b.absent, ...b.left].filter(id => !all.includes(id))].map(person_id => ({ ...set, person_id, state: 'Here', note: '' }))];
     return { ops: [{ table: 'headcount_classes', put: [{ headcount_id: h.headcount_id, class_id: b.class_id, counted_by: c.me, counted_at: c.stamp }] }, ...(put.length ? [{ table: 'headcount_people', put }] : [])] };
   },
-  'head.found'(c, q) { const h = live(c, q), r = c.db.T.headcount_people.find(x => x.headcount_id === h.headcount_id && x.person_id === q.person_id); if (r?.state !== 'Missing') no('This student is no longer marked as missing.', 409); return { ops: [{ table: 'headcount_people', put: [{ ...r, state: 'Here', set_by: c.me, set_at: c.stamp }] }] }; },
-  'head.safe'(c, q) { const h = live(c, q), id = q.staff_id || c.me; if (id !== c.me && !c.role.emergency) no('You can mark only yourself.', 403); if (!c.db.staff.has(id)) no('This person is not in the staff list.'); return { ops: [{ table: 'headcount_people', put: [{ headcount_id: h.headcount_id, person_id: id, class_id: '', state: 'Here', set_by: c.me, set_at: c.stamp }] }] }; },
-  'head.end'(c, q) { if (!c.role.emergency) no('Leaders and the ICs of the emergency teams end a headcount.', 403); const h = live(c, q); return { ops: [{ table: 'headcounts', put: [{ ...h, ended_by: c.me, ended_at: c.stamp }] }], log: [['change', 'headcounts', h.headcount_id, 'running', 'ended']] }; },
+  /* A lockdown: one teacher says where they are and who is with them. An IC can write it down for a teacher who calls */
+  'head.room'(c, q) {
+    const h = live(c, q), id = q.staff_id || c.me; if (h.type !== 'Lockdown') no('This is only for a lockdown. Please count your class.', 409); if (id !== c.me && !c.role.emergency) no('You can report only your own room.', 403); if (!c.db.staff.has(id)) no('This person is not in the staff list.');
+    const is = x => c.db.students.has(x) && !c.db.left(x), students = [...new Set(Array.isArray(q.students) ? q.students : [])], { missing, absent, left, all } = marks(q, null, is); if (!students.every(is) || students.some(x => all.includes(x))) no(UNFIT, 409); const others = clean(q.others) || '0'; if (!/^\d{1,3}$/.test(others)) no('Please give a number for the other people.');
+    const place = words(q.place, 100), set = { headcount_id: h.headcount_id, set_by: c.me, set_at: c.stamp }, put = told(c, set, { missing, absent, left }).map(r => ({ ...r, class_id: c.db.students.get(r.person_id).class_id, ...(r.state === 'Missing' && !r.note && { note: `Not with ${c.db.staff.get(id).name}` }) }));
+    return { ops: [{ table: 'headcount_rooms', put: [{ headcount_id: h.headcount_id, staff_id: id, place, students: students.join(';'), others, set_by: c.me, set_at: c.stamp }] }, { table: 'headcount_people', put: [...put, { ...set, person_id: id, class_id: '', state: 'Here', note: '' }] }] };
+  },
+  'head.found'(c, q) { const h = live(c, q), s = c.db.students.get(q.person_id), b = board(c.db, h), k = s && b.classes.find(x => x.class_id === s.class_id); if (!k || !(k.missing.includes(q.person_id) || b.lock && [...k.open, ...k.left].includes(q.person_id))) no('This student is no longer marked as missing.', 409); return { ops: [{ table: 'headcount_people', put: [{ headcount_id: h.headcount_id, person_id: q.person_id, class_id: s.class_id, state: 'Here', note: '', set_by: c.me, set_at: c.stamp }] }] }; },
+  /* Somebody who may have left early. The gate, the office or an IC says whether they did. If nobody saw them go, they are missing.
+     An early leave record that was still open is closed with it, at the time it gave. Without a record, the Late and Early page asks the office for one */
+  'head.left'(c, q) {
+    if (!c.role.emergency && !c.role.move) no('The General Office, Movement Admins and the emergency ICs confirm this.', 403); const h = live(c, q), r = c.db.T.headcount_people.find(x => x.headcount_id === h.headcount_id && x.person_id === q.person_id); if (r?.state !== 'Left') no('This student is no longer marked as may have left.', 409); const m = q.gone && c.db.moves(c.today, 'EarlyLeave').find(m => m.student_id === q.person_id && !m.left_at);
+    return { ops: [...(m ? [{ table: 'movements', put: [{ ...m, left_at: m.time }] }] : []), { table: 'headcount_people', put: [{ ...r, state: q.gone ? 'Out' : 'Missing', note: q.gone ? LEFT : 'Nobody saw this student leave', set_by: c.me, set_at: c.stamp }] }], log: [['change', 'headcount_people', `${h.headcount_id} ${r.person_id}`, 'May have left early', q.gone ? 'Left early' : 'Missing']] };
+  },
+  'head.safe'(c, q) { const h = live(c, q), id = q.staff_id || c.me; if (id !== c.me && !c.role.emergency) no('You can mark only yourself.', 403); if (!c.db.staff.has(id)) no('This person is not in the staff list.'); return { ops: [{ table: 'headcount_people', put: [{ headcount_id: h.headcount_id, person_id: id, class_id: '', state: 'Here', note: '', set_by: c.me, set_at: c.stamp }] }] }; },
+  'head.end'(c, q) { if (!c.role.emergency) no('Leaders, Emergency Admins and the ICs of the emergency teams end a headcount.', 403); const h = live(c, q); return { ops: [{ table: 'headcounts', put: [{ ...h, ended_by: c.me, ended_at: c.stamp }] }], log: [['change', 'headcounts', h.headcount_id, 'running', 'ended']] }; },
+  ...exercise({ no, words, clean }),
 };
+const UNFIT = 'This count does not fit the class list. Please open the class again.';
+function marks(q, among, is = id => among.includes(id)) { const of = k => [...new Set(Array.isArray(q[k]) ? q[k] : [])], x = { missing: of('missing'), absent: of('absent'), left: of('left'), here: of('here') }, all = [...x.missing, ...x.absent, ...x.left]; if (new Set(all).size !== all.length || !all.every(is)) no(UNFIT, 409); return { ...x, all }; }
+/* SCMobile may still say absent for a student who came late. The gate knows better, so such a student is missing until somebody finds them */
+function told(c, set, { missing, absent, left }) {
+  const came = new Map(c.db.moves(c.today, 'LateArrival').map(m => [m.student_id, m.time])), had = new Map(c.db.T.headcount_people.filter(r => r.headcount_id === set.headcount_id).map(r => [r.person_id, r])), row = (person_id, state, note = '') => ({ ...set, person_id, state, note });
+  return [...missing.map(id => row(id, 'Missing', had.get(id)?.state === 'Missing' ? had.get(id).note : '')), ...absent.map(id => came.has(id) ? row(id, 'Missing', `Marked absent, but came late at ${twelve(came.get(id))}`) : row(id, 'Absent')), ...left.map(id => row(id, 'Left', had.get(id)?.state === 'Left' ? had.get(id).note : 'No early leave record'))];
+}
 const arranges = c => { if (!c.role.relief) no('HODs, Relief Admins and leaders arrange relief.', 403); }, records = c => { if (!c.role.move) no('The General Office, Movement Admins and leaders record this.', 403); };
 const day = (c, d) => { if (!isDate(String(d ?? ''))) no('Please give the date.'); if (d < c.today) no('That day is over.'); };
 /* The lesson as it stands now. mine: its own teacher may do this too */

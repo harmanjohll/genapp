@@ -44,8 +44,13 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 - Each open page asks once a minute if something changed, and every 15 seconds during a headcount.
 - **Relief.** Arranged by HODs, Relief Admins and leaders. A teacher, or one of them, enters the absence; no reason is kept. The order: same subject, same department, then the lightest day with the fewest reliefs this term. Anyone over 210 minutes comes last. The relief teacher is told; there is nothing to accept. Everyone sees a relief once that person is told.
 - **Late and Early.** Recorded by the General Office, Movement Admins and leaders. Leaving early needs the name of who approved it, and "Seen Out" at the gate. The form teachers of the class are told in one Teams message, with the reason.
-- **Emergency.** Started by leaders, Master Admins, and the ICs and 2ICs of the emergency teams. Any teacher can count any class. Everyone is here until somebody taps Missing or Absent. Staff tap I Am Safe. With no connection a count waits on the phone and goes by itself later. Class lists can be printed first. After it ends, the names are only for leaders and those ICs.
+- **Emergency.** Started by leaders, Master Admins, Emergency Admins (an admin role), and the ICs and 2ICs of the emergency teams. It has a kind: Fire, External Holding Area, Lockdown or Others. Any teacher can count any class. Everyone is here until somebody taps Missing, Absent or Left. Staff tap I Am Safe. With no connection a count waits on the phone and goes by itself later. Class lists can be printed first. After it ends, the names are only for leaders and those ICs.
 - **Teams.** `teams()` in `live/words.js` makes a link that opens a chat with the message written, to `staff.email`, the school address. A person presses send. Nothing leaves the app by itself.
+- **Attendance stays in SCMobile.** Teachers look there for who is absent, then tap it here, so that the whole school adds up in one place. A student marked absent who has a late arrival today is counted as missing, and the teacher is told.
+- **Who left early.** Seen out at the gate: not expected. Due to leave, but not seen out: marked as "may have left" from the start. A teacher can mark others. The office, a Movement Admin or an IC then says Did Leave or Missing, and that is in the log. Whoever left without a record is listed in Late and Early until the office writes one.
+- **Count Again** ends this count and starts the next, such as on arrival somewhere else. Who is missing, absent or gone is carried over.
+- **Lockdown.** Classes are not counted, rooms are. Each teacher says where they are and who is with them. A student in any room is safe, whatever was said before.
+- **Table top exercise, TTX** (`live/ttx.js`, rules in `live/exercise.js`). The same people lead it, for the emergency teams. One step at a time: each team writes what it would do, then all the answers are shown, with what to check against. It ends with one page: answers, times, and what to put right. It starts no headcount, touches no student record, and does not run inside a practice. The four cases in `live/scenarios.js` are made up. The school writes its own steps in the app on Spaceship, never here.
 - Nobody loads daily absences yet, so absent students are tapped during the count. Visitors are not in the app. No assembly point, lockdown step or real assignment belongs on GitHub.
 - **Undo.** After a change in Relief or Late and Early, the person who made it can take it back once, within 10 minutes, unless somebody changed it since. The server keeps the step (`undo` in the day's store). A headcount is ended, not undone. For a load of lists, see Go Back in School Data.
 - **Practice** (`live/practice.js`). A Master Admin opens it on any school day, even before the term. It has a store of its own (`practice` in `makeDesk`), so it cannot touch a real record. Only people who join see it, one browser tab at a time. Reset empties it and End closes it. Lists, roles and exam bookings stay real. Teams messages begin with “Practice only”.
@@ -123,6 +128,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `config.js` | The only file to change when the app moves: where the data comes from, and whether the yellow test strip shows |
 | `combi.js` | Reads School Cockpit's subject combination list |
 | `brief.js` | Reads the staff brief, for a week or for one day, and works out one person's day and week. The quick checks are made here |
+| `ahead.js` | Fast Forward: a later day for one person, and the made up brief for a week that has none |
 | `play.js` | Draws the brief as a walk through: the cards, the honeycomb and the comic |
 | `calendar.js` | Reads the school calendar, puts it together with the dates parents see, and holds the rules for one date |
 | `ask.js` | Quick Ask: understands a question, looks up the answer, and Gemini's part |
@@ -138,6 +144,8 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `tools/desk.mjs` | Tests the lock: every rule, as a person who may and as one who may not. `check.mjs` runs it too |
 | `tools/shared.cjs` | Uses the app in a browser with a sign in, one server and two devices |
 | `tools/practice.cjs` | Uses the app as the school first meets it: real sign ins, before the term. Gives roles, opens a practice, records a student as late |
+| `tools/emergency.cjs` | Uses the app in a drill, a second count, a lockdown and a table top exercise, with many devices |
+| `tools/brief.cjs` | Plays the Weekly Brief before its week is here, with a made up AI |
 | `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
 | `tools/check.mjs` | Checks any folder of files, then asks it the questions the modules will ask |
 | `tools/walk.cjs` | Uses the pages in a browser as a form teacher, another teacher, the office and a leader, and inside another app. Needs Playwright |
@@ -177,6 +185,8 @@ On Home, beside the lesson now. **Today** is at most four lines, **This Week** o
 
 - What is due or overdue comes first, then what is still to come today. What is over is left out.
 - A line of the staff brief is shown to a person if it is for all staff, for their role, or for a level they teach or lead a class in. A label the app does not understand is **shown, not hidden**. Whole School shows everything, and each level has its own button, as in the brief itself.
+- **Fast Forward** (`ahead.js`, Settings). One person sees the brief, Home and My Day as on a later day, in one tab. Nothing is saved, not even ticks. Daily Ops and any alarm stay on the real day. A week without a brief plays a made up one, which is never written to the lists.
+- **Ask a Question** is one of the cards. It answers as the search box does, for the day that is shown.
 - `#/brief` is the whole week. A tick is kept on the device.
 - From Saturday it shows the week ahead.
 - The staff brief is confidential. It is read on the device and never sent to an AI. The app shortens a line by cutting it, not by rewriting it, so it cannot say something the brief did not.
@@ -279,7 +289,7 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
 | MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
 | Student Movement | No | Built, as Late and Early, on `movements` |
-| Emergency Ops | No | Built: a headcount for a drill or an emergency, on `headcounts`, `headcount_classes` and `headcount_people` |
+| Emergency Ops | No | Built: a headcount for a drill or an emergency, by class or by room, and the table top exercise |
 | Exam Admin | No | Built, inside, on the shared tables |
 | Beatty for Parents, Paths | Paths only, for students | Looking out: links |
 

@@ -1,0 +1,28 @@
+/* Written cases that come with the app, so that a school can hold an exercise on the first day. All of them are made up, and none says what this school's own steps are.
+   A school makes a copy and writes its own. Those are kept in the app, never here. */
+const made = (key, type, title, ...steps) => ({ scenario_id: `starter.${key}`, type, title, starter: true, steps: steps.map(([time_text, says, asks, checks]) => ({ time_text, says, asks, checks })) });
+export const STARTERS = [
+  made('fire', 'Fire', 'Smoke in a Science Laboratory',
+    ['10.05am', 'Smoke is coming from a Science laboratory. The alarm has not sounded.', 'Who raises the alarm, who calls 995, and who tells the Principal?', 'One named person for each. Nobody waits for somebody else to do it.'],
+    ['10.08am', 'The alarm is on. One staircase is full of smoke, and three classes usually use it.', 'Which way do these classes go, and who tells them?', 'The second way out. Somebody at the staircase who turns classes back.'],
+    ['10.15am', 'Classes are at the assembly area. In one class two students are not there. SCMobile says that one is absent. A friend says that the other left early, but there is no early leave record.', 'How do you account for both students?', 'The absent student: SCMobile, and the late list. The other: marked as Left Early in the headcount, then checked with the gate and with the parents. Until somebody confirms it, the student may still be inside.'],
+    ['10.20am', 'A student has trouble breathing. Parents are at the gate and want to take their children home.', 'Who looks after the student? Who speaks to the parents, and what do they say?', 'First aid, and somebody to meet the ambulance. One message for all parents. Each student who leaves is logged.'],
+    ['10.45am', 'The officer in charge says that the building is safe.', 'Who decides what happens next, and what do staff, students and parents hear?', 'One decision, one message, and the time it was sent.']),
+  made('holding', 'Holding', 'The School Must Move Out',
+    ['11.00am', 'There is a gas leak near the school. The police ask everyone to leave the grounds.', 'Who decides that the school moves, and what is counted before anyone leaves?', 'A full headcount before the first class leaves the gate.'],
+    ['11.10am', 'It starts to rain. Two students cannot walk far.', 'Which way do classes go, who leads and who comes last? How do the two students get there?', 'One person at the front, one at the back and one at each road crossing. A named adult for each of the two students.'],
+    ['11.30am', 'The school has arrived. The count shows three students fewer than before.', 'Who looks for them, and who tells the police?', 'Count again on arrival. Compare it with the first count, class by class.'],
+    ['12.15pm', 'Parents arrive to collect their children.', 'How do you check who may take a child, and how do you log each student who leaves?', 'One place to sign out. Each student is recorded as leaving early, with the time and who took them.'],
+    ['1.00pm', 'The school cannot open again today.', 'What is the message, and how do the remaining students get home?', 'Nobody leaves without being logged. A named adult stays until the last student has gone.']),
+  made('lockdown', 'Lockdown', 'A Stranger in the School',
+    ['9.15am', 'Somebody whom nobody knows has come over the fence, and is walking towards the classrooms.', 'Who starts the lockdown, how does every room hear about it, and who calls 999?', 'One signal that everybody knows. It works in the hall, the field and the canteen too.'],
+    ['9.18am', 'One class is on the field. Some students are in the canteen, and some are in the toilets.', 'Where do they go, and who makes sure that they are in?', 'The nearest room that locks. Any teacher takes in any student.'],
+    ['9.25am', 'Most rooms have reported. Four students are in no room. One of them was due to leave at 9.00am, but nobody at the gate saw the student go.', 'How do you find out where each one is, without sending anyone outside?', 'The room reports, the early leave list, the gate by phone and the parents. Until somebody confirms it, a student who may have left is not safe yet.'],
+    ['9.40am', 'Students have sent messages home. Parents are calling, and a photograph is online.', 'What do you tell parents, who says it, and what do you ask of staff and students?', 'One short message, soon. Phones on silent. Nobody posts pictures.'],
+    ['10.05am', 'The police say that the school is safe.', 'How does each room know that the message is real, and what happens in the next hour?', 'A signal that cannot be copied. Then a count by class, and care for those who are upset.']),
+  made('other', 'Other', 'A Power Failure During an Examination',
+    ['8.40am', 'The power fails in the whole school. A written paper has been running for 20 minutes.', 'What do the invigilators do in the next two minutes, and who decides whether the paper goes on?', 'Note the time. Students stay seated and silent. One person decides.'],
+    ['8.50am', 'The lifts have stopped, and somebody is inside one of them. The phones in the office do not work.', 'Who is called, and how do the teams reach one another?', 'The lift company and 995. Mobile numbers on paper, because the network may be down too.'],
+    ['9.30am', 'It is hot in the rooms. The power will be back in two hours.', 'What happens to lessons, to the canteen and to the paper?', 'Where classes go, water, and who tells the examinations office.'],
+    ['10.15am', 'Some parents have come to take their children home.', 'Do students leave early? If so, how is each of them logged?', 'Each student is recorded as leaving early, with who approved it. The gate sees them out.']),
+];

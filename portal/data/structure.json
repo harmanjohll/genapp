@@ -92,7 +92,7 @@
      "accepts": [
       "Duties"
      ],
-     "note": "Admin roles, given on the Admin Roles page. master: Master Admin. data: Data Admin. exam: Exam Admin. relief: Relief Admin. gate: Movement Admin. More than one is fine"
+     "note": "Admin roles, given on the Admin Roles page. master: Master Admin. data: Data Admin. exam: Exam Admin. relief: Relief Admin. gate: Movement Admin. emergency: Emergency Admin. More than one is fine"
     },
     {
      "name": "ip_id",
@@ -1010,6 +1010,11 @@
      "need": true
     },
     {
+     "name": "type",
+     "type": "one of Fire, Holding, Lockdown, Other",
+     "note": "What it is for. Holding: External Holding Area. A lockdown is counted by room, the others by class"
+    },
+    {
      "name": "started_by",
      "type": "id",
      "need": true,
@@ -1067,6 +1072,57 @@
     }
    ]
   },
+  "headcount_rooms": {
+   "what": "In a lockdown, one row for each teacher who has reported: where they are and who is with them",
+   "key": [
+    "headcount_id",
+    "staff_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "All staff while it is running. Afterwards leaders and the ICs of the emergency teams",
+   "columns": [
+    {
+     "name": "headcount_id",
+     "type": "text",
+     "need": true,
+     "link": "headcounts.headcount_id"
+    },
+    {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "place",
+     "type": "text",
+     "note": "Where they are"
+    },
+    {
+     "name": "students",
+     "type": "list",
+     "link": "students.student_id",
+     "note": "Everyone who is with them"
+    },
+    {
+     "name": "others",
+     "type": "number",
+     "note": "Other people in the room, such as visitors"
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
   "headcount_people": {
    "what": "The people of a headcount who need a row of their own. A student of a counted class without a row is here",
    "key": [
@@ -1075,7 +1131,7 @@
    ],
    "source": "app",
    "change": "As it happens",
-   "who": "All staff while it is running. Afterwards leaders and the ICs of the emergency teams",
+   "who": "All staff while it is running. Afterwards leaders and the ICs of the emergency teams, and those who record early leaving for who left early that day",
    "columns": [
     {
      "name": "headcount_id",
@@ -1096,9 +1152,289 @@
     },
     {
      "name": "state",
-     "type": "one of Out, Missing, Absent, Here",
+     "type": "one of Out, Missing, Absent, Left, Here",
      "need": true,
-     "note": "Out: known to be out of school when it began"
+     "note": "Out: known to be out of school. Left: may have left early, and nobody has confirmed it"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "note": "Why, such as: Due to leave at 9.40am. Not seen out at the gate"
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+  "scenarios": {
+   "what": "One row for each case that the school has written for its table top exercises (TTX)",
+   "key": [
+    "scenario_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "Those who may lead an exercise",
+   "columns": [
+    {
+     "name": "scenario_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "type",
+     "type": "one of Fire, Holding, Lockdown, Other",
+     "need": true
+    },
+    {
+     "name": "kept_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "kept_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+  "scenario_steps": {
+   "what": "The steps of a written case",
+   "key": [
+    "scenario_id",
+    "position"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "Those who may lead an exercise",
+   "columns": [
+    {
+     "name": "scenario_id",
+     "type": "text",
+     "need": true,
+     "link": "scenarios.scenario_id"
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "time_text",
+     "type": "text",
+     "note": "The time in the story, such as 10.05am"
+    },
+    {
+     "name": "says",
+     "type": "text",
+     "need": true,
+     "note": "What happens"
+    },
+    {
+     "name": "asks",
+     "type": "text",
+     "need": true,
+     "note": "The question for the teams"
+    },
+    {
+     "name": "checks",
+     "type": "text",
+     "note": "What the school's own steps say. Real steps stay off GitHub"
+    }
+   ]
+  },
+  "exercises": {
+   "what": "One row for each table top exercise that was held",
+   "key": [
+    "exercise_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "The emergency teams and leaders",
+   "columns": [
+    {
+     "name": "exercise_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "type",
+     "type": "one of Fire, Holding, Lockdown, Other",
+     "need": true
+    },
+    {
+     "name": "led_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "started_at",
+     "type": "date and time",
+     "need": true
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true,
+     "note": "The step it is at now"
+    },
+    {
+     "name": "ended_at",
+     "type": "date and time",
+     "note": "Blank while it is on"
+    }
+   ]
+  },
+  "exercise_steps": {
+   "what": "The steps of one exercise, as they were that day",
+   "key": [
+    "exercise_id",
+    "position"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "The emergency teams, once a step is opened. Whoever leads sees all of them",
+   "columns": [
+    {
+     "name": "exercise_id",
+     "type": "text",
+     "need": true,
+     "link": "exercises.exercise_id"
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "time_text",
+     "type": "text"
+    },
+    {
+     "name": "says",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "asks",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "checks",
+     "type": "text",
+     "note": "Sent to the teams once the answers are shown"
+    },
+    {
+     "name": "opened_at",
+     "type": "date and time"
+    },
+    {
+     "name": "shown_at",
+     "type": "date and time"
+    }
+   ]
+  },
+  "exercise_answers": {
+   "what": "What each team would do at each step",
+   "key": [
+    "exercise_id",
+    "position",
+    "team"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "The team, and whoever leads. All teams once the answers are shown",
+   "columns": [
+    {
+     "name": "exercise_id",
+     "type": "text",
+     "need": true,
+     "link": "exercises.exercise_id"
+    },
+    {
+     "name": "position",
+     "type": "number",
+     "need": true
+    },
+    {
+     "name": "team",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "answer",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "first_at",
+     "type": "date and time",
+     "need": true,
+     "note": "When the team first answered"
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+  "exercise_fixes": {
+   "what": "What to put right after an exercise",
+   "key": [
+    "fix_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "The emergency teams and leaders",
+   "columns": [
+    {
+     "name": "fix_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "exercise_id",
+     "type": "text",
+     "need": true,
+     "link": "exercises.exercise_id"
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "owner_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Who will do it"
     },
     {
      "name": "set_by",
