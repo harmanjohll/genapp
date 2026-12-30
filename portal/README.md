@@ -12,17 +12,17 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 
 | Inside | Looking out |
 | --- | --- |
-| Home, My Day, People (students, teachers, teams, free time, Org Chart), Calendar and events, Exam Admin | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
-| Still to build: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | AOR Form and Bus Booking, on FormSG; Framework Builder on GitHub; MOE Circulars |
+| Home, My Day, People (students, teachers, teams, free time, Org Chart), Calendar and events, Exam Admin, Daily Ops (relief, late and early, emergency) | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
+| Still to build: Resource Inventory | AOR Form and Bus Booking, on FormSG; Framework Builder on GitHub; MOE Circulars |
 
 - An outside tile is a full https address in `links.csv`, marked with an arrow. It opens in a new tab. The app adds nothing to the address, so no name or code goes out. `tools/walk.cjs` checks this.
 - Public facts come **in** from GitHub: the school dates start in `parents/content/2027.json`. Nothing goes from inside to a public app by itself. A person decides and copies it.
 - `events.audience` says whether a date may be public. `staff` dates never go to Beatty for Parents.
 
 ## Moving about
-- **Five places, one bar, on every page:** Home, People, Calendar, Exams, Forms (`PARTS` in `app.js`). In the header on a laptop, fixed at the bottom on a phone. Any page to any place is one tap. Inside another app the bar sits above the page.
+- **Six places, one bar, on every page:** Home, Daily, People, Calendar, Exams, Forms (`PARTS` in `app.js`). In the header on a laptop, fixed at the bottom on a phone. Any page to any place is one tap. Inside another app the bar sits above the page.
 - Pages of one place are tabs. A page about one person, class or event has a link up to its place.
-- **Home has four tiles**: People, Calendar, Exam Admin, Forms and Links. Each says one useful thing, such as who is free now. Shortcuts to single pages and outside links are add ons in Settings.
+- **Home has five tiles**: Daily Ops, People, Calendar, Exam Admin, Forms and Links. Each says one useful thing, such as who is free now. Shortcuts to single pages and outside links are add ons in Settings.
 - Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new one.
 - Only a person's changes are kept, on their device. To keep them with the account, pass `prefs: { get, set }` to `mount`.
 - Modules that are not built are listed in Settings and never shown as tiles.
@@ -35,6 +35,18 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 - Bookings are in `assessments`, `assessment_sittings` and `assessment_papers`. Rules that differ from the usual are in `settings`.
 - The shared timetable holds every lesson that the first app's own file had, and more: two Mother Tongue slots for each TG, and the G1 Humanities lessons of 3A, 3B and 4B.
 - On GitHub a booking is kept on one device, so this is for trying out. Shared booking needs Spaceship, where the server must check the rules again before it saves.
+
+## Daily Ops
+Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
+
+- **The page sends what a person did, never rows.** `do: 'live', act: 'relief.set', with: {...}`. `live/rules.js` decides if the person may, and what is written. On shared data only the server runs it. On a device the page runs it, so the two cannot differ.
+- **What happens during the day has a store of its own** (`day` in `makeDesk`). A busy morning then never rewrites the loaded lists or their undo copy. Without a second store everything works, with more waiting. `LIVE` in `live/rules.js` names the tables.
+- Each open page asks once a minute if something changed, and every 15 seconds during a headcount.
+- **Relief.** Arranged by HODs, Relief Admins and leaders. A teacher, or one of them, enters the absence; no reason is kept. The order: same subject, same department, then the lightest day with the fewest reliefs this term. Anyone over 210 minutes comes last. The relief teacher is told; there is nothing to accept. Everyone sees a relief once that person is told.
+- **Late and Early.** Recorded by the General Office, Movement Admins and leaders. Leaving early needs the name of who approved it, and "Seen Out" at the gate. The form teachers of the class are told in one Teams message.
+- **Emergency.** Started by leaders, Master Admins, and the ICs and 2ICs of the emergency teams. Any teacher can count any class. Everyone is here until somebody taps Missing or Absent. Staff tap I Am Safe. With no connection a count waits on the phone and goes by itself later. Class lists can be printed first. After it ends, the names are only for leaders and those ICs.
+- **Teams.** `teams()` in `live/words.js` makes a link that opens a chat with the message written, to `staff.email`, the school address. A person presses send. Nothing leaves the app by itself.
+- Nobody loads daily absences yet, so absent students are tapped during the count. Visitors are not in the app. No assembly point, lockdown step or real assignment belongs on GitHub.
 
 ## Roles and teams
 - **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, office or leader, and any admin role. Nobody types it. It shows on Home, My Day, Settings and the person's page.
@@ -98,6 +110,7 @@ Only the `source` and the `ai` change between the two (`config.js`).
 | `shared.js`, `start.shared.js` | The page's side of it: use `start.shared.js` in place of `start.js` where people sign in |
 | `people.js`, `edit.js` | One person at a time: the rules, which the server uses too, and the pages. Admin roles are here as well |
 | `spaceship/` | The handoff. `NEXT.md` is what Spaceship should do now, always at the same link. `index.html` is one page with every step: text to copy and checks to make (Spaceship's chat takes no files). `HANDOFF.md` holds the rules it is made from. `made_up_data.xlsx` is the one test file, for the app that Spaceship builds |
+| `live/` | Daily Ops: `rules.js` (used by the server too), the three pages, and the words they share |
 | `exam/` | Exam Admin: its rules, its link to the shared tables, its pages |
 | `app.js`, `app.css` | The pages, as one block that can be placed inside another app. No build step |
 | `index.html`, `start.js` | A page of its own, for testing |
@@ -236,7 +249,8 @@ For one person nobody needs a file. `#/edit/staff/new` and `#/edit/student/new` 
 | Master Admin (`master`) | Give and take away admin roles, add or remove leaders, change the address of a leader or an admin, and all of the below. **The Principal always is.** So is the owner of the app on Spaceship, so nobody can be locked out |
 | Data Admin (`data`) | Load lists, add and change people. Leaders and the General Office may already. It does not open late records |
 | Exam Admin (`exam`) | Book any subject, decide exceptions, set the limits. Leaders may already |
-| Relief Admin (`relief`) | See which staff are away. Leaders may already |
+| Relief Admin (`relief`) | Mark staff as away and arrange relief. HODs and leaders may already |
+| Movement Admin (`gate`) | Record students who come late or leave early. The General Office and leaders may already |
 
 - `onlyMaster` in `people.js` guards every way in: a page, a file and an undo. Without it, someone who loads lists could put their own address on the Principal's line.
 - There is always at least one Master Admin.
@@ -255,11 +269,11 @@ Everything in CoCher 3's Admin One-Stop is here or planned here.
 | Events and Activities | Eight tasks, status, RAMS, message templates, AI drafts. Kept on one teacher's device | Shown, with two made up events. The app works out the lessons missed, the teachers to tell and the lessons that need relief. Once approved, search shows those people as out. **Still to build: adding and changing an event, message templates, Word copy of the RAMS** |
 | Department Calendar | Empty card | Built, in Calendar and My Day, from `events.department` |
 | AOR Form, Bus Booking, Framework Builder | Links | Built, from `links` |
-| Relief Timetable | Yes | To build: `staff_absences`, `relief` |
+| Relief Timetable | Yes | Built, in Daily Ops, on `staff_absences` and `relief` |
 | Resource Inventory | Empty card | To build: `resources`. What it must do is not decided |
 | MOE Circulars | Empty card | To build: `links`, addresses only, never the documents |
-| Student Movement | No | To build: `movements` |
-| Emergency Ops | No | Last, because it needs all the others. The teams are in `roles` already |
+| Student Movement | No | Built, as Late and Early, on `movements` |
+| Emergency Ops | No | Built: a headcount for a drill or an emergency, on `headcounts`, `headcount_classes` and `headcount_people` |
 | Exam Admin | No | Built, inside, on the shared tables |
 | Beatty for Parents, Paths | Paths only, for students | Looking out: links |
 
@@ -304,7 +318,7 @@ Student Directory and StudentDailyMovementLog repeat the student's name, class a
 ## Known gaps
 - **The deployment list has no leaders and no office staff.** The page asks for the leaders. Office staff must be added as rows, or the app will not know them.
 - Late and early leaving records are not in any list yet, and the pages say so. No record is never shown as nobody late.
-- Free means free of lessons and events. Meetings, duties and relief are not in the data.
+- Free means free of lessons, relief and events. Meetings and duties are not in the data.
 - Rooms: to come. `rooms` and `lessons.room_id` are ready.
 - The PDF has no group numbers and prints few G levels. For now a group is one teacher's class in a subject and cohort. `groups.school_code` waits for the school's own code.
 - Upper secondary Science is printed as a shared block (such as `CHEM / SP / SB / SCI`), so the group lists every subject in it.

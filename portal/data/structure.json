@@ -47,7 +47,8 @@
       "Teacher's Email",
       "Email",
       "BTYSS"
-     ]
+     ],
+     "note": "The school address. Messages on Teams go to this one"
     },
     {
      "name": "login_email",
@@ -91,7 +92,7 @@
      "accepts": [
       "Duties"
      ],
-     "note": "Admin roles, given on the Admin Roles page. master: Master Admin. data: Data Admin. exam: Exam Admin. relief: Relief Admin. More than one is fine"
+     "note": "Admin roles, given on the Admin Roles page. master: Master Admin. data: Data Admin. exam: Exam Admin. relief: Relief Admin. gate: Movement Admin. More than one is fine"
     },
     {
      "name": "ip_id",
@@ -815,6 +816,11 @@
      "need": true
     },
     {
+     "name": "told_at",
+     "type": "date and time",
+     "note": "When the form teachers were told on Teams"
+    },
+    {
      "name": "cancelled_by",
      "type": "id",
      "link": "staff.staff_id",
@@ -858,7 +864,7 @@
    ],
    "source": "app",
    "change": "As it happens",
-   "who": "Relief team and leaders",
+   "who": "Whoever arranges relief, and the person who is away",
    "columns": [
     {
      "name": "absence_id",
@@ -884,34 +890,42 @@
     {
      "name": "start",
      "type": "time",
-     "note": "Blank for the whole day"
+     "note": "Blank for the whole day. Only when it is one day"
     },
     {
      "name": "end",
      "type": "time"
+    },
+    {
+     "name": "entered_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "entered_at",
+     "type": "date and time",
+     "need": true
+    },
+    {
+     "name": "cancelled_by",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Not away after all. The row stays"
     }
    ]
   },
   "relief": {
-   "what": "One row for each lesson that needs relief",
+   "what": "One row for each lesson whose teacher is away: who takes it, and what the class does",
    "key": [
-    "relief_id"
+    "date",
+    "start",
+    "staff_id"
    ],
    "source": "app",
    "change": "As it happens",
-   "who": "all staff",
+   "who": "Whoever arranges relief. All staff, once the relief teacher is told",
    "columns": [
-    {
-     "name": "relief_id",
-     "type": "text",
-     "need": true
-    },
-    {
-     "name": "absence_id",
-     "type": "text",
-     "need": true,
-     "link": "staff_absences.absence_id"
-    },
     {
      "name": "date",
      "type": "date",
@@ -928,6 +942,13 @@
      "need": true
     },
     {
+     "name": "staff_id",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id",
+     "note": "The teacher who is away"
+    },
+    {
      "name": "group_id",
      "type": "text",
      "need": true,
@@ -937,15 +958,157 @@
      "name": "relief_staff_id",
      "type": "id",
      "link": "staff.staff_id",
-     "note": "Blank until covered"
+     "note": "Blank until somebody is chosen"
     },
     {
-     "name": "instructions",
-     "type": "text"
+     "name": "stood_down_id",
+     "type": "id",
+     "link": "staff.staff_id",
+     "note": "Was told, and is no longer needed"
+    },
+    {
+     "name": "note",
+     "type": "text",
+     "note": "What the class should do"
     },
     {
      "name": "status",
-     "type": "one of open, sent, accepted, cancelled",
+     "type": "one of open, told, none, off",
+     "need": true,
+     "note": "open: not told yet. told: the relief teacher sees it. none: no relief needed. off: the teacher is not away after all"
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+  "headcounts": {
+   "what": "One row for each headcount, in a drill or a real emergency",
+   "key": [
+    "headcount_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "headcount_id",
+     "type": "text",
+     "need": true
+    },
+    {
+     "name": "kind",
+     "type": "one of Drill, Real",
+     "need": true
+    },
+    {
+     "name": "started_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "started_at",
+     "type": "date and time",
+     "need": true
+    },
+    {
+     "name": "ended_by",
+     "type": "id",
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "ended_at",
+     "type": "date and time",
+     "note": "Blank while it is running"
+    }
+   ]
+  },
+  "headcount_classes": {
+   "what": "One row for each class that has been counted",
+   "key": [
+    "headcount_id",
+    "class_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "all staff",
+   "columns": [
+    {
+     "name": "headcount_id",
+     "type": "text",
+     "need": true,
+     "link": "headcounts.headcount_id"
+    },
+    {
+     "name": "class_id",
+     "type": "class",
+     "need": true,
+     "link": "classes.class_id"
+    },
+    {
+     "name": "counted_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "counted_at",
+     "type": "date and time",
+     "need": true
+    }
+   ]
+  },
+  "headcount_people": {
+   "what": "The people of a headcount who need a row of their own. A student of a counted class without a row is here",
+   "key": [
+    "headcount_id",
+    "person_id"
+   ],
+   "source": "app",
+   "change": "As it happens",
+   "who": "All staff while it is running. Afterwards leaders and the ICs of the emergency teams",
+   "columns": [
+    {
+     "name": "headcount_id",
+     "type": "text",
+     "need": true,
+     "link": "headcounts.headcount_id"
+    },
+    {
+     "name": "person_id",
+     "type": "id",
+     "need": true,
+     "note": "A student or a member of staff"
+    },
+    {
+     "name": "class_id",
+     "type": "class",
+     "note": "Blank for staff"
+    },
+    {
+     "name": "state",
+     "type": "one of Out, Missing, Absent, Here",
+     "need": true,
+     "note": "Out: known to be out of school when it began"
+    },
+    {
+     "name": "set_by",
+     "type": "id",
+     "need": true,
+     "link": "staff.staff_id"
+    },
+    {
+     "name": "set_at",
+     "type": "date and time",
      "need": true
     }
    ]

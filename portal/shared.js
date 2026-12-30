@@ -26,7 +26,7 @@ export function shared(address) {
     state: async () => last,
     /** The dates parents see, as this version of the app holds them, for whoever loads the school calendar. */
     start: async () => { try { return (await ask('start')).tables ?? {}; } catch { return {}; } },
-    write: ({ ops }) => ask('write', { ops }), person: ({ ops, was }) => ask('person', { ops, was }), save: ({ ops, what }) => load(ops, what), undo: () => ask('undo'), clear: () => ask('clear'),
+    write: ({ ops }) => ask('write', { ops }), person: ({ ops, was }) => ask('person', { ops, was }), live: ({ act, q }) => ask('live', { act, with: q }), check: () => ask('state'), save: ({ ops, what }) => load(ops, what), undo: () => ask('undo'), clear: () => ask('clear'),
     /** Only for trying the app on made up people. The server ignores both for anyone else. */
     as: v => as.set(v), clock: f => { at = f; },
   };

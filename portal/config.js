@@ -8,7 +8,7 @@ import { onDevice } from './store.js';
 import { gemini } from './ask.js';
 
 export const files = folder => ({ read: async t => { const r = await fetch(`${folder}${t}.csv`); if (!r.ok) throw new Error(t); return table(await r.text()); } });
-export const tables = ['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'weeks', 'events', 'choices', 'movements', 'links', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'brief_items', 'answers', 'changes', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings'];
+export const tables = ['staff', 'roles', 'classes', 'students', 'student_names', 'subjects', 'student_subjects', 'groups', 'group_members', 'timetables', 'lessons', 'weeks', 'events', 'choices', 'movements', 'student_absences', 'staff_absences', 'relief', 'headcounts', 'headcount_classes', 'headcount_people', 'links', 'activities', 'activity_students', 'activity_staff', 'activity_tasks', 'activity_details', 'activity_risks', 'brief_items', 'answers', 'changes', 'assessments', 'assessment_sittings', 'assessment_papers', 'settings'];
 // The same for everyone, so they stay when a person starts with their own lists. Lines marked made up do not
 const same = { keep: ['subjects', 'weeks', 'events', 'choices', 'links'], real: r => !/\(made up\)/.test(r.title ?? '') };
 const own = { get: () => { try { return localStorage.getItem('aos.gemini') ?? ''; } catch { return ''; } }, set: k => { try { if (k) localStorage.setItem('aos.gemini', k); else localStorage.removeItem('aos.gemini'); } catch { /* private window */ } } };

@@ -18,6 +18,8 @@ import { understand, answer, mask, fromAI, PROMPT } from '../ask.js';
 import { readIcs, datesFrom, levelsIn, dateChange, checkDate } from '../calendar.js';
 import * as KB from '../exam/kb.js';
 import * as EX from '../exam/rules.js';
+import { act, needs, choices, fill, board, LIVE } from '../live/rules.js';
+import { teams } from '../live/words.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), sample = path.join(here, '../data/sample');
 const dir = process.argv[2] ? path.resolve(process.argv[2]) : sample, isSample = dir === path.resolve(sample);
@@ -251,6 +253,20 @@ if (isSample) {
 }
 
 /* Teams, roles and Exam Admin, all on the shared tables */
+
+/* Daily Ops: who takes a lesson, on a day when many are away */
+if (isSample) {
+  const d = '2027-01-13', bare = { ...D, ...Object.fromEntries(LIVE.filter(t => t !== 'movements').map(t => [t, []])) }, lesson = (db, id) => db.staffDay(id, d).filter(r => r.kind === 'lesson'), db0 = open(bare), out = D.staff.filter(s => s.type === 'teacher' && lesson(db0, s.staff_id).length > 1).slice(0, 12).map(s => s.staff_id);
+  const T = { ...bare, staff_absences: out.map((id, i) => ({ absence_id: 'a' + i, staff_id: id, start_date: d, end_date: d, start: '', end: '', entered_by: id, entered_at: d + 'T07:00', cancelled_by: '' })) }, db = open(T), all = needs(db, d), over = (a, b) => a.start < b.end && b.start < a.end, t0 = performance.now(), picks = fill(db, d), ms = performance.now() - t0;
+  say(all.length === out.reduce((n, id) => n + lesson(db0, id).length, 0), `Relief: with 12 teachers away, all ${all.length} lessons are on the list, once each`); say(picks.length === all.length && picks.every(([, id]) => !out.includes(id)), 'Relief: somebody is found for every one, and never somebody who is away', [`${picks.length} of ${all.length}`]);
+  say(picks.every(([n, id]) => !db.staffDay(id, d).some(r => over(r, n)) && !picks.some(([m, x]) => x === id && m !== n && over(m, n))), 'Relief: nobody is given two places at one time'); say(ms < 3000, `Relief: choosing for all of them takes ${Math.round(ms)} ms`);
+  const tier = x => x.subject ? 0 : x.dept ? 1 : 2; say(all.every(n => { const c = choices(db, n); return c.every((x, i) => !i || c[i - 1].full < x.full || c[i - 1].full === x.full && (tier(c[i - 1]) < tier(x) || tier(c[i - 1]) === tier(x) && c[i - 1].lessons + c[i - 1].term <= x.lessons + x.term)); }), 'Relief: same subject, then same department, then the lightest load. A full day comes last');
+  const n = all[0], first = choices(db, n)[0], done = Array.from({ length: 9 }, (_, i) => ({ date: '2027-01-12', start: `0${i}:00`, end: `0${i}:30`, staff_id: 'x', group_id: 'x', relief_staff_id: first.id, status: 'told' })); say(choices(db, n, done)[0].id !== first.id, 'Relief: a person who has done many this term goes down the list');
+  const boss = D.staff.find(s => s.type === 'leader' && !s.ro_id).staff_id, who = { db, me: boss, role: db.roleOf(boss), stamp: '2027-01-12T10:05' }; db.today = '2027-01-12'; const trip = D.activities.find(a => a.start_date > '2027-01-12' && ['approved', 'completed'].includes(a.status)) ?? D.activities.find(a => a.status === 'approved'); if (trip) { const x = db.activity(trip.activity_id), on = needs(db, trip.start_date), want = x.cover.filter(c => c.date === trip.start_date), left = want.filter(c => !c.known || c.left).length; say(want.every(c => on.some(y => y.staff_id === c.staff_id && y.start === c.start)) && on.filter(y => x.staff.includes(y.staff_id) && y.state === 'open').length === left, `Relief: staff who go with ${trip.title} are on the list, and a class that goes with them needs nobody`, [`${left} expected`]); }
+  say(['away.add', 'relief.fill', 'head.start'].every(a => act(a, {}, { ...who, me: '' }).status === 403) && act('nothing', {}, who).status === 400, 'Daily Ops: nothing is done for somebody the app does not know');
+  const u = new URL(teams(db, [out[0], out[1], out[0]], 'A & B? 100% #1\nnext')); say(u.origin + u.pathname === 'https://teams.microsoft.com/l/chat/0/0' && u.searchParams.get('users') === [out[0], out[1]].map(i => db.staff.get(i).email).join(',') && u.searchParams.get('message') === 'A & B? 100% #1\nnext' && teams(db, ['nobody'], 'x') === '', 'Teams: the message arrives whole, once for each person, at the school address', [String(u)]);
+  const past = open(D), h = D.headcounts[0], b = board(past, h); say(b.counted === D.classes.length && b.here + b.absent + b.missing.length === b.expected && b.staff.here.length + b.staff.waiting.length + b.staff.out.length === D.staff.length, 'Headcount: every student and every member of staff is counted once', [JSON.stringify([b.here, b.absent, b.expected])]);
+}
 if (isSample) {
   const today = '2027-01-12', db = open(D), full = f => fs.readFileSync(path.join(here, f), 'utf8');
   const teams = db.teams(); say(teams.reduce((n, t) => n + t.people.length, 0) === D.roles.length && db.teams('emergency').every(t => t.people[0].role === 'IC'), `Teams: ${teams.length} teams, every role shown once, and each emergency team has an IC`, db.teams('emergency').filter(t => t.people[0].role !== 'IC').map(t => t.team));

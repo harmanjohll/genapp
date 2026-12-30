@@ -25,6 +25,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 - **People.** Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.
 - **Calendar and events.** Every school date for staff, with its details, and a mark on those that parents see too. Department dates. One date can be added or changed on its own page. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.
 - **Exam Admin.** Plan and book weighted assessments, orals and performance tasks. The app suggests the best lesson for each. It stops a booking when too many students would sit more than two in a day or four in a week, says why, and shows what would work. It then makes the cards for students and parents.
+- **Daily Ops.** Three pages. *Relief*: who is away, who takes each lesson, one tap to fill the day and one to tell. *Late and Early*: the General Office records a student in three taps, and one Teams message goes to the form teachers. *Emergency*: a headcount by class on every phone, with one board for the leaders.
 - **Forms and Links.** Official forms and public apps that live elsewhere, one tap away.
 - **Search.** One box on every page, for a name, a class or a question in plain words, such as "who is free now" or "who do I report to".
 - **School Data.** The General Office uploads the school's own files as they are. The app shows what would change, asks about what it does not understand, and saves only when a person agrees.
@@ -35,7 +36,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 
 **What it does not do.** It holds no marks, grades or NRIC numbers. It does not replace School Cockpit, Parents Gateway or the approval forms; those stay the official records. When the data cannot give a sure answer, it says so. AI never books, approves or decides.
 
-**To come later.** Teacher Relief, Student Movement (late and early leaving), Emergency Ops (headcount), Resource Inventory and MOE Circulars. They will use the same Knowledge Base.
+**To come later.** Resource Inventory and MOE Circulars. They will use the same Knowledge Base.
 
 ## 1. The one rule about structure
 
@@ -52,8 +53,8 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 
 | Inside: uses staff or student data | Outside: a link only |
 | --- | --- |
-| Home, My Day, People, Teams, Org Chart, Calendar, Events, Exam Admin, search, School Data | Beatty for Parents and Paths, for parents and students, on GitHub |
-| Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory | AOR Form and Bus Booking on FormSG; Framework Builder; MOE Circulars |
+| Home, My Day, People, Teams, Org Chart, Calendar, Events, Exam Admin, Daily Ops, search, School Data | Beatty for Parents and Paths, for parents and students, on GitHub |
+| Later: Resource Inventory | AOR Form and Bus Booking on FormSG; Framework Builder; MOE Circulars |
 
 An outside link opens in a new tab. **Nothing is added to its address**: no name, email or code. Outside links are rows in the table `links`.
 
@@ -166,11 +167,17 @@ From Outlook: .csv, .ics, or an Excel list with a subject and a start date. **Ev
 
 **Certainty.** The subject combination says what a student takes. It does not say which teacher's group they are in. If `group_members` has the group, the answer is certain. If not, and only one group could fit, it is certain. If two or more could fit, show them all and say so. **Never show a guess as a fact.**
 
-**Free** means free of lessons and approved events, inside the school day. Meetings, duties and relief are not in the data yet, and the page says so.
+**Free** means free of lessons, relief and approved events, inside the school day. Meetings and duties are not in the data yet, and the page says so.
 
 **Late** counts restart each term. A cancelled record does not count. If no records are loaded, say that; do not show 0.
 
 **Events.** An event takes people out of lessons only when it is approved. For each event, work out the lessons missed, the teachers to tell, and the lessons that need relief.
+
+**Relief.** HODs, Relief Admins and leaders arrange it. A teacher may enter their own absence. No reason is asked or kept. Suggest a person who is free for the whole lesson, in this order: teaches the same subject; same department; lightest day plus fewest reliefs this term. A person with over 210 minutes that day comes last. The relief teacher is told and has nothing to accept. Everyone sees a relief once that person has been told; before that, only those who arrange it and the teacher who is away.
+
+**Late and early.** The General Office, Movement Admins and leaders record it, once a day for each student. Leaving early needs the name of who approved it. A mistake is cancelled, never deleted. The message to the form teachers leaves out the reason.
+
+**Headcount.** Leaders, Master Admins, and ICs and 2ICs of the emergency teams start and end it, and say if it is a drill. Everyone is here until somebody taps Missing or Absent. A student who was seen out at the gate is not expected. Any teacher may count any class. If there is no connection, the count stays on the phone and goes later. Afterwards only leaders and those ICs may read the names.
 
 ## 6. Exam Admin
 
@@ -210,10 +217,10 @@ For exam admins first, then IP Heads. Tabs: My Subjects (IP Heads), Plan, Book, 
 
 ## 7. Pages and moving about
 
-- Five places, always in the same bar: **Home, People, Calendar, Exams, Forms**. On a laptop the bar is in the header. On a phone it is fixed at the bottom. Settings is at the top right.
+- Six places, always in the same bar: **Home, Daily, People, Calendar, Exams, Forms**. On a laptop the bar is in the header. On a phone it is fixed at the bottom. Settings is at the top right.
 - From any page, any place is one tap. No page is a dead end, and no module opens in another tab.
-- **Home** has the lesson now and next, Your Brief (Today or This Week) and four tiles: People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing, such as "9 of 14 free now in Humanities". Other tiles are switched on in Settings.
-- **People** has tabs: Students, Teachers, Teams, Free Time, Org Chart. **Calendar** has Dates and Events.
+- **Home** has the lesson now and next, Your Brief (Today or This Week) and five tiles: Daily Ops, People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing, such as "9 of 14 free now in Humanities". Other tiles are switched on in Settings.
+- **Daily** has tabs: Relief, Late and Early, Emergency. **People** has tabs: Students, Teachers, Teams, Free Time, Org Chart. **Calendar** has Dates and Events.
 - One search box on every page. It takes names in any order, a class, a class and index number (2A1 5), and questions.
 - Phones first: nothing runs off the side, tables turn into short blocks, and buttons are at least 40 pixels high.
 - Look: navy `#000C53`, yellow `#FFE200`, white; Georgia for headings and Calibri for text, from the device, not from a font service; a space at the top left where the school crest will go later, and "Non Vi Sed Arte" in the footer. Plain words, no jargon, no dashes in the text.
@@ -257,10 +264,9 @@ Choose the smallest model that passes the test for the job. Most of the app need
 - What the sign in returns, and whether every teacher can open a Spaceship app.
 - Which students are in which teaching group. Without it about four in five lessons in Sec 1 to 4 show more than one possible teacher.
 - Rooms.
-- Who approves an event, and who approves a student leaving early.
+- Who approves an event.
 - What Resource Inventory and MOE Circulars must do.
-- Who in the General Office does Teacher Relief.
 - How a Teams message is sent. It goes to the person's `@btyss.moe.edu.sg` address, which is `email` in the staff list, never to another address of theirs. It says who, class, time and late or leaving early, and leaves out the reason. Whether a published app may call a Power Automate flow is not known yet. Until then, one tap opens the chat with the message written, and a person presses send.
 - Whether the app may be used daily. Spaceship says it is for prototypes. Before daily use, write to support@spaceship.gov.sg.
 
-Not built in the working version, so there is no tested example: Teacher Relief, Student Movement entry, Emergency Ops, Resource Inventory, adding and changing an event.
+Not built in the working version, so there is no tested example: Resource Inventory, adding and changing an event.

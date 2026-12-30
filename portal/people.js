@@ -12,7 +12,8 @@ export const ADMIN = {
   master: ['Master Admin', 'Gives and takes away admin roles, adds leaders, and can do what every other role can.', 'The Principal always is.'],
   data: ['Data Admin', 'Loads the lists. Adds, changes and removes staff and students.', 'Leaders and the General Office can do this already.'],
   exam: ['Exam Admin', 'Books any subject, decides exceptions and sets the limits.', 'Leaders can do this already.'],
-  relief: ['Relief Admin', 'Sees which staff are away. Will arrange cover once Teacher Relief is built.', 'Leaders can do this already.'],
+  relief: ['Relief Admin', 'Sees which staff are away, and arranges relief.', 'HODs and leaders can do this already.'],
+  gate: ['Movement Admin', 'Records who comes late and who leaves early.', 'The General Office and leaders can do this already.'],
 };
 export const gone = (x, today) => !!x?.active_to && x.active_to < today;
 const guarded = s => !!s && (s.type === 'leader' || list(s.duties).some(d => d === 'master' || d === 'data'));

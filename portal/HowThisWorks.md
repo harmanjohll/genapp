@@ -82,7 +82,9 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 - **Form teachers:** late records of their own class only.
 - **Heads of department:** book tests for their own subjects.
 - **Exam Admins:** book any test, and decide special cases.
-- **Relief Admins:** see which staff are away.
+- **HODs and Relief Admins:** see who is away, and arrange relief. Others see a relief once the relief teacher is told.
+- **Movement Admins:** record who comes late or leaves early.
+- **In a headcount:** all staff see who is missing. Afterwards, only leaders and the emergency ICs.
 - **Data Admins:** load the lists. Add, change and remove people. They do not see late records.
 - **General Office:** the same as Data Admins, and sees late records.
 - **School leaders:** all of the above.
@@ -101,7 +103,9 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 
 - Publish. Then load the real lists there too.
 - CoCher gets a button that opens this app. Decided: one app, one set of lists. CoCher does not keep a copy.
-- Later: Teacher Relief, Student Movement, Emergency Ops, Resource Inventory, MOE Circulars.
+- Built here, not yet on Spaceship: relief, late and early, headcount.
+- Teams messages: the app writes, a person presses send. Sending by itself needs answers from Spaceship and MOE.
+- Later: Resource Inventory, MOE Circulars.
 
 ## Three rules to remember
 

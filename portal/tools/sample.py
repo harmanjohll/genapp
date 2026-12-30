@@ -484,7 +484,7 @@ def cockpit_sheet(level):
 
 
 def book():
-    """All the made up lists in one workbook, for Spaceship: a sheet for each table, then the same people in the school's own layouts. Every cell is text, so no date or code is changed by Excel."""
+    """Run tools/daily.mjs first: it makes the made up relief, late records and headcount. All the made up lists in one workbook, for Spaceship: a sheet for each table, then the same people in the school's own layouts. Every cell is text, so no date or code is changed by Excel."""
     import openpyxl
     from openpyxl.styles import Font
     w = openpyxl.Workbook(); s = w.active; s.title = "Read me"

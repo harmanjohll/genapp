@@ -46,7 +46,7 @@ function checks() {
   // home and calendar
   ask(5, form.name, `Open Home. The strip says ${nice(day)}, 10.05am.`, `Greeted by name, with ${db.roleOf(form.staff_id).words.join('. ')}. Lessons today: ${db.staffDay(form.staff_id, day).filter(r => r.kind === 'lesson').map(r => `${clock(r.start)} ${r.title}`).join('; ')}`);
   for (const d of ['2027-01-27', '2027-02-08']) { const k = db.day(d); ask(5, form.name, `Change the date to ${nice(d)}.`, k.school ? 'A Home Based Learning day. Lessons are at home' : `No school: ${k.why}`); } const w = T.weeks.find(k => k.week_start === '2027-01-11'); ask(5, form.name, 'Go back to Tue 12 Jan. Which week is it?', `Term ${w.term} Week ${w.week_no}, ${w.week}`);
-  const a = T.activities.find(k => k.status === 'approved'), act = db.activity(a.activity_id); ask(5, form.name, `Calendar, Events: open ${a.title}.`, `${act.students.length} students go. ${act.missed.length} lessons are missed. ${act.cover.filter(k => !k.known || k.left).length} lessons need relief`); ask(5, form.name, 'Open the app on your phone. From any page, go to each of the five places.', 'One tap each. The bar is at the bottom');
+  const a = T.activities.find(k => k.status === 'approved'), act = db.activity(a.activity_id); ask(5, form.name, `Calendar, Events: open ${a.title}.`, `${act.students.length} students go. ${act.missed.length} lessons are missed. ${act.cover.filter(k => !k.known || k.left).length} lessons need relief`); ask(5, form.name, 'Open the app on your phone. From any page, go to each of the six places.', 'One tap each. The bar is at the bottom');
   // Exam Admin
   const K = KB.load(db, day), W = K.W, best = week => EX.options(W, K.sets, K.all, { c: 3, s: 'MA', term: 1, week, need: 60 }).best, slot = j => j.sittings.map(y => `TG ${y.tg} ${nice(y.date)} ${clock(W.tt.times[y.a][0])}`).join(', ');
   ask(6, hod.name, 'Exams, My Subjects: which Sec 3 WA1 is not booked yet?', EX.subjectsOf(W, 3).filter(s => !K.bookings.some(b => b.c === 3 && b.s === s && b.term === 1)).map(s => EX.subjectName(s, 3)).join(', '));
@@ -127,7 +127,7 @@ ${section(7)}` },
 
 Now build Home, My Day, Calendar (tabs: Dates and Events), Forms and Links, and Settings. Keep the bar and the look the same as on the People pages.
 
-1. Home shows a greeting with the person's roles, the lesson now and the next one, Your Brief (Today or This Week), and four tiles: People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing.
+1. Home shows a greeting with the person's roles, the lesson now and the next one, Your Brief (Today or This Week), and five tiles: Daily Ops, People, Calendar, Exam Admin, Forms and Links. Each tile says one useful thing.
 2. Your Brief is put together from the timetable, the person's own event tasks with their due dates, the school calendar and the table brief_items. Today is at most four lines. Show a person only the lines for them: for all staff, for their role, or for a level that they teach. If the app cannot tell whom a line is for, show it. Play shows the same brief one card at a time, with a honeycomb that fills as things are done, a quick check and the comic. No score, no ranking, and nobody else sees what is ticked.
 3. My Day shows five school days of lessons, the form class, what is coming, and the person's roles.
 4. For each event, show who goes, the lessons missed, the teachers to tell, and the lessons that need relief. An event changes where a person is shown to be only when it is approved.
