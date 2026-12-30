@@ -142,7 +142,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `combi.js` | Reads School Cockpit's subject combination list |
 | `brief.js` | Reads the staff brief, for a week or for one day, and works out one person's day and week. The quick checks are made here |
 | `ahead.js` | Fast Forward: a later day for one person, and the made up brief for a week that has none |
-| `play.js` | Draws the brief as a walk through: the cards, the honeycomb and the comic |
+| `play.js` | Plays the brief as a short film: the cards, the bee on its trail, the honeycomb and the comic. `pace()` says how long a card stays; `film()` moves it |
 | `calendar.js` | Reads the school calendar, puts it together with the dates parents see, and holds the rules for one date |
 | `ask.js` | Quick Ask: understands a question, looks up the answer, and Gemini's part |
 | `upload.js`, `load.js`, `sheet.js`, `store.js` | School Data: the page, what a file would change, reading .xlsx and .csv, and keeping it on the device |
@@ -204,7 +204,8 @@ On Home, beside the lesson now. **Today** is at most four lines, **This Week** o
 - `#/brief` is the whole week. A tick is kept on the device.
 - From Saturday it shows the week ahead.
 - The staff brief is confidential. It is read on the device and never sent to an AI. The app shortens a line by cutting it, not by rewriting it, so it cannot say something the brief did not.
-- **Play Today** and **Play This Week** (`#/play/today`, `#/play/week`) are the same brief as a walk through, one card at a time: the day or the week, each thing to do, a quick check, and the comic one panel at a time. Tap, swipe, or use the arrow keys.
+- **Play Today** and **Play This Week** (`#/play/today`, `#/play/week`) are the same brief as a short film, one card flowing into the next: the day or the week, each thing to do, a quick check, and the comic one panel at a time. It runs by itself, and waits at a question. Pause, tap, swipe, or use the arrow keys or the space bar. For a person whose device asks for less motion, it waits for a tap at every card.
+- **The film has one size.** Only the card inside changes, never the page, so no tap moves the screen. `tools/brief.cjs` measures this. On Home, Today and This Week take the same room for the same reason.
 - **Each thing done fills a cell of the honeycomb**, here and in My Day. Nobody else sees it, there is no score and no ranking, and a quick check is not kept. Keep it so: a brief that scores people is not read for its news.
 - Playing is a choice. The short list on Home always says everything that matters without a tap. With reduced motion set on the device, nothing moves.
 - The comic is read from the page of the brief as words and the names of its figures. The app draws it. Nothing in the file runs.

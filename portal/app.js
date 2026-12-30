@@ -3,7 +3,7 @@
      const stop = mount(box, { source, tables, user, base, routed, ai, test, clock, home });   stop() takes it away again */
 import { open, mins, addDays, dayOf, dateKind } from './engine.js';
 import { briefFor, gist, action, told, startOf, endOf, quizOf } from './brief.js';
-import { deck, card, comb, comic } from './play.js';
+import { deck, card, comb, comic, pace, film } from './play.js';
 import { understand, answer, isQuestion, mask, fromAI, PROMPT } from './ask.js';
 import * as lists from './upload.js';
 import * as edit from './edit.js';
@@ -278,14 +278,19 @@ const linesOf = (x, t = '', brisk = !!t) => [
 /** The few that matter most, still in the order of the day. */
 const most = (rows, n) => { const keep = new Set([...rows].sort((a, b) => (a[3] ?? 0) - (b[3] ?? 0)).slice(0, n)); return rows.filter(r => keep.has(r)); };
 const briefCard = (m, d, t) => {
-  const b = withPapers(briefFor(db, m?.staff_id, d), m), wk = (device.get('aos.brief') ?? 'today') === 'week', done = new Set(ticks.get()), row = ([k, t, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(t)}</span></a></li>`; let rows, more = 0;
+  const b = withPapers(briefFor(db, m?.staff_id, d), m), on = (device.get('aos.brief') ?? 'today') === 'week', done = new Set(ticks.get()), row = ([k, t, u]) => `<li><a href="${u}"><span class="k">${esc(k)}</span><span class="t">${esc(t)}</span></a></li>`;
+  const face = wk => {
+  let rows, more = 0;
   if (wk) rows = b.days.map(x => { const all = linesOf(x), n = x.lessons.length; return `<li${x.date === d ? ' class="on"' : ''}><a href="${to('today')}"><span class="k">${dayOf(x.date)} ${+x.date.slice(8)}</span><span class="t">${x.day.school ? esc([n && many(n, 'lesson'), most(all, 1)[0]?.[1]].filter(Boolean).join('. ') || 'Nothing listed')   : esc(x.day.why)}</span>${x.day.school && all.length > 1 ? `<span class="plus">+${all.length - 1}<span class="vh"> more</span></span>` : ''}</a></li>`; });
   else {
     const due = b.todo.filter(x => x.mine && !done.has(x.key) && (x.due ? x.due <= addDays(d, 3) : x.important)).map(x => [dueWord(x.due, d), action(x.text), x.activity_id ? to('events', x.activity_id) : to('today')]), day = b.today ? linesOf(b.today, t) : [], first = due.slice(0, 4 - Math.min(2, day.length)), then = most(day, 4 - first.length);
     more = due.length + day.length - first.length - then.length; rows = [...first, ...then].map(row);
   }
-  const seg = [['today', 'Today'], ['week', b.from > d ? 'Next Week' : 'This Week']].map(([k, n]) => `<button type="button" data-span="${k}" aria-pressed="${(k === 'week') === wk}">${n}</button>`).join('');
-  return `<div class="brief"><div class="brief-top"><h2>Your Brief</h2><div class="seg" role="group" aria-label="Show">${seg}</div></div>${rows.length ? `<ul class="lines${wk ? ' wk' : ''}">${rows.join('')}</ul>` : '<p class="mute">Nothing to act on today.</p>'}<p class="brief-end"><a class="btn go" href="${to('play', wk ? 'week' : 'today')}">${PLAY}${wk ? b.from > d ? 'Play Next Week' : 'Play This Week' : 'Play Today'}</a><a href="${to('today')}">Open My Day</a>${more ? `<span class="mute">${more} more</span>` : ''}${!b.loaded && loadHere() ? `<a href="${to('data')}">Load this week's staff brief</a><a href="${to('ahead')}">Try one</a>` : ''}</p></div>`;
+  return `<div class="face"${wk === on ? '' : ' inert aria-hidden="true"'}>${rows.length ? `<ul class="lines${wk ? ' wk' : ''}">${rows.join('')}</ul>` : '<p class="mute">Nothing to act on today.</p>'}<p class="brief-end"><a class="btn go" href="${to('play', wk ? 'week' : 'today')}">${PLAY}${wk ? b.from > d ? 'Play Next Week' : 'Play This Week' : 'Play Today'}</a><a href="${to('today')}">Open My Day</a>${more ? `<span class="mute">${more} more</span>` : ''}${!b.loaded && loadHere() ? `<a href="${to('data')}">Load this week's staff brief</a><a href="${to('ahead')}">Try one</a>` : ''}</p></div>`;
+  };
+  const seg = [['today', 'Today'], ['week', b.from > d ? 'Next Week' : 'This Week']].map(([k, n]) => `<button type="button" data-span="${k}" aria-pressed="${(k === 'week') === on}">${n}</button>`).join('');
+  /* Both faces are there, one hidden behind the other, so the tiles below stay where they are when it turns */
+  return `<div class="brief"><div class="brief-top"><h2>Your Brief</h2><div class="seg" role="group" aria-label="Show">${seg}</div></div><div class="faces">${face(on)}${face(!on)}</div></div>`;
 };
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
 /* The brief as a walk through, one card at a time. play.js draws it. Here it gets the words, for today or for the week */
@@ -300,6 +305,9 @@ const playing = (span, on) => {
     links: { today: to('today'), home: top(), other: week ? ['Play Today', to('play', 'today')] : ['Play the Week', to('play', 'week')] } };
   return [x, deck(x)];
 };
+/* The card that is on now, and how long it stays. The film moves only itself: the page around it is not drawn again */
+const turn = () => { const [, span, on] = route(), s = ui.play, [x, cards] = playing(span, on); s.n = Math.min(s.n, cards.length - 1); const html = card(x, cards, s); return [html, { ...pace(x, cards[s.n], s, html), n: s.n, of: cards.length, run: s.run }]; };
+const reel = film(() => main?.querySelector('.play'), does => act.play(does, true)), again = () => { ui.play.still = true; ui.play.last = ''; return reel.show(...turn(), true); };
 /* One line of the weekly brief. The rest of it opens in place */
 const said = i => { const g = i.do ? action(i.text) : gist(i.text), full = i.text.length > g.length + 12, tag = i.important ? ' <span class="tag">Important</span>' : '', link = i.link ? ` <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Open link</a>` : ''; return full ? `<details><summary>${esc(g)}${tag}</summary><p>${esc(i.text)}${link}</p></details>` : `<span>${esc(i.text)}${tag}${link}</span>`; };
 
@@ -339,9 +347,9 @@ const quick = (q, must, inPlay) => {
   return ['Quick Ask', `<h1>The app cannot answer that yet</h1>${ai?.error ? `<p class="warn">${esc(ai.error)}</p>` : ''}<div class="reply gap-s">${inPlay ? '' : examples()}${ai && !ai.error ? '<p class="mute">Gemini read the question and found nothing in this app that answers it.</p>'.replace('Gemini', esc(C.ai.name)) : can ? askAI(q) : C.ai?.key ? `<p><a href="${to('settings')}">Connect ${esc(C.ai.name)} in Settings</a> to ask in your own words.</p>` : ''}</div>`];
 };
 async function sendAsk() {
-  const q = route()[0] === 'play' ? ui.play.q : box.value.trim(), c = ctx(), k = mask(q, c); ui.ai = { q, wait: true }; render();
+  const q = route()[0] === 'play' ? ui.play.q : box.value.trim(), c = ctx(), k = mask(q, c), draw = () => { if (route()[0] === 'play') again(); else render(); }; ui.ai = { q, wait: true }; draw();
   try { const lookup = fromAI(await C.ai.ask(PROMPT(c.d, c.t, [...db.subjects.values()].map(s => `${s.subject_code} ${s.name}`).join(', ')), k.text, [c.d, c.t]), k.who, c); if (ui.ai?.q === q) ui.ai = { q, lookup }; } catch (e) { if (ui.ai?.q === q) ui.ai = { q, error: e.name === 'TimeoutError' ? `${C.ai.name} took too long. Try again.` : e.message === 'Failed to fetch' ? `${C.ai.name} could not be reached. Check the connection.` : e.message }; }
-  if (['find', 'play'].includes(route()[0])) render();
+  if (['find', 'play'].includes(route()[0])) draw();
 }
 
 /* What each kind of role is called: for one person, and for a list of teams */
@@ -390,7 +398,7 @@ const pages = {
   },
   ahead: () => ahead.page({ db, esc, to, today: truly()[0], inside: !!held.practice?.in }),
   play(span, on) {
-    const s = ui.play ??= { n: 0, said: {}, seen: new Set(), still: false }, [x, cards] = playing(span, on); s.n = Math.min(s.n, cards.length - 1); return [span === 'week' ? 'Your Week' : 'Your Day', card(x, cards, s)];
+    ui.play ??= { n: 0, said: {}, seen: new Set(), still: false, run: true }; const [html, at] = turn(); ui.play.at = at; return [span === 'week' ? 'Your Week' : 'Your Day', html];
   },
   today() {
     const [d, t] = clock(), day = db.day(d), m = me(), b = withPapers(briefFor(db, m?.staff_id, d), m), lens = ui.lens ?? '', whole = lens === 'all', is = x => !lens ? x.mine : whole || !x.levels || x.levels.split(';').some(l => lens.includes(l)), done = new Set(ticks.get()), lead = ['office', 'leader'].includes(m?.type), own = m && m.type !== 'office' && db.hasLessons(m.staff_id), c = m && db.formClass(m.staff_id), todo = b.todo.filter(is), row = (k, i) => `<li><span class="mute">${esc(k)}</span>${said(i)}</li>`;
@@ -506,6 +514,7 @@ function render(move) {
   if (ex) { const x = main.querySelector(ex); x?.focus({ preventScroll: true }); if (caret !== null) x?.setSelectionRange(caret, caret); if (!C.routed) scrollTo(0, y); }
   if (page !== 'find') { if (move) box.value = ''; } else if (document.activeElement !== box) box.value = id;
   if (move && document.activeElement !== box) { if (!C.routed) scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  if (page === 'play' && !shut) reel.start(ui.play.at);
 }
 /* Nobody is typing or choosing, so the page may be drawn again */
 const idle = () => !['edit', 'admins', 'play'].includes(route()[0]) && !document.activeElement?.closest?.('.strip-box,.pick-row,.pick,.key,.ex input,.ex select,.ex textarea,.lv input,.lv select,.lv textarea') && !$('dialog.box').open && !lists.busy();
@@ -521,7 +530,7 @@ const act = {
     else if ('filter' in e.target.dataset) { ui.q = e.target.value; render(); }
   },
   submit(e) {
-    e.preventDefault(); if ('askCard' in e.target.dataset) { const q = e.target.elements.q.value.trim(); ui.play.q = q; ui.play.still = true; render(); return main.querySelector('[data-ask-card] input')?.focus({ preventScroll: true }); } if ('key' in e.target.dataset) return connect(e.target.elements.key.value.trim());
+    e.preventDefault(); if ('askCard' in e.target.dataset) { const q = e.target.elements.q.value.trim(); ui.play.q = q; return again()?.querySelector('[data-ask-card] input')?.focus({ preventScroll: true }); } if ('key' in e.target.dataset) return connect(e.target.elements.key.value.trim());
     if ('edit' in e.target.dataset || e.target.dataset.roleOn) return void edit.submit(e.target, hand(), e.submitter); if (e.target.dataset.lvForm) return void daily.submit(e.target, hall(), route()[0]);
     if ('whoami' in e.target.dataset) { const only = main.querySelectorAll('.whoami [data-iam]'); if (only.length === 1) choose(db.staff.get(only[0].dataset.iam)); return; }
     const go1 = main.querySelector('.reply>.ai [data-ask-ai]'); if (route()[0] === 'find' && go1) { box.blur(); return sendAsk(); }
@@ -554,14 +563,18 @@ const act = {
     else { ahead.put(null); keep.set('real', !live()); ui.day = null; render(); $('[data-real]').focus(); }
   },
   /* One tap in the walk through of the brief. Only a new card slides in: what changes on the same card stays still */
-  play(does) {
-    const s = ui.play, [, span, on] = route(), [x, cards] = playing(span, on), [what, i] = does.split('.'), at = s.n, c = cards[s.n]; s.back = what === 'back'; s.last = '';
-    if (what === 'next') s.n = Math.min(at + 1, cards.length - 1); else if (what === 'back') s.n = Math.max(0, at - 1); else if (what === 'again') ui.play = { n: 0, said: {}, seen: new Set() };
+  play(does, auto) {
+    if (does === 'hold') { ui.play.run = !ui.play.run; return reel.hold(ui.play.run); }
+    const s = ui.play, on_ = document.activeElement, inside = main.querySelector('.play-card')?.contains(on_), [, span, on] = route(), [x, cards] = playing(span, on), [what, i] = does.split('.'), at = s.n, c = cards[s.n]; s.back = what === 'back'; s.last = '';
+    if (what === 'next') s.n = Math.min(at + 1, cards.length - 1); else if (what === 'back') s.n = Math.max(0, at - 1); else if (what === 'again') ui.play = { n: 0, said: {}, seen: new Set(), run: s.run };
     else if (what === 'day') s.day = +i; else if (what === 'ask') s.q = x.asks[+i]; else if (what === 'panel') s.panel = (s.panel ?? 1) + 1; else if (what === 'pick') s.said[c.q.key] = c.q.options[+i];
     else if (what === 'done') { s.seen.add(c.t.key); tickIt(c.t.key, true); s.last = c.t.key; } else if (what === 'undo') { s.seen.add(c.t.key); tickIt(c.t.key, false); }
-    s.still = s.n === at && what !== 'again'; render(); const el = main.querySelector('.play-card'), to_ = s.still ? el.querySelector(['day', 'ask'].includes(what) ? `[data-play="${does}"]` : '.act-row .main-btn') ?? el.querySelector('[data-play]') : el.querySelector('h1'); if (!s.still) to_?.setAttribute('tabindex', '-1'); to_?.focus({ preventScroll: true }); if (what === 'ask') el.querySelector('.said-back')?.scrollIntoView({ block: 'nearest' }); if (!s.still && !C.routed) scrollTo(0, 0);
+    s.still = s.n === at && what !== 'again'; const el = reel.show(...turn(), s.still); if (!el) return render();
+    /* By itself the film never takes the place of the keyboard, unless it stood on the card that left */
+    if (auto) $('.say').textContent = el.querySelector(s.still ? '.fresh h2,.comic .new' : 'h1')?.textContent ?? ''; if (auto && !inside) return;
+    const same = auto ? on_.dataset.play : ['day', 'ask'].includes(what) && does, to_ = s.still ? (same && el.querySelector(`[data-play="${same}"]:not(:disabled)`)) || el.querySelector('.act-row .main-btn') || el.querySelector('[data-play]') : el.querySelector('h1'); if (!s.still) to_?.setAttribute('tabindex', '-1'); to_?.focus({ preventScroll: true });
   },
-  keydown(e) { if (route()[0] !== 'play' || !main.contains(e.target) || e.target.matches('input') || e.altKey || e.metaKey || e.ctrlKey) return; const to_ = { ArrowRight: 'next', ArrowLeft: 'back' }[e.key]; if (to_) { e.preventDefault(); act.play(to_); } },
+  keydown(e) { if (route()[0] !== 'play' || !main.contains(e.target) || e.target.matches('input') || e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === ' ' && !e.target.closest('button,a,summary')) { e.preventDefault(); return act.play('hold'); } const to_ = { ArrowRight: 'next', ArrowLeft: 'back' }[e.key]; if (to_) { e.preventDefault(); act.play(to_); } },
   touchstart(e) { swipe = route()[0] === 'play' && e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; },
   touchend(e) { if (!swipe) return; const t = e.changedTouches[0], x = t.clientX - swipe[0], y = t.clientY - swipe[1]; swipe = null; if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) act.play(x < 0 ? 'next' : 'back'); },
   dragover(e) { if (e.target.closest('.drop')) e.preventDefault(); },
@@ -605,12 +618,12 @@ export function mount(el, opts) {
   el.classList.add('aos'); el.classList.toggle('within', !!C.routed);
   el.innerHTML = `<header class="bar"><a class="skip" href="#" data-skip>Skip to content</a>${C.brand ?? ''}<nav class="parts" aria-label="Main"></nav><form role="search"><label class="vh" for="aos-q">Find a person or class, or ask a question</label><input id="aos-q" type="search" placeholder="Search, or ask a question" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></form><a class="gear" href="${to('settings')}">${ICON.settings}<span>Settings</span></a></header><div class="alarm" role="status"></div><div class="rehearsal" role="status"></div><div class="strip-box"></div><div class="main" tabindex="-1"><p class="wait">Opening</p></div><div class="say vh" role="status"></div><dialog class="box"></dialog><div class="toast" role="status"></div>`;
   main = $('.main'); box = $('#aos-q');
-  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop', 'keydown', 'touchstart', 'touchend'], seen = () => { if (!document.hidden) look(); }; let n = 0; const tick = setInterval(() => { if (!db) return; n++; if (n % 4 === 0 && live() && idle()) render(); if (n % 4 === 0 || $('.alarm').innerHTML) look(); }, 15e3); // every minute, and four times as often while a headcount is on
+  const on = ['input', 'submit', 'click', 'change', 'dragover', 'drop', 'keydown', 'touchstart', 'touchend'], seen = () => { if (!document.hidden) look(); }; let wide = innerWidth; const turned = () => { if (innerWidth !== wide) { wide = innerWidth; reel.size(); } }; let n = 0; const tick = setInterval(() => { if (!db) return; n++; if (n % 4 === 0 && live() && idle()) render(); if (n % 4 === 0 || $('.alarm').innerHTML) look(); }, 15e3); // every minute, and four times as often while a headcount is on
   const begin = move => {
     start();
-    on.forEach(k => el.addEventListener(k, act[k], k.startsWith('touch') ? { passive: true } : undefined)); if (!C.routed) addEventListener('hashchange', act.hashchange); addEventListener('online', seen); document.addEventListener('visibilitychange', seen); render(move);
+    on.forEach(k => el.addEventListener(k, act[k], k.startsWith('touch') ? { passive: true } : undefined)); if (!C.routed) addEventListener('hashchange', act.hashchange); addEventListener('online', seen); addEventListener('resize', turned); document.addEventListener('visibilitychange', seen); render(move);
   };
   const had = ready.get(C.source); db = had;
   if (had) begin(true); else fetchAll().then(made => { ready.set(C.source, made); if (here) { db = made; begin(); } }).catch(e => { if (here) main.innerHTML = `<h1>The data did not open</h1><p class="sub">${esc(e.say ?? 'Check the connection, then load the page again.')}</p>${e.detail ? `<p class="mute">${esc(e.detail)}</p>` : ''}`; console.error(e); });
-  return () => { here = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); removeEventListener('online', seen); document.removeEventListener('visibilitychange', seen); };
+  return () => { here = false; clearInterval(tick); on.forEach(k => el.removeEventListener(k, act[k])); removeEventListener('hashchange', act.hashchange); removeEventListener('online', seen); removeEventListener('resize', turned); document.removeEventListener('visibilitychange', seen); };
 }

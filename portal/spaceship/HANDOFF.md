@@ -20,7 +20,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 
 **What each part does**
 
-- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Play turns the same brief into a short walk through, with a honeycomb that fills as things are done, a quick check and the comic. Four tiles lead to the other parts.
+- **Home.** A greeting with the person's roles. The lesson now and the next one. Your Brief: what this person must do today or this week, in at most four short lines, from the timetable, their tasks, the calendar and the staff brief. Play turns the same brief into a short film that runs by itself and can be paused, with a honeycomb that fills as things are done, a quick check and the comic. Four tiles lead to the other parts.
 - **My Day.** Five school days of lessons, the form class, what is coming up, and the person's roles.
 - **People.** Find any student or teacher, and see where they should be now. See which teachers of a department are free, and when a few colleagues are all free. See teams: committees, CCA, emergency teams, school events and exchange programmes, with who leads each. See the Org Chart: who reports to whom.
 - **Calendar and events.** Every school date for staff, with its details, and a mark on those that parents see too. Department dates. One date can be added or changed on its own page. For a learning journey, competition or camp: who goes, which lessons are missed, which teachers to tell, which lessons need relief, and what is still to be done.

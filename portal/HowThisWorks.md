@@ -23,7 +23,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 
 | You ask | App answers |
 | --- | --- |
-| What must I do today? | Home shows your lessons and a short list. Tap Play to go through it card by card |
+| What must I do today? | Home shows your lessons and a short list. Tap Play and it runs like a short film. Pause any time |
 | What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
 | Who is free now? | People shows the names |
@@ -71,7 +71,8 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 | Calendar had only the dates for parents. Staff meetings and other staff dates were missing | App now reads the full school calendar. Staff see all of it. Parents see only what is on their own site |
 | Could a staff date reach parents by mistake? | No. This app sends nothing to the parents' site. A test checks both lists each time |
 | Timetable swap days showed the wrong lessons | The date says which day it follows. The app shows those lessons |
-| A brief is easy to skip | Play it. Each thing done fills a cell of the honeycomb. The comic comes last. Nobody keeps a score |
+| The screen jumped at every tap in the brief | The brief now has one fixed size. Only the card inside changes |
+| A brief is easy to skip | Play it. It runs by itself, and waits at a question. Each thing done fills a cell of the honeycomb. The comic comes last. Nobody keeps a score |
 | A student left early, but nobody is sure | The headcount asks: Did Leave, or Missing? The answer is kept in the log |
 | In a lockdown, classes are not together | Each teacher reports the room, not the class |
 | Teams cannot practise an emergency at a table | TTX: one step at a time, each team writes, then all see. One page at the end |
