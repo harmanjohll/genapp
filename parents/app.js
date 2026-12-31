@@ -184,8 +184,8 @@ function mast(t) {
   const td = `${DAY[today.getDay()]} ${today.getDate()} ${MONTH[today.getMonth()]}`;
   let status;
   if (w.kind === 'in') status = isNow ? `Today is ${td}. Term ${t.id}, Week ${w.wk} of ${w.total}, ${`an <b class="wkp">${parity(w.wk)} week</b>`}.${today.getDay() % 6 === 0 && w.wk < w.total ? ` Next week is ${parity(w.wk + 1)}.` : ''}` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
-  else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}.`;
-  else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}.`;
+  else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}: Week 1, an <b class="wkp">odd week</b>.`;
+  else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}: Week 1, an <b class="wkp">odd week</b>.`;
   else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term stays here to look back on.`;
   const span = x => { const a = D(x.start), b = D(x.end); return `${MON[a.getMonth()]} to ${MON[b.getMonth()]}`; };
   return `<section class="mast"><div class="wrap mast-in">
