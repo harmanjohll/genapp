@@ -67,6 +67,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.39 | 31 December 2026 | How character is taught gives the Head, Heart and Hand model in the school's own words, and a search for it finds the page. |
 | 1.38 | 31 December 2026 | Before the year starts and during each school holiday, the home page says that the coming term opens with Week 1, an odd week. |
 | 1.37 | 31 December 2026 | In 2027 Term 1 Assembly, the plant that grows on slide 12 is crocheted, from its roots to the sunflower and the bee. The Calendar and a new answer link to MOE's own page of school terms and holidays, and a new answer says what Learn to Live and Learn to Learn are. Road safety links to the Traffic Police tips for cyclists. |
 | 1.36 | 31 December 2026 | The Term 1 sessions for Sec 3 and Sec 4/5 are Parent Engagement Sessions, as for Sec 1 and Sec 2, as decided by the Principal. Parent Teacher Meetings are the ones at the end of each semester. The calendar files carry the new name. |

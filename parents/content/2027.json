@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.38",
+  "build": "1.39",
   "updated": "2026-12-31",
   "theme": [
    "Deepening Connections",
@@ -2094,7 +2094,7 @@
    "short": "4/5 years at Beatty",
    "for": "child",
    "note": "What each year is for: the theme, the service project, the career guidance and the NEXUS module, level by level.",
-   "keys": "cce via values in action ecg education career guidance level theme journey sec 1 2 3 4 5 course discovery work attachment eae",
+   "keys": "cce head heart hand model character via values in action ecg education career guidance level theme journey sec 1 2 3 4 5 course discovery work attachment eae",
    "body": [
     "A Beattyian's years with us are designed as one journey. Each level has a theme, and the programmes of that year serve it. Knowing the theme of your child's year gives you a way into the conversation at home.",
     "# Secondary 1: Understanding self | people",
@@ -2119,8 +2119,10 @@
     "2. Education and Career Guidance | Planning and deciding on post secondary education: ECG Day, talks and workshops on Early Admissions, polytechnic open house visits and interviewing skills.",
     "3. NEXUS@BTY | The NEXUS@BTY Conference, in the first week of January, where students present the work they began in Secondary 3.",
     "# How character is taught | heart",
-    "Character and Citizenship Education has curriculum time every Wednesday and on some Thursdays, one hour a lesson. Our model is Head, Heart and Hand: we teach the values, engage the will to do right, and give our students the chance to practise.",
-    "~ Head: know > Heart: care > Hand: act",
+    "Character and Citizenship Education has curriculum time every Wednesday and on some Thursdays, one hour a lesson. We follow the Head, Heart and Hand model.",
+    "1. Head | Actively impart the school's core values and social emotional competencies.",
+    "2. Heart | Engage students' emotions in wanting to do the right thing.",
+    "3. Hand | Provide opportunities for them to practise the acquired skills and values.",
     "# Ask your child | ask",
     "* What is your level's theme this year, and where have you seen it in school?",
     "* Who did your class serve, and what did you learn from them?",
