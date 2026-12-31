@@ -924,3 +924,14 @@ main .body .btn,.gbody .btn,.gsec .btn{white-space:normal;text-align:left;line-h
 .howvid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 /* 1.38: the term names stay on one line on the smallest phones */
 @media(max-width:350px){.termpick b{font-size:15px;white-space:nowrap}}
+
+/* 1.40: a set of different things carries icons, each drawn once as it is reached; steps keep their numbers */
+.gicons{list-style:none;margin:12px 0 6px;padding:0;display:grid;gap:14px}
+.gicons li{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start}
+.gicons i{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.gicons svg{width:25px;height:25px;fill:none;stroke:var(--nt);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gicons span{align-self:center;color:var(--mute);line-height:1.5}.gicons b{display:block;color:var(--nt)}.gicons span:not(:has(b)){color:inherit}
+.gicons.in path{stroke-dasharray:1;animation:icdraw 1.1s var(--ease) both;animation-delay:calc(var(--i,0)*160ms + 120ms)}
+@keyframes icdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.still .gicons path{animation:none!important;stroke-dasharray:none}@media print{.gicons path{animation:none!important;stroke-dasharray:none}}
+.gnum{margin-bottom:10px}

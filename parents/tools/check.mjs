@@ -33,7 +33,9 @@ const kinds = ['video', 'image', 'html', 'pdf', 'link', 'app'], fors = ['child',
 C.library.forEach((x, i) => { ok(x.title && kinds.includes(x.kind) && fors.includes(x.for), `library ${i}: title, kind or for`); ok(/^https:\/\//.test(x.src) || /^(?![a-z][a-z0-9+.-]*:)(?!\/\/)[^<>"\s]+$/i.test(x.src), `library ${i}: address`); });
 const guides = C.guides || [], gids = guides.map(g => g.id);
 ok(new Set(gids).size === gids.length, 'guide ids repeat');
+const ICONS = readFileSync(new URL('../widgets.js', import.meta.url), 'utf8');
 guides.forEach((g, i) => {
+  (g.body || []).forEach(l => { const m = l.match(/^\+ ([a-z]+) \| \S/); ok(l[0] !== '+' || (m && new RegExp(`\\n    ${m[1]}: '`).test(ICONS)), `guide ${g.id}: no such icon, ${l.slice(0, 40)}`); });
   ok(/^[a-z0-9]+$/.test(g.id || '') && g.title && fors.includes(g.for), `guide ${i}: id, title or for`); ok(Array.isArray(g.body) && g.body.some(l => l[0] === '#'), `guide ${g.id}: needs a body with a heading`);
   (g.body || []).forEach(l => { const m = l.match(/^\[[^\]]+\]\(([^)]+)\)$/); if (!m) return; const a = m[1];
     ok(/^https:\/\//.test(a) || C.library.some(x => x.src === a) || (a.startsWith('#guide/') ? gids.includes(a.slice(7)) : /^#(term|year|heart|library|find|voices|letters|howto)$/.test(a)), `guide ${g.id}: button goes nowhere, ${a}`); });

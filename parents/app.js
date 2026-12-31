@@ -519,6 +519,7 @@ function openLib(x) {
 
 /* ---------- guides: evergreen pages, written as plain lines, drawn for a phone ----------
    A guide's body is a list of lines:  # Heading   |   1. Step | detail   |   Name | G1 G2 G3 | note
+   + icon | Name | detail, for a set of different things; steps keep their numbers, as their order matters
    * point   |   > a note that stands out   |   ~ First > Then > Last   |   [Label](address)   |   anything else is a paragraph. */
 const guideCard = g => row('a', `href="#guide/${g.id}"`, g.ico || 'book', esc(g.title), esc(g.note || ''), (g.lv && g.lv.length ? lvLabel(g.lv) : '') + (hasFilm(g) ? PLAY : ''));
 const hasFilm = g => /^film:/.test(g.art || '') || (g.body || []).some(l => /^\{(film:|howto:|habits\})/.test(l));
@@ -539,6 +540,7 @@ function guideLines(lines) {
     if (/^=\s/.test(l)) out += `<div class="gstats" data-study>${take(/^=\s/).map((x, n) => { const [v, lab, ring] = x.slice(2).split(' | '); return `<div class="gstat${/\d[ap]m$/.test(v) ? ' time' : v.length > 6 ? ' long' : ''}" style="--i:${n}">${ring ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" style="--p:${+ring || 0}"/></svg>` : ''}<b data-count="${esc(v)}">${esc(v)}</b><span>${esc(lab || '')}</span></div>`; }).join('')}</div>`;
     else if (/^\{[a-z]+(:[a-z0-9]+)?\}$/.test(l)) { i++; const [n, k] = l.slice(1, -1).split(':'); out += window.WG ? WG.html(n, k) : ''; }
     else if (/^\d+\.\s/.test(l)) out += `<ol class="gsteps" data-study>${take(/^\d+\.\s/).map((x, n) => { const [a, b] = x.replace(/^\d+\.\s*/, '').split(' | '); return `<li style="--i:${n}"><b>${esc(a)}</b>${b ? `<span>${esc(b)}</span>` : ''}</li>`; }).join('')}</ol>`;
+    else if (/^\+\s/.test(l)) out += `<ul class="gicons" data-study>${take(/^\+\s/).map((x, n) => { const [ic, a, b] = x.slice(2).split(' | '); return `<li style="--i:${n}"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path pathLength="1" d="${window.WG ? WG.path(ic) : ''}"/></svg></i><span>${b ? `<b>${esc(a)}</b>${esc(b)}` : esc(a)}</span></li>`; }).join('')}</ul>`;
     else if (/^\*\s/.test(l)) out += `<ul class="gpoints">${take(/^\*\s/).map(x => `<li>${esc(x.slice(2))}</li>`).join('')}</ul>`;
     else if (/^~\s/.test(l)) { i++; out += `<div class="gflow" data-study>${l.slice(2).split(' > ').map((x, n) => `<span style="--i:${n}">${esc(x.trim())}</span>`).join('<i aria-hidden="true"></i>')}</div>`; }
     else if (/^>\s/.test(l)) { i++; out += `<p class="gnote">${esc(l.slice(2))}</p>`; }
