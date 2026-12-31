@@ -24,7 +24,7 @@ Our document asked for a 403 when a teacher of another school reads. That was to
 ## C. The tests that are still open
 Use the test space and the made up people of version 5: `test.head`, `test.teacher` and `test.office`.
 
-**For the week of 11 January.** Get `<BASE>/tools/date.mjs` (SHA-256 `<S1>`) into `/workspace/move`. It makes one program believe that it is another day. It changes no file of the app. Start the Preview's server for this test like this:
+**For the week of 11 January.** Get `https://raw.githubusercontent.com/harmanjohll/genapp/62cc544f615f70693a849023c15cd789d0fa17fe/portal/tools/date.mjs` (SHA-256 `8dcd314a239f05ba272c0a60fa9aa7449f8907f899aba1fff7cc8714f8e50f01`) into `/workspace/move`. It makes one program believe that it is another day. It changes no file of the app. Start the Preview's server for this test like this:
 
 ```bash
 PRETEND=2027-01-12T10:05:00+08:00 NODE_OPTIONS="--import=/workspace/move/date.mjs" npm run dev
