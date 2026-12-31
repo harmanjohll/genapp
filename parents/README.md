@@ -67,6 +67,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.36 | 31 December 2026 | The Term 1 sessions for Sec 3 and Sec 4/5 are Parent Engagement Sessions, as for Sec 1 and Sec 2, as decided by the Principal. Parent Teacher Meetings are the ones at the end of each semester. The calendar files carry the new name. |
 | 1.35 | 31 December 2026 | The slides are now 2027 Term 1 Assembly, with the Principal's edits, and open as a page of their own on phones, with Back and Next buttons. Their lettering no longer grows on iPhones. Odd and even weeks show on the home page, above each week of the Calendar, and in search. Programmes and Events are one kind of date. The silent recording has our own play button and no sound button. Cycling, car decal, reports, blended learning and canteen prices follow the Term 1 parent guide |
 | 1.34 | 29 December 2026 | Unity Camp and Parade moves to Friday 2 and Saturday 3 April, from 16 and 17 April, as decided by the Principal. It is still marked to be confirmed. The calendar files carry the new days. |
 | 1.33 | 29 December 2026 | The first week, from the school's revised programme: Sec 1 is dismissed at 3.00pm on Tuesday 5 January, and Sec 2 goes on a Learning Journey to Punggol Eco Town on Wednesday 6 January, with dismissal at 12.35pm. |
