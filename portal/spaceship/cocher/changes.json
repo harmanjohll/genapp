@@ -553,21 +553,6 @@
  },
  {
   "step": 3,
-  "file": "btyrelief/relief.html",
-  "what": "safety: the note in a relief link is text only",
-  "edits": [
-   {
-    "find": "const instrObj = JSON.parse(decodeURIComponent(pInstr));",
-    "put": "const instrObj = Object.fromEntries(Object.entries(JSON.parse(decodeURIComponent(pInstr))).map(([p, t]) => [parseInt(p, 10) || 0, String(t).replace(/[<>&\"\\\\`]/g, ' ').replace(/'/g, '\\u2019')]));"
-   },
-   {
-    "find": "materialLink = pMat ? decodeURIComponent(pMat) : \"\";",
-    "put": "materialLink = /^https?:\\/\\//i.test(decodeURIComponent(pMat || '')) ? decodeURIComponent(pMat).replace(/[\"'<>\\s]/g, '') : \"\";"
-   }
-  ]
- },
- {
-  "step": 3,
   "file": "js/utils/markdown.js",
   "what": "safety: formulas, choices and drawings from the AI or a shared file",
   "edits": [

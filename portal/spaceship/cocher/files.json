@@ -3,6 +3,8 @@
  {"file":"admin_one_stop_day.js","put":"public/cocher3/js/utils/admin_one_stop_day.js","sha256":"63766b91d6a3f183b9dae1244dbde02e032781420bc7f01330aa9f0039a68881"},
  {"file":"hide_names.js","put":"public/cocher3/js/utils/hide_names.js","sha256":"dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38"},
  {"file":"admin_day.js","put":"public/cocher3/js/v3/admin_day.js","sha256":"f2c75000eeecc9706ceb2013073be445c2427b4ebec3775ca8c915b375564ad6"},
+ {"file":"moved.html","put":"public/cocher3/btyrelief/relief.html","sha256":"164c7e9c3ac3cb04e84a948eb93a687c2b6199e5db87dc52c49597cf5c6cde59"},
+ {"file":"moved.html","put":"public/cocher3/btyrelief/orgstruc.html","sha256":"164c7e9c3ac3cb04e84a948eb93a687c2b6199e5db87dc52c49597cf5c6cde59"},
  {"file":"server/desk.ts","put":"src/server/desk.ts","sha256":"653627db5a30be54a91a49458bf25017b48dda86e1e8a2387c106947aba422d4","once":true},
  {"file":"server/desk-store.ts","put":"src/server/desk-store.ts","sha256":"cfd4d101b3dd8f25e8260228ba510b8068b037f9c25f59ed73bd8fbb6b042e4e","once":true},
  {"file":"server/desk-db.ts","put":"src/server/desk-db.ts","sha256":"650380f411c0ca6fdcb78f0dde153fcd861ac923fdb702c515fa11e3bf64f872","once":true},
