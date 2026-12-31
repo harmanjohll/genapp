@@ -27,7 +27,7 @@ const seed = {
   links: forEveryone(links),
 }
 
-const AI_MODEL = 'claude-haiku-4-5-20251001-v1:rsn'
+const AI_MODEL = 'FILL IN: the smallest model that src/server/cocher/ai.service.ts uses'
 const AI_MAX_TOKENS = 400
 const AI_TIMEOUT_MS = 15_000
 

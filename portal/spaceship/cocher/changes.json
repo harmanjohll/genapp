@@ -804,5 +804,24 @@
     "put": "const data = defuse(JSON.parse(jsonStr));\n      if (!data || typeof data !== 'object') return false;"
    }
   ]
+ },
+ {
+  "step": 3,
+  "file": "js/router.js",
+  "what": "usage tracking is told the page, never the person it is about",
+  "edits": [
+   {
+    "find": "      trackEvent('navigation', 'page_view', full);\n      currentCleanup = safeRender(handler, container, params);",
+    "put": "      trackEvent('navigation', 'page_view', told(full));\n      currentCleanup = safeRender(handler, container, params);"
+   },
+   {
+    "find": "trackEvent('error', 'view_crash', currentRoute,",
+    "put": "trackEvent('error', 'view_crash', told(currentRoute),"
+   },
+   {
+    "find": "import { trackEvent } from './utils/analytics.js';",
+    "put": "import { trackEvent } from './utils/analytics.js';\n\n/* What usage tracking is told. A page of Admin One-Stop can be about one person, so only its first word is told. */\nconst told = r => String(r ?? '').startsWith('/admin/') ? r.split('/').slice(0, 3).join('/') : r;"
+   }
+  ]
  }
 ]

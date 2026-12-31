@@ -1,0 +1,15 @@
+[
+ {"file":"admin_one_stop.js","put":"public/cocher3/js/utils/admin_one_stop.js","sha256":"487be9628ed2121d6b47827aef261a1ba2e9f31403a08a8ed44f87b984ff03f7"},
+ {"file":"admin_one_stop_day.js","put":"public/cocher3/js/utils/admin_one_stop_day.js","sha256":"63766b91d6a3f183b9dae1244dbde02e032781420bc7f01330aa9f0039a68881"},
+ {"file":"hide_names.js","put":"public/cocher3/js/utils/hide_names.js","sha256":"dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38"},
+ {"file":"admin_day.js","put":"public/cocher3/js/v3/admin_day.js","sha256":"f2c75000eeecc9706ceb2013073be445c2427b4ebec3775ca8c915b375564ad6"},
+ {"file":"server/desk.ts","put":"src/server/desk.ts","sha256":"653627db5a30be54a91a49458bf25017b48dda86e1e8a2387c106947aba422d4","once":true},
+ {"file":"server/desk-store.ts","put":"src/server/desk-store.ts","sha256":"cfd4d101b3dd8f25e8260228ba510b8068b037f9c25f59ed73bd8fbb6b042e4e","once":true},
+ {"file":"server/desk-db.ts","put":"src/server/desk-db.ts","sha256":"650380f411c0ca6fdcb78f0dde153fcd861ac923fdb702c515fa11e3bf64f872","once":true},
+ {"file":"server/desk-holds.ts","put":"src/server/desk-holds.ts","sha256":"58182ef304e5f6687a32fd7b05f4c06bc5cdaa06fce2c9afb87f67337fbb3d1c","once":true},
+ {"file":"server/desk-request.ts","put":"src/server/desk-request.ts","sha256":"97591768b6b52eaf225e0a3af8150fd52b8248d2183ec7188782637a4ea9714c","once":true},
+ {"file":"server/desk-owners.ts","put":"src/server/desk-owners.ts","sha256":"75537e0ea3f0195089c732b06fd7a739e2f52c4da31bb0306bdcb1ec00ee7b74","once":true},
+ {"file":"server/desk-store.test.ts","put":"src/server/__tests__/desk-store.test.ts","sha256":"5a53b6bf1e727a2591f1d743365eaeaff34ecd163e9f0bbe8e36e4ff4d9b1256","once":true},
+ {"file":"server/DeskRecord.ts","put":"src/models/DeskRecord.ts","sha256":"4357ff41dc971153f51d19c9c520c7bece7eda2b129b30ae17a0a4a107ca16ea","once":true},
+ {"file":"server/api-desk.ts","put":"src/routes/api/desk.ts","sha256":"504c33ad4297f196cb21a92889499d4e499b53da869ffe88270d255a418bfb5d","once":true}
+]

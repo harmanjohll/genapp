@@ -353,6 +353,7 @@ if (isSample) {
   say(!mail.length, 'The made up data holds no real email address', mail);
 }
 if (away.length) console.log('Not there yet: ' + away.map(t => t + (S[t].later ? ' (expected later)' : S[t].source === 'app' ? ' (written by the app)' : '')).join(', '));
+{ const { own } = await import('./oneapp.mjs'), kept = JSON.parse(fs.readFileSync(path.join(here, '../spaceship/cocher/files.json'), 'utf8')); say(JSON.stringify(kept) === JSON.stringify(own()), 'Move: our own files for CoCher are listed as they are. If not, run node portal/tools/oneapp.mjs'); }
 { const { list } = await import('./oneapp.mjs'), was = new Map(JSON.parse(fs.readFileSync(path.join(here, '../spaceship/cocher/adminone.json'), 'utf8')).map(x => [x.file, x.sha256])), all = list(), old = all.filter(x => was.get(x.file) !== x.sha256).map(x => x.file); say(was.size === all.length && !old.length, 'Move: the list of files for CoCher is up to date. If not, run node portal/tools/oneapp.mjs', old); }
 console.log(failed ? `${failed} FAILED` : 'All checks PASS');
 process.exit(failed ? 1 : 0);
