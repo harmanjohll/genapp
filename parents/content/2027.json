@@ -1,7 +1,7 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.41",
+  "build": "1.42",
   "updated": "2026-12-31",
   "theme": [
    "Deepening Connections",
@@ -1623,9 +1623,19 @@
    "id": "claim",
    "q": "Make an insurance claim after an accident",
    "where": "MOE Group Personal Accident insurance",
-   "a": "The insurance covers accidents during school hours, school related activities, and travel directly to and from school, subject to claim limits. Seeking treatment at public healthcare institutions is strongly recommended. Annex B of the Term 1 letter on Parents Gateway has the coverage details and the online claim procedure.",
-   "keys": "insurance accident claim gpa injury hospital",
-   "g": "Money and insurance"
+   "a": "The insurance covers accidents in school, at school activities, and on the way between home and either, up to the claim limits.",
+   "keys": "insurance accident claim gpa injury hospital income receipts doctor clinic hurt fall annex b fact sheet",
+   "g": "Money and insurance",
+   "steps": [
+    "Clinic | See a doctor | See a doctor within 30 days. We strongly recommend a polyclinic or a public hospital.",
+    "Clinic | Pay, and keep the receipts | Pay first, and keep every tax invoice and receipt.",
+    "School | Tell the school | Tell the school. We submit an incident report for every claim.",
+    "Claims website | Claim online | Claim online as soon as possible, within 365 days of the accident. Upload the receipts."
+   ],
+   "done": "A confirmation comes by email. For later bills, submit a follow up claim.",
+   "url": "https://studentgpa.incomegroupins.com.sg",
+   "label": "Open the claims website",
+   "guide": "insurance"
   },
   {
    "id": "aa",
@@ -1856,6 +1866,15 @@
    "for": "child",
    "note": "Our planning tool for subjects and the roads they open. Try it with your child. It is private: nothing is sent to the school.",
    "label": "Planning tool"
+  },
+  {
+   "title": "Student insurance fact sheet, 2027",
+   "kind": "pdf",
+   "src": "media/2027/insurance-fact-sheet.pdf",
+   "for": "school",
+   "note": "The full cover, limits and conditions of the MOE Group Personal Accident insurance.",
+   "label": "Fact sheet",
+   "within": "insurance"
   }
  ],
  "guides": [
@@ -2287,6 +2306,55 @@
    ],
    "art": "care",
    "ico": "heart"
+  },
+  {
+   "id": "insurance",
+   "title": "Student insurance: what is covered, and how to claim",
+   "short": "Student insurance",
+   "for": "school",
+   "note": "MOE's accident insurance for students in 2027: how to claim, when your child is covered, and the limits.",
+   "keys": "insurance gpa group personal accident income claim injury hospital clinic dental physiotherapy tcm receipts annex b fact sheet limits",
+   "body": [
+    "The MOE Group Personal Accident insurance covers our students for injuries caused by accidents. You pay the clinic or hospital first, then claim the money back, up to the limits.",
+    "# How to claim | pen",
+    "{howto:claim}",
+    "[Open the claims website](https://studentgpa.incomegroupins.com.sg)",
+    "# What to have ready | news",
+    "+ coin | Tax invoices and receipts | For every visit.",
+    "+ heart | Discharge summary, day surgery form or doctor's report | For a hospital stay or day surgery.",
+    "+ shield | Police report | If there is one.",
+    "+ mail | Settlement letter | If another insurer or your employer has paid part of the bills.",
+    "> We submit the school's incident report. The insurer may ask for other documents.",
+    "# When your child is covered | shield",
+    "+ school | In school | Anywhere in the school.",
+    "+ ball | At school activities | CCA, sports and trips, at any hour, in Singapore or overseas.",
+    "+ tablet | During Home Based Learning | It counts as a school activity.",
+    "+ pin | On the way | Between home and school, or home and the school activity.",
+    "> For an accident overseas, your child must also see a doctor within 7 days of returning to Singapore.",
+    "# What it pays, at most | coin",
+    "= $13,000 | medical expenses in all",
+    "= $2,150 | of it for outpatient care",
+    "= $10,850 | of it for inpatient care",
+    "Traditional Chinese Medicine | Up to $400, within the outpatient limit",
+    "Dental treatment | Up to $4,000, within the medical limit",
+    "Hospital room and board | Up to $120 a day, within the inpatient limit",
+    "Hospital stay allowance | $50 a day, for up to 50 days",
+    "Mobility aids, prostheses and implants | Up to $5,000, with a doctor's prescription or memo",
+    "> Costs above the limits are paid by the family. Private hospitals usually cost more, so we strongly recommend public ones.",
+    "Death and permanent disability, including serious burns, are also covered. The amounts are in the fact sheet.",
+    "# What is not covered | ask",
+    "* An injury that was not caused by an accident.",
+    "* Private physiotherapy. Physiotherapy at a public hospital's specialist clinic is covered.",
+    "* Alternative treatment, such as a chiropractor or podiatrist.",
+    "* Medicine or mobility aids that were not prescribed.",
+    "* Treatment more than 365 days after the accident.",
+    "> A few illnesses are covered as well: food poisoning, heat injuries, and certain infectious diseases caught in school or at a school activity.",
+    "# The full fact sheet | book",
+    "The fact sheet has every limit and condition for 2027. The terms of the policy itself are in the master contract.",
+    "[Read the fact sheet](media/2027/insurance-fact-sheet.pdf)",
+    "For questions about a claim, call Income Insurance on 6788 1777, Monday to Friday, 9.00am to 6.00pm. It is closed on public holidays."
+   ],
+   "ico": "shield"
   },
   {
    "id": "learn",

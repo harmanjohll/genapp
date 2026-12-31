@@ -34,7 +34,8 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 - A quick answer can carry `steps`, one line each, written `Where | Card words | Subtitle` (for example `Parents Gateway | Open Student Absence | ...`), and a `done` line. Those steps become a how to film inside the answer, made from cards and never from drawings of the Parents Gateway, Singpass or MOE screens, which change without notice. `{howto:id}` places the same film in a guide.
 - A page added to the site (slides, an animation) must carry `-webkit-text-size-adjust:100%` in its style, or an iPhone enlarges its lettering and the layout breaks while Android looks fine. It must also have buttons to tap, and a way back to the site: on a phone it opens as its own page. `check.mjs` looks for the first of these. Try it on an iPhone as well as an Android phone before telling parents.
 - Every term opens on Week 1, an odd week, and the weeks alternate. `parity` in `app.js` works it out from `week1` of each term.
-- A quick answer can carry `url` and `label`: a button that opens a form or page.
+- A quick answer can carry `url` and `label`: a button that opens a form or page. `guide` adds a button to the guide with that id. A library item with `within`, the id of a guide, opens from that guide and from Search, and has no tile of its own.
+- The insurance limits and fact sheet are for one year. When MOE issues the next one, replace `insurance-fact-sheet.pdf` in the new year's folder and go through the guide `insurance` line by line.
 - A quick answer can also carry `video`, a real screen recording in `media/films/`. It takes the place of the how to film. The office records the Parents Gateway steps on a phone, trims the clip, and uploads it in the Studio. Our own Calendar subscribe is recorded already (`calendar.mp4`).
 - `node parents/tools/films.mjs` records every film and how to film into `media/films/` as MP4s with posters, through `film.html`, and lists them in `films.json`; the player then offers each as a video to save or to attach to a Parents Gateway post. Run it again after changing a film or a task's steps (`node parents/tools/films.mjs day pg` for just those). It needs Playwright and ffmpeg.
 - After any change to the dates, run `node parents/tools/calendar.mjs`. The check fails if the calendar files are out of date.
@@ -67,6 +68,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.42 | 31 December 2026 | Student insurance: a guide to the cover, the limits and how to claim, with a how to film and the full fact sheet for 2027. The quick answer on claims plays the same film, and no longer points to the Term 1 letter. |
 | 1.41 | 31 December 2026 | Founders' Day, 20 February, taken out of the dates. |
 | 1.40 | 31 December 2026 | Icons in the guides, where a list is a set of different things: Head, Heart and Hand, each year's focus, Values in Action, career guidance, the school day, after school, the Parent Support Group, the conditions of NEXUS and the pillars of learning. Steps keep their numbers, as their order matters. A line that starts with + takes an icon. |
 | 1.39 | 31 December 2026 | The guide to the years at Beatty follows the Year Head Team's roadmap: Grow, Goal, Glow and Go. Values in Action, with this year's project for each level, and Education and Career Guidance have their own sections, as they run through every year. How character is taught gives the Head, Heart and Hand model in the school's own words. |
