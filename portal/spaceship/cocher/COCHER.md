@@ -13,10 +13,10 @@ Version 7 is published. Thank you. This is a small update, for two reasons:
 - Never put a real name, an address, a key or the value of a setting in your reply or in a log.
 
 ## A. Update the files
-One script does it all, or writes nothing. Get `<BASE>/tools/update.mjs`, SHA-256 `<S1>`. Keep it outside the app. Run it from the folder of the app:
+One script does it all, or writes nothing. Get `https://raw.githubusercontent.com/harmanjohll/genapp/1fd46629ae7ae06bb901c56f7401b9fcbbae8392/portal/tools/update.mjs`, SHA-256 `b02bc3d10a2bcc03e15bb5919484fd16812ed2b7b0649348fc068931b63ac725`. Keep it outside the app. Run it from the folder of the app:
 
 ```
-node update.mjs <BASE> <OLD> .
+node update.mjs https://raw.githubusercontent.com/harmanjohll/genapp/1fd46629ae7ae06bb901c56f7401b9fcbbae8392/portal https://raw.githubusercontent.com/harmanjohll/genapp/c373389b9624ee56dd76f0d0e79564a880decd34/portal .
 ```
 
 It only looks. It should say: 12 files to write, 2 new changes in Co-Cher's own files, CACHE and VERSION each go up by one, and "Everything fits". Then run the same line with `--write` at the end, and once more after that. The last run should say "Everything is there already".
