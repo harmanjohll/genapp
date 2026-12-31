@@ -15,7 +15,7 @@ It builds on version 6, which you have done. Thank you for the honest results, a
 - Never put a real name, an address, a key or the value of a setting in your reply or in a log.
 
 ## A. One file, in two places
-Get `<BASE>/spaceship/cocher/moved.html`, SHA-256 `<S1>`. Put it, byte for byte, in place of both:
+Get `https://raw.githubusercontent.com/harmanjohll/genapp/5d33c886400297726193b206c4b56deec70d0edb/portal/spaceship/cocher/moved.html`, SHA-256 `164c7e9c3ac3cb04e84a948eb93a687c2b6199e5db87dc52c49597cf5c6cde59`. Put it, byte for byte, in place of both:
 - `public/cocher3/btyrelief/relief.html`
 - `public/cocher3/btyrelief/orgstruc.html`
 
