@@ -539,5 +539,270 @@
     "put": "<script defer src=\"${new URL('vendor/katex/auto-render.min.js', document.baseURI).href}\""
    }
   ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/live-engine.js",
+  "what": "safety: a live quiz message is text only",
+  "edits": [
+   {
+    "find": "d.textContent = s == null ? '' : s; return d.innerHTML; }",
+    "put": "d.textContent = s == null ? '' : s; return d.innerHTML.replace(/\"/g, '&quot;'); }"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "btyrelief/relief.html",
+  "what": "safety: the note in a relief link is text only",
+  "edits": [
+   {
+    "find": "const instrObj = JSON.parse(decodeURIComponent(pInstr));",
+    "put": "const instrObj = Object.fromEntries(Object.entries(JSON.parse(decodeURIComponent(pInstr))).map(([p, t]) => [parseInt(p, 10) || 0, String(t).replace(/[<>&\"\\\\`]/g, ' ').replace(/'/g, '\\u2019')]));"
+   },
+   {
+    "find": "materialLink = pMat ? decodeURIComponent(pMat) : \"\";",
+    "put": "materialLink = /^https?:\\/\\//i.test(decodeURIComponent(pMat || '')) ? decodeURIComponent(pMat).replace(/[\"'<>\\s]/g, '') : \"\";"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/markdown.js",
+  "what": "safety: formulas, choices and drawings from the AI or a shared file",
+  "edits": [
+   {
+    "find": "katex-display-wrap\">$$${inner}$$</div>",
+    "put": "katex-display-wrap\">$$${escapeHtml(inner)}$$</div>"
+   },
+   {
+    "find": "\\\\[${inner}\\\\]</div>",
+    "put": "\\\\[${escapeHtml(inner)}\\\\]</div>"
+   },
+   {
+    "find": "katex-inline-wrap\">$${inner}$</span>",
+    "put": "katex-inline-wrap\">$${escapeHtml(inner)}$</span>"
+   },
+   {
+    "find": "\\\\(${inner}\\\\)</span>",
+    "put": "\\\\(${escapeHtml(inner)}\\\\)</span>"
+   },
+   {
+    "find": "data-choice=\"${o.replace(",
+    "put": "data-choice=\"${o.replace(/%%(?:BAREURL|MDLINK|LATEX)_\\d+%%/g, '').replace("
+   },
+   {
+    "find": "const verbAttr = verb.replace(",
+    "put": "const verbAttr = verb.replace(/%%(?:BAREURL|MDLINK|LATEX)_\\d+%%/g, '').replace("
+   },
+   {
+    "find": "  return String(svg ?? '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, '')\n    .replace(/<foreignObject[\\s\\S]*?<\\/foreignObject>/gi, '')\n    .replace(/\\son\\w+\\s*=\\s*\"[^\"]*\"/gi, '')\n    .replace(/\\son\\w+\\s*=\\s*'[^']*'/gi, '')\n    .replace(/(xlink:href|href)\\s*=\\s*\"(?!#)[^\"]*\"/gi, '')\n    .replace(/(xlink:href|href)\\s*=\\s*'(?!#)[^']*'/gi, '');",
+    "put": "  const root = new DOMParser().parseFromString(String(svg ?? ''), 'text/html').querySelector('svg');\n  if (!root) return '';\n  root.querySelectorAll('*').forEach(el => {\n    if (el.namespaceURI !== root.namespaceURI || /^(script|foreignobject)$/i.test(el.localName)\n      || (/^(animate.*|set)$/i.test(el.localName) && /href|^\\s*on/i.test(el.getAttribute('attributeName') || ''))\n      || (el.localName === 'style' && /[<&]/.test(el.textContent))) el.remove();\n  });\n  [root, ...root.querySelectorAll('*')].forEach(el => [...el.attributes].forEach(a => {\n    if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !/^\\s*(#|data:image\\/(png|jpe?g|gif|webp);)/i.test(a.value))) el.removeAttribute(a.name);\n  }));\n  return root.outerHTML;"
+   },
+   {
+    "find": "/** Allow http(s), same-site relative paths, and fragments; neutralize the rest. */",
+    "put": "/** What comes from a file or from the store is made safe before it is used: no tag can\n * start, and layout positions are numbers. Left alone: a simulation's own page (\"html\"),\n * which only runs in a sandboxed frame; a drawing (\"svg\"), which sanitizeSvg cleans when it\n * is shown; and plain tags without attributes, such as <br> and <sub>. */\nexport function defuse(v, key = '') {\n  if (typeof v === 'string') {\n    if (key === 'html' || key === 'svg') return v;\n    if (/(id|Id|type|kind)$/.test(key)) v = v.replace(/[\"<>]/g, '');\n    return v.replace(/<(?!\\/?(?:br|b|i|u|em|strong|sub|sup)\\s*\\/?>)(?=[a-z\\/!?])/gi, '< ');\n  }\n  if (Array.isArray(v)) return v.map(x => defuse(x, key === 'html' || key === 'svg' ? '' : key));\n  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/[\"<>]/g, ''),\n    key === 'items' && /^[xyr]$/.test(k) ? Number(x) || 0 : defuse(x, k)]));\n  return v;\n}\n\n/** Allow http(s), same-site relative paths, and fragments; neutralize the rest. */"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/latex.js",
+  "what": "safety: formulas",
+  "edits": [
+   {
+    "find": "data-latex-display=\"${idx}\">$$${inner}$$</div>",
+    "put": "data-latex-display=\"${idx}\">$$${escapeHtml(inner)}$$</div>"
+   },
+   {
+    "find": "\\\\[${inner}\\\\]</div>",
+    "put": "\\\\[${escapeHtml(inner)}\\\\]</div>"
+   },
+   {
+    "find": "data-latex-inline=\"${idx}\">$${inner}$</span>",
+    "put": "data-latex-inline=\"${idx}\">$${escapeHtml(inner)}$</span>"
+   },
+   {
+    "find": "\\\\(${inner}\\\\)</span>",
+    "put": "\\\\(${escapeHtml(inner)}\\\\)</span>"
+   },
+   {
+    "find": "/**\n * Full markdown renderer with LaTeX awareness.",
+    "put": "import { escapeHtml } from './markdown.js';\n\n/**\n * Full markdown renderer with LaTeX awareness."
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/assessment.js",
+  "what": "safety: questions from the AI",
+  "edits": [
+   {
+    "find": "latexBlocks[parseInt(idx)]",
+    "put": "escHtml(latexBlocks[parseInt(idx)])"
+   },
+   {
+    "find": "let rendered = text",
+    "put": "let rendered = escHtml(text)"
+   },
+   {
+    "find": "let rendered2 = text",
+    "put": "let rendered2 = escHtml(text)"
+   },
+   {
+    "find": "const questions = JSON.parse(jsonMatch[0]);",
+    "put": "const questions = defuse(JSON.parse(jsonMatch[0])).map(q => ({ ...q, marks: Number(q.marks) || 0 }));"
+   },
+   {
+    "find": "import { stripExpandMarkers } from",
+    "put": "import { stripExpandMarkers, defuse } from"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/deck.js",
+  "what": "safety: drawings on slides",
+  "edits": [
+   {
+    "find": "<div class=\"deck-svg\">${s.svg}</div>",
+    "put": "<div class=\"deck-svg\">${sanitizeSvg(s.svg)}</div>"
+   },
+   {
+    "find": "import { navigate } from '../router.js';",
+    "put": "import { navigate } from '../router.js';\nimport { sanitizeSvg } from './markdown.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/deck-viewer.js",
+  "what": "safety: only the slide deck itself may send edits",
+  "edits": [
+   {
+    "find": "const d = e?.data || {};",
+    "put": "if (e.source !== frame.contentWindow) return;\n    const d = e?.data || {};"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/share-pack.js",
+  "what": "safety: packs from colleagues",
+  "edits": [
+   {
+    "find": "  const items = data.items;",
+    "put": "  data = defuse(data);\n  const items = data.items;"
+   },
+   {
+    "find": "import { idbGet, idbPut } from './storage.js';",
+    "put": "import { idbGet, idbPut } from './storage.js';\nimport { defuse } from './markdown.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/lessons.js",
+  "what": "safety: lesson files from colleagues",
+  "edits": [
+   {
+    "find": "processImport(JSON.parse(reader.result))",
+    "put": "processImport(defuse(JSON.parse(reader.result)))"
+   },
+   {
+    "find": "import { md as mdFull } from",
+    "put": "import { md as mdFull, defuse } from"
+   },
+   {
+    "find": "function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }",
+    "put": "function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML.replace(/\"/g, '&quot;'); }"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/lesson-planner.js",
+  "what": "safety: pasted lessons",
+  "edits": [
+   {
+    "find": "const data = JSON.parse(jsonStr);",
+    "put": "const data = defuse(JSON.parse(jsonStr));"
+   },
+   {
+    "find": "mountExpansion, stripExpandMarkers } from",
+    "put": "mountExpansion, stripExpandMarkers, defuse } from"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/v3/together.js",
+  "what": "safety: files from colleagues",
+  "edits": [
+   {
+    "find": "const doc = JSON.parse(await f.text());",
+    "put": "const doc = defuse(JSON.parse(await f.text()));"
+   },
+   {
+    "find": "let doc = JSON.parse(await f.text());",
+    "put": "let doc = defuse(JSON.parse(await f.text()));"
+   },
+   {
+    "find": "import { exportPack, importPack } from '../utils/share-pack.js';",
+    "put": "import { exportPack, importPack } from '../utils/share-pack.js';\nimport { defuse } from '../utils/markdown.js';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/source-analysis.js",
+  "what": "safety: marks are numbers",
+  "edits": [
+   {
+    "find": "marks: q.marks || 5,",
+    "put": "marks: Number(q.marks) || 5,"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/autopilot.js",
+  "what": "safety: quotes in names",
+  "edits": [
+   {
+    "find": "return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');",
+    "put": "return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/components/student-upload.js",
+  "what": "safety: class names in a list",
+  "edits": [
+   {
+    "find": "${classes.join(', ')}",
+    "put": "${esc(classes.join(', '))}"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/state.js",
+  "what": "safety: work that is already saved, and backups",
+  "edits": [
+   {
+    "find": "import { applyIdentity } from './utils/identity.js';",
+    "put": "import { applyIdentity } from './utils/identity.js';\nimport { defuse } from './utils/markdown.js';"
+   },
+   {
+    "find": "return raw ? JSON.parse(raw) : null;",
+    "put": "return raw ? defuse(JSON.parse(raw)) : null;"
+   },
+   {
+    "find": "const data = JSON.parse(jsonStr);\n      if (!data || typeof data !== 'object') return false;",
+    "put": "const data = defuse(JSON.parse(jsonStr));\n      if (!data || typeof data !== 'object') return false;"
+   }
+  ]
  }
 ]

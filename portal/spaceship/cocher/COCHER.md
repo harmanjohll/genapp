@@ -17,7 +17,7 @@ Next, the pages Now, Week and Term should show the teacher's real day: timetable
 ## Questions
 **The app**
 1. Which framework and language is the server written in? Show the top two levels of the project's folders, names only.
-2. In which folder are the files of `/cocher3/`? Are they sent as they are, or does a build step change them?
+2. In which folder are the files of `/cocher3/`? Are they sent as they are, or does a build step change them? Does this app also send other folders, such as `live/`, `cocher2/` or `app/`? Names only.
 3. May we add a folder `cocher3/adminone/` with about 60 `.js`, `.css` and `.json` files, sent exactly as they are?
 
 **The sign in**

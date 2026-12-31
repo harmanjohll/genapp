@@ -46,9 +46,13 @@ export const ADMIN_ONE_STOP = '';
 ```
 
 ## C. The small changes
-The list: `<BASE>/spaceship/cocher/changes.json`. Do every entry with `"step": 3`, in the order they come. In each one, find the text `find` in the file and put `put` in its place. Those with `"step": 2` are done already.
+The list: `<BASE>/spaceship/cocher/changes.json`. Do every entry with `"step": 3`, in the order they come. In each one, find the text `find` in the file and put `put` in its place. Those with `"step": 2` are done already. Put the text in **exactly as it is written**: many hold `$$`, `$1` or `\`, which some replace functions change.
+
+Those that begin with "safety:" close gaps through which a link, a live quiz, a colleague's file or an answer of the AI could run code on these pages. They matter for every school, and they must be in before any list is loaded.
 
 If `CACHE` in `sw.js` or `VERSION` has another number by now, raise yours by one.
+
+**Send nothing else.** From the folder `live/`, only `mqtt.min.js` and `qrcode.min.js`. Older versions and other folders of the same repository, such as `cocher2/`, `app/`, `archive/` and `live/acids-live.html`, must not be sent by this app. List what you took away. Do not delete the files.
 
 ## D. The libraries
 The list: `<BASE>/spaceship/cocher/vendor.json`. Get each file once from `link`, check its SHA-256, and keep it in `cocher3/` at `put`. The line without a SHA-256 is new to us too: write in your reply what you got.
@@ -82,12 +86,13 @@ const { status, body } = await desk(email, await request.json());
 6. Start a drill as the made up Principal. Within one minute Now of a form teacher shows it first.
 7. The browser's network list shows no script from another website. A PDF, an Excel file, a formula, a chart and a PowerPoint download still work.
 8. The console: no error, and nothing blocked by the Content Security Policy.
-9. The published database starts empty. Nothing from the Preview is in the build.
+9. Open this in Preview, signed in as a made up teacher, after your app's address. No box may appear, and the note must show as plain words: `/cocher3/btyrelief/relief.html?teacher=x&date=2027-01-05&instr=%257B%25221%2522%253A%2522%253Cimg%2520src%253Dx%2520onerror%253Dalert(1)%253E%2522%257D`
+10. The published database starts empty. Nothing from the Preview is in the build.
 
 ## G. Reply in this form
 - The line at the top.
 - A to D: how many files and changes, whether every SHA-256 matched, and the SHA-256 of the file that had none.
 - E: what you built, and where the owner's address is kept (the place, not the address).
-- F: the result of each line, 1 to 9.
+- F: the result of each line, 1 to 10.
 - Anything else you changed, or "nothing else".
 - Last line: "Ready to publish", or what is still missing.

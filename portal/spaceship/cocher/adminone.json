@@ -89,7 +89,7 @@
  {"file":"sheet.js","sha256":"d9bcf188a3cd6c91a35dd53f6b43aa07521d0e504479870052ff7373d39c8bcd","page":true},
  {"file":"store.js","sha256":"b9546a6f9ec51fa35b45ccffde3f8c441fbff05175145a89a167d61c0483e5b1","page":true},
  {"file":"testlists.js","sha256":"51062830e91cd67d50a58dfc7d6ab30925ce30959ad7469f111c5fc7de577b6a","server":true},
- {"file":"tools/desk.mjs","sha256":"4e31ced8ad6b286238b62bd7388a2e6c613085370ce0e542d40cc68f2e17afbc","test":true},
+ {"file":"tools/desk.mjs","sha256":"40b5994f5ddd53a1cdd4921a59db2d8e493581de5c004598378c3235045453d8","test":true},
  {"file":"upload.js","sha256":"12ac4fb5a9d094563e2c58b044694b3c38e849f5e5f7e3c44bb1097b400796ab","page":true},
  {"file":"within.js","sha256":"bfacb202aeaad705663833137c625afc4b6d745aa6b5defa24d747759a73b67c","page":true}
 ]
