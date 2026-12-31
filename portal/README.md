@@ -12,7 +12,7 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 
 | Inside | Looking out |
 | --- | --- |
-| Home, My Day, People (students, teachers, teams, free time, Org Chart), Calendar and events, Exam Admin, Daily Ops (relief, late and early, emergency) | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
+| Overview, My Day, People (students, teachers, teams, free time, Org Chart), Calendar and events, Exam Admin, Daily Ops (relief, late and early, emergency) | **Beatty for Parents** and **Paths**: for parents and students, on GitHub |
 | Still to build: Resource Inventory | AOR Form and Bus Booking, on FormSG; Framework Builder on GitHub; MOE Circulars |
 
 - An outside tile is a full https address in `links.csv`, marked with an arrow. It opens in a new tab. The app adds nothing to the address, so no name or code goes out. `tools/walk.cjs` checks this.
@@ -20,9 +20,9 @@ Open: [`index.html`](index.html). What Spaceship should do next is always in [`s
 - `events.audience` says whether a date may be public. `staff` dates never go to Beatty for Parents.
 
 ## Moving about
-- **Six places, one bar, on every page:** Home, Daily, People, Calendar, Exams, Forms (`PARTS` in `app.js`). In the header on a laptop, fixed at the bottom on a phone. Any page to any place is one tap. Inside another app the bar sits above the page.
+- **Six places, one bar, on every page:** Overview, Daily, People, Calendar, Exams, Forms (`PARTS` in `app.js`). In the header on a laptop, fixed at the bottom on a phone. Any page to any place is one tap. Inside another app the bar sits above the page.
 - Pages of one place are tabs. A page about one person, class or event has a link up to its place.
-- **Home has five tiles**: Daily Ops, People, Calendar, Exam Admin, Forms and Links. Each says one useful thing, such as who is free now. Shortcuts to single pages and outside links are add ons in Settings.
+- **Overview has the main tiles**: Daily Ops, People, Calendar, Exam Admin, Forms and Links. Each says one useful thing, such as who is free now. Shortcuts to single pages and outside links are add ons in Settings.
 - Inside tiles are in `TILES` in `app.js`. Outside tiles are rows in `links.csv`: add a row and there is a new one.
 - Only a person's changes are kept, on their device. To keep them with the account, pass `prefs: { get, set }` to `mount`.
 - Modules that are not built are listed in Settings and never shown as tiles.
@@ -71,7 +71,7 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 - **995 and 999 are words, never links.** One wrong tap must not call them. `check.mjs` fails if any page has a `tel:` link.
 
 ## Roles and teams
-- **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, office or leader, and any admin role. Nobody types it. It shows on Home, My Day, Settings and the person's page.
+- **The app knows a person's role from the sign in.** `db.roleOf` works it out: post, form class, IP Head, office or leader, and any admin role. Nobody types it. It shows on Overview, My Day, Settings and the person's page.
 - `roles` holds what people do besides teaching: committee, CCA, emergency team, school event, exchange programme, year head of a level or TG. People, Teams shows them. Search answers "who is in charge of the choir", "what is my emergency role" and "who do I report to".
 - The real emergency roles never go into this repository. The teams here are made up.
 
@@ -86,7 +86,7 @@ Teacher Relief, Late and Early, and Emergency. All three are in `live/`.
 - **What CoCher may read.** Only what the signed in teacher may already see here, and nothing is written from CoCher except a teacher's own check of their own class list, and that only when both are one app. The desk decides (`do: 'teacher'`): the teacher's day and weeks, with relief once it is told; what matters today; their class lists; the subjects and teachers of a student they teach; the names and free times of colleagues. In two apps these are `GET /api/classes` and `GET /api/cocher?what=` in `server/cocher.js`: they answer one address only, and do not exist until `COCHER_ORIGIN` is set. No shared password, no database link. In a practice, CoCher keeps nothing on the device.
 - The app can still be placed inside another page, as below. That is kept working, because the tests use it.
 - `app.js` is one block. `mount(box, { source, tables, user, base: '#/admin', routed: true, home })` places it inside another page and returns a function that takes it away. Every style sits under `.aos`. `tools/walk.cjs` tests it inside another app each time. It was also tried in a copy of CoCher 3, on a laptop and a phone size.
-- Its colours and fonts are the `--a-` values at the top of `app.css`. Inside CoCher (`.aos.within`) they take CoCher's own paper, lines and letters, light or dark. Navy stays the school's.
+- Its colours and fonts are the `--a-` values at the top of `app.css`. Each colour has a role: link, line, chosen, mark. On its own page these are the school's navy and yellow. Inside CoCher (`.aos-look.within`) every one is CoCher's own, in whichever look and theme the person chose, light or dark (Harman, 31 December 2026). In a new style use a role, never `--a-navy` for a line or a button. Red has two: `--a-stop` behind white words, `--a-bad` for red words and lines. The first page is called Overview: Home would mean CoCher's. `tools/one.cjs` (part `look`) finds any navy left and any words too faint to read.
 - Inside another app, register four routes: `/admin`, `/admin/:page`, `/admin/:page/:id` and `/admin/:page/:id/:on`. The user is the signed in email.
 - **Beatty first.** The rules read Beatty's class names (1A3) and G levels. CoCher also serves other schools: they keep today's Admin page.
 
@@ -212,7 +212,7 @@ The app settles this in order:
 - With a school's own lists the app follows the real date and time once a term is on. Before that it shows a school day, and says which.
 
 ## Your Brief
-On Home, beside the lesson now. **Today** is at most four lines, **This Week** one line a day. It comes from four places:
+On Overview, beside the lesson now. **Today** is at most four lines, **This Week** one line a day. It comes from four places:
 
 | From | What it gives |
 | --- | --- |
@@ -223,16 +223,16 @@ On Home, beside the lesson now. **Today** is at most four lines, **This Week** o
 
 - What is due or overdue comes first, then what is still to come today. What is over is left out.
 - A line of the staff brief is shown to a person if it is for all staff, for their role, or for a level they teach or lead a class in. A label the app does not understand is **shown, not hidden**. Whole School shows everything, and each level has its own button, as in the brief itself.
-- **Fast Forward** (`ahead.js`, Settings). One person sees the brief, Home and My Day as on a later day, in one tab. Nothing is saved, not even ticks. Daily Ops and any alarm stay on the real day. A week without a brief plays a made up one, which is never written to the lists.
+- **Fast Forward** (`ahead.js`, Settings). One person sees the brief, Overview and My Day as on a later day, in one tab. Nothing is saved, not even ticks. Daily Ops and any alarm stay on the real day. A week without a brief plays a made up one, which is never written to the lists.
 - **Ask a Question** is one of the cards. It answers as the search box does, for the day that is shown.
 - `#/brief` is the whole week. A tick is kept on the device.
 - From Saturday it shows the week ahead.
 - The staff brief is confidential. It is read on the device and never sent to an AI. The app shortens a line by cutting it, not by rewriting it, so it cannot say something the brief did not.
 - **Play Today** and **Play This Week** (`#/play/today`, `#/play/week`) are the same brief as a short film that runs by itself. It shows few things: three for a day, up to five for a week, each with a moving picture of its own (`scenes.js`), when it is, and one line of detail. Then the whole day or week on one trail, then the same pictures again without their words, so that a person says them from memory before the words appear. It ends with what is left to do. `matters.js` decides what is worth a card and why; a notice that asks nothing of the person, such as a stall that is closed, is on the trail but not among the few.
 - **It asks for a tap only where a tap does something:** Done on a thing to do, and a question of the person's own at the end. Pause, swipe, or use the arrow keys or the space bar. Where the device asks for less motion, the pictures stand still and the film says so, with a button to turn the motion on for this person.
-- **The film has one size.** Only the card inside changes, never the page, so no tap moves the screen. `tools/brief.cjs` measures this. On Home, Today and This Week take the same room for the same reason.
+- **The film has one size.** Only the card inside changes, never the page, so no tap moves the screen. `tools/brief.cjs` measures this. On Overview, Today and This Week take the same room for the same reason.
 - **Each thing done fills a cell of the honeycomb**, here and in My Day. Nobody else sees it, there is no score and no ranking, and a quick check is not kept. Keep it so: a brief that scores people is not read for its news.
-- Playing is a choice. The short list on Home always says everything that matters without a tap. With reduced motion set on the device, nothing moves.
+- Playing is a choice. The short list on Overview always says everything that matters without a tap. With reduced motion set on the device, nothing moves.
 - The comic is read from the page of the brief as words and the names of its figures. The app draws it. Nothing in the file runs.
 - **A brief for one day** has one date at the top. It sits next to the weekly one. What both say is shown once.
 - It reads the layout of the 2026 brief. If that layout changes, `readBrief` in `brief.js` must follow.

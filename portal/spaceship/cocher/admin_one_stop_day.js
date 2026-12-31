@@ -81,7 +81,7 @@ export function readDay(now = false) {
   if (wait) return wait; if (!now && whose === whom() && Date.now() - asked < 20000) return Promise.resolve(theDay());
   const me = whom();
   return wait = ask('mine').then(async a => {
-    if (me !== whom()) return null; asked = Date.now();
+    if (me !== whom()) { whose = ''; return null; } asked = Date.now(); // somebody else now: what was read before does not count, so that the page is drawn again
     const now = () => theDay() ? JSON.stringify({ ...got, time: '' }) : String(why), was = now(), tell = () => window.dispatchEvent(new CustomEvent('cocher:day'));
     if (a.fail !== undefined || !Array.isArray(a.days)) { why = a.fail ?? 0; if (whose !== me || why === 401 || why === 403) { got = null; people = pupils = null; } whose = me; } // no connection: what was read before stays on the page
     else { got = a; whose = me; why = null; }

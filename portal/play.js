@@ -6,7 +6,7 @@
 import { scene, icon, figure } from './scenes.js';
 
 /* The bee is the one of the school's own brief comic */
-const BEE = '<g class="bee-body"><ellipse cx="22" cy="17" rx="10" ry="7" fill="#FFE200" stroke="#000C53" stroke-width="1.6"/><path d="M19 11v12M24 11v12" stroke="#000C53" stroke-width="1.6"/><path class="wing" d="M14 12q-8-6-2 2q-6 0 2 3" fill="#fff" stroke="#000C53" stroke-width="1.2"/><path d="M31 17l4-3M31 17l4 3" stroke="#000C53" stroke-width="1.2" fill="none"/></g>';
+const BEE = '<g class="bee-body"><ellipse cx="22" cy="17" rx="10" ry="7" class="bf" stroke-width="1.6"/><path class="bl" d="M19 11v12M24 11v12" stroke-width="1.6"/><path class="wing bw" d="M14 12q-8-6-2 2q-6 0 2 3" stroke-width="1.2"/><path class="bl" d="M31 17l4-3M31 17l4 3" stroke-width="1.2" fill="none"/></g>';
 /** The honeycomb: one cell for each thing to do. on: true or false for each. last: the cell that was filled just now. */
 export function comb(on, last = -1, size = 1, bee = true) {
   const n = Math.min(on.length, 24), wide = n <= 7 ? n : Math.ceil(n / Math.ceil(n / 7)), W = 34, H = 30, at = i => { const row = Math.floor(i / wide); return [22 + (i % wide) * W + (row % 2 ? W / 2 : 0), 30 + row * H]; }, hex = ([x, y]) => `M${x} ${y - 18}l15.6 9v18l-15.6 9l-15.6-9v-18z`, rows = Math.ceil(n / wide), left = on.indexOf(false), full = n > 0 && left < 0, [bx, by] = at(full || left >= n ? n - 1 : left);

@@ -23,7 +23,7 @@ Think of one kitchen, many dishes. One fridge (the lists). Many dishes (the page
 
 | You ask | App answers |
 | --- | --- |
-| What must I do today? | Home shows your lessons and a short list. Tap Play. A few moving pictures show what to remember. It runs by itself. Pause any time |
+| What must I do today? | Overview shows your lessons and a short list. Tap Play. A few moving pictures show what to remember. It runs by itself. Pause any time |
 | What is on this month? | Calendar shows every date for staff. It marks the ones parents see too |
 | Where is this student? | People shows the lesson now, or says "not certain" |
 | Who is in my class? | People, My Class Lists. The office loads the lists. Check yours once. Everyone then uses it, and CoCher can read yours |

@@ -1,7 +1,7 @@
 [
  {"file":"ahead.js","sha256":"38ae8ed0fdcbc0efd300f16c7fbb42d47d9abbb54dde599e13b897c3d736db0b","page":true},
- {"file":"app.css","sha256":"3ede74e1a3a080f8ed109c1ed2789739e0b54ccd16a3d6b50026ce1fea6c9b61","page":true},
- {"file":"app.js","sha256":"d6372f396c0a173bfa7eac1d13682286be5b1c038f73ba9d3ac7a3948d49d1c8","page":true},
+ {"file":"app.css","sha256":"c3544cebcdfaeb0c45d5e64a8f289852c94b273bdd7be48458ec35144d2902a1","page":true},
+ {"file":"app.js","sha256":"4474d0653d029cfbb122ef1e6dd8fe73e0243f4038c22badaadc775a79db9346","page":true},
  {"file":"ask.js","sha256":"9611413c01b1a0f4aacfb02d6dd0e9b48b09f02a7f8842a44a27d104290572b2","page":true,"server":true},
  {"file":"brief.js","sha256":"345bcf0e6e756eadd3b5116139972ab2db28b9fc9eaff1963d634fcdeb080247","page":true,"server":true},
  {"file":"calendar.js","sha256":"944c3beb59a37427e980e4de60ab7f5dfd5d67ec4bafa36ae5a132e3350d262a","page":true,"server":true},
@@ -77,7 +77,7 @@
  {"file":"mylists.js","sha256":"ac493f25a9193ad776b351f4e763ff42e473a2705249fb38914ca419f0b8747b","page":true},
  {"file":"pdf.js","sha256":"adb4adfe6f5866fd70d45f6e60543649e5a688bdef5e81de95f68a2f753008be","page":true},
  {"file":"people.js","sha256":"0648787679202d2065ca531065cad85e47e69879ecc509e439150343a2e46d24","page":true,"server":true},
- {"file":"play.js","sha256":"e9596acac0f5e3ce49d2c200eee7d8b0d46d0cddad20d7f72b4497010eb85a5e","page":true},
+ {"file":"play.js","sha256":"a15fe17fd69f9c5ebbf514301c0e2be485981e2d316f5557b8ed0ba26843ba6f","page":true},
  {"file":"roster.js","sha256":"a332ac5bcbec6b81e51a82fd77760c8d6e9227e7c1b8e4419aec9e117c96edb6","page":true,"server":true},
  {"file":"rules.js","sha256":"1aa845714763b0574322314d3873d90932a6994a353616900da4e042ce13dfb0","page":true,"server":true},
  {"file":"scenes.js","sha256":"5bd377547aee609cda8b71a5233abc66935468ca19e54eaf14210ad617e06764","page":true},
