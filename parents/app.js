@@ -21,8 +21,8 @@ const reduce = !!window.STILL;
 const PAL = [['#1F2A6B', '#8C9BFF'], ['#B94A22', '#F08A5B'], ['#B8322A', '#F4776C'], ['#3F7563', '#7CC3AB'], ['#96720F', '#E5BC4A']];
 const HC = {};   // letter to colours, filled from the year's own frame
 const HERO = { 1: ['#000C53', '#101F85'], 2: ['#3B1D13', '#7A3520'], 3: ['#47212A', '#234438'], 4: ['#2E230A', '#6B5212'] };
-const CICO = { exam: 'pen', hbl: 'home', parents: 'people', learning: 'bulb', event: 'star', holiday: 'sun', admin: 'swap' };
-const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
+const CICO = { exam: 'pen', hbl: 'home', parents: 'people', event: 'star', holiday: 'sun', admin: 'swap' };
+const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const ICON = {
   cal: '<svg viewBox="0 0 24 24"><path d="M5 5h14v15H5zM5 9.500h14M9 3v4M15 3v4M12 12.500v5M9.500 15h5"/></svg>',
   tick: '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>',
@@ -69,6 +69,15 @@ function where() {
   if (today < D(ts[0].start)) return { kind: 'before', t: ts[0] };
   for (let i = 0; i < ts.length - 1; i++) if (today > D(ts[i].end) && today < D(ts[i + 1].start)) return { kind: 'break', t: ts[i + 1], prev: ts[i] };
   return { kind: 'after', t: ts[ts.length - 1] };
+}
+/* Weeks alternate, odd and even, and the timetable with them. Every term opens on Week 1, an odd week. */
+const parity = n => n % 2 ? 'odd' : 'even';
+function weekOf(d) { const t = C.terms.find(t => d >= D(t.week1) && d <= D(t.end)); return t ? { n: Math.floor(days(D(t.week1), d) / 7) + 1, t } : null; }
+function weekLine() {
+  const w = cur.kind === 'in' && weekOf(today), on = range({ d: iso(today) }, 1);
+  if (!w || !w.n) return cur.kind === 'after' ? '' : `Term ${cur.t.id} opens on ${range({ d: cur.t.start }, 1)} with Week 1, an odd week.`;
+  const next = today.getDay() % 6 === 0 && w.n < cur.total;
+  return next ? `Next week is Week ${w.n + 1}, an ${parity(w.n + 1)} week.` : `This is Week ${w.n}, an ${parity(w.n)} week.`;
 }
 const termOf = ev => { let r = C.terms[0]; for (const t of C.terms) if (D(ev.d) >= D(t.start)) r = t; return r; };
 const evEnd = ev => D(ev.e || ev.d);
@@ -174,7 +183,7 @@ function mast(t) {
   const w = cur, isNow = w.kind === 'in' && w.t.id === t.id;
   const td = `${DAY[today.getDay()]} ${today.getDate()} ${MONTH[today.getMonth()]}`;
   let status;
-  if (w.kind === 'in') status = isNow ? `Today is ${td}. Term ${t.id}, Week ${w.wk} of ${w.total}.` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
+  if (w.kind === 'in') status = isNow ? `Today is ${td}. Term ${t.id}, Week ${w.wk} of ${w.total}, ${`an <b class="wkp">${parity(w.wk)} week</b>`}.${today.getDay() % 6 === 0 && w.wk < w.total ? ` Next week is ${parity(w.wk + 1)}.` : ''}` : `Today is ${td}. We are in Term ${w.t.id}; you are looking at Term ${t.id}.`;
   else if (w.kind === 'break') status = `Today is ${td}. School holidays; Term ${w.t.id} begins on ${range({ d: w.t.start }, 1)}.`;
   else if (w.kind === 'before') status = `Today is ${td}. The school year begins on ${range({ d: w.t.start }, 1)}.`;
   else status = `Today is ${td}. The ${C.meta.year} school year has closed; every term stays here to look back on.`;
@@ -364,7 +373,10 @@ function monthGrid(m, evs) {
   const cell = i => { const d = new Date(y, m, i), on = evs.filter(e => onDay(e, d)), k = iso(d), kinds = [...new Set(on.map(e => e.c))], off = on.some(e => e.c === 'holiday' || e.off);
     const cls = `dc ${off ? 'off' : ''} ${d.getDay() % 6 === 0 ? 'we' : ''} ${+d === +today ? 'now' : ''}`, dots = `<b>${i}</b><span class="dots">${kinds.filter(c => c !== 'holiday').slice(0, 4).map(c => `<i class="c-${c}"></i>`).join('')}</span>`;
     return on.length ? `<button class="${cls}" data-act="day" data-v="${k}" aria-pressed="${S.day === k}" aria-label="${range({ d: k }, 1)}: ${esc(on.map(e => e.t).join('; '))}">${dots}</button>` : `<span class="${cls}">${dots}</span>`; };
-  return `<div class="mgrid"><div class="mdays" aria-hidden="true">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="mcells">${'<span></span>'.repeat(lead)}${Array.from({ length: n }, (_, i) => cell(i + 1)).join('')}</div>
+  // each row of the month says which school week it is, odd or even
+  const label = i => { const w = weekOf(new Date(y, m, i)) || weekOf(new Date(y, m, i + 4)); return w ? `<p class="mwk ${parity(w.n)}"><b>Week ${w.n}</b><span>${parity(w.n)}</span></p>` : new Date(y, m, i) > D(C.terms[0].start) ? '<p class="mwk"><b>School holidays</b></p>' : ''; };
+  let rows = ''; for (let i = 1 - lead; i <= n; i += 7) rows += label(i) + Array.from({ length: Math.min(7, n - i + 1) }, (_, k) => i + k < 1 ? '<span></span>' : cell(i + k)).join('');
+  return `<div class="mgrid"><div class="mdays" aria-hidden="true">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<span>${x}</span>`).join('')}</div><div class="mcells">${rows}</div>
     ${evs.some(e => e.c === 'holiday' || e.off) ? '<p class="mkey"><i></i>No school</p>' : ''}</div>`;
 }
 function viewYear() {
@@ -375,7 +387,7 @@ function viewYear() {
   let list;
   if (S.whole) list = all.length ? C.terms.map(t => [t, all.filter(e => termOf(e) === t)]).filter(([, l]) => l.length).map(([t, l]) => `<details class="term" data-k="t${t.id}" ${D(t.end) >= today || cur.kind === 'after' ? 'open' : ''}><summary class="termhead" style="--h1:${HERO[t.id][0]};--h2:${HERO[t.id][1]}"><span class="ltr" aria-hidden="true">${t.focus.map(k => `<span style="color:${HC[k][1]}">${k}</span>`).join('')}</span><span class="ft"><b>Term ${t.id}</b><small>${range({ d: t.start, e: t.end })}, ${count(l.length)}</small></span></summary>${evRows(l)}</details>`).join('') + feet(all) : none;
   else { const l = S.day ? inM.filter(e => onDay(e, D(S.day))) : inM;
-    list = `<div class="lhead"><h2>${S.day ? range({ d: S.day }, 1) : MONTH[m]}</h2>${S.day ? `<button class="linkbtn" data-act="day" data-v="${S.day}">Show all of ${MONTH[m]}</button>` : `<span>${count(l.length)}</span>`}</div>` + (l.length ? evRows(l, 1) + feet(l) : none); }
+    list = `<div class="lhead"><h2>${S.day ? range({ d: S.day }, 1) + (weekOf(D(S.day)) ? `<small>Week ${weekOf(D(S.day)).n}, ${parity(weekOf(D(S.day)).n)}</small>` : '') : MONTH[m]}</h2>${S.day ? `<button class="linkbtn" data-act="day" data-v="${S.day}">Show all of ${MONTH[m]}</button>` : `<span>${count(l.length)}</span>`}</div>` + (l.length ? evRows(l, 1) + feet(l) : none); }
   return `<div class="wrap wide"><div class="pagehead rise calhead"><h1>Calendar</h1><div class="seg" role="group" aria-label="View">${[['month', 'Month'], ['year', 'Whole year']].map(([v, l]) => `<button data-act="calview" data-v="${v}" aria-pressed="${S.whole === (v === 'year')}">${l}</button>`).join('')}</div></div></div>
   <div class="calbar">${levelBar()}</div><div class="wrap wide cal ${S.whole ? 'whole' : ''}">
     <div class="ckinds rise">${catChips(C.events)}</div>
@@ -411,10 +423,10 @@ function hl(s) {
 const hit = (...txt) => { const s = norm(txt.join(' ')); return TOK.every(t => s.includes(t)); };
 /* A quick answer can carry a real recording (video), or steps that play as a short how to film. */
 const stepSay = l => { const p = String(l).split(' | '); return p[2] || p[1] || p[0]; };
-const taskMedia = k => k.video && safeSrc(k.video) ? `<video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" controls playsinline muted loop preload="none"></video>${(k.steps || []).length ? `<details class="wftext"><summary>Read it as text</summary><ol>${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol></details>` : ''}`
+const taskMedia = k => k.video && safeSrc(k.video) ? `<div class="vidbox"><video class="howvid" src="${esc(safeSrc(k.video))}" poster="${esc(safeSrc(k.video).replace(/\.mp4$/i, '.jpg'))}" playsinline muted loop preload="none"></video><button type="button" class="wfpause off" data-act="vid" aria-label="Play the film"></button></div>${(k.steps || []).length ? `<details class="wftext"><summary>Read it as text</summary><ol>${k.steps.map(l => `<li>${esc(stepSay(l))}</li>`).join('')}</ol></details>` : ''}`
   : k.film && window.WG ? WG.html('film', k.film) : (k.steps || []).length && window.WG ? WG.html('howto', k.id) : '';
-const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${k.where === 'Parents Gateway' ? mark('pg') : /Singpass/.test(k.where) ? mark('singpass') : ''}${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}</div></details>`;
-const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.film && window.WG ? WG.html('film', k.film) : ''}${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${mark(s.name.toLowerCase())}${s.name}</a>`).join('') : ''}</div></details>`;
+const taskHtml = (k, open) => `<details class="acc" data-k="q${esc(k.id)}" ${open ? 'open' : ''}><summary><span>${hl(k.q)}<small>${k.where === 'Parents Gateway' ? mark('pg') : /Singpass/.test(k.where) ? mark('singpass') : ''}${esc(k.where)}</small></span></summary><div class="body">${taskMedia(k)}<p>${hl(k.a)}</p>${k.tel ? `<a class="btn solid" href="tel:${k.tel}">${ICON.phone}Call ${esc(C.meta.school.tel)}</a>` : ''}${k.url && /^https:/.test(k.url) ? `<a class="btn solid" href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.label || 'Open')}</a>` : ''}</div></details>`;
+const topicHtml = (k, open) => `<details class="acc" data-k="r${esc(k.t)}" ${open ? 'open' : ''}><summary><span>${hl(k.t)}</span></summary><div class="body">${k.film && window.WG ? WG.html('film', k.film) : ''}${k.week ? `<p class="wknow">${weekLine()}</p>` : ''}${k.b.map(p => `<p>${hl(p)}</p>`).join('')}${k.links ? C.meta.school.socials.map(s => `<a class="btn" href="${esc(/^https?:\/\//.test(s.url) ? s.url : '#')}" target="_blank" rel="noopener">${mark(s.name.toLowerCase())}${s.name}</a>`).join('') : ''}</div></details>`;
 const glossHtml = list => `<dl class="gloss">${list.map(g => `<div><dt>${hl(g.t)}</dt><dd>${hl(g.m)}</dd></div>`).join('')}</dl>`;
 function findBody() {
   TOK = norm(S.q).split(/\s+/).filter(x => x.length > 1);
@@ -438,7 +450,7 @@ function findBody() {
     ${ps.length ? `<div class="group">Letters</div>` + folds(ps.map(p => postCard(p)).join('')) : ''}
     ${acts.length ? `<div class="group">What you need to do</div>` + acts.map(t => `<details class="acc"><summary><span>Term ${t.id}<small>For your action</small></span></summary><div class="body">${t.actions.map(a => a.title + '. ' + a.body).filter(p => hit(p)).map(p => `<p>${hl(p)}</p>`).join('')}<button class="btn" data-act="term" data-v="${t.id}">Open Term ${t.id}</button></div></details>`).join('') : ''}`;
 }
-const SUG = [['absence', 'clock'], ['Parents Gateway', 'pg'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
+const SUG = [['absence', 'clock'], ['odd or even week', 'calendar'], ['Parents Gateway', 'pg'], ['teacher', 'chat'], ['home based learning', 'home'], ['uniform', 'people'], ['device', 'tablet'], ['calendar', 'calendar'], ['bus', 'pin']];
 function viewFind() {
   return `<div class="wrap"><div class="pagehead rise"><h1>Search</h1>
     <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="A word is enough" aria-label="Search this site" value="${esc(S.q)}"></div></div>
@@ -491,6 +503,7 @@ function openLib(x) {
   const src = x && safeSrc(x.src); if (!src) return;
   const out = () => void window.open(src, '_blank', 'noopener');
   if (x.kind === 'app' && /^https:/.test(src)) return out();
+  if (x.kind === 'html' && matchMedia('(pointer:coarse)').matches) return void location.assign(src);   // on a phone, a page of its own: a page inside a page misbehaves on iPhones
   if (x.kind === 'link' || (x.kind === 'pdf' && /iP(hone|ad)|Android/.test(navigator.userAgent))) return out();
   const em = x.kind === 'video' ? embed(src) : '';
   const body = x.kind === 'video' ? (em ? `<iframe src="${esc(em)}" title="${esc(x.title)}" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : (/^https:/.test(src) && !/\.(mp4|webm)(\?|$)/i.test(src) ? '' : `<video src="${esc(src)}" controls playsinline preload="metadata"></video>`))
@@ -723,6 +736,7 @@ const ACT = {
   hide(v) { S.hidden.push(v); persist(); render(false); },
   me() { sheet(); $('#me').showModal(); },
   openlib(v) { openLib(C.library[+v]); },
+  vid(v, el) { const f = el.parentNode.querySelector('video'); if (f.paused) f.play().catch(() => {}); else f.pause(); },
   closelib() { $('#viewer').close(); },
   back() { if (!trail.length) return void (location.hash = 'howto'); returning = true; history.back(); },
   gl(v) { S.gl = v; render(false); },

@@ -19,7 +19,7 @@ for (const file of files) {
 const C = JSON.parse(readFileSync(dir + file, 'utf8'));
 const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
 const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(new Date(s));
-const cats = ['exam', 'hbl', 'parents', 'learning', 'event', 'holiday', 'admin'];
+const cats = ['exam', 'hbl', 'parents', 'event', 'holiday', 'admin'];
 C.events.forEach((e, i) => {
   ok(isDate(e.d), `event ${i}: bad date ${e.d}`); ok(!e.e || (isDate(e.e) && e.e >= e.d), `event ${i}: bad end ${e.e}`);
   ok(e.d.startsWith(String(C.meta.year)), `event ${i}: outside ${C.meta.year}`); ok(cats.includes(e.c), `event ${i}: kind ${e.c}`); ok(e.t, `event ${i}: no title`);
@@ -74,6 +74,13 @@ for (const [, t] of readFileSync(new URL('../walk.js', import.meta.url), 'utf8')
 if (bad.length) { console.log(`FAIL ${file}\n` + bad.join('\n')); fail = true; continue; }
 console.log(`PASS ${file}: ${C.events.length} dates, ${C.terms.length} terms, ${C.tasks.length} quick answers, ${C.topics.length} topics, ${C.voices.length} voices, ${C.library.length} library, ${guides.length} guides, ${letters.length} letters, ${(C.glossary || []).length} glossary, frame ${C.meta.frame}`);
 }
+// An iPhone makes small lettering bigger on a wide page unless the page says not to; an Android phone does not. Every page must say so.
+const here = f => new URL('../' + f, import.meta.url), css = readFileSync(here('app.css'), 'utf8'), adj = /-webkit-text-size-adjust:\s*100%/;
+const pages = readdirSync(fileURLToPath(here('.')), { recursive: true }).filter(f => f.endsWith('.html'));
+const loose = pages.filter(f => { const t = readFileSync(here(f), 'utf8'); return !(adj.test(t) || (/href="[^"]*app\.css/.test(t) && adj.test(css))) || !/name="viewport"[^>]*width=device-width/.test(t); });
+// Our recordings are silent, so none may show the phone's own controls, which carry a sound button.
+const sound = readFileSync(here('app.js'), 'utf8').match(/<video class="howvid"[^>]*\bcontrols\b/);
+if (loose.length || sound) { console.log('FAIL phones\n' + loose.map(f => f + ': add -webkit-text-size-adjust:100% and a width=device-width viewport').join('\n') + (sound ? 'a silent recording shows a sound button' : '')); fail = true; } else console.log(`PASS phones: ${pages.length} pages keep their lettering on an iPhone, and silent films show no sound button`);
 // The calendar files a phone subscribes to must match the dates in the content files.
 const cal = build(), stale = Object.keys(cal).filter(f => { try { return readFileSync(new URL('../calendar/' + f, import.meta.url), 'utf8') !== cal[f]; } catch { return true; } });
 if (stale.length) { console.log('FAIL calendar: ' + stale.join(', ') + ' out of date. Run: node parents/tools/calendar.mjs'); fail = true; } else console.log(`PASS calendar: ${Object.keys(cal).length} files match the dates`);

@@ -1,8 +1,8 @@
 {
  "meta": {
   "year": 2027,
-  "build": "1.34",
-  "updated": "2026-12-29",
+  "build": "1.35",
+  "updated": "2026-12-31",
   "theme": [
    "Deepening Connections",
    "Inspiring Possibilities"
@@ -38,7 +38,7 @@
    },
    {
     "name": "The seven large bees and four smaller ones",
-    "text": "They mark our 74th year: each Beattyian at work, carrying what we learn from one to another.",
+    "text": "Each Beattyian at work, carrying what we learn from one to another.",
     "ico": "bee"
    },
    {
@@ -634,7 +634,7 @@
   {
    "d": "2027-01-07",
    "t": "NEXUS@BTY Conference",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3,
     4,
@@ -645,7 +645,7 @@
   {
    "d": "2027-01-07",
    "t": "Polytechnic open house visits",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -675,7 +675,7 @@
   {
    "d": "2027-01-27",
    "t": "Experience ITE visit, Sec 3 G2",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -733,7 +733,7 @@
    "d": "2027-02-15",
    "e": "2027-02-26",
    "t": "Mother Tongue Fortnight",
-   "c": "learning"
+   "c": "event"
   },
   {
    "d": "2027-02-19",
@@ -783,7 +783,7 @@
   {
    "d": "2027-03-11",
    "t": "Learning devices (PLD) reach Sec 1 students",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1
    ],
@@ -812,7 +812,7 @@
    "d": "2027-03-22",
    "e": "2027-03-25",
    "t": "Level Activities Week",
-   "c": "learning",
+   "c": "event",
    "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
   },
   {
@@ -832,7 +832,7 @@
   {
    "d": "2027-04-13",
    "t": "Early Admissions Exercise (EAE) workshop",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -892,7 +892,7 @@
   {
    "d": "2027-05-04",
    "t": "Learning device training for Sec 1",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1
    ],
@@ -901,7 +901,7 @@
   {
    "d": "2027-05-12",
    "t": "Sec 3 NRIC registration",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -913,7 +913,7 @@
    "d": "2027-05-12",
    "e": "2027-05-21",
    "t": "Sec 1 and 2 health screening",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2
@@ -936,14 +936,14 @@
    "d": "2027-05-24",
    "e": "2027-05-28",
    "t": "Level Activities Week",
-   "c": "learning",
+   "c": "event",
    "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
   },
   {
    "d": "2027-05-24",
    "e": "2027-05-28",
    "t": "Sec 3 OBS",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -972,7 +972,7 @@
    "d": "2027-05-31",
    "e": "2027-06-03",
    "t": "Sec 4/5 academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -983,21 +983,21 @@
    "d": "2027-05-31",
    "e": "2027-06-04",
    "t": "NEXUS@BTY trip to Bali",
-   "c": "learning",
+   "c": "event",
    "n": "For students who have been selected."
   },
   {
    "d": "2027-06-17",
    "e": "2027-06-26",
    "t": "NEXUS@BTY trip to New Zealand",
-   "c": "learning",
+   "c": "event",
    "n": "For students who have been selected."
   },
   {
    "d": "2027-06-22",
    "e": "2027-06-23",
    "t": "Sec 4/5 academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -1014,7 +1014,7 @@
    "d": "2027-06-29",
    "e": "2027-06-30",
    "t": "Sec 2 HPV vaccination",
-   "c": "learning",
+   "c": "event",
    "lv": [
     2
    ],
@@ -1051,7 +1051,7 @@
   {
    "d": "2027-07-13",
    "t": "Experience ITE visit, Sec 2 G1",
-   "c": "learning",
+   "c": "event",
    "lv": [
     2
    ],
@@ -1175,7 +1175,7 @@
    "d": "2027-09-06",
    "e": "2027-09-08",
    "t": "Science practicals and academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -1305,7 +1305,7 @@
    "d": "2027-10-04",
    "e": "2027-10-08",
    "t": "Blocked Consultations",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -1323,7 +1323,7 @@
    "d": "2027-10-14",
    "e": "2027-10-21",
    "t": "End of Year Examination review",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2,
@@ -1353,7 +1353,7 @@
    "d": "2027-10-25",
    "e": "2027-10-29",
    "t": "Level Activities Week",
-   "c": "learning",
+   "c": "event",
    "n": "Each level has its own programme. Details reach you through Parents Gateway nearer the date."
   },
   {
@@ -1385,7 +1385,7 @@
    "d": "2027-11-01",
    "e": "2027-11-05",
    "t": "Full SBB Bridging for Sec 1 and 2",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2
@@ -1395,7 +1395,7 @@
    "d": "2027-11-01",
    "e": "2027-11-05",
    "t": "Social Emotional Learning for Sec 1 to 3",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2,
@@ -1406,7 +1406,7 @@
    "d": "2027-11-01",
    "e": "2027-11-08",
    "t": "Sec 3 Headstart Programme",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -1416,7 +1416,7 @@
    "d": "2027-11-09",
    "e": "2027-11-15",
    "t": "NEXUS@BTY overseas trips",
-   "c": "learning",
+   "c": "event",
    "n": "For students who have been selected."
   },
   {
@@ -1471,7 +1471,7 @@
   {
    "name": "Attendance and school hours",
    "ico": "clock",
-   "note": "Absence, visiting, phones, lockers, attire"
+   "note": "Absence, odd and even weeks, phones, attire"
   },
   {
    "name": "Getting to school",
@@ -1590,23 +1590,28 @@
    "id": "decal",
    "q": "Drive my child into school",
    "where": "Car decal application",
-   "a": "The decal is not transferable and is not a parking label. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick your child up at Blk 200 for their safety.",
+   "a": "We issue the decal through your child. It is not transferable and is not a parking label. Observe speed limits, follow the traffic marshals, avoid unnecessary honking, and use the designated points. At dismissal, please pick your child up at Blk 200 for their safety.",
    "keys": "car decal drive drop off pick up parking gate",
    "steps": [
-    "Parents Gateway | Open the Term 1 letter | Open the Term 1 letter on Parents Gateway.",
-    "Car decal application | Apply through the link | Apply through its car decal link.",
-    "School gate | Drive in with the decal | Only vehicles with the current Beatty Secondary car decal are allowed into the school."
+    "Car decal form | Open the 2027 form | Open the 2027 car decal form. The button is just below this film.",
+    "Car decal form | Apply | Fill in the form and send it in.",
+    "Your child | Look out for the decal | We will issue the decal through your child.",
+    "School gate | Drive in with the decal | Only vehicles with the 2027 Beatty Secondary car decal are allowed into the school."
    ],
    "done": "The decal is not transferable and is not a parking label. At dismissal, please pick your child up at Blk 200.",
-   "g": "Getting to school"
+   "g": "Getting to school",
+   "url": "https://go.gov.sg/btycardecals2027",
+   "label": "Apply for a 2027 car decal"
   },
   {
    "id": "cycle",
    "q": "Let my child cycle to school",
-   "where": "General Office",
-   "a": "The school does not encourage cycling to school. If your child intends to cycle, they must wear a helmet, be competent in safe cycling and know the cycling rules. Collect the Parent's Acknowledgement Form from the General Office and submit it by 31 January.",
+   "where": "Student cyclist form",
+   "a": "For safety, we do not encourage students to cycle to school. If your child intends to, complete the student cyclist form before they start. Every student cyclist must wear a protective helmet, be competent in safe cycling and know the cycling rules.",
    "keys": "bicycle bike cycle helmet",
-   "g": "Getting to school"
+   "g": "Getting to school",
+   "url": "https://go.gov.sg/btystudentcyclist",
+   "label": "Open the student cyclist form"
   },
   {
    "id": "visit",
@@ -1630,7 +1635,9 @@
    "where": "School website, then through the school",
    "a": "The Singapore Examinations and Assessment Board grants access arrangements to candidates with specific physical and learning disabilities, without compromising what the examination assesses. They are subject to approval and to professional documentation submitted through the school. The school website links to the types, requirements and deadlines.",
    "keys": "access arrangements seab special needs exam support aa",
-   "g": "Learning and examinations"
+   "g": "Learning and examinations",
+   "url": "https://www.beattysec.moe.edu.sg/resources/for-students-and-parents/",
+   "label": "Open the school website for parents"
   },
   {
    "id": "calendar",
@@ -1690,18 +1697,31 @@
    "t": "No Mid Year Examinations: how progress is reported",
    "b": [
     "There are no Mid Year Examinations at any level. Term schedules and timetabling now place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
-    "Your child's performance and progress are captured in Progress Reports and Semestral Reports (Mid Year and End of Year)."
+    "By Week 4 of Term 1, students in Sec 1 to 5 receive the assessment plans and schedules for the term.",
+    "The Term 1 Progress Report is sent electronically on the first day of Term 2, and the Term 3 Progress Report on the first day of Term 4. Semestral Reports follow at Mid Year and End of Year."
    ],
-   "k": "exam mid year report results progress assessment semestral"
+   "k": "exam mid year report results progress assessment semestral assessment plan schedule report card"
   },
   {
    "g": "Learning and examinations",
    "t": "Blended learning and Home Based Learning days",
    "b": [
     "Blended learning is a mix of home based and in school activities, online and offline. It develops your child's ability to be self regulated and self directed.",
+    "It starts in Week 4, from 25 January, for Sec 1 to 5. Students use the Singapore Student Learning Space and a learning device. Sec 1 students do not need a device to start; we will send the purchase details separately.",
+    "On these days, please help your child to wake up early, take breaks and move around, and use the time well.",
     "The days for 2027 are in the Calendar, under Home learning."
    ],
    "k": "hbl home based learning bl sls teams"
+  },
+  {
+   "g": "Attendance and school hours",
+   "t": "Is it an odd or an even week?",
+   "week": true,
+   "b": [
+    "The timetable alternates between odd and even weeks. Every term opens on Week 1, an odd week, and the weeks take turns from there.",
+    "The Calendar shows it above each week of the month, and the home page shows it for today. When a day follows the timetable of another week, the Calendar lists it as a timetable swap."
+   ],
+   "k": "odd even week timetable which week number alternate"
   },
   {
    "g": "Attendance and school hours",
@@ -1781,6 +1801,7 @@
    "g": "Money and insurance",
    "t": "Canteen prices and paying for food",
    "b": [
+    "A standard wholesome rice or noodle meal costs $3.00 on average, and some options are slightly more. We will keep working with our vendors on quality and sustainable pricing.",
     "Students can tap and pay with their School Smart Card or EZ Link card. You may also apply for the POSB Smart Buddy card or watch, which lets you set an allowance and guide your child in spending and saving. Cash is still accepted.",
     "For students on MOE or school based Financial Assistance Schemes, meal subsidies are provided in the School Smart Card or the POSB Smart Buddy Card."
    ],
@@ -1798,14 +1819,14 @@
  "voices": [],
  "library": [
   {
-   "title": "Welcome to Beatty 2027",
+   "title": "2027 Term 1 Assembly",
    "kind": "html",
    "src": "media/2027/welcome-assembly.html",
    "for": "child",
    "term": 1,
-   "note": "The slides for our first assembly: five ordinary moments, and what it means to be rooted. Use the arrow keys or tap to move through it, then ask your child which moment stayed with them.",
+   "note": "The slides for our first assembly: five ordinary moments, and what it means to be rooted. Tap to move through it, or use the arrow keys, then ask your child which moment stayed with them.",
    "label": "Slides from assembly",
-   "short": "First assembly slides"
+   "short": "2027 Term 1 Assembly"
   },
   {
    "title": "Paths",

@@ -5,7 +5,7 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const app = $('#app');
-const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', learning: 'Programmes', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
+const CATS = { exam: 'Examinations', hbl: 'Home learning', parents: 'For parents', event: 'Events', holiday: 'Holidays', admin: 'Day changes' };
 const GROUPS = { school: 'School leaders', psg: 'Parents Support Group', alumni: 'Alumni' };
 const KINDS = { video: 'Video', image: 'Infographic or picture', html: 'Interactive page (HTML)', pdf: 'Document (PDF)', link: 'Link to another site', app: 'Another app of ours, such as Paths' }, FORS = { child: 'Engage their child', school: 'Engage the school', know: 'Stay informed' };
 const LKINDS = { letter: 'Letter', newsletter: 'Newsletter', notice: 'Notice' };
@@ -57,7 +57,7 @@ const COLS = {
     f: [['title', 'Title'], ['short', 'Short name for its tile in How to, two or three words'], ['note', 'One line on why it is worth a parent\'s time', 'area'], ['for', 'Helps a parent', FORS], ['lv', 'Levels (leave empty for everyone)', 'lv'], ['term', 'Show on this term\'s page', { '': 'No, library only', 1: 'Term 1', 2: 'Term 2', 3: 'Term 3', 4: 'Term 4' }], ['walk', 'Show one heading at a time, as a step by step walk', 'check'],
       ['body', 'The guide, one line at a time. Start a line with # for a heading; 1. for a step (add | and the detail); * for a point; > for a note that stands out; ~ First > Then > Last for a flow. A subject row is Name | G1 G2 G3 | note. A button is [Label](address).', 'lines'], ['keys', 'Other words parents might search for'], ['from', 'First day shown, optional', 'date'], ['until', 'Last day shown, optional', 'date']] },
   tasks: { name: 'Quick answers', get: () => C.tasks, title: x => x.q, sub: x => x.where, blank: () => ({ id: 'q' + Date.now(), g: gnames()[0] || '', q: 'New question', where: '', a: '', keys: '' }),
-    fx: () => [['g', 'Topic it sits under', gmap()], ['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer. If there is a film, only what the film does not already say', 'area'], ['tel', 'Phone number to call, optional'], ['keys', 'Other words parents might search for'],
+    fx: () => [['g', 'Topic it sits under', gmap()], ['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer. If there is a film, only what the film does not already say', 'area'], ['tel', 'Phone number to call, optional'], ['url', 'A form or page to open, starting with https://, optional'], ['label', 'What its button says'], ['keys', 'Other words parents might search for'],
       ['steps', 'Steps for the how to film, one per line, as: Where | Words on the card | What the subtitle says. Leave empty for no film', 'lines'], ['done', 'Last card of the film, after the steps, optional', 'area'], ['video', 'A real screen recording instead of the film: upload it below (MP4), or give its path', 'src']] },
   topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: gnames()[0] || '', t: 'New topic', b: [''], k: '' }),
     fx: () => [['g', 'Topic it sits under', gmap()], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['k', 'Other words parents might search for']] },

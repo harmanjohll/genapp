@@ -375,7 +375,7 @@
   function recordings() {
     if (!('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting && allowed && !v.dataset.held) v.play().catch(() => {}); else if (!e.isIntersecting && !v.paused) { v.dataset.auto = 1; v.pause(); } }), { threshold: .5 });
-    document.querySelectorAll('video.howvid').forEach(v => { v.muted = true; v.onpause = () => { if (!v.dataset.auto && !v.ended) v.dataset.held = 1; delete v.dataset.auto; }; v.onplay = () => { delete v.dataset.held; }; io.observe(v); });
+    document.querySelectorAll('video.howvid').forEach(v => { v.muted = true; const b = v.parentNode.querySelector('.wfpause'), say = () => { if (b) { b.classList.toggle('off', v.paused); b.setAttribute('aria-label', v.paused ? 'Play the film' : 'Pause the film'); } }; v.onpause = () => { say(); if (!v.dataset.auto && !v.ended) v.dataset.held = 1; delete v.dataset.auto; }; v.onplay = () => { say(); delete v.dataset.held; }; io.observe(v); });
     live.push(() => io.disconnect());
   }
   function howto(el, key) { film(el, 'howto:' + key); }

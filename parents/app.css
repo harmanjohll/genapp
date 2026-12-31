@@ -151,7 +151,7 @@ main{outline:0;min-height:70vh}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .linkbtn{border:0;background:none;color:color-mix(in srgb,var(--acc) var(--am),#fff);font-weight:700;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
 .empty{padding:22px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:var(--r);font-family:var(--serif);font-style:italic}
-.c-exam{--cc:#C4262B}.c-hbl{--cc:#2B5FA8}.c-parents{--cc:var(--cp)}.c-learning{--cc:#3F7563}.c-event{--cc:#96720F}.c-holiday{--cc:#B94A22}.c-admin{--cc:#5A5F78}
+.c-exam{--cc:#C4262B}.c-hbl{--cc:#2B5FA8}.c-parents{--cc:var(--cp)}.c-event{--cc:#96720F}.c-holiday{--cc:#B94A22}.c-admin{--cc:#5A5F78}
 
 /* reinforce at home */
 .home{display:grid;gap:12px}
@@ -912,3 +912,13 @@ main .body .btn,.gbody .btn,.gsec .btn{white-space:normal;text-align:left;line-h
 @media(max-width:345px){.wg .wpin,.whome{font-size:.6rem;gap:3px}.wpin svg{width:16px;height:16px}.gtile{flex-direction:column;align-items:flex-start}}
 .wtabs{grid-template-columns:repeat(4,minmax(0,1fr))}.wtabs button{min-width:0}@media(max-width:380px){.wtabs{gap:4px}.wtabs button{font-size:.7rem;padding-left:1px;padding-right:1px}}
 @media(max-width:560px){#viewer .vbar b{display:none}}
+
+/* ---------- build 1.35: odd and even weeks, silent recordings ---------- */
+.wkp{color:var(--nt);font-weight:700}
+.mwk{grid-column:1/-1;display:flex;align-items:center;gap:7px;margin:5px 0 0;padding:2px 2px 0;border-top:1px solid var(--line);font-size:.76rem;line-height:1.5;color:var(--mute);text-align:left}
+.mwk b{font-weight:600}.mwk span{border-radius:99px;padding:0 8px;font-weight:700;border:1.5px solid var(--nb);color:var(--nt)}
+.mwk.odd span{background:var(--navy);border-color:var(--navy);color:#fff}
+.lhead h2 small{display:block;font:600 .84rem var(--sans);color:var(--mute)}
+.wknow{font-weight:700;color:var(--nt)}
+.vidbox{position:relative;margin:4px 0 10px}.vidbox .howvid{margin:0}.vidbox .wfpause{background:rgba(0,12,83,.78);width:44px;height:44px}
+.howvid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}

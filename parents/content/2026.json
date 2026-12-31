@@ -536,7 +536,7 @@
    "d": "2026-01-26",
    "e": "2026-01-30",
    "t": "Assessment plans reach every student",
-   "c": "learning",
+   "c": "event",
    "n": "Assessment plans and schedules for Semester 1 are given out by Term 1 Week 4. Blended learning also starts this week."
   },
   {
@@ -555,7 +555,7 @@
    "d": "2026-02-03",
    "e": "2026-02-06",
    "t": "Sec 1 Cohort Camp",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1
    ],
@@ -565,7 +565,7 @@
    "d": "2026-02-02",
    "e": "2026-02-06",
    "t": "Sec 2 NEXUS 201: Constructive Curiosities",
-   "c": "learning",
+   "c": "event",
    "lv": [
     2
    ],
@@ -575,7 +575,7 @@
    "d": "2026-02-02",
    "e": "2026-02-06",
    "t": "Sec 3 MOE OBS Challenge",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -585,7 +585,7 @@
    "d": "2026-02-02",
    "e": "2026-02-06",
    "t": "Sec 4/5 Oracy Workshops and Applied Learning Modules",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -624,7 +624,7 @@
    "d": "2026-02-16",
    "e": "2026-02-27",
    "t": "Mother Tongue Fortnight",
-   "c": "learning",
+   "c": "event",
    "n": "A range of activities on the different Mother Tongue languages and the cultures of Singapore."
   },
   {
@@ -718,7 +718,7 @@
    "d": "2026-05-18",
    "e": "2026-05-22",
    "t": "Sec 4/5 Intensives",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -729,7 +729,7 @@
    "d": "2026-05-25",
    "e": "2026-05-28",
    "t": "Apply Learning week",
-   "c": "learning",
+   "c": "event",
    "n": "Sec 1: NEXUS 101, Critical Cornerstones (geographical field work). Sec 2: Education and Career Guidance, aesthetics programmes, learning journey. Sec 3: NEXUS 301 and 302, Creative Connections; Applied Learning Modules at the polytechnics and ITE. Sec 4/5: G3 Mother Tongue Programme (3.00pm onwards), G2 coursework."
   },
   {
@@ -751,7 +751,7 @@
    "d": "2026-06-03",
    "e": "2026-06-05",
    "t": "Sec 4/5 academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -762,7 +762,7 @@
    "d": "2026-06-22",
    "e": "2026-06-24",
    "t": "Sec 4/5 academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -867,7 +867,7 @@
    "d": "2026-09-07",
    "e": "2026-09-08",
    "t": "Science practical practice and academic support",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -894,7 +894,7 @@
   {
    "d": "2026-09-24",
    "t": "Academic Support Programme ends",
-   "c": "learning",
+   "c": "event",
    "lv": [
     4,
     5
@@ -970,7 +970,7 @@
    "d": "2026-10-09",
    "e": "2026-10-15",
    "t": "End of Year Examination review",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2,
@@ -1007,7 +1007,7 @@
    "d": "2026-10-19",
    "e": "2026-10-21",
    "t": "Post examination activities",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2,
@@ -1043,7 +1043,7 @@
    "d": "2026-10-26",
    "e": "2026-10-30",
    "t": "SEL Workshop, and Sec 1 and 2 FSBB Bridging",
-   "c": "learning",
+   "c": "event",
    "lv": [
     1,
     2,
@@ -1054,7 +1054,7 @@
    "d": "2026-10-26",
    "e": "2026-11-02",
    "t": "Sec 3 Headstart Programme",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ],
@@ -1064,7 +1064,7 @@
    "d": "2026-11-03",
    "e": "2026-11-12",
    "t": "NX300 outgoing trips",
-   "c": "learning",
+   "c": "event",
    "lv": [
     3
    ]
