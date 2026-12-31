@@ -156,16 +156,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-01-29Sec3ParentTeacherMeeting@beatty
+UID:2027-01-29Sec3ParentEngagementSession@beatty
 DTSTAMP:20261231T000000Z
 DTSTART;TZID=Asia/Singapore:20270129T173000
 DTEND;TZID=Asia/Singapore:20270129T203000
-SUMMARY:Beatty: Sec 3 Parent Teacher Meeting (Sec 3)
+SUMMARY:Beatty: Sec 3 Parent Engagement Session (Sec 3)
 DESCRIPTION:Details reach you through Parents Gateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 3 Parent Teacher Meeting
+DESCRIPTION:Beatty: Sec 3 Parent Engagement Session
 TRIGGER:-P1D
 END:VALARM
 END:VEVENT
@@ -288,16 +288,16 @@ TRIGGER:-PT15H
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:2027-03-05Sec45ParentTeacherMeeting@beatty
+UID:2027-03-05Sec45ParentEngagementSession@beatty
 DTSTAMP:20261231T000000Z
 DTSTART;TZID=Asia/Singapore:20270305T173000
 DTEND;TZID=Asia/Singapore:20270305T203000
-SUMMARY:Beatty: Sec 4/5 Parent Teacher Meeting (Sec 4/5)
+SUMMARY:Beatty: Sec 4/5 Parent Engagement Session (Sec 4/5)
 DESCRIPTION:Details reach you through Parents Gateway nearer the date.
 LOCATION:Beatty Secondary School
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Beatty: Sec 4/5 Parent Teacher Meeting
+DESCRIPTION:Beatty: Sec 4/5 Parent Engagement Session
 TRIGGER:-P1D
 END:VALARM
 END:VEVENT
