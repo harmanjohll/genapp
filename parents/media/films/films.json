@@ -58,5 +58,9 @@
  "calendar": {
   "src": "media/films/calendar.mp4",
   "s": 18
+ },
+ "howto-claim": {
+  "src": "media/films/howto-claim.mp4",
+  "s": 35
  }
 }
