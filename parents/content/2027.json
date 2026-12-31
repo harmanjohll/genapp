@@ -57,6 +57,10 @@
   "idea": {
    "head": "We reach. We do not grasp.",
    "text": "To grasp is to hold a thing and make it ours. To reach is to stand on firm ground and stretch towards what we do not yet have, and we do it with one another."
+  },
+  "terms": {
+   "url": "https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027",
+   "label": "MOE school terms and holidays for 2027"
   }
  },
  "heart": [
@@ -1694,6 +1698,16 @@
   },
   {
    "g": "Learning and examinations",
+   "t": "Learn to Live, Learn to Learn: how the year starts",
+   "b": [
+    "Learn to Live: students learn tuning in and journalling, which help them to manage their emotions and to be ready for learning each day.",
+    "Learn to Learn: students learn the three essentials of a proactive learner, Prepare, Participate and Process. They are taught how to make notes, to map concepts and to think about their own learning.",
+    "Both begin in the first week of Term 1. Year Heads have sent the details through Parents Gateway."
+   ],
+   "k": "tuning in journalling journal start right week 1 note making concept map metacognition"
+  },
+  {
+   "g": "Learning and examinations",
    "t": "No Mid Year Examinations: how progress is reported",
    "b": [
     "There are no Mid Year Examinations at any level. Term schedules and timetabling now place greater emphasis on a holistic and balanced education: life skills, character, a sense of citizenry and leadership.",
@@ -1722,6 +1736,17 @@
     "The Calendar shows it above each week of the month, and the home page shows it for today. When a day follows the timetable of another week, the Calendar lists it as a timetable swap."
    ],
    "k": "odd even week timetable which week number alternate"
+  },
+  {
+   "g": "Attendance and school hours",
+   "t": "School terms and holidays",
+   "b": [
+    "The year has four terms of 10 weeks each. There is a week of holidays in March and in September, and four weeks in June.",
+    "The dates are in the Calendar, and follow the ones that MOE has published."
+   ],
+   "url": "https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027",
+   "label": "MOE school terms and holidays for 2027",
+   "k": "term dates vacation break march june september december public holiday moe"
   },
   {
    "g": "Attendance and school hours",
@@ -1787,7 +1812,9 @@
     "The Kerb Drill: look right, look left, look right again; make sure all vehicles have stopped; raise a hand; cross briskly.",
     "Riders of e scooters under 16 must be supervised by an adult of at least 21. It is an offence to hold and use a mobile device while riding a bicycle or power assisted bicycle."
    ],
-   "k": "road traffic crossing kerb drill scooter pmd"
+   "k": "road traffic crossing kerb drill scooter pmd cyclist cycling cycle bicycle tips traffic police",
+   "url": "https://www.police.gov.sg/knowledge-hub/traffic/road-safety-tips/road-safety-tips-for-cyclists",
+   "label": "Traffic Police tips for cyclists"
   },
   {
    "g": "Money and insurance",
