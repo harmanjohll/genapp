@@ -1,57 +1,52 @@
-# Co-Cher 3 for Beatty: questions only
+# Co-Cher 3 for Beatty: one check, and four pieces of code
 
-Begin your reply with: "I read the Co-Cher step, version 3."
+Begin your reply with: "I read the Co-Cher step, version 4."
 
-**Change nothing in this step.** Do not write, move or delete a file. Do not publish. Only look, and answer.
+**Change nothing in the app.** Do not write, move or delete a file of the app. Do not publish. Only look, run one check that reads, and answer.
 
 ## What this is for
-Versions 1 and 2 are done: Co-Cher has a card that opens Admin One-Stop, and My Classes reads a teacher's class lists from it.
-
-Next, the pages Now, Week and Term should show the teacher's real day: timetable, relief, events and what matters. The Principal has decided that all of Admin One-Stop moves inside Co-Cher, with the one sign in that is already there. Both are built and tested on a copy. We need to know how your app is made before we write the step.
+Thank you for the answers to version 3. The next step brings Admin One-Stop into this app. It makes about 100 small changes in `cocher3/`. They were written on the copy on GitHub, and your copy is newer in places. We want to know what fits before anything is changed.
 
 ## Rules
-- Look at the code only. Do not open or read any person's data.
-- Write the names of settings, tables and files. Never write a value, a key, an email address or a person's name.
+- Do not open or read any person's data.
+- Take out any key, password, address or name of a person before you show code. Write `<removed>` there.
 - If you do not know, write "I do not know". Do not guess.
 
-## Questions
-**The app**
-1. Which framework and language is the server written in? Show the top two levels of the project's folders, names only.
-2. In which folder are the files of `/cocher3/`? Are they sent as they are, or does a build step change them? Does this app also send other folders, such as `live/`, `cocher2/` or `app/`? Names only.
-3. May we add a folder `cocher3/adminone/` with about 60 `.js`, `.css` and `.json` files, sent exactly as they are?
+## A. The check
+Get these three files into a new, empty folder **outside the app**, such as `/tmp/fit`. Check each SHA-256.
 
-**The sign in**
+| File | SHA-256 |
+| --- | --- |
+| `https://raw.githubusercontent.com/harmanjohll/genapp/fd4454f0c23d43f93dd83d014efacac03c7f4d1b/portal/tools/fit.mjs` | `1a3dd7080a0dfdf4c7d3fc4b25c8605532af6c94f7239d25704757574ffda0aa` |
+| `https://raw.githubusercontent.com/harmanjohll/genapp/fd4454f0c23d43f93dd83d014efacac03c7f4d1b/portal/spaceship/cocher/changes.json` | `6550d9cde5a38313894ac3d1dc315fe0a11e6e704137f5076bc3b6c9c3b15971` |
+| `https://raw.githubusercontent.com/harmanjohll/genapp/fd4454f0c23d43f93dd83d014efacac03c7f4d1b/portal/spaceship/cocher/github.json` | `aefc2b0b9d5b6467388dc6d147cf6a8c0914e33ba18586a7485fe9c7bebbd30d` |
 
-4. Which file finds out who is signed in, and what does it give: an email address?
-5. Can a page or a file of `/cocher3/` be opened without a sign in?
-6. Whose addresses may sign in: only `@schools.gov.sg`, or others too?
-7. How long does a sign in last? What does a request get when it has ended: a 401, or a sign in page?
+Run this from the folder of the app. The second folder is where your files behind the sign in are:
 
-**The database**
+```bash
+node /tmp/fit/fit.mjs /tmp/fit/changes.json /tmp/fit/github.json public/cocher3 src/data/cocher3
+```
 
-8. Does this app have a database on the server? If so, which kind, and which tables? Names only.
-9. If it has none, can you add one, as in the starter?
-10. Does Publish ever change or empty the published database?
-11. Can you, the builder, read the published database? And the one in the Preview?
+It only reads. Show all that it prints, without shortening it. Then delete `/tmp/fit`.
 
-**Requests**
+For each file that it calls "Only here", say in a few words what it is for.
 
-12. Can you add one route, `POST /api/desk`, that answers in JSON and gives a 401 in JSON to a person who is not signed in?
-13. What is the largest request that the published app takes, and how long may one take?
-14. How does the AI work here: which file calls it, and who holds the key?
+## B. Show us four pieces of your own code
+Each one in full, in a code block of its own, with its file name.
+1. One small route in `src/routes/api/cocher/` that needs a sign in, with how it calls `getSession()` and how it answers 401. If there is a check that a request comes from this app's own page, show that too.
+2. One table in `src/models/`, such as `SyncItems`, and the code that makes a table when it is missing.
+3. The part of `src/server/cocher/schools.service.ts` that says which school a signed in person belongs to.
+4. The route in `src/routes/cocher3/` that sends the files behind the sign in.
 
-**Outside addresses**
-
-15. What is the Content Security Policy? Write it in full.
-16. Which files does Co-Cher load from other websites, such as jsdelivr, sheetjs or Google Fonts? Can they be kept as copies in this app?
-
-**People**
-
-17. Is there anything in the code that says which schools use this app? Beatty is `bty`.
-18. Does this app have a test space that is separate from the published app?
+## C. Four short questions
+1. `cocher3/js/views/live.js` loads `../live/mqtt.min.js` and `../live/qrcode.min.js`. Do these two open in this app? If they were moved, where are they?
+2. How does a made up person sign in to the Preview, in the testing mode? Is that way closed in the published app?
+3. Has `cocher3/` been changed here in any way that did not come from our two steps? If so, what for?
+4. Is version 2 of this step published by now?
 
 ## Reply in this form
 - The line at the top.
-- The version in `js/v3/version.js`, and whether version 2 of this step is published.
-- Answers 1 to 18, each in one to three lines.
+- A: whether the three SHA-256 matched, all that the check printed, and the files that are only here.
+- B: the four pieces of code.
+- C: answers 1 to 4.
 - Last line: "I changed nothing."

@@ -1,8 +1,8 @@
 # Co-Cher 3 for Beatty: Admin One-Stop moves in
 
-> **Not a step yet.** This is prepared, and waits for the answers to `COCHER.md`. Words in capitals between `<` and `>` are filled in then.
+> **Not a step yet.** This is prepared, and waits for the answers to version 4 of `COCHER.md` and for the code of Admin One-Stop's store. Words in capitals between `<` and `>` are filled in then.
 
-Begin your reply with: "I read the Co-Cher step, version 4."
+Begin your reply with: "I read the Co-Cher step, version 5."
 
 ## What this is for
 The Principal has decided: one app. Admin One-Stop becomes a page of Co-Cher, behind the sign in that is already there. No new tab, no second sign in, one Publish.
@@ -50,7 +50,9 @@ The list: `<BASE>/spaceship/cocher/changes.json`. Do every entry with `"step": 3
 
 Those that begin with "safety:" close gaps through which a link, a live quiz, a colleague's file or an answer of the AI could run code on these pages. They matter for every school, and they must be in before any list is loaded.
 
-If `CACHE` in `sw.js` or `VERSION` has another number by now, raise yours by one.
+**Two entries are different in your copy:** the number of `CACHE` in `sw.js`, and `VERSION` in `js/v3/version.js`. Do not look for the text there. Raise your own `CACHE` by one, and your own `VERSION` by one release (3.14.0 becomes 3.15.0).
+
+Some files stand in `src/data/cocher3/`, behind the sign in, such as `btyrelief/relief.html`. Change them there, and leave them there.
 
 **Send nothing else.** From the folder `live/`, only `mqtt.min.js` and `qrcode.min.js`. Older versions and other folders of the same repository, such as `cocher2/`, `app/`, `archive/` and `live/acids-live.html`, must not be sent by this app. List what you took away. Do not delete the files.
 
@@ -71,7 +73,7 @@ const { status, body } = await desk(email, await request.json());
 
 - `S`: the part `tables` of `data/structure.json`. `seed`: the tables `subjects`, `weeks`, `events`, `choices` and `links` from `data/sample/`, without the events that say `(made up)`. `tools/desk.mjs` has it as `seedOf`.
 - Three spaces that never mix. `server/memory.js` says what each of the five calls must do. A save is one transaction.
-- `email`: from the sign in on the server. **Never** from the page, the body or a header that the page can set.
+- `email`: from `getSession()` on the server. **Never** from the page, the body or a header that the page can set.
 - `owners`: who may load the first list. Ask the Principal in this chat for the address they sign in with. Keep it in a file that only the server reads, never in a log.
 - `ai`: only a client that needs no key from us. Without one, leave it out.
 - **Not signed in:** 401 in JSON, never a sign in page. **Not from this app's own page:** 403, with the same check as in Admin One-Stop.
@@ -85,7 +87,7 @@ const { status, body } = await desk(email, await request.json());
 5. Without a sign in, by hand: 401 in JSON.
 6. Start a drill as the made up Principal. Within one minute Now of a form teacher shows it first.
 7. The browser's network list shows no script from another website. A PDF, an Excel file, a formula, a chart and a PowerPoint download still work.
-8. The console: no error, and nothing blocked by the Content Security Policy.
+8. The console: no error, and nothing blocked by the Content Security Policy that Spaceship adds.
 9. Open this in Preview, signed in as a made up teacher, after your app's address. No box may appear, and the note must show as plain words: `/cocher3/btyrelief/relief.html?teacher=x&date=2027-01-05&instr=%257B%25221%2522%253A%2522%253Cimg%2520src%253Dx%2520onerror%253Dalert(1)%253E%2522%257D`
 10. The published database starts empty. Nothing from the Preview is in the build.
 

@@ -175,6 +175,7 @@ Only the `source` and the `ai` change between the two (`start.js` and `start.sha
 | `tools/brief.cjs` | Plays the Weekly Brief before its week is here, with a made up AI |
 | `tools/one.cjs` | Puts this app inside a copy of CoCher 3 and uses both with one sign in: the day, relief, class lists, a headcount, a practice |
 | `tools/safe.cjs` | Attacks a copy of CoCher 3, before and after our changes: a link, a live quiz, a colleague's file, a saved lesson, the AI's answers. After them, none may run code beside the school's records |
+| `tools/fit.mjs` | Run in CoCher's Spaceship chat: says which files there differ from GitHub, and which of our changes fit. It only reads. `--list` makes `spaceship/cocher/github.json` again |
 | `tools/cc.cjs` | Makes that copy, with every change in `spaceship/cocher/changes.json` |
 | `tools/oneapp.mjs`, `tools/vendor.mjs` | Make the lists of files that go into CoCher's app |
 | `tools/handoff.mjs` | Makes `spaceship/index.html` from `HANDOFF.md`, the tables, the headings and the made up data. Run it, and `sample.py --book`, after a change to any of them |
