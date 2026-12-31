@@ -18,7 +18,6 @@
 {"id":"2027-02-12 Timetable swap","d":"2027-02-12","t":"Timetable swap","fx":"swap"},
 {"id":"2027-02-15 Mother Tongue Fortnight","d":"2027-02-15","e":"2027-02-26","t":"Mother Tongue Fortnight","fx":"info"},
 {"id":"2027-02-19 Sec 2 Parent Engagement Session","d":"2027-02-19","t":"Sec 2 Parent Engagement Session","lv":[2],"tm":"18:00","te":"20:00","fx":"avoid"},
-{"id":"2027-02-20 Founders' Day celebration","d":"2027-02-20","t":"Founders' Day celebration","fx":"info"},
 {"id":"2027-02-26 Home Based Learning Day 2","d":"2027-02-26","t":"Home Based Learning Day 2","fx":"hbl"},
 {"id":"2027-03-05 Sec 4/5 Parent Engagement Session","d":"2027-03-05","t":"Sec 4/5 Parent Engagement Session","lv":[4,5],"tm":"17:30","te":"20:30","fx":"avoid"},
 {"id":"2027-03-09 Home Based Learning Day 3","d":"2027-03-09","t":"Home Based Learning Day 3","fx":"hbl"},
