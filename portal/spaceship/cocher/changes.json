@@ -808,5 +808,20 @@
     "put": "import { trackEvent } from './utils/analytics.js';\n\n/* What usage tracking is told. A page of Admin One-Stop can be about one person, so only its first word is told. */\nconst told = r => String(r ?? '').startsWith('/admin/') ? r.split('/').slice(0, 3).join('/') : r;"
    }
   ]
+ },
+ {
+  "step": 8,
+  "file": "js/utils/timetable.js",
+  "what": "in a practice, or seen as another teacher, every page works with that timetable. It is never kept on the device",
+  "edits": [
+   {
+    "find": "import { dated } from './admin_one_stop_day.js';",
+    "put": "import { dated, testTimetable } from './admin_one_stop_day.js';"
+   },
+   {
+    "find": "export async function getMyTimetable(email = getCurrentUser()?.email) {\n",
+    "put": "export async function getMyTimetable(email = getCurrentUser()?.email) {\n  const test = email === getCurrentUser()?.email ? testTimetable() : null; if (test) return { ...test, entries: normaliseEntries(test.entries) };\n"
+   }
+  ]
  }
 ]

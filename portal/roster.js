@@ -57,7 +57,8 @@ export function standIn(db, me, d) {
   const full = [...meets.keys()].filter(test).sort((a, b) => ids(db, b).length - ids(db, a).length || a.localeCompare(b))[0]; return full ? meets.get(full)[0].staff_id : me;
 }
 /** The same for whoever opened a practice, from its test lists. Someone who teaches no group gets two of another teacher's. The names begin with TEST, and the codes are not those of the real groups, so a test class never becomes a real one. */
-export function testClasses(db, me, d) {
-  const of = id => classesOf(db, id, d).lists.filter(l => l.kind === 'teaching' && db.testList(l.id)), who = standIn(db, me, d), all = of(who);
-  return (who === me ? all : all.slice(0, 2)).map(l => ({ ...l, id: `test-${l.id}`, name: `TEST ${l.name}`, checked: '' }));
+export function testClasses(db, me, d, self = false) {
+  const of = id => classesOf(db, id, d).lists.filter(l => l.kind === 'teaching' && db.testList(l.id)), who = self ? me : standIn(db, me, d), all = of(who);
+  return (who === me ? all : all.slice(0, 2)).map(asTest);
 }
+export const asTest = l => ({ ...l, id: `test-${l.id}`, name: `TEST ${l.name}`, checked: '' });

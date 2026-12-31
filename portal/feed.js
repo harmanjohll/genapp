@@ -12,9 +12,9 @@ import { running, board, TYPES } from './live/rules.js';
 export const WHAT = ['mine', 'students', 'staff'];
 const go = p => '#/' + p.map(encodeURIComponent).join('/'), list = v => v ? v.split(';') : [], CYCLE = w => w === 'Even' ? 'Even' : 'Odd';
 
-/** try: the practice this person opened, as { date }. Then everything is about that day, and carries the word TEST. */
-export function feed(name, db, me, d, t, { practice = false } = {}) {
-  const who = practice ? standIn(db, me, d) : me, T = db.T, id = g => practice ? `test-${g}` : g, rooms = new Map(T.rooms.map(r => [r.room_id, r.name || r.room_id])), room = r => rooms.get(r) ?? r ?? '';
+/** practice: this person opened a practice, and everything is about its day. see: the owner sees the app as this person. Both carry the word TEST. */
+export function feed(name, db, me, d, t, { practice = false, see = false } = {}) {
+  const who = practice && !see ? standIn(db, me, d) : me, T = db.T, test = practice || see, id = g => test ? `test-${g}` : g, rooms = new Map(T.rooms.map(r => [r.room_id, r.name || r.room_id])), room = r => rooms.get(r) ?? r ?? '';
   // a class is called by its name, a group by the school's code, such as 3MA3A2, or else by where its students come from
   const code = g => g ? g.class_id || g.school_code || db.sitting(g) : '', named = g => `${db.subject(g.subjects)}${g.g_level ? ` ${list(g.g_level).join(', ')}` : ''}`;
   const tt = T.timetables.find(x => x.valid_from <= d && (!x.valid_to || d <= x.valid_to)) ?? T.timetables.find(x => x.valid_from > d), entries = rows => rows.map(l => { const g = db.groups.get(l.group_id); return { cycle: CYCLE(l.week), day: l.day, start: l.start, end: l.end, title: g ? named(g) : l.title, class: code(g), room: room(l.room_id), kind: l.kind === 'lesson' ? 'lesson' : 'school', ...(g && { group: id(g.group_id) }) }; });
@@ -35,9 +35,9 @@ export function feed(name, db, me, d, t, { practice = false } = {}) {
   });
   const own = progress(db, who, d), last = T.weeks.reduce((m, w) => w.week_start > m ? w.week_start : m, ''), moved = (type, f) => form && db.mayRead(me, form) ? db.moves(d, type).filter(m => m.class_id === form && m.time <= t).map(f) : [];
   return {
-    me: { name: p?.name ?? '', department: p?.department ?? '', form: form ?? '', office: p?.type === 'office', emails: practice ? [] : [p?.email, ...(p?.login_email ?? '').split(';')].map(e => (e ?? '').trim().toLowerCase()).filter(Boolean) }, today: d, time: t, practice: practice ? { date: d, says: `TEST. Practice for ${dd(d)}${who !== me ? `, with the timetable of ${p?.name}` : ''}` } : null,
+    me: { name: p?.name ?? '', department: p?.department ?? '', form: form ?? '', office: p?.type === 'office', emails: test ? [] : [p?.email, ...(p?.login_email ?? '').split(';')].map(e => (e ?? '').trim().toLowerCase()).filter(Boolean) }, today: d, time: t, practice: test ? { date: d, see, says: practice ? `TEST. Practice for ${dd(d)}${see ? `, seen as ${p?.name}` : who !== me ? `, with the timetable of ${p?.name}` : ''}` : `TEST. You see what ${p?.name} sees` } : null,
     year: T.weeks.map(w => ({ start: w.week_start, cycle: CYCLE(w.week), term: w.term, week: w.week_no })), last: last && addDays(monday(last), 6), timetable: { name: tt?.name ?? '', from: tt?.valid_from ?? '', entries: entries(now.filter(l => l.staff_id === who)) }, days,
-    top: fewest(all, 3).map(line), more: all.slice(0, 12).map(line), week: fewest(ahead, 5, true).map(line), loaded: b.loaded,
+    top: fewest(all, 3).map(line), more: all.slice(0, 12).map(line), week: fewest(ahead, 5, true).map(line), loaded: now.length > 0, /* there is a timetable. A week without a staff brief is a week like any other */
     exams: examsOf(db, who).filter(e => (e.end_date || e.start_date) >= d).slice(0, 12).map(e => ({ date: e.start_date, when: e.start ? ap(e.start) : '', text: e.say, go: '#/exam/plan' })),
     form: form ? { class: form, late: moved('LateArrival', m => ({ when: ap(m.time), name: db.nameOf(m.student_id), times: db.late(m.student_id, d).length })), left: moved('EarlyLeave', m => ({ when: ap(m.time), name: db.nameOf(m.student_id) })), go: go(['class', form]) } : null,
     lists: { all: own.all.length, left: own.left.length, go: '#/lists' },

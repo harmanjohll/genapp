@@ -26,7 +26,7 @@ await each(own, async x => { const b = await get(`${base}/${C}${x.file}`); if (s
 put(`${CC}js/utils/admin_one_stop_address.js`, Buffer.from("export const ADMIN_ONE_STOP = '';\n"));
 // C. the changes in Co-Cher's own files
 // This file is written last of all, so it shows that an earlier run was complete, and the changes are in
-const LAST = `${CC}adminone/within.js`, before = fs.existsSync(at(LAST)); let made = 0; const by = new Map(); for (const x of before ? [] : changes.filter(x => x.step === 3)) by.set(x.file, [...(by.get(x.file) ?? []), ...x.edits.map(e => ({ ...e, what: x.what }))]);
+const LAST = `${CC}adminone/within.js`, before = fs.existsSync(at(LAST)); let made = 0; const by = new Map(); for (const x of before ? [] : changes.filter(x => x.step >= 3)) by.set(x.file, [...(by.get(x.file) ?? []), ...x.edits.map(e => ({ ...e, what: x.what }))]);
 for (const [f, edits] of by) {
   if (!fs.existsSync(at(CC + f))) { bad.push(`${f} is not there`); continue; } let s = fs.readFileSync(at(CC + f), 'utf8'); const was = s;
   for (const e of edits) { if (/^(const CACHE =|export const VERSION =)/.test(e.find)) continue; const n = s.split(e.find).length - 1; if (n === 1) { s = s.replace(e.find, () => e.put); made++; } else bad.push(`${f}: found ${n} times, must be once (${e.what}): ${e.find.slice(0, 160)}`); }

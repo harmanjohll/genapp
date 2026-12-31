@@ -1,8 +1,8 @@
 [
  {"file":"admin_one_stop.js","put":"public/cocher3/js/utils/admin_one_stop.js","sha256":"487be9628ed2121d6b47827aef261a1ba2e9f31403a08a8ed44f87b984ff03f7"},
- {"file":"admin_one_stop_day.js","put":"public/cocher3/js/utils/admin_one_stop_day.js","sha256":"63766b91d6a3f183b9dae1244dbde02e032781420bc7f01330aa9f0039a68881"},
+ {"file":"admin_one_stop_day.js","put":"public/cocher3/js/utils/admin_one_stop_day.js","sha256":"b3de67e00e0aa0a27a38c78624f833d205d36eba41fc8e1d2b467569fb9a0cc0"},
  {"file":"hide_names.js","put":"public/cocher3/js/utils/hide_names.js","sha256":"dd8939ef8d6db32c8569c9c599f432d31129c9a6213e509255d4bc3ce569cb38"},
- {"file":"admin_day.js","put":"public/cocher3/js/v3/admin_day.js","sha256":"f2c75000eeecc9706ceb2013073be445c2427b4ebec3775ca8c915b375564ad6"},
+ {"file":"admin_day.js","put":"public/cocher3/js/v3/admin_day.js","sha256":"ce1f445adc220e559e042ac96b4b0328f3adfe9c42b55c96c9861838b57a2b8f"},
  {"file":"moved.html","put":"public/cocher3/btyrelief/relief.html","sha256":"164c7e9c3ac3cb04e84a948eb93a687c2b6199e5db87dc52c49597cf5c6cde59"},
  {"file":"moved.html","put":"public/cocher3/btyrelief/orgstruc.html","sha256":"164c7e9c3ac3cb04e84a948eb93a687c2b6199e5db87dc52c49597cf5c6cde59"},
  {"file":"server/desk.ts","put":"src/server/desk.ts","sha256":"653627db5a30be54a91a49458bf25017b48dda86e1e8a2387c106947aba422d4","once":true},

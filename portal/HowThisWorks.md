@@ -118,6 +118,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Who sits in which teaching group is not loaded yet. In Practice the app fills it at random, for testing only. The real list replaces it by itself.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.
+- See the app as a teacher: open the teacher’s page, tap See the App as. Only the owner of the app can. Nothing is saved, except in Practice. The record says who looked.
 - Wrong tap: Undo, within 10 minutes.
 - Teams messages: the app writes, a person presses send. Sending by itself needs answers from Spaceship and MOE.
 - Later: Resource Inventory, MOE Circulars.

@@ -41,13 +41,17 @@ const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 /* ══════════ Asking ══════════ */
 
+/** The owner of the app may see it as another member of staff, to try what a teacher gets. Chosen in Admin One-Stop, kept in this tab only, and decided by the server. */
+const SEE = 'aos.see', eyes = () => { try { return INSIDE && sessionStorage.getItem(SEE) || undefined; } catch { return undefined; } }, stop = () => { try { sessionStorage.removeItem(SEE); } catch { /* private window */ } };
+
 /** what: 'mine', 'students', 'staff' or 'classes'. Gives back the answer, or { fail: the status }. */
 export async function ask(what) {
-  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000), lists = what === 'classes';
+  const ended = new AbortController(), t = setTimeout(() => ended.abort(), 12000), lists = what === 'classes', see = eyes();
   try {
     const r = INSIDE
-      ? await fetch('/api/desk', { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify(lists ? { do: 'classes' } : { do: 'teacher', what }) })
-      : await fetch(`${ADMIN_ONE_STOP}/api/${lists ? 'classes' : `cocher?what=${what}`}`, { credentials: 'include', cache: 'no-store', signal: stop.signal });
+      ? await fetch('/api/desk', { method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: ended.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify(lists ? { do: 'classes', see } : { do: 'teacher', what, see }) })
+      : await fetch(`${ADMIN_ONE_STOP}/api/${lists ? 'classes' : `cocher?what=${what}`}`, { credentials: 'include', cache: 'no-store', signal: ended.signal });
+    if (r.status === 410 && see) { stop(); return ask(what); } // that person left, or somebody else signed in here
     if (!r.ok) return { fail: r.status };
     const b = await r.json(), a = INSIDE ? b?.[lists ? 'classes' : 'answer'] : b;
     return a && typeof a === 'object' ? a : { fail: 0 };
@@ -65,31 +69,32 @@ export async function sayRight(lists) {
 }
 
 let got = null, whose = '', asked = 0, wait = null, why = null, people = null, pupils = null;
-const user = () => String(getCurrentUser()?.email || '').toLowerCase();
+const user = () => String(getCurrentUser()?.email || '').toLowerCase(), whom = () => user() + (eyes() ? ` as ${eyes()}` : '');
 /** The day as it was last read, or null. Never somebody else's: after a change of user it is empty. */
-export const theDay = () => (here() && got && whose === user() ? got : null);
+export const theDay = () => (here() && got && whose === whom() ? got : null);
 /** Why there is nothing: 401 not signed in there, 403 not in the staff list, 404 or 0 no answer. */
 export const trouble = () => (here() && !theDay() ? why : null);
 
 /** Reads the day again, at most every 20 seconds unless now is true. Says 'cocher:day' to the page when something changed. */
 export function readDay(now = false) {
   if (!here()) return Promise.resolve(null);
-  if (wait) return wait; if (!now && whose === user() && Date.now() - asked < 20000) return Promise.resolve(theDay());
-  const me = user();
+  if (wait) return wait; if (!now && whose === whom() && Date.now() - asked < 20000) return Promise.resolve(theDay());
+  const me = whom();
   return wait = ask('mine').then(async a => {
-    if (me !== user()) return null; asked = Date.now();
+    if (me !== whom()) return null; asked = Date.now();
     const now = () => theDay() ? JSON.stringify({ ...got, time: '' }) : String(why), was = now(), tell = () => window.dispatchEvent(new CustomEvent('cocher:day'));
     if (a.fail !== undefined || !Array.isArray(a.days)) { why = a.fail ?? 0; if (whose !== me || why === 401 || why === 403) { got = null; people = pupils = null; } whose = me; } // no connection: what was read before stays on the page
     else { got = a; whose = me; why = null; }
     if (now() !== was) tell(); if (theDay() && a === got && !a.practice && await keep(a, me)) tell(); // the page first, then what stays on this device
     return theDay();
-  }).finally(() => { wait = null; });
+  }).finally(() => { wait = null; }).then(a => me === whom() ? a : readDay(true));
 }
 
 /* On coming back to the page, and every minute while it is open, so that a headcount shows soon */
 export function keepReading() {
   if (!here()) return;
   const look = () => { if (!document.hidden && here()) readDay(); };
+  document.addEventListener('click', e => { if (e.target.closest?.('[data-see-stop]')) { stop(); readDay(true); } });
   document.addEventListener('visibilitychange', look); window.addEventListener('focus', look); setInterval(look, 60000);
   // The General Office does not teach. When the app opens on its first page, they start in Admin. Every other page stays one tap away
   const first = () => /^#?\/?$/.test(location.hash), was = first();
@@ -139,8 +144,10 @@ export function dated(date) {
   const day = a.practice ? (same ? a.today : iso(plus(monday(at(a.today)), Math.round((monday(date) - monday(now)) / DAY) + (date.getDay() + 6) % 7))) : iso(date), x = a.days.find(k => k.date === day);
   if (!x) return null; return x.rows.map(r => ({ ...r, day: NAMES[at(x.date).getDay()], cycle: null }));
 }
+/** In a practice, or while the owner sees the app as another teacher: that timetable, for every page that asks for the teacher's own. It is not kept. */
+export function testTimetable() { const a = theDay(); return a?.practice && a.timetable?.entries?.length ? { teacher: { name: a.me.name, email: user() }, source: { file: 'Admin One-Stop', note: a.practice.says }, entries: a.timetable.entries } : null; }
 /** The whole day: { school, why, covered, lines } */
-export function dayOf(date) { const a = theDay(); if (!a?.loaded) return null; const now = new Date(), day = a.practice && iso(date) === iso(now) ? a.today : a.practice ? null : iso(date); return a.days.find(k => k.date === day) ?? null; }
+export function dayOf(date) { const a = theDay(); if (!a?.loaded) return null; const now = iso(new Date()), other = a.practice && a.today !== now, day = !other ? iso(date) : iso(date) === now ? a.today : null; return a.days.find(k => k.date === day) ?? null; }
 
 /* Older screens read a row with one column for each period. The teacher's own row is made from the timetable. */
 const START = { 1: 475, 2: 510, 3: 545, 4: 580, 5: 615, 6: 650, 7: 685, 8: 720, 9: 755, 10: 790, 11: 825, 13: 895, 14: 930 }, LONG = 35, min = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
@@ -159,13 +166,13 @@ export const withOwn = list => { const r = here() && ownRow(); if (!r) return li
 
 /** { teachers: [{ name, email, department, entries }] } or null. Admin One-Stop sends no email address: one is filled in only where Co-Cher's own staff file has it for the same name. */
 export async function colleagues(file) {
-  if (!here()) return null; await readDay(); if (!theDay()) return null; const mine = theDay().practice?.date ?? '';
+  if (!here()) return null; await readDay(); if (!theDay()) return null; const mine = theDay().practice?.says ?? '';
   if (people?.mine !== mine) { const a = await ask('staff'); if (!Array.isArray(a.teachers) || !a.teachers.length) return null; people = { mine, teachers: a.teachers }; }
   const known = new Map((file?.teachers || []).map(t => [norm(t.name), t.email])); return { schoolId: 'bty', teachers: people.teachers.map(t => ({ ...t, email: known.get(norm(t.name)) || '' })) };
 }
 /** { subjects: [{ subject, stream, teacher }] } for a student in My Classes, or null when this teacher does not teach them. */
 export async function subjectsFor(student) {
-  if (!here()) return null; await readDay(); if (!theDay()) return null; const mine = theDay().practice?.date ?? '';
+  if (!here()) return null; await readDay(); if (!theDay()) return null; const mine = theDay().practice?.says ?? '';
   if (pupils?.mine !== mine) { const a = await ask('students'); if (!Array.isArray(a.students)) return null; pupils = { mine, students: a.students }; }
   const s = pupils.students.find(x => student.sfKey && student.sfKey === `${x.class}#${x.no}`) || pupils.students.filter(x => norm(x.name) === norm(student.name)).find((x, i, all) => all.length === 1);
   return s ? { subjects: s.subjects.map(x => ({ subject: x.subject, stream: x.g, teacher: x.teachers.join(', ') })) } : null;

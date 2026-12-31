@@ -17,7 +17,7 @@ import { apply } from '../load.js';
 import { fits } from '../rules.js';
 import { checkPerson, onlyMaster } from '../people.js';
 import { checkDate } from '../calendar.js';
-import { saveRoster, classesOf, testClasses } from '../roster.js';
+import { saveRoster, classesOf, testClasses, asTest } from '../roster.js';
 import { testLists } from '../testlists.js';
 import { feed, WHAT } from '../feed.js';
 import { load as exams, bookingsOf, leads } from '../exam/kb.js';
@@ -83,16 +83,22 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     k.db.today = today; const role = k.db.roleOf(s?.staff_id); if (owner && !trial && s) role.master = role.data = role.exam = role.relief = role.move = role.emergency = true; // the owner of the app can never be locked out
     return { mail, owner, trial, first: !k.T.staff.length && owner, id: s?.staff_id ?? '', role, stamp: now, real, today, room };
   }
+  /* The owner may see the app as another member of staff finds it, to try what a teacher gets. as works on made up people only; this works on the real lists.
+     It gives what that person may read, and of that only what the owner may read too. Nothing can be changed this way, except in a practice, where nothing is real. Every start of it is written down */
+  function eyes(k, p, see) {
+    if (see === undefined || p.trial || see === p.id) return p; const s = k.T.staff.find(x => x.staff_id === see && !(x.active_to && x.active_to < p.today)); if (!p.owner || !p.id || !s) no('You cannot see the app as this person any more.', 410);
+    return { ...p, id: s.staff_id, role: k.db.roleOf(s.staff_id), owner: false, by: p };
+  }
   const loads = p => p.first || !!p.id && p.role.data;
   const mins = (a, b) => (Date.parse(b + ':00Z') - Date.parse(a + ':00Z')) / 6e4, step = (k, p) => { const s = p.id && k.y?.undo?.steps?.[p.id]; return s && mins(s.at, p.real) >= 0 && mins(s.at, p.real) <= BACK ? s : null; };
   const opened = async () => (day && practice && (await latest(practice, 'practice')).undo?.open) || null;
-  const state = (k, p, open) => ({ step: step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, ai: ai && p.id ? ai.name : '', own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, plans: mark(k.T.activities), head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
+  const state = (k, p, open) => ({ see: p.by ? { id: p.id } : p.owner && p.id && !p.trial ? { id: '' } : null, step: p.by && !p.room ? '' : step(k, p)?.act ?? '', practice: day && practice ? { date: open?.date ?? '', by: open?.by ?? '', in: !!p.room } : null, me: p.id, email: p.mail, test: p.trial, first: p.first, master: !!p.id && p.role.master, reach: !!reach && !!p.id && !!p.role.master, ai: ai && p.id ? ai.name : '', own: true, changed: false, kept: loads(p) && (!!k.undo || p.trial), undo: loads(p) ? k.undo?.what ?? '' : '', recorded: k.T.movements.length > 0, version: k.version, day: k.y?.version ?? k.version, plans: mark(k.T.activities), head: p.id ? running(k.db, p.today)?.headcount_id ?? '' : '' });
 
   /* The address a person signs in with goes to those who keep the list, and to that person. Others get the school address only */
   const staffFor = (rows, p) => p.role.data ? rows : rows.map(s => s.staff_id === p.id || !s.login_email ? s : { ...s, login_email: '' });
   function read(k, p, names) {
     if (!Array.isArray(names)) no('Nothing was asked for.', 400); const out = {};
-    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db)).map(r => t === 'exercise_steps' ? masked(r, p, k.db) : r) : [];
+    for (const t of new Set(names)) out[t] = p.first ? (START.includes(t) ? k.T[t] : []) : !p.id ? [] : t === 'staff' ? staffFor(k.T.staff, p) : OPEN.has(t) ? k.T[t] ?? [] : Object.hasOwn(SOME, t) ? (k.T[t] ?? []).filter(r => SOME[t](r, p, k.db) && (!p.by || SOME[t](r, p.by, k.db))).map(r => t !== 'exercise_steps' ? r : p.by ? masked(masked(r, p, k.db), p.by, k.db) : masked(r, p, k.db)) : [];
     return out;
   }
 
@@ -196,6 +202,7 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
     read: null, state: null, start: null, reach: null, practice: null, ask: null,
     write: (k, p, q) => { if (!p.id) no('Your sign in is not in the staff list.'); const x = book(k, p, checked(q.ops, [...BOOKING, 'settings'])), hit = x.ops.some(o => k.undo?.tables[o.table]); return { ...x, undo: hit ? null : k.undo }; },
     person: one, live, roster: group, classes: null, teacher: null,
+    look: (k, p, q) => { const x = eyes(k, p, q.see); if (!x.by) no('Choose another person.', 400); return { ops: [], log: [{ action: 'look up', table: 'staff', record: x.id, after: 'The app was seen as this person' }], day: true, undo: k.undo }; },
     save: (k, p, q) => take(k, p, Array.isArray(q.ops) ? q.ops : [], q.what),
     undo: (k, p) => { if (!loads(p) || p.first) no('Only leaders, the General Office and Data Admins load lists.'); if (!k.undo) no('There is nothing to undo.', 409); const over = k.undo.tables.staff && onlyMaster(k.T.staff, k.undo.tables.staff, p.role); if (over) no(over); return { ops: whole(k.undo.tables), log: [{ action: 'cancel', table: Object.keys(k.undo.tables)[0], record: k.undo.what, after: 'The last load was undone' }], undo: null }; },
     clear: (k, p) => { if (!p.trial || !p.owner) no('Only the made up lists can be cleared, and only by the owner of the app.'); return { ops: whole(empty()), log: [], undo: null }; },
@@ -212,9 +219,10 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
       await rest(tries);
     } no('Many people are saving at once. Please try again.', 409);
   }
+  const SEEING = ['read', 'state', 'start', 'ask', 'classes', 'teacher', 'live', 'look'], STOP = 'You are seeing the app as someone else, so nothing was saved. Stop that first.', who = (k, email, q, room) => eyes(k, whois(k, email, q, room), q.see);
   return async function desk(email, request) {
     try {
-      let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (q.do !== 'part' && !Object.hasOwn(DO, q.do)) no('This was not understood.', 400);
+      let q = request && typeof request === 'object' ? request : {}; if (!clean(email)) no('Please sign in.', 401); if (q.do !== 'part' && !Object.hasOwn(DO, q.do)) no('This was not understood.', 400); if (q.see !== undefined && !SEEING.includes(q.do)) no(STOP, 409);
       if (q.do === 'part' || q.do === 'save' && (q.z !== undefined || q.parts !== undefined)) {
         const k = await current(), p = whois(k, email, q), { id, n, of, text } = q.parts ?? {}, whole = i => Number.isInteger(i) && i >= 0 && i <= 1000; if (!loads(p)) no('Only leaders, the General Office and Data Admins load lists.');
         if (q.z === undefined && !/^[\w-]{8,40}$/.test(id)) no('This change could not be read.', 400); const name = `${p.mail}/${id}`; // a person can only ever join their own pieces
@@ -223,26 +231,27 @@ export function makeDesk({ S, store, day, practice, reach, ai, seed = {}, owners
         q = { ...q, ops: await unzip(q.z), z: undefined, parts: undefined };
       }
       if (q.do === 'reach') { const k = await current(), p = whois(k, email, q); if (!state(k, p).reach) no('Only a Master Admin checks the connections.'); return { status: 200, body: { state: state(k, p), reached: await reach() } }; }
-      if (q.do === 'ask') { const k = await current(), p = whois(k, email, q); return { status: 200, body: { state: state(k, p), reply: await think(k, p, q) } }; }
+      if (q.do === 'ask') { const k = await current(), p = who(k, email, q); return { status: 200, body: { state: state(k, p), reply: await think(k, p, q) } }; }
       if (q.do === 'classes') {
-        const k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.'); const classes = classesOf(k.db, p.id, p.today), room = await opened();
-        if (room?.by === p.id) classes.lists.push(...testClasses((await current(room)).db, p.id, room.date)); // whoever opened the practice can try CoCher too
+        const k = await current(), me = whois(k, email, {}), p = eyes(k, me, q.see); if (!p.id) no('Your sign in is not in the staff list.'); const classes = classesOf(k.db, p.id, p.today), room = await opened(); if (p.by) classes.lists = classes.lists.map(asTest); // to try with, never as the owner’s own
+        if (room?.by === me.id) classes.lists.push(...testClasses((await current(room)).db, p.id, room.date, !!p.by)); // whoever opened the practice can try CoCher too
         return { status: 200, body: { state: state(k, p), classes } };
       }
       /* CoCher shows a teacher their day. It is made from what this person would be sent here, and from nothing else. Whoever opened a practice sees the day of the practice there */
       if (q.do === 'teacher') {
         if (!WHAT.includes(q.what)) no('This was not understood.', 400); let k = await current(), p = whois(k, email, {}); if (!p.id) no('Your sign in is not in the staff list.');
-        const room = await opened(), mine = room?.by === p.id; if (mine) { k = await current(room); p = whois(k, email, {}, room); }
-        const db = open(read(k, p, Object.keys(S))); db.today = p.today; return { status: 200, body: { answer: feed(q.what, db, p.id, p.today, p.stamp.slice(11), { practice: mine }) } };
+        const room = await opened(), mine = room?.by === p.id; if (mine) { k = await current(room); p = whois(k, email, {}, room); } p = eyes(k, p, q.see);
+        const db = open(read(k, p, Object.keys(S))); db.today = p.today; return { status: 200, body: { answer: feed(q.what, db, p.id, p.today, p.stamp.slice(11), { practice: mine, see: !!p.by }) } };
       }
       if (q.do === 'roster' && q.practice === true) no('Class lists are always real. Leave the practice first, then check yours.', 409);
       if (q.do === 'practice') return await rehearse(email, q);
       const inside = ['read', 'state', 'live'].includes(q.do);
       for (let tries = 0; ; tries++) {
         const open = await opened(), room = q.practice === true && open || null; if (q.practice === true && !open && q.do === 'live') no('The practice has ended. Nothing was saved.', 409);
-        const see = async more => { const now = await opened(), r = q.practice === true && now || null, k = await current(r), p = whois(k, email, q, r); return { status: 200, body: { state: state(k, p, now), ...more?.(k, p) } }; };
+        const see = async more => { const now = await opened(), r = q.practice === true && now || null, k = await current(r), p = who(k, email, q, r); return { status: 200, body: { state: state(k, p, now), ...more?.(k, p) } }; };
         if (!DO[q.do]) return await see((k, p) => ({ ...(q.do === 'read' && { tables: read(k, p, q.tables) }), ...(q.do === 'start' && { tables: loads(p) ? { events: (seed.events ?? []).filter(e => e.audience === 'everyone') } : {} }) }));
-        const k = await current(inside && room), p = whois(k, email, q, inside && room), x = DO[q.do](k, p, structuredClone(q)), d = room ? practice : day;
+        if (q.do === 'live' && q.see !== undefined && !room) no(STOP, 409);
+        const k = await current(inside && room), p = (q.do === 'live' ? who : whois)(k, email, q, inside && room), x = DO[q.do](k, p, structuredClone(q)), d = room ? practice : day;
         if (x.day && d) {
           const ops = [...x.ops, ...(x.log.length ? [log(k, p, x.log, 'L')] : [])], was = Object.fromEntries(DAY.map(t => [t, k.y.tables[t] ?? []])), T = apply(was, ops, S), old = k.y.undo?.steps ?? {}, steps = Object.fromEntries(Object.entries(old).filter(([id, s]) => (id !== p.id || x.step === undefined) && mins(s.at, p.real) <= BACK)); if (x.step) steps[p.id] = x.step;
           if (await d.save({ version: k.y.version, tables: Object.fromEntries([...new Set(ops.map(o => o.table))].map(t => [t, T[t]])), ops, undo: Object.keys(steps).length || room ? { ...(room && { open: room }), steps } : null })) return await see();
