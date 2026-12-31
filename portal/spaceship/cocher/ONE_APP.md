@@ -26,10 +26,10 @@ The list: `<BASE>/spaceship/cocher/adminone.json`. Each line has `file`, `sha256
 | Mark | Goes to | Sent to the browser? |
 | --- | --- | --- |
 | `page` | `cocher3/adminone/`, with the same folders | Yes, to signed in people |
-| `server` | <A PLACE THE SERVER CAN IMPORT FROM>, with the same folders | Only those that are also marked `page` |
+| `server` | `src/portal/`, with the same folders | Only those that are also marked `page` |
 | `test` | The same place as `server` | Never |
 
-One copy is enough if the server can import it and only the `page` files are sent. No build step may change them.
+A file with two marks goes to both places. `cocher3/` is `public/cocher3/` here. No build step may change what is sent.
 
 ## B. Four files for Co-Cher
 | From, after `<BASE>/spaceship/cocher/` | To, in `cocher3/` |
@@ -62,17 +62,20 @@ The list: `<BASE>/spaceship/cocher/vendor.json`. Get each file once from `link`,
 The PDF reader goes up from 4.0.379 to 4.10.38, because the older one has a known fault (CVE-2024-4367) that lets a made up PDF run code.
 
 ## E. The server: one route
-**`POST /api/desk`.** It takes JSON and answers in JSON. This is how Admin One-Stop does it now, and it works there:
+**`POST /api/desk`.** It takes JSON and answers in JSON. Admin One-Stop runs on the same starter as this app, and its code works there. Take it as it is.
 
-<THE STORE, THE TABLES AND THE ROUTE FROM ADMIN ONE-STOP, FITTED TO THIS APP>
+| From, after `<BASE>/spaceship/cocher/server/` | To |
+| --- | --- |
+| `desk-store.ts` | `src/server/desk-store.ts`: keeps the lists in the database |
+| `desk-db.ts` | `src/server/desk-db.ts`: reads and deletes records |
+| `desk.ts` | `src/server/desk.ts`: makes the one desk |
+| `api-desk.ts` | `src/routes/api/desk.ts`: the route |
+| `DeskRecord.ts` | `src/models/DeskRecord.ts`: one new table. Add it to `src/models/index.ts` as the others are |
+| <`desk-holds.ts`, `desk-request.ts`, `desk-owners.ts`, the test on the database, and the DESK_ settings> | |
 
-```js
-const desk = makeDesk({ S, store: spaceFor('live'), day: spaceFor('live-day'), practice: spaceFor('live-practice'), seed, owners, ai, reach });
-const { status, body } = await desk(email, await request.json());
-```
-
-- `S`: the part `tables` of `data/structure.json`. `seed`: the tables `subjects`, `weeks`, `events`, `choices` and `links` from `data/sample/`, without the events that say `(made up)`. `tools/desk.mjs` has it as `seedOf`.
-- Three spaces that never mix. `server/memory.js` says what each of the five calls must do. A save is one transaction.
+- `ensureDatabase` comes from `src/server/db.ts`. If yours has another name or place, change that one import and say so.
+- Three spaces that never mix: `live`, `live-day`, `live-practice`. The Preview uses other names, such as `preview`.
+- Do not touch the other tables. The desk only writes to `DeskRecord`.
 - `email`: from `getSession()` on the server. **Never** from the page, the body or a header that the page can set.
 - `owners`: who may load the first list. Ask the Principal in this chat for the address they sign in with. Keep it in a file that only the server reads, never in a log.
 - `ai`: only a client that needs no key from us. Without one, leave it out.

@@ -11,7 +11,7 @@ export function reach(starts) {
   starts.forEach(go); return seen;
 }
 export function list() {
-  const page = reach(['within.js']), server = reach(['server/desk.js', 'server/memory.js', 'server/reach.js', 'data/structure.json']), test = new Set([...reach(['tools/desk.mjs']), ...fs.readdirSync(path.join(root, 'data/sample')).map(f => 'data/sample/' + f)]);
+  const page = reach(['within.js']), server = reach(['server/desk.js', 'server/memory.js', 'server/reach.js', 'data/structure.json', ...['subjects', 'weeks', 'events', 'choices', 'links'].map(f => `data/sample/${f}.csv`)]), test = new Set([...reach(['tools/desk.mjs']), ...fs.readdirSync(path.join(root, 'data/sample')).map(f => 'data/sample/' + f)]);
   return [...new Set([...page, ...server, ...test])].sort().map(f => ({ file: f, sha256: createHash('sha256').update(read(f)).digest('hex'), ...(page.has(f) && { page: true }), ...(server.has(f) && { server: true }), ...(!page.has(f) && !server.has(f) && { test: true }) }));
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { const all = list(); fs.writeFileSync(path.join(root, 'spaceship/cocher/adminone.json'), `[\n${all.map(x => ' ' + JSON.stringify(x)).join(',\n')}\n]\n`); console.log(all.length, 'files:', all.filter(x => x.page).length, 'for the page,', all.filter(x => x.server).length, 'for the server,', all.filter(x => x.test).length, 'for the tests'); }
