@@ -7,7 +7,7 @@ Begin your reply with: "I read the Co-Cher step, version 3."
 ## What this is for
 Versions 1 and 2 are done: Co-Cher has a card that opens Admin One-Stop, and My Classes reads a teacher's class lists from it.
 
-Next, the pages Now, Week and Term should show the teacher's real day: timetable, relief, events and what matters. The Principal is also thinking about having all of Admin One-Stop inside Co-Cher, with the one sign in that is already there. Both are built and tested on a copy. We need to know how your app is made before we write the step.
+Next, the pages Now, Week and Term should show the teacher's real day: timetable, relief, events and what matters. The Principal has decided that all of Admin One-Stop moves inside Co-Cher, with the one sign in that is already there. Both are built and tested on a copy. We need to know how your app is made before we write the step.
 
 ## Rules
 - Look at the code only. Do not open or read any person's data.

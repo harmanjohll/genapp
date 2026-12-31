@@ -35,7 +35,7 @@ export function feed(name, db, me, d, t, { practice = false } = {}) {
   });
   const own = progress(db, who, d), last = T.weeks.reduce((m, w) => w.week_start > m ? w.week_start : m, ''), moved = (type, f) => form && db.mayRead(me, form) ? db.moves(d, type).filter(m => m.class_id === form && m.time <= t).map(f) : [];
   return {
-    me: { name: p?.name ?? '', department: p?.department ?? '', form: form ?? '', emails: practice ? [] : [p?.email, ...(p?.login_email ?? '').split(';')].map(e => (e ?? '').trim().toLowerCase()).filter(Boolean) }, today: d, time: t, practice: practice ? { date: d, says: `TEST. Practice for ${dd(d)}${who !== me ? `, with the timetable of ${p?.name}` : ''}` } : null,
+    me: { name: p?.name ?? '', department: p?.department ?? '', form: form ?? '', office: p?.type === 'office', emails: practice ? [] : [p?.email, ...(p?.login_email ?? '').split(';')].map(e => (e ?? '').trim().toLowerCase()).filter(Boolean) }, today: d, time: t, practice: practice ? { date: d, says: `TEST. Practice for ${dd(d)}${who !== me ? `, with the timetable of ${p?.name}` : ''}` } : null,
     year: T.weeks.map(w => ({ start: w.week_start, cycle: CYCLE(w.week), term: w.term, week: w.week_no })), last: last && addDays(monday(last), 6), timetable: { name: tt?.name ?? '', from: tt?.valid_from ?? '', entries: entries(now.filter(l => l.staff_id === who)) }, days,
     top: fewest(all, 3).map(line), more: all.slice(0, 12).map(line), week: fewest(ahead, 5, true).map(line), loaded: b.loaded,
     exams: examsOf(db, who).filter(e => (e.end_date || e.start_date) >= d).slice(0, 12).map(e => ({ date: e.start_date, when: e.start ? ap(e.start) : '', text: e.say, go: '#/exam/plan' })),

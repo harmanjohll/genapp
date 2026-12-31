@@ -440,5 +440,104 @@
     "put": "      ${termPanel()}\n      <div class=\"v3-panel\" style=\"margin-bottom:var(--gap);\"><div class=\"v3-h\">What You Have Built</div>"
    }
   ]
+ },
+ {
+  "step": 3,
+  "file": "sw.js",
+  "what": "a new store for the kept copies, so that no old file is used",
+  "edits": [
+   {
+    "find": "const CACHE = 'cocher3-v9';",
+    "put": "const CACHE = 'cocher3-v10';"
+   },
+   {
+    "find": "const KEEP_HOSTS = ['cdn.jsdelivr.net', 'cdn.sheetjs.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];",
+    "put": "const KEEP_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/v3/version.js",
+  "what": "the version",
+  "edits": [
+   {
+    "find": "export const VERSION = '3.13.0';",
+    "put": "export const VERSION = '3.14.0';"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "index.html",
+  "what": "the libraries from this app's own folder, vendor/, and none from another website",
+  "edits": [
+   {
+    "find": "<script src=\"https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.js\"></script>",
+    "put": "<script src=\"vendor/chart.umd.js\"></script>"
+   },
+   {
+    "find": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css\" />",
+    "put": "<link rel=\"stylesheet\" href=\"vendor/katex/katex.min.css\" />"
+   },
+   {
+    "find": "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js\"></script>",
+    "put": "<script defer src=\"vendor/katex/katex.min.js\"></script>"
+   },
+   {
+    "find": "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js\"></script>",
+    "put": "<script defer src=\"vendor/katex/auto-render.min.js\"></script>"
+   },
+   {
+    "find": "<script src=\"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs\" type=\"module\"></script>",
+    "put": "<script src=\"vendor/pdf.min.mjs\" type=\"module\"></script>"
+   },
+   {
+    "find": "import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.min.mjs';",
+    "put": "import * as pdfjsLib from './vendor/pdf.min.mjs';"
+   },
+   {
+    "find": "pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.0.379/build/pdf.worker.min.mjs';",
+    "put": "pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('vendor/pdf.worker.min.mjs', document.baseURI).href;"
+   },
+   {
+    "find": "<script src=\"https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js\"></script>",
+    "put": "<script src=\"vendor/xlsx.full.min.js\"></script>"
+   },
+   {
+    "find": "<script src=\"https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js\"></script>",
+    "put": "<script src=\"vendor/jszip.min.js\"></script>"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/utils/deck-pptx.js",
+  "what": "the PowerPoint maker, from vendor/",
+  "edits": [
+   {
+    "find": "const LIB = 'https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';",
+    "put": "const LIB = new URL('../../vendor/pptxgen.bundle.js', import.meta.url).href;"
+   }
+  ]
+ },
+ {
+  "step": 3,
+  "file": "js/views/assessment.js",
+  "what": "the printed paper: the same copies",
+  "edits": [
+   {
+    "find": "<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css\">",
+    "put": "<link rel=\"stylesheet\" href=\"${new URL('vendor/katex/katex.min.css', document.baseURI).href}\">"
+   },
+   {
+    "find": "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js\"><\\/script>",
+    "put": "<script defer src=\"${new URL('vendor/katex/katex.min.js', document.baseURI).href}\"><\\/script>"
+   },
+   {
+    "find": "<script defer src=\"https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js\"",
+    "put": "<script defer src=\"${new URL('vendor/katex/auto-render.min.js', document.baseURI).href}\""
+   }
+  ]
  }
 ]

@@ -45,7 +45,7 @@ The working version: https://harmanjohll.github.io/genapp/portal/
 - Each fact is kept once. A teacher's name is in `staff` and nowhere else. Every other table holds the code `staff_id`.
 - A module is a set of pages on the shared tables. It never keeps its own copy of the staff, the timetable, the calendar or the students.
 - What one module writes, the others show. An assessment booked in Exam Admin appears in Calendar, in My Day of the teachers whose lessons it uses, and on the page of each student who sits it. Nobody types it twice.
-- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher may read what the signed in teacher may see: their day, weeks, class lists and students, through `server/cocher.js`.** It never writes here. (Whether all of this moves into CoCher's own app is for the Principal to decide. Until then, nothing moves.)
+- Do not build a second Spaceship app for any module. Spaceship seals each app off from the others, so two apps cannot share these tables. **CoCher may read what the signed in teacher may see: their day, weeks, class lists and students, through `server/cocher.js`.** It never writes here. (The Principal decided on 31 December 2026 that all of this moves into CoCher's own app, still as one app with one set of tables. Until that is published and checked, this one stays as it is.)
 - Nothing is deleted. A person who leaves, a changed class or a mistaken record gets an end date or is marked cancelled. Old dates must still give the right answer.
 - Data is separate from the program. A new timetable or a new term is a new upload, never a change to the program.
 

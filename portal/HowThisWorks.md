@@ -114,7 +114,7 @@ The GitHub version shows this on the screen only. On Spaceship, the server check
 ## Not done yet
 
 - CoCher opens this app and reads a teacher's own class lists. Next: CoCher's own Now, Week and Term pages read from here too. Built and tested, not live yet.
-- To decide: keep two apps, or put all of this inside CoCher, with one sign in. Both work with the same code.
+- Decided on 31 December 2026: all of this moves inside CoCher, with one sign in. The separate app stays until the new one is checked.
 - Attendance stays in SCMobile. This app only adds it up in an emergency.
 - Who sits in which teaching group is not loaded yet. In Practice the app fills it at random, for testing only. The real list replaces it by itself.
 - Try it first: Settings, Practice. Nothing in it is real. Reset empties it.

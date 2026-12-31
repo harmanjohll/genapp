@@ -90,7 +90,10 @@ export function readDay(now = false) {
 export function keepReading() {
   if (!here()) return;
   const look = () => { if (!document.hidden && here()) readDay(); };
-  document.addEventListener('visibilitychange', look); window.addEventListener('focus', look); setInterval(look, 60000); readDay();
+  document.addEventListener('visibilitychange', look); window.addEventListener('focus', look); setInterval(look, 60000);
+  // The General Office does not teach. When the app opens on its first page, they start in Admin. Every other page stays one tap away
+  const first = () => /^#?\/?$/.test(location.hash), was = first();
+  readDay().then(a => { if (INSIDE && was && first() && a?.me.office) location.replace('#/admin'); });
 }
 
 /* ══════════ Kept on this device ══════════ */
