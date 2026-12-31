@@ -922,3 +922,5 @@ main .body .btn,.gbody .btn,.gsec .btn{white-space:normal;text-align:left;line-h
 .wknow{font-weight:700;color:var(--nt)}
 .vidbox{position:relative;margin:4px 0 10px}.vidbox .howvid{margin:0}.vidbox .wfpause{background:rgba(0,12,83,.78);width:44px;height:44px}
 .howvid::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+/* 1.38: the term names stay on one line on the smallest phones */
+@media(max-width:350px){.termpick b{font-size:15px;white-space:nowrap}}
