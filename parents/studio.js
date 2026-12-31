@@ -60,7 +60,7 @@ const COLS = {
     fx: () => [['g', 'Topic it sits under', gmap()], ['q', 'I need to…'], ['where', 'Where to go'], ['a', 'The answer. If there is a film, only what the film does not already say', 'area'], ['tel', 'Phone number to call, optional'], ['url', 'A form or page to open, starting with https://, optional'], ['label', 'What its button says'], ['keys', 'Other words parents might search for'],
       ['steps', 'Steps for the how to film, one per line, as: Where | Words on the card | What the subtitle says. Leave empty for no film', 'lines'], ['done', 'Last card of the film, after the steps, optional', 'area'], ['video', 'A real screen recording instead of the film: upload it below (MP4), or give its path', 'src']] },
   topics: { name: 'Good to know', get: () => C.topics, title: x => x.t, sub: x => x.g, blank: () => ({ g: gnames()[0] || '', t: 'New topic', b: [''], k: '' }),
-    fx: () => [['g', 'Topic it sits under', gmap()], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['k', 'Other words parents might search for']] },
+    fx: () => [['g', 'Topic it sits under', gmap()], ['t', 'Topic'], ['b', 'One paragraph per block', 'paras'], ['url', 'A page to open, starting with https://, optional'], ['label', 'What its button says'], ['k', 'Other words parents might search for']] },
   glossary: { name: 'Words we use', get: () => (C.glossary = C.glossary || []), title: x => x.t, sub: x => (x.m || '').slice(0, 60), blank: () => ({ t: 'New word', m: '', k: '' }),
     f: [['t', 'The word or short form'], ['m', 'What it means, in a sentence or two', 'area'], ['k', 'Other words parents might search for']] }
 };
@@ -226,7 +226,7 @@ document.addEventListener('click', async e => {
     else if (d.do === 'nextyear') { const y = C.meta.year + 1; if (!confirm(`Start ${y} from ${C.meta.year}? Quick answers, Good to know and Words we use are carried over for you to review. Dates, notices, messages and the theme start empty. Parents see nothing until you publish.`)) return;
       const shift = s => { const t = new Date(s + 'T12:00'); t.setDate(t.getDate() + 364); return t.toISOString().slice(0, 10); };
       C = { ...structuredClone(C), events: [], voices: [], library: [], letters: [] }; C.meta = { ...C.meta, year: y, theme: [''], note: `${y} is being prepared.` };
-      C.heart.forEach(h => { h.word = ''; h.q = ''; h.lede = ''; h.threads = []; delete h.home; delete h.value; }); delete C.meta.idea;
+      C.heart.forEach(h => { h.word = ''; h.q = ''; h.lede = ''; h.threads = []; delete h.home; delete h.value; }); delete C.meta.idea; delete C.meta.terms;
       C.terms.forEach(t => { t.start = shift(t.start); t.end = shift(t.end); t.week1 = shift(t.week1); t.message = ['To be written.']; t.actions = []; t.ask = []; t.summary = ''; t.home = t.home.filter(b => ['sss', 'tunein', 'breathing', 'grounding', 'study'].includes(b.type)); });
       yr = y; localStorage.setItem('bps.sy', y); YS = uniq([...YS, y]); if (live) { D.content = null; D.v = 0; D.versions = []; localStorage.setItem('bps.draftv', 0); } tid = 1; col = 'theme'; saveDraft(); draw(); toast(`${y} is your draft. Set the term dates first.`); }
     else if (d.term) { tid = +d.term; open = -1; draw(); }
