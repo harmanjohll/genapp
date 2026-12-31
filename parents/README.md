@@ -67,6 +67,7 @@ Open: [`index.html`](index.html) (parents), [`studio.html`](studio.html) (school
 ## Log
 | Build | Date | What changed |
 | --- | --- | --- |
+| 1.40 | 31 December 2026 | Icons in the guides, where a list is a set of different things: Head, Heart and Hand, each year's focus, Values in Action, career guidance, the school day, after school, the Parent Support Group, the conditions of NEXUS and the pillars of learning. Steps keep their numbers, as their order matters. A line that starts with + takes an icon. |
 | 1.39 | 31 December 2026 | The guide to the years at Beatty follows the Year Head Team's roadmap: Grow, Goal, Glow and Go. Values in Action, with this year's project for each level, and Education and Career Guidance have their own sections, as they run through every year. How character is taught gives the Head, Heart and Hand model in the school's own words. |
 | 1.38 | 31 December 2026 | Before the year starts and during each school holiday, the home page says that the coming term opens with Week 1, an odd week. |
 | 1.37 | 31 December 2026 | In 2027 Term 1 Assembly, the plant that grows on slide 12 is crocheted, from its roots to the sunflower and the bee. The Calendar and a new answer link to MOE's own page of school terms and holidays, and a new answer says what Learn to Live and Learn to Learn are. Road safety links to the Traffic Police tips for cyclists. |
