@@ -30,18 +30,18 @@ Get this one file into a new, empty folder outside the app, such as `/workspace/
 
 | File | SHA-256 |
 | --- | --- |
-| `<BASE>/tools/move.mjs` | `<S1>` |
+| `https://raw.githubusercontent.com/harmanjohll/genapp/ffdc3bce788c3048095d63fe5ec06f953ec4f303/portal/tools/move.mjs` | `ece0874c7fe9c01a7d11477e4d5d1554d73f1d380ceaaed4e0103be5a0b1a413` |
 
 Look first. This writes nothing:
 
 ```bash
-node /workspace/move/move.mjs <BASE> .
+node /workspace/move/move.mjs https://raw.githubusercontent.com/harmanjohll/genapp/ffdc3bce788c3048095d63fe5ec06f953ec4f303/portal .
 ```
 
 Run it in the folder of the app, where `public` and `src` are. It must end with "Everything fits." Then:
 
 ```bash
-node /workspace/move/move.mjs <BASE> . --write
+node /workspace/move/move.mjs https://raw.githubusercontent.com/harmanjohll/genapp/ffdc3bce788c3048095d63fe5ec06f953ec4f303/portal . --write
 ```
 
 If it says "NOT RIGHT", stop and show all that it printed. If only the libraries cannot be reached from where you are, say which address was refused.
