@@ -49,6 +49,6 @@ describe.skipIf(process.env.LOCAL_DB !== 'true')('desk on the database', () => {
     )
     const failed = results.filter((r) => !r.passed)
     expect(failed).toEqual([])
-    expect(results).toHaveLength(282)
+    expect(results).toHaveLength(294)
   }, 300_000)
 })
