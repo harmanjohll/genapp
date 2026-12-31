@@ -27,5 +27,5 @@
  {"put":"vendor/pdf.worker.min.mjs","link":"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs","sha256":"1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36"},
  {"put":"vendor/jszip.min.js","link":"https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js","sha256":"acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e"},
  {"put":"vendor/pptxgen.bundle.js","link":"https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js","sha256":"cd078ca9e91c6f9e061ee0a3c310d6ff157c3a71b1dea7f40fd53818017266ff"},
- {"put":"vendor/xlsx.full.min.js","link":"https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","sha256":""}
+ {"put":"vendor/xlsx.full.min.js","link":"https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js","sha256":"cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41"}
 ]
