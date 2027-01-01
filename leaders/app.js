@@ -8,8 +8,6 @@ import { h, icon, mark, button, panel, say, draft, field, read, link } from './u
 import { today } from './views/today.js';
 import { learn } from './views/learn.js';
 import { idea } from './views/idea.js';
-import { theCase } from './views/case.js';
-import { walk } from './views/walk.js';
 import { book } from './views/book.js';
 import { path } from './views/path.js';
 import { sessions, session } from './views/sessions.js';
@@ -22,10 +20,10 @@ import { welcome, signup } from './views/welcome.js';
 
 /** A large part that many people will not open today loads only when it is opened. */
 const later = (open, name) => { let got; return (...a) => (got ? got[name](...a) : open().then(m => (got = m)[name](...a))); };
-const tool = later(() => import('./views/tool.js'), 'tool'), admin = later(() => import('./views/admin.js'), 'admin');
-const PAGES = { today, learn, idea, case: theCase, tool, walk, book, path, module, modules, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
-const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', walk: 'learn', book: 'learn', path: 'learn', module: 'learn', modules: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
-export const VERSION = '0.8';
+const tool = later(() => import('./views/tool.js'), 'tool'), theCase = later(() => import('./views/case.js'), 'theCase'), walk = later(() => import('./views/walk.js'), 'walk'), part = later(() => import('./views/course.js'), 'part'), admin = later(() => import('./views/admin.js'), 'admin');
+const PAGES = { today, learn, idea, case: theCase, tool, walk, book, path, part, module, modules, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
+const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', walk: 'learn', book: 'learn', path: 'learn', part: 'learn', module: 'learn', modules: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
+export const VERSION = '0.9';
 
 export async function mount(box, { source }) {
   try { const v = localStorage.getItem('sldev.theme'); if (v) document.documentElement.dataset.theme = v; } catch { /* a private window */ }
@@ -37,6 +35,8 @@ export async function mount(box, { source }) {
     /* Modules. What came with the app, with what its team has written since */
     get modules() { return c.modules.map(m => ({ ...m, ...(d?.modules ?? []).find(x => x.id === m.id) })); }, module: id => app.modules.find(m => m.id === id), get group() { return app.modules.find(m => m.kind === 'group' && m.id === d?.me?.role) ?? null; }, get today() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); },
     isFor(id) { const m = id && app.module(id); return !m || (m.kind === 'group' ? m.id === d?.me?.role : !m.for || m.for.includes(d?.me?.role)); }, forMe: x => app.isFor(x.module) && (x.scope === 'zone' || (x.scope === 'cluster' ? x.cluster : x.scope) === d?.me?.cluster),
+    /** The courses that are open to this person. */
+    get courses() { return app.modules.filter(m => m.kind === 'course' && m.state === 'open' && app.isFor(m.id)).map(m => m.id); },
     can: id => !!d?.admin || (!!id && !!d?.runs?.includes(id)), get team() { return !!d?.admin || !!d?.runs?.length; }, teamOf: id => `the admin team${id ? ` for ${app.module(id)?.many ?? app.module(id)?.name ?? 'this module'}` : ''}`,
     /** Whom a session, a survey, a notice or a post is for, in a few words. */
     whom: x => `${x.module ? app.module(x.module)?.many ?? app.module(x.module)?.name : 'All school leaders'}, ${x.scope === 'zone' ? c.zone : `Cluster ${x.scope === 'cluster' ? x.cluster : x.scope}`}`,

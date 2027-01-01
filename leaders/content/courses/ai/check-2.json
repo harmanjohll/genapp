@@ -1,0 +1,119 @@
+{
+ "id": "check-2",
+ "kind": "check",
+ "step": 2,
+ "title": "How sure are we of the quick wins?",
+ "items": [
+  {
+   "ask": "Before we paste anything into a free AI account, what should we switch off?",
+   "options": [
+    {
+     "say": "Spell check",
+     "why": "Spell check keeps nothing. The setting that matters is the one about training."
+    },
+    {
+     "say": "The setting that lets our chats train the provider’s models"
+    },
+    {
+     "say": "Dark mode",
+     "why": "Dark mode changes how the screen looks, and nothing about where our words go."
+    },
+    {
+     "say": "Notifications",
+     "why": "Notifications only tell us when something happens. They send nothing of ours to the provider."
+    }
+   ],
+   "answer": 1,
+   "why": "On a free account, what we type may help train the provider’s models unless we switch that off. Each tool has its own switch, under Settings or our profile."
+  },
+  {
+   "ask": "Which of these is a quick win we can try on a free account today?",
+   "options": [
+    {
+     "say": "A one page brief of a public report, leading with the three things that matter for a school leader"
+    },
+    {
+     "say": "A summary of this term’s staff deployment spreadsheet",
+     "why": "The spreadsheet is official and names staff. That summary goes to Pair or AIBots."
+    },
+    {
+     "say": "Sorting our school inbox, through a connector to our email",
+     "why": "Connectors to live data need a paid account, and our school mail is official. We leave this for later."
+    },
+    {
+     "say": "A plain English version of a student’s counselling notes",
+     "why": "Counselling notes are among the most sensitive student data we hold. They never go on a general tool."
+    }
+   ],
+   "answer": 0,
+   "why": "Quick wins use public material from our own week: a report, a policy page, a circular. Anything official or sensitive goes to Pair or AIBots instead."
+  },
+  {
+   "ask": "Nearly six in ten principals in RAND’s survey already used AI in their work. Fewer than one in ten schools and universities in UNESCO’s survey had formal guidance. What gap does that show?",
+   "options": [
+    {
+     "say": "We use it before we have learned to govern it"
+    },
+    {
+     "say": "Principals use it more than teachers do",
+     "why": "Neither survey compared principals with teachers."
+    },
+    {
+     "say": "Schools have too much guidance",
+     "why": "The figures point the other way: fewer than one in ten had formal guidance."
+    },
+    {
+     "say": "The tools are not ready for schools",
+     "why": "The surveys measured use and guidance, not how good the tools are."
+    }
+   ],
+   "answer": 0,
+   "why": "We are already using something we have not yet learned to govern. That gap is why this course asks us to build, and to learn the governing as we go."
+  },
+  {
+   "ask": "A colleague turns a public MOE circular into a one page brief for staff, with one of our quick wins, and it reads well. Before it goes out, what do we check first?",
+   "options": [
+    {
+     "say": "That it is short enough to read in a minute",
+     "why": "Length matters less than whether it is right. A short brief with a wrong date does more harm than a long one."
+    },
+    {
+     "say": "Every date, figure and name in the brief, against the circular"
+    },
+    {
+     "say": "That it sounds like our school",
+     "why": "Voice can be taught to the tool. A fact it has changed, only we can catch."
+    },
+    {
+     "say": "That it was made on a paid account",
+     "why": "A free account does this task well, and a paid one can still slip on a fact."
+    }
+   ],
+   "answer": 1,
+   "why": "A fluent draft can still slip on a fact: a date moved, a deadline lost, a line made up. The circular is public, so the task is safe on a free account, and the check against the circular is ours to make."
+  },
+  {
+   "ask": "We want a general AI tool to learn our own voice. What do we give it?",
+   "options": [
+    {
+     "say": "Three pieces we have already published, with the names taken out, such as a newsletter piece or a speech"
+    },
+    {
+     "say": "Last term’s letters to named parents",
+     "why": "Letters to named parents carry personal data. They stay off general tools."
+    },
+    {
+     "say": "Our draft budget paper, to show our formal voice",
+     "why": "A draft budget paper is official work, and it goes on Pair or AIBots."
+    },
+    {
+     "say": "Nothing, since it already knows how principals write",
+     "why": "It knows how principals in general tend to write. Our voice is ours, and it needs to see it."
+    }
+   ],
+   "answer": 0,
+   "why": "Writing that is already public is open work once we take out the names of any students or staff in it. We ask the tool to work out the rules of our voice, then to draft something new in it, and we see whether it holds."
+  }
+ ],
+ "status": "draft"
+}

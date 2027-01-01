@@ -1,0 +1,64 @@
+{
+ "id": "try-hours",
+ "kind": "flag",
+ "step": 3,
+ "title": "Did the handover save time, once the check is counted?",
+ "text": [
+  "A Vice Principal handed the weekly staff bulletin to an agent. It gathers the notices that heads of department send in, and lays them out on one page. After the first week, the Vice Principal wrote a short note to the school leadership team on the time saved. Here it is, line by line; the school and its numbers are made up.",
+  "A saving that leaves out the checking is like a timetable that forgets the walk between blocks. It looks fine on paper, and runs late all week. Which lines would we change, so that the note is fair to the people reading it? Tap each one, then check."
+ ],
+ "lines": "The note",
+ "items": [
+  {
+   "say": "Putting the bulletin together used to take me about two hours every Friday.",
+   "change": false,
+   "why": "It says what the task took before, so we have something to compare with."
+  },
+  {
+   "say": "This week the agent did it in four minutes, so we save almost two hours a week.",
+   "change": true,
+   "why": "Four minutes is the agent’s time. Ours counts the prompt, the check and the fixes, so we add those up before we claim a saving."
+  },
+  {
+   "say": "It runs on Pair, since the notices are internal and some name colleagues.",
+   "change": false,
+   "why": "Internal notices are official work, so they go to Pair or AIBots, on a government device, and never into a free account."
+  },
+  {
+   "say": "I read every notice against what the heads of department sent, which took 25 minutes.",
+   "change": false,
+   "why": "The check is counted, and it is the part of the work that stays with us."
+  },
+  {
+   "say": "Setting it up took an afternoon, but that is done, so it does not count.",
+   "change": true,
+   "why": "Setting up is part of the cost. We count it, spread over the weeks the tool serves us."
+  },
+  {
+   "say": "It dropped one notice and moved a date, and fixing both took ten minutes.",
+   "change": false,
+   "why": "Fixes are part of the cost, and naming them tells us what to check next week."
+  },
+  {
+   "say": "It was a quiet week with few notices, so the saving should hold all term.",
+   "change": true,
+   "why": "One quiet week tells us little about a busy one. Let’s time three or four ordinary weeks before we say it holds."
+  },
+  {
+   "say": "Heads of department now fill in a short form for each notice, which takes each of them a few minutes more.",
+   "change": false,
+   "why": "It counts the time moved onto colleagues, which we ask of every tool we build."
+  },
+  {
+   "say": "Once it gets two weeks right, we can drop the check.",
+   "change": true,
+   "why": "The check is what keeps the saving safe. We may read a sample of notices as trust grows, and someone still reads the bulletin before it goes out."
+  },
+  {
+   "say": "So far it saves me about an hour a week, and I will time it again after four more weeks.",
+   "change": false,
+   "why": "The claim is modest, counts the check, and names when we look again."
+  }
+ ],
+ "status": "draft"
+}

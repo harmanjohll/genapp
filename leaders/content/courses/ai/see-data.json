@@ -1,0 +1,33 @@
+{
+ "id": "see-data",
+ "kind": "picture",
+ "step": 1,
+ "title": "Where does our data go?",
+ "picture": "data",
+ "text": [
+  "We govern by deciding what data goes where. Let’s know where the line is before we build. Not sure which side a task is on? If we would not hand the page to a stranger at a bus stop, it stays off a general tool."
+ ],
+ "parts": [
+  {
+   "name": "The line",
+   "tag": "before we build",
+   "text": "One line runs through every task. Above it sits open work; below it sits anything official, sensitive or personal."
+  },
+  {
+   "name": "A general AI tool",
+   "tag": "open work",
+   "text": "Open work goes on a general AI tool such as Claude: drafts from public information, and made up data."
+  },
+  {
+   "name": "Pair or AIBots",
+   "tag": "official and sensitive",
+   "text": "Official and sensitive work goes on Pair and AIBots, the government’s own AI tools for public officers. That covers exam records, internal minutes, and a letter that names a student."
+  },
+  {
+   "name": "Not on any AI",
+   "tag": "appraisal",
+   "text": "Nothing on appraisal, ever, on any platform. Some school systems overseas already use AI to help evaluate staff, and we leave it out deliberately."
+  }
+ ],
+ "status": "draft"
+}

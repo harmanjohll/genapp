@@ -1,0 +1,59 @@
+{
+ "id": "try-turn",
+ "kind": "flag",
+ "step": 5,
+ "title": "Is this ready to show to the others?",
+ "text": [
+  "At day 90, we show what we built to other leaders, in about three minutes. Here is what one leader plans to say. The tool, the tester and the numbers are all made up.",
+  "Which lines would we change first? Tap each one, then check."
+ ],
+ "lines": "The three minutes",
+ "items": [
+  {
+   "say": "I built a duty roster gap checker, for the colleague who plans relief each morning.",
+   "change": false,
+   "why": "It says what the tool is and who it is for, by role."
+  },
+  {
+   "say": "It is live on GitHub Pages, loaded with this term’s duty roster and every teacher’s name.",
+   "change": true,
+   "why": "Anyone with the link can open a public page, so it holds made up names and numbers only. A checker that needs this term’s roster is built on Pair or AIBots."
+  },
+  {
+   "say": "Our tester, the colleague who plans relief, used it alone for five school days.",
+   "change": false,
+   "why": "A tester named by role, using the tool without us beside them, which is the test step 5 asks for."
+  },
+  {
+   "say": "In their words: it saved me about ten minutes most mornings, and twice it caught a gap I had missed.",
+   "change": false,
+   "why": "The tester’s own words, with a number they can stand behind."
+  },
+  {
+   "say": "So it will save every teacher in the school an hour a week.",
+   "change": true,
+   "why": "One tester over five days found ten minutes most mornings. That is what we know, and the room should hear it as it is, along with what we have yet to find out."
+  },
+  {
+   "say": "The check on it now: each Monday I enter one wrong time on purpose, and see whether it is caught.",
+   "change": false,
+   "why": "A check that keeps running, with a wrong entry on purpose."
+  },
+  {
+   "say": "I will skip what broke, since it all worked in the end.",
+   "change": true,
+   "why": "We say what broke, because a break shows us where a check was needed, and the others learn most from it. So let’s tell ours."
+  },
+  {
+   "say": "Next, our two lead teachers will try it, and teach it to their departments.",
+   "change": false,
+   "why": "It names who carries it next, by role, which is how a tool reaches the staffroom."
+  },
+  {
+   "say": "I also pasted the class lists into a general AI tool, to see which students miss the most CCA sessions.",
+   "change": true,
+   "why": "Class lists are student data, so they stay off a public page and off general AI tools. That work belongs on Pair or AIBots."
+  }
+ ],
+ "status": "draft"
+}

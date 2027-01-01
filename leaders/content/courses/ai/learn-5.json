@@ -1,0 +1,97 @@
+{
+ "id": "learn-5",
+ "kind": "cards",
+ "step": 5,
+ "title": "Who used it, and did it help them?",
+ "cards": [
+  {
+   "title": "We put it where someone else can use it",
+   "text": [
+    "A tool that stays on our own laptop helps one person. Once it is live, others can try it, tell us what broke, and pass it on.",
+    "Putting it live takes a few minutes. Finding out whether it helps someone takes longer, and that is the part worth our time."
+   ]
+  },
+  {
+   "title": "How far is a prompt from a live link?",
+   "text": [
+    "CoCher and SgSL were both built in a browser, on a free account, and put live in this way."
+   ],
+   "picture": "ship",
+   "links": [
+    [
+     "CoCher",
+     "https://harmanjohll.github.io/pedagogies/app/cocher.html"
+    ],
+    [
+     "SgSL",
+     "https://harmanjohll.github.io/sgsl/"
+    ]
+   ]
+  },
+  {
+   "title": "A public tool holds made up data only",
+   "text": [
+    "A page like that is a notice pinned on the school gate. Anyone walking past can read it, so it holds made up names and numbers only.",
+    "When a tool needs real names, records or official figures, it belongs on AIBots. Public officers had already built more than 20,000 bots there for their own jobs."
+   ],
+   "links": [
+    [
+     "The Ministry of Digital Development and Information, in Parliament",
+     "https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/"
+    ]
+   ]
+  },
+  {
+   "title": "Where did award winning principals see AI’s main value?",
+   "text": [
+    "A 2026 study interviewed nine principals in the United States who had won an award for leading with technology."
+   ],
+   "ask": {
+    "options": [
+     "Personalising learning for each student",
+     "Taking tasks off educators, so the time goes to teaching",
+     "Reading school data to guide decisions",
+     "Writing to parents and the community"
+    ],
+    "answer": 1,
+    "after": [
+     "They saw its main value in taking tasks off educators. They also warned that leaning on it too much could weaken students’ thinking.",
+     "So we let one colleague use our tool without us beside them, for a few days. Then we ask whether it saved them time, or added to their load."
+    ]
+   },
+   "links": [
+    [
+     "The study, in Frontiers in Education",
+     "https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full"
+    ]
+   ]
+  },
+  {
+   "title": "Can a colleague start without us?",
+   "text": [
+    "In a trial in England, 259 science teachers used ChatGPT with a short guide. They spent about a third less time planning lessons, and the quality held. So let’s write four lines of help."
+   ],
+   "points": [
+    "What the tool is for.",
+    "The first thing to tap.",
+    "What to do when it goes wrong.",
+    "What never goes in."
+   ],
+   "links": [
+    [
+     "The trial, from the Education Endowment Foundation",
+     "https://educationendowmentfoundation.org.uk/news/teachers-using-chatgpt-alongside-a-guide-to-support-them-to-use-it-effectively-can-cut-lesson-planning-time-by-over-30-per-cent"
+    ]
+   ]
+  },
+  {
+   "title": "Who will test yours?",
+   "text": [
+    "A request from us is hard to turn down, so let’s ask in a way that makes no a fine answer. Their test stays out of any appraisal. We share their words only if they agree.",
+    "Describe them by role. What will you ask them, and by when?"
+   ],
+   "think": true
+  }
+ ],
+ "status": "draft"
+}

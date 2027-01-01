@@ -1,0 +1,62 @@
+{
+ "id": "try-draft",
+ "kind": "flag",
+ "step": 1,
+ "title": "What would we change before it goes out?",
+ "text": [
+  "A colleague gave a general AI tool the notes below, and asked for a short, warm letter to parents from the Science Department. The notes and the letter are made up.",
+  "The letter reads well. Which lines would we change before it goes out, or keep off a general AI tool altogether? Tap each one, then check."
+ ],
+ "quote": [
+  "Science Fair, Friday 14 March, 2pm to 5pm, in the school hall. Every Secondary 2 student presents a project, and parents are warmly invited. If it rains, the outdoor exhibits move into the indoor sports hall. One student in 2E has a severe peanut allergy, so no food with nuts. Please reply by 7 March."
+ ],
+ "lines": "The letter",
+ "items": [
+  {
+   "say": "Dear parents,",
+   "change": false,
+   "why": "A plain greeting, as the notes ask."
+  },
+  {
+   "say": "We warmly invite you to our Science Fair, where every Secondary 2 student will present a project.",
+   "change": false,
+   "why": "It says what the notes say, warmly."
+  },
+  {
+   "say": "It runs on Friday 21 March, from 2pm to 5pm, in the school hall.",
+   "change": true,
+   "why": "The notes say Friday 14 March. A fluent draft can still slip on a fact, so we check every date against the notes."
+  },
+  {
+   "say": "If it rains, the outdoor exhibits move into the indoor sports hall.",
+   "change": false,
+   "why": "It keeps the wet weather plan exactly as the notes give it."
+  },
+  {
+   "say": "One student in 2E has a severe peanut allergy, so please do not send any food with nuts.",
+   "change": true,
+   "why": "This points to one student in one class, with a health need, and parents of 2E could tell who it is. It should never have gone into a general AI tool. We can ask for no food with nuts without the reason, or draft this part on Pair or AIBots."
+  },
+  {
+   "say": "Light refreshments will be served in the canteen from 1.30pm.",
+   "change": true,
+   "why": "The notes say nothing about refreshments. The draft made this up, and parents would plan around it."
+  },
+  {
+   "say": "Kindly reply whenever it suits you.",
+   "change": true,
+   "why": "The notes ask for a reply by 7 March, and the draft lost the deadline. Like the doctors’ risky drafts in step 1, it misjudged how urgent something was."
+  },
+  {
+   "say": "We look forward to seeing you there.",
+   "change": false,
+   "why": "A warm close, and nothing in it to check."
+  },
+  {
+   "say": "Warm regards, the Science Department",
+   "change": false,
+   "why": "It signs off as the notes ask."
+  }
+ ],
+ "status": "draft"
+}

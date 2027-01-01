@@ -3,6 +3,8 @@ import { h, icon, mark, button, link, panel, field, read, draft, say, chips, cho
 import { FILES } from '../server/desk.js';
 export const KIND = { reflection: ['Reflection', 'Something you noticed, or are still thinking about'], ask: ['Ask', 'A question for the others'], offer: ['Offer', 'Something you can help with'], problem: ['Problem to work on', 'A difficulty that two or three schools could take up together'], resource: ['Resource', 'A guide, a template or a link that others can use'] };
 const WAY = { read: ['read', 'Read'], listen: ['listen', 'Listen'], decide: ['decide', 'Decide'], make: ['make', 'Make'], talk: ['talk', 'Talk'], book: ['book', 'Book'], walk: ['walk', 'Walk'] };
+/** What a part of a course is called, by its kind. */
+export const PART = { cards: 'Lesson', picture: 'Picture', sort: 'Quick try', flag: 'Quick try', task: 'Task', story: 'Story', check: 'Five questions' };
 const TYPE = { idea: 'Idea', case: 'Case', tool: 'Tool', book: 'Book', path: 'Path', walk: 'Walk' };
 export const min = n => plural(n, 'minute');
 /** Where a serving opens. A sitting is a few pages one after another, so it starts a queue and not a page. */
@@ -15,8 +17,8 @@ export function open(app, s) {
 }
 export const how = s => { const w = WAY[s.way]; return [icon(s.type === 'sitting' ? 'stack' : w[0]), s.type === 'sitting' ? `A longer sitting, ${min(s.mins)}` : s.type === 'path' ? `Listen to a path, ${min(s.mins)}` : s.type === 'book' ? 'A book for the evening' : s.form === 'ask' ? 'One question for the table, 3 minutes' : `${w[1]}, ${min(s.mins)}`]; };
 export function row(app, x, { extra, form, meta } = {}) {
-  const item = `${x.type}:${x.id}`, was = app.was(item), time = { idea: () => `${min(x.short)}, or ${min(x.long)}`, case: () => min(x.mins), tool: () => min(x.mins), walk: () => min(x.mins), book: () => x.by, path: () => plural(x.steps.length, 'step') }[x.type]();
-  return h('a.item', { href: href(item, form), class: `${x.strand} ${was?.state === 'done' ? 'was' : ''}` }, mark(x.strand), h('div', h('h3', x.title), h('p', x.line ?? x.why), h('div.meta', meta ?? [h('span', `${TYPE[x.type]}. ${time}`), was?.state === 'done' && h('span', 'Done'), x.private && h('span', 'Private'), extra])));
+  const type = x.type ?? 'part', item = `${type}:${x.id}`, was = app.was(item), time = { idea: () => `${min(x.short)}, or ${min(x.long)}`, case: () => min(x.mins), tool: () => min(x.mins), walk: () => min(x.mins), book: () => x.by, path: () => plural(x.steps.length, 'step'), part: () => min(x.mins) }[type]();
+  return h('a.item', { href: href(item, form), class: `${x.strand} ${was?.state === 'done' ? 'was' : ''}` }, mark(x.strand), h('div', h('h3', x.title), h('p', x.line ?? x.why), h('div.meta', meta ?? [h('span', `${TYPE[x.type] ?? PART[x.kind]}. ${time}`), was?.state === 'done' && h('span', 'Done'), x.private && h('span', 'Private'), extra])));
 }
 export const rows = (list, f) => h('ul.list', list.map(x => h('li', f(x))));
 export const back = (to, text) => link(to, [icon('back'), text], 'backlink');

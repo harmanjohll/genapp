@@ -2,13 +2,14 @@
    There is no model behind it and nothing is sent anywhere. Every choice can say why, in a sentence, and the same answers give the same choice on the same day.
 
      servings(content)            every way in which every piece can be taken: { key, item, type, id, form, way, mins, places, strand, plates, title, line }
-     choose(content, c)           the best few, with reasons. c: { now, mins, place, plate, prefs, progress, sessions, since, skip } */
+     choose(content, c)           the best few, with reasons. c: { now, mins, place, plate, prefs, progress, sessions, since, skip, courses } */
 const DAY = 86400000;
 export const WAY_WORD = { read: 'Read', listen: 'Listen', decide: 'Decide', make: 'Make', talk: 'Talk', book: 'Book', walk: 'Walk' };
 /** A walk is for a weekday, at an hour when there is something to see. */
 export const openNow = (hours, now = Date.now()) => { const d = new Date(now + 8 * 3600000); return !hours || (d.getUTCDay() > 0 && d.getUTCDay() < 6 && d.getUTCHours() >= hours[0] && d.getUTCHours() < hours[1]); };
 
-export function servings({ ideas, cases, tools, books, paths = [], walks = [] }) {
+const PART = { cards: ['read', ['desk', 'move', 'evening']], sort: ['decide', ['desk', 'move', 'evening']], flag: ['decide', ['desk', 'move', 'evening']], check: ['decide', ['desk', 'move', 'evening']], task: ['make', ['desk']], story: ['read', ['desk', 'move', 'evening']], picture: ['read', ['desk', 'move', 'evening']] };
+export function servings({ ideas, cases, tools, books, paths = [], walks = [], parts = [] }) {
   const out = [], add = (type, x, form, way, mins, places) => out.push({ key: `${type}:${x.id}/${form}`, item: `${type}:${x.id}`, type, id: x.id, form, way, mins, places, strand: x.strand, plates: x.plates ?? [], title: x.title, line: x.line ?? x.why, private: !!x.private, ...(x.hours ? { hours: x.hours } : {}) });
   for (const i of ideas) {
     add('idea', i, 'short', 'read', i.short + 1, ['desk', 'move', 'evening']); add('idea', i, 'hear', 'listen', i.short + 1, ['move', 'evening']); add('idea', i, 'listen', 'listen', i.long + 1, ['move', 'evening']);
@@ -18,6 +19,7 @@ export function servings({ ideas, cases, tools, books, paths = [], walks = [] })
   for (const c of cases) { add('case', c, 'case', 'decide', c.mins, ['desk', 'move', 'evening']); add('case', c, 'team', 'talk', c.mins + 10, ['team']); }
   for (const t of tools) add('tool', t, 'tool', 'make', t.mins, t.places);
   for (const w of walks) add('walk', w, 'walk', 'walk', w.mins, ['desk', 'team']);
+  for (const p of parts) { add('part', p, 'part', ...[PART[p.kind][0], p.mins, PART[p.kind][1]]); if (p.kind === 'sort') add('part', p, 'team', 'talk', p.mins + 6, ['team']); }
   for (const b of books) add('book', b, 'book', 'book', 40, ['evening', 'desk']);
   for (const p of paths) { const all = p.steps.filter(s => s.startsWith('idea:')).map(s => ideas.find(i => i.id === s.slice(5))).filter(Boolean); add('path', { ...p, plates: all[0]?.plates }, 'queue', 'listen', all.reduce((n, i) => n + i.long + 1, 0), ['move', 'evening']); }
   return out;
@@ -25,11 +27,13 @@ export function servings({ ideas, cases, tools, books, paths = [], walks = [] })
 
 const week = t => Math.floor((t + 3 * DAY) / (7 * DAY)), hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
 
-export function choose(content, { now = Date.now(), mins = 10, place = 'desk', plate = 'any', prefs, progress = [], sessions = [], since = '', skip = [], many = 3 } = {}) {
+export function choose(content, { now = Date.now(), mins = 10, place = 'desk', plate = 'any', prefs, progress = [], sessions = [], since = '', skip = [], many = 3, courses } = {}) {
   const strands = new Set(prefs?.strands ?? []), ways = new Set(prefs?.ways ?? []), by = new Map(progress.map(p => [p.item, p])), day = Math.floor(now / DAY), P = content.plates.find(p => p.id === plate);
   const last = [...progress].filter(p => p.state === 'done').sort((a, b) => b.at - a.at).slice(0, 2), lastWays = last.flatMap(p => p.forms ?? []), lastStrand = last[0] && content.strandOf(last[0].item);
   const path = content.paths.find(p => p.id === prefs?.path), next = path?.steps.find(s => by.get(s)?.state !== 'done');
   const soon = sessions.filter(s => s.start > now && s.start - now < 28 * DAY && s.going !== 'no').sort((a, b) => a.start - b.start)[0], ahead = new Set((soon?.ideas ?? []).map(i => `idea:${i}`));
+  /* Of a course, only what comes next: the next part of the short way through, or for a team, the next one that suits a table */
+  const upNext = new Map(); for (const k of content.courses ?? []) { if (courses && !courses.includes(k.id)) continue; const own = content.parts.filter(p => p.course === k.id), left = own.filter(p => by.get(`part:${p.id}`)?.state !== 'done'), begun = own.some(p => by.has(`part:${p.id}`)) ? content.modules?.find(m => m.id === k.id)?.name ?? '' : '', core = left.find(p => p.core), table = left.find(p => p.kind === 'sort'); if (core) upNext.set(`part:${core.id}/part`, begun); if (table) upNext.set(`part:${table.id}/team`, begun); }
   const score = s => {
     const why = [], give = (n, text) => { if (text) why.push([n, text]); return n; }, was = by.get(s.item); let n = 0;
     n += 26 * Math.min(1, s.mins / mins);                                           // use the time that there is
@@ -37,6 +41,7 @@ export function choose(content, { now = Date.now(), mins = 10, place = 'desk', p
     if (strands.size) n += strands.has(s.strand) ? give(20, `You chose ${content.strandName(s.strand)} as something that matters to you now.`) : -4;
     if (ahead.has(s.item)) n += give(26, `It leads into the session on ${content.date(soon.start)}.`);
     if (next === s.item) n += give(30, `It is next on your path, ${path.title}.`);
+    if (upNext.get(s.key)) n += give(30, `It is next in ${upNext.get(s.key)}.`);
     if (since === 'new' && content.paths.find(p => p.id === 'first-term')?.steps.includes(s.item) && !path) n += give(10, 'It is one of five things worth holding in the first term of the role.');
     if (ways.size) n += ways.has(s.way) ? 9 : -3; if (place === 'move' && s.way === 'listen') n += 12; if (place === 'evening' && (s.way === 'book' || s.way === 'listen')) n += 6; if (plate === 'stretched' && s.mins > 12) n -= 12;
     if (s.type === 'sitting') n += mins >= 20 && mins - s.mins < 25 ? 8 : 0;
@@ -45,7 +50,7 @@ export function choose(content, { now = Date.now(), mins = 10, place = 'desk', p
     n += hash(`${s.key}/${day}`) * 9; if (skip.includes(s.item)) n -= 300;
     return { ...s, score: n, why: why.sort((a, b) => b[0] - a[0]).map(w => w[1]) };
   };
-  const fits = servings(content).filter(s => s.mins <= mins && s.places.includes(place) && openNow(s.hours, now)), all = (fits.length ? fits : servings(content).filter(s => s.places.includes(place) && openNow(s.hours, now)).sort((a, b) => a.mins - b.mins).slice(0, 20)).map(score).sort((a, b) => b.score - a.score);
+  const pool = servings(content).filter(s => s.type !== 'part' || upNext.has(s.key)), fits = pool.filter(s => s.mins <= mins && s.places.includes(place) && openNow(s.hours, now)), all = (fits.length ? fits : pool.filter(s => s.places.includes(place) && openNow(s.hours, now)).sort((a, b) => a.mins - b.mins).slice(0, 20)).map(score).sort((a, b) => b.score - a.score);
   const first = all[0]; if (!first) return [];
   const out = [first], other = many > 2 && all.find(s => s.way !== first.way && s.item !== first.item && s.id !== first.id && !(plate !== 'any' && first.plates.includes(plate) && !s.plates.includes(plate))); if (other) out.push(other); // a second way of learning, so that it is never all reading
   for (const s of all) { if (out.length >= many - 1) break; if (!out.some(o => o.item === s.item || o.id === s.id || (o.strand === s.strand && o.way === s.way))) out.push(s); }

@@ -1,0 +1,67 @@
+{
+ "id": "try-data",
+ "kind": "sort",
+ "step": 1,
+ "title": "Where does it go?",
+ "text": [
+  "Ten tasks from a school leader’s week. For each one, where should the work go? Let’s hold the line from step 1: open work on a general tool, official and sensitive work on Pair or AIBots, and nothing on appraisal, ever. Not sure? If we would not hand it to a stranger at a bus stop, it stays off a general tool."
+ ],
+ "bins": [
+  "A general AI tool",
+  "Pair or AIBots",
+  "Not on any AI"
+ ],
+ "items": [
+  {
+   "say": "Turn a public MOE press release into a one page brief for staff",
+   "goes": 0,
+   "why": "A press release is already public, so this is open work, and a general tool does it well."
+  },
+  {
+   "say": "Find the weak topics in the whole cohort’s exam records",
+   "goes": 1,
+   "why": "Exam records are official data, even with the names stripped out, since a whole cohort can be traced back to its students. They stay on Pair or AIBots."
+  },
+  {
+   "say": "Draft appraisal comments from a teacher’s lesson observation notes",
+   "goes": 2,
+   "why": "Nothing on appraisal, ever, on any platform. Some systems overseas already use AI to help evaluate staff, and we leave it out deliberately."
+  },
+  {
+   "say": "Build a 45 minute agenda for a meeting, from its topic alone",
+   "goes": 0,
+   "why": "The topic is enough for an agenda, and it holds nothing official."
+  },
+  {
+   "say": "Draft a reply to a parent that names their child and the child’s health need",
+   "goes": 1,
+   "why": "A named student with a health need is personal data. The draft belongs on Pair or AIBots, or is written by hand."
+  },
+  {
+   "say": "Summarise last week’s staff meeting minutes on deployment",
+   "goes": 1,
+   "why": "Internal minutes are official work, so they go on Pair or AIBots."
+  },
+  {
+   "say": "Practise the agent loop on a made up staff survey",
+   "goes": 0,
+   "why": "Made up data is open work. The survey was written for practice, and names no one."
+  },
+  {
+   "say": "Find the themes in our own staff survey, with the names taken out",
+   "goes": 1,
+   "why": "Our own survey is official data, even with the names taken out, so the same loop runs on Pair or AIBots."
+  },
+  {
+   "say": "Rank the department’s teachers for this year’s performance grades",
+   "goes": 2,
+   "why": "That is appraisal, and it stays out of our AI work altogether, whichever platform offers to help."
+  },
+  {
+   "say": "Rewrite a dense paragraph from a public policy page for a Secondary 1 reader",
+   "goes": 0,
+   "why": "A public page is open work, and a plainer version of it is a quick win."
+  }
+ ],
+ "status": "draft"
+}

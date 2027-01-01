@@ -1,0 +1,24 @@
+{
+ "id": "case-court",
+ "kind": "story",
+ "step": 3,
+ "title": "A lawyer files AI drafted submissions, and the other side finds a case that does not exist",
+ "sector": "Law",
+ "who": "A civil case in the General Division of the High Court, Singapore. Tajudin bin Gulam Rasul and another v Suriaya bte Haja Mohideen [2025] SGHCR 33.",
+ "does": "A generative AI tool helped prepare the claimants’ written submissions. It produced the name and number of a court case that does not exist, and the submissions cited it.",
+ "checks": "The lawyer filing the submissions was responsible for checking every authority, and did not. The other side searched for the case, could not find it, and wrote to ask.",
+ "wrong": "The other side caught the fake case. The lawyer first called it a clerical error, admitted using AI only when the court pressed, and was ordered to pay S$800 personally.",
+ "school": "An AI drafted SMC paper or policy note that cites MOE circulars or research needs every reference opened and checked before it goes out.",
+ "sources": [
+  [
+   "The judgment, 2025 SGHCR 33 (Singapore Courts)",
+   "https://www.elitigation.sg/gd/gd/2025_SGHCR_33/pdf"
+  ],
+  [
+   "Lawyer ordered to pay client’s opponent $800 after discovery of fake case created by AI (Singapore Law Watch)",
+   "https://www.singaporelawwatch.sg/Headlines/lawyer-ordered-to-pay-clients-opponent-800-after-discovery-of-fake-case-created-by-ai"
+  ]
+ ],
+ "checked": "12 Dec 2026, by web search. Open the judgment once to confirm.",
+ "status": "draft"
+}

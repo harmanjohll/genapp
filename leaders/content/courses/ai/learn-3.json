@@ -1,0 +1,83 @@
+{
+ "id": "learn-3",
+ "kind": "cards",
+ "step": 3,
+ "title": "We hand over the work, and keep the check",
+ "cards": [
+  {
+   "title": "Our part sits at both ends",
+   "text": [
+    "So far we have asked for one thing at a time. Now we hand over a whole task. The agent plans, does the work, checks itself, and goes round again until it is done.",
+    "We write the goal and the check before it starts. We bring our own judgement when the work comes back."
+   ]
+  },
+  {
+   "title": "What makes an agent keep going?",
+   "text": [
+    "Two leaders use the same AI. One gets a single answer. The other gets work that has been checked and redone. What did the second one give it?"
+   ],
+   "ask": {
+    "options": [
+     "A longer, more detailed prompt",
+     "A more powerful model",
+     "A goal, a check and a finish line",
+     "A reminder to keep trying"
+    ],
+    "answer": 2,
+    "after": [
+     "It is like briefing a relief teacher. They need the goal, the plan, and what we will check when we are back.",
+     "So the check that we write into the task matters as much as the task."
+    ]
+   }
+  },
+  {
+   "title": "Round the loop",
+   "text": [
+    "Here is the same thing as a picture."
+   ],
+   "picture": "loop"
+  },
+  {
+   "title": "Five layers, with us on top",
+   "text": [
+    "Each layer is a place where we can check."
+   ],
+   "picture": "layers"
+  },
+  {
+   "title": "We agree what counts before we check",
+   "text": [
+    "The Scottish Government used an AI tool to find the themes in over 2,000 public responses. Reviewers kept its themes as they were on 60 percent of them. When two people did the same job, they agreed with each other only 62 percent of the time.",
+    "So the check needs care as well. Before we hand over a survey of our own, let’s agree what counts as a theme, and check a few replies together."
+   ],
+   "part": "case-themes"
+  },
+  {
+   "title": "Four habits for a handover",
+   "text": [
+    "They come from AI Fluency, a free course by Anthropic."
+   ],
+   "points": [
+    "Delegation. What do we hand over, and what stays with us?",
+    "Description. Could a stranger follow our goal, our actions and our finish line?",
+    "Discernment. What check comes back to us, and when?",
+    "Diligence. Where does it run, and who answers for the result?"
+   ],
+   "links": [
+    [
+     "AI Fluency, twelve short lessons",
+     "https://academy.claude.com/courses/ai-fluency-framework-foundations"
+    ]
+   ]
+  },
+  {
+   "title": "What will you hand over?",
+   "text": [
+    "Pick one usual task that an agent could run for you. What is its goal, its check and its finish line?",
+    "If the task touches official or sensitive data, it runs on Pair or AIBots."
+   ],
+   "think": true
+  }
+ ],
+ "status": "draft"
+}

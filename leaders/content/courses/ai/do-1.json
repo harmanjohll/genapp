@@ -1,0 +1,58 @@
+{
+ "id": "do-1",
+ "kind": "task",
+ "step": 1,
+ "title": "Spar with a draft before it goes out",
+ "mins": 15,
+ "safe": "The made up letter below. It names no one.",
+ "real": "A letter that mentions a real student, class or health need is drafted on Pair or AIBots, on a government device, or by hand.",
+ "steps": [
+  {
+   "text": "Open a general AI tool such as Claude, and paste in this made up letter."
+  },
+  {
+   "copy": "Dear parents, our Science Fair is on Friday 14 March, from 2 pm to 5 pm in the school hall. Every Secondary 2 student will present a project, and we warmly invite you to come. If it rains, the outdoor exhibits move into the indoor sports hall. One student in 2E has a severe peanut allergy, so please do not send any food with nuts. Kindly reply by 7 March to let us know if you can join us. Warm regards, the Science Department."
+  },
+  {
+   "text": "Then ask it to look for what is sensitive."
+  },
+  {
+   "copy": "What in this is sensitive, and what should never be put into a public AI tool?"
+  },
+  {
+   "text": "Now let it spar with you."
+  },
+  {
+   "copy": "Now argue the strongest case against sending this at all, in five bullets."
+  },
+  {
+   "text": "Read its answers slowly. Did it catch the line about the student in 2E, and would you have? Decide which line you would change, and which parts of the real letter you would draft on Pair or AIBots instead."
+  }
+ ],
+ "done": "You can name the line you would change before sending, and the line that should never have reached a general AI tool.",
+ "further": {
+  "mins": 5,
+  "steps": [
+   {
+    "text": "Here is a quick win that keeps the choice with us. Describe a hard message to a parent in one made up sentence, with no names. For example, a parent is upset that their child was not picked for a CCA team. Then ask for three ways in."
+   },
+   {
+    "copy": "Draft three openings for a hard message to a parent about [the situation, made up, with no names]: one warm, one direct, one that buys time. I will choose."
+   },
+   {
+    "text": "Which would you send, and what would you change in it first? When the message is about a real parent and child, we draft it on Pair or AIBots, or by hand."
+   }
+  ]
+ },
+ "links": [
+  [
+   "Pair",
+   "https://pair.gov.sg/"
+  ],
+  [
+   "AIBots",
+   "https://aibots.gov.sg/"
+  ]
+ ],
+ "status": "draft"
+}

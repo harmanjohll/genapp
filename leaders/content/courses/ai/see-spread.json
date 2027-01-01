@@ -1,0 +1,38 @@
+{
+ "id": "see-spread",
+ "kind": "picture",
+ "step": 5,
+ "title": "What happens once it is live?",
+ "picture": "spread",
+ "text": [
+  "Five stages take a live link to the day when we show it to others. Each keeps to made up data, with roles in place of names, and anything official stays on Pair or AIBots."
+ ],
+ "parts": [
+  {
+   "name": "Live, with a link",
+   "tag": "made up names and numbers",
+   "text": "Our tool is live at its own link, and anyone with the link can open it. It is like a notice pinned on the school gate, which anyone walking past can read. So it holds made up names and numbers only. A tool that needs records from school is built on Pair or AIBots instead."
+  },
+  {
+   "name": "One colleague tries it",
+   "tag": "without us, for a few days",
+   "text": "We hand the link to one colleague, who uses it without us beside them for a few days. The message says it takes made up data only, since they never saw our data line. When we talk about it, we describe them by role."
+  },
+  {
+   "name": "Time saved, or added?",
+   "tag": "in their own words",
+   "text": "Then we ask whether it saved them time or added to their load, and write down what they say, in their own words, shared only with their OK. Nine principals in a 2026 study saw AI’s main value in taking tasks off educators, so this is the question that tells us."
+  },
+  {
+   "name": "Four lines of help",
+   "tag": "for the next person",
+   "text": "We add four lines of help, on the tool’s page or in the message with the link. They say what it is for, the first thing to tap, what to do when it goes wrong, and what never goes in. A tool spreads when the next person can start on their own."
+  },
+  {
+   "name": "Three minutes, day 90",
+   "tag": "what broke, too",
+   "text": "We take about three minutes. We say what we finished and who it is for, who tested it, and what changed for them. Then we show the check on it now, and what broke along the way."
+  }
+ ],
+ "status": "draft"
+}

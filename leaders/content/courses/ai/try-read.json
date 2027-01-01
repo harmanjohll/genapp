@@ -1,0 +1,70 @@
+{
+ "id": "try-read",
+ "kind": "flag",
+ "step": 5,
+ "title": "Can everyone use it?",
+ "text": [
+  "A Head of Department built a CCA points tally to share with colleagues. Here is its one screen, line by line; the tool and its details are made up. The colleague who gets the link may have older eyes, a screen reader, or only a phone. A screen that only some of us can read is like a notice pinned too high on the staffroom board.",
+  "Which lines would we change, so that every colleague can read and use it? Tap each one, then check.",
+  "The reading details were checked on 16 Dec 2026, through search summaries of W3C’s guides to contrast and colour."
+ ],
+ "links": [
+  [
+   "contrast",
+   "https://www.w3.org/WAI/WCAG21/Understanding/contrast-minimum"
+  ],
+  [
+   "colour",
+   "https://www.w3.org/WAI/WCAG21/Understanding/use-of-color"
+  ]
+ ],
+ "lines": "The tool’s screen",
+ "items": [
+  {
+   "say": "Its first line says what it adds up, and that it takes made up names and numbers only.",
+   "change": false,
+   "why": "A colleague knows what it is for, and what never goes in, since they never went through step 1 with us."
+  },
+  {
+   "say": "The words are pale grey on white, so the screen looks clean.",
+   "change": true,
+   "why": "Pale grey on white is hard to read, most of all in sunlight or with older eyes. W3C’s guide asks for a contrast of at least 4.5 to 1 for ordinary text, so we pick dark words on a light screen."
+  },
+  {
+   "say": "Each box has its name above it, such as Points for leadership.",
+   "change": false,
+   "why": "A colleague knows what goes where, and a screen reader says the name when the box is reached."
+  },
+  {
+   "say": "A wrong entry turns its box red, with no words.",
+   "change": true,
+   "why": "Red alone tells nothing to a colleague who cannot see red, and a screen reader hears nothing at all. We add words that say what to fix, such as “Please type a number from 0 to 10.”"
+  },
+  {
+   "say": "The words are small, so the whole tally fits on one screen without scrolling.",
+   "change": true,
+   "why": "Small words save a scroll and cost the reading. We use large text, and let the screen scroll."
+  },
+  {
+   "say": "Every button works by keyboard as well as by tap.",
+   "change": false,
+   "why": "Some colleagues use a keyboard, or a switch, and never a mouse. So nothing on the screen should need a mouse."
+  },
+  {
+   "say": "The total shows as a large number, with the words Total points beside it.",
+   "change": false,
+   "why": "The number is easy to see, and its words say what it is, so nobody has to guess."
+  },
+  {
+   "say": "The help shows only when we hold the mouse over a small question mark.",
+   "change": true,
+   "why": "A phone has no mouse to hold over anything, and a keyboard cannot reach it. We put the help in words on the screen, or behind a button."
+  },
+  {
+   "say": "We tried it with the phone’s text set larger, and nothing ran off the screen.",
+   "change": false,
+   "why": "We always try this before we put a tool live."
+  }
+ ],
+ "status": "draft"
+}

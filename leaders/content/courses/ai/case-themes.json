@@ -1,0 +1,24 @@
+{
+ "id": "case-themes",
+ "kind": "story",
+ "step": 5,
+ "title": "Civil servants check an AI’s themes from 2,000 public responses",
+ "sector": "Public sector",
+ "who": "The Scottish Government, using Consult, a tool built by the UK Government’s Incubator for AI. United Kingdom.",
+ "does": "Consult read over 2,000 responses to a public consultation. It proposed the key themes for each of six open questions, then tagged every response with its themes.",
+ "checks": "Experts checked and refined the themes first. Because this was its first live use, reviewers also checked the themes on every response, and could add or remove them. Checking took a median of 23 seconds per response, but reviewers found it mentally demanding.",
+ "wrong": "Reviewers left the themes unchanged on 60% of responses. Across 5,354 answers they added themes 1,671 times and removed them 763 times. In early testing, two human reviewers agreed with each other only 62% of the time, so the check itself needs care.",
+ "school": "The same task as sorting hundreds of comments from a parent or staff survey into themes before writing an SMC paper.",
+ "sources": [
+  [
+   "Evaluating Consult: An AI Tool for Enhanced Public Consultation Analysis (Incubator for AI)",
+   "https://ai.gov.uk/blogs/evaluating-consult-an-ai-tool-for-enhanced-public-consultation-analysis/"
+  ],
+  [
+   "Consult evaluation for the Scottish Government consultation (Incubator for AI)",
+   "https://ai.gov.uk/evaluations/consult-evaluation-scottish-government-non-surgical-cosmetic-procedures-consultation/"
+  ]
+ ],
+ "checked": "12 Dec 2026, by web search. From the government’s own evaluation; no independent one was found.",
+ "status": "draft"
+}

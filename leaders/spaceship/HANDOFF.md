@@ -14,6 +14,8 @@ One app, one set of tables. Another group of leaders is another module in the sa
 
 Copy the whole `leaders/` folder, byte for byte. Do not publish `start.js`, `sample.js`, `sw.js` or `tools/`: they are for the trial and for the tests. In `index.html`, change `start.js` to `start.shared.js`. That is the only change a page needs.
 
+The course on AI is in `content/courses/ai/`. One of its files, `survey.csv`, holds made up answers that people download in a task, so the server should send files of that kind as plain text or as `text/csv`.
+
 Do not rewrite the pages in another framework. They have been tested as they are, and the tests come with them.
 
 ## What to build there

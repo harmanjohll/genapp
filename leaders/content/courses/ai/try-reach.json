@@ -1,0 +1,67 @@
+{
+ "id": "try-reach",
+ "kind": "sort",
+ "step": 4,
+ "title": "What may the agent reach?",
+ "text": [
+  "A Vice Principal sets up an agent on a general AI tool to keep the open house plans in order. Through connectors it can reach files and calendars, and some connectors let it change them. For each thing below, what shall we let it reach? Let’s hold two lines from step 4. A connector reaches whatever we point it at, so a general tool reaches only public or made up material. And before an agent may change anything, it works on a copy while we keep a backup. It is much like briefing a relief teacher. We hand over the lesson plan and a spare copy of the worksheet, and keep the markbook."
+ ],
+ "bins": [
+  "Let it reach",
+  "Only a copy",
+  "Keep it out"
+ ],
+ "items": [
+  {
+   "say": "The school’s public events page, to check the open house date",
+   "goes": 0,
+   "why": "It is public, and reading it changes nothing, so the agent may reach it."
+  },
+  {
+   "say": "Our own draft of the open house flyer, which it would rewrite in place",
+   "goes": 1,
+   "why": "An agent that edits in place can lose our first version. Let it rewrite a copy, and keep the original as our backup."
+  },
+  {
+   "say": "The class lists, to work out how many student guides we need",
+   "goes": 2,
+   "why": "Class lists name students, and student data never goes to a general AI tool. We give it the number we need, never the list."
+  },
+  {
+   "say": "A demonstration calendar, filled with made up meetings",
+   "goes": 0,
+   "why": "Everything in it is made up. If the agent gets it wrong, nobody is harmed."
+  },
+  {
+   "say": "The shared folder where heads of department are still editing the open house slides",
+   "goes": 1,
+   "why": "The slides will be public, so the data line holds, but colleagues are working in them now. An agent with edit rights could overwrite their work, as the founder’s agent deleted his database. It works on a copy, the originals stay as the backup, and a person moves the changes across."
+  },
+  {
+   "say": "Our work calendar, so it can book the open house rehearsals",
+   "goes": 2,
+   "why": "Our work calendar holds colleagues’ names and official meetings, which stay off a general tool. We book the rehearsals ourselves."
+  },
+  {
+   "say": "MOE’s public pages on choosing a secondary school, to answer parents’ common questions",
+   "goes": 0,
+   "why": "They are public, so the agent may read them and draft answers. We still check each answer before it goes out."
+  },
+  {
+   "say": "Last year’s feedback forms from parents who came to open house",
+   "goes": 2,
+   "why": "The forms carry parents’ names and comments, which are personal data. If we want the themes, that work goes to Pair or AIBots, as real surveys did in step 3."
+  },
+  {
+   "say": "The master copy of the open house programme, which it would update as times change",
+   "goes": 1,
+   "why": "Everyone prints from the master, so one wrong change reaches every station. It updates a copy, the master stays as the backup, and a person checks the changes before they go across."
+  },
+  {
+   "say": "Teachers’ appraisal notes, to see who might lead each station",
+   "goes": 2,
+   "why": "Nothing on appraisal, ever, on any platform. We choose the station leads ourselves, and ask them."
+  }
+ ],
+ "status": "draft"
+}

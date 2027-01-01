@@ -1,0 +1,75 @@
+{
+ "id": "try-fix",
+ "kind": "sort",
+ "step": 5,
+ "title": "What would we fix before we share the link?",
+ "text": [
+  "Nine things that went wrong as leaders put a tool live on GitHub Pages. The picture in this step shows the five actions. Every case is made up. For each one, what would we fix first? A public page is like a notice pinned on the school gate, which anyone walking past can read. So it holds made up names and numbers only, and anything official goes to Pair or AIBots.",
+  "The GitHub details were checked on 14 Dec 2026 against GitHub’s guides to creating a Pages site and choosing what it publishes."
+ ],
+ "links": [
+  [
+   "creating a Pages site",
+   "https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site"
+  ],
+  [
+   "choosing what it publishes",
+   "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site"
+  ]
+ ],
+ "bins": [
+  "The file’s name or place",
+  "The repository",
+  "The Pages setting",
+  "Wait, then reload",
+  "Take it down"
+ ],
+ "items": [
+  {
+   "say": "The file is called quiz.html, and the link says the page is not found",
+   "goes": 0,
+   "why": "The link opens the file named index.html at the top of the repository. With no file by that name, there is nothing to show, so we rename it."
+  },
+  {
+   "say": "The quiz is live, and its questions use the names on a class list from school",
+   "goes": 4,
+   "why": "Anyone with the link can open a public page, so it holds made up names only. Student names on it are a breach, so we take it down. Then we follow the clear breach read from step 1: report it, log it, and call in our HOD ICT and the data protection officer."
+  },
+  {
+   "say": "In Settings, then Pages, the branch is still set to None",
+   "goes": 2,
+   "why": "Pages is not on until we pick main and the root, and save."
+  },
+  {
+   "say": "We saved the Pages setting a moment ago, and the link shows nothing yet",
+   "goes": 3,
+   "why": "It takes a minute or two to go live, and GitHub’s guide allows up to ten. We wait, then reload, before we change anything."
+  },
+  {
+   "say": "The repository was set to Private, and the link never comes up",
+   "goes": 1,
+   "why": "On a free account, Pages publishes from public repositories only, which is why we set it to Public. The page itself is open to anyone with the link either way, even from a private repository on a paid account, so it holds made up data."
+  },
+  {
+   "say": "index.html sits inside a folder called quiz, not at the top",
+   "goes": 0,
+   "why": "We publish from the root, so the file sits at the top of the repository, not in a folder."
+  },
+  {
+   "say": "Pages is set to publish from the docs folder, but index.html sits at the top",
+   "goes": 2,
+   "why": "The setting and the file have to agree. The five actions pick main and the root, which is where the file is."
+  },
+  {
+   "say": "We uploaded a fix a moment ago, and the old version still shows",
+   "goes": 3,
+   "why": "Every change takes a few minutes to publish too, so we wait, then reload."
+  },
+  {
+   "say": "The duty roster tool is live, with this term’s duties and staff names",
+   "goes": 4,
+   "why": "Staff names and duties are staff data, and a public page is open to anyone with the link. We take it down and treat it as a breach, as step 1 sets out. Then we rebuild it with made up names, and keep the roster itself on Pair or AIBots."
+  }
+ ],
+ "status": "draft"
+}

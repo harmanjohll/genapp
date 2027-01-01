@@ -1,0 +1,119 @@
+{
+ "id": "check-5",
+ "kind": "check",
+ "step": 5,
+ "title": "How sure are we that it helps?",
+ "items": [
+  {
+   "ask": "Our quiz tool on GitHub Pages works well. A teacher asks us to add their class list, so the tool can greet each student by name. What do we say?",
+   "options": [
+    {
+     "say": "Yes, if the link goes only to the class",
+     "why": "A page on GitHub Pages is public. Anyone with the link can open it, and links travel."
+    },
+    {
+     "say": "Yes, with first names only",
+     "why": "First names with a class are still student data, and they stay off a public page."
+    },
+    {
+     "say": "Build that version on AIBots, and keep the public page to made up names"
+    },
+    {
+     "say": "Yes, once the page is hidden from search engines",
+     "why": "Hiding a page from search does not make it private. Anyone with the link can still open it."
+    }
+   ],
+   "answer": 2,
+   "why": "A tool that needs real names belongs on AIBots, the government’s own platform. The page on GitHub Pages stays public, so it holds made up names and numbers only."
+  },
+  {
+   "ask": "Our tool needs real names and records to be useful. Where does it belong?",
+   "options": [
+    {
+     "say": "On GitHub Pages, behind a long link",
+     "why": "A long link is still a public page."
+    },
+    {
+     "say": "On AIBots"
+    },
+    {
+     "say": "In a free account’s Project",
+     "why": "A free general tool is for open work only."
+    },
+    {
+     "say": "On a shared drive, as a file anyone can open",
+     "why": "A file anyone can open is no safer than a public page."
+    }
+   ],
+   "answer": 1,
+   "why": "When a tool needs real names, records or official figures, it belongs on AIBots, the government’s own platform. Public officers had built more than 20,000 bots there for their own jobs, by the time of the Ministry’s reply in Parliament."
+  },
+  {
+   "ask": "Putting a tool live takes five actions and a few minutes. Which part takes longest?",
+   "options": [
+    {
+     "say": "Writing the prompt",
+     "why": "A prompt takes minutes, and we can try again."
+    },
+    {
+     "say": "Putting it live",
+     "why": "Putting it live is the five actions, a few minutes in all."
+    },
+    {
+     "say": "Finding out whether it helps someone"
+    },
+    {
+     "say": "Choosing its name",
+     "why": "A name takes a moment, and we can change it later."
+    }
+   ],
+   "answer": 2,
+   "why": "CoCher and SgSL were put live in minutes. Finding out whether a tool helps someone takes longer, and that is the part worth our time."
+  },
+  {
+   "ask": "How do we find out whether our build helped?",
+   "options": [
+    {
+     "say": "Count how many times the link was opened",
+     "why": "Opens tell us it was found, not whether it helped."
+    },
+    {
+     "say": "Ask a colleague to try it without us beside them for a few days, then ask whether it saved time or added to their load"
+    },
+    {
+     "say": "Trust that it works, since it runs",
+     "why": "A tool can run and still not help anyone. Only the person using it can tell us that."
+    },
+    {
+     "say": "Ask a friend in the office to look at it with us",
+     "why": "That friend has us beside them. The test is a colleague on their own."
+    }
+   ],
+   "answer": 1,
+   "why": "We test our builds with the people who use them: one colleague, without us beside them, for a few days. We write down what they say, in their own words."
+  },
+  {
+   "ask": "At day 90, we show our build to other leaders. What do we bring?",
+   "options": [
+    {
+     "say": "A polished set of slides about our build",
+     "why": "We look at the build itself, and at what broke on the way."
+    },
+    {
+     "say": "One thing we built, one check we put on it, and one thing that broke"
+    },
+    {
+     "say": "A letter from a colleague who liked it",
+     "why": "What our tester said goes in our three minutes, in their words, alongside the check and what broke."
+    },
+    {
+     "say": "Our answers to these questions",
+     "why": "These answers are for us alone, and nobody asks for them."
+    }
+   ],
+   "answer": 1,
+   "why": "This is how we know that the course worked. Each of us brings one thing we built, one check we put on it, and one thing that broke."
+  }
+ ],
+ "status": "draft"
+}

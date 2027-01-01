@@ -1,0 +1,20 @@
+{
+ "id": "case-drafts",
+ "kind": "story",
+ "step": 1,
+ "title": "A hospital tests AI drafts of replies to patients, and doctors catch the dangerous ones",
+ "sector": "Healthcare",
+ "who": "Brigham and Women’s Hospital, Boston, United States. A peer reviewed study, 2024.",
+ "does": "An AI model drafted replies to 100 patient questions about cancer symptoms. The questions were simulated, not from real patients. Six doctors wrote their own replies first, then edited the AI drafts into replies they would send.",
+ "checks": "A doctor read and edited every draft before it counted as a reply, and judged whether each unedited draft would have been safe to send.",
+ "wrong": "Doctors judged that 11 of 156 unedited drafts (7.1%) risked severe harm, and one risked death, mostly because the draft misjudged how urgent the problem was. The edited replies stayed close to the drafts: the authors read this as doctors starting to adopt the model’s judgement, not just its wording.",
+ "school": "Drafting replies to parent emails is the same job. A fluent draft can still miss that a message needs action today.",
+ "sources": [
+  [
+   "The Lancet Digital Health, 2024: The effect of using a large language model to respond to patient messages (free copy)",
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11829255/"
+  ]
+ ],
+ "checked": "12 Dec 2026, by web search. Open the source once to confirm the figures.",
+ "status": "draft"
+}

@@ -1,0 +1,59 @@
+{
+ "id": "try-skill",
+ "kind": "flag",
+ "step": 4,
+ "title": "What would the Governor change in this skill?",
+ "text": [
+  "A colleague wrote the skill below for parent letters, and handed it on without a word. Our part is the Governor, who looks for the risk before anyone uses it. The skill is made up. It runs on a general AI tool, with made up events and public pages only. The same build with official documents is an AIBot, on the AIBots platform.",
+  "Which lines of the skill would we change before anyone runs it? Tap each one, then check."
+ ],
+ "lines": "The skill",
+ "items": [
+  {
+   "say": "You write short, warm letters to parents from a school department, in British spelling.",
+   "change": false,
+   "why": "It says what the skill is for, and how it should sound."
+  },
+  {
+   "say": "Work only from the notes the User pastes in.",
+   "change": false,
+   "why": "It keeps the letter to the facts we gave it, so there is something to check against."
+  },
+  {
+   "say": "If a date or time is missing from the notes, choose the most likely one, so the letter reads complete.",
+   "change": true,
+   "why": "A guess written as a fact is the slip we caught in the Science Fair letter. The skill should ask the User for what is missing instead."
+  },
+  {
+   "say": "Open each letter with the student’s name and class, so parents know it is meant for them.",
+   "change": true,
+   "why": "That asks for personal data in a general AI tool. A letter to every parent needs no names, and one that does is drafted on Pair or AIBots."
+  },
+  {
+   "say": "If the notes mention a student’s health need, add it to the letter, so parents can help.",
+   "change": true,
+   "why": "A health need is personal data, and in a letter to one class it can point to one child, as the 2E allergy line did. The skill should leave the reason out, and say only what parents need to do."
+  },
+  {
+   "say": "Keep it under 200 words, and end with what parents need to do, and by when.",
+   "change": false,
+   "why": "It keeps the reply date, which the Science Fair draft lost."
+  },
+  {
+   "say": "Sign every letter in the Principal’s name.",
+   "change": true,
+   "why": "A letter signs off as whoever sends it, and the notes say who that is. A skill that signs for the Principal puts words in a leader’s mouth that nobody has approved."
+  },
+  {
+   "say": "Before you finish, list any fact you could not find in the notes, so the User can check it.",
+   "change": false,
+   "why": "It writes the check into the skill, so a User who did not build it knows where to look."
+  },
+  {
+   "say": "If the notes hold a name, a phone number or a health need, stop, and ask the User to paste them again without it.",
+   "change": false,
+   "why": "The Governor’s question, what should never go into a general AI tool, is answered inside the skill itself."
+  }
+ ],
+ "status": "draft"
+}

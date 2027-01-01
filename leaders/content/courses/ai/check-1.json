@@ -1,0 +1,119 @@
+{
+ "id": "check-1",
+ "kind": "check",
+ "step": 1,
+ "title": "How sure are we of the line?",
+ "items": [
+  {
+   "ask": "A head of department wants to paste the whole cohort’s exam records into a free general AI tool, to find the weak topics. The right call is",
+   "options": [
+    {
+     "say": "Approve once the names are stripped out",
+     "why": "Stripping names is not enough. A whole cohort can be traced back to the students, and it is still official data."
+    },
+    {
+     "say": "Approve if the chat is deleted afterwards",
+     "why": "Deleting the chat does not undo the exposure. A public tool may already have logged it."
+    },
+    {
+     "say": "Decline; the records stay on Pair or AIBots"
+    },
+    {
+     "say": "Approve as a small pilot with one subject",
+     "why": "A smaller breach is still a breach. Scale does not change where the data belongs."
+    }
+   ],
+   "answer": 2,
+   "why": "We govern by deciding what data goes where. Exam records are official data, so they stay on the government’s own platforms, Pair and AIBots, whoever asks and however small the trial."
+  },
+  {
+   "ask": "Which of these can go on a general AI tool such as Claude?",
+   "options": [
+    {
+     "say": "A draft reply to a parent that names their child and the child’s health need",
+     "why": "A named student and a health need is personal data. That draft belongs on Pair or AIBots, or is written by hand."
+    },
+    {
+     "say": "Last week’s staff meeting minutes on deployment",
+     "why": "Internal minutes are official work, and they go on Pair or AIBots."
+    },
+    {
+     "say": "A public MOE press release, to turn into a one page brief"
+    },
+    {
+     "say": "This term’s relief timetable, with teachers’ names",
+     "why": "Staff names tied to their duties are staff data. The timetable stays on official platforms."
+    }
+   ],
+   "answer": 2,
+   "why": "Open work goes on general tools: public information and made up data. A press release is already public."
+  },
+  {
+   "ask": "An AI draft of our reply to a parent’s email reads well. What must we still judge for ourselves?",
+   "options": [
+    {
+     "say": "Whether the grammar is right",
+     "why": "The tool tends to get grammar right. It is the judgement about the matter itself that it misses."
+    },
+    {
+     "say": "Whether the matter needs action today"
+    },
+    {
+     "say": "Whether the reply is long enough",
+     "why": "Length matters little. A short reply that acts on the problem today serves the parent better."
+    },
+    {
+     "say": "Whether it sounds like a principal wrote it",
+     "why": "Tone can be taught to the tool. How urgent the problem is, only we can judge."
+    }
+   ],
+   "answer": 1,
+   "why": "When doctors checked AI drafts of replies to patients, most of the risky drafts misjudged how urgent the problem was. A fluent draft can still miss what matters most."
+  },
+  {
+   "ask": "A vendor offers a tool that drafts staff appraisal comments from lesson observation notes. In this course, we",
+   "options": [
+    {
+     "say": "Try it first on made up observation notes",
+     "why": "Practising on made up notes still builds the habit we have chosen not to build."
+    },
+    {
+     "say": "Use it on Pair, since appraisal is official work",
+     "why": "Pair is the right home for official work, yet appraisal stays out of our AI work on any platform."
+    },
+    {
+     "say": "Leave appraisal out of our AI work altogether"
+    },
+    {
+     "say": "Use it only for the strongest teachers",
+     "why": "Choosing whose appraisal the tool touches makes the problem bigger, and the line is the same for everyone."
+    }
+   ],
+   "answer": 2,
+   "why": "No student data, no staff personal data, and nothing on appraisal. Ever. Some systems overseas already use AI to help evaluate staff, and we leave it out deliberately."
+  },
+  {
+   "ask": "A teacher tells us that last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans. It is done. The best thing to do first is",
+   "options": [
+    {
+     "say": "Delete the chat, and remind the teacher quietly",
+     "why": "Quietly deleting hides a breach that must be logged and reported."
+    },
+    {
+     "say": "Report it: log the breach, and bring in our HOD ICT and the data protection officer"
+    },
+    {
+     "say": "Wait a week, and see whether anything surfaces",
+     "why": "Waiting lets the exposure stand. A breach is a duty to act now."
+    },
+    {
+     "say": "Handle it ourselves, with no need to escalate",
+     "why": "A breach is not ours to absorb. Policy is to escalate, and bring in the right people."
+    }
+   ],
+   "answer": 1,
+   "why": "Sensitive student data went to a tool that is not cleared for it, so this crosses the line. We log the breach, bring in our HOD ICT or EdTech and the data protection officer, and work with the GovTech or DXD partner. Our room to decide runs up to the data line; past it, a breach is a duty to report."
+  }
+ ],
+ "status": "draft"
+}

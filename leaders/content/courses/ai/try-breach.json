@@ -1,0 +1,59 @@
+{
+ "id": "try-breach",
+ "kind": "flag",
+ "step": 1,
+ "title": "What would we change in the note after a breach?",
+ "text": [
+  "A teacher comes to us first thing. Last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans for the term. It is done. Our Vice Principal drafted the note below to send back to the teacher. The teacher, the class and the note are made up.",
+  "The note is kind, and some of it is right. Which lines would we change before it goes? Tap each one, then check."
+ ],
+ "lines": "The note",
+ "items": [
+  {
+   "say": "Thank you for telling me so quickly; that was the right thing to do.",
+   "change": false,
+   "why": "We want every colleague to come forward as fast as this, so we thank them for it."
+  },
+  {
+   "say": "Please delete the chat today, and we will leave it there.",
+   "change": true,
+   "why": "Deleting the chat does not undo the exposure, since a public tool may already have logged it. Quietly deleting it also hides a breach that must be logged and reported."
+  },
+  {
+   "say": "I have logged what happened, and asked our HOD ICT and the data protection officer to join us this afternoon.",
+   "change": false,
+   "why": "This comes first. We log the breach, and bring in our HOD ICT or EdTech and the data protection officer."
+  },
+  {
+   "say": "As it was only one class, we can treat it as a small slip.",
+   "change": true,
+   "why": "A smaller breach is still a breach. How many students it touches does not change where their data belongs."
+  },
+  {
+   "say": "Let’s give it a week, and report it if anything surfaces.",
+   "change": true,
+   "why": "Waiting lets the exposure stand. A breach is a duty to act now."
+  },
+  {
+   "say": "With our GovTech or DXD partner, we will work out what happens next.",
+   "change": false,
+   "why": "We work with the GovTech or DXD partner, so the people who know the platforms help us close it."
+  },
+  {
+   "say": "For now, please paste the notes back in with the names taken out, so the plans are ready by Friday.",
+   "change": true,
+   "why": "Wellbeing notes are sensitive student data. Taking the names out does not make them open work, since a class’s notes can be traced back to its students. They stay off general AI tools altogether."
+  },
+  {
+   "say": "When we draft the support plans again, we will do them on Pair or AIBots.",
+   "change": false,
+   "why": "Sensitive work goes on Pair or AIBots, the government’s own tools, as step 1 sets out."
+  },
+  {
+   "say": "I will keep this between the two of us, so there is no need to tell anyone else.",
+   "change": true,
+   "why": "A breach is not ours to absorb. Policy is to escalate and bring in the right people, which the note had already begun to do."
+  }
+ ],
+ "status": "draft"
+}

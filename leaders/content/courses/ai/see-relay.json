@@ -1,0 +1,33 @@
+{
+ "id": "see-relay",
+ "kind": "picture",
+ "step": 4,
+ "title": "How does a skill pass between three of us?",
+ "picture": "relay",
+ "text": [
+  "Three of us take three roles, as in a relay. Each passes the skill on, and what we find goes back into it. Made up events and public pages only, please, with no letter that names a parent, a student or a member of staff. The same build with official documents is an AIBot, on the AIBots platform."
+ ],
+ "parts": [
+  {
+   "name": "The Maker",
+   "tag": "builds it, hands it on",
+   "text": "The Maker builds a parent letter skill with the prompts in this step. Then they hand it on without a word of explanation, since where the next person gets stuck is what the skill still needs."
+  },
+  {
+   "name": "The User",
+   "tag": "runs it, adds a fact",
+   "text": "The User runs the skill on a made up letter about a science fair on 14 March. Then they add one fact: a wet weather plan, indoors if it rains. Does the skill keep up?"
+  },
+  {
+   "name": "The Governor",
+   "tag": "looks for the risk",
+   "text": "The Governor asks the AI what in the draft is sensitive, and what should never go into a general AI tool. Then they ask for the strongest case against sending it at all."
+  },
+  {
+   "name": "The next draft",
+   "tag": "back to the Maker",
+   "text": "Where the User got stuck, and what the Governor caught, both go back to the Maker for the skill’s next draft. If there is time, we swap roles and go round again."
+  }
+ ],
+ "status": "draft"
+}

@@ -1,0 +1,62 @@
+{
+ "id": "try-plain",
+ "kind": "flag",
+ "step": 2,
+ "title": "Did the plainer version keep every fact?",
+ "text": [
+  "A colleague tried one of the quick wins from step 2 on the made up paragraph below. They asked a general AI tool for a version a Secondary 1 student would understand, keeping every fact.",
+  "The plainer version reads easily. Which lines would we change before it goes to students? Let’s hold each one up against the paragraph, then check."
+ ],
+ "quote": [
+  "Students who miss a school examination for medical reasons must hand a medical certificate to their form teacher within three school days of the paper. Students who miss a paper to represent the school need a letter from the teacher in charge instead. With either, the year’s result is worked out from the other papers. Without one, the paper is marked absent, and scores zero. A missed paper cannot be taken again."
+ ],
+ "lines": "The plainer version",
+ "items": [
+  {
+   "say": "Here is what happens if you miss an exam.",
+   "change": false,
+   "why": "A plain opening that tells the reader what is coming."
+  },
+  {
+   "say": "If you are sick on the day of an exam, you need a medical certificate, or MC.",
+   "change": false,
+   "why": "Plainer words, and the same fact."
+  },
+  {
+   "say": "Hand it to your form teacher within a week of the paper.",
+   "change": true,
+   "why": "The paragraph says three school days. A plainer version can round a number on the way, so we check every number against the original."
+  },
+  {
+   "say": "If you miss a paper because you are representing the school, ask the teacher in charge for a letter.",
+   "change": false,
+   "why": "The same rule, in the words a Secondary 1 student would use."
+  },
+  {
+   "say": "With an MC or a letter, your result for the year comes from your other papers.",
+   "change": false,
+   "why": "It keeps what happens with either, as the paragraph says."
+  },
+  {
+   "say": "Absence without supporting documentation results in the paper being recorded as absent, with no marks awarded.",
+   "change": true,
+   "why": "The fact is right, and the words are no plainer than the paragraph’s. A Secondary 1 reader would stall here, so it misses the reader we asked for."
+  },
+  {
+   "say": "You can sit a missed paper again the week after.",
+   "change": true,
+   "why": "The paragraph says a missed paper cannot be taken again, and the rewrite turned the rule round. A student who believed it would plan around a paper that never comes."
+  },
+  {
+   "say": "Everyone falls sick sometimes, so teachers will understand if you forget the MC.",
+   "change": true,
+   "why": "The paragraph says nothing like this. It sounds kind, and it tells students the rule will bend when the paragraph says it will not. A plainer version keeps the facts, and adds none of its own."
+  },
+  {
+   "say": "So remember: your MC goes to your form teacher within three school days, or the paper scores zero.",
+   "change": false,
+   "why": "It sums up the rule, and keeps the three school days."
+  }
+ ],
+ "status": "draft"
+}

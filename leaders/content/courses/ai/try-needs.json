@@ -1,0 +1,58 @@
+{
+ "id": "try-needs",
+ "kind": "sort",
+ "step": 4,
+ "title": "Skill, connector, memory or Project?",
+ "text": [
+  "Eight things a leader might want from a general AI tool, all on public or made up material. Which of the four from step 4 gives each one? Let’s picture a hawker stall. A skill is the recipe card, a connector is the line to the suppliers, and memory is the auntie who knows our usual. A Project bundles them for one piece of work. Anything official or sensitive goes to Pair or AIBots, where an AIBot does what a Project does here."
+ ],
+ "bins": [
+  "A skill",
+  "A connector",
+  "Memory",
+  "A Project"
+ ],
+ "items": [
+  {
+   "say": "A written routine for turning any long report into a one page brief, in our order of what matters",
+   "goes": 0,
+   "why": "It is our way of working, written down once, like the recipe card anyone at the stall can cook from, so it is a skill."
+  },
+  {
+   "say": "Reading the events on our school’s public calendar as they change",
+   "goes": 1,
+   "why": "It needs a direct line to data that changes, like the stall’s line to its suppliers, so it is a connector."
+  },
+  {
+   "say": "Recalling, in a new chat next week, that we like short paragraphs",
+   "goes": 2,
+   "why": "What it keeps about us between conversations is memory, like the auntie who knows our usual."
+  },
+  {
+   "say": "One place for sports day, with its instructions, our letter skill and the public programme",
+   "goes": 3,
+   "why": "It bundles instructions, a skill and documents for one piece of work, so it is a Project."
+  },
+  {
+   "say": "Our checklist for every parent letter: the date, the reply by date, and who to contact",
+   "goes": 0,
+   "why": "A checklist we follow every time is a recipe card too, so it is a skill, and the tool can use it on any letter we ask for."
+  },
+  {
+   "say": "Recalling that we asked about reading periods last month",
+   "goes": 2,
+   "why": "This is memory too. It is worth asking, as step 4 does, what we would not want the auntie to remember."
+  },
+  {
+   "say": "Searching a shared folder of public circulars, without our pasting each one in",
+   "goes": 1,
+   "why": "A connector reaches whatever we point it at, so we point it at public material only. Official data stays on Pair and AIBots."
+  },
+  {
+   "say": "A space for open house that holds the brief, last year’s public flyers and the tone we want",
+   "goes": 3,
+   "why": "Another bundle for one piece of work. It works much like an AIBot, with its own documents and standing instructions. So the same pattern can be rebuilt on AIBots once the work is official."
+  }
+ ],
+ "status": "draft"
+}

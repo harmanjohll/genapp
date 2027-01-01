@@ -1,0 +1,59 @@
+{
+ "id": "try-guide",
+ "kind": "flag",
+ "step": 5,
+ "title": "Could a colleague start on their own?",
+ "text": [
+  "A Year Head built a tool that drafts the weekly reminder to form teachers, then wrote the help a colleague needs. Here it is, line by line; the tool and its details are made up. The colleague who gets the link never went through step 1 with us, and may pass it on again. Help that makes sense only to us is like a relief plan that says “carry on from last lesson”.",
+  "Which lines would we change, so that a colleague can start without us? Tap each one, then check."
+ ],
+ "lines": "The help",
+ "items": [
+  {
+   "say": "It drafts the weekly reminder to form teachers, for any Year Head who sends one.",
+   "change": false,
+   "why": "It says what the tool is for, and who it is for, by role."
+  },
+  {
+   "say": "Paste the class list in first, so the reminder names each student who still owes a form.",
+   "change": true,
+   "why": "Named students never go into a tool on a public page. A reminder that needs names is built on Pair or AIBots."
+  },
+  {
+   "say": "To begin, open the link, tap New reminder, and type the week’s dates.",
+   "change": false,
+   "why": "It names the first thing to tap, so a colleague can start on their own."
+  },
+  {
+   "say": "For the settings, please ask me; they are hard to explain.",
+   "change": true,
+   "why": "Then nobody can start without us, and the tool stops when we are away. We write the settings into the help, in a line or two."
+  },
+  {
+   "say": "If a draft reads oddly, delete it and write that week’s reminder ourselves, as we did before.",
+   "change": false,
+   "why": "There is always a way to fall back that needs no tool, so nobody waits on us."
+  },
+  {
+   "say": "The full guide is a twelve page file, attached to the email.",
+   "change": true,
+   "why": "Nobody reads twelve pages on a phone. The help should be short enough to read on one, and four lines will do."
+  },
+  {
+   "say": "Never put in a student’s or a colleague’s name or details; use made up examples, and keep official work on Pair or AIBots.",
+   "change": false,
+   "why": "It is the line that matters most, since a colleague may pass the link on again."
+  },
+  {
+   "say": "It runs a prompt with a temperature of 0.2 and a system message.",
+   "change": true,
+   "why": "Words a colleague does not need get in the way. We say what the tool does for them, in plain words."
+  },
+  {
+   "say": "The four lines sit on the tool’s own page, above the first box.",
+   "change": false,
+   "why": "Whoever opens the link finds the help where they start, and so does anyone they pass it to."
+  }
+ ],
+ "status": "draft"
+}

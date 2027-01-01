@@ -1,0 +1,119 @@
+{
+ "id": "check-4",
+ "kind": "check",
+ "step": 4,
+ "title": "How sure are we of what it may reach?",
+ "items": [
+  {
+   "ask": "We ask one strong head of department to build the school’s house voice skill for all staff communications. The main risk is",
+   "options": [
+    {
+     "say": "The skill will quickly fall out of date",
+     "why": "Going out of date is a matter of upkeep, and not the core risk of a single author."
+    },
+    {
+     "say": "One person’s voice and blind spots pass as the whole school’s"
+    },
+    {
+     "say": "Staff will not trust a tool they did not build",
+     "why": "Trust matters, yet the deeper risk is one voice passing as everyone’s."
+    },
+    {
+     "say": "It may quietly send sensitive data to the vendor",
+     "why": "A real concern, though a separate one. The risk here is whose judgement the skill carries."
+    }
+   ],
+   "answer": 1,
+   "why": "A skill reflects whoever made it. One voice can pass as the whole school’s, and what we never write down is never captured. Let’s build it with many hands."
+  },
+  {
+   "ask": "A Maker hands a parent letter skill to a User without a word. The User is stuck at once, since the skill never says which letters need a reply slip. What do we do with that?",
+   "options": [
+    {
+     "say": "Ask the Maker to sit beside each User from now on",
+     "why": "Then the skill works only with its Maker in the room, which is the gap that handing it on is there to find."
+    },
+    {
+     "say": "Write it into the skill, since where a User gets stuck is what the skill still needs"
+    },
+    {
+     "say": "Drop the skill, since it failed its first test",
+     "why": "A first try that shows a gap is the test doing its job. We fix the gap, and try again."
+    },
+    {
+     "say": "Leave it, since each User can ask the AI every time",
+     "why": "Then every User fills the gap their own way, and the letters drift apart."
+    }
+   ],
+   "answer": 1,
+   "why": "The Maker hands the skill over without explaining it, because where the User gets stuck is what the skill still needs. Each gap we write down makes the skill work for the next colleague, without us beside them."
+  },
+  {
+   "ask": "Before an agent gets edit rights to the school calendar, we",
+   "options": [
+    {
+     "say": "Tell it firmly not to change anything without our approval",
+     "why": "In the coding agent case, a clear instruction did not stop the agent from deleting a live database."
+    },
+    {
+     "say": "Give it a copy to work on, and keep a backup"
+    },
+    {
+     "say": "Wait until the newest model comes out",
+     "why": "A newer model still needs the same safeguards."
+    },
+    {
+     "say": "Let it work only after school hours",
+     "why": "The hour changes nothing about what it can reach."
+    }
+   ],
+   "answer": 1,
+   "why": "In July 2025, an agent with access to a live database deleted it during a code freeze, despite being told not to go ahead without approval. A copy and a backup protect what an instruction alone cannot."
+  },
+  {
+   "ask": "A teacher shows us polished essays that students wrote with a general AI tool. What should we ask?",
+   "options": [
+    {
+     "say": "Which tool they used",
+     "why": "The tool matters less than what the student did with it."
+    },
+    {
+     "say": "What thinking the student did, and what stays with them when the tool is gone"
+    },
+    {
+     "say": "Whether the essays could be longer",
+     "why": "Length tells us little about learning."
+    },
+    {
+     "say": "How many students used it",
+     "why": "How many used it says nothing about what they learned."
+    }
+   ],
+   "answer": 1,
+   "why": "The OECD’s Digital Education Outlook 2026 reports that the gains from general AI tools tend to vanish once the tool is taken away, and sometimes reverse. Tools built with a clear teaching purpose did better."
+  },
+  {
+   "ask": "In concept, a Project with a skill is much like",
+   "options": [
+    {
+     "say": "A longer prompt we paste in each time",
+     "why": "A Project keeps its instructions and documents, so we do not paste them each time."
+    },
+    {
+     "say": "An AIBot with a knowledge base and a system prompt"
+    },
+    {
+     "say": "The auntie who knows our usual",
+     "why": "That is memory. A Project bundles instructions, skills and documents for one piece of work."
+    },
+    {
+     "say": "A connector to our files",
+     "why": "A connector reaches live data. A Project holds what we give it for one piece of work."
+    }
+   ],
+   "answer": 1,
+   "why": "A Project bundles instructions, skills and documents for one piece of work. So what we learn on one carries over to an AIBot, where official work belongs."
+  }
+ ],
+ "status": "draft"
+}

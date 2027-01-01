@@ -1,0 +1,119 @@
+{
+ "id": "check-3",
+ "kind": "check",
+ "step": 3,
+ "title": "How sure are we of the handover?",
+ "items": [
+  {
+   "ask": "An agent differs from a chatbot because it",
+   "options": [
+    {
+     "say": "Uses a bigger model and more training data",
+     "why": "Size is not the difference. A huge model with no loop still answers once."
+    },
+    {
+     "say": "Runs a loop: it plans, acts, checks its own work, and repeats"
+    },
+    {
+     "say": "Remembers everything we have told it",
+     "why": "Memory is a feature, and recall alone does not make it act, check and try again."
+    },
+    {
+     "say": "Stays connected to the live internet",
+     "why": "A connection is not agency. A search tool fetches; it does not run a goal."
+    }
+   ],
+   "answer": 1,
+   "why": "A tool answers once. An agent sets a goal, acts, checks against it, and goes round again until it is done."
+  },
+  {
+   "ask": "We hand a made up staff survey to an agent. Which line gives it a check it can run on its own work?",
+   "options": [
+    {
+     "say": "Be thorough, and take your time",
+     "why": "Asking for care gives the agent nothing to test its work against."
+    },
+    {
+     "say": "Pick five replies at random, and confirm each sits under the right theme; if any does not, fix the themes and count again"
+    },
+    {
+     "say": "Use your best judgement",
+     "why": "Its judgement is what we are checking. It needs a test it can run."
+    },
+    {
+     "say": "Write it in a friendly tone",
+     "why": "Tone shapes the summary, and checks nothing about the themes."
+    }
+   ],
+   "answer": 1,
+   "why": "A goal, a check and a finish line keep an agent going. The check we write into the task matters as much as the task itself."
+  },
+  {
+   "ask": "In the five layers of an agent, where does a skill sit?",
+   "options": [
+    {
+     "say": "You",
+     "why": "Our layer sets the goal and judges the result. A skill is something the agent can use."
+    },
+    {
+     "say": "The harness",
+     "why": "The harness runs the loop: it plans, acts, checks and repeats."
+    },
+    {
+     "say": "Capabilities"
+    },
+    {
+     "say": "Connections",
+     "why": "Connections are what it can reach, such as our files and the web. That is where a connector sits."
+    }
+   ],
+   "answer": 2,
+   "why": "Capabilities are what it can do. A skill sits there, like a stall’s recipe card that anyone at the stall can cook from."
+  },
+  {
+   "ask": "An agent sorts 300 made up survey replies into themes. Its summary says, “Most staff want fewer meetings.” Before we share it, what do we ask the agent for?",
+   "options": [
+    {
+     "say": "A friendlier way to put it",
+     "why": "The tone is fine. What we cannot yet see is whether the claim holds."
+    },
+    {
+     "say": "How many replies say it, out of how many in all, with a few of them quoted"
+    },
+    {
+     "say": "A longer summary",
+     "why": "More words do not make the claim any truer. A count and a few quotes let us check it."
+    },
+    {
+     "say": "A second summary, from a different tool",
+     "why": "A second tool may make the same slip. We check the claim against the replies themselves."
+    }
+   ],
+   "answer": 1,
+   "why": "“Most” hides a number we can check. A count, with a few replies quoted, lets us test the claim in a minute. That is the check we write into every agent’s task."
+  },
+  {
+   "ask": "When the Consult tool was first tested, two human reviewers agreed on the themes only 62% of the time. Before we check an agent’s themes, we",
+   "options": [
+    {
+     "say": "Trust the agent, since people disagree anyway",
+     "why": "Disagreement between people is a reason to agree our rules, and still to check."
+    },
+    {
+     "say": "Agree what counts as a theme, and check a few replies together"
+    },
+    {
+     "say": "Ask a second agent to check the first",
+     "why": "A second agent may share the first one’s blind spots. The check that comes back to us is ours."
+    },
+    {
+     "say": "Skip the check if the counts look right",
+     "why": "Counts can look right while replies sit under the wrong theme."
+    }
+   ],
+   "answer": 1,
+   "why": "The check needs care as well. Before we hand over a survey of our own, let’s agree what counts as a theme, and check a few replies together."
+  }
+ ],
+ "status": "draft"
+}

@@ -1,0 +1,48 @@
+{
+ "id": "do-3",
+ "kind": "task",
+ "step": 3,
+ "title": "Hand a survey to an agent, and check its themes",
+ "mins": 15,
+ "safe": "The made up staff survey below: 100 replies, with no names, written for this task.",
+ "real": "Our own staff or parent survey is official data. Run the same loop on Pair or AIBots, on a government device. Never use a general AI tool, even with the names taken out.",
+ "file": "survey.csv",
+ "steps": [
+  {
+   "text": "The survey asked staff one question: what is one change that would give you back an hour a week? Download it, or copy it, and give the whole loop to a general AI tool such as Claude. Handing work to an agent is like briefing a relief teacher. The prompt below leaves the goal, the plan and the check, as we would for them."
+  },
+  {
+   "copy": "Here is a staff survey, one reply per row. Find the themes, and count the replies under each. Keep only the themes with three or more replies. Then check your own work: pick five replies at random, and confirm each one sits under the right theme. If any does not, fix the themes and count again. Finish with a half page summary for school leaders, with the one action each theme points to."
+  },
+  {
+   "text": "Now it is our turn to check. Pick three replies yourself, find where the AI put them, and ask whether you would have put them there. Did it keep the photocopier theme, with exactly three replies? Did it drop the car park, with two? Then open what we planted, and compare the counts."
+  }
+ ],
+ "answer": "Meetings 26, marking and admin 21, relief and duties 16, messages from parents after hours 12, CCA load 9, and photocopier queues 3. Two replies about the car park and three ideas mentioned only once fall below three, so they should be dropped, and 8 replies are blank or say nil.",
+ "done": "You have checked three replies yourself, and compared the AI’s counts with the ones we planted.",
+ "further": {
+  "mins": 10,
+  "steps": [
+   {
+    "text": "There is one thing more to ask for, and that is whatever does not fit. Run the loop again on the same made up survey, and add this line at the end of the prompt."
+   },
+   {
+    "copy": "Then list anything that does not fit a theme, with how many replies say it."
+   },
+   {
+    "text": "Did it find the car park, and the three ideas that came up only once? Now add the check you wish it had run the first time, and run the loop once more. Whatever the prompt, our own surveys go to Pair or AIBots."
+   }
+  ]
+ },
+ "links": [
+  [
+   "Pair",
+   "https://pair.gov.sg/"
+  ],
+  [
+   "AIBots",
+   "https://aibots.gov.sg/"
+  ]
+ ],
+ "status": "draft"
+}

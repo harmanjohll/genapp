@@ -1,0 +1,38 @@
+{
+ "id": "see-voice",
+ "kind": "picture",
+ "step": 2,
+ "title": "How do we teach it our own voice?",
+ "picture": "voice",
+ "text": [
+  "A routine for teaching a general AI tool how we write. It takes about ten minutes. Only writing we have already published goes in, with the names of any students or staff taken out first, and never anything from a staff or student file. Official writing goes to Pair or AIBots."
+ ],
+ "parts": [
+  {
+   "name": "Three public pieces",
+   "tag": "published, names out",
+   "text": "Three things we have written and already published, such as a newsletter piece or a speech we have given. Pieces like these often name students and staff. So we take the names out first, or pick pieces that have none, and the writing stays on the open side of the data line."
+  },
+  {
+   "name": "The rules of our voice",
+   "tag": "the AI writes them down",
+   "text": "We ask the AI to work out the rules of our voice and write them down, so we can read them and correct any that miss."
+  },
+  {
+   "name": "A new draft",
+   "tag": "in that voice",
+   "text": "We ask for something new in that voice, on a topic none of the three pieces covered. That way we see the rules at work, with nothing to copy from."
+  },
+  {
+   "name": "Does it hold?",
+   "tag": "we read it as our reader would",
+   "text": "We read the draft as our reader would. Where it slips, we fix the rule that let it slip and ask again, which is the loop at the side of the picture."
+  },
+  {
+   "name": "Keep it as a skill",
+   "tag": "where step 4 begins",
+   "text": "Once the voice holds, the rules are worth keeping. Saved as a skill, they come with us to the next piece of writing, and step 4 picks up from there."
+  }
+ ],
+ "status": "draft"
+}

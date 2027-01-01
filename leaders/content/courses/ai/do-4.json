@@ -1,0 +1,55 @@
+{
+ "id": "do-4",
+ "kind": "task",
+ "step": 4,
+ "title": "Give a skill our context, and hand it to a colleague",
+ "mins": 15,
+ "safe": "How you like to write, and public pages from our school’s website. No letter that names a parent, a student or a member of staff.",
+ "real": "The same build with official documents is an AIBot, on AIBots, with those documents as its knowledge base. It opens only on the government network.",
+ "steps": [
+  {
+   "text": "Start by letting the AI interview you."
+  },
+  {
+   "copy": "I’m building a reusable writing skill. Ask me six questions, one at a time, to capture how I write parent letters: tone, things I always do, things I never do, length, structure, and one short example."
+  },
+  {
+   "text": "Answer the six, then ask it to write the skill down."
+  },
+  {
+   "copy": "Now write it as a SKILL.md: a name, a “when to use” line, my voice rules as bullets, the format, and my example. Keep it tight. Inform only. End every draft by asking if I want to say more."
+  },
+  {
+   "text": "Open a Claude Project, and paste the SKILL.md into the project instructions. Add one or two public pages from our school’s website, so it knows our context; the term calendar is a good start. Then test it on a made up letter."
+  },
+  {
+   "text": "Then hand the SKILL.md to a colleague, and ask them to draft a letter with it in a chat or a Project of their own, without your help. Where did they get stuck? That is what the skill still needs."
+  }
+ ],
+ "done": "A colleague drafts a letter with your skill without asking you anything.",
+ "further": {
+  "mins": 10,
+  "steps": [
+   {
+    "text": "Let’s be our own Governor, the one who looks for the risk. Paste the SKILL.md into a fresh chat, and ask it to find the gaps."
+   },
+   {
+    "copy": "Here is a writing skill. What would a colleague who did not write it get stuck on, and what in it could lead them to put personal data into a public AI tool? Suggest three changes."
+   },
+   {
+    "text": "Then take it further. A Project with a skill works much like an AIBot. An AIBot has a knowledge base (the documents it reads from) and a system prompt (the standing instructions it follows). So the same skill can become a bot on the AIBots platform. The SKILL.md becomes its system prompt, and official documents become its knowledge base. Letters that name a parent or a student belong there, or on Pair, and never in the public pages we used here."
+   }
+  ]
+ },
+ "links": [
+  [
+   "AIBots",
+   "https://aibots.gov.sg/"
+  ],
+  [
+   "Anthropic Academy’s free course, Introduction to agent skills",
+   "https://anthropic.skilljar.com/introduction-to-agent-skills"
+  ]
+ ],
+ "status": "draft"
+}

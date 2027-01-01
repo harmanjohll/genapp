@@ -1,0 +1,263 @@
+{
+ "id": "ai",
+ "strand": "technology",
+ "plates": [
+  "technology"
+ ],
+ "aim": "By day 90, each of us will have built something that someone else uses.",
+ "line": [
+  [
+   "Open work",
+   "Public information and made up data may go on a general AI tool."
+  ],
+  [
+   "Official or sensitive work",
+   "It goes on Pair or AIBots, the government’s own tools."
+  ],
+  [
+   "Students and staff",
+   "Nothing about them goes on a general AI tool."
+  ],
+  [
+   "Appraisal",
+   "It stays off every AI tool. Ever."
+  ]
+ ],
+ "steps": [
+  {
+   "name": "Root",
+   "ask": "What must stay human, and what is safe?",
+   "day": 30,
+   "short": [
+    "learn-1",
+    "try-data",
+    "do-1",
+    "check-1"
+   ],
+   "more": [
+    "see-data",
+    "see-breach",
+    "try-breach",
+    "try-draft",
+    "try-promise",
+    "case-drafts"
+   ]
+  },
+  {
+   "name": "Experiment",
+   "ask": "What could this do for me?",
+   "day": 30,
+   "short": [
+    "learn-2",
+    "try-plain",
+    "do-2",
+    "check-2"
+   ],
+   "more": [
+    "see-voice",
+    "try-voice",
+    "case-trials"
+   ]
+  },
+  {
+   "name": "Assign",
+   "ask": "What will I hand to an agent, and what will I check?",
+   "day": 30,
+   "short": [
+    "learn-3",
+    "try-loop",
+    "do-3",
+    "check-3"
+   ],
+   "more": [
+    "see-loop",
+    "see-layers",
+    "try-survey",
+    "try-hours",
+    "case-advice",
+    "case-court"
+   ]
+  },
+  {
+   "name": "Connect",
+   "ask": "What does it need, and whom does it serve?",
+   "day": 60,
+   "short": [
+    "learn-4",
+    "try-reach",
+    "do-4",
+    "check-4"
+   ],
+   "more": [
+    "see-needs",
+    "see-relay",
+    "try-needs",
+    "try-skill",
+    "case-freeze"
+   ]
+  },
+  {
+   "name": "Help",
+   "ask": "Who used it, and did it help them?",
+   "day": 90,
+   "short": [
+    "learn-5",
+    "try-ask",
+    "do-5",
+    "check-5"
+   ],
+   "more": [
+    "see-ship",
+    "see-spread",
+    "try-fix",
+    "try-read",
+    "try-guide",
+    "try-turn",
+    "case-themes"
+   ]
+  }
+ ],
+ "mins": {
+  "cards": 5,
+  "picture": 2,
+  "sort": 4,
+  "flag": 4,
+  "task": 15,
+  "story": 3,
+  "check": 4
+ },
+ "parts": {
+  "learn-1": "An agent carries on when we are not watching, so we begin with the line.",
+  "try-data": "Ten tasks from a school leader’s week. Where should each one go?",
+  "do-1": "Let AI argue with a letter to parents, and find what should never have gone in.",
+  "check-1": "Open work, official work, and what to do after a slip.",
+  "see-data": "The data line in one picture, to show to a team.",
+  "see-breach": "Four things to do first, and in what order.",
+  "try-breach": "A Vice Principal’s note to a teacher after a slip. Which lines would we change?",
+  "try-draft": "An AI draft to parents that reads well. What did it miss?",
+  "try-promise": "Companies make promises about our data. Which ones cover us?",
+  "case-drafts": "It read well, and it missed what was urgent.",
+  "learn-2": "Three quick wins, our own voice, and one switch to turn off first.",
+  "try-plain": "An easier version of a notice. Is every fact still there?",
+  "do-2": "A brief, a plainer version and an agenda, from something public.",
+  "check-2": "What is safe to try, and what to check when it comes back.",
+  "see-voice": "From three published pieces to a draft that sounds like us.",
+  "try-voice": "An AI draft in a principal’s voice. Where did it slip?",
+  "case-trials": "Did it save time? It depends on who measured, and how.",
+  "learn-3": "A goal, a check and a finish line.",
+  "try-loop": "Nine lines from a prompt. What job does each one do?",
+  "do-3": "A hundred made up replies, and an answer that we planted.",
+  "check-3": "What to hand over, and what has to come back to us.",
+  "see-loop": "How it plans, acts, checks and goes round again.",
+  "see-layers": "Five places where we can check.",
+  "try-survey": "The agent’s summary of a staff survey. What would we fix?",
+  "try-hours": "Ten lines of arithmetic about time. Do they add up?",
+  "case-advice": "Every draft is read by a supervisor before anyone uses it.",
+  "case-court": "Nobody checked, until the other side did.",
+  "learn-4": "A recipe card, a line to the suppliers, and a copy to work on.",
+  "try-reach": "Calendars, folders and forms. What would we let it touch?",
+  "do-4": "Write a recipe card for a parent letter, and pass it on.",
+  "check-4": "Skills, connectors, memory, and who gets to edit.",
+  "see-needs": "Three things to give it, and a fourth that holds them.",
+  "see-relay": "A maker, a user, and someone who looks for the risk.",
+  "try-needs": "Eight things that we might want. Which one gives us each?",
+  "try-skill": "A colleague’s recipe card for parent letters. What is risky in it?",
+  "case-freeze": "It was told to change nothing. It could still reach everything.",
+  "learn-5": "A link, one person to test it, and four lines of help.",
+  "try-ask": "A message that asks a colleague to test our tool. Could they refuse?",
+  "do-5": "One file, made up data, and a link for one colleague.",
+  "check-5": "Whom it helps, how we know, and what to show.",
+  "see-ship": "Five actions, from one file to a link that anyone can open.",
+  "see-spread": "From one colleague to the day when we show it.",
+  "try-fix": "Nine links that did not work, or should not have. What comes first?",
+  "try-read": "Small text, pale grey, and a mouse. Who is left out?",
+  "try-guide": "Help that makes sense only to us is no help.",
+  "try-turn": "Three minutes in front of other leaders. What would we change?",
+  "case-themes": "The machine and the people disagreed, and so did the people."
+ },
+ "titles": {
+  "case-drafts": "The hospital drafts that read well",
+  "case-trials": "Three trials, one tool, three answers",
+  "case-advice": "The second look before an answer goes out",
+  "case-court": "The case that did not exist",
+  "case-freeze": "The agent that wiped the database",
+  "case-themes": "2,000 replies, and the themes in them"
+ },
+ "plan": [
+  {
+   "days": 30,
+   "aim": "An agent that runs a usual task for you, with checks that come back to you.",
+   "ask": "Which usual task will it take on, and what check will come back to you?"
+  },
+  {
+   "days": 60,
+   "aim": "A demonstration for your teachers of what learning could look like, and one routine that has changed.",
+   "ask": "What will you show them, and which routine will get lighter?"
+  },
+  {
+   "days": 90,
+   "aim": "A finished tool, tested with someone else, and shown to other leaders.",
+   "ask": "What will you finish, who will test it, and how will you know that it helped them?"
+  }
+ ],
+ "before": {
+  "title": "Before we begin",
+  "line": "Switch off training, and open the right tool. It takes about three minutes.",
+  "mins": 3,
+  "text": [
+   "On a free account, what we type may help to train the company’s AI. So let’s switch that off first, once in each tool that we use."
+  ],
+  "tools": [
+   {
+    "name": "ChatGPT",
+    "open": "https://chatgpt.com/",
+    "how": "Settings, then Data controls, then Improve the model for everyone.",
+    "source": "https://help.openai.com/en/articles/7730893-data-controls-faq"
+   },
+   {
+    "name": "Claude",
+    "open": "https://claude.ai/",
+    "how": "Settings, then Privacy, then Help improve Claude.",
+    "source": "https://privacy.claude.com/en/articles/12109829-what-are-the-model-improvement-privacy-settings"
+   },
+   {
+    "name": "Gemini",
+    "open": "https://gemini.google.com/",
+    "how": "Activity, which Google is splitting into one switch for history and one for training.",
+    "source": "https://support.google.com/gemini/answer/13594961"
+   },
+   {
+    "name": "Copilot",
+    "open": "https://www.copilot.com/",
+    "how": "Your profile, then Privacy, then model training. A work or school account follows its organisation’s settings.",
+    "source": "https://support.microsoft.com/en-us/microsoft-copilot/microsoft-copilot-privacy-controls"
+   }
+  ],
+  "after": [
+   "Even with training off, each company keeps our chats for a while. That is one more reason to use only made up or public material.",
+   "Official and sensitive work goes on the government’s own tools, on a government device."
+  ],
+  "own": [
+   [
+    "Pair",
+    "https://pair.gov.sg/"
+   ],
+   [
+    "AIBots",
+    "https://aibots.gov.sg/"
+   ]
+  ],
+  "checked": "Checked on 12 and 15 December 2026. The settings move from time to time."
+ },
+ "more": [
+  [
+   "Leading with AI, if all of this is new",
+   "https://harmanjohll.github.io/genapp/s3/slaic/"
+  ],
+  [
+   "AI and Leadership 201, the course this came from, with slides for a group",
+   "https://harmanjohll.github.io/genapp/201/"
+  ]
+ ],
+ "status": "draft"
+}

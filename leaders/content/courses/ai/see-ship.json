@@ -1,0 +1,38 @@
+{
+ "id": "see-ship",
+ "kind": "picture",
+ "step": 5,
+ "title": "How do we put a tool live?",
+ "picture": "ship",
+ "text": [
+  "Five actions take one file to a link anyone can open. Putting it live takes a few minutes; finding out whether it helps someone takes longer."
+ ],
+ "parts": [
+  {
+   "name": "Make an account",
+   "tag": "free is enough",
+   "text": "We go to github.com and sign up. The free account is enough for everything here."
+  },
+  {
+   "name": "A new repository",
+   "tag": "set to public",
+   "text": "We click New, give it a name, set it to Public, and create it. Anyone can open what is in it, so it holds made up names and numbers only."
+  },
+  {
+   "name": "Add index.html",
+   "tag": "at the top, by that name",
+   "text": "We add our file with Add file, then Upload files. It must be named index.html, and it sits at the top of the repository, not in a folder."
+  },
+  {
+   "name": "Turn on Pages",
+   "tag": "main, and the root",
+   "text": "In Settings, then Pages, we choose Deploy from a branch, pick main and the root, and save."
+  },
+  {
+   "name": "Open the link",
+   "tag": "after a minute or two",
+   "text": "After a minute or two the tool is live at our own github.io address. Anyone with the link can open it, even from a private repository on a paid account. If the page comes up blank, we check its name, where it sits, and that the repository is public."
+  }
+ ],
+ "status": "draft"
+}

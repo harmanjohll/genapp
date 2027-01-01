@@ -1,0 +1,68 @@
+{
+ "id": "do-2",
+ "kind": "task",
+ "step": 2,
+ "title": "Try three quick wins from our own week",
+ "mins": 15,
+ "safe": "Public documents only, such as a report or press release on moe.gov.sg, or a page from our school’s own website. For the agenda, the topic is enough.",
+ "real": "The same work on an internal minute, a staff email thread or anything official goes to Pair or AIBots, on a government device.",
+ "steps": [
+  {
+   "text": "Pick a public report you have been meaning to read, paste it in, and ask for the page you needed."
+  },
+  {
+   "copy": "Give me a one page brief. Lead with the three things that matter for a school leader. Cut the rest."
+  },
+  {
+   "text": "Next, take a dense paragraph from a public policy page, and ask for the same meaning at a lower reading age."
+  },
+  {
+   "copy": "Rewrite this so a Secondary 1 student understands it. Keep every fact. Short sentences."
+  },
+  {
+   "text": "Last, think of a meeting coming up, and let it build the agenda."
+  },
+  {
+   "copy": "Build a 45 minute meeting agenda to decide [what we must decide]. Put a time on each item. Leave room to land it."
+  },
+  {
+   "text": "Which one surprised you, and which would you trust without a second read?"
+  }
+ ],
+ "done": "One of the three gives you something you would use this week, and you have kept a note of which.",
+ "further": {
+  "mins": 10,
+  "steps": [
+   {
+    "text": "Two more quick wins are worth five minutes each. First, lay out a choice we have to make, such as three ways to run next term’s parent teacher meetings, against what matters to us."
+   },
+   {
+    "copy": "Make a simple decision table for [the options] against [what matters to us]. Mark the trade offs. Do not pick for me."
+   },
+   {
+    "text": "Then jot three or four points for a notice, and let it draft them."
+   },
+   {
+    "copy": "Draft a short parent notice from these points. Warm, clear, under one screen. No filler."
+   },
+   {
+    "text": "Keep both to options and points we could say in public. The same work on an internal minute, or on a case with names in it, goes to Pair or AIBots."
+   }
+  ]
+ },
+ "links": [
+  [
+   "Pair",
+   "https://pair.gov.sg/"
+  ],
+  [
+   "AIBots",
+   "https://aibots.gov.sg/"
+  ],
+  [
+   "RAND’s survey of school leaders in the United States, 2023 to 2024",
+   "https://www.rand.org/pubs/research_reports/RRA134-25.html"
+  ]
+ ],
+ "status": "draft"
+}

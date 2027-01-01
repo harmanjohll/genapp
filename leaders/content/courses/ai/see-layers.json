@@ -1,0 +1,38 @@
+{
+ "id": "see-layers",
+ "kind": "picture",
+ "step": 3,
+ "title": "What is an agent made of?",
+ "picture": "layers",
+ "text": [
+  "Five layers, with us on top. Each layer is a place where we can check, from the goal we set to what we let it reach."
+ ],
+ "parts": [
+  {
+   "name": "You",
+   "tag": "goal and judgement",
+   "text": "We set the goal, judge the result, and stay in command."
+  },
+  {
+   "name": "The harness",
+   "tag": "runs the loop",
+   "text": "It runs the loop, so the agent plans, acts, checks and repeats."
+  },
+  {
+   "name": "Capabilities",
+   "tag": "skills sit here",
+   "text": "What it can do, such as write, search and code. A skill sits here, like a stall’s recipe card that anyone at the stall can cook from."
+  },
+  {
+   "name": "Connections",
+   "tag": "connectors sit here",
+   "text": "What it can reach, such as our files, mail, calendar and the web. A connector is the stall’s direct line to its suppliers, and this is where step 4 begins."
+  },
+  {
+   "name": "The model",
+   "tag": "the engine",
+   "text": "The engine that reasons. Most of us know this layer and little else, and naming the other four turns the magic into parts we can govern."
+  }
+ ],
+ "status": "draft"
+}

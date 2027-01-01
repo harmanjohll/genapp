@@ -1,0 +1,59 @@
+{
+ "id": "try-ask",
+ "kind": "flag",
+ "step": 5,
+ "title": "Could they say no?",
+ "text": [
+  "A Vice Principal drafted this message to the teacher who will test a new tool for a week. The tool, the teacher and the message are made up. A request from us is hard to turn down, so the way we ask decides whether we hear a no.",
+  "Which lines would we change, so that a no is easy to say and the test adds little to their week? Tap each one, then check."
+ ],
+ "lines": "The message",
+ "items": [
+  {
+   "say": "Hi, I built a small tool that checks the relief roster for gaps each morning.",
+   "change": false,
+   "why": "It says what the tool does, in one line."
+  },
+  {
+   "say": "I am sure you will love it, since it took me the whole weekend.",
+   "change": true,
+   "why": "It tells them the answer we hope for, and what a no would cost us. We leave our hopes out, so their answer is their own."
+  },
+  {
+   "say": "Please use it on your own for the next five school days; it should take about two minutes each morning.",
+   "change": false,
+   "why": "It says how long the test takes, and that we will not be beside them, which is the test step 5 asks for."
+  },
+  {
+   "say": "It takes made up names only, so please leave the real roster out for now.",
+   "change": false,
+   "why": "The data line goes with the link, since they never went through step 1 with us."
+  },
+  {
+   "say": "Please send me a one page report on it by Friday.",
+   "change": true,
+   "why": "A report adds to their week, the very thing we hoped to take off it. We ask a question or two in person instead, and write down their words ourselves."
+  },
+  {
+   "say": "On Friday, I will ask whether it saved you time or added to your load.",
+   "change": false,
+   "why": "The question goes both ways, so a no fits as easily as a yes."
+  },
+  {
+   "say": "I will mention how it went in your appraisal.",
+   "change": true,
+   "why": "The test stays out of any appraisal. Once it counts for them, a no costs them something, and we stop hearing it."
+  },
+  {
+   "say": "If it does not work for you, that helps me as much as if it does.",
+   "change": false,
+   "why": "It makes a no welcome, and that is how we hear the truth."
+  },
+  {
+   "say": "Once it works, I will share your comments with all staff, with your name on them.",
+   "change": true,
+   "why": "We share a tester’s words only with their OK, and by role, never by name."
+  }
+ ],
+ "status": "draft"
+}

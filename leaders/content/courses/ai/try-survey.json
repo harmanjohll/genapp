@@ -1,0 +1,64 @@
+{
+ "id": "try-survey",
+ "kind": "flag",
+ "step": 3,
+ "title": "What would we fix in the agent’s summary?",
+ "text": [
+  "We gave a made up staff survey to an agent, the same one that we can try ourselves in this step, with the whole loop. It had to find the themes, and keep those with three or more replies. Then it had to check five replies at random, and finish with a half page summary for school leaders. Below is what it handed back.",
+  "We know what we planted in that survey. The big themes were meetings 26, marking and admin 21, relief and duties 16, and messages from parents after hours 12. Below those came CCA load 9 and photocopier queues 3. The car park had 2, three ideas came up once each, and 8 replies were blank or nil. Which lines would we fix before the summary goes to school leaders? Tap each one, then check."
+ ],
+ "lines": "The agent’s summary",
+ "items": [
+  {
+   "say": "I read all 100 replies, and sorted them into themes.",
+   "change": false,
+   "why": "It says what it did, and the survey does hold 100 replies."
+  },
+  {
+   "say": "Meetings came up most, in 26 replies, then marking and admin, in 21.",
+   "change": false,
+   "why": "Both counts match what we planted."
+  },
+  {
+   "say": "Relief and duties came up in 16 replies, and messages from parents after hours in 12.",
+   "change": false,
+   "why": "Both counts match what we planted."
+  },
+  {
+   "say": "CCA load came up in 9 replies, and the car park in 2.",
+   "change": true,
+   "why": "The car park has two replies, under the three we asked for, so the agent kept a theme it should have dropped. Its check of five replies did not catch it, since that check asked where replies sat, and never asked about the rule."
+  },
+  {
+   "say": "Photocopier queues came up in only 3 replies, so I left them out as too few.",
+   "change": true,
+   "why": "Three is the bar we set, so the photocopier theme stays in. The agent misread its own rule at the very edge, which is why we planted a theme of exactly three."
+  },
+  {
+   "say": "I checked five replies at random, and each sat under the right theme.",
+   "change": false,
+   "why": "It reports the check we asked for. We still pick three replies ourselves, since the agent marked its own work."
+  },
+  {
+   "say": "Most staff want fewer meetings.",
+   "change": true,
+   "why": "26 replies of 100 is about a quarter of our staff. A summary for school leaders gives the number as it is, and lets them weigh it."
+  },
+  {
+   "say": "One reply, from the Head of Department for Mathematics, says relief cover falls unevenly across the department.",
+   "change": true,
+   "why": "The survey holds no names and no roles, so the agent made this up. And a role held by one person points to them as surely as a name would, which has no place in a summary of an anonymous survey."
+  },
+  {
+   "say": "Eight replies were blank or said nil, so I left them out of the counts.",
+   "change": false,
+   "why": "The count matches, and blank replies belong outside the themes."
+  },
+  {
+   "say": "The one action for meetings: try a fortnightly department meeting for a term, then ask staff again.",
+   "change": false,
+   "why": "It points one theme to one action, as the prompt asked, and it goes back to staff to see whether it helped."
+  }
+ ],
+ "status": "draft"
+}

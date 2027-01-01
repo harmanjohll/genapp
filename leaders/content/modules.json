@@ -15,6 +15,7 @@
         { "id": "technology", "name": "Leveraging technology", "short": "Technology" },
         { "id": "people", "name": "Engaging a multi generation workforce", "short": "People" }
       ],
-      "start": ["path:first-term", "path:working-with-partners", "tool:storeroom", "walk:backstage"] }
+      "start": ["path:first-term", "path:working-with-partners", "tool:storeroom", "walk:backstage"] },
+    { "id": "ai", "kind": "course", "name": "AI and Leadership", "state": "open", "strand": "technology", "line": "A course in five steps, for every school leader. We draw the line first, then build something small that someone else can use.", "start": [] }
   ]
 }

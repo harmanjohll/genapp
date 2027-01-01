@@ -1,0 +1,88 @@
+{
+ "id": "learn-1",
+ "kind": "cards",
+ "step": 1,
+ "title": "Where do we draw the line?",
+ "cards": [
+  {
+   "title": "A tool answers once. An agent keeps going.",
+   "text": [
+    "We ask a chatbot something, and it answers. An agent is given a goal. It acts, checks its own work, and tries again until the job is done.",
+    "So what we lead is a process, one that carries on when we are not watching. That is why we begin with the line, and leave the tools for later."
+   ]
+  },
+  {
+   "title": "We decide what data goes where",
+   "text": [
+    "Go through the picture a part at a time. This line holds for everything else in the course."
+   ],
+   "picture": "data"
+  },
+  {
+   "title": "What made the risky drafts risky?",
+   "text": [
+    "Doctors checked AI drafts of replies to questions from patients. They judged that about 7 in 100 unedited drafts risked severe harm."
+   ],
+   "ask": {
+    "options": [
+     "A wrong fact about the illness",
+     "A cold or careless tone",
+     "Misjudging how urgent the problem was",
+     "Advice against the hospital’s own rules"
+    ],
+    "answer": 2,
+    "after": [
+     "Most of the risky drafts misjudged how urgent the problem was.",
+     "A parent email is the same job. The draft may read well, and yet only we can judge that it needs action today."
+    ]
+   },
+   "part": "case-drafts"
+  },
+  {
+   "title": "What if the line has been crossed?",
+   "text": [
+    "A teacher comes to us first thing. Last night they pasted a class list, with notes on wellbeing, into a free public chatbot. It is done.",
+    "We report it now. We log it. We call our HOD ICT and the data protection officer. Then we work with our partner at GovTech or DXD. We do it in that order, and we do it today."
+   ],
+   "part": "see-breach"
+  },
+  {
+   "title": "Which pupils may use only AI tools built for education?",
+   "text": [
+    "MOE set out its rules for pupils, level by level, in Parliament in May 2026."
+   ],
+   "ask": {
+    "options": [
+     "Primary 1 to 3",
+     "Primary 4 to 6",
+     "Secondary school",
+     "Every level"
+    ],
+    "answer": 1,
+    "after": [
+     "In Primary 1 to 3, schools set no work that needs pupils to use AI directly. In Primary 4 to 6, pupils use only AI tools built for education, and a teacher supervises. In secondary school, where a task allows AI, students say where they used it and cite their sources.",
+     "MOE frames all of this in four Learns: learn about AI, learn to use AI, learn with AI, and learn beyond AI."
+    ]
+   },
+   "links": [
+    [
+     "AI usage in schools, MOE’s reply in Parliament",
+     "https://www.moe.gov.sg/news/parliamentary-replies/20260506-ai-usage-in-schools"
+    ],
+    [
+     "The four Learns, at the Committee of Supply",
+     "https://www.moe.gov.sg/news/speeches/20260303-moe-committee-of-supply-debate-2026-response-by-minister-for-education-desmond-lee"
+    ]
+   ]
+  },
+  {
+   "title": "What must stay human in your week?",
+   "text": [
+    "Some school systems overseas already use AI to help evaluate staff. In this course we leave appraisal out, on purpose.",
+    "Name one decision in your week that you would never hand to AI. Then say why, in a sentence."
+   ],
+   "think": true
+  }
+ ],
+ "status": "draft"
+}

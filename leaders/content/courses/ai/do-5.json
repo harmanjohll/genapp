@@ -1,0 +1,74 @@
+{
+ "id": "do-5",
+ "kind": "task",
+ "step": 5,
+ "title": "Ship a small tool, and test it with one person",
+ "mins": 15,
+ "safe": "Made up names and numbers only. A page on GitHub Pages is public, and anyone with the link can open it, so it holds nothing real.",
+ "real": "A tool that needs real names, records or official figures does not go on a public page. Do that work on Pair or AIBots, on a government device. Keep the public tool for made up data.",
+ "steps": [
+  {
+   "text": "Think of one small job on your plate, such as a CCA points tally, a duty roster gap checker, or a budget splitter for a CCA trip. Ask for it as one file."
+  },
+  {
+   "copy": "Build one self contained HTML file. It must open offline and run on a phone. The job: [what it must do]. Use made up names and numbers for the example. Its first line says it takes made up data only, with no real names, marks or official figures. Rules: one screen; show what to type before any answer; a wrong entry gets a helpful message; end on a clear done state; no login; no internet once open. Make it easy to read: large text, a label on every box, strong colour contrast, and nothing that needs a mouse."
+  },
+  {
+   "text": "Open it, and try a wrong entry on purpose. Try it again with your phone’s text set larger, since the colleague who gets it may need that. Then put it live, in five actions. Make a GitHub account, and make a new public repository. Upload the file as index.html, switch on Pages in Settings, and open the link (give it a minute or two)."
+  },
+  {
+   "text": "Then comes the test. Send the link to one colleague, and ask them to use it without you beside them. They never went through step 1, so say in the same message that it takes made up data only. Anything real stays on Pair or AIBots. A request from us is hard to turn down, so let them know a no helps as much as a yes."
+  },
+  {
+   "text": "Here is a message we can start from. It tells our colleague how long the test takes, when we will ask, and what. Please fill in the brackets before sending."
+  },
+  {
+   "copy": "To our colleague: Hi, could you try a small tool I made, for [the job it does]? Here is the link: [link]. Please use it on your own over the next few days; it should take about [ten minutes] in all. It takes made up data only, so please leave out real names, marks and official figures. On [day], I will ask whether it saved you time or added to your load. A no helps me as much as a yes, and it stays out of any appraisal."
+  },
+  {
+   "text": "Did it save them time, or add to their load? Write down what they said, in their own words, and keep it for day 90."
+  }
+ ],
+ "done": "One colleague has used it without you beside them, and told you whether it saved them time or added to their load.",
+ "further": {
+  "mins": 20,
+  "steps": [
+   {
+    "text": "The other build is for our students. Pick one thing students often get wrong in a subject you know, and build a one screen page that teaches it."
+   },
+   {
+    "copy": "Build one self contained HTML file. It must open offline and run on a phone. Topic: [your topic]. Year level: [level]. The one thing a student must do: [the interaction]. Wrong idea to target: [the misconception]. Rules: one interaction; show the task before the answer; a wrong answer gets feedback that teaches; end on a clear done state; no login, no internet once open. Make it easy to read: large text, a label on every box, strong colour contrast, and nothing that needs a mouse."
+   },
+   {
+    "text": "Try a wrong answer first, and see whether the feedback teaches. Then try it with your phone’s text set larger. It is done when a student can open it on a phone and knows what to do. Like the tool, it is public, so it holds made up examples only, with no student’s name or marks. Anything that keeps track of a real student is built on Pair or AIBots."
+   }
+  ]
+ },
+ "links": [
+  [
+   "CoCher",
+   "https://harmanjohll.github.io/pedagogies/app/cocher.html"
+  ],
+  [
+   "SgSL",
+   "https://harmanjohll.github.io/sgsl/"
+  ],
+  [
+   "Pair",
+   "https://pair.gov.sg/"
+  ],
+  [
+   "AIBots",
+   "https://aibots.gov.sg/"
+  ],
+  [
+   "AIBots",
+   "https://www.tech.gov.sg/products-and-services/for-government-agencies/productivity-and-marketing/aibots/"
+  ],
+  [
+   "Ministry of Digital Development and Information’s reply to a question in Parliament",
+   "https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/"
+  ]
+ ],
+ "status": "draft"
+}

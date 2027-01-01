@@ -1,0 +1,33 @@
+{
+ "id": "see-needs",
+ "kind": "picture",
+ "step": 4,
+ "title": "What does the AI need from us?",
+ "picture": "needs",
+ "text": [
+  "Three things, as in a hawker stall, and a fourth that bundles them for one piece of work."
+ ],
+ "parts": [
+  {
+   "name": "A skill",
+   "tag": "recipe card",
+   "text": "Our way of working, written down once, like a recipe card that anyone at the stall can cook from."
+  },
+  {
+   "name": "A connector",
+   "tag": "line to suppliers",
+   "text": "A direct line to the data and tools it needs, like the stall’s line to its suppliers. It reaches whatever we point it at, so official data stays on Pair and AIBots."
+  },
+  {
+   "name": "Memory",
+   "tag": "knows our usual",
+   "text": "What it keeps about us between conversations, like the auntie who knows our usual. It is worth asking what we would not want the auntie to remember."
+  },
+  {
+   "name": "A Project",
+   "tag": "much like an AIBot",
+   "text": "A Project bundles instructions, skills and documents for one piece of work. In concept it is much like an AIBot with a knowledge base and a system prompt, so what we learn on one carries over to the other."
+  }
+ ],
+ "status": "draft"
+}

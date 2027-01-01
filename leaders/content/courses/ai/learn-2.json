@@ -1,0 +1,76 @@
+{
+ "id": "learn-2",
+ "kind": "cards",
+ "step": 2,
+ "title": "What could this do for me?",
+ "cards": [
+  {
+   "title": "Let’s play before we plan",
+   "text": [
+    "We take small jobs from our own week, and try them on public or made up material. We notice where AI surprises us, and where it falls short.",
+    "Everything here works on a free account, and none of it needs to go right the first time."
+   ]
+  },
+  {
+   "title": "How many principals were already using AI in their work?",
+   "text": [
+    "RAND asked school leaders across the United States in 2023 to 2024."
+   ],
+   "ask": {
+    "options": [
+     "About one in ten",
+     "About a third",
+     "Nearly six in ten",
+     "Nearly nine in ten"
+    ],
+    "answer": 2,
+    "after": [
+     "Nearly 60 percent of principals already used AI tools in their work. In the same year, UNESCO asked more than 450 schools and universities. Fewer than 10 percent had formal guidance on it.",
+     "So we are using something that we have not yet learnt to lead. That gap is why this course asks us to build, and to learn the rest as we go."
+    ]
+   },
+   "links": [
+    [
+     "RAND’s report",
+     "https://www.rand.org/pubs/research_reports/RRA134-25.html"
+    ]
+   ]
+  },
+  {
+   "title": "Three quick wins, five minutes each",
+   "text": [
+    "Pick one, and try it on something public, such as a circular or a policy page on the web."
+   ],
+   "points": [
+    "Paste a long report. Ask for a one page brief that leads with the three things that matter most to a school leader.",
+    "Paste a dense paragraph of policy. Ask for a version that a Secondary 1 student would understand, keeping every fact.",
+    "Give the goal of a meeting and the time you have. Ask for an agenda with a time on each item."
+   ],
+   "part": "do-2"
+  },
+  {
+   "title": "Let’s teach it our own voice",
+   "text": [
+    "It can learn how we write, from pieces that we have already published. This is how that goes."
+   ],
+   "picture": "voice"
+  },
+  {
+   "title": "A free account is enough, once training is off",
+   "text": [
+    "A free account covers drafting, rewriting, summarising, small tools and skills. A paid one adds lines to live data, and agents that work on files of our own.",
+    "On a free account, what we type may help to train the company’s AI unless we switch that off. It takes a minute, so let’s do it first."
+   ],
+   "part": "before"
+  },
+  {
+   "title": "Which hour would you most like back?",
+   "text": [
+    "Think of a task in your week that takes an hour or more. Which parts of it are routine, and which part must stay with you?",
+    "Write it with roles in place of names."
+   ],
+   "think": true
+  }
+ ],
+ "status": "draft"
+}

@@ -1,0 +1,33 @@
+{
+ "id": "see-breach",
+ "kind": "picture",
+ "step": 1,
+ "title": "What do we do once the line is crossed?",
+ "picture": "breach",
+ "text": [
+  "Here are four things to do first, for the day someone pastes student or staff data into a tool that is not cleared for it. Past the data line, a breach is a duty to report, so we take them in this order, and today."
+ ],
+ "parts": [
+  {
+   "name": "Report it now",
+   "tag": "never delete quietly",
+   "text": "Deleting the chat does not undo the exposure, since a public tool may already have logged it, and waiting lets the exposure stand. We thank the colleague who told us, and act today."
+  },
+  {
+   "name": "Log the breach",
+   "tag": "what, where and when",
+   "text": "We write down what was pasted, into which tool, and when, so everyone we bring in works from the same facts."
+  },
+  {
+   "name": "Call HOD ICT and DPO",
+   "tag": "the data protection officer",
+   "text": "Our HOD ICT or EdTech and the data protection officer take it on with us. A breach is not ours to absorb alone, and policy is to escalate."
+  },
+  {
+   "name": "Work with our partner",
+   "tag": "GovTech or DXD",
+   "text": "With our GovTech or DXD partner, we close the exposure, and the work moves to Pair or AIBots, where sensitive work belongs."
+  }
+ ],
+ "status": "draft"
+}

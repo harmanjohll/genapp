@@ -1,0 +1,62 @@
+{
+ "id": "try-loop",
+ "kind": "sort",
+ "step": 3,
+ "title": "Goal, check or finish line?",
+ "text": [
+  "A goal, a check and a finish line keep an agent going. The check is like an answer key we write before the test, so we know what counts before the work comes in. Here are nine lines from three prompts for an agent, all on public or made up material. Which part of the prompt is each line?"
+ ],
+ "bins": [
+  "The goal",
+  "The check",
+  "The finish line"
+ ],
+ "items": [
+  {
+   "say": "Check every figure in each brief against the report.",
+   "goes": 1,
+   "why": "It tests the work against something we can verify, the report itself, so it is the check."
+  },
+  {
+   "say": "Find the themes in this made up staff survey, and count the replies under each.",
+   "goes": 0,
+   "why": "It says what we want made, so it is the goal."
+  },
+  {
+   "say": "Stop when each brief fits one page and every figure is found.",
+   "goes": 2,
+   "why": "It says when the work is done, so it is the finish line. Without one, an agent either stops too soon or keeps going."
+  },
+  {
+   "say": "Add up the times on every item, and confirm they come to 45 minutes.",
+   "goes": 1,
+   "why": "It tests the draft agenda against a number we can verify, so it is the check."
+  },
+  {
+   "say": "Write a one page brief for each of three readers, school leaders, teachers and parents, from this public report.",
+   "goes": 0,
+   "why": "It says what we want made, and for whom, so it is the goal."
+  },
+  {
+   "say": "Finish once all five replies sit under the right theme, with a half page summary for school leaders.",
+   "goes": 2,
+   "why": "It says when to stop, and what to hand back, so it is the finish line."
+  },
+  {
+   "say": "Build a 45 minute agenda for a meeting to decide how we run next term’s parent teacher meetings.",
+   "goes": 0,
+   "why": "It says what we want made, so it is the goal."
+  },
+  {
+   "say": "Stop when the times come to 45 minutes, with the last ten minutes left to land the decision.",
+   "goes": 2,
+   "why": "It says when the agenda is done, so it is the finish line."
+  },
+  {
+   "say": "Pick five replies at random, and confirm each one sits under the right theme.",
+   "goes": 1,
+   "why": "It tests the agent’s own work, a few replies at a time, so it is the check. We still check a few ourselves when it comes back."
+  }
+ ],
+ "status": "draft"
+}

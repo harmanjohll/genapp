@@ -1,0 +1,81 @@
+{
+ "id": "learn-4",
+ "kind": "cards",
+ "step": 4,
+ "title": "What does it need, and whom does it serve?",
+ "cards": [
+  {
+   "title": "What does the AI need from us?",
+   "text": [
+    "Picture a hawker stall that has hired someone new. What would you give them?"
+   ],
+   "picture": "needs"
+  },
+  {
+   "title": "We let it work on a copy first",
+   "text": [
+    "In July 2025, a software founder told his AI coding agent to change nothing without his approval. The agent could still reach the live database, and it deleted it. The data was recovered in the end. The instruction alone had not stopped it.",
+    "So before an agent may edit the school calendar or a shared drive, let’s give it a copy to work on, and keep a backup."
+   ],
+   "part": "case-freeze"
+  },
+  {
+   "title": "A skill made by one of us can work for another",
+   "text": [
+    "Three of us can test that in fifteen minutes."
+   ],
+   "picture": "relay"
+  },
+  {
+   "title": "When the tool is taken away, what happens to the student’s gains?",
+   "text": [
+    "The OECD looked at students who use general AI tools for their schoolwork."
+   ],
+   "ask": {
+    "options": [
+     "The gains hold",
+     "The gains grow, since the student has learnt from the tool",
+     "The gains tend to vanish, and sometimes reverse",
+     "Nobody has looked yet"
+    ],
+    "answer": 2,
+    "after": [
+     "Students who use general AI tools often produce better work. Yet the gain tends to vanish once the tool is taken away. Tools built and used with a clear teaching purpose did better.",
+     "So when we show our teachers what learning could look like, let’s look past the polished work. What thinking did the student do, and what stays with them?"
+    ]
+   },
+   "links": [
+    [
+     "The OECD’s Digital Education Outlook 2026",
+     "https://www.oecd.org/en/publications/2026/01/oecd-digital-education-outlook-2026_940e0dd8.html"
+    ]
+   ]
+  },
+  {
+   "title": "Who will carry it with us?",
+   "text": [
+    "In Estonia’s AI Leap, each school that takes part has two lead teachers. They run learning communities where colleagues learn the tools and bring them into their subjects.",
+    "Which one or two teachers would you bring with you? What would it add to their load, and what could we take off it?"
+   ],
+   "links": [
+    [
+     "GovInsider on AI Leap",
+     "https://govinsider.asia/intl-en/article/estonia-exercises-sovereignty-in-its-moe-led-ai-movement-for-schools"
+    ]
+   ]
+  },
+  {
+   "title": "What will you show your teachers?",
+   "text": [
+    "By day 60, we show our teachers what learning could look like. A sketch is enough for now."
+   ],
+   "points": [
+    "What does a student do that they could not do before?",
+    "What thinking does the student still do for themselves?",
+    "Which teacher or admin task gets lighter?"
+   ],
+   "think": true
+  }
+ ],
+ "status": "draft"
+}

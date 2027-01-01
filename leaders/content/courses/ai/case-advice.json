@@ -1,0 +1,24 @@
+{
+ "id": "case-advice",
+ "kind": "story",
+ "step": 3,
+ "title": "An advice charity’s AI drafts answers, and supervisors approve them before advisers use them",
+ "sector": "Public advice, built with government",
+ "who": "Citizens Advice in Greater Manchester, with the UK Government’s Incubator for AI. United Kingdom.",
+ "does": "When an adviser helping a member of the public needs an answer, Caddy searches trusted guidance. It drafts a reply that shows where each part of the answer comes from. It works inside the chat tools advisers already use.",
+ "checks": "Nothing goes straight to the public. At least one adviser and a supervisor review every draft, and the supervisor decides whether it reaches the adviser as it stands.",
+ "wrong": "In early trial results, 80% of drafts were good enough to pass on unchanged, so about one in five needed a supervisor’s changes. No wrong answer reaching the public is reported.",
+ "school": "A school office drafting replies to parent enquiries from the school’s own guidance, with a Vice Principal or Head of Department approving each reply before it goes out.",
+ "sources": [
+  [
+   "Transforming Civic Engagement with Caddy (Incubator for AI)",
+   "https://ai.gov.uk/blogs/transforming-civic-engagement-with-caddy/"
+  ],
+  [
+   "Caddy (AI Knowledge Hub, Incubator for AI)",
+   "https://ai.gov.uk/knowledge-hub/tools/caddy/"
+  ]
+ ],
+ "checked": "12 Dec 2026, by web search. Early pilot figures; open the sources once to confirm.",
+ "status": "draft"
+}

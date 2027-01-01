@@ -32,7 +32,7 @@ const one = (v, of, other) => (of.includes(v) ? v : other);
 const num = (v, lo, hi, other) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : other);
 /** Only a web address may be a link. Anything else, such as javascript:, is refused. */
 export const link = v => { const s = str(v, 1000); if (!s) return ''; let u; try { u = new URL(s); } catch { no('That link does not look right. It should begin with https.'); } if (u.protocol !== 'https:' && u.protocol !== 'http:') no('That link does not look right. It should begin with https.'); return u.href; };
-const thing = v => (/^(idea|case|tool|walk|book|path|session|sitting):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
+const thing = v => (/^(idea|case|tool|walk|book|path|session|sitting|part):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
 const clean = (v, depth = 0) => { // whatever a tool saves: plain values only, and not too much of it
   if (typeof v === 'string') return v.slice(0, 1500); if (typeof v === 'number' || typeof v === 'boolean') return v; if (depth > 4 || v == null) return null;
   if (Array.isArray(v)) return v.slice(0, 60).map(x => clean(x, depth + 1)); return Object.fromEntries(Object.entries(v).slice(0, 40).filter(([k]) => /^[a-z_]{1,30}$/i.test(k)).map(([k, x]) => [k, clean(x, depth + 1)]));

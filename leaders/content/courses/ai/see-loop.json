@@ -1,0 +1,37 @@
+{
+ "id": "see-loop",
+ "kind": "picture",
+ "step": 3,
+ "title": "What keeps an agent going?",
+ "picture": "loop",
+ "text": [
+  "A tool answers once, whereas an agent keeps going until the work is done. It is like a student who checks each answer against the answer key, and tries again until it matches. Our part sits at both ends of its loop."
+ ],
+ "parts": [
+  {
+   "name": "The goal",
+   "text": "We write the goal before it starts: what we want made, and for whom, with the check and the finish line written in."
+  },
+  {
+   "name": "Plan",
+   "text": "The agent plans the actions it will take."
+  },
+  {
+   "name": "Act",
+   "text": "It does the work, such as drafting, searching or counting."
+  },
+  {
+   "name": "Check",
+   "text": "It checks the work against the goal, with the check we wrote into the task."
+  },
+  {
+   "name": "Round again",
+   "text": "If the check does not hold yet, it goes round again, planning, acting and checking, without waiting for us."
+  },
+  {
+   "name": "Finish line",
+   "text": "When the check holds, it stops at the finish line and hands the work back to us, and we bring our own judgement to it."
+  }
+ ],
+ "status": "draft"
+}
