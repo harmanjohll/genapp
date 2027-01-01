@@ -1,0 +1,103 @@
+{
+ "id": "lastweek",
+ "title": "The paper form goes on Friday",
+ "line": "Everyone agreed to it in March. It is now Wednesday.",
+ "strand": "change",
+ "plates": [
+  "new",
+  "stretched",
+  "people"
+ ],
+ "mins": 6,
+ "ideas": [
+  "endings-first",
+  "subtract",
+  "when-then"
+ ],
+ "tool": "trial",
+ "open": [
+  "From Monday, all claims go through the new portal. The old paper form, in triplicate, ends on Friday at five. You have briefed everyone twice, and there is a guide with screenshots.",
+  "This week, the office has received more paper claims than in the whole of last month. One colleague has handed in receipts from two years ago. The office staff are staying late to clear them."
+ ],
+ "steps": [
+  {
+   "text": [
+    "The office supervisor asks whether you would extend the deadline by a month, “so that people can get used to it”."
+   ],
+   "ask": "What do you tell her?",
+   "options": [
+    {
+     "say": "No. Friday is Friday. If we move it once, we will move it again.",
+     "lean": "guard",
+     "after": "She nods. You are probably right about the second time. The office works until nine on Thursday, and somebody cries in the pantry."
+    },
+    {
+     "say": "Yes, a month. It costs little, and people are anxious.",
+     "lean": "hold",
+     "after": "There is relief all round. On the last day of the extra month, the pile is just as high, and one person suggests another month."
+    },
+    {
+     "say": "Ask her what is making this week so hard.",
+     "lean": "ask",
+     "after": "It is not the portal. People have heard that old claims will be lost on Monday, and nobody has told them otherwise. She has been answering the same question forty times a day."
+    }
+   ]
+  },
+  {
+   "text": [
+    "You are due to speak at contact time this afternoon. You have five minutes."
+   ],
+   "ask": "How do you use them?",
+   "options": [
+    {
+     "say": "Go through the portal once more, step by step.",
+     "lean": "act",
+     "after": "The screenshots are very clear. People look at their phones. The question about old claims comes up at the end, and there is no time left for it."
+    },
+    {
+     "say": "Say exactly what ends, what stays, and who will help. Then take questions.",
+     "lean": "share",
+     "after": "“The paper form ends on Friday. Your old claims are safe, and the office has them. Next week will be slower than usual, and that is all right.” You can feel the room breathe out."
+    },
+    {
+     "say": "Thank the office team for the last nineteen years of paper, and ask for patience.",
+     "lean": "share",
+     "after": "The applause is louder than you had expected. The office supervisor looks at the floor. There are still questions, and they are asked more gently than they were this morning."
+    }
+   ]
+  },
+  {
+   "text": [
+    "It is the second week. Claims on the portal are slow, and there are errors. Your Principal asks, mildly, whether it was worth it."
+   ],
+   "ask": "What do you do?",
+   "options": [
+    {
+     "say": "Share the plan for the first six weeks. You had expected a dip, and it should lift by the fourth.",
+     "lean": "hold",
+     "after": "It helps that you said so before it happened. The Principal writes down the fourth week. So do you."
+    },
+    {
+     "say": "Put two more people on the portal helpdesk until it clears.",
+     "lean": "act",
+     "after": "The queue gets shorter. The two people come from the exam office, and it is September. You have moved the problem next door."
+    },
+    {
+     "say": "Find one other thing that the office can stop doing this month.",
+     "lean": "share",
+     "after": "The supervisor has her answer ready. It is the weekly summary of claims, which she has sent every Friday for six years. You realise that it comes to you, and that you have not opened one since May."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "The portal was never the trouble. An old way was ending, and people rushed to finish their business with it, much as they would before a shop closes down. A rumour had filled the space where a sentence should have been.",
+  "The middle of a change is slow. It hurts less when we have said so in advance, and when something else has been taken off the plate to make room."
+ ],
+ "questions": [
+  "What is ending in your school this year that nobody has said aloud?",
+  "If the next four weeks will be slower, what could come off the plate?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}

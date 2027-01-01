@@ -1,0 +1,104 @@
+{
+ "id": "quiet",
+ "title": "The colleague who has gone quiet",
+ "line": "Practise a conversation that you would rather not have.",
+ "strand": "self",
+ "kind": "talk",
+ "plates": [
+  "conversation",
+  "people",
+  "self"
+ ],
+ "mins": 7,
+ "ideas": [
+  "one-more-question",
+  "safe-to-speak",
+  "the-other-foot-is-on-the-brake"
+ ],
+ "tool": "immunity",
+ "open": [
+  "Mr Halim is your operations manager. For four years he has been the person who sees things before they happen. Since the start of the term he has been doing what he is asked, and nothing more. Last Friday, nobody had unlocked the side gate for the sports meet. He had noticed on Thursday. He did not say.",
+  "You have asked him to come by at four. He sits down, and keeps his phone in his hand."
+ ],
+ "steps": [
+  {
+   "text": [
+    "He looks at you, and waits."
+   ],
+   "ask": "What are your first words?",
+   "options": [
+    {
+     "say": "“Thanks for coming. I wanted to talk about what happened with the gate on Friday.”",
+     "lean": "act",
+     "after": "“Sorry. It won’t happen again.” It is what you had wanted to hear, and now there is nothing more to say. The conversation is forty seconds old."
+    },
+    {
+     "say": "“I have been missing something. You used to tell me when things were about to go wrong, and lately you have not. I would like to understand that.”",
+     "lean": "ask",
+     "after": "He puts the phone down. He does not answer at once. You count to five, and it feels like a minute. “It’s nothing,” he says. Then, “It’s just this term.”"
+    },
+    {
+     "say": "“Is everything all right at home?”",
+     "lean": "ask",
+     "after": "“Yes, everything is fine.” It was kindly meant. He had come ready to talk about work, and now he is wondering what people have been saying about him."
+    }
+   ]
+  },
+  {
+   "text": [
+    "After a pause he says, “Last time, I told them that the tentage was wrong for the wind. I said it twice. They went ahead, and when it came down, the email was sent to me.”"
+   ],
+   "ask": "What do you say?",
+   "options": [
+    {
+     "say": "“I am sure that nobody meant it that way.”",
+     "lean": "guard",
+     "after": "He nods slowly. You have defended people whom he has not accused. He looks at the clock."
+    },
+    {
+     "say": "“That was not right. Who sent it?”",
+     "lean": "act",
+     "after": "He did not come here to report anyone. “It’s okay. It’s over already.” You are ready to put things right, and he is ready to go."
+    },
+    {
+     "say": "“You had warned them twice. And then it came to you. What was that like?”",
+     "lean": "ask",
+     "after": "“Like, what for,” he says. And then it comes out, for about three minutes. You do not interrupt him. At the end he looks embarrassed, and lighter."
+    }
+   ]
+  },
+  {
+   "text": [
+    "“So now I just do my part,” he says. “It’s safer.”",
+    "You realise that you were copied in that email. You had read it, and you had not replied."
+   ],
+   "ask": "How do you respond?",
+   "options": [
+    {
+     "say": "“I saw that email, and I said nothing. I should have spoken up for you. I am sorry.”",
+     "lean": "share",
+     "after": "It is very quiet. “It’s okay,” he says, and this time he seems to mean it. He tells you about a drain near the field that will flood when the monsoon comes."
+    },
+    {
+     "say": "“From now on, if you warn someone and they ignore you, come straight to me.”",
+     "lean": "act",
+     "after": "It is a good offer, and he writes it down. He also knows that you were copied in the email. He wonders whether you have forgotten."
+    },
+    {
+     "say": "“I need you to keep telling us, even when it is hard.”",
+     "lean": "guard",
+     "after": "“Will do.” You have asked him to take the risk again. He is waiting to see whether anyone else will."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "He had gone quiet for a good reason. He had spoken, it had cost him, and nobody with a title had noticed. Silence was the sensible thing to do.",
+  "The turn came when you had something of your own to put on the table. It is not comfortable, and it seldom takes more than a sentence."
+ ],
+ "questions": [
+  "Who in your school used to tell you things, and has stopped?",
+  "Is there an email that you read, and did not answer?"
+ ],
+ "status": "draft"
+}

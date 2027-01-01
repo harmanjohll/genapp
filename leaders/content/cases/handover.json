@@ -1,0 +1,103 @@
+{
+ "id": "handover",
+ "title": "Thirty years in a brown folder",
+ "line": "She retires in June. He started in January.",
+ "strand": "people",
+ "plates": [
+  "people",
+  "stretched",
+  "conversation"
+ ],
+ "mins": 6,
+ "ideas": [
+  "is-it-really-the-generation",
+  "leave-some-slack",
+  "the-job-people-make"
+ ],
+ "tool": "problem",
+ "open": [
+  "Mrs Pereira has looked after your school’s contracts and claims for thirty years. She knows which vendor answers the phone on a Sunday. Much of what she knows is in a brown folder, and the rest is in her head.",
+  "Wei Jie joined in January. He is quick, and he has already built a tracker that colours itself in. You had hoped that they would get along. She tells you that he does not listen. He tells you, carefully, that she will not share."
+ ],
+ "steps": [
+  {
+   "text": [
+    "You have five months before she retires. A friend from another school says, “It’s the generation. You can’t do much about it.”"
+   ],
+   "ask": "What is your own first guess?",
+   "options": [
+    {
+     "say": "The friend has a point. They see work differently, so give each of them their own lane.",
+     "lean": "guard",
+     "after": "It is peaceful. Nobody argues, and nothing is passed on. In May you realise that you have two people who have never done each other’s work."
+    },
+    {
+     "say": "Something is at stake for each of them. Find out what, one at a time.",
+     "lean": "ask",
+     "after": "She has been told three times in thirty years that a new system would replace her folder. Twice, she had to rescue it. He was told at his interview that he was hired to bring things up to date. Each of them is doing what was asked."
+    },
+    {
+     "say": "There is no time for that. Ask her to write a full handover document by April.",
+     "lean": "act",
+     "after": "She produces forty pages. They are accurate. They do not mention the vendor who answers on Sundays, because it had not occurred to her that anyone would not know."
+    }
+   ]
+  },
+  {
+   "text": [
+    "The renewal of the security contract is coming up. It is the largest of the year, and she has always done it alone."
+   ],
+   "ask": "How do you set it up?",
+   "options": [
+    {
+     "say": "Ask Wei Jie to lead it, with Mrs Pereira as his adviser.",
+     "lean": "share",
+     "after": "It is awkward for a week. Then a clause comes up that he would have missed. She points to it and tells him about 2009. He adds a line to his tracker and calls it the 2009 check."
+    },
+    {
+     "say": "Ask them to do it side by side, at the same table, with him writing the guide as they go.",
+     "lean": "share",
+     "after": "He asks the questions that she would never have thought to answer. She starts sentences with, “What you must know is...” The guide is eleven pages, and one of them is a list of names."
+    },
+    {
+     "say": "Ask her to do it one last time, so that it is done well.",
+     "lean": "guard",
+     "after": "It is done well. It is also the last time that anyone in your school will know how."
+    }
+   ]
+  },
+  {
+   "text": [
+    "It is the last week of May. The handover has gone better than you had feared. Mrs Pereira has one more week, and she has asked that there be no fuss."
+   ],
+   "ask": "What do you do with her last week?",
+   "options": [
+    {
+     "say": "Respect her wish. A card, a lunch with the office, and a quiet goodbye.",
+     "lean": "hold",
+     "after": "She is relieved. On the last day she leaves the brown folder on Wei Jie’s desk, with a label in his colours."
+    },
+    {
+     "say": "Keep the week free of tasks, and let people come to her with questions.",
+     "lean": "act",
+     "after": "Eleven people come. Four have questions. The others want to tell her something that she did for them, years ago. She stays until six."
+    },
+    {
+     "say": "Ask her to come back as a part time adviser for half a year.",
+     "lean": "guard",
+     "after": "She is flattered, and says that she will think about it. Wei Jie looks at his tracker. He is wondering whether that means that he is not ready."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "“It is the generation” would have explained everything and helped with nothing. One of them had seen systems fail. The other had been asked to bring one in. Put them in each other’s chairs at the same age, and they might have said the same things.",
+  "What helped was a shared task that neither could finish alone, and enough time to do it slowly once."
+ ],
+ "questions": [
+  "Who in your school will retire in the next three years, and what will go with them?",
+  "Which task could you ask two people to do side by side this term?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}

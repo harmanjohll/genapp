@@ -1,0 +1,43 @@
+{
+  "strands": [
+    { "id": "change", "name": "Leading change", "line": "Problems that will not sit still, and what to do with them", "nlc": false },
+    { "id": "spaces", "name": "Shaping learning spaces", "short": "Spaces", "line": "Rooms, buildings and projects that serve the people in them", "nlc": true },
+    { "id": "partnerships", "name": "Leveraging partnerships", "short": "Partnerships", "line": "Working with people who do not report to us", "nlc": true },
+    { "id": "technology", "name": "Leveraging technology", "short": "Technology", "line": "What to hand to a machine, and what to keep", "nlc": true },
+    { "id": "people", "name": "Engaging a multi generation workforce", "short": "People", "line": "The teams who open the gate, run the office and keep the lights on", "nlc": true },
+    { "id": "self", "name": "Leading ourselves", "line": "Our own habits, questions and blind spots", "nlc": false }
+  ],
+  "plates": [
+    { "id": "any", "say": "I am open to anything", "chip": "Anything", "why": "" },
+    { "id": "stuck", "say": "something is stuck", "chip": "Something is stuck", "why": "You said that something is stuck." },
+    { "id": "conversation", "say": "I have a hard conversation coming", "chip": "A hard conversation", "why": "You have a hard conversation coming." },
+    { "id": "new", "say": "we are starting something new", "chip": "Starting something new", "why": "You are starting something new." },
+    { "id": "people", "say": "my team is on my mind", "chip": "My team", "why": "You said that your team is on your mind." },
+    { "id": "stretched", "say": "there is too much on", "chip": "Too much on", "why": "You said that there is too much on, so this one is light." },
+    { "id": "space", "say": "we are changing a space", "chip": "Changing a space", "why": "You are changing a space." },
+    { "id": "partner", "say": "I am working with a partner", "chip": "Working with a partner", "why": "You are working with a partner." },
+    { "id": "technology", "say": "we are bringing in a new tool", "chip": "A new tool or system", "why": "You are bringing in a new tool." },
+    { "id": "measure", "say": "I am not sure about the numbers", "chip": "Doubts about the numbers", "why": "You are not sure about the numbers." },
+    { "id": "self", "say": "I want to think about how I lead", "chip": "How I lead", "why": "You wanted to think about how you lead." }
+  ],
+  "places": [
+    { "id": "desk", "say": "at my desk" },
+    { "id": "move", "say": "on the move" },
+    { "id": "team", "say": "with my team" },
+    { "id": "evening", "say": "winding down" }
+  ],
+  "times": [
+    { "mins": 3, "say": "3 minutes" },
+    { "mins": 10, "say": "10 minutes" },
+    { "mins": 20, "say": "20 minutes" },
+    { "mins": 45, "say": "45 minutes" }
+  ],
+  "ways": [
+    { "id": "read", "name": "Read" },
+    { "id": "listen", "name": "Listen" },
+    { "id": "decide", "name": "Decide, in a case" },
+    { "id": "make", "name": "Make, with a tool" },
+    { "id": "talk", "name": "Talk, with a team" },
+    { "id": "book", "name": "Read a book" }
+  ]
+}

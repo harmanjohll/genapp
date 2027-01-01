@@ -1,0 +1,103 @@
+{
+ "id": "booking",
+ "title": "The hall was booked twice",
+ "line": "The new booking system works. So why is Mdm Salmah still keeping a diary?",
+ "strand": "technology",
+ "plates": [
+  "technology",
+  "new",
+  "people"
+ ],
+ "mins": 6,
+ "ideas": [
+  "fix-it-before-you-automate-it",
+  "work-as-done",
+  "technical-or-adaptive"
+ ],
+ "tool": "problem",
+ "open": [
+  "In June your school moved all venue bookings online. Any teacher can book the hall in a minute. The demonstration went well and somebody clapped.",
+  "It is now September. This morning the dance CCA and a parents’ briefing both turned up at the hall. When you look into it, you find that many bookings are still made by walking to the office. Mdm Salmah, who has run the general office for nineteen years, writes them in her diary and keys them in when she has time."
+ ],
+ "steps": [
+  {
+   "text": [
+    "The Principal has heard about the clash, and would like to know that it will not happen again. It is 11 am."
+   ],
+   "ask": "What do you do first?",
+   "options": [
+    {
+     "say": "Send a message to all staff. From today, only online bookings will be honoured.",
+     "lean": "act",
+     "after": "It is clear, and it goes out before lunch. By Thursday three people have asked Mdm Salmah to key in their booking for them, “just this once”. She says yes each time. The diary goes on."
+    },
+    {
+     "say": "Walk down to the office and ask Mdm Salmah to show you how a booking is made on a busy day.",
+     "lean": "ask",
+     "after": "She is wary at first. Then she shows you. The system lets anyone take the hall. It does not know that the stage lights need an hour to set up, or that the hall is never free before a major event. She knows. So people ask her."
+    },
+    {
+     "say": "Ask the vendor to look at the records and find out how the clash happened.",
+     "lean": "guard",
+     "after": "The report is exact. Both bookings were valid when they were entered, and one was entered late. You now know what happened. You do not yet know why so many people still prefer to walk to the office."
+    }
+   ]
+  },
+  {
+   "text": [
+    "You sit with Mdm Salmah’s diary for twenty minutes. In the margins she has written things that the system has no place for. “Needs ramp.” “Ask Mr Goh, he has the key.” “Not after 5, band next door.”"
+   ],
+   "ask": "What do you make of it?",
+   "options": [
+    {
+     "say": "This is the knowledge we should have built into the system. Let’s put her rules in, with her name on the change.",
+     "lean": "share",
+     "after": "She is surprised to be asked, and a little pleased. It takes two afternoons. She insists on testing it herself, and she finds two mistakes that nobody else would have seen."
+    },
+    {
+     "say": "The diary is a risk. If she is on leave, nobody can read it. It has to stop by the end of the month.",
+     "lean": "guard",
+     "after": "You are right about the risk. She hands over the diary without a word. A month later there is another clash, and this time nobody in the office saw it coming."
+    },
+    {
+     "say": "Let’s keep both going for now, and see which one people use.",
+     "lean": "hold",
+     "after": "It is the easiest thing to agree on. By November there are two versions of the truth, and staff check both, to be safe. The work has grown."
+    }
+   ]
+  },
+  {
+   "text": [
+    "Some weeks have gone by, and the system now carries most of what the diary held. Bookings are smoother. Mdm Salmah has gone quiet. A colleague mentions that she has been asking about early retirement."
+   ],
+   "ask": "What do you say to her?",
+   "options": [
+    {
+     "say": "Thank her publicly at contact time for what she has done for the system.",
+     "lean": "act",
+     "after": "There is warm applause, and she smiles. On the way out she tells a friend that it felt a little like a farewell."
+    },
+    {
+     "say": "Have tea with her. Ask what the work is like now, and what she would like it to become.",
+     "lean": "ask",
+     "after": "She is silent for a while. “Last time, people came to me,” she says. “Now they come to me only when it is broken.” It is a beginning. You talk about the new executive, who has nobody to learn the school from."
+    },
+    {
+     "say": "Give her some time. Big changes take a while to settle.",
+     "lean": "hold",
+     "after": "It may be true. She settles, or seems to. In January, the letter is on your desk."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "There were two problems here, and they looked like one. The clash in the hall was technical, and it could be fixed. Underneath it was a person whose knowledge had held the place together, and who was being made unnecessary without anybody saying so.",
+  "A better system was worth having. It was also an ending for someone."
+ ],
+ "questions": [
+  "Who is the Mdm Salmah in your school? What does he or she know that is written nowhere?",
+  "Think of the last system you brought in. What did it take away, and from whom?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}

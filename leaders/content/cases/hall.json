@@ -1,0 +1,102 @@
+{
+ "id": "hall",
+ "title": "Twelve Saturdays",
+ "line": "A good partner asks for more than you can give.",
+ "strand": "partnerships",
+ "plates": [
+  "partner",
+  "conversation"
+ ],
+ "mins": 6,
+ "ideas": [
+  "what-does-each-side-need",
+  "trust-is-built-in-small-change",
+  "polarities"
+ ],
+ "tool": "polarity",
+ "open": [
+  "A volunteer group in the estate runs a reading programme for children from the nearby blocks. Some of them are your own pupils. The group has used your hall now and then. They have always stacked the chairs, and they once brought your security officer a birthday cake.",
+  "Today their coordinator, Mr Ravi, writes to ask for the hall on twelve Saturdays, from January to March. You have one caretaker who can open up on weekends, a floor that was resurfaced in November, and a badminton team with a competition in February."
+ ],
+ "steps": [
+  {
+   "text": [
+    "You have ten minutes before your next meeting, and the email is open."
+   ],
+   "ask": "How do you reply?",
+   "options": [
+    {
+     "say": "Explain the constraints and offer four Saturdays.",
+     "lean": "guard",
+     "after": "He thanks you, and asks whether six might be possible. You say five. Everyone has been reasonable, and nobody is happy. You still do not know why it has to be twelve."
+    },
+    {
+     "say": "Ring him up. Ask how the programme runs, and what matters most about the venue.",
+     "lean": "ask",
+     "after": "The children sit on mats in groups of six. What they need is the same place every week, because the younger ones get anxious when it changes. And a toilet close by. He asked for the hall because it was the only room he had seen."
+    },
+    {
+     "say": "Say yes. It is for the children, and you will work out the rest.",
+     "lean": "act",
+     "after": "He is overjoyed. On the second Saturday your caretaker’s daughter is getting married. On the fourth, badminton finds thirty children on the court."
+    }
+   ]
+  },
+  {
+   "text": [
+    "It turns out that three classrooms by the side gate would suit them well, and they are near a toilet. There is a catch. The classrooms belong to Primary Two, and the teachers have spent weeks on their reading corners."
+   ],
+   "ask": "What do you do about the teachers?",
+   "options": [
+    {
+     "say": "Tell them about the arrangement. School facilities are for you to allocate.",
+     "lean": "act",
+     "after": "They nod. On the first Monday, a small trophy is missing from a shelf. It turns up behind a cupboard, and by then the word “outsiders” has been used in the staff room."
+    },
+    {
+     "say": "Invite two of the teachers and Mr Ravi to look at the rooms together.",
+     "lean": "share",
+     "after": "One teacher asks what the children are reading. It turns out that four of them are hers. By the end of the visit, she has offered the group her big books, and a list of what must not be touched."
+    },
+    {
+     "say": "Ask the group to sign an undertaking on damage and loss before anything else.",
+     "lean": "guard",
+     "after": "It is a sensible safeguard, and you will want one in some form. Coming first, and by itself, it has changed the tone. Mr Ravi reads it twice."
+    }
+   ]
+  },
+  {
+   "text": [
+    "It is the end of March. The programme has gone well. Mr Ravi hopes to make it a standing arrangement, all year round. Your caretaker has told you quietly that he misses his Saturdays."
+   ],
+   "ask": "Where do you go from here?",
+   "options": [
+    {
+     "say": "Lay out both needs on the table with him, and ask him to help you solve it.",
+     "lean": "share",
+     "after": "“I did not know that it was only one man,” he says. Two of his volunteers offer to be trained to open and lock up. There are some rules to check first. You say that you will find out by Friday, and you do."
+    },
+    {
+     "say": "Limit it to school terms, and review it every six months.",
+     "lean": "guard",
+     "after": "It is fair, and it is in writing. It eases the load a little. The caretaker still has no Saturdays in term time, and he has stopped mentioning it."
+    },
+    {
+     "say": "Leave it as it is. Everyone seems to be managing.",
+     "lean": "hold",
+     "after": "They are managing. In June, your caretaker asks for a transfer to a school nearer his home. It was never about the distance."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "Twelve Saturdays was a position. Behind it were children who needed the same place each week. Behind your four was a man who needed a day off, and a floor that had just been done.",
+  "Once the needs were on the table, there was more room than anyone had thought. And the person with the least say in the arrangement was the one holding the keys."
+ ],
+ "questions": [
+  "Which of your partnerships rests on one person whom the partner has never met?",
+  "What do you need from that partner that you have never quite said?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}

@@ -1,0 +1,9 @@
+[
+  { "id": "first-term", "title": "New to the role", "line": "Five things to hold in your first term as a VPA.", "strand": "self", "steps": ["idea:technical-or-adaptive", "idea:work-as-done", "idea:trust-is-built-in-small-change", "idea:one-more-question", "idea:subtract"] },
+  { "id": "leading-a-change", "title": "Leading a change", "line": "From the first doubt to the last person on board.", "strand": "change", "steps": ["idea:endings-first", "idea:premortem", "idea:small-trials", "case:lastweek", "idea:how-things-spread"] },
+  { "id": "a-space-to-shape", "title": "A space to shape", "line": "For anyone with a room, a budget and a deadline.", "strand": "spaces", "steps": ["idea:the-space-teaches", "case:lounge", "idea:ask-before-we-build", "idea:think-slow-then-act-fast", "tool:premortem"] },
+  { "id": "working-with-partners", "title": "Working with partners", "line": "When nobody in the room reports to anybody else.", "strand": "partnerships", "steps": ["idea:what-does-each-side-need", "case:hall", "idea:trust-is-built-in-small-change", "tool:polarity"] },
+  { "id": "a-tool-worth-having", "title": "A tool worth having", "line": "Before you sign for the new system.", "strand": "technology", "steps": ["idea:work-as-done", "idea:fix-it-before-you-automate-it", "case:booking", "idea:what-stays-with-us", "tool:premortem"] },
+  { "id": "the-people-behind-the-work", "title": "The people behind the work", "line": "Tending to the office and operations teams.", "strand": "people", "steps": ["idea:the-job-people-make", "case:handover", "idea:is-it-really-the-generation", "idea:leave-some-slack", "idea:safe-to-speak"] },
+  { "id": "leading-ourselves", "title": "Leading ourselves", "line": "A quieter path. Best taken slowly.", "strand": "self", "steps": ["idea:write-it-down", "idea:one-more-question", "case:quiet", "idea:the-other-foot-is-on-the-brake", "idea:when-then"] }
+]

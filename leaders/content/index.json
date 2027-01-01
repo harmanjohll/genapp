@@ -1,0 +1,728 @@
+{
+ "ideas": [
+  {
+   "id": "delays",
+   "title": "The shower that is too hot, then too cold",
+   "line": "We act, nothing happens, so we act again. Then both actions arrive together.",
+   "strand": "change",
+   "plates": [
+    "stuck",
+    "stretched",
+    "measure"
+   ],
+   "picture": "delay",
+   "case": "",
+   "tool": "storeroom",
+   "book": "thinking-systems",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Pick one thing you changed lately. Write down when you would expect to see the effect, and leave it alone until then.",
+   "recall": {
+    "q": "Why does a sensible person overshoot when there is a delay?",
+    "a": "We keep correcting before the first correction has had time to arrive."
+   }
+  },
+  {
+   "id": "endings-first",
+   "title": "Every new system starts with an ending",
+   "line": "We plan the launch with care. The goodbye is what people are still busy with.",
+   "strand": "change",
+   "plates": [
+    "new",
+    "people"
+   ],
+   "picture": "endings",
+   "case": "lastweek",
+   "tool": "trial",
+   "book": "managing-transitions",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Before your next briefing on something new, write one honest sentence about what is ending, and say it first.",
+   "recall": {
+    "q": "In what order do people go through a transition, according to Bridges?",
+    "a": "An ending first, then a clumsy stretch in between, and only then a new beginning."
+   }
+  },
+  {
+   "id": "how-things-spread",
+   "title": "Good practice does not spread like news",
+   "line": "One email can tell everyone. It takes a few trusted neighbours to change what anyone does.",
+   "strand": "change",
+   "plates": [
+    "new",
+    "people",
+    "partner"
+   ],
+   "picture": "spread",
+   "case": "",
+   "tool": "trial",
+   "book": "change-centola",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "For the next thing you want to spread, name three people who already talk to one another, and begin with them.",
+   "recall": {
+    "q": "Why might an email to everyone fail to change what people do?",
+    "a": "News needs one contact. A change in behaviour usually needs to be seen from several people we trust."
+   }
+  },
+  {
+   "id": "polarities",
+   "title": "Some tensions are there to be tended",
+   "line": "If you have solved it three times, it may be a polarity.",
+   "strand": "change",
+   "plates": [
+    "stuck",
+    "people",
+    "measure"
+   ],
+   "picture": "polarity",
+   "case": "score",
+   "tool": "polarity",
+   "book": "polarity-management",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Name one argument your team keeps having. Write down what is good about the side you do not favour.",
+   "recall": {
+    "q": "Which two questions tell us that we may be facing a polarity?",
+    "a": "Will it still be here in five years, and do the two sides need each other?"
+   }
+  },
+  {
+   "id": "premortem",
+   "title": "Imagine that it has already failed",
+   "line": "It is a year from now, and the project went badly. Ten minutes, please: what happened?",
+   "strand": "change",
+   "plates": [
+    "new",
+    "space",
+    "technology",
+    "partner"
+   ],
+   "picture": "premortem",
+   "case": "lounge",
+   "tool": "premortem",
+   "book": "big-things",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "At the end of your next planning meeting, give everyone three quiet minutes to finish this line. “It failed because...”",
+   "recall": {
+    "q": "Why do we say that the project has failed, and not that it might?",
+    "a": "Imagining it as done helps people come up with more reasons, and it makes doubt welcome."
+   }
+  },
+  {
+   "id": "small-trials",
+   "title": "Make it small enough to fail safely",
+   "line": "When nobody can know the answer yet, a cheap trial will teach us more than a thorough paper.",
+   "strand": "change",
+   "plates": [
+    "stuck",
+    "new",
+    "space",
+    "technology"
+   ],
+   "picture": "trials",
+   "case": "lounge",
+   "tool": "trial",
+   "book": "thinking-systems",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Take the next idea that feels too big. Shrink it to one level, one week and no new money.",
+   "recall": {
+    "q": "Which three questions should we answer before a trial starts?",
+    "a": "What do we hope to see, what would tell us to stop, and when will we look?"
+   }
+  },
+  {
+   "id": "subtract",
+   "title": "What comes off the plate?",
+   "line": "We are quick to add, and we hardly notice that taking away was a choice.",
+   "strand": "change",
+   "plates": [
+    "stretched",
+    "new",
+    "self"
+   ],
+   "picture": "subtract",
+   "case": "lastweek",
+   "tool": "problem",
+   "book": "subtract",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "At your next meeting, hold one new item until the group has named something of the same size to stop.",
+   "recall": {
+    "q": "What did the Nature study find about how we try to improve things?",
+    "a": "We search for something to add, and we tend to overlook taking away unless something prompts us."
+   }
+  },
+  {
+   "id": "technical-or-adaptive",
+   "title": "Is this a technical problem, or an adaptive one?",
+   "line": "Some problems need an expert. Others need people to change, and no expert can do that for them.",
+   "strand": "change",
+   "plates": [
+    "stuck",
+    "new",
+    "people"
+   ],
+   "picture": "technical",
+   "case": "booking",
+   "tool": "sorter",
+   "book": "practice-adaptive",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Take one thing that is stuck. Ask what part an expert could fix by Friday, and what part needs someone to give something up.",
+   "recall": {
+    "q": "What is the most useful sign that a challenge is adaptive?",
+    "a": "Someone stands to lose something: time, status, a routine, or the comfort of being good at the old way."
+   }
+  },
+  {
+   "id": "when-the-measure-is-the-target",
+   "title": "When the number becomes the job",
+   "line": "We measure what we care about. In time, people start to care about what we measure.",
+   "strand": "change",
+   "plates": [
+    "measure",
+    "new"
+   ],
+   "picture": "measure",
+   "case": "score",
+   "tool": "premortem",
+   "book": "tyranny-metrics",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Choose one number you report. Ask the person closest to it how it could look good while the work gets worse.",
+   "recall": {
+    "q": "What is one way to keep a measure honest?",
+    "a": "Give it a partner that pulls the other way, such as speed with the share of requests reopened."
+   }
+  },
+  {
+   "id": "work-as-done",
+   "title": "Go and see how the work is done",
+   "line": "There is the procedure we wrote, and there is what Mdm Lim does at 6.40 in the morning.",
+   "strand": "change",
+   "plates": [
+    "stuck",
+    "new",
+    "stretched",
+    "technology"
+   ],
+   "picture": "workdone",
+   "case": "booking",
+   "tool": "problem",
+   "book": "checklist",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Spend fifteen minutes beside someone doing a task you own on paper. Ask, “What do you do that is not in the guide?”",
+   "recall": {
+    "q": "What do we call the gap between a procedure and a real morning?",
+    "a": "Work as imagined, and work as done. The adjustments in the gap are often why things go right."
+   }
+  },
+  {
+   "id": "ask-before-we-build",
+   "title": "Ask before we build, and ask again after",
+   "line": "The people who use a space every day know things that the drawing does not.",
+   "strand": "spaces",
+   "plates": [
+    "space",
+    "partner"
+   ],
+   "picture": "askbuild",
+   "case": "lounge",
+   "tool": "problem",
+   "book": "learning-spaces",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Visit one space that was renovated in the last five years. Ask two people who use it what they would do differently.",
+   "recall": {
+    "q": "Before a renovation, what is a better question than asking what people would like in the room?",
+    "a": "Ask about the work: what do you do now that the space makes hard?"
+   }
+  },
+  {
+   "id": "the-space-teaches",
+   "title": "The room is already teaching",
+   "line": "Light, air, clutter and colour speak to children all day, whether or not we planned it.",
+   "strand": "spaces",
+   "plates": [
+    "space"
+   ],
+   "picture": "space",
+   "case": "lounge",
+   "tool": "trial",
+   "book": "buildings-learn",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Sit in a pupil’s chair for five minutes while a lesson is on. Write down what you hear, feel and cannot see.",
+   "recall": {
+    "q": "What did Clever Classrooms find about displays and colour?",
+    "a": "Somewhere in the middle was best. Too plain and too busy were both worse for learning."
+   }
+  },
+  {
+   "id": "think-slow-then-act-fast",
+   "title": "Slow on paper, quick on site",
+   "line": "Planning is cheap and building is dear. So let’s take our time in the cheap part.",
+   "strand": "spaces",
+   "plates": [
+    "space",
+    "new",
+    "technology"
+   ],
+   "picture": "slowfast",
+   "case": "",
+   "tool": "premortem",
+   "book": "big-things",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "For your next project, ask why three times before you ask how much.",
+   "recall": {
+    "q": "Why should we take our time before a project starts on site?",
+    "a": "A change on paper costs very little. The same change on site costs money, noise and time."
+   }
+  },
+  {
+   "id": "trust-is-built-in-small-change",
+   "title": "Trust is built in small change",
+   "line": "We notice four things about one another, mostly in passing, and we add them up.",
+   "strand": "partnerships",
+   "plates": [
+    "partner",
+    "people",
+    "conversation"
+   ],
+   "picture": "trust",
+   "case": "quiet",
+   "tool": "trial",
+   "book": "trust-in-schools",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Think of one promise you made that is still open, however small. Close it today, or say when you will.",
+   "recall": {
+    "q": "What are the four things people weigh up when they decide whether to trust us?",
+    "a": "Respect, competence, personal regard and integrity."
+   }
+  },
+  {
+   "id": "what-does-each-side-need",
+   "title": "Ask what they need it for",
+   "line": "Two people can want the same hall and need quite different things from it.",
+   "strand": "partnerships",
+   "plates": [
+    "partner",
+    "conversation"
+   ],
+   "picture": "interests",
+   "case": "hall",
+   "tool": "polarity",
+   "book": "getting-to-yes",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "With the next request that you are about to decline, ask what it is for before you reply.",
+   "recall": {
+    "q": "In the library story, what did the librarian find out that the two readers had not said?",
+    "a": "Their interests. One wanted fresh air and the other wanted no draught, so a window in the next room served both."
+   }
+  },
+  {
+   "id": "fix-it-before-you-automate-it",
+   "title": "Tidy the process, then bring in the machine",
+   "line": "A bad process with software on top is a bad process that runs faster.",
+   "strand": "technology",
+   "plates": [
+    "technology",
+    "stretched",
+    "new"
+   ],
+   "picture": "process",
+   "case": "booking",
+   "tool": "problem",
+   "book": "power-prediction",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Take one form that you sign. Ask what would go wrong if it reached you only when something was unusual.",
+   "recall": {
+    "q": "What should we do with a step before we think of automating it?",
+    "a": "Ask why it is there. Remove it, join it with another, or change the order first."
+   }
+  },
+  {
+   "id": "what-stays-with-us",
+   "title": "When the machine does the easy part",
+   "line": "Automation leaves people with the hard cases, and less practice at handling them.",
+   "strand": "technology",
+   "plates": [
+    "technology",
+    "people"
+   ],
+   "picture": "machine",
+   "case": "booking",
+   "tool": "sorter",
+   "book": "power-prediction",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "For one thing you have automated, ask who could still do it by hand on Monday morning.",
+   "recall": {
+    "q": "What is the irony that Bainbridge pointed out?",
+    "a": "The more we automate, the harder the cases that are left for people, and the less practice they have."
+   }
+  },
+  {
+   "id": "is-it-really-the-generation",
+   "title": "Is it the generation, or the age, or the times?",
+   "line": "Before we say that young officers are like this, there are two other things to check.",
+   "strand": "people",
+   "plates": [
+    "people",
+    "conversation"
+   ],
+   "picture": "effects",
+   "case": "handover",
+   "tool": "sorter",
+   "book": "generations-duffy",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "When you next hear “this generation”, ask, “Were we like that at their age?” Then ask, “Are the older ones doing it now as well?”",
+   "recall": {
+    "q": "Which three effects might explain a difference between younger and older colleagues?",
+    "a": "Age, the times we are all living through, and the cohort, which is what a group carries for life."
+   }
+  },
+  {
+   "id": "leave-some-slack",
+   "title": "A team with no slack has no memory",
+   "line": "When everyone is full, nobody can learn, help or notice.",
+   "strand": "people",
+   "plates": [
+    "stretched",
+    "people"
+   ],
+   "picture": "slack",
+   "case": "handover",
+   "tool": "storeroom",
+   "book": "good-jobs",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "List the five tasks that only one person in your school can do. Choose the one that frightens you, and arrange for a second person to learn it.",
+   "recall": {
+    "q": "What are the four choices that Zeynep Ton found working together?",
+    "a": "Offer less, settle the routine and leave room in the rest, train across roles, and leave some slack."
+   }
+  },
+  {
+   "id": "safe-to-speak",
+   "title": "The better teams reported more mistakes",
+   "line": "If nobody has brought you bad news this month, it may not be because there is none.",
+   "strand": "people",
+   "plates": [
+    "people",
+    "conversation",
+    "measure"
+   ],
+   "picture": "safe",
+   "case": "quiet",
+   "tool": "premortem",
+   "book": "fearless",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Tell your team about one mistake you made this term and what you changed because of it. Then wait, and see what comes back.",
+   "recall": {
+    "q": "Why did the better hospital teams seem to make more mistakes?",
+    "a": "They felt safe enough to report them. In other teams, the mistakes were there and nobody spoke."
+   }
+  },
+  {
+   "id": "the-job-people-make",
+   "title": "People are already redesigning their jobs",
+   "line": "Two cleaners on the same ward had the same duties, and quite different work.",
+   "strand": "people",
+   "plates": [
+    "people",
+    "stretched"
+   ],
+   "picture": "craft",
+   "case": "quiet",
+   "tool": "problem",
+   "book": "good-jobs",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Ask one person in your operations or office team, “Which part of your work matters most to you?” Then ask what gets in its way.",
+   "recall": {
+    "q": "In which three ways do people shape their own jobs?",
+    "a": "They change the tasks a little, they choose whom they deal with, and they change how they think of the work."
+   }
+  },
+  {
+   "id": "one-more-question",
+   "title": "One more question before the answer",
+   "line": "The first thing they tell us is seldom the whole of it.",
+   "strand": "self",
+   "plates": [
+    "conversation",
+    "people",
+    "self"
+   ],
+   "picture": "question",
+   "case": "quiet",
+   "tool": "problem",
+   "book": "humble-inquiry",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "In your next conversation with a request in it, ask “And what else?” once before you offer anything.",
+   "recall": {
+    "q": "What is the test of a humble question?",
+    "a": "We do not already know the answer to it."
+   }
+  },
+  {
+   "id": "the-other-foot-is-on-the-brake",
+   "title": "One foot on the brake",
+   "line": "We mean it when we say that we will delegate. Something else in us means it too.",
+   "strand": "self",
+   "plates": [
+    "self",
+    "people",
+    "stretched"
+   ],
+   "picture": "brake",
+   "case": "quiet",
+   "tool": "immunity",
+   "book": "immunity-book",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Finish this sentence in private, and do not tidy it up. “If I stopped doing that, I worry that...”",
+   "recall": {
+    "q": "What do Kegan and Lahey mean by an immunity to change?",
+    "a": "A second, hidden commitment that protects us, and quietly works against the change we want."
+   }
+  },
+  {
+   "id": "when-then",
+   "title": "When this happens, I will do that",
+   "line": "A good intention needs a time and a place to live.",
+   "strand": "self",
+   "plates": [
+    "self",
+    "new",
+    "stretched"
+   ],
+   "picture": "whenthen",
+   "case": "",
+   "tool": "trial",
+   "book": "coaching-habit",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Take one intention from this month, and rewrite it as when and then. Attach it to something that happens anyway.",
+   "recall": {
+    "q": "What are the two halves of a plan that we are likely to keep?",
+    "a": "A when that happens anyway, and a then that is small enough to do on a bad day."
+   }
+  },
+  {
+   "id": "write-it-down",
+   "title": "Fifteen minutes that pay for themselves",
+   "line": "Trainees who stopped early to write about their day did better than those who kept working.",
+   "strand": "self",
+   "plates": [
+    "self",
+    "stretched"
+   ],
+   "picture": "write",
+   "case": "",
+   "tool": "trial",
+   "book": "four-thousand",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Before you leave today, write three lines. What happened? What did I make of it? What will I do next time?",
+   "recall": {
+    "q": "In the training study, what did the group that did better do differently?",
+    "a": "They stopped fifteen minutes early each day, and wrote about what they had learnt."
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "lastweek",
+   "title": "The paper form goes on Friday",
+   "line": "Everyone agreed to it in March. It is now Wednesday.",
+   "strand": "change",
+   "plates": [
+    "new",
+    "stretched",
+    "people"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "endings-first",
+    "subtract",
+    "when-then"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "score",
+   "title": "Ninety six per cent clean",
+   "line": "The score has never been better. The children are still avoiding the toilet.",
+   "strand": "change",
+   "plates": [
+    "measure",
+    "people"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "when-the-measure-is-the-target",
+    "polarities",
+    "work-as-done"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "lounge",
+   "title": "The quiet room that nobody uses",
+   "line": "Good furniture, soft lights, and a door that stays shut.",
+   "strand": "spaces",
+   "plates": [
+    "space",
+    "people"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "ask-before-we-build",
+    "small-trials",
+    "the-space-teaches"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "hall",
+   "title": "Twelve Saturdays",
+   "line": "A good partner asks for more than you can give.",
+   "strand": "partnerships",
+   "plates": [
+    "partner",
+    "conversation"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "what-does-each-side-need",
+    "trust-is-built-in-small-change",
+    "polarities"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "booking",
+   "title": "The hall was booked twice",
+   "line": "The new booking system works. So why is Mdm Salmah still keeping a diary?",
+   "strand": "technology",
+   "plates": [
+    "technology",
+    "new",
+    "people"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "fix-it-before-you-automate-it",
+    "work-as-done",
+    "technical-or-adaptive"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "handover",
+   "title": "Thirty years in a brown folder",
+   "line": "She retires in June. He started in January.",
+   "strand": "people",
+   "plates": [
+    "people",
+    "stretched",
+    "conversation"
+   ],
+   "mins": 6,
+   "kind": "case",
+   "ideas": [
+    "is-it-really-the-generation",
+    "leave-some-slack",
+    "the-job-people-make"
+   ],
+   "status": "draft"
+  },
+  {
+   "id": "quiet",
+   "title": "The colleague who has gone quiet",
+   "line": "Practise a conversation that you would rather not have.",
+   "strand": "self",
+   "plates": [
+    "conversation",
+    "people",
+    "self"
+   ],
+   "mins": 7,
+   "kind": "talk",
+   "ideas": [
+    "one-more-question",
+    "safe-to-speak",
+    "the-other-foot-is-on-the-brake"
+   ],
+   "status": "draft"
+  }
+ ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "score",
+ "title": "Ninety six per cent clean",
+ "line": "The score has never been better. The children are still avoiding the toilet.",
+ "strand": "change",
+ "plates": [
+  "measure",
+  "people"
+ ],
+ "mins": 6,
+ "ideas": [
+  "when-the-measure-is-the-target",
+  "polarities",
+  "work-as-done"
+ ],
+ "tool": "polarity",
+ "open": [
+  "Last year you were worried about the toilets, and so you introduced a daily checklist. The cleaning supervisor ticks fourteen items for every toilet, morning and afternoon. The score goes up on a board outside the general office.",
+  "The score began at seventy one per cent. This month it is ninety six. At a dialogue with the student leaders, a Secondary One girl puts up her hand and says that she does not drink water in school, so that she will not have to go."
+ ],
+ "steps": [
+  {
+   "text": [
+    "The room has gone quiet. Your Principal is looking at you with interest."
+   ],
+   "ask": "What do you say?",
+   "options": [
+    {
+     "say": "Thank her, and ask the others whether it is the same for them.",
+     "lean": "ask",
+     "after": "It is. Nobody complains about the floor. It is the smell, the two doors that do not lock, and the crowd at recess. None of these is among the fourteen items."
+    },
+    {
+     "say": "Share the score, and explain how much it has improved.",
+     "lean": "guard",
+     "after": "They listen politely. Nobody raises the matter again, which is a pity, since she was telling you something that the board could not."
+    },
+    {
+     "say": "Promise that it will be looked into by Friday.",
+     "lean": "act",
+     "after": "You have bought time and you have made a promise. Both will need tending. You ask for an extra round of cleaning at 10 am, and the score goes up to ninety seven."
+    }
+   ]
+  },
+  {
+   "text": [
+    "You go to see for yourself at ten past ten, in the middle of recess. The supervisor, Mr Chua, is with you. His checklist for the morning is already complete. It was filled in at seven, when the toilets were spotless."
+   ],
+   "ask": "What do you ask Mr Chua?",
+   "options": [
+    {
+     "say": "“Why is this filled in before recess?”",
+     "lean": "guard",
+     "after": "He stiffens. “Seven o’clock is the time on the form,” he says. He is right. You check later, and it was you who had set the time."
+    },
+    {
+     "say": "“If the score did not exist, what would you do here?”",
+     "lean": "ask",
+     "after": "He thinks about it. “Fix the locks,” he says. “Put one person here at recess. And don’t clean at two, nobody uses it at two.” It takes him less than a minute."
+    },
+    {
+     "say": "Nothing for the moment. Roll up your sleeves and help to clear the queue.",
+     "lean": "act",
+     "after": "It is a kind thing to do, and he remembers it. It also means that you were too busy to notice the locks."
+    }
+   ]
+  },
+  {
+   "text": [
+    "The locks are mended and the hours have been changed. Someone asks what should happen to the score on the board."
+   ],
+   "ask": "What do you decide?",
+   "options": [
+    {
+     "say": "Keep the score, and add locks, smell and the recess crowd to the checklist.",
+     "lean": "guard",
+     "after": "Seventeen items now. It is a better list. In a year’s time, there will be something that matters to the children and is not on it."
+    },
+    {
+     "say": "Take down the board. Ask ten students each month, and let Mr Chua’s team keep their own notes.",
+     "lean": "share",
+     "after": "The numbers are rougher. The first month’s comment is, “Better, but the soap is always finished.” Mr Chua has it written on his whiteboard by noon."
+    },
+    {
+     "say": "Leave it for now, and review it at the end of the year.",
+     "lean": "hold",
+     "after": "It stays up. By July nobody reads it, and it is still being filled in twice a day."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "Nobody cheated. Mr Chua did exactly what the form asked, at the hour that the form asked for it. The measure answered the question it was given, which was not the question the girl was asking.",
+  "There is a polarity here as well. We need something steady to hold the standard, and we need to go on listening. Each of them lets us down when it is left alone."
+ ],
+ "questions": [
+  "Which number in your school looks best at seven in the morning?",
+  "Who could tell you what it is missing, and when did you last ask them?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}

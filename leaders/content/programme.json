@@ -1,0 +1,10 @@
+{
+  "programmes": [
+    { "id": "vpa", "name": "Vice Principals (Administration)", "zone": "South Zone",
+      "arcs": [
+        { "name": "Awareness", "from": "2024-01-01", "to": "2025-12-31", "years": "2024 to 2025", "line": "Values, emotional intelligence and the narratives we frame; design thinking and the voice of our communities; systems thinking and complexity." },
+        { "name": "Action", "from": "2026-01-01", "to": "2027-12-31", "years": "2026 to 2027", "line": "Networked learning communities take up challenges from our schools and work on them together." },
+        { "name": "Agency", "from": "2028-01-01", "to": "2029-12-31", "years": "2028 to 2029", "line": "The third part of the arc." }
+      ] }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+ "id": "lounge",
+ "title": "The quiet room that nobody uses",
+ "line": "Good furniture, soft lights, and a door that stays shut.",
+ "strand": "spaces",
+ "plates": [
+  "space",
+  "people"
+ ],
+ "mins": 6,
+ "ideas": [
+  "ask-before-we-build",
+  "small-trials",
+  "the-space-teaches"
+ ],
+ "tool": "premortem",
+ "open": [
+  "Your staff asked for somewhere to rest. A committee was formed, a budget was found, and the old meeting room beside the general office became the Quiet Room. It has four armchairs, a plant and a coffee machine.",
+  "It opened in March. You have walked past it every day for two months, and you have seen one person inside. She was looking for a stapler."
+ ],
+ "steps": [
+  {
+   "text": [
+    "The committee would like to present the project at a cluster sharing next month. You are asked to vet the slides."
+   ],
+   "ask": "Where do you begin?",
+   "options": [
+    {
+     "say": "Ask five people who do not use it what they do when they need a break.",
+     "lean": "ask",
+     "after": "Two go to their car. One goes to the chapel. One eats in the art room with a friend. The fifth laughs and asks, “What break?” Nobody mentions the furniture."
+    },
+    {
+     "say": "Promote it. Send a reminder, and put up a sign on the door.",
+     "lean": "act",
+     "after": "There is a small rush on Monday. By the week after, the door is shut again. Someone has added “Please” to the sign."
+    },
+    {
+     "say": "Look at the original request again, to see what staff had asked for.",
+     "lean": "guard",
+     "after": "You find the survey. The question was, “Would you like a staff lounge?” Eighty six per cent said yes. Nobody had asked what for, when, or what stops you from resting now."
+    }
+   ]
+  },
+  {
+   "text": [
+    "You find out that the room shares a wall with the general office, where Heads of Department come and go. A young teacher says, a little shyly, “If I sit there, people will think that I have nothing to do.”"
+   ],
+   "ask": "What now?",
+   "options": [
+    {
+     "say": "Have the school leaders use it themselves, and be seen to rest.",
+     "lean": "share",
+     "after": "The Principal sits there on Tuesday with a book. It is a generous thought. For a fortnight nobody else dares to come in. Then someone does, and they talk about the book."
+    },
+    {
+     "say": "Try two other places for two weeks each, with nothing but a few chairs.",
+     "lean": "act",
+     "after": "The landing behind the library fills up by the third day. It has a breeze, a view of the field, and no one’s office nearby. It cost nothing."
+    },
+    {
+     "say": "Move the room. Something away from the office is needed, and there is some budget left.",
+     "lean": "guard",
+     "after": "You may well be right about the wall. You are also about to build a second room on a second guess. The quotation arrives on Friday."
+    }
+   ]
+  },
+  {
+   "text": [
+    "It is time to settle the cluster sharing. The committee worked hard, and the chairperson asks you, “So do we still present?”"
+   ],
+   "ask": "What do you suggest?",
+   "options": [
+    {
+     "say": "Present it as it is. They deserve the recognition.",
+     "lean": "guard",
+     "after": "The slides are handsome, and a school down the road asks for the supplier’s number. You know what will happen there. You did not say."
+    },
+    {
+     "say": "Present the whole story, including the empty room and what you found afterwards.",
+     "lean": "share",
+     "after": "The chairperson hesitates, and then agrees. It is the only sharing that afternoon which ends with questions. Two schools ask to come and see the landing."
+    },
+    {
+     "say": "Wait for a year, until there is something finished to show.",
+     "lean": "hold",
+     "after": "Nobody minds very much. In the year that follows, two other schools in the cluster build a quiet room beside the general office."
+    }
+   ]
+  }
+ ],
+ "close": [
+  "People had asked for rest, and they were given a room. The room was good. What they lacked was permission, and a place where nobody was watching.",
+  "It is an easy mistake to make, since rooms can be bought and permission cannot. A few chairs on a landing showed it in three days."
+ ],
+ "questions": [
+  "Is there a space in your school that is photographed more often than it is used?",
+  "What would you have to ask, to find out what people do in its place?"
+ ],
+ "kind": "case",
+ "status": "draft"
+}
