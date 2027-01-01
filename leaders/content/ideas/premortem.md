@@ -22,7 +22,7 @@ Most of us know the meeting after. The event is over, something went wrong, and 
 
 Klein’s method is simple enough to run tomorrow. Brief everyone on the plan. Then say, “We are looking back from a year ahead. This went badly. Take three minutes and write down every reason you can think of.” Nobody talks while people write. Then go round the table and take one reason from each person, until the lists are empty. The leader goes last.
 
-Why does it help to say that it has failed, and not that it might? Research from 1989 by Deborah Mitchell, Jay Russo and Nancy Pennington found that imagining an event as having already happened helped people come up with about 30 per cent more reasons for it. That figure is often quoted as if it meant better reasons. The study speaks of more of them, and we still have to judge which ones matter.
+Why does it help to say that it has failed, and not that it might? In 1989, Deborah Mitchell, Jay Russo and Nancy Pennington found that people explain an event more fully once they take it as certain. Their explanations were longer, and had more of the particular things that could bring it about. You will often see a figure quoted with this, that it makes us 30 per cent better at finding the right reasons. We have not been able to trace that to the study itself, so hold it lightly. We still have to judge which reasons matter.
 
 Once the reasons are on the wall, sort them. Some we can prevent now. Some we can only watch for, so let’s decide what the first sign would look like and who would notice. And some would end the project whatever we did, in which case we had better talk about those before signing anything.
 
@@ -38,7 +38,7 @@ There is a kinder use of it too. When a colleague is worried and cannot quite sa
 - 5 | Choose the three that matter most. For each, name who will act and by when.
 ## Recall
 Q: Why do we say that the project has failed, and not that it might?
-A: Imagining it as done helps people come up with more reasons, and it makes doubt welcome.
+A: We explain an event more fully when we take it as certain, and it makes doubt welcome.
 ## Sources
 - Gary Klein, Performing a Project Premortem, Harvard Business Review, September 2007
 - Deborah Mitchell, Jay Russo and Nancy Pennington, Back to the Future: Temporal Perspective in the Explanation of Events, 1989

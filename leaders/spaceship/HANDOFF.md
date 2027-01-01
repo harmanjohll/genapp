@@ -1,0 +1,61 @@
+# School Leadership Development: handoff to Spaceship
+
+Everything here is made up data or rules. It holds no real person. Nothing has been built on Spaceship yet.
+
+## What it is
+
+One app for the development of school leaders, starting with VPAs in the South Zone. They learn in the time they have, get ready for sessions, share with their cluster or the zone, and answer surveys that only the admin team reads. `README.md`, one folder up, says more.
+
+## The one rule about structure
+
+One app, one set of tables. Another group of leaders is another programme in the same app, and never a second app. Spaceship seals apps off from one another, so two apps could not share people or sessions.
+
+## What to copy
+
+Copy the whole `leaders/` folder, byte for byte. Do not publish `start.js`, `sample.js`, `sw.js` or `tools/`: they are for the trial and for the tests. In `index.html`, change `start.js` to `start.shared.js`. That is the only change a page needs.
+
+Do not rewrite the pages in another framework. They have been tested as they are, and the tests come with them.
+
+## What to build there
+
+**1. One route.** `POST api/desk`, relative to the page.
+
+```
+import { makeDesk } from './server/desk.js';
+const desk = makeDesk({ store, clusters, owners: ['the first admin'] });
+// email comes from the sign in, and never from the request
+const { status, body } = await desk(email, requestBody);
+```
+
+`clusters` is the object of the same name in `content/schools.json`. `owners` is a setting of the app and never a line in the code.
+
+**2. One store,** with three calls, as `server/memory.js` shows:
+
+- `version()` gives a whole number.
+- `load({ piece })` gives the version and all the tables, read together. The table `pieces` holds shared files. Load its rows without the field `data`, except for the one row whose id is asked for. Otherwise every request would carry every file.
+- `save({ version, ops })` keeps the change in one transaction, and only if the version has not moved. If it has, it changes nothing and gives `false`. The desk then tries again by itself. Each change in `ops` is one row: `{ table, put: row }` or `{ table, drop: id }`.
+
+**3. Nothing else.** No other route, no outside service, no AI. The page asks only its own server.
+
+## Limits it already respects
+
+- A request is under 100 KB. Files go in pieces of about 60 KB, up to 3 MB a file.
+- A row is under 400 KB.
+- The app's log must never hold an email, a request or an answer. Log only that something failed, and why.
+
+## To find out first
+
+1. What does the sign in give the app? It needs an email. If it gives something else, link that to a person once, through an invitation.
+2. Does every VPA have an address that Spaceship accepts?
+3. Who can open the database in Preview? Survey answers sit there with the person beside them. The desk never gives them out, and a person with the database could still read them. Real people go in only after this has an answer that Harman is content with.
+
+## The first day
+
+1. The owner opens the app and signs up. They come straight in, as admin.
+2. Admin, People, Invite: paste the addresses. Anyone invited comes straight in. Anyone else waits for a yes.
+3. Admin, Sessions: plan the first one. Admin, Surveys: What people need.
+4. Share the address. The app sends no messages of its own.
+
+## Tests
+
+`node leaders/tools/check.mjs` needs nothing but Node. `node leaders/tools/shared.cjs` plays the first day, with an empty store and several people, and it is the one to compare with. On Spaceship, run the same story with made up people in an empty test space. Check above all that one person's notes never reach another, and that results never show before a survey has closed.

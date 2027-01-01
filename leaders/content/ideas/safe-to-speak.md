@@ -20,7 +20,7 @@ Tell your team about one mistake you made this term and what you changed because
 ## Read
 In our work, silence can be expensive. The fire door that does not shut. The claim that was approved by the wrong person. The child who waits alone at the side gate after CCA. Somebody usually knows. Did they feel that they could say so?
 
-Edmondson’s study was small, eight units of one university hospital, and it set off decades of research. One thread runs through it. People weigh up the risk of speaking in a second or two, mostly without noticing. What will my boss think? Will I look foolish? Will it change anything? Silence nearly always wins, because the cost of speaking is immediate and the benefit is uncertain, and belongs to somebody else.
+Edmondson’s study was small, eight units across two teaching hospitals. It could not prove that the open teams made fewer mistakes underneath. What it did was set off decades of research, and one thread runs through it. People weigh up the risk of speaking in a second or two, mostly without noticing. What will my boss think? Will I look foolish? Will it change anything? Silence nearly always wins, because the cost of speaking is immediate and the benefit is uncertain, and belongs to somebody else.
 
 So it falls to us to change the sums. She suggests three things that leaders can do, and each is within reach.
 
@@ -40,7 +40,7 @@ There is something else for those with a title. Our colleagues are reading us al
 - 5 | Agree on one question that we will ask at every briefing from now on, and who asks it.
 ## Recall
 Q: Why did the better hospital teams seem to make more mistakes?
-A: They felt safe enough to report them. In other teams, the mistakes were there and nobody spoke.
+A: They felt safe enough to talk about them, so the mistakes were counted. In other teams, people kept quiet.
 ## Sources
 - Amy Edmondson, Learning from Mistakes Is Easier Said Than Done, Journal of Applied Behavioral Science, 1996
 - Amy Edmondson, The Fearless Organization, Wiley, 2018

@@ -12,7 +12,8 @@
    Every answer carries the whole of what that person may have, worked out again each time. Nothing else is ever sent. */
 
 const LIMIT = { short: 160, line: 400, text: 6000, file: 3_000_000, piece: 90_000 };
-export const SMALL = 5; // nothing is broken down for a group with fewer answers than this
+export const ACROSS = 'Across schools'; // for people who do not belong to one school, and so to no cluster
+export const SMALL = 5, GROUP = 8; // a survey without names shows nothing until this many have answered, and no cluster apart until it has this many
 export const KINDS = ['reflection', 'ask', 'offer', 'problem', 'resource'];
 export const FILES = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', txt: 'text/plain', csv: 'text/csv' };
 const DAY = 86400000;
@@ -33,28 +34,27 @@ const clean = (v, depth = 0) => { // whatever a tool saves: plain values only, a
 
 /** Which groups may be shown, when the total is shown too. A small group stays hidden, and so does enough of the rest that nobody can work it out by taking away. */
 export function showable(counts) {
-  const all = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => a[1] - b[1]), hide = all.filter(([, n]) => n < SMALL), rest = all.filter(([, n]) => n >= SMALL);
-  while (hide.length && rest.length && hide.reduce((t, [, n]) => t + n, 0) < SMALL) hide.push(rest.shift());
+  const all = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => a[1] - b[1]), hide = all.filter(([, n]) => n < GROUP), rest = all.filter(([, n]) => n >= GROUP);
+  while (hide.length && rest.length && hide.reduce((t, [, n]) => t + n, 0) < GROUP) hide.push(rest.shift());
   return rest.map(([k]) => k).sort();
 }
 
 /** What admin sees of a survey: totals, and comments in no order. Never who said what, unless the survey said so at the top.
-    While a survey is open the results move five answers at a time. Otherwise, looking before and after one more person answers would show what that person said. */
+    Without names, the results wait until the survey has closed. Otherwise, looking before and after one more person answers would show what that person said. */
 export function results(survey, responses, people, now = Infinity) {
-  const all = responses.filter(r => r.survey === survey.id).sort((a, b) => a.at - b.at), n = all.length, who = id => people.find(p => p.id === id);
-  if (!survey.named && n < SMALL) return { n, wait: SMALL };
-  const mine = survey.named || survey.close <= now ? all : all.slice(0, n - n % SMALL);
+  const mine = responses.filter(r => r.survey === survey.id), n = mine.length, who = id => people.find(p => p.id === id), closed = survey.close <= now;
+  if (!survey.named && (!closed || n < SMALL)) return { n, closed, wait: SMALL };
   const tally = (q, rows) => {
     const a = rows.map(r => r.answers?.[q.id]).filter(v => v != null && v !== '' && !(Array.isArray(v) && !v.length));
     if (q.kind === 'scale') { const c = [0, 0, 0, 0, 0]; for (const v of a) c[v - 1]++; return { n: a.length, counts: c, mean: a.length ? Math.round(a.reduce((t, v) => t + v, 0) / a.length * 10) / 10 : null }; }
     if (q.kind === 'one' || q.kind === 'many') { const c = q.options.map(() => 0); for (const v of a) for (const i of [v].flat()) c[i]++; return { n: a.length, counts: c }; }
     return { n: a.length, texts: a.map(String).sort((x, y) => x.localeCompare(y)) }; // in the order of the alphabet, so the order says nothing
   };
-  const groups = {}; for (const r of mine) { const c = who(r.person)?.cluster ?? ''; if (c) (groups[c] ??= []).push(r); }
+  const groups = {}; for (const r of mine) { const c = r.cluster ?? who(r.person)?.cluster ?? ''; if (c) (groups[c] ??= []).push(r); }
   const apart = q => { const g = Object.entries(groups).map(([cluster, rows]) => { const { n, mean } = tally(q, rows); return { cluster, n, mean }; }).sort((a, b) => a.cluster.localeCompare(b.cluster)), ok = showable(Object.fromEntries(g.map(x => [x.cluster, x.n]))); return survey.named ? g : g.filter(x => ok.includes(x.cluster)); }; // worked out for each question, because people skip some
   const out = survey.questions.map(q => ({ id: q.id, ...tally(q, mine), ...(q.kind === 'scale' ? { clusters: apart(q) } : {}) })), least = Math.min(...out.filter(q => q.clusters).map(q => q.clusters.length));
   return {
-    n, counted: mine.length, questions: out, hidden: Number.isFinite(least) ? Object.keys(groups).length - least : 0,
+    n, closed, questions: out, hidden: Number.isFinite(least) ? Object.keys(groups).length - least : 0,
     ...(survey.named ? { named: mine.map(r => ({ name: who(r.person)?.name ?? 'Someone who has left', cluster: who(r.person)?.cluster ?? '', answers: r.answers })) } : {}),
   };
 }
@@ -67,7 +67,7 @@ export function makeDesk({ store, clusters, owners = [], trial = false, clock = 
     const me = mail(email); if (!me) return { status: 401, body: { why: 'Please sign in first.' } };
     try {
       for (let turn = 0; turn < 6; turn++) {
-        const { version, tables } = await store.load(), now = clock(), T = new Proxy(tables, { get: (t, k) => (t[k] ??= []) });
+        const { version, tables } = await store.load({ piece: req.do === 'file' ? `${str(req.file, 40)}/${num(req.n, 0, 99, 0)}` : '' }), now = clock(), T = new Proxy(tables, { get: (t, k) => (t[k] ??= []) });
         const ops = [], put = (t, row) => { const i = T[t].findIndex(r => r.id === row.id); if (i < 0) T[t].push(row); else T[t][i] = row; ops.push({ table: t, put: row }); return row; };
         const drop = (t, f) => { for (const r of T[t].filter(f)) ops.push({ table: t, drop: r.id }); T[t] = T[t].filter(r => !f(r)); };
         const who = () => { const P = T.people.find(p => mail(p.email) === me && p.state !== 'left'), isIn = P?.state === 'in'; return { P, isIn, admin: (isIn && !!P.admin) || owners.map(mail).includes(me) }; }, { P, isIn, admin } = who();
@@ -81,7 +81,7 @@ export function makeDesk({ store, clusters, owners = [], trial = false, clock = 
           if (act.who === 'self' && !P) no('Please sign up first.', 403);
           extra = act.run(req, cx) ?? {};
         }
-        if (ops.length) { const names = [...new Set(ops.map(o => o.table))]; if (!await store.save({ version, tables: Object.fromEntries(names.map(n => [n, T[n]])), ops })) continue; }
+        if (ops.length && !await store.save({ version, ops })) continue; // someone else saved first, so look again and do it once more
         return { status: 200, body: { ...view({ ...cx, ...who() }), ...extra, version: version + (ops.length ? 1 : 0) } };
       }
       no('Several people saved at the same moment. Please try again.', 409);
@@ -111,19 +111,19 @@ function view({ T, now, P, isIn, admin, me }) {
 }
 
 const own = (cx, t, x) => { const r = cx.get(t, x); if (r && r.person !== cx.P.id) no('This belongs to someone else.', 403); return r; };
-const canSee = ({ P, admin }, p) => p && (p.scope === 'zone' || p.cluster === P?.cluster || p.person === P?.id || admin);
+const canSee = ({ P, admin }, p) => p && (p.scope === 'zone' || (p.cluster && p.cluster === P?.cluster) || p.person === P?.id || admin);
 
 const ACTS = {
   /* Joining, and who I am */
   'join': { who: 'any', run(r, cx) {
-    if (cx.P) no('You have signed up already.'); const school = str(r.school), cluster = cx.clusterOf(school), name = str(r.name, 80); if (!name) no('Please tell us your name.'); if (!cluster) no('Please choose your school from the list.');
+    if (cx.P) no('You have signed up already.'); const school = str(r.school), cluster = cx.clusterOf(school), name = str(r.name, 80); if (!name) no('Please tell us your name.'); if (!cluster && school !== ACROSS) no('Please choose your school from the list.');
     const was = cx.T.people.find(p => p.email.toLowerCase() === cx.me), invited = cx.T.invites.some(i => i.email.toLowerCase() === cx.me);
-    cx.put('people', { ...(was ?? { id: cx.id() }), email: cx.me, name, school, cluster, programme: 'vpa', nlc: str(r.nlc, 30), since: one(r.since, ['new', 'some', 'long'], ''), help: '', about: '', show_email: false, admin: false, state: cx.trial || invited ? 'in' : 'waiting', joined: cx.now });
+    cx.put('people', { ...(was ?? { id: cx.id() }), email: cx.me, name, school, cluster, programme: 'vpa', nlc: str(r.nlc, 30), since: one(r.since, ['new', 'some', 'long'], ''), help: '', about: '', show_email: false, admin: cx.admin, state: cx.trial || cx.admin || invited ? 'in' : 'waiting', joined: cx.now });
     if (invited) cx.drop('invites', i => i.email.toLowerCase() === cx.me);
   } },
   'me': { who: 'self', run(r, cx) {
     const p = { ...cx.P }; if ('name' in r) p.name = str(r.name, 80) || p.name; if ('nlc' in r) p.nlc = str(r.nlc, 30); if ('since' in r) p.since = one(r.since, ['new', 'some', 'long'], ''); if ('help' in r) p.help = str(r.help, LIMIT.line); if ('about' in r) p.about = str(r.about, LIMIT.line); if ('show_email' in r) p.show_email = !!r.show_email;
-    if ('school' in r && r.school !== p.school) { const c = cx.clusterOf(str(r.school)); if (!c) no('Please choose your school from the list.'); p.school = str(r.school); p.cluster = c; } cx.put('people', p); // what the person wrote before stays with the cluster it was written for
+    if ('school' in r && r.school !== p.school) { const c = cx.clusterOf(str(r.school)); if (!c && r.school !== ACROSS) no('Please choose your school from the list.'); p.school = str(r.school); p.cluster = c; } cx.put('people', p); // what the person wrote before stays with the cluster it was written for
   } },
   'prefs': { who: 'self', run(r, cx) { const was = cx.get('prefs', cx.P.id) ?? { id: cx.P.id, strands: [], plate: 'any', mins: 10, place: 'desk', ways: [], path: '' }, p = { ...was }; if ('strands' in r) p.strands = list(r.strands, 6); if ('plate' in r) p.plate = str(r.plate, 30); if ('mins' in r) p.mins = num(r.mins, 1, 120, 10); if ('place' in r) p.place = str(r.place, 20); if ('ways' in r) p.ways = list(r.ways, 6); if ('path' in r) p.path = str(r.path, 60); cx.put('prefs', p); } },
 
@@ -150,8 +150,8 @@ const ACTS = {
   /* Together */
   'post': { who: 'in', run(r, cx) {
     const was = r.id ? cx.get('posts', r.id) : null; if (r.id && !was) no('That post is no longer here.'); if (was && was.person !== cx.P?.id) no('Only the person who wrote this can change it.', 403); if (!cx.P) no('Please sign up first.', 403);
-    const title = str(r.title), text = str(r.text, LIMIT.text); if (!title && !text) no('Please write a few words first.'); const scope = one(r.scope, ['cluster', 'zone'], was?.scope ?? 'cluster'), kind = one(r.kind, KINDS, was?.kind ?? 'reflection');
-    let file = was?.file ?? null; if (r.file === null) { if (file) cx.drop('pieces', p => p.file === file.id); file = null; } if (r.file?.id) { const got = cx.T.pieces.filter(p => p.file === str(r.file.id, 40) && p.person === cx.P.id); if (!got.length || got.length !== +r.file.of) no('The file did not arrive in full. Please attach it again.'); const ext = str(r.file.name).split('.').pop().toLowerCase(); if (!FILES[ext]) no('That kind of file cannot be shared here. Please use PDF, Word, PowerPoint, Excel, a picture or plain text.'); if (file && file.id !== r.file.id) cx.drop('pieces', p => p.file === file.id); file = { id: str(r.file.id, 40), name: str(r.file.name), type: FILES[ext], size: got.reduce((t, p) => t + Math.floor(p.data.length * 3 / 4), 0), of: got.length }; }
+    const title = str(r.title), text = str(r.text, LIMIT.text); if (!title && !text) no('Please write a few words first.'); const scope = (was?.cluster ?? cx.P.cluster) ? one(r.scope, ['cluster', 'zone'], was?.scope ?? 'cluster') : 'zone', kind = one(r.kind, KINDS, was?.kind ?? 'reflection');
+    let file = was?.file ?? null; if (r.file === null) { if (file) cx.drop('pieces', p => p.file === file.id); file = null; } if (r.file?.id) { const got = cx.T.pieces.filter(p => p.file === str(r.file.id, 40) && p.person === cx.P.id); if (!got.length || got.length !== +r.file.of) no('The file did not arrive in full. Please attach it again.'); const ext = str(r.file.name).split('.').pop().toLowerCase(); if (!FILES[ext]) no('That kind of file cannot be shared here. Please use PDF, Word, PowerPoint, Excel, a picture or plain text.'); if (file && file.id !== r.file.id) cx.drop('pieces', p => p.file === file.id); file = { id: str(r.file.id, 40), name: str(r.file.name), type: FILES[ext], size: got.reduce((t, p) => t + p.size, 0), of: got.length }; }
     const p = cx.put('posts', { ...(was ?? { id: cx.id(), person: cx.P.id, at: cx.now, state: kind === 'problem' || kind === 'ask' ? 'open' : '', holder: '' }), scope, cluster: was?.cluster ?? cx.P.cluster, kind, title, text, link: link(r.link ?? was?.link), file, strand: str(r.strand, 30), about: thing(r.about) || was?.about || '', session: str(r.session, 40) || was?.session || '', ...(was ? { edited: cx.now } : {}) }); return { saved: p.id };
   } },
   'post.drop': { who: 'in', run(r, cx) { const p = cx.get('posts', r.id); if (!p) return; if (p.person !== cx.P?.id && !cx.admin) no('Only the person who wrote this, or the admin team, can take it down.', 403); cx.drop('posts', x => x.id === r.id); cx.drop('replies', x => x.post === r.id); cx.drop('thanks', x => x.post === r.id); if (p.file) cx.drop('pieces', x => x.file === p.file.id); } },
@@ -160,8 +160,8 @@ const ACTS = {
   'reply.drop': { who: 'in', run(r, cx) { const x = cx.get('replies', r.id); if (!x) return; if (x.person !== cx.P?.id && !cx.admin) no('Only the person who wrote this, or the admin team, can take it down.', 403); cx.drop('replies', y => y.id === r.id); } },
   'thanks': { who: 'in', run(r, cx) { const p = cx.get('posts', r.post); if (!canSee(cx, p) || !cx.P) no('That post is no longer here.'); if (p.person === cx.P.id) return; const key = `${p.id}/${cx.P.id}`; if (cx.get('thanks', key)) cx.drop('thanks', t => t.id === key); else cx.put('thanks', { id: key, post: p.id, person: cx.P.id }); } },
   /* A file travels in pieces, because what stands in front of a server may refuse a large request */
-  'piece': { who: 'in', run(r, cx) { if (!cx.P) no('Please sign up first.', 403); const file = str(r.file, 40), n = num(r.n, 0, 99, 0), data = typeof r.data === 'string' && /^[A-Za-z0-9+/=]*$/.test(r.data) ? r.data : no('The file could not be read.'); if (!/^[a-z0-9-]{8,40}$/.test(file)) no('The file could not be read.'); if (data.length > LIMIT.piece) no('That piece is too large.', 413); cx.drop('pieces', p => p.at < cx.now - DAY && !cx.T.posts.some(x => x.file?.id === p.file)); const mine = cx.T.pieces.filter(p => p.file === file); if (mine.some(p => p.person !== cx.P.id)) no('The file could not be read.'); if (mine.reduce((t, p) => t + p.data.length * 3 / 4, 0) + data.length * 3 / 4 > LIMIT.file) no('That file is too large. Please keep it under 3 MB, or share a link to it.', 413); cx.put('pieces', { id: `${file}/${n}`, file, n, person: cx.P.id, data, at: cx.now }); } },
-  'file': { who: 'in', run(r, cx) { const p = cx.T.posts.find(x => x.file?.id === r.file); if (!canSee(cx, p)) no('That file is no longer here.'); const x = cx.T.pieces.find(y => y.file === r.file && y.n === num(r.n, 0, 99, 0)); if (!x) no('That file is no longer here.'); return { data: x.data, of: p.file.of }; } },
+  'piece': { who: 'in', run(r, cx) { if (!cx.P) no('Please sign up first.', 403); const file = str(r.file, 40), n = num(r.n, 0, 99, 0), data = typeof r.data === 'string' && /^[A-Za-z0-9+/=]*$/.test(r.data) ? r.data : no('The file could not be read.'); if (!/^[a-z0-9-]{8,40}$/.test(file)) no('The file could not be read.'); if (data.length > LIMIT.piece) no('That piece is too large.', 413); cx.drop('pieces', p => p.at < cx.now - DAY && !cx.T.posts.some(x => x.file?.id === p.file)); const mine = cx.T.pieces.filter(p => p.file === file); if (mine.some(p => p.person !== cx.P.id)) no('The file could not be read.'); if (mine.reduce((t, p) => t + (p.n === n ? 0 : p.size), 0) + data.length * 3 / 4 > LIMIT.file) no('That file is too large. Please keep it under 3 MB, or share a link to it.', 413); cx.put('pieces', { id: `${file}/${n}`, file, n, person: cx.P.id, size: Math.floor(data.length * 3 / 4), data, at: cx.now }); } },
+  'file': { who: 'in', run(r, cx) { const p = cx.T.posts.find(x => x.file?.id === r.file); if (!canSee(cx, p)) no('That file is no longer here.'); const x = cx.T.pieces.find(y => y.file === r.file && y.n === num(r.n, 0, 99, 0)); if (!x?.data) no('That file is no longer here.'); return { data: x.data, of: p.file.of }; } },
 
   /* Sessions */
   'going': { who: 'in', run(r, cx) { const s = cx.get('sessions', r.session); if (!s || !cx.P) no('That session is no longer here.'); if (s.scope !== 'zone' && s.scope !== cx.P.cluster && !cx.admin) no('That session is no longer here.'); cx.put('going', { id: `${s.id}/${cx.P.id}`, session: s.id, person: cx.P.id, going: one(r.going, ['yes', 'no'], 'yes') }); } },
@@ -173,7 +173,7 @@ const ACTS = {
   'answer': { who: 'in', run(r, cx) {
     const s = cx.get('surveys', r.survey); if (!s || !cx.P || (s.scope !== 'zone' && s.scope !== cx.P.cluster) || s.open > cx.now || s.close <= cx.now) no('This survey is not open.'); const answers = {};
     for (const q of s.questions) { const v = r.answers?.[q.id]; if (v == null || v === '') continue; if (q.kind === 'scale') { if (Number.isInteger(v) && v >= 1 && v <= 5) answers[q.id] = v; } else if (q.kind === 'one') { if (Number.isInteger(v) && q.options[v] != null) answers[q.id] = v; } else if (q.kind === 'many') { const a = [...new Set([v].flat())].filter(i => Number.isInteger(i) && q.options[i] != null); if (a.length) answers[q.id] = a.sort((x, y) => x - y); } else answers[q.id] = str(v, 3000); }
-    if (!Object.keys(answers).length) no('Please answer at least one question.'); cx.put('responses', { id: `${s.id}/${cx.P.id}`, survey: s.id, person: cx.P.id, answers, at: cx.now });
+    if (!Object.keys(answers).length) no('Please answer at least one question.'); cx.put('responses', { id: `${s.id}/${cx.P.id}`, survey: s.id, person: cx.P.id, cluster: cx.P.cluster, answers, at: cx.now });
   } },
 
   /* Admin */
@@ -194,7 +194,7 @@ const ACTS = {
     const was = r.id ? cx.get('surveys', r.id) : null, title = str(r.title); if (!title) no('Please give the survey a title.'); const answered = was && cx.T.responses.some(x => x.survey === was.id);
     const questions = list(r.questions, 30, (q, i) => q && { id: str(q.id, 20) || `q${i + 1}`, kind: one(q.kind, ['scale', 'one', 'many', 'text'], 'text'), ask: str(q.ask, LIMIT.line), ...(['one', 'many'].includes(q.kind) ? { options: list(q.options, 15) } : {}) }).filter(q => q.ask); if (!questions.length) no('Please add at least one question.'); if (questions.some(q => q.options && q.options.length < 2)) no('A question with choices needs at least two of them.'); if (new Set(questions.map(q => q.id)).size !== questions.length) no('Two questions have the same id.');
     if (answered && (JSON.stringify(questions) !== JSON.stringify(was.questions) || !!r.named !== !!was.named)) no('People have answered this already, so the questions and the promise about names cannot change. Please make a new survey.');
-    const open = num(r.open, 0, 4102444800000, cx.now), close = num(r.close, 0, 4102444800000, 0); if (close <= open) no('Please check the dates. The survey has to close after it opens.'); const s = cx.put('surveys', { ...(was ?? { id: cx.id() }), title, line: str(r.line, LIMIT.line), scope: r.scope === 'zone' || cx.clusters[r.scope] ? r.scope : 'zone', open, close, named: !!r.named, questions }); return { saved: s.id };
+    const open = num(r.open, 0, 4102444800000, cx.now), close = num(r.close, 0, 4102444800000, 0); if (close <= open) no('Please check the dates. The survey has to close after it opens.'); if (answered && !was.named && was.close <= cx.now && close > was.close) no('This survey has closed, and its results can be seen, so it cannot open again. Please make a new one.'); const s = cx.put('surveys', { ...(was ?? { id: cx.id() }), title, line: str(r.line, LIMIT.line), scope: r.scope === 'zone' || cx.clusters[r.scope] ? r.scope : 'zone', open, close, named: !!r.named, questions }); return { saved: s.id };
   } },
   'survey.drop': { who: 'admin', run(r, cx) { cx.drop('surveys', s => s.id === r.id); cx.drop('responses', x => x.survey === r.id); } },
   'notice': { who: 'admin', run(r, cx) { const text = str(r.text, LIMIT.line); if (!text) no('Please write the notice first.'); const was = r.id ? cx.get('notices', r.id) : null; cx.put('notices', { ...(was ?? { id: cx.id(), at: cx.now }), scope: r.scope === 'zone' || cx.clusters[r.scope] ? r.scope : 'zone', text, link: link(r.link), until: num(r.until, 0, 4102444800000, cx.now + 7 * DAY) }); } },

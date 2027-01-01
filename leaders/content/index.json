@@ -117,7 +117,7 @@
    "try": "At the end of your next planning meeting, give everyone three quiet minutes to finish this line. “It failed because...”",
    "recall": {
     "q": "Why do we say that the project has failed, and not that it might?",
-    "a": "Imagining it as done helps people come up with more reasons, and it makes doubt welcome."
+    "a": "We explain an event more fully when we take it as certain, and it makes doubt welcome."
    }
   },
   {
@@ -471,7 +471,7 @@
    "try": "Tell your team about one mistake you made this term and what you changed because of it. Then wait, and see what comes back.",
    "recall": {
     "q": "Why did the better hospital teams seem to make more mistakes?",
-    "a": "They felt safe enough to report them. In other teams, the mistakes were there and nobody spoke."
+    "a": "They felt safe enough to talk about them, so the mistakes were counted. In other teams, people kept quiet."
    }
   },
   {
@@ -572,7 +572,7 @@
   {
    "id": "write-it-down",
    "title": "Fifteen minutes that pay for themselves",
-   "line": "Trainees who stopped early to write about their day did better than those who kept working.",
+   "line": "People who stop to look back at a piece of work tend to do the next one better.",
    "strand": "self",
    "plates": [
     "self",
@@ -588,8 +588,8 @@
    "team": 20,
    "try": "Before you leave today, write three lines. What happened? What did I make of it? What will I do next time?",
    "recall": {
-    "q": "In the training study, what did the group that did better do differently?",
-    "a": "They stopped fifteen minutes early each day, and wrote about what they had learnt."
+    "q": "Across those 46 samples, what did the people who did better have in common?",
+    "a": "They stopped after a piece of work and looked back at what had happened."
    }
   }
  ],

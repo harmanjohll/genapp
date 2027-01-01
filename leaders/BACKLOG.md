@@ -1,0 +1,24 @@
+# What comes next for School Leadership Development
+
+## Needs a decision or material from Harman
+- Approve the content. All 25 ideas and 7 cases are drafts.
+- What the third arc, Agency, means. The app names it and says nothing more.
+- Whether his own learning model may appear in this public repository. The small trial tool uses plain words until then.
+- The sessions for 2027, and who is in which learning community. These go into the app on Spaceship, and never into this repository.
+- Who is on the admin team, and the one email that opens the app first.
+- Earlier materials: slides, tool cards and frameworks. Each becomes an idea, a tool or a link, depending on who may see it.
+
+## Worth building
+- **A problem room for each learning community.** The problem, what we have tried, what we learnt, and who holds the next step. It can grow out of the problems in Together.
+- **Pairs.** Two VPAs from different clusters, matched by what one needs and the other can give, for one conversation a term.
+- **A walk.** Twenty minutes around our own school with five things to look at, and a place to keep what we saw.
+- **Voices.** Two minutes from a VPA who has been there, as sound with the words beside it. It needs consent and a place to keep the files.
+- **After a year.** One page for each person, made from their own notes and trials, which only they can see.
+- More cases from our schools, with the details changed, and written with the VPAs who lived them.
+- A second programme, for another group of leaders, on the same people and sessions.
+
+## Known limits
+- Files are kept in pieces in the database. 3 MB a file is enough for a few pages, and not for a video. Use a link for anything larger.
+- Nothing is sent by email or message. People see what is new when they open the app.
+- Listening uses the voice that is on the phone. Some phones have a better one than others.
+- The facts in the ideas come from the books and papers named at the foot of each. The figures that carry the most weight were checked against summaries on 1 January 2027. They should have a second pair of eyes before anyone quotes them from a stage.
