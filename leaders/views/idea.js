@@ -3,7 +3,7 @@ import { h, icon, mark, button, panel, say, draft, copy } from '../ui.js';
 import { paras, steps, items, recall } from '../md.js';
 import { picture } from '../pictures.js';
 import { canListen, reader } from '../listen.js';
-import { row, rows, back, finish, about, trial, min } from './parts.js';
+import { row, rows, back, finish, about, trial, min, stage } from './parts.js';
 export async function idea(app, r) {
   const i = app.c.find(`idea:${r.id}`); if (!i) return h('div.wrap.pagehead', back('#learn', 'Learn'), h('h1', 'That idea is no longer here')); const item = `idea:${i.id}`, form = ['short', 'long', 'listen', 'hear', 'team', 'ask'].includes(r.form) ? r.form : 'short', { parts } = await app.c.idea(i.id), st = app.state.page;
   if (app.me && !app.was(item)?.forms?.includes(form)) app.mark({ do: 'progress', item, form, state: 'started' });
@@ -35,7 +35,6 @@ function ask(app, i, parts, item, go) { const q = recall(parts.recall); return [
 /** A guide for a short talk with a team: one step at a time, in large type, with a clock that does not shout. */
 function huddle(app, i, team, parts, item) {
   const st = app.state.page, plan = [h('p', 'You do not need to prepare. Open this at the table, and take one step at a time. Each step has its own clock.'), h('ol.list', team.map(s => h('li', h('span.m', `${s.mins} min`), h('span', s.text)))), h('div.row', { style: 'margin-top:1.2rem' }, button([icon('play'), 'Start with my team'], () => { st.n = 0; st.from = Date.now(); app.draw(); }, 'main', { id: 'huddle' }), button('Copy the plan', () => copy(`${i.title}\n\n${team.map(s => `${s.mins} minutes: ${s.text}`).join('\n')}`, 'Copied. You can paste it into a message.'), 'quiet'))];
-  if (st.n == null) return h('section.huddle', plan, finish(app, item, { title: 'After you have talked' })); const s = team[st.n], clock = h('span.clock'), bar = h('i');
-  const tick = () => { const gone = (Date.now() - st.from) / 1000, left = s.mins * 60 - gone; clock.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : 'Time to move on, when you are ready'; bar.style.width = `${Math.min(100, gone / (s.mins * 60) * 100)}%`; }; tick(); const t = setInterval(() => { if (!clock.isConnected && Date.now() - st.from > 2000) return clearInterval(t); tick(); }, 1000); app.onleave(() => clearInterval(t)); navigator.wakeLock?.request('screen').then(l => app.onleave(() => l.release().catch(() => {})), () => {});
-  const to = n => { st.n = n; st.from = Date.now(); app.draw(); }; return h('section', h('div.stage.dark', h('div.row', h('span', `Step ${st.n + 1} of ${team.length}`), h('span.push', clock)), h('div.track', bar), h('p.big', s.text), h('div.row', st.n > 0 && button('Back', () => to(st.n - 1)), st.n < team.length - 1 ? button('Next step', () => to(st.n + 1), 'main', { id: 'huddle' }) : button('We have finished', () => { st.n = null; app.mark({ do: 'progress', item, form: 'team', state: 'done' }); app.draw(); }, 'main', { id: 'huddle' }))), h('div', { style: 'margin-top:1rem' }, h('p.small.soft', `If someone asks where this comes from: ${i.line}`)));
+  if (st.n == null) return h('section.huddle', plan, finish(app, item, { title: 'After you have talked' }));
+  return h('section', stage(app, team, st, () => { app.mark({ do: 'progress', item, form: 'team', state: 'done' }); app.draw(); }), h('div', { style: 'margin-top:1rem' }, h('p.small.soft', `If someone asks where this comes from: ${i.line}`)));
 }

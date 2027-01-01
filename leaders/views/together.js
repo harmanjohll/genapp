@@ -2,8 +2,8 @@
 import { h, icon, mark, button, chips, field, read, draft, say, sure, save, framed, link, plural, prose } from '../ui.js';
 import { rows, back, compose, person, fetchFile, KIND } from './parts.js';
 const SHOW = [['all', 'Everything'], ['reflection', 'Reflections'], ['ask', 'Asks'], ['offer', 'Offers'], ['problem', 'Problems'], ['resource', 'Library']], STATE = { open: 'Open', held: 'Being worked on', closed: 'Settled' };
-const closed = app => h('div.wrap', h('header.pagehead', h('h1', 'Together'), h('p', 'What others have shared will open once the admin team confirms your sign up.')), link('#learn', 'Go to Learn', 'btn main'));
-const head = (app, at) => h('div.chips', { style: 'margin-bottom:1rem' }, [['together', 'Shared'], ['people', 'People']].map(([id, t]) => h('a', { class: 'chip btn', href: `#${id}`, 'aria-current': at === id ? 'page' : null }, t)));
+export const closed = app => h('div.wrap', h('header.pagehead', h('h1', 'Together'), h('p', 'What others have shared will open once the admin team confirms your sign up.')), link('#learn', 'Go to Learn', 'btn main'));
+export const head = (app, at) => h('div.chips', { style: 'margin-bottom:1rem' }, [['together', 'Shared'], ['people', 'People'], ['talk', 'Pairs']].map(([id, t]) => h('a', { class: 'chip btn', href: `#${id}`, 'aria-current': at === id ? 'page' : null }, t)));
 const first = app => (app.me.cluster ? 'cluster' : 'zone'); // someone who works across schools has no cluster
 const where = (app, v, set) => !!app.me.cluster && h('div.seg', { role: 'radiogroup', 'aria-label': 'Cluster or zone' }, [['cluster', `Cluster ${app.me.cluster}`], ['zone', 'South Zone']].map(([k, t]) => h('button', { type: 'button', role: 'radio', id: `where-${k}`, 'aria-checked': String(v === k), onclick: () => set(k) }, t)));
 export function together(app) {

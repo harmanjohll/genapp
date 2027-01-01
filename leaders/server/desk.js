@@ -11,6 +11,7 @@
 
    Every answer carries the whole of what that person may have, worked out again each time. Nothing else is ever sent. */
 
+import { match, opens } from './pair.js';
 const LIMIT = { short: 160, line: 400, text: 6000, file: 3_000_000, piece: 90_000 };
 export const ACROSS = 'Across schools'; // for people who do not belong to one school, and so to no cluster
 export const SMALL = 5, GROUP = 8; // a survey without names shows nothing until this many have answered, and no cluster apart until it has this many
@@ -81,6 +82,7 @@ export function makeDesk({ store, clusters, owners = [], trial = false, clock = 
           if (act.who === 'self' && !P) no('Please sign up first.', 403);
           extra = act.run(req, cx) ?? {};
         }
+        settle(cx);
         if (ops.length && !await store.save({ version, ops })) continue; // someone else saved first, so look again and do it once more
         return { status: 200, body: { ...view({ ...cx, ...who() }), ...extra, version: version + (ops.length ? 1 : 0) } };
       }
@@ -92,7 +94,7 @@ export function makeDesk({ store, clusters, owners = [], trial = false, clock = 
 /* What one person may have. Everything that leaves the desk leaves through here, or through results() and file.get. */
 function view({ T, now, P, isIn, admin, me }) {
   const mine = t => (P ? T[t].filter(r => r.person === P.id) : []), out = { me: P ? { ...P, admin } : null, admin, mine: P ? { prefs: T.prefs.find(r => r.id === P.id) ?? null, progress: mine('progress'), notes: mine('notes'), trials: mine('trials'), works: mine('works'), shelf: mine('shelf') } : null };
-  if (!isIn && !admin) return { ...out, people: [], posts: [], replies: [], sessions: [], questions: [], surveys: [], notices: [], circles: [] };
+  if (!isIn && !admin) return { ...out, people: [], posts: [], replies: [], sessions: [], questions: [], surveys: [], notices: [], circles: [], round: null, join: null, talks: [] };
   const near = s => s === 'zone' || s === P?.cluster || admin;
   const posts = T.posts.filter(p => p.scope === 'zone' || (p.cluster && p.cluster === P?.cluster) || p.person === P?.id || admin), seen = new Set(posts.map(p => p.id));
   const sessions = T.sessions.filter(s => near(s.scope)), there = new Set(sessions.map(s => s.id));
@@ -106,11 +108,38 @@ function view({ T, now, P, isIn, admin, me }) {
     notices: T.notices.filter(n => near(n.scope) && (admin || n.until > now)),
     circles: T.circles.map(({ person, book }) => ({ person, book })),
   });
+  /* Conversations. What is on a person's mind goes to the one they are paired with, and to nobody else. Admin gets numbers */
+  const round = T.rounds.filter(r => r.end > now).sort((a, b) => b.at - a.at)[0] ?? null, joins = id => T.joins.filter(j => j.round === id);
+  Object.assign(out, {
+    round: round && { id: round.id, title: round.title, pair_on: round.pair_on, end: round.end, paired: !!round.paired, in: joins(round.id).length },
+    join: (round && P && T.joins.find(j => j.id === `${round.id}/${P.id}`)) ?? null,
+    talks: P ? T.talks.filter(t => t.people.includes(P.id) && t.state !== 'gone').map(({ said, ...t }) => ({ ...t, said: said[P.id] ?? null, others: t.people.filter(x => x !== P.id).map(x => ({ ...said[x], id: x, email: T.people.find(p => p.id === x)?.email ?? '' })), lines: T.lines.filter(l => l.talk === t.id).sort((a, b) => a.at - b.at) })) : [],
+    ...(admin ? { rounds: [...T.rounds].sort((a, b) => b.at - a.at).map(r => { const t = T.talks.filter(x => x.round === r.id && x.state !== 'gone'); return { ...r, in: joins(r.id).length, waiting: joins(r.id).filter(j => j.state === 'waiting').length, talks: t.length, set: t.filter(x => x.time).length, done: t.filter(x => x.state === 'done').length }; }) } : {}),
+  });
   if (admin) Object.assign(out, { waiting: T.people.filter(p => p.state === 'waiting'), invites: T.invites });
   return out;
 }
 
 const own = (cx, t, x) => { const r = cx.get(t, x); if (r && r.person !== cx.P.id) no('This belongs to someone else.', 403); return r; };
+/* ---------- Conversations ---------- */
+const current = cx => cx.T.rounds.filter(r => r.end > cx.now).sort((a, b) => b.at - a.at)[0] ?? null;
+/** One person steps out of a conversation. A three goes on as two. Anyone left alone goes back to wait for somebody else. */
+function stepOut(cx, talk, person) {
+  const left = talk.people.filter(x => x !== person); if (left.length > 1) return void cx.put('talks', { ...talk, people: left, first: talk.first === person ? left[0] : talk.first, time: talk.time?.by === person ? null : talk.time && { ...talk.time, yes: talk.time.yes.filter(x => x !== person) } });
+  cx.put('talks', { ...talk, state: 'gone' }); cx.drop('lines', l => l.talk === talk.id); for (const x of left) { const j = cx.get('joins', `${talk.round}/${x}`); if (j) cx.put('joins', { ...j, state: 'waiting', again: cx.now }); }
+}
+/** Runs with every request, because nothing here runs by the clock. It frees anyone whose partner has left the app, and makes the pairs when the day has come. */
+function settle(cx) {
+  const { T, now } = cx, here = id => T.people.find(p => p.id === id && p.state === 'in');
+  for (const t of T.talks.filter(x => x.state === 'on')) for (const x of t.people) if (!here(x)) { const live = T.talks.find(y => y.id === t.id); if (live.state === 'on') stepOut(cx, live, x); }
+  for (const j of T.joins.filter(x => !here(x.person))) cx.drop('joins', x => x.id === j.id);
+  const round = current(cx); if (!round || round.pair_on > now) return; const pool = T.joins.filter(j => j.round === round.id && j.state === 'waiting');
+  if (pool.length > 1) { const met = (a, b) => T.talks.some(t => t.people.includes(a) && t.people.includes(b)), all = pool.map(j => ({ ...j, ...(({ cluster, school, since }) => ({ cluster, school, since }))(here(j.person)), id: j.person }));
+    for (const ids of match(all, { met, late: !!round.paired })) { const g = ids.map(i => all.find(p => p.id === i)), id = cx.id(); cx.put('talks', { id, round: round.id, people: ids, first: opens(g), said: Object.fromEntries(g.map(({ id: who, topic, need, gives, free }) => [who, { topic, need, gives, free }])), time: null, state: 'on', at: now }); for (const i of ids) { const j = cx.get('joins', `${round.id}/${i}`); cx.put('joins', { ...j, state: 'paired', talk: id }); } } }
+  if (!round.paired) cx.put('rounds', { ...round, paired: now });
+}
+const myTalk = (cx, id) => { const t = cx.get('talks', id); if (!t || !cx.P || !t.people.includes(cx.P.id) || t.state === 'gone') no('That conversation is no longer here.'); return t; };
+
 const canSee = ({ P, admin }, p) => p && (p.scope === 'zone' || (p.cluster && p.cluster === P?.cluster) || p.person === P?.id || admin);
 
 const ACTS = {
@@ -125,7 +154,7 @@ const ACTS = {
     const p = { ...cx.P }; if ('name' in r) p.name = str(r.name, 80) || p.name; if ('nlc' in r) p.nlc = str(r.nlc, 30); if ('since' in r) p.since = one(r.since, ['new', 'some', 'long'], ''); if ('help' in r) p.help = str(r.help, LIMIT.line); if ('about' in r) p.about = str(r.about, LIMIT.line); if ('show_email' in r) p.show_email = !!r.show_email;
     if ('school' in r && r.school !== p.school) { const c = cx.clusterOf(str(r.school)); if (!c && r.school !== ACROSS) no('Please choose your school from the list.'); p.school = str(r.school); p.cluster = c; } cx.put('people', p); // what the person wrote before stays with the cluster it was written for
   } },
-  'prefs': { who: 'self', run(r, cx) { const was = cx.get('prefs', cx.P.id) ?? { id: cx.P.id, strands: [], plate: 'any', mins: 10, place: 'desk', ways: [], path: '' }, p = { ...was }; if ('strands' in r) p.strands = list(r.strands, 6); if ('plate' in r) p.plate = str(r.plate, 30); if ('mins' in r) p.mins = num(r.mins, 1, 120, 10); if ('place' in r) p.place = str(r.place, 20); if ('ways' in r) p.ways = list(r.ways, 6); if ('path' in r) p.path = str(r.path, 60); cx.put('prefs', p); } },
+  'prefs': { who: 'self', run(r, cx) { const was = cx.get('prefs', cx.P.id) ?? { id: cx.P.id, strands: [], plate: 'any', mins: 10, place: 'desk', ways: [], path: '' }, p = { ...was }; if ('strands' in r) p.strands = list(r.strands, 6); if ('plate' in r) p.plate = str(r.plate, 30); if ('mins' in r) p.mins = num(r.mins, 1, 120, 10); if ('place' in r) p.place = str(r.place, 20); if ('ways' in r) p.ways = list(r.ways, 6); if ('path' in r) p.path = str(r.path, 60); if ('pass' in r) p.pass = str(r.pass, 40); cx.put('prefs', p); } },
 
   /* My own learning. Nobody else ever reads these, admin included */
   'progress': { who: 'self', run(r, cx) {
@@ -169,6 +198,24 @@ const ACTS = {
   'question.drop': { who: 'in', run(r, cx) { const q = cx.get('questions', r.id); if (!q) return; if (q.person !== cx.P?.id && !cx.admin) no('Only the person who asked this, or the admin team, can take it down.', 403); cx.drop('questions', x => x.id === r.id); cx.drop('votes', v => v.question === r.id); } },
   'vote': { who: 'in', run(r, cx) { const q = cx.get('questions', r.question), s = q && cx.get('sessions', q.session); if (!s || !cx.P || (s.scope !== 'zone' && s.scope !== cx.P.cluster && !cx.admin)) no('That question is no longer here.'); const key = `${q.id}/${cx.P.id}`; if (cx.get('votes', key)) cx.drop('votes', v => v.id === key); else cx.put('votes', { id: key, question: q.id, person: cx.P.id }); } },
 
+  /* Conversations: half an hour with someone from another cluster */
+  'talk.join': { who: 'in', run(r, cx) {
+    const round = current(cx), word = v => (/^[a-z]{2,20}$/.test(v ?? '') ? v : ''); if (!cx.P) no('Please sign up first.', 403); if (!round) no('No round is open just now.'); const key = `${round.id}/${cx.P.id}`, was = cx.get('joins', key); if (was?.state === 'paired' && cx.get('talks', was.talk)?.state === 'on') no('You have a partner already.');
+    const topic = word(r.topic), free = list(r.free, 10, v => (/^[1-5][ap]$/.test(v) ? v : '')); if (!topic) no('Please choose what is on your mind.'); if (!free.length) no('Please choose at least one half day.');
+    cx.put('joins', { id: key, round: round.id, person: cx.P.id, topic, need: str(r.need, LIMIT.line), gives: list(r.gives, 12, word), free, state: 'waiting', talk: '', at: cx.now });
+  } },
+  'talk.out': { who: 'in', run(r, cx) { if (r.talk) { const t = myTalk(cx, r.talk); if (t.state !== 'on') no('You have talked already.'); stepOut(cx, t, cx.P.id); cx.drop('joins', j => j.id === `${t.round}/${cx.P.id}`); } else cx.drop('joins', j => j.person === cx.P?.id && j.state === 'waiting'); } },
+  'talk.time': { who: 'in', run(r, cx) { const t = myTalk(cx, r.talk); if (t.state !== 'on') no('You have talked already.'); if (r.start === null) return void cx.put('talks', { ...t, time: null }); const start = num(r.start, 0, 4102444800000, 0); if (start < cx.now) no('That time has passed. Please choose another.'); if (start > cx.now + 120 * DAY) no('That is a long way off. Please choose something sooner.'); cx.put('talks', { ...t, time: { start, how: one(r.how, ['call', 'video', 'meet'], 'call'), place: str(r.place), by: cx.P.id, yes: [cx.P.id] } }); } },
+  'talk.yes': { who: 'in', run(r, cx) { const t = myTalk(cx, r.talk); if (!t.time || t.time.start !== r.start) no('The time has changed. Please look again.'); cx.put('talks', { ...t, time: { ...t.time, yes: [...new Set([...t.time.yes, cx.P.id])] } }); } },
+  'talk.line': { who: 'in', run(r, cx) { const t = myTalk(cx, r.talk), text = str(r.text, LIMIT.line); if (!text) no('Please write a few words first.'); cx.put('lines', { id: cx.id(), talk: t.id, person: cx.P.id, text, at: cx.now }); } },
+  'talk.done': { who: 'in', run(r, cx) { const t = myTalk(cx, r.talk); if (t.state === 'on') cx.put('talks', { ...t, state: 'done', done: cx.now }); } },
+  'round': { who: 'admin', run(r, cx) {
+    const was = r.id ? cx.get('rounds', r.id) : null, open = current(cx); if (r.id && !was) no('That round is no longer here.'); if (!was && open) no('A round is open already. Change its dates, or end it first.'); const title = str(r.title) || was?.title || 'Conversations', pair_on = was?.paired ? was.pair_on : num(r.pair_on, 0, 4102444800000, 0), end = num(r.end, 0, 4102444800000, 0);
+    if (!pair_on || !end) no('Please choose both dates.'); if (end <= Math.max(pair_on, cx.now)) no('A round has to end after the day on which the pairs are made.'); cx.put('rounds', { ...(was ?? { id: cx.id(), at: cx.now, paired: 0 }), title, pair_on, end });
+  } },
+  'round.pair': { who: 'admin', run(r, cx) { const x = cx.get('rounds', r.id); if (!x || x.paired) no('These pairs have been made already.'); if (cx.T.joins.filter(j => j.round === x.id).length < 2) no('There have to be at least two people first.'); cx.put('rounds', { ...x, pair_on: cx.now }); } },
+  'round.end': { who: 'admin', run(r, cx) { const x = cx.get('rounds', r.id); if (!x) no('That round is no longer here.'); cx.put('rounds', { ...x, end: cx.now }); cx.drop('joins', j => j.round === x.id && j.state === 'waiting'); } },
+
   /* Surveys */
   'answer': { who: 'in', run(r, cx) {
     const s = cx.get('surveys', r.survey); if (!s || !cx.P || (s.scope !== 'zone' && s.scope !== cx.P.cluster) || s.open > cx.now || s.close <= cx.now) no('This survey is not open.'); const answers = {};
@@ -201,5 +248,5 @@ const ACTS = {
   'notice.drop': { who: 'admin', run(r, cx) { cx.drop('notices', n => n.id === r.id); } },
 
   /* Everything that is mine, taken out for good */
-  'leave': { who: 'self', run(r, cx) { if (cx.P.admin && cx.T.people.filter(x => x.admin && x.state === 'in').length < 2) no('There has to be at least one admin. Please make someone else an admin first.'); const x = cx.P.id; for (const t of ['progress', 'notes', 'trials', 'works', 'shelf', 'circles', 'going', 'votes', 'thanks']) cx.drop(t, y => y.person === x); cx.drop('prefs', y => y.id === x); cx.put('people', { ...cx.P, state: 'left', admin: false }); } },
+  'leave': { who: 'self', run(r, cx) { if (cx.P.admin && cx.T.people.filter(x => x.admin && x.state === 'in').length < 2) no('There has to be at least one admin. Please make someone else an admin first.'); const x = cx.P.id; for (const t of ['progress', 'notes', 'trials', 'works', 'shelf', 'circles', 'going', 'votes', 'thanks']) cx.drop(t, y => y.person === x); cx.drop('prefs', y => y.id === x); cx.drop('joins', y => y.person === x); cx.drop('lines', y => y.person === x); for (const t of cx.T.talks.filter(y => y.people.includes(x))) { if (t.state === 'on') stepOut(cx, t, x); const now = cx.get('talks', t.id); cx.put('talks', { ...now, said: { ...now.said, [x]: {} } }); } cx.put('people', { ...cx.P, state: 'left', admin: false }); } },
 };

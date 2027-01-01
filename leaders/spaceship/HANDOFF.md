@@ -35,6 +35,8 @@ const { status, body } = await desk(email, requestBody);
 - `load({ piece })` gives the version and all the tables, read together. The table `pieces` holds shared files. Load its rows without the field `data`, except for the one row whose id is asked for. Otherwise every request would carry every file.
 - `save({ version, ops })` keeps the change in one transaction, and only if the version has not moved. If it has, it changes nothing and gives `false`. The desk then tries again by itself. Each change in `ops` is one row: `{ table, put: row }` or `{ table, drop: id }`.
 
+Pairs need no timer. The desk makes them with the first request after the day has come, in the same transaction.
+
 **3. Nothing else.** No other route, no outside service, no AI. The page asks only its own server.
 
 ## Limits it already respects
@@ -54,7 +56,8 @@ const { status, body } = await desk(email, requestBody);
 1. The owner opens the app and signs up. They come straight in, as admin.
 2. Admin, People, Invite: paste the addresses. Anyone invited comes straight in. Anyone else waits for a yes.
 3. Admin, Sessions: plan the first one. Admin, Surveys: What people need.
-4. Share the address. The app sends no messages of its own.
+4. Admin, Pairs: open a round when there are enough people, ten or more from several clusters.
+5. Share the address. The app sends no messages of its own.
 
 ## Tests
 

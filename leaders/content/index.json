@@ -498,6 +498,30 @@
    }
   },
   {
+   "id": "asking-is-easier-than-it-feels",
+   "title": "Asking is easier than it feels",
+   "line": "People say yes far more often than we expect them to.",
+   "strand": "self",
+   "plates": [
+    "stuck",
+    "stretched",
+    "self"
+   ],
+   "picture": "asking",
+   "case": "",
+   "tool": "problem",
+   "book": "humble-inquiry",
+   "status": "draft",
+   "short": 1,
+   "long": 3,
+   "team": 20,
+   "try": "Think of one person who has already been through what you are in now. Ask them for twenty minutes, by voice and not by email, before the week ends.",
+   "recall": {
+    "q": "Why do we expect people to say no more often than they do?",
+    "a": "We think about what it costs them to help. They think about how it feels to say no."
+   }
+  },
+  {
    "id": "one-more-question",
    "title": "One more question before the answer",
    "line": "The first thing they tell us is seldom the whole of it.",

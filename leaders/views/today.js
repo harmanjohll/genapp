@@ -1,6 +1,7 @@
 /* Today: the time a person has, one thing that suits it, and what is waiting. It ends. */
 import { h, icon, mark, button, link, draft, field, say, prose } from '../ui.js';
 import { choose, due } from '../recommend.js';
+import { talkCard, talkNow } from './talk.js';
 import { row, rows, open, how, lookBack, sentence, KIND, person } from './parts.js';
 const DAY = 86400000;
 export function today(app) {
@@ -11,8 +12,9 @@ export function today(app) {
   const left = next?.before?.filter((b, i) => !(mine.progress.find(x => x.item === `session:${next.id}`)?.picks ?? []).includes(String(i)) && !(b.link && !/^http/.test(b.link) && app.done(b.link))) ?? [];
   const session = next && h('section.block', { id: 'next' }, h('h2', close ? `The session is ${app.when.until(next.start, now)}` : 'Coming up'), h('a.sheet.sess', { href: `#session-${next.id}`, style: 'padding:1.1rem 1.2rem' }, h('div.date', h('b', app.when.date(next.start).split(' ')[0]), h('span', app.when.date(next.start).split(' ')[1].slice(0, 3))), h('div', h('h3', next.title), h('p', `${app.when.weekday(next.start)}, ${app.when.span(next.start, next.end)}`), h('p', { class: 'small', style: 'color:var(--accent);font-weight:600;margin-top:.4rem' }, left.length ? `${left.length === 1 ? 'One thing' : ['', '', 'Two things', 'Three things', 'Four things'][left.length] ?? `${left.length} things`} to do before, about ${left.reduce((n, b) => n + b.mins, 0)} minutes` : next.going === 'yes' ? 'You are ready for it' : 'Tell us whether you are coming'))));
   const posts = (d.posts ?? []).filter(x => !x.mine && now - x.at < 21 * DAY).sort((a, b) => (b.scope === 'cluster') - (a.scope === 'cluster') || b.at - a.at).slice(0, 2), notice = (d.notices ?? []).sort((a, b) => b.at - a.at)[0];
-  const waiting = [back && h('section.block', h('h2', 'Two weeks ago, you began something'), h('div.sheet.blush', h('p', { class: 'big', style: 'font-size:1.2rem;margin-bottom:.9rem' }, sentence(back)), h('div.row', button('Look back', () => lookBack(app, back), 'main'), button('Not yet', () => app.ask({ do: 'trial', id: back.id, days: 7 }, 'We will ask again in a week.'), 'quiet')))), recall && recalling(app, recall)];
-  if (back) { const wks = Math.round((now - back.at) / (7 * DAY)); waiting[0].firstChild.textContent = wks < 2 ? 'You began something last week' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][wks] ?? wks} weeks ago, you began something`; }
+  const talking = talkCard(app), theirs = talkNow(app, now)?.mine; // someone else is waiting, so it comes before our own things
+  const waiting = [theirs && talking, back && h('section.block', h('h2', 'Two weeks ago, you began something'), h('div.sheet.blush', h('p', { class: 'big', style: 'font-size:1.2rem;margin-bottom:.9rem' }, sentence(back)), h('div.row', button('Look back', () => lookBack(app, back), 'main'), button('Not yet', () => app.ask({ do: 'trial', id: back.id, days: 7 }, 'We will ask again in a week.'), 'quiet')))), !theirs && talking, recall && recalling(app, recall)];
+  if (back) { const wks = Math.round((now - back.at) / (7 * DAY)); waiting[1].firstChild.textContent = wks < 2 ? 'You began something last week' : `${['', '', 'Two', 'Three', 'Four', 'Five', 'Six'][wks] ?? wks} weeks ago, you began something`; }
   const thanks = app.state.thanks; app.state.thanks = false;
   return [h('section.hero.dark', h('div.wrap.wide', h('p.hello', `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}${me ? `, ${me.name}` : ''}.`), h('h1', { class: 'sr' }, 'Today'),
     h('p.big', { style: 'margin:0' }, 'I have ', pick('mins', 'pick-mins', 'How long do you have?', c.times.map(t => [t.mins, t.say]), ','), ' I am ', pick('place', 'pick-place', 'Where are you?', c.places.map(t => [t.id, t.say]), ','), ' and ', pick('plate', 'pick-plate', 'What is on your plate?', c.plates.map(t => [t.id, t.say]), '.')))),

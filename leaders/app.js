@@ -14,19 +14,20 @@ import { book } from './views/book.js';
 import { path } from './views/path.js';
 import { sessions, session } from './views/sessions.js';
 import { together, post, people, survey } from './views/together.js';
+import { talk, talkNow } from './views/talk.js';
 import { me } from './views/me.js';
-import { admin } from './views/admin.js';
 import { welcome, signup } from './views/welcome.js';
 
-const PAGES = { today, learn, idea, case: theCase, tool, book, path, sessions, session, together, post, people, survey, me, admin, join: signup };
-const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', book: 'learn', path: 'learn', session: 'sessions', post: 'together', people: 'together', survey: 'sessions', admin: 'me', join: 'me' };
-export const VERSION = '0.5';
+let office; const admin = (...a) => (office ? office.admin(...a) : import('./views/admin.js').then(m => (office = m).admin(...a))); // most people never open it, so it loads only for those who do
+const PAGES = { today, learn, idea, case: theCase, tool, book, path, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
+const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', book: 'learn', path: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
+export const VERSION = '0.6';
 
 export async function mount(box, { source }) {
   try { const v = localStorage.getItem('sldev.theme'); if (v) document.documentElement.dataset.theme = v; } catch { /* a private window */ }
   let c, d = null, stuck = null, drawn = 0, last = '', leave = [];
   try { c = await load(); d = await source.ask({ do: 'look' }); } catch (e) { if (!c) return box.replaceChildren(h('div.wrap.pagehead', h('h1', 'The app could not open'), h('p', 'Please check your connection, then try again.'), button('Try again', () => location.reload(), 'main'))); stuck = e; }
-  const names = new Map(), route = () => { const m = /^#?([a-z]+)(?:-(.+?))?(?:--([a-z]+))?$/.exec(decodeURIComponent(location.hash)); return m && PAGES[m[1]] ? { page: m[1], id: m[2] ?? '', form: m[3] ?? '' } : { page: 'today', id: '', form: '' }; };
+  const names = new Map(), route = () => { const m = /^#?([a-z]+)(?:-(?!-)(.+?))?(?:--([a-z]+))?$/.exec(decodeURIComponent(location.hash)); return m && PAGES[m[1]] ? { page: m[1], id: m[2] ?? '', form: m[3] ?? '' } : { page: 'today', id: '', form: '' }; };
   const app = {
     c, source, VERSION, state: {}, when, get d() { return d; }, get me() { return d?.me; }, get mine() { return d?.mine ?? { prefs: null, progress: [], notes: [], trials: [], works: [], shelf: [] }; }, get route() { return route(); },
     /** Asks the desk to do something, then draws the screen again with what it sent back. Gives false if it was refused. */
@@ -57,8 +58,8 @@ export async function mount(box, { source }) {
     if (source.trial && !source.as() && r.page !== 'join') return box.replaceChildren(welcome(app)); if (!d && !source.trial) return box.replaceChildren(h('main', h('div.wrap.pagehead', h('h1', stuck?.status === 401 ? 'Please sign in first' : 'The app could not open'), h('p', stuck?.status === 401 ? 'Close this page, then open the app again from where you sign in.' : stuck?.message ?? 'Please check your connection, then try again.'), button('Try again', () => location.reload(), 'main')))); if (!d?.me && (!d?.admin || r.page === 'join')) return box.replaceChildren(signup(app)); // a person who has signed in, and not yet signed up
     let view; try { view = PAGES[r.page === 'join' ? 'today' : r.page](app, r); } catch (e) { console.error(e); view = trouble(); }
     const show = v => {
-      if (mine !== drawn) return; const main = h('main', { id: 'main', tabindex: '-1' }, h('div', { class: moved ? 'enter' : '' }, v)), at = UNDER[r.page] ?? r.page, soon = (d.surveys ?? []).some(s => s.for_me && !s.answered);
-      const tabs = h('nav.tabs', { 'aria-label': 'Main' }, TABS.map(([id, t]) => h('a', { href: `#${id}`, 'aria-current': at === id ? 'page' : null }, icon(id), t, id === 'sessions' && soon && [h('i.dot', { 'aria-hidden': 'true' }), h('span.sr', ', a survey is open')])));
+      if (mine !== drawn) return; const main = h('main', { id: 'main', tabindex: '-1' }, h('div', { class: moved ? 'enter' : '' }, v)), at = UNDER[r.page] ?? r.page, soon = (d.surveys ?? []).some(s => s.for_me && !s.answered), dot = { sessions: soon && ', a survey is open', together: talkNow(app)?.mine && ', a conversation is waiting for you' };
+      const tabs = h('nav.tabs', { 'aria-label': 'Main' }, TABS.map(([id, t]) => h('a', { href: `#${id}`, 'aria-current': at === id ? 'page' : null }, icon(id), t, dot[id] && [h('i.dot', { 'aria-hidden': 'true' }), h('span.sr', dot[id])])));
       const desktop = matchMedia('(min-width: 860px)').matches;
       box.replaceChildren(...[h('header.bar.dark', h('div.in', wordmark(), desktop && tabs, d.admin && h('a.btn.quiet.round', { href: '#admin', 'aria-label': 'Admin', title: 'Admin' }, icon('admin')), h('button.quiet.round', { type: 'button', 'aria-label': 'Keep a note', title: 'Keep a note', onclick: () => app.note() }, icon('note')))),
         source.trial && h('div.trial', h('div.in', h('span', 'A trial. The people here are made up, and what you write stays on this device.'), button(`As ${d.me?.name ?? 'visitor'}`, tryAs, 'quiet'))), queueBar(), main, !desktop && tabs].filter(Boolean));

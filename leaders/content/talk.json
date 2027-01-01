@@ -1,0 +1,21 @@
+{
+  "topics": [
+    { "id": "role", "name": "The first year in the role", "say": "the first year in the role" },
+    { "id": "conversation", "name": "A hard conversation", "say": "a hard conversation" },
+    { "id": "team", "name": "Office and operations teams", "say": "the office and operations teams" },
+    { "id": "change", "name": "A change that is stuck", "say": "a change that is stuck" },
+    { "id": "space", "name": "Works, and changes to a space", "say": "works and changes to a space" },
+    { "id": "partner", "name": "Vendors and partners", "say": "vendors and partners" },
+    { "id": "system", "name": "New tools and systems", "say": "new tools and systems" },
+    { "id": "money", "name": "Money and procurement", "say": "money and procurement" },
+    { "id": "event", "name": "Large events", "say": "large events" },
+    { "id": "load", "name": "Too much on the plate", "say": "having too much on the plate" },
+    { "id": "lead", "name": "Growing as a leader", "say": "growing as a leader" }
+  ],
+  "guide": {
+    "open": { "mins": 2, "text": "Say hello. What is one thing in your school that you are quietly proud of this term?", "more": "What is said here stays between you. Please leave out the names of staff and students." },
+    "tell": { "mins": [8, 6], "text": "{a}, say what is on your mind. It does not have to be tidy.", "more": "{b}, only ask for now. “What have you tried?” “What makes it hard?” “And what else?”" },
+    "give": { "mins": [4, 3], "text": "{b}, what have you seen in your own school?", "more": "Say what happened, and what you would not do again. {a} can decide what to take from it." },
+    "close": { "mins": 4, "text": "Each of you, finish this sentence. “In the next two weeks, when …, I will …”", "more": "Small enough to do on an ordinary day. You can write it down when you finish here." }
+  }
+}

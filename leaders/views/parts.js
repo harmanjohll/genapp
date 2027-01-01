@@ -22,6 +22,13 @@ export const rows = (list, f) => h('ul.list', list.map(x => h('li', f(x))));
 export const back = (to, text) => link(to, [icon('back'), text], 'backlink');
 export const person = (app, id) => { const p = app.who(id); return [h('b', p.name), p.school && h('span', `${p.school}${p.cluster ? `, ${p.cluster}` : ''}`)]; };
 
+/** One step at a time, in large type, with a clock that does not shout. st keeps the step and when it began. */
+export function stage(app, steps, st, end, last = 'We have finished') {
+  const s = steps[st.n], clock = h('span.clock'), bar = h('i');
+  const tick = () => { const gone = (Date.now() - st.from) / 1000, left = s.mins * 60 - gone; clock.textContent = left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')} left` : 'Time to move on, when you are ready'; bar.style.width = `${Math.min(100, gone / (s.mins * 60) * 100)}%`; }; tick(); const t = setInterval(() => { if (!clock.isConnected && Date.now() - st.from > 2000) return clearInterval(t); tick(); }, 1000); app.onleave(() => clearInterval(t)); navigator.wakeLock?.request('screen').then(l => app.onleave(() => l.release().catch(() => {})), () => {});
+  const to = n => { st.n = n; st.from = Date.now(); app.draw(); };
+  return h('div.stage.dark', h('div.row', h('span', `Step ${st.n + 1} of ${steps.length}`), h('span.push', clock)), h('div.track', bar), h('p.big', s.text), s.more && h('p.more', s.more), h('div.row', st.n > 0 && button('Back', () => to(st.n - 1)), st.n < steps.length - 1 ? button('Next step', () => to(st.n + 1), 'main', { id: 'huddle' }) : button(last, () => { st.n = null; end(); }, 'main', { id: 'huddle' })));
+}
 /** What others have said about the same thing. */
 export function about(app, item) {
   const posts = (app.d.posts ?? []).filter(p => p.about === item).sort((a, b) => b.at - a.at).slice(0, 3); if (!posts.length) return null;
