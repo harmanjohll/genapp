@@ -12,7 +12,7 @@ const small = { get: k => { try { return localStorage.getItem(`sldev.${k}`) ?? '
 
 export function onDevice({ sample, clusters }) {
   let at, as = small.get('as'); // if this browser keeps nothing, the trial still works until the page is closed
-  const load = async () => at ??= (await box('readonly', s => s.get('all')).catch(() => null)) ?? { version: 0, tables: sample(Date.now()) };
+  const load = async () => { if (!at) { const had = await box('readonly', s => s.get('all')).catch(() => null); at ??= { version: had?.version ?? 0, tables: { ...sample(Date.now()), ...had?.tables } }; } return at; }; // a trial begun before a part of the app was built still gets that part
   const store = { version: async () => (await load()).version, load: async ({ piece } = {}) => { const { version, tables } = await load(); return structuredClone({ version, tables: light(tables, piece) }); }, save: async ({ version, ops }) => { const was = await load(); if (version !== was.version) return false; at = { version: version + 1, tables: change(was.tables, structuredClone(ops)) }; await box('readwrite', s => s.put(at, 'all')).catch(() => {}); return true; } };
   const desk = makeDesk({ store, clusters, trial: true });
   return {
