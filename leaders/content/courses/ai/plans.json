@@ -1,0 +1,68 @@
+[
+ {
+  "id": "day-1", "title": "Day 1, for a group that meets for three full days", "session": "AI and Leadership, day 1: the line, and a first try", "start": "08:30",
+  "why": "We decide what may go where, and what must stay with us. Then each of us takes one hour from our own week, and begins to build something that gives part of it back.",
+  "ask": "Which hour of your week will you try this on first?",
+  "decks": ["opening", "step-1", "step-2", "build"],
+  "before": [{ "mins": 5, "text": "Choose one task from your week that takes an hour or more, and bring it. Roles in place of names, please." }, { "mins": 5, "text": "Bring a phone and a laptop, both charged", "link": "" }],
+  "agenda": [
+   { "mins": 15, "title": "Arrive, and join the room on our phones" }, { "mins": 75, "title": "Where do we start?", "note": "The opening" }, { "mins": 15, "title": "Break" },
+   { "mins": 60, "title": "What must stay human, and what is safe?", "note": "Step 1" }, { "mins": 60, "title": "What could this do for me?", "note": "Step 2" }, { "mins": 60, "title": "Lunch" },
+   { "mins": 65, "title": "We build: a first version", "note": "From the hour that each of us brought" }, { "mins": 45, "title": "We build: one check on it" }, { "mins": 15, "title": "Break" },
+   { "mins": 50, "title": "Someone else tries it, then each table shows one" }, { "mins": 20, "title": "What will we try at school?" }
+  ],
+  "lead": ["On the step 1 and step 2 slides, skip slide 2. It asks what happened at school, and we have not been back yet.", "Build time: slides 1 to 5 for the first version, slide 6 for the check, slides 7 and 8 for the swap and the tables, then slides 9 and 10."]
+ },
+ {
+  "id": "day-2", "title": "Day 2, for a group that meets for three full days", "session": "AI and Leadership, day 2: hand it over, and keep the check", "start": "08:30",
+  "why": "We hand a whole task to an agent, and we write the check before it begins. Then we ask what it may reach, and whom it serves.",
+  "ask": "What would you hand over, and what will you check when it comes back?",
+  "decks": ["step-3", "step-4", "build"],
+  "before": [{ "mins": 20, "text": "Try what you built on day 1 at school, and note one thing that went wrong" }, { "mins": 5, "text": "Read how an agent carries on by itself", "link": "part:ai-learn-3" }],
+  "agenda": [
+   { "mins": 15, "title": "Arrive, and join the room" }, { "mins": 90, "title": "What will I hand to an agent, and what will I check?", "note": "Step 3, beginning with what happened at school" }, { "mins": 15, "title": "Break" },
+   { "mins": 90, "title": "What does it need, and whom does it serve?", "note": "Step 4" }, { "mins": 60, "title": "Lunch" }, { "mins": 65, "title": "We build: a first version" }, { "mins": 45, "title": "We build: one check on it" }, { "mins": 15, "title": "Break" },
+   { "mins": 50, "title": "Someone else tries it, then each table shows one" }, { "mins": 10, "title": "What will we try at school?" }, { "mins": 25, "title": "Our plans for day 30, day 60 and day 90", "note": "In the app, where only you can read yours" }
+  ],
+  "lead": ["On the step 4 slides, skip slide 2. We will have talked about school already, in step 3.", "Set the slow cook pot going on step 3, slide 6. We lift the lid on slide 11."]
+ },
+ {
+  "id": "day-3", "title": "Day 3, for a group that meets for three full days", "session": "AI and Leadership, day 3: put it where someone can use it", "start": "08:30",
+  "why": "We put one small tool live, with made up data, and we plan who will test it. Most of the day is for building.",
+  "ask": "Who will test what you built, and how will you make it easy for them to say no?",
+  "decks": ["step-5", "build"],
+  "before": [{ "mins": 15, "text": "Show your build to one colleague. Ask whether it saved them time or added to their load. A no helps as much as a yes." }, { "mins": 5, "text": "Read how we put a tool live, and ask someone to test it", "link": "part:ai-learn-5" }],
+  "agenda": [
+   { "mins": 15, "title": "Arrive, and join the room" }, { "mins": 105, "title": "Who used it, and did it help them?", "note": "Step 5, beginning with what happened at school" }, { "mins": 15, "title": "Break" }, { "mins": 75, "title": "We build: a first version" }, { "mins": 60, "title": "Lunch" },
+   { "mins": 45, "title": "We build: one check on it" }, { "mins": 50, "title": "Someone else tries it, then each table shows one" }, { "mins": 15, "title": "Break" }, { "mins": 10, "title": "What will we try at school?" }, { "mins": 30, "title": "Our plans for day 30, day 60 and day 90", "note": "In the app, where only you can read yours" }, { "mins": 60, "title": "Three minutes each, tried out at our tables", "note": "For the day when we show what we built" }
+  ],
+  "lead": ["There is one set of slides before lunch, so the building starts early.", "Sign ups for GitHub are where most people are held up. Ask the table helpers to begin there."]
+ },
+ {
+  "id": "chat-1", "title": "The first coffee chat, two hours", "session": "AI and Leadership: where do we start?", "start": "14:30",
+  "why": "Each of us brings one hour from our week. By the end of the chat, we have made a first try at the part of it that AI could take.",
+  "ask": "Which part of your hour did you give away, and which part did you keep?",
+  "decks": ["opening", "build"],
+  "before": [{ "mins": 5, "text": "Choose one task from your week that takes an hour or more, and bring it. Roles in place of names, please." }],
+  "agenda": [{ "mins": 5, "title": "Arrive, and join the room on our phones" }, { "mins": 75, "title": "Where do we start?", "note": "The opening" }, { "mins": 30, "title": "We build: a first try", "note": "On the part of our hour that AI could take" }, { "mins": 10, "title": "What will we try at school?" }],
+  "lead": ["For the build, go to slide 4 of the build slides, and set the timer to 30 minutes. Then go to slide 10."]
+ },
+ {
+  "id": "chat-step", "title": "A coffee chat on one step, two hours", "session": "AI and Leadership: a coffee chat", "start": "14:30",
+  "why": "One step, and a short time to build. We begin with what happened when we tried the last one at school.",
+  "ask": "What worked, what broke, and what will you change?",
+  "decks": ["step-1", "build"],
+  "before": [{ "mins": 15, "text": "Try what you started last time at school. Bring one thing that worked, and one that did not." }],
+  "agenda": [{ "mins": 5, "title": "Arrive, and join the room" }, { "mins": 75, "title": "One step", "note": "Beginning with what happened at school" }, { "mins": 30, "title": "We build" }, { "mins": 10, "title": "What will we try at school?" }],
+  "lead": ["Choose the slides for the step that this chat is on.", "For the build, go to slide 4 of the build slides, and set the timer to 30 minutes. Then go to slide 10."]
+ },
+ {
+  "id": "showcase", "title": "A showcase, two hours", "session": "AI and Leadership: what we built, and what broke", "start": "14:30",
+  "why": "Each of us shows one thing that we built, the check that we put on it, and what broke along the way. What broke is as welcome as what worked.",
+  "ask": "Whose build will you borrow from?",
+  "decks": ["showcase"],
+  "before": [{ "mins": 15, "text": "Get three minutes ready: one thing that you built, one check on it, and one thing that broke" }, { "mins": 5, "text": "Open your link on a phone that is not yours, and read it once more for names" }],
+  "agenda": [{ "mins": 20, "title": "What we built, and what broke" }, { "mins": 35, "title": "We show one another, in circles of six" }, { "mins": 15, "title": "Break" }, { "mins": 10, "title": "Where did most of our builds break?" }, { "mins": 30, "title": "One build from each table, to the whole room" }, { "mins": 10, "title": "What will we take with us?" }],
+  "lead": ["At day 30, ask for a first build. At day 90, ask for one that somebody else has tested, and what changed for them."]
+ }
+]

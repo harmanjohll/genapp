@@ -1,0 +1,192 @@
+{
+ "id": "step-5",
+ "step": 5,
+ "title": "Who used it, and did it help them?",
+ "mins": 90,
+ "slides": [
+  {
+   "title": "We put it where someone else can use it",
+   "text": [
+    "This hour, we take what we have built and put it live. Then we plan who will test it before day 90, and who we will teach it to next. A build that stays on our own laptop helps one person; once it is live, others can try it, tell us what broke, and pass it on."
+   ],
+   "notes": "Open with something you shipped that someone used in a way you did not expect, or something that broke the day it went live. Keep it under two minutes. Short of a story this week? Open with something from What has changed lately, in the course, and its question for school.",
+   "before": [
+    "Look at What has changed lately, in the course, in case your own week gives you no story to open with."
+   ]
+  },
+  {
+   "title": "What happened when we tried it at school?",
+   "text": [
+    "We each left step 4 with a skill to redraft, and a plan for day 60. Who used it without us, and what did they find?",
+    {
+     "talk": "At your table. Who tried your skill without you in the room, where did they get stuck, and what did you change? Roles only, please, such as a Head of Department, and no names."
+    }
+   ],
+   "poll": [
+    "It worked",
+    "It half worked",
+    "It broke",
+    "I have not tried it yet"
+   ],
+   "mins": 10,
+   "notes": "Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed."
+  },
+  {
+   "title": "Walking in: how ready are you to put something live for others to use?",
+   "poll": [
+    "Not ready yet",
+    "Ready, with some help",
+    "Ready on my own"
+   ],
+   "notes": "Leave the result up. We ask the same question at the end, and compare."
+  },
+  {
+   "title": "How far is a prompt from a live link?",
+   "text": [
+    "CoCher and SgSL, two tools made by a school leader here, were built in a browser on a free account. They were put live on GitHub Pages, where anyone with the link can open them.",
+    "Putting a tool live takes five actions and a few minutes. Finding out whether it helps someone takes longer, and that is what this hour is for."
+   ],
+   "picture": "ship",
+   "links": [
+    [
+     "CoCher",
+     "https://harmanjohll.github.io/pedagogies/app/cocher.html"
+    ],
+    [
+     "SgSL",
+     "https://harmanjohll.github.io/sgsl/"
+    ]
+   ],
+   "notes": "This one is for you to show. Open one on the screen and the other on a phone. Then say plainly that a public page may hold made up data only, which leads into the next slide."
+  },
+  {
+   "title": "We keep public tools to made up data",
+   "text": [
+    "A page on GitHub Pages is public, like a notice pinned on the school gate. Anyone with the link can open it, so it holds made up names and numbers only. When a tool needs real names, records or official figures, it belongs on AIBots. Public officers had built more than 20,000 bots there for their own jobs, by the time of the Ministry of Digital Development and Information’s reply in Parliament."
+   ],
+   "links": [
+    [
+     "The Ministry’s reply in Parliament",
+     "https://www.mddi.gov.sg/newsroom/mddi-s-response-to-pq-on-progress-of-adopting-ai-tools-within-public-service/"
+    ]
+   ],
+   "notes": "The line we drew in step 1 holds at the last step too.",
+   "before": [
+    "The figure was checked by web search on 12 Dec 2026; open the reply once before presenting."
+   ]
+  },
+  {
+   "title": "Let’s put one small tool live",
+   "text": [
+    {
+     "task": "Think of one small job on your plate, such as a CCA points tally or a duty roster gap checker. Build it as one file, with the prompt in the app. Try a wrong entry on purpose, and the phone’s text set larger, then put it live with the five actions."
+    },
+    "Made up names and numbers only, please, since a public page holds nothing real. A tool that needs real records is built on Pair or AIBots instead."
+   ],
+   "mins": 20,
+   "links": [
+    [
+     "The task, with the prompt and the five actions",
+     "#part-ai-do-5"
+    ]
+   ],
+   "notes": "Table helpers, please help with GitHub accounts first, since signing up is where most of us stall. If a page comes up blank, check that the file is named index.html, that it sits at the top of the repository, and that the repository is public. Then give it a few minutes. Leaders who finish early can open Go further, in the step 5 task: a one screen page that helps students past a common mistake, in about twenty minutes."
+  },
+  {
+   "title": "Is yours live?",
+   "poll": [
+    "Live, with a link",
+    "Built, not live yet",
+    "Still building"
+   ],
+   "notes": "Ask a leader whose tool is live to open it on a neighbour’s phone. Anyone still building can finish before the next session; table helpers, please pair them with someone whose tool is live."
+  },
+  {
+   "title": "Where did award winning digital principals see AI’s main value?",
+   "text": [
+    "A 2026 study interviewed nine principals in the United States who had won the NASSP’s Digital Principals Award."
+   ],
+   "poll": [
+    "Personalising learning for each student",
+    "Taking tasks off educators, so the time goes to teaching",
+    "Reading school data to guide decisions",
+    "Writing to parents and the community"
+   ],
+   "answer": 1,
+   "then": {
+    "title": "Did it save them time, or add to their load?",
+    "text": [
+     "A 2026 study interviewed nine principals in the United States who had won the NASSP’s Digital Principals Award. They saw AI’s main value in taking tasks off educators, so that the time goes to teaching. They also warned that leaning on it too much could weaken students’ thinking.",
+     "So let’s test our builds with the people who use them: one colleague, without us beside them, for a few days. Then we ask whether it saved them time or added to their load, and write down what they say, in their own words.",
+     "A request from us is hard to turn down, so let’s ask in a way that makes no a fine answer. Their test stays out of any appraisal, and we share their words only with their OK, by role.",
+     {
+      "talk": "Who will test yours? Describe them to your table by role, and say what you will ask them."
+     }
+    ]
+   },
+   "links": [
+    [
+     "The study, in Frontiers in Education",
+     "https://www.frontiersin.org/journals/education/articles/10.3389/feduc.2026.1854863/full"
+    ]
+   ],
+   "notes": "Let everyone answer first. Then show the answer, and then the talk. The questions are the ones that we answer at day 90.",
+   "before": [
+    "Checked by web search on 13 Dec 2026, through the article’s abstract and Baylor University’s release about it; open the article once before presenting."
+   ]
+  },
+  {
+   "title": "Can a colleague start without us?",
+   "text": [
+    "A tool spreads when the next person can start on their own, so let’s write the help they need, short enough to read on a phone. They never sat through step 1 with us, so the help carries our data line too.",
+    "How much does a short guide matter? In a trial in England, 259 science teachers who used ChatGPT with a guide spent about a third less time planning lessons, and the quality held.",
+    {
+     "task": "Write four lines for a colleague: what the tool is for, the first thing to tap, what to do when it goes wrong, and what never goes in. Use made up examples only, and keep anything official on Pair or AIBots."
+    }
+   ],
+   "mins": 5,
+   "links": [
+    [
+     "The trial, from the Education Endowment Foundation",
+     "https://educationendowmentfoundation.org.uk/news/teachers-using-chatgpt-alongside-a-guide-to-support-them-to-use-it-effectively-can-cut-lesson-planning-time-by-over-30-per-cent"
+    ]
+   ],
+   "notes": "This is the teaching part of step 5. The four lines go on the tool’s own page, or into the message that sends the link. The fourth matters most, since a colleague may pass the link on again. The lead teachers from step 4 are the first people to teach it to.",
+   "before": [
+    "The trial was checked by web search on 15 Dec 2026, through the EEF’s release and NFER’s evaluation page; please open the report once before presenting."
+   ]
+  },
+  {
+   "title": "What will you bring to the showcase?",
+   "text": [
+    {
+     "task": "Open a private note, and draft your three minutes for day 90. Say what you finished and who it is for, who tested it, and what changed for them. Then show the check on it now, and what broke along the way."
+    },
+    "Keep to public or made up material, with roles in place of names. Anything official stays on Pair or AIBots, and out of the room."
+   ],
+   "mins": 10,
+   "notes": "A showcase turn is about three minutes, with a minute for a question. The note is there to fill in a little at a time, between now and day 90."
+  },
+  {
+   "title": "Walking out: how ready are you now to put something live for others to use?",
+   "poll": [
+    "Not ready yet",
+    "Ready, with some help",
+    "Ready on my own"
+   ],
+   "notes": "Show this beside the walking in result, and ask a leader whose answer moved what moved it.",
+   "twin": 2
+  },
+  {
+   "title": "Keep your shipping plan",
+   "card": [
+    "What I put live, and where to find it",
+    "Who will test it, by role, and by when",
+    "What I will ask them",
+    "Who I will teach it to next, by role"
+   ],
+   "notes": "Each of us can keep this card as a private note, with one tap, and it feeds our day 90 plan. Ask everyone to bring what their tester said, in the tester’s own words and with the tester’s OK, to the showcase."
+  }
+ ],
+ "status": "draft"
+}

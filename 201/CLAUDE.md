@@ -2,6 +2,10 @@
 
 The course for school leaders on leading with AI, and the app that hosts it. `HANDOFF.md` is the brief. This file keeps the working rules. `docs/decisions.md` records every decision since the brief, and wins where the two differ.
 
+## Where the course lives now
+
+Harman decided on 1 January 2027 that the course has one home, School Leadership Development, in `leaders/`, and that any work it needs is done there. This folder stays live and unchanged until that app runs on a server, because voting across phones works only here until then. Add nothing new here. If a room must use this page before that, make the correction it needs in both.
+
 ## Scope
 
 - Work only in `201/`. This app never touches the other apps in genapp or needs their checks.

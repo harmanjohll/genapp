@@ -1,0 +1,139 @@
+{
+ "id": "showcase",
+ "title": "What did we build, and what did it change?",
+ "mins": 120,
+ "slides": [
+  {
+   "title": "We show what we built, and what broke",
+   "text": [
+    "Today each of us shows one build, the check we put on it, and what broke along the way. The breakages are as welcome as the builds, since they show us where a check was needed.",
+    "At day 90, we add who tested it with us, and what changed for them."
+   ],
+   "notes": "Open with your own build, and the moment it broke. Keep it under two minutes. Then ask everyone to join the room from Today."
+  },
+  {
+   "title": "Walking in: how sure are you that your build helps someone else?",
+   "poll": [
+    "Not sure yet",
+    "Fairly sure",
+    "Sure, they told me so"
+   ],
+   "notes": "Leave the result up. We ask the same question at the end."
+  },
+  {
+   "title": "Which of these is safe to put on the screen today?",
+   "poll": [
+    "A screenshot of a parent’s email, with the name blurred",
+    "A build that runs on made up data",
+    "A summary drafted from a colleague’s appraisal notes",
+    "A class list, with first names only"
+   ],
+   "answer": 1,
+   "then": {
+    "title": "Before we show, let’s check what is on show",
+    "text": [
+     {
+      "task": "Read what you will say once more, and look for names. Then open your link on a phone that is not yours."
+     },
+     {
+      "list": [
+       "Nothing on show names a student or a colleague; a role is enough.",
+       "The link opens only public or made up material, and nothing official.",
+       "Anything official stays on Pair or AIBots, and out of the room."
+      ]
+     }
+    ]
+   },
+   "mins": 5,
+   "notes": "Let everyone answer first. Show the answer, then start the timer. Each wrong answer crosses the line we drew in step 1. A parent’s words are not public, appraisal stays out, and a class list is student data even without surnames. Everyone in the room can open a link that goes on a screen. If a build only makes sense with official data, ask the leader to show how it works with made up data instead."
+  },
+  {
+   "title": "How does the afternoon run?",
+   "text": [
+    {
+     "list": [
+      "First, circles of about six at our tables. Each of us has three minutes, and a minute for a question.",
+      "Then a short break, and a talk about where our builds broke.",
+      "Then each table brings one build to the whole room.",
+      "We close with what we will borrow, and what we will change."
+     ]
+    }
+   ],
+   "notes": "With 80 of us, three minutes and a question each would take over five hours in one room. So the circles are where everyone shows, and the room hears a few. Ask each table to name a timekeeper, and to go clockwise from them."
+  },
+  {
+   "title": "Let’s show in circles of six",
+   "text": [
+    {
+     "task": "At your table. Take turns: three minutes to show your build, then a minute for a question. The timekeeper calls time. Listen for one thing you would borrow."
+    },
+    "Show public or made up material only, with roles in place of names. Anything official stays on Pair or AIBots."
+   ],
+   "mins": 30,
+   "notes": "Start the timer for the whole round. Walk the room, and note builds with a clear check and an honest break; they make good picks for the room. At the end, each table picks one build to bring to the room, ideally one where something broke and the check caught it."
+  },
+  {
+   "title": "Where did most of our builds break?",
+   "text": [
+    {
+     "talk": "At your table. Which break taught us the most, and what check would have caught it sooner?"
+    }
+   ],
+   "poll": [
+    "In the prompt or the instructions",
+    "In the data it was given",
+    "In the check, or the lack of one",
+    "With the people who had to use it"
+   ],
+   "mins": 10,
+   "notes": "Read the result aloud. The last answer is often the surprise, and it is where steps 4 and 5 earn their place."
+  },
+  {
+   "title": "One build from each table, to the whole room",
+   "text": [
+    {
+     "talk": "Each table’s pick has three minutes on the big screen: the build, the check on it, and what broke."
+    }
+   ],
+   "mins": 30,
+   "notes": "Ask presenters to come up with their phone. If a build has a link, open it on the laptop, so that it fills the big screen. Hold each turn to three minutes, and thank each one."
+  },
+  {
+   "title": "What will we take into the next stage?",
+   "text": [
+    {
+     "task": "Open your plan in the app. Add to the next stage one thing you heard today that you will borrow, and one check you will add to your own build."
+    },
+    "Write it with public or made up details and roles in place of names; anything official stays on Pair or AIBots."
+   ],
+   "mins": 10,
+   "links": [
+    [
+     "Your plans",
+     "#module-ai"
+    ]
+   ],
+   "notes": "At day 30, the next stage is day 60 and its demonstration for teachers. At day 90, it is who we hand our build to next."
+  },
+  {
+   "title": "Walking out: how sure are you now that your build helps someone else?",
+   "poll": [
+    "Not sure yet",
+    "Fairly sure",
+    "Sure, they told me so"
+   ],
+   "notes": "Compare the two results. If the room is no surer, that is worth saying aloud; the next stage is where we find out, with someone else using what we built.",
+   "twin": 1
+  },
+  {
+   "title": "Keep what you will borrow",
+   "card": [
+    "A build I would borrow from, and the task it takes on",
+    "The check I will add to mine",
+    "Who I will hand my build to next"
+   ],
+   "notes": "Each of us can keep this card as a private note, with one tap. At day 30 it feeds the day 60 plan; at day 90, it names the next person we teach."
+  }
+ ],
+ "status": "draft"
+}

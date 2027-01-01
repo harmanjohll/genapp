@@ -117,6 +117,16 @@
    ]
   }
  ],
+ "decks": [
+  "opening",
+  "step-1",
+  "step-2",
+  "step-3",
+  "step-4",
+  "step-5",
+  "build",
+  "showcase"
+ ],
  "mins": {
   "cards": 5,
   "picture": 2,
@@ -253,10 +263,6 @@
   [
    "Leading with AI, if all of this is new",
    "https://harmanjohll.github.io/genapp/s3/slaic/"
-  ],
-  [
-   "AI and Leadership 201, the course this came from, with slides for a group",
-   "https://harmanjohll.github.io/genapp/201/"
   ]
  ],
  "status": "draft"

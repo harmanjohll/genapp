@@ -12,14 +12,16 @@ const small = { get: k => { try { return localStorage.getItem(`sldev.${k}`) ?? '
 
 /** A trial that began with an earlier version: nothing that was written is lost, and it gains whatever has been built since. */
 export function grow(had, fresh) {
-  const t = { ...fresh, ...had }, was = rows => rows.map(r => ('module' in r ? r : { module: 'vpa', ...r })); if (!had?.people || had.people.every(p => 'role' in p)) return t; // before modules, everyone here was a VPA
+  const t = { ...fresh, ...had }, was = rows => rows.map(r => ('module' in r ? r : { module: 'vpa', ...r })); if (had?.sessions && !had.rooms) t.sessions = [...had.sessions, ...fresh.sessions.filter(s => s.decks && !had.sessions.some(r => r.id === s.id))]; if (!had?.people || had.people.every(p => 'role' in p)) return t; // before modules, everyone here was a VPA
   for (const k of ['sessions', 'surveys', 'posts', 'notices', 'rounds']) t[k] = was(t[k] ?? []); t.invites = (t.invites ?? []).map(i => ({ role: 'vpa', ...i })); for (const k of ['people', 'sessions', 'surveys', 'posts']) { const ids = new Set(had[k]?.map(r => r.id)); t[k] = [...t[k], ...fresh[k].filter(r => !ids.has(r.id))]; }
   t.people = t.people.map(({ programme, ...p }) => { const now = fresh.people.find(x => x.id === p.id); return { role: 'vpa', runs: now?.runs ?? [], ...p, ...(now ? { admin: now.admin } : {}) }; }); return t;
 }
 export function onDevice({ sample, clusters, modules }) {
   let at, as = small.get('as'); // if this browser keeps nothing, the trial still works until the page is closed
   const load = async () => { if (!at) { const had = await box('readonly', s => s.get('all')).catch(() => null); at ??= { version: had?.version ?? 0, tables: grow(had?.tables, sample(Date.now())) }; } return at; };
-  const store = { version: async () => (await load()).version, load: async ({ piece } = {}) => { const { version, tables } = await load(); return structuredClone({ version, tables: light(tables, piece) }); }, save: async ({ version, ops }) => { const was = await load(); if (version !== was.version) return false; at = { version: version + 1, tables: change(was.tables, structuredClone(ops)) }; await box('readwrite', s => s.put(at, 'all')).catch(() => {}); return true; } };
+  const others = typeof window !== 'undefined' && 'BroadcastChannel' in window ? new BroadcastChannel('sldev') : null; // the same trial in another window of this browser, such as the big screen of a room
+  if (others) others.onmessage = async () => { const now = await box('readonly', s => s.get('all')).catch(() => null); if (now) at = now; };
+  const store = { version: async () => (await load()).version, load: async ({ piece, only } = {}) => { const { version, tables } = await load(); return structuredClone({ version, tables: light(tables, piece, only) }); }, save: async ({ version, ops, apart }) => { const was = await load(); if (version !== was.version && !apart) return false; at = { version: was.version + 1, tables: change(was.tables, structuredClone(ops)) }; await box('readwrite', s => s.put(at, 'all')).then(() => others?.postMessage('saved')).catch(() => {}); return true; } };
   const desk = makeDesk({ store, clusters, modules, trial: true });
   return {
     trial: true, as: () => as, be: v => { as = v; small.set('as', v); },
@@ -30,9 +32,10 @@ export function onDevice({ sample, clusters, modules }) {
 
 export function shared(address) {
   return {
-    async ask(req) {
-      const r = await fetch(address, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) }).catch(() => { throw new Error('The app could not reach its server. Check your connection, then try again.'); });
-      const body = await r.json().catch(() => ({})); if (!r.ok || !('me' in body)) throw Object.assign(new Error(body.why ?? 'The app could not reach its data. Please try again.'), { status: r.status }); return body;
+    async ask(req, turn = 0) {
+      const r = await fetch(address, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req), signal: AbortSignal.timeout(/^room\./.test(req.do) ? 8000 : 90000) }).catch(() => { throw new Error('The app could not reach its server. Check your connection, then try again.'); });
+      const body = await r.json().catch(() => ({})); if (r.status === 409 && turn < 4) { await new Promise(y => setTimeout(y, 150 + Math.random() * 500 * (turn + 1))); return this.ask(req, turn + 1); } // many people at the same moment: wait a little, and ask again
+      if (!r.ok || !('me' in body || 'room' in body || body.same)) throw Object.assign(new Error(body.why ?? 'The app could not reach its data. Please try again.'), { status: r.status }); return body;
     },
   };
 }

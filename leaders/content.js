@@ -13,11 +13,13 @@ export const when = {
 };
 /** The parts of every course, each knowing which course it belongs to. */
 export const partsOf = courses => (courses ?? []).flatMap(k => k.parts.map(p => ({ ...p, id: `${k.id}-${p.id}`, course: k.id, strand: k.strand, plates: k.plates })));
+export const decksOf = (courses, what = 'decks') => (courses ?? []).flatMap(k => (k[what] ?? []).map(d => ({ ...d, id: `${k.id}-${d.id}`, course: k.id, strand: k.strand })));
 export async function load() {
   const [index, strands, tools, books, paths, schools, modules, talk, walks] = await Promise.all(['index', 'strands', 'tools', 'books', 'paths', 'schools', 'modules', 'talk', 'walks'].map(n => get(`${n}.json`, 'json')));
-  const c = { ...index, ...strands, tools, books, paths, schools, talk, walks, ...modules, parts: partsOf(index.courses) }, sets = { idea: c.ideas, case: c.cases, tool: c.tools, walk: c.walks, book: c.books, path: c.paths, sitting: c.ideas, part: c.parts };
+  const c = { ...index, ...strands, tools, books, paths, schools, talk, walks, ...modules, parts: partsOf(index.courses), decks: decksOf(index.courses), plans: decksOf(index.courses, 'plans') }, sets = { idea: c.ideas, case: c.cases, tool: c.tools, walk: c.walks, book: c.books, path: c.paths, sitting: c.ideas, part: c.parts, deck: c.decks };
   c.find = item => { const [t, id] = (item ?? '').split(':'), x = sets[t]?.find(y => y.id === id); return x && { type: t, ...x }; };
   c.strandName = id => c.strands.find(s => s.id === id)?.name ?? ''; c.strandOf = item => c.find(item)?.strand ?? ''; c.date = t => when.date(t);
   c.idea = async id => parse(await get(`ideas/${id}.md`, 'text')); c.case = id => get(`cases/${id}.json`, 'json');
-  c.course = id => get(`courses/${id}/course.json`, 'json'); c.extra = (id, name) => get(`courses/${id}/${name}.json`, 'json'); c.part = p => get(`courses/${p.course}/${p.id.slice(p.course.length + 1)}.json`, 'json'); c.address = (id, file) => new URL(`courses/${id}/${file}`, base).href; return c;
+  c.course = id => get(`courses/${id}/course.json`, 'json'); c.extra = (id, name) => get(`courses/${id}/${name}.json`, 'json'); c.part = p => get(`courses/${p.course}/${p.id.slice(p.course.length + 1)}.json`, 'json'); c.deck = d => get(`courses/${d.course}/deck-${d.id.slice(d.course.length + 1)}.json`, 'json'); c.plan = async p => (await get(`courses/${p.course}/plans.json`, 'json')).find(x => x.id === p.id.slice(p.course.length + 1));
+  c.address = (id, file) => new URL(`courses/${id}/${file}`, base).href; return c;
 }

@@ -22,7 +22,7 @@ export const ACROSS = 'Across schools'; // for people who do not belong to one s
 export const SMALL = 5, GROUP = 8; // a survey without names shows nothing until this many have answered, and no cluster apart until it has this many
 export const KINDS = ['reflection', 'ask', 'offer', 'problem', 'resource'];
 export const FILES = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', txt: 'text/plain', csv: 'text/csv' };
-const DAY = 86400000;
+const HOUR = 3600000, DAY = 86400000, WITHIN = ['people', 'sessions', 'rooms', 'picks']; // all that a room needs
 
 class No extends Error { constructor(why, status = 400) { super(why); this.status = status; } }
 const no = (why, status) => { throw new No(why, status); };
@@ -32,7 +32,8 @@ const one = (v, of, other) => (of.includes(v) ? v : other);
 const num = (v, lo, hi, other) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : other);
 /** Only a web address may be a link. Anything else, such as javascript:, is refused. */
 export const link = v => { const s = str(v, 1000); if (!s) return ''; let u; try { u = new URL(s); } catch { no('That link does not look right. It should begin with https.'); } if (u.protocol !== 'https:' && u.protocol !== 'http:') no('That link does not look right. It should begin with https.'); return u.href; };
-const thing = v => (/^(idea|case|tool|walk|book|path|session|sitting|part):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
+const slides = v => (/^[a-z0-9-]{1,60}$/.test(v ?? '') ? v : ''); // which set of slides, by its id in content
+const thing = v => (/^(idea|case|tool|walk|book|path|session|sitting|part|deck):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
 const clean = (v, depth = 0) => { // whatever a tool saves: plain values only, and not too much of it
   if (typeof v === 'string') return v.slice(0, 1500); if (typeof v === 'number' || typeof v === 'boolean') return v; if (depth > 4 || v == null) return null;
   if (Array.isArray(v)) return v.slice(0, 60).map(x => clean(x, depth + 1)); return Object.fromEntries(Object.entries(v).slice(0, 40).filter(([k]) => /^[a-z_]{1,30}$/i.test(k)).map(([k, x]) => [k, clean(x, depth + 1)]));
@@ -72,15 +73,16 @@ export function makeDesk({ store, clusters, modules = [], owners = [], trial = f
   return async function desk(email, req = {}) {
     const me = mail(email); if (!me) return { status: 401, body: { why: 'Please sign in first.' } };
     try {
+      const act = req.do && req.do !== 'look' ? ACTS[req.do] : null; if (req.do && req.do !== 'look' && !act) no('The app asked for something that this desk does not do.');
+      if (req.do === 'room.look' && Number.isInteger(req.since) && await store.version() === req.since) return { status: 200, body: { same: true, version: req.since } }; // many phones ask this every few seconds, so it costs next to nothing
       for (let turn = 0; turn < 6; turn++) {
-        const { version, tables } = await store.load({ piece: req.do === 'file' ? `${str(req.file, 40)}/${num(req.n, 0, 99, 0)}` : '' }), now = clock(), T = new Proxy(tables, { get: (t, k) => (t[k] ??= []) });
+        const { version, tables } = await store.load({ piece: req.do === 'file' ? `${str(req.file, 40)}/${num(req.n, 0, 99, 0)}` : '', ...(act?.room ? { only: WITHIN } : {}) }), now = clock(), T = new Proxy(tables, { get: (t, k) => (t[k] ??= []) });
         const ops = [], put = (t, row) => { const i = T[t].findIndex(r => r.id === row.id); if (i < 0) T[t].push(row); else T[t][i] = row; ops.push({ table: t, put: row }); return row; };
         const drop = (t, f) => { for (const r of T[t].filter(f)) ops.push({ table: t, drop: r.id }); T[t] = T[t].filter(r => !f(r)); };
         const who = () => { const P = T.people.find(p => mail(p.email) === me && p.state !== 'left'), isIn = P?.state === 'in', admin = (isIn && !!P.admin) || owners.map(mail).includes(me); return { P, isIn, admin, runs: admin ? modules.map(m => m.id) : isIn ? (P.runs ?? []).filter(x => modules.some(m => m.id === x)) : [] }; }, { P, isIn, admin, runs } = who(), team = admin || runs.length > 0;
         const cx = { T, now, P, isIn, admin, runs, modules, put, drop, me, id, clusterOf, clusters, trial, get: (t, x) => T[t].find(r => r.id === x) };
         let extra = {};
-        if (req.do && req.do !== 'look') {
-          const act = ACTS[req.do]; if (!act) no('The app asked for something that this desk does not do.');
+        if (act) {
           if (act.who === 'in' && !isIn && !admin) no('This opens once the admin team has confirmed your sign up.', 403);
           if (act.who === 'team' && !team) no('Only the admin team can do this.', 403);
           if (act.who === 'admin' && !admin) no('Only the admin team can do this.', 403);
@@ -88,8 +90,10 @@ export function makeDesk({ store, clusters, modules = [], owners = [], trial = f
           if (act.who === 'self' && !P) no('Please sign up first.', 403);
           extra = act.run(req, cx) ?? {};
         }
-        settle(cx);
-        if (ops.length && !await store.save({ version, ops })) continue; // someone else saved first, so look again and do it once more
+        if (act?.room) sweep(cx); else settle(cx);
+        const apart = !!act?.apart && ops.every(o => o.table === 'picks' && o.put); // it changes this person's own row and nothing else, so nobody else's save can spoil it
+        if (ops.length && !await store.save({ version, ops, ...(apart ? { apart } : {}) })) continue; // someone else saved first, so look again and do it once more
+        if (act?.room) return { status: 200, body: { room: roomView(cx, req.session), version: version + (ops.length && !apart ? 1 : 0) } }; // the room alone, and not the whole app
         return { status: 200, body: { ...view({ ...cx, ...who() }), ...extra, version: version + (ops.length ? 1 : 0) } };
       }
       no('Several people saved at the same moment. Please try again.', 409);
@@ -123,7 +127,7 @@ function view(cx) {
     people: T.people.filter(p => p.state === 'in').map(({ id, name, school, cluster, role, nlc, help, about, show_email, email, admin: a, runs: r }) => ({ id, name, school, cluster, role, nlc, help, about, ...(a ? { admin: true } : {}), ...(admin ? { runs: r ?? [] } : {}), ...(show_email || can(cx, group(cx, role)?.id) ? { email } : {}) })),
     posts: posts.map(p => { const t = T.thanks.filter(x => x.post === p.id); return { ...p, thanks: t.length, thanked: t.some(x => x.person === P?.id), mine: p.person === P?.id }; }),
     replies: T.replies.filter(r => seen.has(r.post)).map(r => ({ ...r, mine: r.person === P?.id })),
-    sessions: sessions.map(s => { const g = T.going.filter(x => x.session === s.id); return { ...s, going: g.find(x => x.person === P?.id)?.going ?? null, ...(can(cx, s.module) ? { coming: g.filter(x => x.going === 'yes').map(x => x.person), away: g.filter(x => x.going === 'no').map(x => x.person) } : {}) }; }),
+    sessions: sessions.map(s => { const g = T.going.filter(x => x.session === s.id); const room = cx.get('rooms', s.id); return { ...s, room: room && (!room.practice || can(cx, s.module)) ? room.state : '', going: g.find(x => x.person === P?.id)?.going ?? null, ...(can(cx, s.module) ? { coming: g.filter(x => x.going === 'yes').map(x => x.person), away: g.filter(x => x.going === 'no').map(x => x.person) } : {}) }; }),
     questions: T.questions.filter(q => there.has(q.session)).map(q => { const v = T.votes.filter(x => x.question === q.id); return { id: q.id, session: q.session, text: q.text, at: q.at, votes: v.length, voted: v.some(x => x.person === P?.id), mine: q.person === P?.id, person: q.named ? q.person : null }; }),
     surveys: T.surveys.filter(s => can(cx, s.module) || (meant(cx, s) && s.open <= now && now < s.close)).map(s => { const r = T.responses.filter(x => x.survey === s.id), m = r.find(x => x.person === P?.id); return { ...s, for_me: meant(cx, s) && s.open <= now && now < s.close, answered: !!m, answers: m?.answers ?? null, ...(can(cx, s.module) ? { count: r.length, of: T.people.filter(p => p.state === 'in' && isFor(cx, s.module, p.role) && (s.scope === 'zone' || p.cluster === s.scope)).length } : {}) }; }),
     notices: T.notices.filter(n => (meant(cx, n) && n.until > now) || can(cx, n.module)),
@@ -149,9 +153,34 @@ function stepOut(cx, talk, person) {
   const left = talk.people.filter(x => x !== person); if (left.length > 1) return void cx.put('talks', { ...talk, people: left, first: talk.first === person ? left[0] : talk.first, time: talk.time?.by === person ? null : talk.time && { ...talk.time, yes: talk.time.yes.filter(x => x !== person) } });
   cx.put('talks', { ...talk, state: 'gone' }); cx.drop('lines', l => l.talk === talk.id); for (const x of left) { const j = cx.get('joins', `${talk.round}/${x}`); if (j) cx.put('joins', { ...j, state: 'waiting', again: cx.now }); }
 }
+/* ---------- A room: a session, live. Its row has the id of the session ----------
+   Which slide we are on, and what people chose. Who chose what never leaves the desk, not even for the one who leads. How many chose each is shown once the one
+   who leads shows it, to everyone at the same moment. When the room closes, the choices themselves are deleted and only the numbers stay. */
+const at = r => `${r.deck}/${r.slide}`;
+const count = (cx, r, key, n) => { const c = Array(n).fill(0); for (const p of cx.T.picks) if (p.session === r.id && p.key === key && p.pick < n) c[p.pick]++; return c; };
+const moved = (cx, r, to, n) => cx.put('rooms', { ...r, ...to, moves: Math.max(r.moves + 1, num(n, 0, 1e9, 0)) });
+function shut(cx, r) {
+  if (r.practice) cx.drop('rooms', x => x.id === r.id); // nothing stays of a practice
+  else { const counts = { ...r.counts }; for (const p of cx.T.picks) if (p.session === r.id && !counts[p.key]) counts[p.key] = count(cx, r, p.key, p.of); moved(cx, r, { state: 'closed', timer: null, counts, closed: cx.now }); }
+  cx.drop('picks', p => p.session === r.id);
+}
+/** A room that someone forgot to close closes by itself three hours after the session, so that no choice stays longer than it has to. */
+function sweep(cx) {
+  for (const r of cx.T.rooms.filter(x => x.state === 'open')) { const s = cx.get('sessions', r.id); if (!s || Math.max(s.end, r.opened) + 3 * HOUR < cx.now) shut(cx, r); }
+  const open = new Set(cx.T.rooms.filter(r => r.state === 'open').map(r => r.id)); if (cx.T.picks.some(p => !open.has(p.session))) cx.drop('picks', p => !open.has(p.session));
+}
+const visit = (cx, id) => { const s = cx.get('sessions', str(id, 40)); if (!s || !near(cx, s)) no('That session is no longer here.'); return s; };
+const leads = (cx, id) => { const s = visit(cx, id); if (!can(cx, s.module)) no('Only the admin team for these leaders can do this.', 403); return s; };
+const inside = (cx, s) => { const r = cx.get('rooms', s.id); return r?.state === 'open' && (!r.practice || can(cx, s.module)) ? r : no('The room is not open.'); };
+function roomView(cx, id) {
+  const s = visit(cx, id), r = cx.get('rooms', s.id), mine = {}; if (!r || (r.practice && !can(cx, s.module))) return { session: s.id, state: '', now: cx.now };
+  for (const p of cx.T.picks) if (p.session === r.id && p.person === cx.P?.id) mine[p.key] = p.pick;
+  const { id: _, opened, closed, ...row } = r; return { session: s.id, ...row, mine, answered: cx.T.picks.filter(p => p.session === r.id && p.key === at(r)).length, now: cx.now };
+}
+
 /** Runs with every request, because nothing here runs by the clock. It frees anyone whose partner has left the app, and makes the pairs when the day has come. */
 function settle(cx) {
-  const { T, now } = cx, here = id => T.people.find(p => p.id === id && p.state === 'in');
+  const { T, now } = cx, here = id => T.people.find(p => p.id === id && p.state === 'in'); sweep(cx);
   for (const t of T.talks.filter(x => x.state === 'on')) for (const x of t.people) if (!here(x)) { const live = T.talks.find(y => y.id === t.id); if (live.state === 'on') stepOut(cx, live, x); }
   const gone = j => { const p = here(j.person); return !p || (j.state === 'waiting' && p.role !== T.rounds.find(r => r.id === j.round)?.module); }; // someone who has moved to another role looks for a partner there
   for (const j of T.joins.filter(gone)) cx.drop('joins', x => x.id === j.id);
@@ -183,7 +212,7 @@ const ACTS = {
   'progress': { who: 'self', run(r, cx) {
     const item = thing(r.item); if (!item) no('The app did not say which item this is.'); const key = `${cx.P.id}/${item}`, was = cx.get('progress', key) ?? { id: key, person: cx.P.id, item, forms: [], state: 'started', first: cx.now }, p = { ...was, at: cx.now };
     if (r.form) p.forms = [...new Set([...p.forms, str(r.form, 20)])].slice(0, 8); if (r.state === 'done' && p.state !== 'done') { p.state = 'done'; p.done = cx.now; if (item.startsWith('idea:')) { p.due = cx.now + 3 * DAY; p.gap = 3; } } if (r.state === 'started' && p.state !== 'done') p.state = 'started';
-    if ('feel' in r) p.feel = one(r.feel, ['useful', 'later', 'known'], ''); if (r.picks) p.picks = list(r.picks, 12, x => str(x, 12)); if ('step' in r) p.step = num(r.step, 0, 20, 0); cx.put('progress', p);
+    if ('feel' in r) p.feel = one(r.feel, ['useful', 'later', 'known'], ''); if (r.picks) p.picks = list(r.picks, 40, x => str(x, 12)); if ('step' in r) p.step = num(r.step, 0, 20, 0); cx.put('progress', p);
   } },
   'recall': { who: 'self', run(r, cx) { const p = own(cx, 'progress', `${cx.P.id}/${thing(r.item)}`); if (!p) no('There is nothing to recall here yet.'); const g = p.gap ?? 3, gap = { had: Math.min(g * 3, 120), nearly: g, gone: 3 }[r.how]; if (!gap) no('The app did not say how it went.'); cx.put('progress', { ...p, gap, due: cx.now + gap * DAY }); } },
   'note': { who: 'self', run(r, cx) { const text = str(r.text, LIMIT.text); if (!text) no('There is nothing to keep yet.'); const was = r.id ? own(cx, 'notes', r.id) : null; cx.put('notes', { ...(was ?? { id: cx.id(), person: cx.P.id, at: cx.now }), text, about: thing(r.about) || was?.about || '', ...(was ? { edited: cx.now } : {}) }); } },
@@ -220,6 +249,22 @@ const ACTS = {
   'question': { who: 'in', run(r, cx) { const s = cx.get('sessions', r.session); if (!s || !cx.P || !near(cx, s)) no('That session is no longer here.'); const text = str(r.text, LIMIT.line); if (!text) no('Please write your question first.'); cx.put('questions', { id: cx.id(), session: s.id, person: cx.P.id, named: !!r.named, text, at: cx.now }); } },
   'question.drop': { who: 'in', run(r, cx) { const q = cx.get('questions', r.id); if (!q) return; if (q.person !== cx.P?.id && !can(cx, cx.get('sessions', q.session)?.module)) no('Only the person who asked this, or the admin team, can take it down.', 403); cx.drop('questions', x => x.id === r.id); cx.drop('votes', v => v.question === r.id); } },
   'vote': { who: 'in', run(r, cx) { const q = cx.get('questions', r.question), s = q && cx.get('sessions', q.session); if (!s || !cx.P || !near(cx, s)) no('That question is no longer here.'); const key = `${q.id}/${cx.P.id}`; if (cx.get('votes', key)) cx.drop('votes', v => v.id === key); else cx.put('votes', { id: key, question: q.id, person: cx.P.id }); } },
+
+  /* A room. room: true means that the answer is the room alone. apart: true means that it changes the person's own row and nothing else */
+  'room.look': { who: 'in', room: true, run() {} },
+  'room.pick': { who: 'in', room: true, apart: true, run(r, cx) { const s = visit(cx, r.session), m = inside(cx, s), key = at(m); if (!cx.P) no('Please sign up first.', 403); if (r.key !== key || m.counts[key]) no('The room has moved on.'); const pick = num(r.pick, 0, 9, -1); if (!Number.isInteger(r.pick) || pick >= m.options || pick < 0) no('That is not one of the choices.'); cx.put('picks', { id: `${s.id}/${key}/${cx.P.id}`, session: s.id, key, person: cx.P.id, pick, of: m.options }); } },
+  'room.open': { who: 'team', room: true, run(r, cx) {
+    const s = leads(cx, r.session), was = cx.get('rooms', s.id), practice = !!r.practice; if (was?.state === 'open' && (was.practice || !practice)) { if (was.practice && !practice) shut(cx, was); else return; } else if (was?.state === 'open') no('The room is open already. Close it before you practise.'); if (practice && was) no('The room has been used already, so a practice would mix with what people said.');
+    const old = cx.get('rooms', s.id); cx.put('rooms', { id: s.id, deck: s.decks?.[0] ?? '', slide: -1, options: 0, timer: null, counts: {}, own: [], moves: 0, opened: cx.now, ...old, state: 'open', practice });
+  } },
+  'room.move': { who: 'team', room: true, run(r, cx) { const m = inside(cx, leads(cx, r.session)), deck = r.deck === 'own' ? 'own' : slides(r.deck), slide = num(r.slide, -1, 200, -1); if (deck === 'own' && !m.own[slide]) no('That question is no longer here.'); moved(cx, m, { deck, slide, options: deck === 'own' ? m.own[slide].options.length : num(r.options, 0, 10, 0), timer: null, ...(deck !== 'own' ? { back: null } : {}) }, r.moves); } },
+  /** A question of one's own, asked there and then. */
+  'room.ask': { who: 'team', room: true, run(r, cx) { const m = inside(cx, leads(cx, r.session)), ask = str(r.ask, LIMIT.line), options = list(r.options, 6); if (!ask) no('Please write your question first.'); if (options.length < 2) no('A question needs at least two choices.'); if (m.own.length > 30) no('That is a great many questions for one room.'); moved(cx, m, { own: [...m.own, { ask, options }], back: m.deck === 'own' ? m.back : { deck: m.deck, slide: m.slide, options: m.options }, deck: 'own', slide: m.own.length, options: options.length, timer: null }); } },
+  'room.show': { who: 'team', room: true, run(r, cx) { const m = inside(cx, leads(cx, r.session)), key = at(m), counts = { ...m.counts }; if (!m.options || r.key !== key) no('The room has moved on.'); if (r.on === false) delete counts[key]; else counts[key] = count(cx, m, key, m.options); moved(cx, m, { counts }, r.moves); } },
+  'room.time': { who: 'team', room: true, run(r, cx) { const m = inside(cx, leads(cx, r.session)), mins = num(r.mins, 0, 120, 0), on = m.timer && m.timer.ends > cx.now; moved(cx, m, { timer: !mins ? null : { ends: (r.more && on ? m.timer.ends : cx.now) + mins * 60000 } }, r.moves); } },
+  'room.close': { who: 'team', room: true, run(r, cx) { const m = cx.get('rooms', leads(cx, r.session).id); if (m?.state === 'open') shut(cx, m); } },
+  /** In the trial, the made up people answer, so that one person can see what a full room looks like. */
+  'room.fill': { who: 'team', room: true, run(r, cx) { if (!cx.trial) no('This is only for the trial.', 403); const s = leads(cx, r.session), m = inside(cx, s), key = at(m); if (!m.options || m.counts[key]) return; cx.T.people.filter(p => p.state === 'in' && p.id !== cx.P.id && isFor(cx, s.module, p.role) && (s.scope === 'zone' || s.scope === p.cluster)).forEach((p, i) => { const x = Math.abs(Math.sin((i + 1) * 12.9898 + (m.slide + 2) * 78.233) * 43758.5453) % 1; cx.put('picks', { id: `${s.id}/${key}/${p.id}`, session: s.id, key, person: p.id, pick: Math.floor(x ** (m.slide > 8 ? 0.5 : 1.5) * m.options), of: m.options }); }); } }, // spread out, and a little surer near the end
 
   /* Conversations: half an hour with someone from another cluster */
   'talk.join': { who: 'in', run(r, cx) {
@@ -258,9 +303,9 @@ const ACTS = {
   'session': { who: 'team', run(r, cx) {
     const was = r.id ? cx.get('sessions', r.id) : null, module = mod(cx, r.module, was?.module), title = str(r.title), start = num(r.start, 0, 4102444800000, 0), end = num(r.end, 0, 4102444800000, 0); if (!title) no('Please give the session a title.'); if (!start || !end || end <= start) no('Please check the date and the times. The end has to come after the start.');
     const scope = r.scope === 'zone' || cx.clusters[r.scope] ? r.scope : 'zone';
-    const s = cx.put('sessions', { ...(was ?? { id: cx.id() }), module, scope, title, start, end, place: str(r.place), why: str(r.why, LIMIT.text), ask: str(r.ask, LIMIT.line), agenda: list(r.agenda, 30, a => a && { mins: num(a.mins, 0, 600, 10), title: str(a.title), note: str(a.note, LIMIT.line) }).filter(a => a.title), before: list(r.before, 12, a => a && { text: str(a.text, LIMIT.line), mins: num(a.mins, 0, 240, 5), link: a.link && thing(a.link) ? a.link : link(a.link) }).filter(a => a.text), ideas: list(r.ideas, 6), materials: list(r.materials, 20, a => a && { title: str(a.title), link: link(a.link) }).filter(a => a.link), survey: str(r.survey, 40) }); return { saved: s.id };
+    const s = cx.put('sessions', { ...(was ?? { id: cx.id() }), module, scope, title, start, end, place: str(r.place), why: str(r.why, LIMIT.text), ask: str(r.ask, LIMIT.line), agenda: list(r.agenda, 30, a => a && { mins: num(a.mins, 0, 600, 10), title: str(a.title), note: str(a.note, LIMIT.line) }).filter(a => a.title), before: list(r.before, 12, a => a && { text: str(a.text, LIMIT.line), mins: num(a.mins, 0, 240, 5), link: a.link && thing(a.link) ? a.link : link(a.link) }).filter(a => a.text), decks: list(r.decks, 12, slides), plan: slides(r.plan), ideas: list(r.ideas, 6), materials: list(r.materials, 20, a => a && { title: str(a.title), link: link(a.link) }).filter(a => a.link), survey: str(r.survey, 40) }); return { saved: s.id };
   } },
-  'session.drop': { who: 'team', run(r, cx) { const s = cx.get('sessions', r.id); if (!s) return; mod(cx, undefined, s.module); cx.drop('sessions', s => s.id === r.id); const q = new Set(cx.T.questions.filter(x => x.session === r.id).map(x => x.id)); cx.drop('questions', x => q.has(x.id)); cx.drop('votes', v => q.has(v.question)); cx.drop('going', g => g.session === r.id); } },
+  'session.drop': { who: 'team', run(r, cx) { const s = cx.get('sessions', r.id); if (!s) return; mod(cx, undefined, s.module); cx.drop('sessions', s => s.id === r.id); const q = new Set(cx.T.questions.filter(x => x.session === r.id).map(x => x.id)); cx.drop('questions', x => q.has(x.id)); cx.drop('votes', v => q.has(v.question)); cx.drop('going', g => g.session === r.id); cx.drop('rooms', x => x.id === r.id); cx.drop('picks', p => p.session === r.id); } },
   'survey': { who: 'team', run(r, cx) {
     const was = r.id ? cx.get('surveys', r.id) : null, module = mod(cx, r.module, was?.module), title = str(r.title); if (!title) no('Please give the survey a title.'); const answered = was && cx.T.responses.some(x => x.survey === was.id);
     const questions = list(r.questions, 30, (q, i) => q && { id: str(q.id, 20) || `q${i + 1}`, kind: one(q.kind, ['scale', 'one', 'many', 'text'], 'text'), ask: str(q.ask, LIMIT.line), ...(['one', 'many'].includes(q.kind) ? { options: list(q.options, 15) } : {}) }).filter(q => q.ask); if (!questions.length) no('Please add at least one question.'); if (questions.some(q => q.options && q.options.length < 2)) no('A question with choices needs at least two of them.'); if (new Set(questions.map(q => q.id)).size !== questions.length) no('Two questions have the same id.');
@@ -280,5 +325,5 @@ const ACTS = {
   } },
 
   /* Everything that is mine, taken out for good */
-  'leave': { who: 'self', run(r, cx) { if (cx.P.admin && cx.T.people.filter(x => x.admin && x.state === 'in').length < 2) no('There has to be at least one admin. Please make someone else an admin first.'); const x = cx.P.id; for (const t of ['progress', 'notes', 'trials', 'works', 'shelf', 'circles', 'going', 'votes', 'thanks']) cx.drop(t, y => y.person === x); cx.drop('prefs', y => y.id === x); cx.drop('joins', y => y.person === x); cx.drop('lines', y => y.person === x); for (const t of cx.T.talks.filter(y => y.people.includes(x))) { if (t.state === 'on') stepOut(cx, t, x); const now = cx.get('talks', t.id); cx.put('talks', { ...now, said: { ...now.said, [x]: {} } }); } cx.put('people', { ...cx.P, state: 'left', admin: false, runs: [] }); } },
+  'leave': { who: 'self', run(r, cx) { if (cx.P.admin && cx.T.people.filter(x => x.admin && x.state === 'in').length < 2) no('There has to be at least one admin. Please make someone else an admin first.'); const x = cx.P.id; for (const t of ['progress', 'notes', 'trials', 'works', 'shelf', 'circles', 'going', 'votes', 'thanks', 'picks']) cx.drop(t, y => y.person === x); cx.drop('prefs', y => y.id === x); cx.drop('joins', y => y.person === x); cx.drop('lines', y => y.person === x); for (const t of cx.T.talks.filter(y => y.people.includes(x))) { if (t.state === 'on') stepOut(cx, t, x); const now = cx.get('talks', t.id); cx.put('talks', { ...now, said: { ...now.said, [x]: {} } }); } cx.put('people', { ...cx.P, state: 'left', admin: false, runs: [] }); } },
 };

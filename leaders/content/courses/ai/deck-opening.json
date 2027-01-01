@@ -1,0 +1,181 @@
+{
+ "id": "opening",
+ "title": "Where do we start, and where will we be by day 90?",
+ "mins": 75,
+ "slides": [
+  {
+   "title": "We learn by building, in the open",
+   "text": [
+    "As school leaders, we are often expected to have the answers. For the next few months, let’s do the opposite. We learn and make things, alone and together, in the open, starting from a task in our own week.",
+    "Most of us have used AI for a draft or a summary already. This course picks up from there, and by day 90 each of us will have built something that someone else uses."
+   ],
+   "notes": "Open with something you tried with AI this term that did not work the first time, and what you changed. Keep it under two minutes. Then ask everyone to open the app on their phone, and to join the room from Today."
+  },
+  {
+   "title": "Walking in: how clear are you on what you will build by day 90?",
+   "poll": [
+    "Not clear yet",
+    "I have an idea",
+    "I know what, and for whom"
+   ],
+   "notes": "Leave the result up. We ask the same question at the end, and compare."
+  },
+  {
+   "title": "What will we have at 30, 60 and 90 days?",
+   "text": [
+    {
+     "list": [
+      "By day 30, an agent running a usual task for us, with checks that come back to us.",
+      "By day 60, a demonstration for our teachers of what learning could look like, and one teacher or admin routine that has changed.",
+      "By day 90, a finished product, tested with someone else, and shown at the showcase with what changed for them."
+     ]
+    },
+    "We each set our own goals, and keep them in the app, where nobody else can read them."
+   ],
+   "notes": "Keep this brief. Leaders write their own first line for day 30 near the end."
+  },
+  {
+   "title": "Five questions carry us there",
+   "text": [
+    {
+     "steps": [
+      "What must stay human, and what is safe?",
+      "What could this do for me?",
+      "What will I hand to an agent, and what will I check?",
+      "What does it need, and whom does it serve?",
+      "Who used it, and did it help them?"
+     ]
+    },
+    "Each session works on one or two of them, in this order, and our 30, 60 and 90 day goals follow them too."
+   ],
+   "links": [
+    [
+     "The five steps",
+     "#module-ai"
+    ]
+   ],
+   "notes": "Each step has a number, a word and a question. Their first letters spell REACH: Root, Experiment, Assign, Connect, Help."
+  },
+  {
+   "title": "What do few AI courses for school leaders ask of us?",
+   "poll": [
+    "Knowing what AI can do",
+    "Writing an AI policy for our school",
+    "Using AI to save time in our own work",
+    "Building something, and putting it live"
+   ],
+   "answer": 3,
+   "then": {
+    "title": "Why build, rather than just learn about it?",
+    "text": [
+     "Most AI courses for school leaders cover awareness, policy and productivity, and these matter. Few ask us to build something and put it live, so that is the gap we tend to here.",
+     {
+      "quote": "Leaders build literacy by doing, govern the conditions rather than approve tools, model use in the open, and guard the human core."
+     }
+    ]
+   },
+   "notes": "Let everyone answer first. Then show the answer. We looked at courses for school leaders in the United States, the United Kingdom and Australia; most stay at awareness, policy and productivity. If anyone asks whether they will need to code, the answer is no; every build in this course starts from plain words."
+  },
+  {
+   "title": "We know where the line is before we build",
+   "text": [
+    {
+     "list": [
+      "No student data, no staff personal data, and nothing on appraisal. Ever.",
+      "Open work can go on general AI tools: drafts from public information, and made up data.",
+      "Official and sensitive work goes on Pair and AIBots, the government’s own AI tools for public officers."
+     ]
+    },
+    "Step 1 takes this further. For today, this is enough to start safely."
+   ],
+   "links": [
+    [
+     "Know where your data goes",
+     "#part-ai-before"
+    ]
+   ],
+   "notes": "Pause on appraisal. Some school systems overseas already use AI to help evaluate staff; we leave it out on purpose, and step 1 says why."
+  },
+  {
+   "title": "What is the hour you brought?",
+   "text": [
+    {
+     "task": "Take the task from your week that takes you an hour or more, the one we asked you to bring. Write down what it is, who it serves, which parts are routine, and which part must stay with you. Then give your table a minute each on it."
+    },
+    "Describe it in public or made up terms, with roles in place of names. Anything official stays on Pair or AIBots."
+   ],
+   "mins": 15,
+   "notes": "Walk the room. Nudge any task that is too big (“running the school”) down to something with a start and a finish. The weekly staff update or the CCA attendance summary is about the right size. This task becomes the thread through the sessions, so it is worth getting the size right."
+  },
+  {
+   "title": "Which part of your hour could AI take?",
+   "poll": [
+    "Most of it",
+    "Some of it",
+    "Very little",
+    "I cannot tell yet"
+   ],
+   "notes": "Ask one table with Most of it and one with Very little to say why. Both answers help, and I cannot tell yet is where many of us start."
+  },
+  {
+   "title": "The weeks between sessions are where the work happens",
+   "text": [
+    "In the coffee chats there is a fortnight between us; in the three day group, a week. Either way, we try what we started at school, fall back, and try again, and each session opens with what happened.",
+    "Before the next session, please:",
+    {
+     "list": [
+      "Try one part of your hour with AI, on open work.",
+      "Show it to one colleague, and ask what they make of it.",
+      "Bring back what worked, and what broke."
+     ]
+    }
+   ],
+   "notes": "What to do before each session shows on Today, and on the page for that session."
+  },
+  {
+   "title": "Let’s set up the app on our phones",
+   "text": [
+    {
+     "task": "On your phone, please:"
+    },
+    {
+     "steps": [
+      "Open Sessions, and put our dates in your calendar.",
+      "Add the app to your Home Screen, so it is one tap away.",
+      "Open AI and Leadership, and write a first line for day 30."
+     ]
+    },
+    "Only you can read your plan. Write it with public or made up details, and roles in place of names. Anything official stays on Pair or AIBots."
+   ],
+   "mins": 10,
+   "links": [
+    [
+     "AI and Leadership",
+     "#module-ai"
+    ]
+   ],
+   "notes": "Table helpers, please look out for anyone who is stuck at the sign in. Most of us need help only once."
+  },
+  {
+   "title": "Walking out: how clear are you now on what you will build by day 90?",
+   "poll": [
+    "Not clear yet",
+    "I have an idea",
+    "I know what, and for whom"
+   ],
+   "notes": "Show both results side by side. If many are still Not clear yet, that is fine for a first session; the hour they brought is enough to start.",
+   "twin": 1
+  },
+  {
+   "title": "Keep your starting point",
+   "card": [
+    "The task from my week I brought, and the hour it takes",
+    "The part I hope AI can take",
+    "The part that must stay with me",
+    "What I will try before the next session"
+   ],
+   "notes": "Each of us can keep this card as a private note, with one tap, and it starts our day 30 plan. Ask everyone to bring it to the next session, with what they tried."
+  }
+ ],
+ "status": "draft"
+}

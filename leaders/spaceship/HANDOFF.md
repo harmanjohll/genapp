@@ -34,12 +34,14 @@ const { status, body } = await desk(email, requestBody);
 **2. One store,** with three calls, as `server/memory.js` shows:
 
 - `version()` gives a whole number.
-- `load({ piece })` gives the version and all the tables, read together. The table `pieces` holds shared files. Load its rows without the field `data`, except for the one row whose id is asked for. Otherwise every request would carry every file.
-- `save({ version, ops })` keeps the change in one transaction, and only if the version has not moved. If it has, it changes nothing and gives `false`. The desk then tries again by itself. Each change in `ops` is one row: `{ table, put: row }` or `{ table, drop: id }`.
+- `load({ piece, only })` gives the version and the tables, read together. With `only`, a list of names, read those tables and no others: a room asks often, and it needs four. The table `pieces` holds shared files. Load its rows without the field `data`, except for the one row whose id is asked for. Otherwise every request would carry every file.
+- `save({ version, ops, apart })` keeps the change in one transaction, and only if the version has not moved. If it has, it changes nothing and gives `false`. With `apart`, keep it even if the version has moved, and still move the version on by one: each of these is one person's own row, so 80 people can answer at the same moment without waiting for one another. The desk then tries again by itself. Each change in `ops` is one row: `{ table, put: row }` or `{ table, drop: id }`.
 
 Pairs need no timer. The desk makes them with the first request after the day has come, in the same transaction.
 
-**3. Nothing else.** No other route, no outside service, no AI. The page asks only its own server.
+**3. A room, which asks often.** Phones ask every two to three seconds where the room is, with the version they last saw. If nothing has changed, the desk calls `version()` alone and answers in about 30 characters. For 80 phones that is about 30 small requests a second while a session runs, and none on other days. Find out early whether Spaceship is content with that. If it is not, the number to change is in `views/room.js`, in `turn`: at five seconds a room still works. No open connection is needed.
+
+**4. Nothing else.** No other route, no outside service, no AI. The page asks only its own server.
 
 ## Limits it already respects
 
@@ -51,7 +53,7 @@ Pairs need no timer. The desk makes them with the first request after the day ha
 
 1. What does the sign in give the app? It needs an email. If it gives something else, link that to a person once, through an invitation.
 2. Does every school leader have an address that Spaceship accepts?
-3. Who can open the database in Preview? Survey answers sit there with the person beside them. The desk never gives them out, and a person with the database could still read them. Real people go in only after this has an answer that Harman is content with.
+3. Who can open the database in Preview? Survey answers sit there with the person beside them, and so do choices in a room until it closes. The desk never gives them out, and a person with the database could still read them. Real people go in only after this has an answer that Harman is content with.
 
 ## The first day
 
@@ -61,7 +63,8 @@ Pairs need no timer. The desk makes them with the first request after the day ha
 4. Admin, Sessions: plan the first one. Admin, Surveys: What people need.
 5. Admin, Pairs: open a round for a group when there are enough people, ten or more from several clusters.
 6. Share the address. The app sends no messages of its own.
+7. Before the first room with people in it, open a practice on the wifi of that place, and join it from a phone. Once rooms work there, `201/` in the repository genapp can become a page that forwards here.
 
 ## Tests
 
-`node leaders/tools/check.mjs` needs nothing but Node. `node leaders/tools/shared.cjs` plays the first day, with an empty store and several people, and it is the one to compare with. On Spaceship, run the same story with made up people in an empty test space. Check above all that one person's notes never reach another, that what one group shares never reaches another group, and that results never show before a survey has closed.
+`node leaders/tools/check.mjs` needs nothing but Node. `node leaders/tools/shared.cjs` plays the first day, with an empty store and several people, and it is the one to compare with. On Spaceship, run the same story with made up people in an empty test space. Check above all that one person's notes never reach another, that what one group shares never reaches another group, that results never show before a survey has closed, and that nothing about a room goes out before it is shown.

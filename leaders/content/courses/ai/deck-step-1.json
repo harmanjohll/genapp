@@ -1,0 +1,201 @@
+{
+ "id": "step-1",
+ "step": 1,
+ "title": "What must stay human, and what is safe?",
+ "mins": 60,
+ "slides": [
+  {
+   "title": "We draw the line before we build",
+   "text": [
+    "This hour, let’s decide where our judgement stays, which data goes where, and one guardrail we take back to school.",
+    "We learn in the open here, so expect a few failures along the way, the facilitator’s included."
+   ],
+   "notes": "Open with one of your own near misses: a draft you nearly sent, or a check you skipped. Keep it under two minutes. Short of a story this week? Open with something from What has changed lately, in the course, and its question for school.",
+   "before": [
+    "Look at What has changed lately, in the course, in case your own week gives you no story to open with."
+   ]
+  },
+  {
+   "title": "What happened when we tried it at school?",
+   "text": [
+    "We each left the opening chat with an hour from our week, and one part of it to try with AI on open work. What happened when we tried it?",
+    {
+     "talk": "At your table. Which part of your hour did you try, what did AI take off you, and what did the colleague you showed it to make of it? Roles only, please, such as a Head of Department, and no names."
+    }
+   ],
+   "poll": [
+    "It worked",
+    "It half worked",
+    "It broke",
+    "I have not tried it yet"
+   ],
+   "mins": 10,
+   "notes": "Open the poll first, and leave the result up while tables talk. Then ask the room for one story where it broke and one where it worked. Thank whoever tells the first break, since a break shows us where a check was needed. On Day 1 the three day group comes straight from the opening, so skip this slide there; in the coffee chats, keep it for Chat 2."
+  },
+  {
+   "title": "Walking in: how sure are you about what you may put into a general AI tool?",
+   "poll": [
+    "Not sure",
+    "Fairly sure",
+    "Sure"
+   ],
+   "notes": "Leave the result up. We ask the same question at the end, and compare."
+  },
+  {
+   "title": "A tool answers once; an agent keeps going",
+   "text": [
+    "An agent sets a goal, acts, checks its own work, and tries again until the job is done.",
+    "So what we govern is a process, one that carries on when we are not watching."
+   ],
+   "notes": "Most of the room has seen the loop. Ask one leader to explain it in their own words before you move on."
+  },
+  {
+   "title": "We govern by deciding what data goes where",
+   "text": [
+    {
+     "list": [
+      "Open work goes on general AI tools such as Claude: public information, made up data.",
+      "Official and sensitive work goes on Pair and AIBots, the government’s own AI tools for public officers.",
+      "No student data and no staff personal data on general tools. Nothing on appraisal. Ever."
+     ]
+    },
+    "Let’s know where the line is before we build."
+   ],
+   "notes": "Ask the room which of their tasks this week came close to it."
+  },
+  {
+   "title": "What do we do once the line is crossed?",
+   "text": [
+    "A teacher comes to us first thing. Last night they pasted a class list, with named wellbeing notes, into a free public chatbot to draft support plans, and it is done. Past the data line, we have a duty to report it, and the choice is no longer ours. So let’s do four things, in order, today.",
+    {
+     "talk": "Who would we call first at our school, and do we have their number to hand?"
+    }
+   ],
+   "picture": "breach",
+   "notes": "The first thing is to log the breach, and to bring in our HOD ICT or EdTech and the data protection officer. Work with the GovTech or DXD partner, and never delete quietly or wait. Thank the colleague who came to us first; telling us quickly is what we want. Two quick tries in step 1, and its five questions, practise this."
+  },
+  {
+   "title": "What made the risky AI drafts risky?",
+   "text": [
+    "Doctors checked AI drafts of replies to patient questions. They judged that about 7 in 100 unedited drafts risked severe harm."
+   ],
+   "poll": [
+    "A wrong fact about the illness",
+    "A cold or careless tone",
+    "Misjudging how urgent the problem was",
+    "Advice against the hospital’s own rules"
+   ],
+   "answer": 2,
+   "then": {
+    "title": "A fluent draft can still miss what matters most",
+    "text": [
+     "Most of the risky drafts misjudged how urgent the problem was.",
+     "A parent email is the same job. The draft may read well, yet only we can judge that it needs action today."
+    ]
+   },
+   "links": [
+    [
+     "Read the case",
+     "#part-ai-case-drafts"
+    ]
+   ],
+   "notes": "Let everyone answer first. Then show the answer. A skill can set the voice. We still judge how urgent it is.",
+   "before": [
+    "The figures came from a web search, checked on 12 Dec 2026; open the source once before presenting. The three wrong answers are ours."
+   ]
+  },
+  {
+   "title": "Where does the line sit on staff appraisal?",
+   "text": [
+    "Some school systems overseas already use AI to help evaluate staff. In this course, we leave appraisal out deliberately.",
+    {
+     "talk": "Turn to the person beside you, and ask why appraisal might belong on the human side of the line. Two minutes."
+    }
+   ],
+   "mins": 2,
+   "notes": "Let the room disagree, and spar a little. Two reasons usually surface: the data is personal, and an appraisal is a relationship rather than a draft."
+  },
+  {
+   "title": "Draw your own data line",
+   "text": [
+    {
+     "task": "Take three tasks from your own week, and for each one, decide the following."
+    },
+    {
+     "list": [
+      "Which tool? General AI, or Pair and AIBots, or no AI.",
+      "Which data may it see? Public, made up, or official.",
+      "What will I check? One check, before it goes out."
+     ]
+    },
+    "Use public or made up data only. Nothing about a student or a member of staff."
+   ],
+   "mins": 15,
+   "notes": "Walk the room. Nudge leaders who pick only safe tasks to try one closer to the line, on paper. Leaders who finish early can open Go further, in the step 1 task: a made up hard message to a parent, in about five minutes."
+  },
+  {
+   "title": "Which pupils may use only AI tools built for education?",
+   "text": [
+    "MOE set out its rules for pupils, level by level, in Parliament in May 2026."
+   ],
+   "poll": [
+    "Primary 1 to 3",
+    "Primary 4 to 6",
+    "Secondary school",
+    "Every level"
+   ],
+   "answer": 1,
+   "then": {
+    "title": "MOE’s rules for pupils go by level, inside four Learns",
+    "text": [
+     "In Primary 1 to 3, schools set no work that needs pupils to use AI directly. In Primary 4 to 6, pupils use only AI tools built for education, under a teacher’s supervision. In secondary school, where a task allows AI, students say where they used it and cite their sources.",
+     "MOE frames all of this in four Learns: learn about AI, learn to use AI, learn with AI, and learn beyond AI. The Minister called the fourth perhaps the most important, since it builds what only people can add."
+    ]
+   },
+   "links": [
+    [
+     "AI usage in schools, MOE’s reply in Parliament",
+     "https://www.moe.gov.sg/news/parliamentary-replies/20260506-ai-usage-in-schools"
+    ],
+    [
+     "the four Learns, at the Committee of Supply",
+     "https://www.moe.gov.sg/news/speeches/20260303-moe-committee-of-supply-debate-2026-response-by-minister-for-education-desmond-lee"
+    ]
+   ],
+   "notes": "Let everyone answer first, then show the answer. Our data line is for the adults in the room, and these rules sit beside it for our pupils. Ask which of the four Learns our own school does least, then carry the fourth, learn beyond AI, into the next slide.",
+   "before": [
+    "Both pages were checked by web search on 16 Dec 2026, through search summaries, since MOE’s pages would not open when we checked. Please open both once before presenting."
+   ]
+  },
+  {
+   "title": "What must stay human in your week?",
+   "text": [
+    {
+     "talk": "Name one decision in your week that you would never hand to AI, and say why in a sentence."
+    }
+   ],
+   "notes": "Collect three answers aloud. They often become the first guardrail on the card that we keep."
+  },
+  {
+   "title": "Walking out: how sure are you now about what you may put into a general AI tool?",
+   "poll": [
+    "Not sure",
+    "Fairly sure",
+    "Sure"
+   ],
+   "notes": "Show this beside the walking in result, and name the shift with the room.",
+   "twin": 2
+  },
+  {
+   "title": "Keep your data line",
+   "card": [
+    "Open work I will try on a general AI tool",
+    "Work that goes to Pair or AIBots instead",
+    "One thing I will never hand to AI",
+    "The check I will put on my first build"
+   ],
+   "notes": "Each of us can keep this card as a private note, with one tap. Ask everyone to have it with them next time."
+  }
+ ],
+ "status": "draft"
+}

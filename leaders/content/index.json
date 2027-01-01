@@ -849,6 +849,22 @@
    {"id":"try-guide","title":"Could a colleague start on their own?","line":"Help that makes sense only to us is no help.","kind":"flag","mins":4,"step":5},
    {"id":"try-turn","title":"Is this ready to show to the others?","line":"Three minutes in front of other leaders. What would we change?","kind":"flag","mins":4,"step":5},
    {"id":"case-themes","title":"2,000 replies, and the themes in them","line":"The machine and the people disagreed, and so did the people.","kind":"story","mins":3,"step":5}
+  ],"decks":[
+   {"id":"opening","title":"Where do we start, and where will we be by day 90?","mins":75,"n":12},
+   {"id":"step-1","title":"What must stay human, and what is safe?","step":1,"mins":60,"n":13},
+   {"id":"step-2","title":"What could this do for me?","step":2,"mins":60,"n":12},
+   {"id":"step-3","title":"What will I hand to an agent, and what will I check?","step":3,"mins":75,"n":13},
+   {"id":"step-4","title":"What does it need, and whom does it serve?","step":4,"mins":90,"n":13},
+   {"id":"step-5","title":"Who used it, and did it help them?","step":5,"mins":90,"n":12},
+   {"id":"build","title":"What will we build today?","mins":180,"n":10},
+   {"id":"showcase","title":"What did we build, and what did it change?","mins":120,"n":10}
+  ],"plans":[
+   {"id":"day-1","title":"Day 1, for a group that meets for three full days"},
+   {"id":"day-2","title":"Day 2, for a group that meets for three full days"},
+   {"id":"day-3","title":"Day 3, for a group that meets for three full days"},
+   {"id":"chat-1","title":"The first coffee chat, two hours"},
+   {"id":"chat-step","title":"A coffee chat on one step, two hours"},
+   {"id":"showcase","title":"A showcase, two hours"}
   ]}
  ]
 }
