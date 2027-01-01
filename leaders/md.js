@@ -16,6 +16,6 @@ export const recall = t => ({ q: /^Q: (.+)$/m.exec(t ?? '')?.[1] ?? '', a: /^A: 
 /** What the lists need to know about an idea, without opening it. */
 export function entry(id, text) {
   const { head, parts } = parse(text), team = steps(parts.together);
-  return { id, title: head.title, line: head.line, strand: head.strand, plates: (head.plates ?? '').split(',').map(s => s.trim()).filter(Boolean), picture: head.picture ?? '', case: head.case ?? '', tool: head.tool ?? '', book: head.book ?? '', status: head.status ?? '',
+  return { id, title: head.title, line: head.line, strand: head.strand, plates: (head.plates ?? '').split(',').map(s => s.trim()).filter(Boolean), picture: head.picture ?? '', case: head.case ?? '', tool: head.tool ?? '', walk: head.walk ?? '', book: head.book ?? '', status: head.status ?? '',
     short: minutes(parts.nugget), long: minutes(`${parts.nugget} ${parts.read}`), team: team.reduce((n, s) => n + s.mins, 0), try: parts.try ?? '', recall: recall(parts.recall) };
 }

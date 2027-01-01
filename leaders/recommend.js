@@ -4,10 +4,12 @@
      servings(content)            every way in which every piece can be taken: { key, item, type, id, form, way, mins, places, strand, plates, title, line }
      choose(content, c)           the best few, with reasons. c: { now, mins, place, plate, prefs, progress, sessions, since, skip } */
 const DAY = 86400000;
-export const WAY_WORD = { read: 'Read', listen: 'Listen', decide: 'Decide', make: 'Make', talk: 'Talk', book: 'Book' };
+export const WAY_WORD = { read: 'Read', listen: 'Listen', decide: 'Decide', make: 'Make', talk: 'Talk', book: 'Book', walk: 'Walk' };
+/** A walk is for a weekday, at an hour when there is something to see. */
+export const openNow = (hours, now = Date.now()) => { const d = new Date(now + 8 * 3600000); return !hours || (d.getUTCDay() > 0 && d.getUTCDay() < 6 && d.getUTCHours() >= hours[0] && d.getUTCHours() < hours[1]); };
 
-export function servings({ ideas, cases, tools, books, paths = [] }) {
-  const out = [], add = (type, x, form, way, mins, places) => out.push({ key: `${type}:${x.id}/${form}`, item: `${type}:${x.id}`, type, id: x.id, form, way, mins, places, strand: x.strand, plates: x.plates ?? [], title: x.title, line: x.line ?? x.why, private: !!x.private });
+export function servings({ ideas, cases, tools, books, paths = [], walks = [] }) {
+  const out = [], add = (type, x, form, way, mins, places) => out.push({ key: `${type}:${x.id}/${form}`, item: `${type}:${x.id}`, type, id: x.id, form, way, mins, places, strand: x.strand, plates: x.plates ?? [], title: x.title, line: x.line ?? x.why, private: !!x.private, ...(x.hours ? { hours: x.hours } : {}) });
   for (const i of ideas) {
     add('idea', i, 'short', 'read', i.short + 1, ['desk', 'move', 'evening']); add('idea', i, 'hear', 'listen', i.short + 1, ['move', 'evening']); add('idea', i, 'listen', 'listen', i.long + 1, ['move', 'evening']);
     add('idea', i, 'long', 'read', i.long + 1, ['desk', 'move', 'evening']); add('idea', i, 'team', 'talk', i.team, ['team']); add('idea', i, 'ask', 'talk', 3, ['team']);
@@ -15,6 +17,7 @@ export function servings({ ideas, cases, tools, books, paths = [] }) {
   }
   for (const c of cases) { add('case', c, 'case', 'decide', c.mins, ['desk', 'move', 'evening']); add('case', c, 'team', 'talk', c.mins + 10, ['team']); }
   for (const t of tools) add('tool', t, 'tool', 'make', t.mins, t.places);
+  for (const w of walks) add('walk', w, 'walk', 'walk', w.mins, ['desk', 'team']);
   for (const b of books) add('book', b, 'book', 'book', 40, ['evening', 'desk']);
   for (const p of paths) { const all = p.steps.filter(s => s.startsWith('idea:')).map(s => ideas.find(i => i.id === s.slice(5))).filter(Boolean); add('path', { ...p, plates: all[0]?.plates }, 'queue', 'listen', all.reduce((n, i) => n + i.long + 1, 0), ['move', 'evening']); }
   return out;
@@ -42,14 +45,15 @@ export function choose(content, { now = Date.now(), mins = 10, place = 'desk', p
     n += hash(`${s.key}/${day}`) * 9; if (skip.includes(s.item)) n -= 300;
     return { ...s, score: n, why: why.sort((a, b) => b[0] - a[0]).map(w => w[1]) };
   };
-  const fits = servings(content).filter(s => s.mins <= mins && s.places.includes(place)), all = (fits.length ? fits : servings(content).filter(s => s.places.includes(place)).sort((a, b) => a.mins - b.mins).slice(0, 20)).map(score).sort((a, b) => b.score - a.score);
+  const fits = servings(content).filter(s => s.mins <= mins && s.places.includes(place) && openNow(s.hours, now)), all = (fits.length ? fits : servings(content).filter(s => s.places.includes(place) && openNow(s.hours, now)).sort((a, b) => a.mins - b.mins).slice(0, 20)).map(score).sort((a, b) => b.score - a.score);
   const first = all[0]; if (!first) return [];
-  const out = [first]; for (const s of all) { if (out.length >= many - 1) break; if (!out.some(o => o.item === s.item || o.id === s.id || (o.strand === s.strand && o.way === s.way))) out.push(s); }
+  const out = [first], other = many > 2 && all.find(s => s.way !== first.way && s.item !== first.item && s.id !== first.id && !(plate !== 'any' && first.plates.includes(plate) && !s.plates.includes(plate))); if (other) out.push(other); // a second way of learning, so that it is never all reading
+  for (const s of all) { if (out.length >= many - 1) break; if (!out.some(o => o.item === s.item || o.id === s.id || (o.strand === s.strand && o.way === s.way))) out.push(s); }
   /* One from outside the person's usual range, so that the app widens what they see and does not narrow it. The strand changes each week */
   const far = content.strands.map(s => s.id).filter(s => !strands.has(s) && !out.some(o => o.strand === s)), turn = far.length ? far[week(now) % far.length] : '';
   const wide = all.find(s => s.strand === turn && by.get(s.item)?.state !== 'done' && !skip.includes(s.item)) ?? all.find(s => !out.some(o => o.item === s.item));
   if (wide && out.length < many && !out.some(o => o.item === wide.item)) out.push({ ...wide, wide: strands.size > 0 && !strands.has(wide.strand), why: strands.size && !strands.has(wide.strand) ? ['A little outside what you usually choose.'] : wide.why });
-  for (const s of out) if (!s.why.length) s.why = [place === 'team' ? 'It works well with a small group around a table.' : mins <= 3 ? 'It is short, and you can stop at any point.' : 'You have not met this one yet.'];
+  for (const s of out) if (!s.why.length) s.why = [place === 'team' ? 'It works well with a small group around a table.' : s.type === 'walk' ? 'It gets you away from the desk, and you come back with something.' : mins <= 3 ? 'It is short, and you can stop at any point.' : 'You have not met this one yet.'];
   return out;
 }
 

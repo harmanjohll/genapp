@@ -7,11 +7,11 @@ It lives at https://harmanjohll.github.io/genapp/leaders/ and runs there as a tr
 ## What a VPA can do
 
 - **Today.** One sentence to complete: I have 10 minutes, I am on the move, and I have a hard conversation coming. The app finds something that fits. It says why, and has something else ready. Below it: one thing to recall, a small trial to look back on, the next session, and what others have shared.
-- **Learn.** 26 ideas, each in five forms: in short, in full, to listen to, with my team, and one question to ask. 7 cases in which they decide what to say. 7 tools that leave them with something to use. 31 books with a shelf. 7 paths.
+- **Learn.** 27 ideas, each in five forms: in short, in full, to listen to, with my team, and one question to ask. 7 cases in which they decide what to say. 7 tools that leave them with something to use. 6 walks around their own school, each with five stops and one small thing to put right. 31 books with a shelf. 7 paths.
 - **Sessions.** The agenda, what to do before, a question for the speaker with or without a name, who is coming, and what to carry back.
 - **Together.** Reflections, asks, offers, problems and resources, shared with the cluster or the zone. Files up to 3 MB. People can be found by what they can help with.
 - **Pairs,** under Together. Once a term, half an hour with a VPA from another cluster. Three questions to join, one person, a time that suits both, and a guide in which each is listened to before anyone gives advice.
-- **Me.** Private notes, small trials, work from the tools, a book shelf, and settings that say in plain words who sees what.
+- **Me.** Private notes, small trials, work from the tools and the walks, a book shelf, and settings that say in plain words who sees what.
 - **Admin.** Let people in, invite, plan sessions, make surveys, read results, open a round of pairs, put up notices, and save lists as files.
 
 ## Rules that do not bend

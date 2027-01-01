@@ -1,0 +1,50 @@
+[
+  { "id": "visitor", "title": "Arrive as a visitor", "line": "The first ten minutes of our school, through the eyes of someone who has never been here.", "strand": "spaces", "plates": ["space", "people", "self"], "mins": 12, "hours": [7, 17], "best": "Any time when the office is open.", "ideas": ["the-space-teaches"],
+    "stops": [
+      { "at": "Outside the gate", "do": "Stand where a parent would stand on a first visit.", "ask": "If you had never been here, which sign would tell you where to go?" },
+      { "at": "The security post", "do": "Watch one visitor being received, from the first word to the pass.", "ask": "How long did it take, and how did they look when they walked on?" },
+      { "at": "The way to the office", "do": "Follow the signs, and nothing that you already know.", "ask": "Where did you have to guess?" },
+      { "at": "The waiting area", "do": "Sit down, and stay for two minutes.", "ask": "What can you see, hear and read from this chair?" },
+      { "at": "The counter", "do": "Stand on the visitor’s side of it.", "ask": "What does the person behind it have to work around?" }
+    ] },
+  { "id": "recess", "title": "Recess, from the back of the canteen", "line": "One recess, watched from the back, without solving anything.", "strand": "people", "plates": ["stuck", "measure", "people"], "mins": 15, "hours": [9, 13], "best": "Begin five minutes before the bell.", "ideas": ["work-as-done", "walk-then-fix-one-thing"],
+    "stops": [
+      { "at": "Before the bell", "do": "Stand at the back. Say hello to the stallholders, and let them carry on.", "ask": "What are they getting ready for, and what are they short of?" },
+      { "at": "The first three minutes", "do": "Watch where the lines form.", "ask": "Which line grows, and which one moves?" },
+      { "at": "The middle", "do": "Find one student who is eating late, or not eating at all.", "ask": "What slowed them down?" },
+      { "at": "The tray return", "do": "Watch ten people put their things away.", "ask": "What do they have to carry, touch or step around?" },
+      { "at": "After the bell", "do": "Look at what is left, and at who deals with it.", "ask": "How long does it take them, and what do they have to do next?" }
+    ] },
+  { "id": "backstage", "title": "Where the school is kept running", "line": "The rooms that visitors never see, and the people who know them best.", "strand": "people", "plates": ["people", "stretched", "stuck"], "mins": 15, "hours": [7, 17], "best": "Ask before you go in. It is somebody’s place of work.", "ideas": ["work-as-done", "walk-then-fix-one-thing"],
+    "stops": [
+      { "at": "Behind the office counter", "do": "Ask if you may stand beside someone for three minutes.", "ask": "How many things interrupted them?" },
+      { "at": "The store room", "do": "Look for one thing that everybody uses.", "ask": "Could a new colleague find it without asking?" },
+      { "at": "The bin centre", "do": "Follow how the waste gets here, and who brings it.", "ask": "What would make the load lighter?" },
+      { "at": "Where our cleaners and security officers rest", "do": "Look at the chair, the fan and the water.", "ask": "Would you take your own break here?" },
+      { "at": "The operations team’s corner", "do": "Look for anything that people have made, taped or labelled for themselves.", "ask": "What problem were they solving?" }
+    ] },
+  { "id": "nosteps", "title": "Without a single step", "line": "From the gate to the hall, as someone who cannot climb stairs.", "strand": "spaces", "plates": ["space", "measure"], "mins": 15, "hours": [7, 18], "best": "Any time. If someone in school uses a wheelchair, ask them first what you should look at.", "ideas": ["ask-before-we-build", "the-space-teaches"],
+    "stops": [
+      { "at": "The drop off point", "do": "Start where a car would stop. From here on, use no stairs and no kerbs.", "ask": "Is there a way in, and is it the way that everyone else takes?" },
+      { "at": "The way to the office", "do": "Notice every door.", "ask": "Which ones could you open from a chair?" },
+      { "at": "A classroom upstairs", "do": "Take the lift, if there is one.", "ask": "Is it working, is it locked, and who has the key?" },
+      { "at": "The nearest accessible toilet", "do": "Look inside.", "ask": "Is it ready to use, or has it become a store room?" },
+      { "at": "The hall", "do": "Find the place where a student in a wheelchair would be during assembly.", "ask": "Are they with their friends?" }
+    ] },
+  { "id": "room", "title": "Ten minutes in one room", "line": "Sit still in a space that we changed, and see who comes.", "strand": "spaces", "plates": ["space", "measure", "technology"], "mins": 12, "hours": [8, 18], "best": "When students are free to come and go.", "ideas": ["the-space-teaches", "ask-before-we-build"],
+    "stops": [
+      { "at": "Choose the room", "do": "Pick one that we spent money on, or one that nobody mentions.", "ask": "What was it meant to be for?" },
+      { "at": "A chair in the corner", "do": "Sit still for three minutes.", "ask": "Who came in? Who looked in, and walked away?" },
+      { "at": "A different chair", "do": "Sit where a student would sit.", "ask": "What can you see, and who can see you?" },
+      { "at": "The middle of the room", "do": "Close your eyes for a moment. Notice the sound and the heat.", "ask": "Where in here would you choose to work?" },
+      { "at": "The door", "do": "Read what is on the door and the walls.", "ask": "What do they give people permission to do?" }
+    ] },
+  { "id": "late", "title": "After four", "line": "What our school does when most of us have gone.", "strand": "technology", "plates": ["measure", "stretched", "technology"], "mins": 15, "hours": [15, 19], "best": "On an ordinary day, and not before a holiday.", "ideas": ["what-stays-with-us", "subtract"],
+    "stops": [
+      { "at": "The quietest corridor", "do": "Listen before you look.", "ask": "What is still running, with nobody there?" },
+      { "at": "Two classrooms", "do": "Look in from the door.", "ask": "What was left on, and what was left out?" },
+      { "at": "The field or the hall", "do": "See who is using it.", "ask": "Does the booking say the same thing?" },
+      { "at": "The staff room", "do": "Notice who is still here.", "ask": "Is it the same people as last week?" },
+      { "at": "The gate", "do": "Watch the last of the students leave.", "ask": "Who is waiting, and for whom?" }
+    ] }
+]

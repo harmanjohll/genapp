@@ -38,6 +38,7 @@
     { "id": "decide", "name": "Decide, in a case" },
     { "id": "make", "name": "Make, with a tool" },
     { "id": "talk", "name": "Talk, with a team" },
+    { "id": "walk", "name": "Walk, around my school" },
     { "id": "book", "name": "Read a book" }
   ]
 }

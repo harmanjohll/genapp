@@ -10,6 +10,7 @@ import { learn } from './views/learn.js';
 import { idea } from './views/idea.js';
 import { theCase } from './views/case.js';
 import { tool } from './views/tool.js';
+import { walk } from './views/walk.js';
 import { book } from './views/book.js';
 import { path } from './views/path.js';
 import { sessions, session } from './views/sessions.js';
@@ -19,9 +20,9 @@ import { me } from './views/me.js';
 import { welcome, signup } from './views/welcome.js';
 
 let office; const admin = (...a) => (office ? office.admin(...a) : import('./views/admin.js').then(m => (office = m).admin(...a))); // most people never open it, so it loads only for those who do
-const PAGES = { today, learn, idea, case: theCase, tool, book, path, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
-const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', book: 'learn', path: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
-export const VERSION = '0.6';
+const PAGES = { today, learn, idea, case: theCase, tool, walk, book, path, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
+const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', walk: 'learn', book: 'learn', path: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
+export const VERSION = '0.7';
 
 export async function mount(box, { source }) {
   try { const v = localStorage.getItem('sldev.theme'); if (v) document.documentElement.dataset.theme = v; } catch { /* a private window */ }

@@ -1,7 +1,7 @@
 # What comes next for School Leadership Development
 
 ## Needs a decision or material from Harman
-- Approve the content. All 26 ideas and 7 cases are drafts.
+- Approve the content. All 27 ideas, 7 cases and 6 walks are drafts.
 - What the third arc, Agency, means. The app names it and says nothing more.
 - Whether his own learning model may appear in this public repository. The small trial tool uses plain words until then.
 - The sessions for 2027, and who is in which learning community. These go into the app on Spaceship, and never into this repository.
@@ -10,7 +10,6 @@
 
 ## Worth building
 - **A problem room for each learning community.** The problem, what we have tried, what we learnt, and who holds the next step. It can grow out of the problems in Together.
-- **A walk.** Twenty minutes around our own school with five things to look at, and a place to keep what we saw.
 - **Voices.** Two minutes from a VPA who has been there, as sound with the words beside it. It needs consent and a place to keep the files.
 - **After a year.** One page for each person, made from their own notes and trials, which only they can see.
 - More cases from our schools, with the details changed, and written with the VPAs who lived them.

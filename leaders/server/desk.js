@@ -27,7 +27,7 @@ const one = (v, of, other) => (of.includes(v) ? v : other);
 const num = (v, lo, hi, other) => (Number.isFinite(+v) ? Math.min(hi, Math.max(lo, Math.round(+v))) : other);
 /** Only a web address may be a link. Anything else, such as javascript:, is refused. */
 export const link = v => { const s = str(v, 1000); if (!s) return ''; let u; try { u = new URL(s); } catch { no('That link does not look right. It should begin with https.'); } if (u.protocol !== 'https:' && u.protocol !== 'http:') no('That link does not look right. It should begin with https.'); return u.href; };
-const thing = v => (/^(idea|case|tool|book|path|session|sitting):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
+const thing = v => (/^(idea|case|tool|walk|book|path|session|sitting):[a-z0-9-]{1,60}$/.test(v ?? '') ? v : '');
 const clean = (v, depth = 0) => { // whatever a tool saves: plain values only, and not too much of it
   if (typeof v === 'string') return v.slice(0, 1500); if (typeof v === 'number' || typeof v === 'boolean') return v; if (depth > 4 || v == null) return null;
   if (Array.isArray(v)) return v.slice(0, 60).map(x => clean(x, depth + 1)); return Object.fromEntries(Object.entries(v).slice(0, 40).filter(([k]) => /^[a-z_]{1,30}$/i.test(k)).map(([k, x]) => [k, clean(x, depth + 1)]));
@@ -154,7 +154,7 @@ const ACTS = {
     const p = { ...cx.P }; if ('name' in r) p.name = str(r.name, 80) || p.name; if ('nlc' in r) p.nlc = str(r.nlc, 30); if ('since' in r) p.since = one(r.since, ['new', 'some', 'long'], ''); if ('help' in r) p.help = str(r.help, LIMIT.line); if ('about' in r) p.about = str(r.about, LIMIT.line); if ('show_email' in r) p.show_email = !!r.show_email;
     if ('school' in r && r.school !== p.school) { const c = cx.clusterOf(str(r.school)); if (!c && r.school !== ACROSS) no('Please choose your school from the list.'); p.school = str(r.school); p.cluster = c; } cx.put('people', p); // what the person wrote before stays with the cluster it was written for
   } },
-  'prefs': { who: 'self', run(r, cx) { const was = cx.get('prefs', cx.P.id) ?? { id: cx.P.id, strands: [], plate: 'any', mins: 10, place: 'desk', ways: [], path: '' }, p = { ...was }; if ('strands' in r) p.strands = list(r.strands, 6); if ('plate' in r) p.plate = str(r.plate, 30); if ('mins' in r) p.mins = num(r.mins, 1, 120, 10); if ('place' in r) p.place = str(r.place, 20); if ('ways' in r) p.ways = list(r.ways, 6); if ('path' in r) p.path = str(r.path, 60); if ('pass' in r) p.pass = str(r.pass, 40); cx.put('prefs', p); } },
+  'prefs': { who: 'self', run(r, cx) { const was = cx.get('prefs', cx.P.id) ?? { id: cx.P.id, strands: [], plate: 'any', mins: 10, place: 'desk', ways: [], path: '' }, p = { ...was }; if ('strands' in r) p.strands = list(r.strands, 6); if ('plate' in r) p.plate = str(r.plate, 30); if ('mins' in r) p.mins = num(r.mins, 1, 120, 10); if ('place' in r) p.place = str(r.place, 20); if ('ways' in r) p.ways = list(r.ways, 7); if ('path' in r) p.path = str(r.path, 60); if ('pass' in r) p.pass = str(r.pass, 40); cx.put('prefs', p); } },
 
   /* My own learning. Nobody else ever reads these, admin included */
   'progress': { who: 'self', run(r, cx) {
