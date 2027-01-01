@@ -18,7 +18,7 @@ We think about what our request will cost the other person. They tend to think a
 ## Try
 Think of one person who has already been through what you are in now. Ask them for twenty minutes, by voice and not by email, before the week ends.
 ## Read
-It is odd, when we think about it. We would happily spend half an hour with a new VPA who called us with a question. We would go home feeling rather good about it. Yet when we are the one with the question, we picture the other person sighing at the phone.
+It is odd, when we think about it. We would happily spend half an hour with someone new to the role who called us with a question. We would go home feeling rather good about it. Yet when we are the one with the question, we picture the other person sighing at the phone.
 
 Francis Flynn and Vanessa Lake tested this at Columbia University. They sent people out to ask strangers for small things, such as filling in a questionnaire or lending a phone for a quick call. Before they set off, each person guessed how many would agree. The guesses were far too gloomy. People had underestimated by as much as half how likely others were to agree.
 

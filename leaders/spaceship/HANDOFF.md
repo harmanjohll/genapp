@@ -4,11 +4,11 @@ Everything here is made up data or rules. It holds no real person. Nothing has b
 
 ## What it is
 
-One app for the development of school leaders, starting with VPAs in the South Zone. They learn in the time they have, get ready for sessions, share with their cluster or the zone, and answer surveys that only the admin team reads. `README.md`, one folder up, says more.
+One app for the development of school leaders, in the South Zone: Principals, Vice Principals, and VPAs. They learn in the time they have, get ready for sessions, share with their own group or with everyone, and answer surveys that only the admin team for that survey reads. `README.md`, one folder up, says more.
 
 ## The one rule about structure
 
-One app, one set of tables. Another group of leaders is another programme in the same app, and never a second app. Spaceship seals apps off from one another, so two apps could not share people or sessions.
+One app, one set of tables. Another group of leaders is another module in the same app, and never a second app. So is a course. Spaceship seals apps off from one another, so two apps could not share people or sessions.
 
 ## What to copy
 
@@ -22,12 +22,12 @@ Do not rewrite the pages in another framework. They have been tested as they are
 
 ```
 import { makeDesk } from './server/desk.js';
-const desk = makeDesk({ store, clusters, owners: ['the first admin'] });
+const desk = makeDesk({ store, clusters, modules, owners: ['the first admin'] });
 // email comes from the sign in, and never from the request
 const { status, body } = await desk(email, requestBody);
 ```
 
-`clusters` is the object of the same name in `content/schools.json`. `owners` is a setting of the app and never a line in the code.
+`clusters` is the object of the same name in `content/schools.json`, and `modules` is the list in `content/modules.json`. `owners` is a setting of the app and never a line in the code.
 
 **2. One store,** with three calls, as `server/memory.js` shows:
 
@@ -48,17 +48,18 @@ Pairs need no timer. The desk makes them with the first request after the day ha
 ## To find out first
 
 1. What does the sign in give the app? It needs an email. If it gives something else, link that to a person once, through an invitation.
-2. Does every VPA have an address that Spaceship accepts?
+2. Does every school leader have an address that Spaceship accepts?
 3. Who can open the database in Preview? Survey answers sit there with the person beside them. The desk never gives them out, and a person with the database could still read them. Real people go in only after this has an answer that Harman is content with.
 
 ## The first day
 
-1. The owner opens the app and signs up. They come straight in, as admin.
-2. Admin, People, Invite: paste the addresses. Anyone invited comes straight in. Anyone else waits for a yes.
-3. Admin, Sessions: plan the first one. Admin, Surveys: What people need.
-4. Admin, Pairs: open a round when there are enough people, ten or more from several clusters.
-5. Share the address. The app sends no messages of its own.
+1. The owner opens the app and signs up. They come straight in, as admin of the whole app.
+2. Admin, People, Invite: say which leaders they are, and paste the addresses. Anyone invited in that role comes straight in. Then choose who runs each module, under Change beside their name. Anyone else waits for a yes.
+3. Admin, Modules: open a module when its people are ready. The others say that they are being prepared.
+4. Admin, Sessions: plan the first one. Admin, Surveys: What people need.
+5. Admin, Pairs: open a round for a group when there are enough people, ten or more from several clusters.
+6. Share the address. The app sends no messages of its own.
 
 ## Tests
 
-`node leaders/tools/check.mjs` needs nothing but Node. `node leaders/tools/shared.cjs` plays the first day, with an empty store and several people, and it is the one to compare with. On Spaceship, run the same story with made up people in an empty test space. Check above all that one person's notes never reach another, and that results never show before a survey has closed.
+`node leaders/tools/check.mjs` needs nothing but Node. `node leaders/tools/shared.cjs` plays the first day, with an empty store and several people, and it is the one to compare with. On Spaceship, run the same story with made up people in an empty test space. Check above all that one person's notes never reach another, that what one group shares never reaches another group, and that results never show before a survey has closed.

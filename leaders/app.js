@@ -9,7 +9,6 @@ import { today } from './views/today.js';
 import { learn } from './views/learn.js';
 import { idea } from './views/idea.js';
 import { theCase } from './views/case.js';
-import { tool } from './views/tool.js';
 import { walk } from './views/walk.js';
 import { book } from './views/book.js';
 import { path } from './views/path.js';
@@ -17,12 +16,16 @@ import { sessions, session } from './views/sessions.js';
 import { together, post, people, survey } from './views/together.js';
 import { talk, talkNow } from './views/talk.js';
 import { me } from './views/me.js';
+import { module, modules } from './views/module.js';
+import { TRY } from './sample.js';
 import { welcome, signup } from './views/welcome.js';
 
-let office; const admin = (...a) => (office ? office.admin(...a) : import('./views/admin.js').then(m => (office = m).admin(...a))); // most people never open it, so it loads only for those who do
-const PAGES = { today, learn, idea, case: theCase, tool, walk, book, path, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
-const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', walk: 'learn', book: 'learn', path: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
-export const VERSION = '0.7';
+/** A large part that many people will not open today loads only when it is opened. */
+const later = (open, name) => { let got; return (...a) => (got ? got[name](...a) : open().then(m => (got = m)[name](...a))); };
+const tool = later(() => import('./views/tool.js'), 'tool'), admin = later(() => import('./views/admin.js'), 'admin');
+const PAGES = { today, learn, idea, case: theCase, tool, walk, book, path, module, modules, sessions, session, together, post, people, talk, survey, me, admin, join: signup };
+const TABS = [['today', 'Today'], ['learn', 'Learn'], ['sessions', 'Sessions'], ['together', 'Together'], ['me', 'Me']], UNDER = { idea: 'learn', case: 'learn', tool: 'learn', walk: 'learn', book: 'learn', path: 'learn', module: 'learn', modules: 'learn', session: 'sessions', post: 'together', people: 'together', talk: 'together', survey: 'sessions', admin: 'me', join: 'me' };
+export const VERSION = '0.8';
 
 export async function mount(box, { source }) {
   try { const v = localStorage.getItem('sldev.theme'); if (v) document.documentElement.dataset.theme = v; } catch { /* a private window */ }
@@ -31,6 +34,12 @@ export async function mount(box, { source }) {
   const names = new Map(), route = () => { const m = /^#?([a-z]+)(?:-(?!-)(.+?))?(?:--([a-z]+))?$/.exec(decodeURIComponent(location.hash)); return m && PAGES[m[1]] ? { page: m[1], id: m[2] ?? '', form: m[3] ?? '' } : { page: 'today', id: '', form: '' }; };
   const app = {
     c, source, VERSION, state: {}, when, get d() { return d; }, get me() { return d?.me; }, get mine() { return d?.mine ?? { prefs: null, progress: [], notes: [], trials: [], works: [], shelf: [] }; }, get route() { return route(); },
+    /* Modules. What came with the app, with what its team has written since */
+    get modules() { return c.modules.map(m => ({ ...m, ...(d?.modules ?? []).find(x => x.id === m.id) })); }, module: id => app.modules.find(m => m.id === id), get group() { return app.modules.find(m => m.kind === 'group' && m.id === d?.me?.role) ?? null; }, get today() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); },
+    isFor(id) { const m = id && app.module(id); return !m || (m.kind === 'group' ? m.id === d?.me?.role : !m.for || m.for.includes(d?.me?.role)); }, forMe: x => app.isFor(x.module) && (x.scope === 'zone' || (x.scope === 'cluster' ? x.cluster : x.scope) === d?.me?.cluster),
+    can: id => !!d?.admin || (!!id && !!d?.runs?.includes(id)), get team() { return !!d?.admin || !!d?.runs?.length; }, teamOf: id => `the admin team${id ? ` for ${app.module(id)?.many ?? app.module(id)?.name ?? 'this module'}` : ''}`,
+    /** Whom a session, a survey, a notice or a post is for, in a few words. */
+    whom: x => `${x.module ? app.module(x.module)?.many ?? app.module(x.module)?.name : 'All school leaders'}, ${x.scope === 'zone' ? c.zone : `Cluster ${x.scope === 'cluster' ? x.cluster : x.scope}`}`,
     /** Asks the desk to do something, then draws the screen again with what it sent back. Gives false if it was refused. */
     async ask(req, done) { try { const was = d; d = (await source.ask(req)) ?? d; names.clear(); if (done) say(done); if (was !== d) app.draw(); return d; } catch (e) { say(e.message, 'bad'); return false; } },
     /** The same, without drawing: for small marks made while someone is reading. */
@@ -62,7 +71,7 @@ export async function mount(box, { source }) {
       if (mine !== drawn) return; const main = h('main', { id: 'main', tabindex: '-1' }, h('div', { class: moved ? 'enter' : '' }, v)), at = UNDER[r.page] ?? r.page, soon = (d.surveys ?? []).some(s => s.for_me && !s.answered), dot = { sessions: soon && ', a survey is open', together: talkNow(app)?.mine && ', a conversation is waiting for you' };
       const tabs = h('nav.tabs', { 'aria-label': 'Main' }, TABS.map(([id, t]) => h('a', { href: `#${id}`, 'aria-current': at === id ? 'page' : null }, icon(id), t, dot[id] && [h('i.dot', { 'aria-hidden': 'true' }), h('span.sr', dot[id])])));
       const desktop = matchMedia('(min-width: 860px)').matches;
-      box.replaceChildren(...[h('header.bar.dark', h('div.in', wordmark(), desktop && tabs, d.admin && h('a.btn.quiet.round', { href: '#admin', 'aria-label': 'Admin', title: 'Admin' }, icon('admin')), h('button.quiet.round', { type: 'button', 'aria-label': 'Keep a note', title: 'Keep a note', onclick: () => app.note() }, icon('note')))),
+      box.replaceChildren(...[h('header.bar.dark', h('div.in', wordmark(), desktop && tabs, app.team && h('a.btn.quiet.round', { href: '#admin', 'aria-label': 'Admin', title: 'Admin' }, icon('admin')), h('button.quiet.round', { type: 'button', 'aria-label': 'Keep a note', title: 'Keep a note', onclick: () => app.note() }, icon('note')))),
         source.trial && h('div.trial', h('div.in', h('span', 'A trial. The people here are made up, and what you write stays on this device.'), button(`As ${d.me?.name ?? 'visitor'}`, tryAs, 'quiet'))), queueBar(), main, !desktop && tabs].filter(Boolean));
       for (const c of main.querySelectorAll('.chips.slide')) { const on = c.querySelector('[aria-checked=true], [aria-pressed=true]'); if (on) c.scrollLeft = on.offsetLeft - c.offsetLeft - (c.clientWidth - on.offsetWidth) / 2; }
       if (moved) { scrollTo(0, 0); document.title = `${main.querySelector('h1')?.textContent ?? 'Today'} · School Leadership Development`; if (app.arrived) main.focus({ preventScroll: true }); app.arrived = true; } else if (typeof fresh === 'string') { scrollTo(0, fresh === 'top' ? 0 : y); const e = fresh === 'top' ? main : document.querySelector(fresh); if (fresh !== 'top') e?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); e?.setAttribute('tabindex', '-1'); e?.focus({ preventScroll: true }); } else { scrollTo(0, y); const e = focus && document.getElementById(focus); if (e && document.activeElement !== e && !document.querySelector('dialog[open]')) { e.focus({ preventScroll: true }); try { if (caret != null) e.setSelectionRange(caret, caret); } catch { /* not a text box */ } } }
@@ -70,7 +79,7 @@ export async function mount(box, { source }) {
     if (view instanceof Promise) { const t = setTimeout(() => moved && show(h('div.wrap.pagehead', h('p.soft', { role: 'status' }, 'Opening…'))), 250); view.then(v => { clearTimeout(t); show(v); }, e => { clearTimeout(t); console.error(e); show(trouble()); }); } else show(view);
   }
   const trouble = () => h('div.wrap.pagehead', h('h1', 'This page did not open'), h('p', 'It may be the connection. What you have written is safe.'), h('div.row', button('Try again', () => app.draw(true), 'main'), link('#today', 'Go to Today', 'btn')));
-  const tryAs = () => panel('Try it as someone else', ({ close }) => [h('p', 'See the same app through another person’s eyes. Everyone here is made up.'), h('div.as', ['farah', 'grace', 'joseph', 'chair'].map(id => { const p = app.who(id); return h('button', { type: 'button', onclick: () => { close(); app.be(`${id}@sample`); } }, h('span', p.name === 'Someone who has left' ? id : p.name, h('small', { farah: 'New to the role, Cluster S3', grace: 'Experienced, Cluster S3', joseph: 'Experienced, Cluster S6', chair: 'Admin, Cluster S3' }[id]))); }), h('button', { type: 'button', onclick: () => { close(); source.be(''); d = null; app.go('join'); draw(true); } }, h('span', 'Sign up as yourself', h('small', 'See what a new VPA sees')))), h('p', { style: 'margin-top:1.2rem' }, button('Start the trial afresh', () => { close(); app.reset(); }, 'quiet'))]);
+  const tryAs = () => panel('Try it as someone else', ({ close }) => [h('p', 'See the same app through another person’s eyes. Everyone here is made up.'), h('div.as', TRY.map(([id, who]) => { const p = app.who(id); return h('button', { type: 'button', onclick: () => { close(); app.be(`${id}@sample`); } }, h('span', p.name === 'Someone who has left' ? id : p.name, h('small', `${who}${p.cluster ? `. ${p.cluster}` : ''}`))); }), h('button', { type: 'button', onclick: () => { close(); source.be(''); d = null; app.go('join'); draw(true); } }, h('span', 'Sign up as yourself', h('small', 'See what a new person sees')))), h('p', { style: 'margin-top:1.2rem' }, button('Start the trial afresh', () => { close(); app.reset(); }, 'quiet'))]);
   addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach(x => x.remove()); app.draw(); }); for (const w of [860, 1080]) matchMedia(`(min-width: ${w}px)`).addEventListener('change', () => app.draw());
   addEventListener('unhandledrejection', e => console.error(e.reason)); app.draw(true);
   /* On a shared server others are writing too, so look again when the person comes back to the screen */

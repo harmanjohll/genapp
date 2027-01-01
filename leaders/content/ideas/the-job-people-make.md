@@ -28,7 +28,7 @@ What can we do? We can ask about it, and listen properly to the answer. We can t
 
 We might also be careful about what we remove. When we tidy a process or bring in a tool, we may be taking away the one part that someone got up for. It is worth asking first.
 
-And what of our own job? As VPAs, we hold a list that could fill any number of weeks. Which part of it did you come into leadership for? Is there any of it in your calendar this week?
+And what of our own job? As school leaders, we hold a list that could fill any number of weeks. Which part of it did you come into leadership for? Is there any of it in your calendar this week?
 ## Together
 - 4 | Each of us names one thing we do that nobody asked us to do, and that we would be sorry to lose.
 - 6 | What does it give to the school? What makes it harder than it needs to be?

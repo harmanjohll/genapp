@@ -12,8 +12,8 @@ export const when = {
   until: (t, now = Date.now()) => { const d = when.day(t) - when.day(now); return d < 0 ? 'past' : d === 0 ? 'today' : d === 1 ? 'tomorrow' : d < 14 ? `in ${d} days` : `in ${Math.round(d / 7)} weeks`; },
 };
 export async function load() {
-  const [index, strands, tools, books, paths, schools, programme, talk, walks] = await Promise.all(['index', 'strands', 'tools', 'books', 'paths', 'schools', 'programme', 'talk', 'walks'].map(n => get(`${n}.json`, 'json')));
-  const c = { ...index, ...strands, tools, books, paths, schools, talk, walks, programme: programme.programmes[0] }, sets = { idea: c.ideas, case: c.cases, tool: c.tools, walk: c.walks, book: c.books, path: c.paths, sitting: c.ideas };
+  const [index, strands, tools, books, paths, schools, modules, talk, walks] = await Promise.all(['index', 'strands', 'tools', 'books', 'paths', 'schools', 'modules', 'talk', 'walks'].map(n => get(`${n}.json`, 'json')));
+  const c = { ...index, ...strands, tools, books, paths, schools, talk, walks, ...modules }, sets = { idea: c.ideas, case: c.cases, tool: c.tools, walk: c.walks, book: c.books, path: c.paths, sitting: c.ideas };
   c.find = item => { const [t, id] = (item ?? '').split(':'), x = sets[t]?.find(y => y.id === id); return x && { type: t, ...x }; };
   c.strandName = id => c.strands.find(s => s.id === id)?.name ?? ''; c.strandOf = item => c.find(item)?.strand ?? ''; c.date = t => when.date(t);
   c.idea = async id => parse(await get(`ideas/${id}.md`, 'text')); c.case = id => get(`cases/${id}.json`, 'json'); return c;

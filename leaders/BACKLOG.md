@@ -1,19 +1,19 @@
 # What comes next for School Leadership Development
 
 ## Needs a decision or material from Harman
+- **What Principals and Vice Principals need in their modules.** The places are ready: a line, the arcs, the communities, where to begin, and the first session. Most of the ideas suit all school leaders already. There is nothing yet on leading teaching and learning, which both groups will want.
 - Approve the content. All 27 ideas, 7 cases and 6 walks are drafts.
 - What the third arc, Agency, means. The app names it and says nothing more.
 - Whether his own learning model may appear in this public repository. The small trial tool uses plain words until then.
 - The sessions for 2027, and who is in which learning community. These go into the app on Spaceship, and never into this repository.
-- Who is on the admin team, and the one email that opens the app first.
+- Who runs the whole app, who runs each module, and the one email that opens the app first.
 - Earlier materials: slides, tool cards and frameworks. Each becomes an idea, a tool or a link, depending on who may see it.
 
 ## Worth building
 - **A problem room for each learning community.** The problem, what we have tried, what we learnt, and who holds the next step. It can grow out of the problems in Together.
-- **Voices.** Two minutes from a VPA who has been there, as sound with the words beside it. It needs consent and a place to keep the files.
+- **Voices.** Two minutes from a leader who has been there, as sound with the words beside it. It needs consent and a place to keep the files.
 - **After a year.** One page for each person, made from their own notes and trials, which only they can see.
-- More cases from our schools, with the details changed, and written with the VPAs who lived them.
-- A second programme, for another group of leaders, on the same people and sessions.
+- More cases from our schools, with the details changed, and written with the leaders who lived them.
 
 ## Known limits
 - The suggested times in Pairs do not know about public holidays or school holidays. The two people will.

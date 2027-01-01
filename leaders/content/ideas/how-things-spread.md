@@ -29,7 +29,7 @@ For us in the admin portfolio, this suggests a different sort of plan. Who sits 
 
 Then protect the cluster while it finds its feet. Fix the small annoyances that they report, quickly. Let them change the thing a little, since people spread what they have had a hand in. Only then let it go to the next group, and let it be carried by someone they know.
 
-It also explains something about us as VPAs. An idea from a zone session has one carrier in each school, and that is a lonely way to travel. Two or three of us in a cluster, trying the same thing in the same month, stand a better chance. Who might your other two be?
+It also explains something about us as school leaders. An idea from a zone session has one carrier in each school, and that is a lonely way to travel. Two or three of us in a cluster, trying the same thing in the same month, stand a better chance. Who might your other two be?
 ## Together
 - 4 | Name something good that we do and that others here do not. How did each of us pick it up?
 - 7 | Draw who talks to whom, roughly, with circles and lines. Where are the close groups?

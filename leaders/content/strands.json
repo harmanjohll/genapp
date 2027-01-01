@@ -1,11 +1,11 @@
 {
   "strands": [
-    { "id": "change", "name": "Leading change", "line": "Problems that will not sit still, and what to do with them", "nlc": false },
-    { "id": "spaces", "name": "Shaping learning spaces", "short": "Spaces", "line": "Rooms, buildings and projects that serve the people in them", "nlc": true },
-    { "id": "partnerships", "name": "Leveraging partnerships", "short": "Partnerships", "line": "Working with people who do not report to us", "nlc": true },
-    { "id": "technology", "name": "Leveraging technology", "short": "Technology", "line": "What to hand to a machine, and what to keep", "nlc": true },
-    { "id": "people", "name": "Engaging a multi generation workforce", "short": "People", "line": "The teams who open the gate, run the office and keep the lights on", "nlc": true },
-    { "id": "self", "name": "Leading ourselves", "line": "Our own habits, questions and blind spots", "nlc": false }
+    { "id": "change", "name": "Leading change", "line": "Problems that will not sit still, and what to do with them" },
+    { "id": "spaces", "name": "Shaping learning spaces", "short": "Spaces", "line": "Rooms, buildings and projects that serve the people in them" },
+    { "id": "partnerships", "name": "Leveraging partnerships", "short": "Partnerships", "line": "Working with people who do not report to us" },
+    { "id": "technology", "name": "Leveraging technology", "short": "Technology", "line": "What to hand to a machine, and what to keep" },
+    { "id": "people", "name": "Engaging a multi generation workforce", "short": "People", "line": "The teams who open the gate, run the office and keep the lights on" },
+    { "id": "self", "name": "Leading ourselves", "line": "Our own habits, questions and blind spots" }
   ],
   "plates": [
     { "id": "any", "say": "I am open to anything", "chip": "Anything", "why": "" },
